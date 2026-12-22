@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.185.0 sha256-4T4DSN+FGdCLZgAfOeq0pmXanyBZyoXXZQ79vaIXWWA=
+// @vegastack confirm-dialog@0.185.0 sha256-729SZxMJokgEL6UCOhJFhCWTpgUKMbTZ9KoID+no/B4=
 
 "use client";
 
@@ -107,6 +107,12 @@ export interface ConfirmDialogProps extends ConfirmOptions {
    */
   children?: React.ReactNode;
   /**
+   * Holds the confirm button while something it needs is still loading or unanswered (`children`).
+   * Cancel stays.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
    * Extra classes on the popup.
    * @default undefined
    */
@@ -146,6 +152,7 @@ export function ConfirmDialog({
   onOpenChange,
   trigger,
   children,
+  disabled = false,
   className,
 }: ConfirmDialogProps) {
   const [openState, setOpenState] = React.useState(defaultOpen);
@@ -264,6 +271,7 @@ export function ConfirmDialog({
               data-slot="confirm-dialog-confirm"
               variant={destructive ? "destructive" : "default"}
               loading={pending}
+              disabled={disabled}
               onClick={confirm}
             >
               {confirmLabel ?? verb}

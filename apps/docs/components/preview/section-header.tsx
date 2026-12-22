@@ -60,6 +60,26 @@ export function sectionHeader(): ReactNode {
   );
 }
 
+/** A line under the title saying what the section is for, and a quiet section beside the main one. */
+export function sectionHeaderDescription(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto flex w-full max-w-180 flex-col gap-8">
+        <SectionHeader
+          title="Suggested"
+          description="Work your agents think is worth doing. Start one or dismiss it."
+          action={
+            <Button variant="ghost" size="sm">
+              Dismiss all
+            </Button>
+          }
+        />
+        <SectionHeader title="Earlier this week" tone="muted" size="sm" />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** `sm` in a side panel or a card: 14/500, the action an icon button. */
 export function sectionHeaderSmall(): ReactNode {
   return (

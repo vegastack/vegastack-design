@@ -1,4 +1,4 @@
-// @vegastack review-block@0.185.0 sha256-lItcs7AZgystLYMcoGDvVAOV4FZh3eUAI3O3xkwEKIg=
+// @vegastack review-block@0.185.0 sha256-aofSVb6klbg/ZrOFZPyq5GLHGwEjP0QcWBW0Tmj/goo=
 
 "use client";
 
@@ -57,6 +57,11 @@ export interface ReviewItem {
   detail?: React.ReactNode;
   /** A list row's trailing columns (place, assignee, due), drawn by the host. @default undefined */
   trailing?: React.ReactNode;
+  /**
+   * A list row the viewer can't confirm though they can confirm others: no checkbox, out of the
+   * count and of Select all. Say why in `detail`. @default false
+   */
+  locked?: boolean;
 }
 
 /** How one item went once applied. */
@@ -112,6 +117,11 @@ export interface ReviewBlockProps extends Omit<
    * @default "card"
    */
   layout?: "card" | "list";
+  /**
+   * Where a list row's `trailing` goes below 640px: `hidden`, or `below` on a line of its own under
+   * the title. @default "below"
+   */
+  narrowTrailing?: "hidden" | "below";
   /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
   barStart?: React.ReactNode;
   /**
@@ -139,7 +149,7 @@ function WarningGlyph() {
   return (
     <TriangleAlert
       aria-hidden
-      className="size-3.5 shrink-0 text-tag-orange-text"
+      className="mt-0.75 size-3.5 shrink-0 text-tag-orange-text"
     />
   );
 }
@@ -225,6 +235,7 @@ function ReviewBlock({
   layout = "card",
   barStart,
   canApply = true,
+  narrowTrailing,
   className,
   ...props
 }: ReviewBlockProps) {
@@ -244,6 +255,7 @@ function ReviewBlock({
         onRetry={onRetry}
         barStart={barStart}
         canApply={canApply}
+        narrowTrailing={narrowTrailing}
         className={className}
         {...props}
       />
@@ -430,6 +442,7 @@ function ReviewList({
   onRetry,
   barStart,
   canApply = true,
+  narrowTrailing = "below",
   className,
   ...props
 }: ReviewListProps) {
@@ -440,7 +453,11 @@ function ReviewList({
   const applying = state === "applying";
   const settled = state === "settled";
   const acting = canApply && !settled;
-  const picked = new Set(selected ?? []);
+  // A locked row is never picked, whatever `selected` holds.
+  const open = items.flatMap((item, index) => (item.locked ? [] : [index]));
+  const picked = new Set(
+    (selected ?? []).filter((index) => !items[index]?.locked),
+  );
   // Settling removes the bar that held focus: focus goes to the heading, which the status below
   // reads out with the outcome.
   React.useEffect(() => {
@@ -466,15 +483,15 @@ function ReviewList({
       data-review-state={state}
       aria-labelledby={headingId}
       aria-busy={applying || undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("@container/review flex min-w-0 flex-col", className)}
       {...props}
     >
-      <div className="mb-1 flex h-7 items-center gap-2 text-sm">
+      <div className="mb-1 flex min-h-7 flex-wrap items-center gap-x-2 text-sm">
         <h3
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="font-medium outline-none"
+          className="shrink-0 font-medium outline-none"
         >
           {title}
         </h3>
@@ -487,17 +504,18 @@ function ReviewList({
             data-slot="review-block-count"
             className="text-muted-foreground tabular-nums"
           >
-            · {picked.size} of {items.length} selected
+            · {picked.size} of {open.length}
+            <span className="@max-3xs/review:sr-only"> selected</span>
           </span>
         )}
         <span className="flex-1" />
-        {acting && onSelectedChange && picked.size < items.length ? (
+        {acting && onSelectedChange && picked.size < open.length ? (
           <Button
             variant="inline"
             data-action="select-all"
             disabled={applying}
             onClick={() => {
-              set(new Set(items.map((_, index) => index)));
+              set(new Set(open));
               // Select all leaves with everything picked: focus moves on to Confirm.
               requestAnimationFrame(() =>
                 applyRef.current?.focus({ preventScroll: true }),
@@ -518,9 +536,15 @@ function ReviewList({
               data-slot="review-block-item"
               data-new={item.href ? undefined : ""}
               data-warning={item.warning ? "" : undefined}
-              className="flex min-h-13 min-w-0 items-center gap-3 px-2 py-2 row-surface [--row-inset:calc(var(--spacing)*-2)] hover:bg-state-hover"
+              data-locked={item.locked ? "" : undefined}
+              className={cn(
+                "flex min-h-13 min-w-0 items-center gap-3 px-2 py-2 row-surface [--row-inset:calc(var(--spacing)*-2)] hover:bg-state-hover",
+                narrowTrailing === "below" && "max-sm:flex-wrap max-sm:gap-y-1",
+              )}
             >
-              {!acting ? null : (
+              {!acting ? null : item.locked ? (
+                <span aria-hidden="true" className="size-4 shrink-0" />
+              ) : (
                 <Checkbox
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
@@ -537,8 +561,9 @@ function ReviewList({
                 </span>
               ) : null}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex min-w-0 items-center gap-1.5 text-sm">
-                  <span className="truncate">{item.title}</span>
+                {/* Whole: a person reads what they confirm. */}
+                <span className="flex min-w-0 items-start gap-1.5 text-sm">
+                  <span className="min-w-0 wrap-break-word">{item.title}</span>
                   {item.warning ? <WarningGlyph /> : null}
                 </span>
                 {item.detail ? (
@@ -556,7 +581,16 @@ function ReviewList({
               {item.trailing ? (
                 <span
                   data-slot="review-block-trailing"
-                  className="flex shrink-0 items-center gap-3 text-small text-muted-foreground max-sm:hidden"
+                  className={cn(
+                    "flex shrink-0 items-center gap-3 text-small text-muted-foreground",
+                    narrowTrailing === "below"
+                      ? // Under the title, past the checkbox.
+                        cn(
+                          "max-sm:w-full max-sm:shrink max-sm:flex-wrap",
+                          acting && "max-sm:ps-7",
+                        )
+                      : "max-sm:hidden",
+                  )}
                 >
                   {item.trailing}
                 </span>
@@ -575,38 +609,46 @@ function ReviewList({
         {settled
           ? settledLine
           : acting
-            ? `${picked.size} of ${items.length} selected`
+            ? `${picked.size} of ${open.length} selected`
             : null}
       </span>
       {!acting ? null : (
         <div
           data-slot="review-block-bar"
-          className="sticky bottom-3 z-10 mt-4 flex h-14 items-center gap-3 rounded-capsule capsule-scope bg-background px-2 shadow-composer"
+          // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
+          // no second row, so there the bar takes the card's corner.
+          className="sticky bottom-3 z-10 mt-4 flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0"
         >
-          {barStart}
-          <span className="flex-1" />
-          <span className="text-small text-muted-foreground tabular-nums">
+          {barStart != null ? (
+            <div className="me-auto flex min-w-0 items-center gap-3">
+              {barStart}
+            </div>
+          ) : null}
+          {/* The header counts too, so a narrow bar leaves it out. */}
+          <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
             {picked.size} selected
           </span>
-          <Button
-            data-action="discard"
-            variant="ghost"
-            size="sm"
-            disabled={applying}
-            onClick={onDiscard}
-          >
-            Discard
-          </Button>
-          <Button
-            ref={applyRef}
-            data-action="apply"
-            size="sm"
-            loading={applying}
-            disabled={applying || picked.size === 0}
-            onClick={onApply}
-          >
-            {applyLabel}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
+            <Button
+              data-action="discard"
+              variant="ghost"
+              size="sm"
+              disabled={applying}
+              onClick={onDiscard}
+            >
+              Discard
+            </Button>
+            <Button
+              ref={applyRef}
+              data-action="apply"
+              size="sm"
+              loading={applying}
+              disabled={applying || picked.size === 0}
+              onClick={onApply}
+            >
+              {applyLabel}
+            </Button>
+          </div>
         </div>
       )}
     </section>

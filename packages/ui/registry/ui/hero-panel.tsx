@@ -1,4 +1,4 @@
-// @vegastack hero-panel@0.185.0 sha256-3f8Xq9JISJBv6wAVeZMoyGv06XaQOmBs0pDO1ZJ5FbM=
+// @vegastack hero-panel@0.185.0 sha256-bTzJk4iELQBbAjFs/cXcAlym06Fh1bfyKwO3fNWYC7E=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -16,8 +16,12 @@ import {
  * at one scale, overlapping a little, the centre one on top, cropped by the same edge.
  *
  * `neutral` (the default) is the surface tone with grain; `ink` is the ink panel with a faint
- * brand light from below (`stage-glow`), which falls back to the surface tone in dark. `aurora`,
- * `conic` and `grain-soft` lay the panel on a `HeroSurface` (DS-2.27), with its `tone`. One hero
+ * brand light from below (`stage-glow`), which falls back to the surface tone in dark. Any
+ * `HeroSurface` ground (DS-2.27) works too, with its `tone`.
+ *
+ * `art` is the other way to fill the bottom edge: one 64px strip of what the module holds, for a
+ * home that opens with a search field (Library). While someone searches, `searching` fades the
+ * drawing and holds the ground still; the panel keeps its height, so nothing under it moves. One hero
  * per page, on a start page or a module's first-run home, never a record page. Server-safe: no
  * hooks of its own (`HeroSurface` is the client part).
  * ----------------------------------------------------------------------------------------------*/
@@ -38,16 +42,31 @@ export interface HeroPanelProps extends Omit<
    */
   artifacts?: readonly React.ReactNode[];
   /**
-   * `neutral`: the surface with grain. `ink`: the ink panel with a faint brand light. `aurora`,
-   * `conic`, `grain-soft`: a `HeroSurface` ground.
+   * What peeks over the bottom edge in one strip 64px high, instead of `artifacts`: small tiles of
+   * what the module holds, placed by you. Decorative.
+   * @default undefined
+   */
+  art?: React.ReactNode;
+  /**
+   * Someone is typing in the prompt: the drawing fades and the ground holds still. The height stays.
+   * @default false
+   */
+  searching?: boolean;
+  /**
+   * `neutral`: the surface with grain. `ink`: the ink panel with a faint brand light. Any other: that
+   * `HeroSurface` ground.
    * @default "neutral"
    */
   variant?: "neutral" | "ink" | HeroSurfaceVariant;
-  /** A `HeroSurface` ground's colour fields (`aurora` only). @default "accent" */
+  /** A `HeroSurface` ground's colour. @default "accent" */
   tone?: HeroSurfaceTone;
-  /** The element the headline renders as. @default "h1" */
-  titleAs?: "h1" | "h2";
+  /** The element the headline renders as, continuing the page's outline. @default "h1" */
+  titleAs?: "h1" | "h2" | "h3" | "p";
 }
+
+/** The drawing leaves while someone searches; `data-searching` sits on the panel. */
+const FADE =
+  "transition-opacity duration-state ease-standard in-data-searching:opacity-0";
 
 /** Each artifact's place in the row: tilt, drop and stacking, from the outside in. */
 const PLACES = [
@@ -65,11 +84,19 @@ const PLACES = [
  * <HeroPanel title="Make something that works for you" artifacts={[quote, deal, tasks, page, chart]}>
  *   <InputGroup shape="pill">…</InputGroup>
  * </HeroPanel>
+ *
+ * @example
+ * // A module's home that opens with a search field
+ * <HeroPanel variant="aurora" tone="lilac" titleAs="h2" title="What are you working on?" art={tiles} searching={query !== ""}>
+ *   <InputGroup>…</InputGroup>
+ * </HeroPanel>
  */
 export function HeroPanel({
   title,
   children,
   artifacts,
+  art,
+  searching = false,
   variant = "neutral",
   tone = "accent",
   titleAs: TitleTag = "h1",
@@ -87,21 +114,28 @@ export function HeroPanel({
       : variant === "neutral"
         ? "surface-grain bg-surface text-foreground"
         : undefined,
-    items.length === 0 && "pb-12",
+    items.length === 0 && (art != null ? "pb-20" : "pb-12"),
     className,
   );
   const body = (
     <>
       <TitleTag
         data-slot="hero-panel-title"
-        className="text-2xl font-semibold text-balance @xl/hero:text-3xl"
+        className={
+          art != null
+            ? "text-page-title text-balance"
+            : "text-2xl font-semibold text-balance @xl/hero:text-3xl"
+        }
       >
         {title}
       </TitleTag>
       {children != null && (
         <div
           data-slot="hero-panel-prompt"
-          className="flex w-full max-w-xl justify-center text-start text-foreground"
+          className={cn(
+            "flex w-full justify-center text-start text-foreground",
+            art != null ? "max-w-160" : "max-w-xl",
+          )}
         >
           {children}
         </div>
@@ -110,7 +144,10 @@ export function HeroPanel({
         <div
           data-slot="hero-panel-artifacts"
           aria-hidden="true"
-          className="pointer-events-none relative mt-3 -mb-10 flex h-40 items-start justify-center"
+          className={cn(
+            "pointer-events-none relative mt-3 -mb-10 flex h-40 items-start justify-center",
+            FADE,
+          )}
         >
           {items.map((item, index) => (
             <div
@@ -123,6 +160,18 @@ export function HeroPanel({
           ))}
         </div>
       )}
+      {art != null && items.length === 0 && (
+        <div
+          data-slot="hero-panel-art"
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-16 overflow-hidden",
+            FADE,
+          )}
+        >
+          {art}
+        </div>
+      )}
     </>
   );
   if (hero)
@@ -130,8 +179,10 @@ export function HeroPanel({
       <HeroSurface
         data-slot="hero-panel"
         data-variant={variant}
+        data-searching={searching ? "" : undefined}
         variant={variant}
         tone={tone}
+        moving={!searching}
         render={<section />}
         className={rootClass}
         {...(props as React.ComponentPropsWithRef<"div">)}
@@ -143,6 +194,7 @@ export function HeroPanel({
     <section
       data-slot="hero-panel"
       data-variant={variant}
+      data-searching={searching ? "" : undefined}
       className={rootClass}
       {...props}
     >

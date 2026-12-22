@@ -1,10 +1,15 @@
-// @vegastack login-01@0.185.0 sha256-d2nzP/rIJbG8dbdBeEHX5k10Omhw6fuIMoYo9TQyHXk=
+// @vegastack login-01@0.185.0 sha256-hTPdonViONXr2mbQzJKX4H9wPsq/1FFNrKI+6JPZMRg=
+
+import {
+  SignedOutFrame,
+  SignedOutMoment,
+} from "@/components/ui/signed-out-frame";
 
 import { LoginForm } from "./components/login-form";
 
 /**
- * The sign-in route: `LoginForm` centred on the page at a readable width, filling the small
- * viewport height (`min-h-svh`) so the card never sits under a mobile browser's toolbar.
+ * The sign-in route: `LoginForm` in the frame every page outside the app shares
+ * (`SignedOutFrame`), beside one drawing and its line.
  *
  * @example
  * ```tsx
@@ -16,10 +21,15 @@ import { LoginForm } from "./components/login-form";
  */
 export default function Page() {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center px-4 py-6">
-      <div className="w-full max-w-sm">
-        <LoginForm />
-      </div>
-    </div>
+    <SignedOutFrame
+      moment={
+        <SignedOutMoment
+          art="sketch-door"
+          line="Where people and agents work"
+        />
+      }
+    >
+      <LoginForm />
+    </SignedOutFrame>
   );
 }

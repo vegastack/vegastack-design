@@ -1,4 +1,4 @@
-// @vegastack drawer@0.185.0 sha256-biFd6elRPXnyWy8DFcisE26Zbp3gFW/DyD4rUeqC/vY=
+// @vegastack drawer@0.185.0 sha256-q65F06Pr61x6jC79KHj8A+R1UAJg+6f1wf8DWtbgYo0=
 
 "use client";
 
@@ -111,6 +111,7 @@ function Drawer({
   defaultOpen = false,
   dirty,
   discard,
+  narrow = "bottom",
   actionsRef,
   onOpenChange,
   children,
@@ -131,6 +132,11 @@ function Drawer({
    * @default { title: "Discard changes?", confirmLabel: "Discard", cancelLabel: "Keep editing" }
    */
   discard?: DrawerDiscard;
+  /**
+   * A side drawer below 640px: `bottom` opens it from the bottom with a grab handle (a form);
+   * `side` keeps it at its edge (a phone's navigation). @default "bottom"
+   */
+  narrow?: "bottom" | "side";
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const panel = swipeDirection === "left" || swipeDirection === "right";
@@ -156,7 +162,7 @@ function Drawer({
   )
     setLocked({ phone: viewportPhone, measured });
   const phone =
-    (panel || swipeDirection === "down") &&
+    ((panel && narrow === "bottom") || swipeDirection === "down") &&
     (open ? locked.phone : viewportPhone);
   const direction = phone ? "down" : swipeDirection;
   const handle = showSwipeHandle ?? phone;
@@ -183,14 +189,33 @@ function Drawer({
   const [Question, setQuestion] = React.useState<Awaited<
     ReturnType<typeof loadQuestion>
   > | null>(null);
-  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
-  // the drawer simply stays open, and the next close tries again.
+  // What a load that fails has to say, read when it fails.
+  const unasked = React.useRef<{ words: string } | null>(null);
+  React.useLayoutEffect(() => {
+    unasked.current =
+      asking && !Question
+        ? {
+            words:
+              typeof discard?.title === "string"
+                ? discard.title
+                : "Discard changes?",
+          }
+        : null;
+  });
+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load
+  // (no connection), the browser asks instead: a drawer always has a way out.
   const prepare = React.useCallback(() => {
     loadQuestion().then(
       (component) => setQuestion(() => component),
-      () => setAsking(false),
+      () => {
+        const waiting = unasked.current;
+        if (!waiting) return;
+        unasked.current = null;
+        setAsking(false);
+        if (window.confirm(waiting.words)) actions.current?.close();
+      },
     );
-  }, []);
+  }, [actions]);
   const guarded = open && dirty === true;
   React.useEffect(() => {
     if (guarded) prepare();
@@ -564,6 +589,9 @@ function DrawerBody({
       data-slot="drawer-body"
       className={cn(
         "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
+        // With no footer under it, the last field stands clear of the panel's edge and, on a phone,
+        // of the home indicator.
+        "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
         BODY_GAP[gap],
         className,
       )}

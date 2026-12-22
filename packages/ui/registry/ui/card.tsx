@@ -1,4 +1,4 @@
-// @vegastack card@0.185.0 sha256-yOcDfmv4ziTq5b9hiETVtwFanbDMw/vc/tbsh7zqK5Y=
+// @vegastack card@0.185.0 sha256-wMVhi5kw2mTI+rR6ua+WfqVrNUoMovgxU/5SApaNAZ4=
 
 "use client";
 
@@ -18,8 +18,8 @@ const CARD_PATTERN: Record<CardPattern, string> = {
   grain: "surface-grain",
   dots: "surface-dots",
   iso: "surface-iso",
-  // Without its opaque base: the card's own fill shows through, and with it hover and focus.
-  mesh: "surface-mesh-wash",
+  // Over the card's own fill, which shows through, and with it hover and focus.
+  mesh: "surface-mesh-faint [--wash-ground:transparent]",
 };
 
 /** Props accepted by `Card`. */

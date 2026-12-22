@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Building2, Ellipsis, IdCard, ShoppingBag } from "lucide-react";
+import {
+  Building2,
+  CircleCheck,
+  Ellipsis,
+  House,
+  IdCard,
+  Inbox,
+  ShoppingBag,
+} from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +47,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Textarea } from "@/components/ui/textarea";
@@ -671,6 +680,45 @@ export function drawerSide(): ReactNode {
       {(["sm", "md", "lg", "xl"] as const).map((size) => (
         <SideDrawer key={size} size={size} />
       ))}
+    </Wrapper>
+  );
+}
+
+/** A phone's navigation: `narrow="side"` keeps the drawer at its edge below 640px. */
+export function drawerNarrowSide(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="left" narrow="side">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Open the places
+        </DrawerTrigger>
+        <DrawerContent size="sm">
+          <DrawerHeader>
+            <DrawerTitle>Aster Lighting</DrawerTitle>
+            <DrawerDescription>Priya Nair</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            <nav aria-label="Places">
+              <NavTree size="drawer">
+                <NavTreeSection>
+                  <NavTreeItem
+                    icon={<House />}
+                    label="Home"
+                    href="#home"
+                    active
+                  />
+                  <NavTreeItem icon={<Inbox />} label="Inbox" href="#inbox" />
+                  <NavTreeItem
+                    icon={<CircleCheck />}
+                    label="Tasks"
+                    href="#tasks"
+                  />
+                </NavTreeSection>
+              </NavTree>
+            </nav>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
     </Wrapper>
   );
 }

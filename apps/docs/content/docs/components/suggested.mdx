@@ -1,0 +1,117 @@
+---
+title: Suggested
+description: What an agent proposes on a board, in a lane that folds to a rail, and the header chip that quietens everything that doesn't need you.
+audience: public
+registry: suggested
+status: stable
+since: 0.184.0
+a11y: named rail and fold button; focus follows the fold
+preview: suggested
+---
+
+## Install
+
+<InstallSteps name="suggested" />
+
+## Usage
+
+```tsx
+import {
+  NeedsChip,
+  SuggestedCard,
+  SuggestedRail,
+} from "@/components/ui/suggested";
+
+<Board
+  leading={
+    <SuggestedRail count={suggested.length} open={open} onOpenChange={setOpen}>
+      {suggested.map((s) => (
+        <SuggestedCard
+          key={s.id}
+          by={s.agent}
+          title={s.title}
+          reason={s.reason}
+          place={s.place}
+          onStart={() => start(s)}
+          onDismiss={() => dismiss(s)}
+        />
+      ))}
+    </SuggestedRail>
+  }
+  …
+/>;
+```
+
+A suggestion is not a task yet, so its card has no fill and a dashed hairline: who proposed it, the
+title, where it came from and why, then its place with Start and Dismiss. Start makes it a task;
+Dismiss takes it away. The host does both, and shows the Undo.
+
+<ComponentPreview name="suggested" file="components/preview/suggested.tsx" />
+
+## Anatomy
+
+<Anatomy name="suggested" />
+
+## Examples
+
+### Folded
+
+`SuggestedRail` goes in the [Board](/docs/components/board)'s `leading` slot. Folded it is a 40px
+rail that reads "2 suggested" upwards, and the board narrows the slot to it. The host remembers the
+choice per person. With nothing suggested the rail draws nothing.
+
+<ComponentPreview
+  name="suggestedRailFolded"
+  file="components/preview/suggested.tsx"
+/>
+
+### A card's states
+
+`pending="start"` shows the loader and holds both controls. `faded` is the card while Needs you is
+pressed: 35% and taking no input.
+
+<ComponentPreview
+  name="suggestedCardStates"
+  file="components/preview/suggested.tsx"
+/>
+
+### Needs you
+
+`NeedsChip` is the board header's toggle. Pressed, the host passes `faded` to every card that
+doesn't need the person; the lanes never move. At 0 it is not drawn, unless it is pressed.
+
+<ComponentPreview name="needsChip" file="components/preview/suggested.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/suggested.tsx"
+  name="SuggestedCardProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/suggested.tsx"
+  name="SuggestedRailProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/suggested.tsx"
+  name="NeedsChipProps"
+/>
+
+## Accessibility
+
+- The card is a group named by its title; Start and Dismiss are described by the title too.
+- The rail is one button, "Show 2 suggested"; open, the lane's button is "Collapse Suggested".
+  Keyboard focus moves from one to the other when the lane folds.
+- `NeedsChip` is a toggle button (`aria-pressed`); the amber wash is never the only cue, because the
+  pressed chip also shows a ✕.
+
+<StatesTested name="suggested" />
+
+## Do / Don't
+
+<DoDont
+  do="Say where a suggestion came from in its reason: the meeting, and who asked."
+  dont="Put a suggestion in the To do lane, or give it a number before someone starts it."
+/>

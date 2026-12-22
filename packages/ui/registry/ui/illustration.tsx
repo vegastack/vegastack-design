@@ -1,4 +1,4 @@
-// @vegastack illustration@0.185.0 sha256-AzEuvW4WQbr5E4P8NVGYp1EOSQDhu8nai08TuDMZWBc=
+// @vegastack illustration@0.185.0 sha256-iVTpiKjpgVGldUfZDVlBpgwHsEX/dRXyCL+N3RYDTYo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -12,13 +12,15 @@ import {
 
 /* ---
 `Illustration` draws one of VegaStack's hand-drawn illustrations (decision 27): the sketches for empty
-and end states (`sketch-*`, roughened by one shared wobble filter, a soft accent fill 4px under the strokes),
+and end states (`sketch-*`, a hand's wobble in their paths, a soft accent fill 4px under the strokes),
 four check-in drawings (`checkin-*`) and three thread drawings (`thread-*`, ink with one accent stroke
 in the agent's colour). One ink in the foreground colour, one accent: the drawing's own tag hue, or
 `accent` to change it. The set is generated from `registry/illustrations/*.svg`
 (`tooling/gen-illustrations.mjs`); the phone's `AppIllustration` draws the same assets.
+It is crisp at any size: the wobble is geometry, and the line keeps its weight when the drawing grows
+past its use size. A host that shrinks one with CSS sets `--illustration-scale` (0.5 at half size).
 `animate` draws it on or erases it, once: a clip and the drawing slide against each other, so the
-drawing stands still while it is uncovered. Two transforms; the sketch filter never repaints.
+drawing stands still while it is uncovered. Two transforms; nothing repaints.
 --- */
 
 export { ILLUSTRATION_NAMES, type IllustrationName, type IllustrationFamily };
@@ -29,6 +31,20 @@ const VIEW: Record<IllustrationFamily, readonly [number, number]> = {
   checkin: [64, 44],
   thread: [48, 48],
 };
+
+/** Each family's ink weight in px, at its use size and above. */
+const INK: Record<IllustrationFamily, number> = {
+  sketch: 2.25,
+  checkin: 1.8,
+  thread: 1.6,
+};
+
+/** A layer of lines: round, unfilled. */
+const LINE = {
+  fill: "none",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 /**
  * The accent of a filled family (sketch, check-in): the tone's subtle fill in light, its text
@@ -76,7 +92,11 @@ export interface IllustrationProps extends Omit<
 > {
   /** Which drawing. */
   name: IllustrationName;
-  /** Its width in px; the height follows the family's shape. @default 150 */
+  /**
+   * Its width in px; the height follows the family's shape. Any size: past its use size (sketch 160,
+   * check-in 64, thread 48) the picture grows and its line keeps its weight.
+   * @default 150
+   */
   size?: number;
   /**
    * The accent's tag hue. A sketch or check-in drawing has its own; a thread drawing takes the
@@ -120,11 +140,23 @@ export function Illustration({
 }: IllustrationProps) {
   const art = illustrationArt(name);
   const [w, h] = VIEW[art.family];
-  const filterId = `vs-sketch-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ownTone =
     art.tone === "agent" ? undefined : (art.tone as TagHue | undefined);
   const tone = accent ?? ownTone;
   const thread = art.family === "thread";
+  // The family's weight at its use size, thinner in step below it and never thicker above it.
+  const line = (weight: number) =>
+    `calc(var(--illustration-scale, ${Math.min(1, size / w)}) * ${weight}px)`;
+  const ink = (
+    <g
+      data-layer="ink"
+      {...LINE}
+      stroke="currentColor"
+      style={{ strokeWidth: line(INK[art.family]) }}
+    >
+      {art.ink}
+    </g>
+  );
   const drawing = (
     <svg
       data-slot="illustration"
@@ -137,7 +169,7 @@ export function Illustration({
       focusable="false"
       {...props}
       className={cn(
-        "shrink-0",
+        "shrink-0 **:[vector-effect:non-scaling-stroke]",
         thread
           ? cn(
               "text-foreground/80",
@@ -146,90 +178,21 @@ export function Illustration({
                 : "[--illustration-accent:var(--agent,var(--unread))]",
             )
           : cn("text-foreground", tone && FILL_ACCENT[tone]),
-        // An animated drawing is placed by the box that uncovers it.
-        !animate && className,
+        // An animated drawing is placed and sized by the box that uncovers it.
+        animate ? "h-auto w-full" : className,
       )}
     >
-      {art.family === "sketch" ? (
-        <>
-          <defs>
-            <filter id={filterId} x="-10%" y="-10%" width="120%" height="120%">
-              {/* Slow, single-octave noise. The filter moves whole pixels, so busier noise steps
-                  within a stroke and breaks the line on a 1x screen. */}
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.012"
-                numOctaves={1}
-                seed={7}
-              />
-              <feDisplacementMap in="SourceGraphic" scale={3} />
-            </filter>
-          </defs>
-          <g filter={`url(#${filterId})`}>
-            <g
-              data-layer="accent"
-              fill="var(--illustration-accent)"
-              stroke="none"
-              transform="translate(4 4)"
-            >
-              {art.accent}
-            </g>
-            <g
-              data-layer="ink"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.25}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {art.ink}
-            </g>
-          </g>
-        </>
-      ) : art.family === "checkin" ? (
-        <>
-          <g
-            data-layer="accent"
-            fill="var(--illustration-accent)"
-            stroke="none"
-          >
-            {art.accent}
-          </g>
-          <g
-            data-layer="ink"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {art.ink}
-          </g>
-        </>
-      ) : (
-        <>
-          <g
-            data-layer="ink"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {art.ink}
-          </g>
-          <g
-            data-layer="accent"
-            fill="none"
-            stroke="var(--illustration-accent)"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {art.accent}
-          </g>
-        </>
-      )}
+      {thread ? ink : null}
+      <g
+        data-layer="accent"
+        {...(thread
+          ? { ...LINE, stroke: "var(--illustration-accent)" }
+          : { fill: "var(--illustration-accent)", stroke: "none" })}
+        style={thread ? { strokeWidth: line(2) } : undefined}
+      >
+        {art.accent}
+      </g>
+      {thread ? null : ink}
     </svg>
   );
   if (!animate) return drawing;
@@ -241,10 +204,11 @@ export function Illustration({
       data-animate={animate}
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0",
+        "inline-flex w-(--illustration-width) shrink-0",
         animate === "draw" ? "motion-draw" : "motion-erase",
         className,
       )}
+      style={{ "--illustration-width": `${size}px` } as React.CSSProperties}
       // Only with a callback: a still drawing passes no handler, so a server component can draw it.
       onAnimationEnd={
         onAnimateEnd &&

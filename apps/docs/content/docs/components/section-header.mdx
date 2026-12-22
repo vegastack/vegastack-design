@@ -42,7 +42,8 @@ and its one primary (if its type has one) on the `RecordHeader` title row — se
 
 ## Scope
 
-- Owns: the title row — the heading, the count in tabular figures, the action slot.
+- Owns: the title row — the heading, the count in tabular figures, the action slot, and the one line
+  under it.
 - Does not own: the `section` element, folding or a frame. A side panel's folding sections are
   `RecordAsideSection` and `RecordPanelSection`; an embedded block's header is `BlockHeader`.
 - Used by: `SheetSection` and `DocumentLayoutSection` draw their title rows with it (their
@@ -54,6 +55,16 @@ and its one primary (if its type has one) on the `RecordHeader` title row — se
 
 <ComponentPreview
   name="sectionHeader"
+  file="components/preview/section-header.tsx"
+/>
+
+### A line under the title, and a quiet section
+
+`description` is one muted line under the title: what the section is for, never its count.
+`tone="muted"` sets the title in the muted ink, for a section that gives way to the page's main one.
+
+<ComponentPreview
+  name="sectionHeaderDescription"
   file="components/preview/section-header.tsx"
 />
 

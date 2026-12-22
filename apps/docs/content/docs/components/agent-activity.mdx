@@ -48,6 +48,7 @@ steps and settles once when the answer arrives.
 | `idle`      | nothing (a face shows on its own)         | none                              |
 | `thinking`  | the bolt's Pulse, in the presence colour  | "Thinking", muted                 |
 | `working`   | the bolt's Strike, in the presence colour | the real step, muted              |
+| `queued`    | a still clock                             | "Queued", muted                   |
 | `needs-you` | a still ✋ in the body ink                | "Needs you", in the body ink, 500 |
 | `done`      | a muted ✓ that settles once               | "Done", muted                     |
 | `failed`    | a still muted ✗                           | "Didn't finish", muted            |
@@ -86,8 +87,8 @@ presence dot where its own silhouette meets the lower-right (each preset's spot 
 with the shapes, so the dot is in the server HTML), cut out of the surface by a 2px gap
 (`surface`), like an online-status dot. A custom face takes the corner. The dot is the face's only presence colour and the same at every size, a 24px row
 included. The face's pose badge says what kind of work (a gear in neutral ink while it works, a
-thought cloud while it thinks). Idle, done, needs you and failed are still, with no dot. Never a
-ring, a halo or any background behind a face (R15, operator 15-12-2026).
+thought cloud while it thinks). Idle, done, needs you and failed are still, with no dot. At this size
+the face never takes a ring, a halo or a background (R15, operator 15-12-2026).
 
 <ComponentPreview
   name="agentActivitySizes"
@@ -99,6 +100,20 @@ row — the same dot at every size.
 
 <ComponentPreview
   name="agentActivityFace"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### On a record
+
+Where an agent works on a task or a deal, its small face sits in a state ring (the refreshed Tasks
+screens): the ring turns in the accent while it thinks or works, is still and amber when it needs
+you, and is not drawn otherwise. Pass `agent` at `inline` for the ring with its words ("Drafting the
+quote"), add `showName` to lead with the agent's name, or use `size="mark"` for the ring alone (a
+board card's `agent`, `PeopleRow`). `queued` names the agent and says what it waits for: "Quote check
+· After Sales agent".
+
+<ComponentPreview
+  name="agentActivityRing"
   file="components/preview/agent-activity.tsx"
 />
 
@@ -242,7 +257,7 @@ own layout (a badge, a gutter):
 ## Accessibility
 
 - The mark is decorative (`aria-hidden`). At `inline` the words are visible text; at `dot` they are
-  visually hidden text; at `face` the part is an image named "Scout, Thinking".
+  visually hidden text; at `face` and `mark` the part is an image named "Scout, Thinking".
 - It is not a live region: a list of rows would talk over itself. The host announces the change that
   matters once (a chat turn's live line already does).
 - Under reduced motion every mark is still — Strike and Pulse end on the full bolt and the loader

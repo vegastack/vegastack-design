@@ -17,6 +17,7 @@
     "search-field",
     "password-input",
     "input-otp",
+    "one-time-code-input",
     "phone-input",
     "email-input",
     "domain-input",
@@ -113,6 +114,7 @@
     "scroll-area",
     "resizable",
     "shell",
+    "signed-out-frame",
     "top-bar",
     "peek",
     "record-layout",
@@ -140,6 +142,7 @@
     "load-more",
     "media-card",
     "thumbnail",
+    "cover",
     "icon-tile",
     "file-tile",
     "logo",
@@ -384,6 +387,9 @@
     "status-picker",
     "svg-block",
     "touchpoint-item",
-    "marquee"
+    "marquee",
+    "suggested",
+    "people-row",
+    "repeat-chip"
   ]
 }

@@ -125,9 +125,17 @@ two columns from 861px, so open the example full screen to see the desktop layou
 
 <ComponentPreview name="homeNarrow" file="components/preview/home.tsx" />
 
+### Your work first
+
+`narrowFirst="work"` puts Today after Your work in a narrow frame, as the phone app does; a wide
+frame doesn't change. `ask` floats the Ask capsule at the foot of the page while it scrolls.
+
+<ComponentPreview name="homeWorkFirst" file="components/preview/home.tsx" />
+
 ### The opening
 
-The opening in body text with who wrote it; `plain` (AI off, or not written yet) draws the
+`greeting` sets the page's one serif line above the sentences, with `status` on the date's own line.
+Without it, the opening in body text with who wrote it; `plain` (AI off, or not written yet) draws the
 greeting as the page's heading; loading shows three lines at the opening's line height.
 
 <ComponentPreview name="homeOpening" file="components/preview/home.tsx" />
@@ -156,6 +164,8 @@ grows taller and its neighbours never move, and it stays still under reduced mot
 A row with a body opens in place and keeps a faint fill while open; its title keeps the one style
 it has closed. The status word takes its state's colour: Needs you amber, Working the link blue.
 A suggested thread carries its Start pill in the trailing slot. `StatusGlyph` draws the lead mark.
+`menu` is the row's ⋯: it takes the time's place on hover and focus, and a long press opens it on
+touch.
 
 <ComponentPreview name="homeWorkRow" file="components/preview/home.tsx" />
 
@@ -225,7 +235,9 @@ the streak (`StreakCount`) in the top-right corner, the Assistant's question for
 serif, the inverted Start check-in pill, and "Last check-in …" under it. Before today's question
 exists the line says what a check-in is. A moment ("How did it go with Mr Rao?") takes the line's
 place, with its context and Dismiss in the card's menu. Offline, Start is disabled; loading draws a
-skeleton in the card. `tone="default"` draws the same card on the quiet tonal surface. Start opens
+skeleton in the card. A check-in already under way changes the button (`startLabel`: "Open
+thread"), adds a `line` under the question and puts its own words at the foot (`footer`).
+`tone="default"` draws the same card on the quiet tonal surface. Start opens
 the check-in, which opens on its big mic; the card is the only way into the day's check-in.
 
 <ComponentPreview name="homeCheckIn" file="components/preview/home.tsx" />
@@ -234,7 +246,9 @@ the check-in, which opens on its big mic; the card is the only way into the day'
 
 Plain lists under a heading, no card frame. Today's meetings show their time in tabular figures, a
 past one muted; tasks show their status mark and a line. "Couldn't refresh" with Try again at the
-heading's end when a refresh fails; `ListError` when the first read fails.
+heading's end when a refresh fails; `ListError` when the first read fails, or with `thing` one quiet
+line, "Couldn’t load your day" and Try again, that keeps the heading. `note` says the day in short at
+the heading's end. Rows are 44px on touch.
 
 <ComponentPreview name="homeLists" file="components/preview/home.tsx" />
 
@@ -260,6 +274,14 @@ it and where. Less like this is in the card's menu, shown on hover and focus. Tw
 narrow frame (a `large` card spans both); a row that scrolls sideways at 520px and below.
 
 <ComponentPreview name="homeForYouToday" file="components/preview/home.tsx" />
+
+`variant="row"` draws the same card as one plain row on the page: the kind's coloured mark, the
+title and its text, the whole row opening what it is about.
+
+<ComponentPreview
+  name="homeForYouTodayRows"
+  file="components/preview/home.tsx"
+/>
 
 ## API Reference
 

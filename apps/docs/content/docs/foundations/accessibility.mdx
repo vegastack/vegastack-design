@@ -34,8 +34,8 @@ for keyboard users, owned by `base.css` and never restated by a component:
   shows a 2px line on its leading edge instead: a tint over all of it would read as selected.
 - **A solid primary fill** — a primary `Button`, a pressed `solid` `Toggle`, a `Badge` link — cannot
   show a tint, so it steps to its own focus fill instead: `bg-primary-focus`, 3:1 or more against the
-  resting fill with the label still at AA. Black steps to a lighter grey in light and a darker grey
-  in dark; a colour accent steps to a deep shade of its own hue.
+  resting fill with the label still at AA. Black steps to the
+  focus tint's blue, because a grey reads as disabled; a colour accent steps to a deep shade of its own hue.
 - **Text entry** — `Input`, `Textarea`, the OTP slots, questionnaire answers, and the bordered field
   groups that frame a text field (`InputGroup`, `NumberField`, `ChipInput`, `ComboboxChips`, the
   panel search row, the Command input and the popup search rows) — takes **no background change at

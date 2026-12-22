@@ -1,4 +1,4 @@
-// @vegastack media-card@0.185.0 sha256-kl1eZH71i3A5G+Yvk0VqoUL6+pxECcoebZouP/UmyMw=
+// @vegastack media-card@0.185.0 sha256-83ux1zn5QOpwL8xA2iWp1gVNYnujDnCCKaE3onVrGIc=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { cn } from "@vegastack/design";
 import type { FileShownKind } from "@/lib/file-kind";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Cover } from "@/components/ui/cover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -78,7 +79,8 @@ export interface MediaCardProps extends Omit<
   fallback?: React.ReactNode;
   /**
    * The tag hue of the record's type (a file's `FILE_KIND_HUE`). Until `image` loads, and when it
-   * has none, the image area is a flat fill in this hue with `fallback` in its ink (COL-33).
+   * has none, the image area is a flat fill in this hue with `fallback` in its ink (COL-33). A
+   * `variant="thumbnail"` with no `kind` is a `Cover`: the ground of this hue instead.
    * @default undefined
    */
   hue?: ThumbnailHue;
@@ -119,6 +121,12 @@ export interface MediaCardProps extends Omit<
    * @default undefined
    */
   kind?: FileShownKind;
+  /**
+   * The thing's id: it picks its `Cover`'s arrangement, the same one on every screen.
+   * `variant="thumbnail"` with no `kind` only.
+   * @default undefined
+   */
+  seed?: string;
   /**
    * `default` puts a 48px thumbnail on the left; `lg` puts a 16:9 image on top.
    * @default "default"
@@ -166,7 +174,7 @@ function CardLink({
       RECORD_TITLE_CLASS,
       "min-h-6 min-w-6 text-sm leading-6",
       lines === 2 ? "line-clamp-2 wrap-anywhere" : "block truncate",
-      "text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
+      "text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:bg-none focus-visible:no-underline",
     ),
     // The link covers the card, so a pointer meets the link, never the words in it.
     title: typeof children === "string" ? children : undefined,
@@ -207,11 +215,18 @@ export function MediaCard({
   ratio,
   onOpen,
   kind,
+  seed,
   ...props
 }: MediaCardProps) {
   if (variant === "thumbnail")
     return (
-      <ThumbnailCard ratio={ratio} onOpen={onOpen} kind={kind} {...props} />
+      <ThumbnailCard
+        ratio={ratio}
+        onOpen={onOpen}
+        kind={kind}
+        seed={seed}
+        {...props}
+      />
     );
   return <RecordCard {...props} />;
 }
@@ -238,6 +253,7 @@ function ThumbnailCard({
   href,
   linkRender,
   kind,
+  seed,
   ratio = "4/3",
   onOpen,
   className,
@@ -263,26 +279,50 @@ function ThumbnailCard({
         data-slot="media-card-media"
         // MOT-20: hover is a fill over the cover; nothing lifts, grows or casts a shadow.
         className={cn(
-          "surface-grain relative w-full overflow-hidden rounded-block stage-tone",
+          "relative w-full overflow-hidden rounded-block",
+          kind && "surface-grain stage-tone",
           "after:pointer-events-none after:absolute after:inset-0 after:transition-colors after:duration-instant after:content-[''] pointer-fine:group-hover/media-card:after:layer-hover group-has-[[data-slot=media-card-link]:focus-visible]/media-card:after:layer-focus",
           RATIO[ratio],
         )}
       >
-        <Thumbnail
-          src={image}
-          srcSet={imageSrcSet}
-          sizes={imageSizes}
-          placeholder={imagePlaceholder}
-          alt=""
-          fallback={fallback}
-          kind={kind}
-          hue={hue}
-          className={cn(
-            "size-full rounded-none [&_svg]:size-8",
-            !hue && "bg-transparent",
-            imageBadge != null && "*:data-[slot=thumbnail-fallback]:pb-6",
-          )}
-        />
+        {kind ? (
+          <Thumbnail
+            src={image}
+            srcSet={imageSrcSet}
+            sizes={imageSizes}
+            placeholder={imagePlaceholder}
+            alt=""
+            fallback={fallback}
+            kind={kind}
+            className={cn(
+              "size-full rounded-none bg-transparent [&_svg]:size-8",
+              imageBadge != null && "*:data-[slot=thumbnail-fallback]:pb-6",
+            )}
+          />
+        ) : (
+          // No file kind: a product family, a collection. Its cover, as everywhere (`Cover`).
+          <Cover
+            src={image}
+            srcSet={imageSrcSet}
+            sizes={imageSizes}
+            placeholder={imagePlaceholder}
+            hue={hue}
+            seed={seed}
+            art={
+              fallback != null ? (
+                <span
+                  className={cn(
+                    "text-hero-ink-muted [&_svg]:size-8",
+                    imageBadge != null && "pb-6",
+                  )}
+                >
+                  {fallback}
+                </span>
+              ) : undefined
+            }
+            className="aspect-auto size-full rounded-none"
+          />
+        )}
         {imageBadge != null ? <ImageBadge>{imageBadge}</ImageBadge> : null}
       </div>
       <div className="flex min-w-0 flex-col">
@@ -433,7 +473,7 @@ function RecordCard({
   surface = true,
   className,
   ...props
-}: Omit<MediaCardProps, "variant" | "ratio" | "onOpen" | "kind">) {
+}: Omit<MediaCardProps, "variant" | "ratio" | "onOpen" | "kind" | "seed">) {
   const lg = size === "lg";
   const hasMedia = image !== undefined || fallback !== undefined;
   const heading = href ? (

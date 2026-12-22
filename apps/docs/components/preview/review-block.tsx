@@ -161,3 +161,45 @@ export function reviewBlockList(): ReactNode {
     </Wrapper>
   );
 }
+
+const WITH_LOCKED: ReviewItem[] = [
+  ...TO_CONFIRM.slice(0, 1),
+  {
+    id: "l1",
+    title: "Send Coatwell the revised drawings",
+    fields: [],
+    detail: "Already done by Ravi on Friday",
+    locked: true,
+    trailing: <span className="tabular-nums">Fri 11 Dec</span>,
+  },
+  {
+    id: "l2",
+    title: "Order the sample pendants for the Marriott lobby",
+    fields: [],
+    trailing: (
+      <Button variant="secondary" size="sm">
+        Due Tue 15 Dec
+      </Button>
+    ),
+  },
+];
+
+/** A locked row is read, never picked; on a narrow page each row's trailing control moves under it. */
+export function reviewBlockLocked(): ReactNode {
+  const [selected, setSelected] = useState<number[]>([0, 2]);
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-xl">
+        <ReviewBlock
+          layout="list"
+          items={WITH_LOCKED}
+          selected={selected}
+          onSelectedChange={setSelected}
+          onApply={noop}
+          onDiscard={noop}
+          applyLabel={`Confirm ${selected.length}`}
+        />
+      </div>
+    </Wrapper>
+  );
+}

@@ -1,4 +1,4 @@
-// @vegastack board-card@0.185.0 sha256-pUDO8CRUcTGSSNmk4koOl9axRpYN+v6qLfrgPE/wuvE=
+// @vegastack board-card@0.185.0 sha256-yX8dNqV6A8sHYC2mj7X3zhTcZy17HOAPApISGHzQCeQ=
 
 "use client";
 
@@ -512,7 +512,7 @@ export function BoardCard({
           href,
           "data-slot": "board-card-link",
           className:
-            "text-inherit no-underline after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] hover:no-underline focus-visible:no-underline",
+            "text-inherit no-underline after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] hover:no-underline focus-visible:bg-none focus-visible:no-underline",
           children: title,
         }) as object,
       )

@@ -1,0 +1,70 @@
+---
+title: Cover
+description: One picture for a space, a project, a collection or a product — an image, a drawing on a ground of its hue, or the ground alone, at one crop and one corner.
+audience: public
+registry: cover
+status: preview
+since: 0.184.0
+a11y: decorative beside its name, or alt text
+preview: cover
+---
+
+## Install
+
+<InstallSteps name="cover" />
+
+## Usage
+
+```tsx
+import { Cover } from "@/components/ui/cover";
+
+<Cover src={project.cover} hue={project.hue} seed={project.id} />;
+```
+
+A `Cover` is the picture on top of a thing that has a face: a space, a project, a collection, a
+product. Every one is the same shape and corner, so a grid of them lines up. A thing with no picture
+takes a ground of its own hue; `seed` (its id) picks one of four arrangements, so two neighbours of
+one hue still differ and a cover looks the same each time you see it.
+
+<ComponentPreview name="cover" file="components/preview/cover.tsx" />
+
+## Anatomy
+
+<Anatomy name="cover" />
+
+## Examples
+
+### Picture, drawing or ground
+
+`src` wins, and a picture that fails to load falls back to the ground. `art` puts one drawing in the
+middle: an [`Illustration`](/docs/components/illustration) for a collection, a line drawing for a
+product family. With neither, the ground is the cover.
+
+<ComponentPreview name="coverContent" file="components/preview/cover.tsx" />
+
+### Band
+
+`shape="band"` is a 104px strip across the top of a card. It fades into the card and takes the card's
+own corner. Lay it under the content.
+
+<ComponentPreview name="coverBand" file="components/preview/cover.tsx" />
+
+## API Reference
+
+<ApiTable path="../../packages/ui/registry/ui/cover.tsx" name="CoverProps" />
+
+## Accessibility
+
+- The name beside a cover says what it is, so `alt` is empty by default. Pass one only when the
+  picture shows something the name does not.
+- No text sits on a cover, so its ground may be stronger than a page's.
+- It never moves. The card around it answers hover with a background fill (MOT-20).
+
+<StatesTested name="cover" />
+
+## Do / Don't
+
+<DoDont
+  do="Give each thing its own hue and its id as the seed, and one shape per grid."
+  dont="Put words on a cover, zoom it on hover, or mix crops in one grid. A file's own preview is MediaCard."
+/>

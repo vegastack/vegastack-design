@@ -1,4 +1,4 @@
-// @vegastack hero-band@0.185.0 sha256-ZFEkvlLT51JwNexepQyqpx6BrtSSvxr7Pq8qxW4nz8U=
+// @vegastack hero-band@0.185.0 sha256-iEJsbyKKp1C3Wb4H46yrnpGW69qHNGx+9snhatCQcLM=
 
 "use client";
 
@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { HeroSurface } from "@/components/ui/hero-surface";
+import { HeroPanel, type HeroPanelProps } from "@/components/ui/hero-panel";
 import type { TagHue } from "@/components/ui/icon-tile";
 import {
   InputGroup,
@@ -41,13 +41,13 @@ makes when nothing matches.
 
 /** Props accepted by `HeroBand`. */
 export interface HeroBandProps extends Omit<
-  React.ComponentPropsWithRef<"section">,
-  "title"
+  HeroPanelProps,
+  "variant" | "tone" | "artifacts" | "children"
 > {
   /** The band's one line ("What are you working on?"). A prompt, so it is set in the UI's own face. */
   title: React.ReactNode;
   /** The heading element, continuing the page's outline. @default "h2" */
-  titleAs?: "h1" | "h2" | "h3" | "p";
+  titleAs?: HeroPanelProps["titleAs"];
   /** The field under the line: a `HeroBandInput`. @default undefined */
   input?: React.ReactNode;
   /**
@@ -57,20 +57,15 @@ export interface HeroBandProps extends Omit<
    * @default the file kinds
    */
   art?: React.ReactNode;
-  /**
-   * Someone is searching: the drawing fades and the ground holds still. The band keeps its height,
-   * so nothing under it moves.
-   * @default false
-   */
-  searching?: boolean;
 }
 
-const BAND =
-  "@container/hero-band relative rounded-bubble px-8 pt-11 pb-20 text-center max-sm:px-4 max-sm:pt-8";
+/** The band's own insets on a narrow page; the rest is `HeroPanel`'s. */
+const NARROW = "max-sm:px-4 max-sm:pt-8";
 
 /**
  * `HeroBand` — the opening of a module's home: a soft moving ground, one line, one field, and the
- * kinds of thing the module holds peeking from the bottom edge.
+ * kinds of thing the module holds peeking from the bottom edge. A preset of `HeroPanel`
+ * (`variant="aurora" tone="lilac"` with `art`), with Library's field and drawing.
  *
  * @example
  * <HeroBand
@@ -88,54 +83,24 @@ const BAND =
  * />
  */
 export function HeroBand({
-  title,
-  titleAs: Title = "h2",
+  titleAs = "h2",
   input,
   art = <HeroBandFiles />,
-  searching = false,
   className,
-  children,
   ...props
 }: HeroBandProps) {
   return (
-    <HeroSurface
-      render={<section />}
+    <HeroPanel
       variant="aurora"
       tone="lilac"
-      moving={!searching}
       data-slot="hero-band"
-      data-searching={searching ? "" : undefined}
-      className={cn(BAND, className)}
-      {...(props as React.ComponentProps<"div">)}
+      titleAs={titleAs}
+      art={art}
+      className={cn(NARROW, className)}
+      {...props}
     >
-      <Title
-        data-slot="hero-band-title"
-        className="text-page-title text-balance text-foreground"
-      >
-        {title}
-      </Title>
-      {input != null ? (
-        <div
-          data-slot="hero-band-field"
-          className="mx-auto mt-6 w-full max-w-160 text-start"
-        >
-          {input}
-        </div>
-      ) : null}
-      {children}
-      {art != null ? (
-        <div
-          data-slot="hero-band-art"
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-16 overflow-hidden transition-opacity duration-state ease-standard",
-            searching && "opacity-0",
-          )}
-        >
-          {art}
-        </div>
-      ) : null}
-    </HeroSurface>
+      {input}
+    </HeroPanel>
   );
 }
 
@@ -149,7 +114,7 @@ function HeroBandFiles() {
       <span
         className={cn(
           SHEET,
-          "start-14 -bottom-3 hidden h-16 w-24 -rotate-6 px-3 pt-2 text-start @2xl/hero-band:block",
+          "start-14 -bottom-3 hidden h-16 w-24 -rotate-6 px-3 pt-2 text-start @2xl/hero:block",
         )}
       >
         <span className="font-serif text-lg leading-5">Aa</span>
@@ -158,7 +123,7 @@ function HeroBandFiles() {
       <span
         className={cn(
           SHEET,
-          "start-36 -bottom-5 grid h-16 w-28 rotate-3 grid-cols-3 gap-0.5 overflow-hidden p-2 @max-2xl/hero-band:start-4 @max-2xl/hero-band:w-24",
+          "start-36 -bottom-5 grid h-16 w-28 rotate-3 grid-cols-3 gap-0.5 overflow-hidden p-2 @max-2xl/hero:start-4 @max-2xl/hero:w-24",
         )}
       >
         {Array.from({ length: 9 }, (_, i) => (
@@ -174,7 +139,7 @@ function HeroBandFiles() {
       <span
         className={cn(
           SHEET,
-          "start-[38%] -bottom-6 h-14 w-24 -rotate-2 overflow-hidden bg-ink p-2 text-start @max-md/hero-band:hidden",
+          "start-[38%] -bottom-6 h-14 w-24 -rotate-2 overflow-hidden bg-ink p-2 text-start @max-md/hero:hidden",
         )}
       >
         <span className="block h-0.75 w-5 rounded-capsule bg-tag-orange" />
@@ -198,7 +163,7 @@ function HeroBandFiles() {
       <span
         className={cn(
           SHEET,
-          "end-40 -bottom-4 hidden h-16 w-20 -rotate-3 overflow-hidden @2xl/hero-band:block",
+          "end-40 -bottom-4 hidden h-16 w-20 -rotate-3 overflow-hidden @2xl/hero:block",
         )}
       >
         <span className="flex h-5 items-center justify-end bg-file-pdf-subtle px-1.5">
@@ -210,7 +175,7 @@ function HeroBandFiles() {
       <span
         className={cn(
           SHEET,
-          "end-14 -bottom-3 flex h-14 w-24 rotate-6 items-end gap-1 overflow-hidden bg-file-image-subtle p-2 @max-2xl/hero-band:end-4",
+          "end-14 -bottom-3 flex h-14 w-24 rotate-6 items-end gap-1 overflow-hidden bg-file-image-subtle p-2 @max-2xl/hero:end-4",
         )}
       >
         <span className="size-4 rounded-capsule bg-file-image-text/60" />
@@ -444,14 +409,20 @@ export function HeroBandSkeleton({
   return (
     <div
       data-slot="hero-band-skeleton"
+      data-surface=""
       aria-hidden="true"
-      className={cn(BAND, "bg-surface", className)}
+      className={cn(
+        "flex flex-col items-center gap-5 rounded-card bg-surface px-6 pt-12 pb-20",
+        NARROW,
+        className,
+      )}
       {...props}
     >
-      <div className="flex h-8 items-center justify-center">
-        <Skeleton className="h-6 w-72 max-w-full" />
-      </div>
-      <Skeleton className="mx-auto mt-6 h-12 w-full max-w-160 rounded-block" />
+      {/* The band's usual line, unseen, in the title's own type: it wraps where the title will. */}
+      <p className="skeleton-sweep w-fit max-w-full rounded-inline text-center text-page-title text-balance text-transparent select-none">
+        What are you working on?
+      </p>
+      <Skeleton className="h-12 w-full max-w-160 rounded-block" />
     </div>
   );
 }

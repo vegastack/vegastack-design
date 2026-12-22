@@ -1,10 +1,25 @@
-// @vegastack thread-row@0.185.0 sha256-ya0LCmg8jmPs+MDDRDHSbtnOtINfz0hSw6bi44P800o=
+// @vegastack thread-row@0.185.0 sha256-aU+1t53s+7Raq2M25zJ1OeeDh5sJ0u7mK9oVgtX3hOQ=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
+import {
+  CircleCheck,
+  ExternalLink,
+  LogOut,
+  MailOpen,
+  MessagesSquare,
+  MoreHorizontal,
+  Pencil,
+  Repeat,
+  RotateCcw,
+  Share2,
+  Square,
+  Star,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 
 import { AgentActivity } from "@/components/ui/agent-activity";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
@@ -52,7 +67,7 @@ import {
  * ThreadRow — one thread in a list: two lines, one status at the far right, a mark for where it
  * came from. Line 1 is the title and the time; line 2 the summary, the mark, what it produced, the
  * people and who shared or started it. An automation's thread is one row whose second line reads
- * "Last run … · Next …". Its actions (Pin, Rename, Share, Mark read or unread, Delete) open from ⋯.
+ * "Last run … · Next …". Its actions (favourites, Rename, Share, read or unread, Delete) open from ⋯.
  *
  * A conversation thread passes `state` (the same `ThreadState` as `ThreadLine`): its status glyph
  * leads the title (DS-2.43: the working ring, the amber Needs you ring, the suggested bulb, done,
@@ -112,12 +127,21 @@ export type ThreadRowOrigin =
 /** A row action the caller handles; the row draws them in its own fixed order. */
 export interface ThreadRowAction {
   /**
-   * Which action: drawn as Pin (Unpin on a pinned row), Rename, Share, Mark read (Mark unread on a
-   * read row), Delete. `read` toggles by the row's unread state — "Mark read" while any of its
-   * `status` is `unread`, "Mark unread" otherwise — so `onSelect` flips it. `mark-unread` is the
-   * one-way "Mark unread"; prefer `read`.
+   * Which action, in the menu's order: `open` Open in new tab, `pin` Add to favourites (Remove from
+   * favourites on a pinned row), `rename`, `share`, `read` Mark as unread, then `delete`, or `leave`
+   * on a thread shared with the viewer. `read` toggles by the row's unread state — "Mark as read"
+   * while any of its `status` is `unread` — so `onSelect` flips it. `mark-unread` is the one-way
+   * "Mark as unread"; prefer `read`.
    */
-  id: "pin" | "rename" | "share" | "read" | "mark-unread" | "delete";
+  id:
+    | "open"
+    | "pin"
+    | "rename"
+    | "share"
+    | "read"
+    | "mark-unread"
+    | "delete"
+    | "leave";
   /** Runs the action. */
   onSelect: () => void;
   /** Shown but not available now. @default false */
@@ -125,12 +149,14 @@ export interface ThreadRowAction {
 }
 
 const ACTION_ORDER: ThreadRowAction["id"][] = [
+  "open",
   "pin",
   "rename",
   "share",
   "read",
   "mark-unread",
   "delete",
+  "leave",
 ];
 /** The key each action is bound to by the host (shown, not bound here). */
 const ACTION_KEY: Partial<Record<ThreadRowAction["id"], string>> = {
@@ -175,7 +201,7 @@ export interface ThreadRowProps extends Omit<
   startedBy?: Person;
   /** What it produced: "3 files · 2 records changed". @default undefined */
   produced?: { files?: number; records?: number };
-  /** Pinned: Pin reads Unpin. @default false */
+  /** A favourite: the menu reads Remove from favourites. @default false */
   pinned?: boolean;
   /** The open thread. @default false */
   selected?: boolean;
@@ -269,9 +295,17 @@ export function producedLine(produced?: {
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** A moment in the caller's zone: "Today, 2:30 PM", "Dec 4, 9:00 AM". */
-function when(at: string, options: DateTimeOptions): string {
-  return formatDateTime(at, { ...options, separator: "comma" });
+/**
+ * A moment in the caller's zone: "Today, 2:30 PM", "Dec 4, 9:00 AM". Without a `clock` yet (the
+ * server and hydration, with no `referenceNow`) it is the date alone: "Today" would be two different
+ * days to a server and a browser either side of midnight.
+ */
+function when(at: string, options: DateTimeOptions, clock: boolean): string {
+  return formatDateTime(at, {
+    ...options,
+    ...(clock ? {} : { now: at, relativeDay: false }),
+    separator: "comma",
+  });
 }
 
 /**
@@ -288,15 +322,16 @@ export function automationLine(
 function automationParts(
   origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
   options: DateTimeOptions,
+  clock = true,
 ): string[] {
   const last = origin.lastRunAt
-    ? `Last run ${when(origin.lastRunAt, options)}`
+    ? `Last run ${when(origin.lastRunAt, options, clock)}`
     : "Not run yet";
   // A paused automation says so first: on a narrow row the line drops parts from its end, and
   // the state matters more than when it last ran.
   if (origin.paused) return ["Paused", last];
   const next = origin.nextRunAt
-    ? `Next ${when(origin.nextRunAt, options)}`
+    ? `Next ${when(origin.nextRunAt, options, clock)}`
     : "Not scheduled";
   return [last, next];
 }
@@ -326,6 +361,7 @@ function StatusSlot({
   options: DateTimeOptions;
   fresh: boolean;
 }) {
+  const clock = options.now !== undefined;
   switch (status.kind) {
     case "needs-you":
     case "working":
@@ -357,15 +393,18 @@ function StatusSlot({
           {/* A phone drops the time from a later day ("Until Dec 18"); the words stay whole. */}
           <span className="max-sm:hidden">Waiting until </span>
           <span className="sm:hidden">Until </span>
-          {dayDelta(status.until, options) === 0 ? (
+          {clock && dayDelta(status.until, options) === 0 ? (
             formatTimeOfDay(status.until, options)
           ) : (
             <>
               <span className="max-sm:hidden">
-                {when(status.until, options)}
+                {when(status.until, options, clock)}
               </span>
               <span className="sm:hidden">
-                {formatDate(status.until, options)}
+                {formatDate(
+                  status.until,
+                  clock ? options : { ...options, now: status.until },
+                )}
               </span>
             </>
           )}
@@ -491,7 +530,9 @@ function ThreadRow({
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
-  const parts = automation ? automationParts(automation, options) : null;
+  const parts = automation
+    ? automationParts(automation, options, now !== undefined)
+    : null;
   const second = parts ? parts.join(" · ") : summary;
   const producedWords = automation ? null : producedLine(produced);
   const ordered = actions
@@ -501,12 +542,21 @@ function ThreadRow({
   const suggested = state?.kind === "suggested" ? state : null;
   // The compact row says the state in its second line and draws no state line.
   const compact = variant === "compact" && state ? state : null;
-  // Stop, Resolve and Reopen lead ⋯, gated exactly as they were on hover: each only when the host
-  // passes its handler, and only in the state it belongs to.
-  const stateActions: { id: string; label: string; onSelect: () => void }[] =
-    [];
+  // Stop, Resolve and Reopen: each only when the host passes its handler, and only in the state it
+  // belongs to.
+  const stateActions: {
+    id: string;
+    label: string;
+    icon: LucideIcon;
+    onSelect: () => void;
+  }[] = [];
   if (state?.kind === "working" && onStop)
-    stateActions.push({ id: "stop", label: labels.stop, onSelect: onStop });
+    stateActions.push({
+      id: "stop",
+      label: labels.stop,
+      icon: Square,
+      onSelect: onStop,
+    });
   if (
     state &&
     state.kind !== "working" &&
@@ -517,80 +567,96 @@ function ThreadRow({
     stateActions.push({
       id: "resolve",
       label: labels.resolve,
+      icon: CircleCheck,
       onSelect: onResolve,
     });
   if (state?.kind === "resolved" && onReopen)
     stateActions.push({
       id: "reopen",
       label: labels.reopen,
+      icon: RotateCcw,
       onSelect: onReopen,
     });
-  const hasMenu = stateActions.length > 0 || ordered.length > 0 || !!suggested;
-  const menu = hasMenu ? (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Actions for ${name}`}
-            data-slot="thread-row-menu"
-            className="relative z-10"
-          />
-        }
-      >
-        <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
-        {stateActions.map((action) => (
+  const rowItems = (group: "open" | "row" | "end") =>
+    ordered
+      .filter((action) => actionGroup(action.id) === group)
+      .map((action) => {
+        const Icon = ACTION_ICON[action.id];
+        const key = ACTION_KEY[action.id];
+        return (
           <DropdownMenuItem
             key={action.id}
             data-action={action.id}
-            disabled={pending}
-            onClick={action.onSelect}
-          >
-            {action.label}
-          </DropdownMenuItem>
-        ))}
-        {stateActions.length > 0 && ordered.length > 0 ? (
-          <DropdownMenuSeparator />
-        ) : null}
-        {ordered.map((action) => (
-          <DropdownMenuItem
-            key={action.id}
-            data-action={action.id}
-            variant={action.id === "delete" ? "destructive" : "default"}
+            variant={group === "end" ? "destructive" : "default"}
             disabled={action.disabled}
-            aria-keyshortcuts={
-              action.id === "delete" ? "Backspace" : ACTION_KEY[action.id]
-            }
+            aria-keyshortcuts={action.id === "delete" ? "Backspace" : key}
             onClick={action.onSelect}
           >
+            <Icon aria-hidden="true" strokeWidth={1.5} />
             {ACTION_LABEL[action.id]({ pinned, unread })}
-            {ACTION_KEY[action.id] ? (
+            {key ? (
               <DropdownMenuShortcut aria-hidden="true">
-                {ACTION_KEY[action.id]}
+                {key}
               </DropdownMenuShortcut>
             ) : null}
           </DropdownMenuItem>
-        ))}
-        {suggested ? (
-          <>
-            {stateActions.length > 0 || ordered.length > 0 ? (
-              <DropdownMenuSeparator />
-            ) : null}
-            <DropdownMenuItem
-              data-action="dismiss"
-              disabled={pending || suggested.starting}
-              onClick={suggested.onDismiss}
-            >
-              {labels.dismiss}
-            </DropdownMenuItem>
-          </>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  ) : null;
+        );
+      });
+  // Open in new tab ― favourites to unread ― Stop, Resolve ― Dismiss ― Delete or Leave.
+  const menuGroups = [
+    rowItems("open"),
+    rowItems("row"),
+    stateActions.map((action) => (
+      <DropdownMenuItem
+        key={action.id}
+        data-action={action.id}
+        disabled={pending}
+        onClick={action.onSelect}
+      >
+        <action.icon aria-hidden="true" strokeWidth={1.5} />
+        {action.label}
+      </DropdownMenuItem>
+    )),
+    suggested
+      ? [
+          <DropdownMenuItem
+            key="dismiss"
+            data-action="dismiss"
+            disabled={pending || suggested.starting}
+            onClick={suggested.onDismiss}
+          >
+            {labels.dismiss}
+          </DropdownMenuItem>,
+        ]
+      : [],
+    rowItems("end"),
+  ].filter((group) => group.length > 0);
+  const menu =
+    menuGroups.length > 0 ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Actions for ${name}`}
+              data-slot="thread-row-menu"
+              className="relative z-10"
+            />
+          }
+        >
+          <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          {menuGroups.map((group, index) => (
+            <React.Fragment key={index}>
+              {index > 0 ? <DropdownMenuSeparator /> : null}
+              {group}
+            </React.Fragment>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
   const titleClass =
     "-my-0.5 min-w-0 flex-1 truncate py-0.5 text-sm font-medium text-foreground no-underline outline-none max-sm:line-clamp-2 max-sm:whitespace-normal";
   const titleWords = (
@@ -617,7 +683,7 @@ function ThreadRow({
       className={cn(
         // `group/item` lets `ItemTrailing swap` read the row's hover, focus and open menu.
         "group/thread-row group/item relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer [content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]",
-        "has-[[data-slot=thread-row-link]:focus-visible]:bg-state-hover data-selected:bg-state-selected",
+        "has-[[data-slot=thread-row-link]:focus-visible]:layer-focus data-selected:bg-state-selected",
         className,
       )}
       {...props}
@@ -654,7 +720,8 @@ function ThreadRow({
               aria-current={selected ? "page" : undefined}
               className={cn(
                 titleClass,
-                "after:absolute after:inset-0 after:content-['']",
+                // The row shows the focus, whole: the link covers it all.
+                "after:absolute after:inset-0 after:content-[''] focus-visible:bg-none",
               )}
             >
               {titleWords}
@@ -817,13 +884,36 @@ const ACTION_LABEL: Record<
   ThreadRowAction["id"],
   (row: { pinned: boolean; unread: boolean }) => string
 > = {
-  pin: ({ pinned }) => (pinned ? "Unpin" : "Pin"),
+  open: () => "Open in new tab",
+  pin: ({ pinned }) =>
+    pinned ? "Remove from favourites" : "Add to favourites",
   rename: () => "Rename",
   share: () => "Share",
-  read: ({ unread }) => (unread ? "Mark read" : "Mark unread"),
-  "mark-unread": () => "Mark unread",
+  read: ({ unread }) => (unread ? "Mark as read" : "Mark as unread"),
+  "mark-unread": () => "Mark as unread",
   delete: () => "Delete",
+  leave: () => "Leave",
 };
+
+const ACTION_ICON: Record<ThreadRowAction["id"], LucideIcon> = {
+  open: ExternalLink,
+  pin: Star,
+  rename: Pencil,
+  share: Share2,
+  read: MailOpen,
+  "mark-unread": MailOpen,
+  delete: Trash2,
+  leave: LogOut,
+};
+
+/** `open` alone, the row's own actions, then how it ends: the menu's groups around Stop and Resolve. */
+function actionGroup(id: ThreadRowAction["id"]): "open" | "row" | "end" {
+  return id === "open"
+    ? "open"
+    : id === "delete" || id === "leave"
+      ? "end"
+      : "row";
+}
 
 /**
  * A row's placeholder while the list loads: two lines at the row's height.

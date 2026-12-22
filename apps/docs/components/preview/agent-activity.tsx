@@ -23,6 +23,7 @@ import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
+import { useDateTimeNow } from "@/components/ui/relative-time";
 import { MessageSquare } from "lucide-react";
 import { ThreadRow } from "@/components/ui/thread-row";
 
@@ -99,7 +100,9 @@ export function agentActivity(): ReactNode {
                     ? "replied"
                     : run.state === "failed"
                       ? "failed"
-                      : run.state
+                      : run.state === "queued"
+                        ? "scheduled"
+                        : run.state
                 }
                 label=""
               />
@@ -143,6 +146,9 @@ export function agentActivityStates(): ReactNode {
       </div>
       <div data-activity-state="working">
         <AgentActivity state="working" label="Reading 3 files" />
+      </div>
+      <div data-activity-state="queued">
+        <AgentActivity state="queued" />
       </div>
       <div data-activity-state="needs-you">
         <AgentActivity state="needs-you" />
@@ -242,6 +248,30 @@ export function agentActivitySizes(): ReactNode {
   );
 }
 
+/** An agent on a record: its face in a state ring, with the words or on its own. */
+export function agentActivityRing(): ReactNode {
+  const sales = { name: "Sales agent" };
+  const quote = { name: "Quote check" };
+  return (
+    <Wrapper className="flex-col items-start gap-3 text-small">
+      <AgentActivity state="working" agent={sales} label="Drafting the quote" />
+      <AgentActivity
+        state="working"
+        agent={sales}
+        showName
+        label="Drafting the quote"
+      />
+      <AgentActivity state="needs-you" agent={sales} showName />
+      <AgentActivity state="queued" agent={quote} label="After Sales agent" />
+      <span className="flex items-center gap-2">
+        <AgentActivity size="mark" state="working" agent={sales} />
+        <AgentActivity size="mark" state="needs-you" agent={quote} />
+        <AgentActivity size="mark" state="idle" agent={{ name: "Atlas" }} />
+      </span>
+    </Wrapper>
+  );
+}
+
 /** In a chat list: one status per row, the real step while it works. */
 export function agentActivityInRows(): ReactNode {
   return (
@@ -295,6 +325,9 @@ export function agentActivityIdle(): ReactNode {
  * (or loops only while the state lasts), and is still under reduced motion. */
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+/** Until the browser's clock is known, so the static docs page and the browser start from the same times. */
+const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
+const HOUR = 3_600_000;
 
 /** The sidebar's chats: the busy chat's 16px face breathes and carries the presence dot; the rest are plain. */
 export function characterSidebar(): ReactNode {
@@ -425,6 +458,7 @@ export function characterWaiting(): ReactNode {
 export function characterArrived(): ReactNode {
   function Demo(): ReactNode {
     const [view, setView] = useState(1);
+    const now = Math.floor((useDateTimeNow() ?? PREVIEW_NOW) / HOUR) * HOUR;
     return (
       <div className="flex w-full max-w-160 flex-col gap-2">
         <div key={view} className="flex flex-col">
@@ -451,8 +485,8 @@ export function characterArrived(): ReactNode {
             origin={{
               kind: "automation",
               name: "Daily digest",
-              lastRunAt: ago(3_600_000),
-              nextRunAt: new Date(Date.now() + 20 * 3_600_000).toISOString(),
+              lastRunAt: new Date(now - HOUR).toISOString(),
+              nextRunAt: new Date(now + 20 * HOUR).toISOString(),
               agent: ledger,
             }}
           />

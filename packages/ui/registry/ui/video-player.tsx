@@ -1,4 +1,4 @@
-// @vegastack video-player@0.185.0 sha256-qc35gulOP0hr9tnVghKgqlxQ4bMqE4axp6A9SihAeXk=
+// @vegastack video-player@0.185.0 sha256-u2hMYD4ZDQuxcagKlvNp5z1dKFRjc+eOR7g8QC+PpGo=
 
 "use client";
 
@@ -1486,15 +1486,25 @@ export function VideoPlayer({
               attachOnInteraction();
               void playMedia().catch(() => {});
             }}
-            // While the control bar shows, `pb-16` keeps its band clear: the button centres in the
-            // picture above it, so on a short (phone-width) player it never sits on the progress bar.
+            // While the control bar shows, the bottom padding keeps its band clear, and the pins above
+            // it: the button centres in the picture that is left. A small picture takes a smaller
+            // button, and one with no room for it leaves playing to the bar's own button.
             className={cn(
-              "absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-3 p-4",
-              controlsRendered && controlsVisible && "pb-16",
+              "@container/video-start absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-3 p-2",
+              controlsRendered &&
+                controlsVisible &&
+                (markers?.length ? "pb-25" : "pb-18"),
             )}
           >
-            <span className="flex size-14 items-center justify-center rounded-capsule bg-media-scrim-strong text-media-foreground">
-              <PlayIcon className="size-6 fill-current" />
+            <span
+              className={cn(
+                "flex size-10 items-center justify-center rounded-capsule bg-media-scrim-strong text-media-foreground @md/video-start:size-14",
+                controlsRendered &&
+                  controlsVisible &&
+                  "hidden @3xs/video-start:flex",
+              )}
+            >
+              <PlayIcon className="size-4 fill-current @md/video-start:size-6" />
             </span>
             {poster || hasFrame ? null : (
               <span

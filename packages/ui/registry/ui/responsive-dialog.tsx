@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.185.0 sha256-HWlx2snwH+3C7NyNWgNJw/L9Tgt6Zee95GtcKw4vtnI=
+// @vegastack responsive-dialog@0.185.0 sha256-zwabeZOhlw/8tfhuCC0DCdzQC1J21yrB6ktUKNyeek8=
 
 "use client";
 
@@ -384,10 +384,15 @@ export interface FormDialogProps extends Omit<
    */
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   /**
-   * While saving: the primary is disabled and busy, and closing the drawer asks first, so a save
+   * While saving: the primary spins in place and takes no press, and closing the drawer asks first, so a save
    * that then fails has lost nothing. @default false
    */
   pending?: boolean;
+  /**
+   * Why the save failed, one line above the buttons, so it shows however far the body is scrolled.
+   * What was typed stays. A field's own error goes on the field. @default undefined
+   */
+  error?: React.ReactNode;
   /** The primary can't submit yet (a required field is empty). @default false */
   submitDisabled?: boolean;
   /** Something at the footer's start, such as "Open full form". @default undefined */
@@ -440,6 +445,7 @@ export function FormDialog({
   cancelLabel = "Cancel",
   onSubmit,
   pending = false,
+  error,
   submitDisabled = false,
   footerStart,
   size = "lg",
@@ -466,6 +472,8 @@ export function FormDialog({
       aria-busy={pending || undefined}
       onSubmit={(event) => {
         event.preventDefault();
+        // React's events cross portals: a form opened from inside another submits only itself.
+        event.stopPropagation();
         if (!pending) onSubmit(event);
       }}
     >
@@ -487,7 +495,19 @@ export function FormDialog({
       >
         {children}
       </parts.Body>
-      <parts.Footer data-slot="form-dialog-footer">
+      <parts.Footer
+        data-slot="form-dialog-footer"
+        className={error ? "sm:flex-wrap" : undefined}
+      >
+        {error ? (
+          <p
+            role="alert"
+            data-slot="form-dialog-error"
+            className="motion-enter-up w-full text-sm text-pretty text-destructive-text"
+          >
+            {error}
+          </p>
+        ) : null}
         {footerStart ? (
           <div className="flex min-w-0 items-center sm:me-auto">
             {footerStart}
@@ -496,11 +516,7 @@ export function FormDialog({
         <parts.Close render={<Button variant="secondary" />}>
           {cancelLabel}
         </parts.Close>
-        <Button
-          type="submit"
-          disabled={pending || submitDisabled}
-          aria-busy={pending || undefined}
-        >
+        <Button type="submit" loading={pending} disabled={submitDisabled}>
           {submitLabel}
         </Button>
       </parts.Footer>

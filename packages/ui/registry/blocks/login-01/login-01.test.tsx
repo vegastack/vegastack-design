@@ -42,3 +42,12 @@ test("login-01 shows a FieldError per empty field and focuses the first", async 
       "Enter an email address like name@example.com",
     );
 });
+
+test("a submit before the page is ready never puts the password in the address", async () => {
+  const screen = await render(<LoginForm />);
+  const form = screen
+    .getByLabelText("Password")
+    .element()
+    .closest("form") as HTMLFormElement;
+  expect(form.method).toBe("post");
+});

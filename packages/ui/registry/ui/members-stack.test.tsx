@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import geometryCss from "../../test/geometry.css?inline";
 import { expect, test } from "vitest";
 import { MembersStack } from "./members-stack";
+import { PeopleRow } from "./people-row";
 
 const sheet = document.createElement("style");
 sheet.textContent = geometryCss;
@@ -30,4 +31,24 @@ test("in a clickable row, the stack and its popover never open the row", async (
   await screen.getByText("Dev Menon").click();
   await screen.getByRole("button", { name: "Manage members" }).click();
   expect(opened).toBe(0);
+});
+
+test("a people row stays inside a phone's width, its names whole", async () => {
+  const { container } = await render(
+    <div style={{ width: 240 }}>
+      <PeopleRow
+        assignee={PEOPLE[0]}
+        contributors={[
+          { name: "Christopher Montgomery" },
+          { name: "Alexandria Fitzgerald" },
+          { name: "Quote check", kind: "agent" },
+        ]}
+        renderField={(_, trigger) => trigger}
+      />
+    </div>,
+  );
+  const row = container.querySelector("[data-slot=people-row]")!;
+  const edge = row.getBoundingClientRect().right;
+  for (const element of row.querySelectorAll("*"))
+    expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1);
 });

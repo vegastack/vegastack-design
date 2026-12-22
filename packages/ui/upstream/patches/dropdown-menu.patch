@@ -77,7 +77,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..d9e9507 100644
+index 13d14a6..43a95a2 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,90 @@
@@ -519,7 +519,7 @@ index 13d14a6..d9e9507 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +369,54 @@ function DropdownMenuSeparator({
+@@ -226,26 +369,66 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -531,6 +531,23 @@ index 13d14a6..d9e9507 100644
 +  );
  }
  
++/** Named keys that are one cap ("Esc"), as `Kbd` writes them. */
++const NAMED_KEY =
++  /^(?:esc|escape|tab|enter|return|space|del|delete|backspace|home|end|f\d{1,2})$/i;
++
++/**
++ * A shortcut string as its caps: "Ctrl+K" by its pluses, "⌘⇧K" glyph by glyph, "Esc" as one. Plain
++ * words ("Soon", "2 left") are not keys: they stay text.
++ */
++function shortcutKeys(text: string): string[] | null {
++  if (text.length > 1 && text.includes("+")) return text.split("+");
++  if (NAMED_KEY.test(text)) return [text];
++  const glyphs = Array.from(text);
++  return glyphs.length === 1 || /[^\p{L}\p{N}\p{P}\s]/u.test(text)
++    ? glyphs
++    : null;
++}
++
 +/**
 + * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
 + * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
@@ -546,12 +563,7 @@ index 13d14a6..d9e9507 100644
 +  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
 +  keys?: string | readonly string[];
 +}) {
-+  const glyphs =
-+    typeof children === "string"
-+      ? children.includes("+")
-+        ? children.split("+")
-+        : Array.from(children)
-+      : null;
++  const glyphs = typeof children === "string" ? shortcutKeys(children) : null;
    return (
      <span
        data-slot="dropdown-menu-shortcut"
@@ -581,7 +593,7 @@ index 13d14a6..d9e9507 100644
  }
  
  export {
-@@ -264,4 +435,4 @@ export {
+@@ -264,4 +447,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

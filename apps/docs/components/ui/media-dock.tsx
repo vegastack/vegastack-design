@@ -1,10 +1,11 @@
-// @vegastack media-dock@0.185.0 sha256-oywbG4rrmiT8UtKA+MlX6bBo4XfRgsVd+knjm842Av4=
+// @vegastack media-dock@0.185.0 sha256-YumNhcrVQ1g5u207z6ccuzxqyuN6AjyPXASAmOa3BLQ=
 
 "use client";
 
 import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
 import {
+  ListVideo,
   Pause,
   Play,
   RotateCcw,
@@ -13,42 +14,72 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Person } from "@/components/ui/person-avatar";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
+import { useAnnouncer } from "@/components/ui/use-announcer";
 import { MediaDockFloating } from "@/components/ui/media-dock-floating";
 import {
   MediaPlayerControls,
+  MediaSeekRail,
+  applyDefaultPlaybackRate,
   clampTime,
   formatDefaultTime,
   formatPlaybackRate,
   getMediaDuration,
   isMediaMuted,
+  playheadAnchor,
   setMediaMuted,
   useExclusivePlayback,
   useKeepsSpace,
   useMediaShortcuts,
+  useMediaSkipRanges,
+  type MediaMarker,
   type MediaPlayerControlsProps,
+  type MediaTimeline,
+  type RailChapter,
+  type RailMarker,
+  type RailRange,
 } from "@/components/ui/media-player-controls";
 
 /* ---
 MediaDock: the one player surface (DS-3.4). Three shapes:
 
 - `inline` — a bar at the foot of a column playing its own `source`; a video source shows its
-  frame above the bar at 16:9, never taller than 40% of the viewport.
+  frame above the bar at 16:9, never taller than 40% of the viewport. A source that is an element
+  playing elsewhere (`{ mediaRef }`, a video whose frame has scrolled away) gets the bar alone.
 - `floating` — the capsule of the app's one global recording: it reads `AudioPlayerProvider`
   (`audio-player-global`), which stays the one provider, so playback keeps across routes and on
   public pages. It is `MediaDockFloating` (`media-dock-floating`), which an app shell imports
   directly: that file holds no player code, and `GlobalAudioPlayer` loads the player UI only once
   a recording opens.
-- `timeline` — the clip editor's footer: play, the time, the waveform with cut stretches faded,
-  trim handles and the accent playhead, the length.
+- `timeline` — the clip editor's footer: play, the time, `MediaDockTimeline`, the length. The
+  timeline is its own file (`media-dock-timeline`) and loads only here or where an editor imports
+  it, so a page that only plays a recording never ships it.
 
 `MediaDockControls` is the full transport (chapters, pins, storyboard, captions, fullscreen) that
-`VideoPlayer` lays over its frame; `MediaDockTimeline` is the seek rail on its own, for an editor
-that runs its own clock. The media engine (`useMediaShortcuts`, one-at-a-time playback) is shared
-with the transport, so every surface keeps one key map: Space and K play, J and L skip 10 seconds,
-← and → move 5 seconds on the rail, M mutes, C comments where the surface takes comments.
+`VideoPlayer` lays over its frame. The media engine (`useMediaShortcuts`, one-at-a-time playback)
+and the rail's pins, chapters and hover card (`MediaSeekRail`) are shared with the transport, so
+every surface keeps one key map: Space and K play, J and L skip 10 seconds, ← and → move 5 seconds
+on the rail, M mutes, C comments where the surface takes comments.
+
+Every time in and out is in seconds on the media's own clock. With `skipRanges` the bar shows the
+time people hear and maps back, so a caller never converts.
 --- */
+
+const LazyTimeline = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/media-dock-timeline").then((module) => ({
+    default: module.MediaDockTimeline,
+  })),
+);
 
 /** What an inline dock plays. */
 export interface MediaDockSource {
@@ -63,20 +94,85 @@ export interface MediaDockSource {
   title?: string;
 }
 
-/** A moment on the rail: pressing its pin seeks there. */
+/** An `<audio>` or `<video>` that already plays elsewhere on the page: the dock is its bar. */
+export interface MediaDockAttachedSource {
+  /** The element. Render the dock once it is mounted; its own player loads, renews and skips. */
+  mediaRef: React.RefObject<HTMLMediaElement | null>;
+  /** The recording's name: the player's accessible name unless `label` is given. */
+  title?: string;
+}
+
+/** A moment on the rail (a comment, a reaction): pressing its pin seeks there. */
 export interface MediaDockMarker {
   /** Where, in seconds of the media's own clock. */
   at: number;
-  /** What the pin says to a screen reader and in its title ("Priya: Looks good"). */
+  /** What the pin says to a screen reader and in its tooltip ("Priya: Looks good"). */
   label: string;
+  /**
+   * Yours, handed back through `onMarkerSelect`.
+   * @default undefined
+   */
+  id?: string;
+  /**
+   * Where a comment about a whole stretch ends; the stretch shows while its pin is hovered.
+   * @default undefined
+   */
+  end?: number;
+  /**
+   * Who wrote it: the pin shows their avatar instead of a count.
+   * @default undefined
+   */
+  author?: Pick<Person, "name" | "image" | "hue">;
+  /**
+   * An emoji reaction: the pin shows the emoji.
+   * @default undefined
+   */
+  emoji?: string;
+  /**
+   * How many comments or people the pin stands for.
+   * @default 1
+   */
+  count?: number;
+  /**
+   * A resolved thread: its pin steps back.
+   * @default false
+   */
+  resolved?: boolean;
+}
+
+/** A chapter: where it starts, in seconds of the media's own clock, and its title. */
+export interface MediaDockChapter {
+  at: number;
+  title: string;
 }
 
 /** A stretch of the media, `[from, to]` in seconds. */
 export type MediaDockRange = readonly [number, number];
 
+/** What `actionsRef` offers a page that moves the player itself (a transcript line, a comment). */
+export interface MediaDockActions {
+  /**
+   * Move to `seconds`, clamped to the length. Before the length is known the move waits and lands
+   * once it is. `{ play: true }` plays from there.
+   */
+  seek(seconds: number, options?: { play?: boolean }): void;
+  /** Start playback (a lazy `src` is resolved first). */
+  play(): void;
+  /** Pause playback. */
+  pause(): void;
+}
+
 const DEFAULT_RATES: readonly number[] = [1, 1.25, 1.5, 1.75, 2, 0.75];
 /** Bars the rail draws without `peaks`: a calm, deterministic shape (no fake loudness). */
 const FLAT_PEAK = 0.3;
+const IDENTITY: MediaTimeline = {
+  toDisplay: (seconds) => seconds,
+  toMedia: (seconds) => seconds,
+};
+/** The skipping of an attached element is its own player's: nothing here to operate. */
+const NO_MEDIA: React.RefObject<HTMLMediaElement | null> = { current: null };
+/** Keeps a stretch's end on the near side of a skipped range that starts there. */
+const EDGE = 1e-6;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -101,77 +197,6 @@ function drawBars(peaks: readonly number[] | undefined, count: number) {
   });
 }
 
-/** Props accepted by `MediaDockTimeline`. */
-export interface MediaDockTimelineProps extends Omit<
-  React.ComponentPropsWithRef<"div">,
-  "children" | "onChange"
-> {
-  /** The playhead, in seconds. */
-  time: number;
-  /** The length, in seconds; `0` while unknown (the rail is then not seekable). */
-  duration: number;
-  /**
-   * Called with the seconds a press, a drag or a key on the rail asks for.
-   * @default undefined
-   */
-  onSeek?: (seconds: number) => void;
-  /**
-   * Waveform amplitudes, any count and scale; without them the rail draws flat bars.
-   * @default undefined
-   */
-  peaks?: readonly number[];
-  /**
-   * How many bars to draw.
-   * @default 110
-   */
-  bars?: number;
-  /**
-   * Stretches cut from a clip, `[from, to]` seconds: their bars fade.
-   * @default undefined
-   */
-  cuts?: readonly MediaDockRange[];
-  /**
-   * Trim handles at `[start, end]` seconds (a meeting is only trimmed). Shown when given.
-   * @default undefined
-   */
-  trim?: MediaDockRange;
-  /**
-   * Called as a trim handle moves, by drag or by ← → (1 s), Home and End.
-   * @default undefined
-   */
-  onTrimChange?: (trim: MediaDockRange) => void;
-  /**
-   * Pins above the rail; pressing one seeks to it.
-   * @default undefined
-   */
-  markers?: readonly MediaDockMarker[];
-  /**
-   * The accent playhead line (the editor).
-   * @default false
-   */
-  playhead?: boolean;
-  /**
-   * Seconds moved by ← and → on the rail.
-   * @default 5
-   */
-  arrowSeconds?: number;
-  /**
-   * The rail's accessible name.
-   * @default "Seek"
-   */
-  label?: string;
-  /**
-   * Formats the rail's spoken value.
-   * @default m:ss / h:mm:ss
-   */
-  formatTime?: (seconds: number) => string;
-  /**
-   * Names of the trim handles.
-   * @default { start: "Trim start", end: "Trim end" }
-   */
-  trimLabels?: { start: string; end: string };
-}
-
 /** Seconds at `clientX` on `element`'s width, mirrored for a right-to-left page. */
 function secondsAt(element: HTMLElement, clientX: number, duration: number) {
   const box = element.getBoundingClientRect();
@@ -181,135 +206,29 @@ function secondsAt(element: HTMLElement, clientX: number, duration: number) {
   return (rtl ? 1 - fraction : fraction) * duration;
 }
 
-/** A pointer drag on `element` reporting seconds; one capture per press. */
-function useDrag(
-  duration: number,
-  onMove: ((seconds: number) => void) | undefined,
-) {
-  const dragging = React.useRef(false);
-  return {
-    onPointerDown(event: React.PointerEvent<HTMLElement>) {
-      if (!onMove || duration <= 0 || event.button !== 0) return;
-      dragging.current = true;
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-      onMove(secondsAt(event.currentTarget, event.clientX, duration));
-    },
-    onPointerMove(event: React.PointerEvent<HTMLElement>) {
-      if (!dragging.current || !onMove) return;
-      onMove(secondsAt(event.currentTarget, event.clientX, duration));
-    },
-    onPointerUp() {
-      dragging.current = false;
-    },
-    onPointerCancel() {
-      dragging.current = false;
-    },
-  };
-}
-
-function TrimHandle({
-  edge,
-  value,
-  min,
-  max,
-  duration,
-  label,
-  formatTime,
-  onChange,
-}: {
-  edge: "start" | "end";
-  value: number;
-  min: number;
-  max: number;
-  duration: number;
-  label: string;
-  formatTime: (seconds: number) => string;
-  onChange?: (seconds: number) => void;
-}) {
-  const railRef = React.useRef<HTMLElement | null>(null);
-  const dragging = React.useRef(false);
-  const percent = duration > 0 ? (value / duration) * 100 : 0;
-  return (
-    <span
-      data-slot="media-dock-trim"
-      data-edge={edge}
-      role="slider"
-      tabIndex={0}
-      aria-label={label}
-      aria-valuemin={Math.floor(min)}
-      aria-valuemax={Math.ceil(max)}
-      aria-valuenow={Math.round(value)}
-      aria-valuetext={formatTime(value)}
-      ref={(node) => {
-        railRef.current = node?.parentElement ?? null;
-      }}
-      className="absolute -top-1 -bottom-1 z-10 w-1.5 -translate-x-1/2 cursor-ew-resize touch-none rounded-full bg-tag-yellow outline-none hit-slop rtl:translate-x-1/2 focus-visible:bg-tag-yellow/70"
-      style={{ insetInlineStart: `${percent}%` }}
-      onKeyDown={(event) => {
-        if (!onChange) return;
-        const step =
-          event.key === "ArrowLeft" || event.key === "ArrowDown"
-            ? -1
-            : event.key === "ArrowRight" || event.key === "ArrowUp"
-              ? 1
-              : 0;
-        if (step) onChange(clamp(value + step, min, max));
-        else if (event.key === "Home") onChange(min);
-        else if (event.key === "End") onChange(max);
-        else return;
-        event.preventDefault();
-        event.stopPropagation();
-      }}
-      onPointerDown={(event) => {
-        if (!onChange || event.button !== 0) return;
-        event.stopPropagation();
-        dragging.current = true;
-        event.currentTarget.setPointerCapture?.(event.pointerId);
-      }}
-      onPointerMove={(event) => {
-        const rail = railRef.current;
-        if (!dragging.current || !rail || !onChange) return;
-        onChange(clamp(secondsAt(rail, event.clientX, duration), min, max));
-      }}
-      onPointerUp={() => {
-        dragging.current = false;
-      }}
-      onPointerCancel={() => {
-        dragging.current = false;
-      }}
-    />
-  );
-}
-
 /**
- * `MediaDockTimeline` — the seek rail: waveform bars (played darker), cut stretches faded, an
- * optional accent playhead, trim handles and marker pins. Controlled: it shows `time` of
- * `duration` and reports seeks through `onSeek`, so an editor running its own clock can use it
- * on its own. The rail is a slider (← → move `arrowSeconds`, Home and End go to the ends).
- *
- * @example
- * <MediaDockTimeline time={time} duration={length} peaks={peaks} cuts={cuts} playhead onSeek={seek} />
+ * The bar's seek control: waveform bars (played darker) under a slider that reads "12:04 of 42:18,
+ * Budget". Times are the ones shown.
  */
-export function MediaDockTimeline({
+function Rail({
   time,
   duration,
-  onSeek,
   peaks,
-  bars = 110,
-  cuts,
-  trim,
-  onTrimChange,
-  markers,
-  playhead = false,
-  arrowSeconds = 5,
-  label = "Seek",
-  formatTime = formatDefaultTime,
-  trimLabels = { start: "Trim start", end: "Trim end" },
-  className,
-  ...props
-}: MediaDockTimelineProps) {
+  bars,
+  chapter,
+  formatTime,
+  onSeek,
+}: {
+  time: number;
+  duration: number;
+  peaks: readonly number[] | undefined;
+  bars: number;
+  chapter: string | undefined;
+  formatTime: (seconds: number) => string;
+  onSeek: (seconds: number) => void;
+}) {
   // As many bars as the rail fits (2px a bar, 2px apart), never more than `bars`: the whole
-  // recording always shows, so the played part, the cuts and a seek agree.
+  // recording always shows, so the played part and a seek agree.
   const [fit, setFit] = React.useState<number | null>(null);
   const observer = React.useRef<ResizeObserver | null>(null);
   const measure = React.useCallback((element: HTMLDivElement | null) => {
@@ -325,43 +244,43 @@ export function MediaDockTimeline({
     observer.current = new ResizeObserver(update);
     observer.current.observe(element);
   }, []);
-  const count = Math.max(1, Math.min(Math.floor(bars), fit ?? bars));
+  const dragging = React.useRef(false);
+  const count = Math.max(1, Math.min(bars, fit ?? bars));
   const drawn = React.useMemo(() => drawBars(peaks, count), [peaks, count]);
-  const canSeek = duration > 0 && onSeek != null;
-  const shown = clamp(time, 0, duration > 0 ? duration : 0);
-  const played = duration > 0 ? shown / duration : 0;
-  const drag = useDrag(duration, canSeek ? onSeek : undefined);
-
+  const canSeek = duration > 0;
+  const shown = clamp(time, 0, canSeek ? duration : 0);
+  const played = canSeek ? shown / duration : 0;
+  const seekAt = (event: React.PointerEvent<HTMLElement>) =>
+    onSeek(secondsAt(event.currentTarget, event.clientX, duration));
+  const release = () => {
+    dragging.current = false;
+  };
   return (
-    <div
-      data-slot="media-dock-timeline"
-      className={cn("relative flex h-7 min-w-0 flex-1 items-center", className)}
-      {...props}
-    >
+    <>
       <div
         ref={measure}
         data-slot="media-dock-rail"
         data-bars={drawn.length}
         role="slider"
         tabIndex={canSeek ? 0 : -1}
-        aria-label={label}
+        aria-label="Seek"
         aria-disabled={!canSeek || undefined}
         aria-valuemin={0}
         aria-valuemax={Math.ceil(duration)}
         aria-valuenow={Math.floor(shown)}
         aria-valuetext={
-          duration > 0
-            ? `${formatTime(shown)} of ${formatTime(duration)}`
+          canSeek
+            ? `${formatTime(shown)} of ${formatTime(duration)}${chapter ? `, ${chapter}` : ""}`
             : formatTime(shown)
         }
-        className="flex size-full cursor-pointer touch-none items-center justify-between gap-0.5 overflow-hidden rounded-mark outline-none focus-visible:bg-foreground/5 aria-disabled:cursor-default"
+        className="h-7 w-full cursor-pointer touch-none overflow-hidden rounded-mark outline-none focus-visible:bg-foreground/5 aria-disabled:cursor-default"
         onKeyDown={(event) => {
           if (!canSeek) return;
           let next: number | null = null;
           if (event.key === "ArrowLeft" || event.key === "ArrowDown")
-            next = shown - arrowSeconds;
+            next = shown - 5;
           else if (event.key === "ArrowRight" || event.key === "ArrowUp")
-            next = shown + arrowSeconds;
+            next = shown + 5;
           else if (event.key === "Home") next = 0;
           else if (event.key === "End") next = duration;
           if (next == null) return;
@@ -370,92 +289,51 @@ export function MediaDockTimeline({
           event.stopPropagation();
           onSeek(clamp(next, 0, duration));
         }}
-        {...drag}
+        onPointerDown={(event) => {
+          if (!canSeek || event.button !== 0) return;
+          dragging.current = true;
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          seekAt(event);
+        }}
+        onPointerMove={(event) => {
+          if (dragging.current) seekAt(event);
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
       >
-        {drawn.map((peak, index) => {
-          const at = (index / drawn.length) * duration;
-          const cut =
-            duration > 0 && cuts?.some(([from, to]) => at >= from && at < to);
-          const isPlayed = index / drawn.length < played;
-          return (
-            <span
-              key={index}
-              aria-hidden="true"
-              data-played={isPlayed || undefined}
-              data-cut={cut || undefined}
-              className={cn(
-                "h-[var(--bar)] w-0.5 flex-none rounded-full bg-foreground/20",
-                isPlayed && "bg-foreground/75",
-                cut && "bg-foreground/10",
-              )}
-              style={
-                { "--bar": `${Math.round(peak * 100)}%` } as React.CSSProperties
-              }
-            />
-          );
-        })}
-      </div>
-      {playhead && duration > 0 ? (
-        <span
+        <div
+          data-slot="media-dock-bars"
           aria-hidden="true"
-          data-slot="media-dock-playhead"
-          className="pointer-events-none absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-tag-blue rtl:translate-x-1/2"
-          style={{ insetInlineStart: `${played * 100}%` }}
-        />
-      ) : null}
-      {trim && duration > 0 ? (
-        <>
-          <TrimHandle
-            edge="start"
-            value={trim[0]}
-            min={0}
-            max={trim[1]}
-            duration={duration}
-            label={trimLabels.start}
-            formatTime={formatTime}
-            onChange={
-              onTrimChange
-                ? (start) => onTrimChange([start, trim[1]])
-                : undefined
-            }
-          />
-          <TrimHandle
-            edge="end"
-            value={trim[1]}
-            min={trim[0]}
-            max={duration}
-            duration={duration}
-            label={trimLabels.end}
-            formatTime={formatTime}
-            onChange={
-              onTrimChange ? (end) => onTrimChange([trim[0], end]) : undefined
-            }
-          />
-        </>
-      ) : null}
-      {markers?.length && duration > 0
-        ? markers.map((marker, index) => (
-            <Button
-              key={`${marker.at}-${index}`}
-              data-slot="media-dock-marker"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={marker.label}
-              title={marker.label}
-              className="absolute -top-3 -translate-x-1/2 rounded-full rtl:translate-x-1/2"
-              style={{
-                insetInlineStart: `${clamp(marker.at / duration, 0, 1) * 100}%`,
-              }}
-              onClick={() => onSeek?.(clamp(marker.at, 0, duration))}
-            >
+          className="flex size-full items-center justify-between gap-0.5"
+        >
+          {drawn.map((peak, index) => {
+            const isPlayed = index / drawn.length < played;
+            return (
               <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-tag-blue"
+                key={index}
+                data-played={isPlayed || undefined}
+                className={cn(
+                  "h-[var(--bar)] w-0.5 flex-none rounded-full",
+                  isPlayed ? "bg-foreground/75" : "bg-foreground/20",
+                )}
+                style={
+                  {
+                    "--bar": `${Math.round(peak * 100)}%`,
+                  } as React.CSSProperties
+                }
               />
-            </Button>
-          ))
-        : null}
-    </div>
+            );
+          })}
+        </div>
+      </div>
+      {/* Where it is, for what anchors to the playhead (`playheadAnchor`). */}
+      <span
+        aria-hidden="true"
+        data-slot="media-dock-now"
+        className="pointer-events-none absolute inset-y-0 w-0"
+        style={{ insetInlineStart: `${played * 100}%` }}
+      />
+    </>
   );
 }
 
@@ -491,20 +369,57 @@ export interface MediaDockProps extends Omit<
    */
   variant?: "inline" | "floating";
   /**
-   * What an inline dock plays.
+   * What an inline dock plays: a file, or `{ mediaRef }`, an element playing elsewhere on the page
+   * (a video whose frame has scrolled away). An attached element keeps its own speed, loading,
+   * renewal and skipping; the dock shows and moves it.
    * @default undefined
    */
-  source?: MediaDockSource;
+  source?: MediaDockSource | MediaDockAttachedSource;
   /**
-   * The editor's layout: play, time, the rail with an accent playhead, `cuts` and `trim`, length.
+   * The editor's layout: play, time, `MediaDockTimeline` with `cuts` and `trim`, length. For more
+   * (words, splits, speeds, a filmstrip) render `MediaDockTimeline` yourself.
    * @default false
    */
   timeline?: boolean;
   /**
-   * Pins on the rail; pressing one seeks there.
+   * Pins on the bar's top edge: comments (their author's face, or a count) and reactions (the
+   * emoji). Pressing one seeks there. Pins too close to tell apart share one that opens a list. A
+   * moment inside a skipped stretch has no pin.
    * @default undefined
    */
   markers?: readonly MediaDockMarker[];
+  /**
+   * Called after a pin is pressed and playback has moved to it, with the pin's box (viewport
+   * coordinates) to anchor its thread to.
+   * @default undefined
+   */
+  onMarkerSelect?: (marker: MediaDockMarker, anchor: DOMRect) => void;
+  /**
+   * Chapters: the rail breaks at each one, its hover card names the one under the pointer, and a
+   * menu on the bar jumps between them.
+   * @default undefined
+   */
+  chapters?: readonly MediaDockChapter[];
+  /**
+   * Stretches playback jumps over (an edit played before it is rendered). The time, the length,
+   * the rail, the pins and the chapters all show what people hear. A preview, not a way to hide
+   * content: the whole file still loads. For an attached element, whose own player skips them,
+   * pass the same stretches so the bar shows the same time.
+   * @default undefined
+   */
+  skipRanges?: readonly MediaDockRange[];
+  /**
+   * A stretch highlighted on the rail (what a comment is about).
+   * @default undefined
+   */
+  range?: MediaDockRange | null;
+  /**
+   * While given, a drag on the rail chooses a stretch instead of seeking and a press without a
+   * drag clears it (`null`). By keyboard, I and O set its start and end at the playhead and Escape
+   * clears it. Pass it only while a comment is being written.
+   * @default undefined
+   */
+  onRangeChange?: (range: MediaDockRange | null) => void;
   /**
    * Called after playback moves: the rail, a pin, a skip or a key.
    * @default undefined
@@ -516,7 +431,8 @@ export interface MediaDockProps extends Omit<
    */
   skipSeconds?: number;
   /**
-   * Stored waveform amplitudes for the rail (`probeAudio` from `media-probe`); never decoded here.
+   * Stored waveform amplitudes for the whole file (`probeAudio` from `media-probe`); never decoded
+   * here. Skipped stretches are left out of the drawing for you.
    * @default undefined
    */
   peaks?: readonly number[];
@@ -531,15 +447,17 @@ export interface MediaDockProps extends Omit<
    */
   trim?: MediaDockRange;
   /**
-   * Called as a trim handle moves.
+   * Called once when a trim handle is let go, or with each key step.
    * @default undefined
    */
   onTrimChange?: (trim: MediaDockRange) => void;
   /**
-   * Comment at the playhead: C, with the seconds it is at.
+   * Comment at a moment: C at the playhead, and "+ Comment" in the rail's hover card. Called with
+   * the seconds and that spot's box (viewport coordinates) to anchor the composer to; the floating
+   * capsule passes no box.
    * @default undefined
    */
-  onCommentAt?: (seconds: number) => void;
+  onCommentAt?: (seconds: number, anchor?: DOMRect) => void;
   /**
    * Mute and volume on the bar (a file's own playback, where the page has no other control for
    * them); below `sm` only the mute button shows. M mutes either way.
@@ -552,6 +470,19 @@ export interface MediaDockProps extends Omit<
    */
   playbackRates?: readonly number[];
   /**
+   * The rate playback starts at (a recording's default, or the listener's own), applied when it
+   * mounts and whenever it changes; the listener can still step to another. An attached element
+   * keeps its own.
+   * @default 1
+   */
+  defaultPlaybackRate?: number;
+  /**
+   * Called once each time the speed changes, a starting rate other than 1 included. Keep the
+   * listener's choice with it.
+   * @default undefined
+   */
+  onPlaybackRateChange?: (rate: number) => void;
+  /**
    * The player's accessible name.
    * @default source.title, then "Recording"
    */
@@ -562,8 +493,13 @@ export interface MediaDockProps extends Omit<
    */
   mediaRef?: React.Ref<HTMLMediaElement>;
   /**
-   * Renews an expired signed URL once and resumes where playback stopped; a second failure shows
-   * the error line.
+   * Seek, play and pause from outside the bar.
+   * @default undefined
+   */
+  actionsRef?: React.Ref<MediaDockActions>;
+  /**
+   * Renews an expired signed URL once and carries on from the same moment, playing only if it was;
+   * a second failure shows the error line.
    * @default undefined
    */
   onSourceExpired?: () => Promise<string>;
@@ -604,10 +540,13 @@ export interface MediaDockProps extends Omit<
  * capsule for the global recording (`floating`, on `AudioPlayerProvider`), or the clip editor's
  * timeline (`timeline`). Play, back and forward 10 seconds, the rail, the length and the speed;
  * Space and K play, J and L skip 10 seconds, ← → on the rail move 5. A video source shows its
- * frame above the bar at 16:9, at most 40vh.
+ * frame above the bar at 16:9, at most 40vh. Every time in and out is in seconds on the media's
+ * own clock.
  *
  * @example
  * <MediaDock source={{ src: signedUrl, kind: "audio", title: "Halo weekly" }} peaks={peaks} />
+ * @example
+ * <MediaDock source={{ mediaRef: videoRef, title: "Site walk" }} chapters={chapters} />
  * @example
  * <MediaDock variant="floating" />
  * @example
@@ -625,11 +564,46 @@ export function MediaDock(props: MediaDockProps) {
   return <InlineDock {...props} />;
 }
 
+/*
+ * The bar. Wide, it is one row. A phone's width can't hold the rail and everything beside it, so there
+ * the rail takes the row beside play, and under it stand the time ("0:42 / 1:30") and the buttons.
+ */
+const BAR =
+  "min-h-14 flex-wrap gap-x-2 rounded-card bg-background p-2 shadow-composer @md/media-dock:flex-nowrap @md/media-dock:py-0";
+/** The row beside play: the bar less play's 40px and the gap. */
+const BAR_RAIL = "basis-[calc(100%-var(--spacing)*12)] @md/media-dock:basis-0";
+/** Under the rail, on its edge; under play where that leaves the buttons no room. */
+const BAR_TIME =
+  "order-1 ms-2 @3xs/media-dock:ms-12 @md/media-dock:order-none @md/media-dock:ms-0";
+const BAR_LENGTH =
+  "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @md/media-dock:order-none @md/media-dock:ms-0 @md/media-dock:me-0 @md/media-dock:before:content-none";
+/** Follows the time on the second row. */
+const BAR_END = "order-1 @md/media-dock:order-none";
+
+const MEDIA_EVENTS = [
+  "play",
+  "pause",
+  "waiting",
+  "playing",
+  "canplay",
+  "timeupdate",
+  "durationchange",
+  "loadedmetadata",
+  "ratechange",
+  "volumechange",
+  "error",
+] as const;
+
 function InlineDock({
   variant: _variant,
   source,
   timeline = false,
   markers,
+  onMarkerSelect,
+  chapters,
+  skipRanges,
+  range,
+  onRangeChange,
   onSeek,
   skipSeconds = 10,
   peaks,
@@ -638,9 +612,12 @@ function InlineDock({
   onTrimChange,
   onCommentAt,
   playbackRates = DEFAULT_RATES,
+  defaultPlaybackRate = 1,
+  onPlaybackRateChange,
   volume = false,
   label,
   mediaRef,
+  actionsRef,
   onSourceExpired,
   onTimeChange,
   onPlayStateChange,
@@ -650,22 +627,28 @@ function InlineDock({
   formatTime = formatDefaultTime,
   className,
   onKeyDown,
+  ref,
   ...props
 }: MediaDockProps) {
   const media = React.useRef<HTMLMediaElement | null>(null);
+  const root = React.useRef<HTMLDivElement | null>(null);
   const [playing, setPlaying] = React.useState(false);
+  // The media's own clock; `shown` below is what people see.
   const [time, setTime] = React.useState(0);
   const [duration, setDuration] = React.useState(0);
-  const [rate, setRate] = React.useState(1);
+  const [rate, setRate] = React.useState(defaultPlaybackRate);
   const [loading, setLoading] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [muted, setMuted] = React.useState(false);
   const [level, setLevel] = React.useState(1);
   const exclusiveProps = useExclusivePlayback(exclusive);
   const keepsSpace = useKeepsSpace();
+  const { announce, Announcer } = useAnnouncer();
 
-  const src = source?.src;
-  const kind = source?.kind ?? "audio";
+  const attached = source && "mediaRef" in source ? source.mediaRef : undefined;
+  const file = source && "src" in source ? source : undefined;
+  const src = file?.src;
+  const kind = file?.kind ?? "audio";
   const name = label ?? source?.title ?? "Recording";
   const lazy = typeof src === "function";
   // A lazy source resolves once (per "Try again"); a renewal is armed once per URL.
@@ -676,6 +659,8 @@ function InlineDock({
   const generation = React.useRef(0);
   // Whether the person wants it playing: a renewal resumes only then.
   const wantsPlay = React.useRef(false);
+  // A move waiting for the length: a renewed URL's resume, or a seek before anything loaded.
+  const pendingSeek = React.useRef<number | null>(null);
   React.useEffect(() => {
     generation.current += 1;
     return () => {
@@ -687,32 +672,58 @@ function InlineDock({
     onSeek,
     onTimeChange,
     onPlayStateChange,
+    onPlaybackRateChange,
     onSourceExpired,
   });
   callbacks.current = {
     onSeek,
     onTimeChange,
     onPlayStateChange,
+    onPlaybackRateChange,
     onSourceExpired,
   };
 
-  const ensureSource = React.useCallback((): Promise<void> => {
-    const element = media.current;
-    if (!element || typeof src !== "function") return Promise.resolve();
-    if (!resolved.current) {
-      setLoading(true);
-      resolved.current = src().then((url) => {
-        if (media.current && media.current.getAttribute("src") !== url)
-          media.current.src = url;
-        return url;
-      });
-      resolved.current.catch(() => {
-        setLoading(false);
-        setFailed(true);
-      });
-    }
-    return resolved.current.then(() => undefined);
-  }, [src]);
+  // Attached first, so everything below (layout effects included) finds the element.
+  React.useLayoutEffect(() => {
+    if (attached) media.current = attached.current;
+  }, [attached]);
+
+  // Keyed on the values: an inline array changes nothing until its numbers do.
+  const skipKey = JSON.stringify(skipRanges ?? []);
+  const skipMs = React.useMemo(
+    () =>
+      (JSON.parse(skipKey) as [number, number][]).map(
+        ([from, to]) => [from * 1000, to * 1000] as [number, number],
+      ),
+    [skipKey],
+  );
+  const clock =
+    useMediaSkipRanges(attached ? NO_MEDIA : media, skipMs) ?? IDENTITY;
+
+  /** `reload` loads again even behind the URL that just failed: setting `src` always does. */
+  const ensureSource = React.useCallback(
+    (reload = false): Promise<void> => {
+      const element = media.current;
+      if (!element || typeof src !== "function") return Promise.resolve();
+      if (!resolved.current) {
+        setLoading(true);
+        resolved.current = src().then((url) => {
+          if (
+            media.current &&
+            (reload || media.current.getAttribute("src") !== url)
+          )
+            media.current.src = url;
+          return url;
+        });
+        resolved.current.catch(() => {
+          setLoading(false);
+          setFailed(true);
+        });
+      }
+      return resolved.current.then(() => undefined);
+    },
+    [src],
+  );
 
   const play = React.useCallback(() => {
     wantsPlay.current = true;
@@ -721,22 +732,33 @@ function InlineDock({
       .catch(() => setPlaying(false));
   }, [ensureSource]);
 
+  const pause = React.useCallback(() => {
+    wantsPlay.current = false;
+    media.current?.pause();
+  }, []);
+
   const toggle = React.useCallback(() => {
     const element = media.current;
     if (!element) return;
     if (element.paused) play();
-    else {
-      wantsPlay.current = false;
-      element.pause();
-    }
-  }, [play]);
+    else pause();
+  }, [pause, play]);
+
+  const commentAt = (seconds: number, anchor?: DOMRect) =>
+    onCommentAt?.(
+      seconds,
+      anchor ??
+        playheadAnchor(root.current) ??
+        root.current?.getBoundingClientRect(),
+    );
 
   const shortcuts = useMediaShortcuts({
     mediaRef: media,
     skipSeconds,
     arrowSkipSeconds: 5,
+    timeline: clock,
     onComment: onCommentAt
-      ? () => onCommentAt(media.current?.currentTime ?? 0)
+      ? () => commentAt(media.current?.currentTime ?? 0)
       : undefined,
     onTimeChange: (seconds) => {
       setTime(seconds);
@@ -744,57 +766,116 @@ function InlineDock({
     },
   });
 
+  /** To `seconds` on the media's clock. */
   const seek = React.useCallback((seconds: number) => {
     const element = media.current;
     if (!element) return;
+    // A reload under way lands here, not where it stopped.
+    if (pendingSeek.current !== null) pendingSeek.current = seconds;
     element.currentTime = clampTime(element, seconds);
     setTime(element.currentTime);
     callbacks.current.onSeek?.(element.currentTime);
   }, []);
+  /** To `seconds` on the clock people see. */
+  const seekShown = React.useCallback(
+    (seconds: number) => seek(clock.toMedia(seconds)),
+    [clock, seek],
+  );
+
+  React.useImperativeHandle(
+    actionsRef,
+    () => ({
+      seek(seconds, options) {
+        const element = media.current;
+        if (!element) return;
+        if (getMediaDuration(element) > 0) seek(seconds);
+        else {
+          const at = Math.max(0, seconds);
+          pendingSeek.current = at;
+          setTime(at);
+          // A lazy source has nothing to land on until its URL is known.
+          if (typeof src === "function") {
+            element.preload = "metadata";
+            void ensureSource().catch(() => {});
+          }
+        }
+        if (options?.play) play();
+      },
+      play,
+      pause,
+    }),
+    [ensureSource, pause, play, seek, src],
+  );
 
   const retry = () => {
     setFailed(false);
     generation.current += 1;
     renewArmed.current = true;
     resolved.current = null;
-    if (!lazy) media.current?.load();
+    if (time > 0) pendingSeek.current = time;
+    if (lazy) void ensureSource(true).catch(() => {});
+    else media.current?.load();
     play();
   };
 
-  const mediaEvents = {
-    onPlay: () => {
+  const syncDuration = (element: HTMLMediaElement) => {
+    const next = getMediaDuration(element);
+    // A reload forgets the length for a moment: the bar keeps showing it.
+    if (next > 0 || pendingSeek.current === null) setDuration(next);
+  };
+  /** `ratechange` also fires for `defaultPlaybackRate`: report the playing rate once per change. */
+  const reportedRate = React.useRef<number | null>(null);
+  const handlers = React.useRef<
+    Record<(typeof MEDIA_EVENTS)[number], (element: HTMLMediaElement) => void>
+  >(null as never);
+  handlers.current = {
+    play: () => {
+      wantsPlay.current = true;
       setPlaying(true);
       callbacks.current.onPlayStateChange?.(true);
     },
-    onPause: () => {
+    pause: () => {
+      // Never fired by a failed load, so what is still wanted then resumes.
+      wantsPlay.current = false;
       setPlaying(false);
       callbacks.current.onPlayStateChange?.(false);
     },
-    onWaiting: () => setLoading(true),
-    onPlaying: () => setLoading(false),
-    onCanPlay: () => setLoading(false),
-    onTimeUpdate: (event: React.SyntheticEvent<HTMLMediaElement>) => {
-      setTime(event.currentTarget.currentTime);
-      callbacks.current.onTimeChange?.(event.currentTarget.currentTime);
+    waiting: () => setLoading(true),
+    playing: () => setLoading(false),
+    canplay: () => setLoading(false),
+    timeupdate: (element) => {
+      // A reload reads 0 until the pending move lands: never a moment people were at.
+      if (pendingSeek.current !== null) return;
+      setTime(element.currentTime);
+      callbacks.current.onTimeChange?.(element.currentTime);
     },
-    onDurationChange: (event: React.SyntheticEvent<HTMLMediaElement>) =>
-      setDuration(getMediaDuration(event.currentTarget)),
-    onLoadedMetadata: (event: React.SyntheticEvent<HTMLMediaElement>) =>
-      setDuration(getMediaDuration(event.currentTarget)),
-    onRateChange: (event: React.SyntheticEvent<HTMLMediaElement>) =>
-      setRate(event.currentTarget.playbackRate),
-    onVolumeChange: (event: React.SyntheticEvent<HTMLMediaElement>) => {
-      setMuted(isMediaMuted(event.currentTarget));
-      setLevel(event.currentTarget.volume);
+    durationchange: syncDuration,
+    loadedmetadata: (element) => {
+      syncDuration(element);
+      const at = pendingSeek.current;
+      if (at === null) return;
+      pendingSeek.current = null;
+      element.currentTime = clampTime(element, at);
+      setTime(element.currentTime);
     },
-    onError: (event: React.SyntheticEvent<HTMLMediaElement>) => {
-      const element = event.currentTarget;
-      if (!element.getAttribute("src")) return;
+    ratechange: (element) => {
+      setRate(element.playbackRate);
+      if (reportedRate.current === element.playbackRate) return;
+      reportedRate.current = element.playbackRate;
+      callbacks.current.onPlaybackRateChange?.(element.playbackRate);
+    },
+    volumechange: (element) => {
+      setMuted(isMediaMuted(element));
+      setLevel(element.volume);
+    },
+    error: (element) => {
+      // An attached element's own player renews it and says what failed.
+      if (attached || !element.getAttribute("src")) return;
       const renew = callbacks.current.onSourceExpired;
       if (renew && renewArmed.current) {
         // An expired signed URL: renew it once and pick up where playback stopped.
         renewArmed.current = false;
-        const at = element.currentTime;
+        pendingSeek.current ??= element.currentTime;
         const seq = generation.current;
         const current = () =>
           seq === generation.current &&
@@ -805,8 +886,8 @@ function InlineDock({
           .then(
             (url) => {
               if (!current()) return;
+              // Setting `src` reloads, also when a route re-signs behind the same URL.
               element.src = url;
-              element.currentTime = at;
               if (wantsPlay.current) void element.play().catch(() => {});
             },
             () => {
@@ -820,9 +901,41 @@ function InlineDock({
     },
   };
 
+  // One set of listeners for the dock's own element and an attached one.
+  React.useLayoutEffect(() => {
+    const element = media.current;
+    if (!element) return;
+    // An attached element is already somewhere, perhaps playing.
+    setPlaying(!element.paused);
+    setTime(element.currentTime);
+    setDuration(getMediaDuration(element));
+    setMuted(isMediaMuted(element));
+    setLevel(element.volume);
+    if (attached) setRate(element.playbackRate);
+    reportedRate.current = element.playbackRate;
+    const listen = (event: Event) =>
+      handlers.current[event.type as (typeof MEDIA_EVENTS)[number]](element);
+    for (const type of MEDIA_EVENTS) element.addEventListener(type, listen);
+    return () => {
+      for (const type of MEDIA_EVENTS)
+        element.removeEventListener(type, listen);
+    };
+  }, [attached, kind]);
+
+  React.useEffect(() => {
+    const element = media.current;
+    if (!element || attached) return;
+    applyDefaultPlaybackRate(element, defaultPlaybackRate);
+    setRate(element.playbackRate);
+  }, [attached, defaultPlaybackRate, kind]);
+
   const setMedia = React.useMemo(
     () => mergeRefs<HTMLMediaElement>(media, mediaRef),
     [mediaRef],
+  );
+  const setRoot = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(root, ref),
+    [ref],
   );
 
   const nextRate = () => {
@@ -831,14 +944,105 @@ function InlineDock({
     const index = playbackRates.findIndex(
       (value) => Math.abs(value - rate) < 1e-6,
     );
-    const next = playbackRates[(index + 1) % playbackRates.length] ?? 1;
+    const next =
+      index < 0
+        ? // A default off the list (1.2×) steps to the next one up.
+          ([...playbackRates].sort((a, b) => a - b).find((v) => v > rate) ??
+          playbackRates[0]!)
+        : playbackRates[(index + 1) % playbackRates.length]!;
     element.defaultPlaybackRate = next;
     element.playbackRate = next;
   };
 
+  /* ---- the clock people see ---- */
+  const shown = clock.toDisplay(time);
+  const length = duration > 0 ? clock.toDisplay(duration) : 0;
+  const railPeaks = React.useMemo(() => {
+    if (!peaks?.length || !skipMs.length || duration <= 0) return peaks;
+    // The levels people hear: a level whose middle is skipped is left out.
+    const each = duration / peaks.length;
+    return peaks.filter((_, index) => {
+      const at = (index + 0.5) * each * 1000;
+      return !skipMs.some(([from, to]) => at >= from && at < to);
+    });
+  }, [duration, peaks, skipMs]);
+  const railChapters = React.useMemo<RailChapter[] | undefined>(
+    () =>
+      chapters?.length
+        ? [...chapters]
+            .sort((a, b) => a.at - b.at)
+            .map(({ at, title }) => ({
+              start: clock.toDisplay(at),
+              media: at,
+              title,
+            }))
+        : undefined,
+    [chapters, clock],
+  );
+  // The pins draw the transport's markers; each hands its own dock marker back.
+  const pins = React.useMemo(() => {
+    const own = new Map<MediaMarker, MediaDockMarker>();
+    const rail: RailMarker[] = [];
+    for (const marker of markers ?? []) {
+      const { at, end } = marker;
+      const place = clock.toDisplay(at);
+      // A moment inside a skipped stretch isn't on the clock people see: no pin.
+      if (!(at >= 0) || Math.abs(clock.toMedia(place) - at) > EDGE) continue;
+      const pin: MediaMarker = {
+        at_ms: at * 1000,
+        label: marker.label,
+        id: marker.id,
+        emoji: marker.emoji,
+        count: marker.count,
+        author: marker.author,
+        resolved: marker.resolved,
+      };
+      own.set(pin, marker);
+      rail.push({
+        at: place,
+        end: end != null && end > at ? clock.toDisplay(end) : undefined,
+        marker: pin,
+      });
+    }
+    return { own, rail };
+  }, [clock, markers]);
+  const railRange: RailRange | null =
+    range && range[1] > range[0]
+      ? { start: clock.toDisplay(range[0]), end: clock.toDisplay(range[1]) }
+      : null;
+  const chooseRange = (next: MediaDockRange | null) => {
+    onRangeChange?.(next);
+    announce(
+      next
+        ? `Selected ${formatTime(clock.toDisplay(next[0]))} to ${formatTime(clock.toDisplay(next[1]))}`
+        : "Selection cleared",
+    );
+  };
+  const chapterIndex = railChapters
+    ? railChapters.reduce(
+        (found, item, index) => (item.start <= shown + 0.25 ? index : found),
+        0,
+      )
+    : -1;
+  const chapter = railChapters?.[chapterIndex];
+
+  /** I, O and Escape: the keys for what a drag on the rail does. */
+  const rangeKey = (key: string): boolean => {
+    if (!onRangeChange || duration <= 0) return false;
+    const at = media.current?.currentTime ?? time;
+    if (key === "i" || key === "I") {
+      const end = range && range[1] > at ? range[1] : duration;
+      if (end > at) chooseRange([at, end]);
+    } else if (key === "o" || key === "O") {
+      const start = range && range[0] < at ? range[0] : 0;
+      if (at > start) chooseRange([start, at]);
+    } else if (key === "Escape" && range) chooseRange(null);
+    else return false;
+    return true;
+  };
+
   const shared = {
     ...exclusiveProps,
-    ...mediaEvents,
     ref: setMedia,
     src: lazy ? undefined : src,
     preload: lazy ? "none" : "metadata",
@@ -873,26 +1077,46 @@ function InlineDock({
     </Button>
   );
 
-  const readout = (seconds: number, slot: string) => (
+  const readout = (seconds: number, slot: string, className?: string) => (
     <span
       data-slot={slot}
-      className="shrink-0 text-xs text-muted-foreground tabular-nums"
+      className={cn(
+        "shrink-0 text-xs text-muted-foreground tabular-nums",
+        className,
+      )}
     >
       {formatTime(seconds)}
     </span>
   );
 
+  const rail = (
+    <Rail
+      time={shown}
+      duration={length}
+      peaks={railPeaks}
+      bars={timeline ? 180 : 110}
+      chapter={chapter?.title}
+      formatTime={formatTime}
+      onSeek={seekShown}
+    />
+  );
+
   return (
     <div
+      ref={setRoot}
       data-slot="media-dock"
       data-variant="inline"
       data-timeline={timeline || undefined}
+      data-attached={attached ? "" : undefined}
       data-state={
         failed ? "error" : loading ? "loading" : playing ? "playing" : "paused"
       }
       role="region"
       aria-label={name}
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/media-dock flex min-w-0 flex-col gap-2",
+        className,
+      )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (
@@ -912,11 +1136,12 @@ function InlineDock({
           toggle();
           return;
         }
-        if (shortcuts.runShortcut(key, "controls")) event.preventDefault();
+        if (rangeKey(key) || shortcuts.runShortcut(key, "controls"))
+          event.preventDefault();
       }}
       {...props}
     >
-      {kind === "video" ? (
+      {attached ? null : kind === "video" ? (
         <video
           {...shared}
           data-slot="media-dock-video"
@@ -930,16 +1155,15 @@ function InlineDock({
       )}
       <div
         data-slot="media-dock-bar"
-        className={cn(
-          "flex min-w-0 items-center",
-          timeline
-            ? "gap-3"
-            : "h-14 gap-2 rounded-card border border-border bg-background px-2 shadow-lg",
-        )}
+        className={cn("flex min-w-0 items-center", timeline ? "gap-3" : BAR)}
       >
         {playButton}
         {timeline ? null : (
-          <>
+          // A narrow bar gives their room to the rail, as the phone's capsule does.
+          <div
+            data-slot="media-dock-skips"
+            className="hidden shrink-0 items-center gap-2 @md/media-dock:flex"
+          >
             <Button
               data-slot="media-dock-back"
               variant="ghost"
@@ -960,24 +1184,117 @@ function InlineDock({
             >
               <RotateCw />
             </Button>
-          </>
+          </div>
         )}
-        {readout(time, "media-dock-time")}
-        <MediaDockTimeline
-          time={time}
-          duration={duration}
-          onSeek={seek}
-          peaks={peaks}
-          bars={timeline ? 180 : 110}
-          cuts={timeline ? cuts : undefined}
-          trim={timeline ? trim : undefined}
-          onTrimChange={onTrimChange}
-          markers={markers}
-          playhead={timeline}
-          formatTime={formatTime}
-          className={timeline ? "h-11" : undefined}
-        />
-        {readout(duration, "media-dock-duration")}
+        {readout(shown, "media-dock-time", timeline ? undefined : BAR_TIME)}
+        <div className={cn("min-w-0 flex-1", !timeline && BAR_RAIL)}>
+          {timeline ? (
+            <React.Suspense
+              fallback={<div className="flex h-11 items-center">{rail}</div>}
+            >
+              <LazyTimeline
+                time={time}
+                duration={duration}
+                onSeek={seek}
+                peaks={peaks}
+                cuts={cuts}
+                trim={trim}
+                onTrimChange={onTrimChange}
+                formatTime={formatTime}
+              />
+            </React.Suspense>
+          ) : (
+            <MediaSeekRail
+              surface="dock"
+              waveform
+              max={Math.max(length, 1)}
+              disabled={length <= 0}
+              label={name}
+              chapters={railChapters}
+              markers={pins.rail}
+              timeline={clock}
+              formatTime={formatTime}
+              onSeek={seekShown}
+              onMarkerSelect={(pin, anchor) => {
+                const marker = pins.own.get(pin);
+                if (marker) onMarkerSelect?.(marker, anchor);
+              }}
+              onCommentAt={
+                onCommentAt
+                  ? (at, anchor) => commentAt(clock.toMedia(at), anchor)
+                  : undefined
+              }
+              range={railRange}
+              onRangeChange={
+                onRangeChange
+                  ? (chosen) =>
+                      chooseRange(
+                        chosen
+                          ? [
+                              clock.toMedia(chosen.start),
+                              // Up to a skipped stretch, never across it.
+                              clock.toMedia(Math.max(0, chosen.end - EDGE)),
+                            ]
+                          : null,
+                      )
+                  : undefined
+              }
+            >
+              {rail}
+            </MediaSeekRail>
+          )}
+        </div>
+        {readout(
+          length,
+          "media-dock-duration",
+          timeline ? undefined : BAR_LENGTH,
+        )}
+        {railChapters && chapter && !timeline ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  data-slot="media-dock-chapters"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Chapters, now ${chapter.title}`}
+                  className={BAR_END}
+                >
+                  <ListVideo />
+                </Button>
+              }
+            />
+            <DropdownMenuContent
+              align="end"
+              side="top"
+              className="max-w-80 min-w-56"
+            >
+              <DropdownMenuRadioGroup
+                value={String(chapterIndex)}
+                onValueChange={(value: string) => {
+                  const next = railChapters[Number(value)];
+                  if (next) seek(next.media);
+                }}
+              >
+                <DropdownMenuLabel>Chapters</DropdownMenuLabel>
+                {railChapters.map((item, index) => (
+                  <DropdownMenuRadioItem
+                    key={index}
+                    value={String(index)}
+                    closeOnClick
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {item.title}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {formatTime(item.start)}
+                    </span>
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
         {volume && !timeline ? (
           <>
             <Button
@@ -987,6 +1304,7 @@ function InlineDock({
               aria-label={muted ? `Unmute ${name}` : `Mute ${name}`}
               aria-pressed={muted}
               aria-keyshortcuts="M"
+              className={BAR_END}
               onClick={() => {
                 const element = media.current;
                 if (element) setMediaMuted(element, !isMediaMuted(element));
@@ -1001,7 +1319,7 @@ function InlineDock({
               max={100}
               step={1}
               aria-label={`${name} volume`}
-              className="w-20 shrink-0 max-sm:hidden"
+              className={cn("w-20 shrink-0 max-sm:hidden", BAR_END)}
               onValueChange={(value) => {
                 const element = media.current;
                 if (!element) return;
@@ -1019,7 +1337,7 @@ function InlineDock({
             variant="ghost"
             size="sm"
             aria-label={`Playback speed ${formatPlaybackRate(rate)}`}
-            className="tabular-nums"
+            className={cn("tabular-nums", BAR_END)}
             onClick={nextRate}
           >
             {formatPlaybackRate(rate)}
@@ -1042,6 +1360,7 @@ function InlineDock({
           </Button>
         </div>
       ) : null}
+      <Announcer />
     </div>
   );
 }
@@ -1060,14 +1379,17 @@ export function MediaDockSkeleton({
     <div
       data-slot="media-dock-skeleton"
       aria-hidden="true"
-      className={cn(
-        "flex h-14 min-w-0 items-center gap-2 rounded-card border border-border bg-background px-2",
-        className,
-      )}
+      className={cn("@container/media-dock min-w-0", className)}
       {...props}
     >
-      <span className="size-10 shrink-0 rounded-full bg-muted" />
-      <span className="h-7 min-w-0 flex-1 rounded-mark bg-muted" />
+      <div className={cn("flex min-w-0 items-center", BAR)}>
+        <span className="size-10 shrink-0 rounded-full bg-muted" />
+        <span
+          className={cn("h-7 min-w-0 flex-1 rounded-mark bg-muted", BAR_RAIL)}
+        />
+        {/* The second row's room, on a narrow bar. */}
+        <span className="order-1 ms-12 h-7 w-16 @md/media-dock:hidden" />
+      </div>
     </div>
   );
 }

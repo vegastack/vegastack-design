@@ -4,6 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { MoreVertical } from "lucide-react";
 // Copied INTO apps/docs via `shadcn add @vegastack/page-header` (dogfoods the registry) → auto-scanned.
 import { FilterRow, ListFacet } from "@/components/ui/filter-row";
+import { Illustration } from "@/components/ui/illustration";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import {
   PageHeader,
@@ -290,6 +291,84 @@ export function rowPageSkeleton(): ReactNode {
       <div aria-busy>
         <RowPageSkeleton rows={4} />
       </div>
+    </Wrapper>
+  );
+}
+
+/** `ground`: a main page's title block on a still ground, with one drawing at its end. */
+export function pageHeaderGround(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <PageHeader
+        title="Spaces"
+        description="Twelve spaces. Three have something new for you."
+        actions={<Button>New space</Button>}
+        ground="mesh"
+        tone="green"
+        art={<Illustration name="sketch-spaces" />}
+      />
+    </Wrapper>
+  );
+}
+
+/** A `ground` with the list page's toolbar: the tools stay quiet, below the ground. */
+export function pageHeaderGroundToolbar(): ReactNode {
+  const [query, setQuery] = useState("");
+  return (
+    <Wrapper className="block bg-background">
+      <PageHeader
+        title="Projects"
+        description="Seven are running. Two are due this week."
+        ground="dots"
+        tone="blue"
+        art={<Illustration name="sketch-projects" />}
+        toolbar={{
+          "aria-label": "Project tools",
+          search: {
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search projects",
+          },
+          primary: <Button>New project</Button>,
+        }}
+      />
+    </Wrapper>
+  );
+}
+
+/** Four neighbours in the sidebar: different grounds and drawings, one family. */
+export function pageCharacter(): ReactNode {
+  return (
+    <Wrapper className="flex flex-col gap-8 bg-background">
+      <PageHeader
+        title="Spaces"
+        description="Twelve spaces. Three have something new for you."
+        actions={<Button>New space</Button>}
+        ground="mesh"
+        tone="green"
+        art={<Illustration name="sketch-spaces" />}
+      />
+      <PageHeader
+        title="Projects"
+        description="Seven are running. Two are due this week."
+        actions={<Button>New project</Button>}
+        ground="dots"
+        tone="blue"
+        art={<Illustration name="sketch-projects" />}
+      />
+      <PageHeader
+        title="Recordings"
+        description="Four this week. One is still being written up."
+        ground="daylight"
+        tone="pink"
+        art={<Illustration name="sketch-recordings" />}
+      />
+      <PageHeader
+        title="Products"
+        description="1,240 products in 38 families."
+        ground="grain-soft"
+        art={<Illustration name="sketch-products" />}
+      />
     </Wrapper>
   );
 }

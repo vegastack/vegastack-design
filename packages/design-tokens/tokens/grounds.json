@@ -1,0 +1,131 @@
+{
+  "$description": "The still grounds (page character, R2). One source for four readers: build-tokens writes the `surface-*` utilities between the @generated grounds markers in src/utilities.css and `DesignHero.stillGrounds` for the phone; tooling/contrast-check.mjs stacks every layer at full strength and holds the inks `text` names to 4.5:1 on the result (`hero`: hero-ink and hero-ink-muted; `card`: a card's muted words and links, at rest and hovered). A wash is a radial field: centre (x, y) and radii (w, h) in percent of the box, clear at `clear` percent; `field` is the tone's a, b or c; `mix` is how much of it is laid. `base` tints the surface.",
+  "mesh": {
+    "use": "Two pools of the tone in the top corners, under grain. For a module with a colour of its own.",
+    "text": "hero",
+    "washes": [
+      {
+        "field": "a",
+        "x": 8,
+        "y": 0,
+        "w": 90,
+        "h": 140,
+        "light": 26,
+        "dark": 24
+      },
+      {
+        "field": "b",
+        "x": 96,
+        "y": 10,
+        "w": 70,
+        "h": 120,
+        "light": 18,
+        "dark": 16
+      }
+    ],
+    "base": { "field": "b", "light": 7, "dark": 6 },
+    "clear": 70
+  },
+  "mesh-faint": {
+    "use": "The mesh under a card's own words and links: `Card pattern=\"mesh\"`.",
+    "text": "card",
+    "washes": [
+      {
+        "field": "a",
+        "x": 8,
+        "y": 0,
+        "w": 90,
+        "h": 140,
+        "light": 11,
+        "dark": 22
+      },
+      {
+        "field": "b",
+        "x": 96,
+        "y": 10,
+        "w": 70,
+        "h": 120,
+        "light": 10,
+        "dark": 20
+      }
+    ],
+    "base": { "field": "b", "light": 0, "dark": 0 },
+    "clear": 70
+  },
+  "daylight": {
+    "use": "One soft pool of light from the top edge, falling where the drawing stands. The quietest ground.",
+    "text": "hero",
+    "washes": [
+      {
+        "field": "a",
+        "x": 50,
+        "y": -10,
+        "w": 62,
+        "h": 150,
+        "light": 24,
+        "dark": 26
+      }
+    ],
+    "base": { "field": "a", "light": 4, "dark": 4 },
+    "clear": 72
+  },
+  "dots-soft": {
+    "use": "A fine dot grid that fades out before the words. For pages about structure: projects, products, files.",
+    "text": "hero",
+    "washes": [
+      {
+        "field": "a",
+        "x": 100,
+        "y": 0,
+        "w": 80,
+        "h": 130,
+        "light": 14,
+        "dark": 16
+      }
+    ],
+    "base": { "field": "a", "light": 5, "dark": 5 },
+    "clear": 72,
+    "dots": {
+      "field": "a",
+      "light": 52,
+      "dark": 42,
+      "x": 100,
+      "y": 0,
+      "w": 66,
+      "h": 150,
+      "clear": 78
+    }
+  },
+  "cover": {
+    "use": "A cover with no picture: the mesh, stronger, because no text sits on it. `arrangements` moves its two pools, so neighbours in a grid differ.",
+    "text": false,
+    "washes": [
+      {
+        "field": "a",
+        "x": 12,
+        "y": 0,
+        "w": 90,
+        "h": 140,
+        "light": 38,
+        "dark": 34
+      },
+      {
+        "field": "b",
+        "x": 95,
+        "y": 10,
+        "w": 70,
+        "h": 120,
+        "light": 22,
+        "dark": 20
+      }
+    ],
+    "base": { "field": "b", "light": 12, "dark": 10 },
+    "clear": 70,
+    "arrangements": [
+      [12, 0, 95, 10],
+      [88, 0, 10, 30],
+      [24, 100, 90, 0],
+      [70, 108, 6, 6]
+    ]
+  }
+}

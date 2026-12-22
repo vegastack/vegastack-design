@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 996,
-    "components": 382,
+    "totalRegistryItems": 1002,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -22,10 +22,10 @@
   },
   "expectedWaveCounts": {
     "Core controls": 28,
-    "Forms/editing": 68,
-    "Navigation/layout": 32,
+    "Forms/editing": 69,
+    "Navigation/layout": 33,
     "Overlays": 34,
-    "Data display": 107,
+    "Data display": 111,
     "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
@@ -132,7 +132,8 @@
       "health-picker",
       "settings-capsule",
       "choice-carousel",
-      "day-toggle-group"
+      "day-toggle-group",
+      "one-time-code-input"
     ],
     "Navigation/layout": [
       "accordion",
@@ -166,7 +167,8 @@
       "scope-tabs",
       "place-tree",
       "top-bar",
-      "settings-account-card"
+      "settings-account-card",
+      "signed-out-frame"
     ],
     "Overlays": [
       "action-bar",
@@ -246,6 +248,7 @@
       "data-cells",
       "table",
       "thumbnail",
+      "cover",
       "version-list",
       "view-tabs",
       "icon-glyph",
@@ -311,7 +314,10 @@
       "scan-review",
       "place-card",
       "update-stream",
-      "hero-band"
+      "hero-band",
+      "suggested",
+      "people-row",
+      "repeat-chip"
     ],
     "Content/marketing": [
       "alert",
@@ -629,8 +635,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -867,8 +873,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -1217,9 +1223,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "The action toolbar is one tab stop with arrow-key roving and Shift+Tab leaves it",
@@ -2114,9 +2120,9 @@
         "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Cursor paging survives resets, stale requests and regrouping without moving the reader's visible change",
@@ -2612,6 +2618,7 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/link-provider"
       ],
       "npmDependencies": [
@@ -2632,16 +2639,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": [
-                "agent-card-band",
-                "agent-card-name",
-                "agent-card-role",
-                "agent-card-week"
-              ]
+              "values": ["agent-card-action", "agent-card-frame"]
             },
             {
-              "name": "data-tone",
-              "values": []
+              "name": "data-variant",
+              "values": ["card"]
             }
           ],
           "cssVariables": []
@@ -2793,9 +2795,9 @@
         "@vegastack/agent-activity"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -3006,8 +3008,8 @@
         "@vegastack/relative-time"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "While undoing or approving, every action is disabled and a press calls nothing",
@@ -3209,9 +3211,9 @@
         "@vegastack/agent-face-anchor"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -3536,9 +3538,9 @@
         "@vegastack/agent-activity"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Reply and instruction drafts are never lost: kept while sending, on collapse, and never cut at the limit",
@@ -4043,9 +4045,9 @@
         "@vegastack/textarea"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "The submitted payload is one answer per question: options, trimmed Other text and notes",
@@ -4204,10 +4206,10 @@
       "docsSlug": "/docs/components/alert",
       "registryDependencies": ["@vegastack/button"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -4799,9 +4801,9 @@
         "@vegastack/textarea"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "An answer passes the server's choice id back unchanged; a decline sends its note",
@@ -5652,17 +5654,22 @@
         "retryLabel": "Try again",
         "seek": "Seek",
         "trimStart": "Trim start",
-        "trimEnd": "Trim end"
+        "trimEnd": "Trim end",
+        "playhead": "Playhead",
+        "selectionStart": "Selection start",
+        "selectionEnd": "Selection end",
+        "timeline": "Timeline"
       },
       "registryType": "registry:ui",
       "title": "Media Dock",
-      "summary": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "summary": "The one player: an inline bar at the foot of a column (chapters, comment and reaction pins, skipped stretches, a stretch to comment on, a video frame at 16:9 above it, or the bar alone for a video playing in its own frame), the floating capsule of the global recording on AudioPlayerProvider, and MediaDockTimeline, the clip editor's timeline in its own file (range, trim, splits, speeds, words, filmstrip, zoom); skips 10 seconds, J/K/L and Space.",
       "status": "preview",
       "since": "0.185.0",
       "family": "media",
       "wave": "Content/marketing",
       "sourceFiles": [
         "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock-timeline.tsx",
         "packages/ui/registry/ui/media-dock.tsx"
       ],
       "publicSymbols": [
@@ -5712,6 +5719,33 @@
           }
         },
         {
+          "name": "MediaDockAttachedSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockChapter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "MediaDockControls",
           "kind": "component",
           "source": "packages/ui/registry/ui/media-dock.tsx",
@@ -5732,7 +5766,7 @@
         {
           "name": "MediaDockTimeline",
           "kind": "component",
-          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
           "ref": {
             "status": "observed",
             "target": "div",
@@ -5742,7 +5776,61 @@
         {
           "name": "MediaDockTimelineProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineRange",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineView",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockClock",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSpeed",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockWord",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -5824,9 +5912,21 @@
             "global-player",
             "video",
             "muted",
-            "volume"
+            "volume",
+            "chapters",
+            "skipped-stretch",
+            "choosing-stretch",
+            "attached-element",
+            "range-selected",
+            "split",
+            "speed-range",
+            "word-lane",
+            "filmstrip",
+            "zoomed",
+            "context-menu",
+            "read-only"
           ],
-          "evidence": "Observed from the media events, the rail slider and trim sliders, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, and the floating branch on GlobalAudioPlayer."
+          "evidence": "Observed from the media events, the rail slider, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, useMediaSkipRanges, MediaSeekRail's chapters, pins and range drag, the attached-element source, the floating branch on GlobalAudioPlayer, and the timeline's range, trim, split, speed, zoom, menu and readOnly branches."
         },
         "accessibility": {
           "status": "observed",
@@ -5836,9 +5936,12 @@
             "labeled",
             "landmark-region",
             "alert",
-            "slider"
+            "slider",
+            "live-region",
+            "menu",
+            "toolbar"
           ],
-          "evidence": "The inline dock is a region named by its label; the rail and trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); the error line is role=alert."
+          "evidence": "The inline dock is a region named by its label; the rail, the playhead, the selection's edges and the trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); chapters are a menu; marking and clearing a selection are announced; the error line is role=alert."
         },
         "visual": {
           "status": "observed",
@@ -5849,7 +5952,11 @@
             "error",
             "timeline",
             "video",
-            "floating"
+            "floating",
+            "chapters",
+            "markers",
+            "range-selected",
+            "read-only"
           ],
           "evidence": "Observed from token classes and preview states."
         }
@@ -5861,7 +5968,7 @@
           "responsive-or-container-layout",
           "mobile-or-touch-mode"
         ],
-        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
+        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the skip buttons leave a bar narrower than 28rem; the timeline's tools wrap and its track scrolls inside itself when zoomed; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
       },
       "motion": {
         "status": "not-applicable",
@@ -5876,9 +5983,14 @@
       "registryDependencies": [
         "@vegastack/audio-player",
         "@vegastack/button",
+        "@vegastack/context-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/media-player-controls",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -5889,13 +6001,23 @@
         "Play, the skips (10 s on the buttons and J/L), the rail (5 s on the arrows), pins and speed act on the real media time",
         "Space and K play from any control in the dock; the rail owns the arrows",
         "A lazy source resolves once on the first play and an expired URL is renewed once",
-        "The timeline reports seeks and trim moves within the length and the other handle",
+        "Skipped stretches leave the time, the length, the pins and every seek: both edges are one moment, and callbacks stay on the media's own clock",
+        "An expired source resumes at the second it stopped, playing only if it was",
+        "An attached element is shown and moved, never loaded, renewed or skipped by the dock",
+        "A page that only plays loads no timeline code",
+        "Every timeline drag has a key: range by I and O, handles by a frame or a second",
+        "A trim stays within the length and the shortest clip, reports once per drag, and a cancelled drag reports nothing",
+        "A drag selects across a split; a click between splits picks the part inside the trim",
+        "Read-only seeks and changes nothing",
         "The floating dock is the provider's one recording",
         "A renewal that lands after the dock closed, its source changed or Try again neither loads nor plays",
         "The floating capsule takes K, J, L, the arrows and C while focus is in it",
         "The rail draws only the bars that fit; a video frame stays 16:9 under the 40vh cap"
       ],
-      "testFiles": ["packages/ui/registry/ui/media-dock.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/media-dock-timeline.test.tsx",
+        "packages/ui/registry/ui/media-dock.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -5918,28 +6040,23 @@
         "MediaDockTimeline": {
           "attributes": [
             {
-              "name": "data-bars",
-              "values": []
-            },
-            {
-              "name": "data-cut",
-              "values": []
-            },
-            {
-              "name": "data-played",
+              "name": "data-readonly",
               "values": []
             },
             {
               "name": "data-slot",
               "values": [
-                "media-dock-marker",
-                "media-dock-playhead",
-                "media-dock-rail",
-                "media-dock-timeline"
+                "media-dock-filmstrip",
+                "media-dock-range",
+                "media-dock-speeds",
+                "media-dock-split",
+                "media-dock-timeline",
+                "media-dock-timeline-view",
+                "media-dock-track"
               ]
             }
           ],
-          "cssVariables": ["--bar"]
+          "cssVariables": ["--strip"]
         },
         "MediaDockSkeleton": {
           "attributes": [
@@ -6527,9 +6644,9 @@
         "@vegastack/use-file-drop"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Remove calls onRemove and closes; a rejection keeps the dialog open with its message",
@@ -6818,9 +6935,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Open merges with a router link: the caller's href wins and both click handlers run"
@@ -6985,9 +7102,9 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@base-ui/react@^1.6.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -7812,9 +7929,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": ["The round tick reports the toggled done state"],
       "testFiles": ["packages/ui/registry/ui/board-card.test.tsx"],
@@ -7889,6 +8006,491 @@
             {
               "name": "data-surface",
               "values": [""]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "suggested",
+      "phone": "planned",
+      "copy": {
+        "start": "Start",
+        "dismiss": "Dismiss",
+        "suggested": "Suggested",
+        "collapse": "Collapse",
+        "needsYou": "Needs you"
+      },
+      "registryType": "registry:ui",
+      "title": "Suggested",
+      "summary": "What an agent proposes on the Tasks board: a dashed card with who proposed it, why, its place, Start and Dismiss; the quiet lane they sit in, which folds to a rail saying how many wait; and the Needs you chip that quietens the rest of the board.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/suggested.tsx"],
+      "publicSymbols": [
+        {
+          "name": "NeedsChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NeedsChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedRail",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedRailProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "folded",
+            "empty",
+            "pending-start",
+            "pending-dismiss",
+            "faded",
+            "needs-pressed",
+            "needs-zero"
+          ],
+          "evidence": "packages/ui/registry/ui/suggested.tsx + packages/ui/registry/ui/suggested.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "group-named-by-title",
+            "focus-follows-fold",
+            "toggle-pressed"
+          ],
+          "evidence": "packages/ui/registry/ui/suggested.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "folded", "faded", "pressed", "loading"],
+          "evidence": "packages/ui/registry/ui/suggested.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The title and reason stop at two lines and the place truncates; the rail is 40px wide."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/suggested",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/person-avatar",
+        "@vegastack/toggle",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "suggested",
+      "dataAttributes": {
+        "SuggestedCard": {
+          "attributes": [
+            {
+              "name": "data-faded",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "suggested-card",
+                "suggested-card-by",
+                "suggested-card-place",
+                "suggested-card-reason",
+                "suggested-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SuggestedRail": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["suggested-lane", "suggested-rail"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "NeedsChip": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["needs-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "Keyboard focus moves between the rail and the fold button when the lane folds or opens",
+        "A press in flight can't run twice, and a faded card takes no input"
+      ],
+      "testFiles": ["packages/ui/registry/ui/suggested.test.tsx"]
+    },
+    {
+      "name": "people-row",
+      "phone": "AppPeopleRow",
+      "copy": {
+        "assignee": "Assignee",
+        "nobody": "Nobody",
+        "contributors": "Contributors",
+        "add": "Add"
+      },
+      "registryType": "registry:ui",
+      "title": "People Row",
+      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, agents wear their state ring, and it wraps instead of clipping.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/people-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PeopleRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowContributor",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowField",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "assigned",
+            "nobody",
+            "contributors",
+            "overflow",
+            "empty",
+            "read-only",
+            "editable",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-field-buttons", "read-only-img-name"],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "agent-ring", "loading"],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The groups wrap as whole pairs; a long name truncates inside its chip."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/people-row",
+      "registryDependencies": [
+        "@vegastack/agent-activity",
+        "@vegastack/button",
+        "@vegastack/members-stack",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "people-row",
+      "dataAttributes": {
+        "PeopleRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["people-row"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PeopleRowSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["people-row-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "repeat-chip",
+      "phone": "AppRepeatChip",
+      "copy": {
+        "none": "Doesn't repeat",
+        "live": "Repeats",
+        "stopped": "Stopped repeating",
+        "ended": "Ended"
+      },
+      "registryType": "registry:ui",
+      "title": "Repeat Chip",
+      "summary": "A task's repeat in words and the trigger that changes it: doesn't repeat, the rule in a sentence, stopped (amber, it needs someone), or ended.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/repeat-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RepeatChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RepeatChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RepeatFace",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["none", "live", "stopped", "ended"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-button"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "muted", "stopped-amber"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The sentence truncates; the chip is never wider than its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/repeat-chip",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "repeat-chip",
+      "dataAttributes": {
+        "RepeatChip": {
+          "attributes": [
+            {
+              "name": "data-face",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["repeat-chip"]
             }
           ],
           "cssVariables": []
@@ -8580,9 +9182,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Sibling menu opens with Enter, arrows move, and Enter reports the picked sibling",
@@ -10151,9 +10753,9 @@
         "@vegastack/agent-activity"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -10308,9 +10910,9 @@
       "docsSlug": "/docs/components/chat-chip",
       "registryDependencies": ["@vegastack/button"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -10854,9 +11456,9 @@
         "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -11797,8 +12399,8 @@
       "docsSlug": "/docs/components/typing-placeholder",
       "registryDependencies": ["@vegastack/use-media-query"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -12197,9 +12799,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Number keys pick items (incl. the hidden selected one) and close; disabled shortcuts do nothing",
@@ -12405,9 +13007,9 @@
         "@vegastack/file-kind"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -12586,9 +13188,9 @@
         "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Approve fires once per plan version and holds every action until the state changes",
@@ -12770,9 +13372,9 @@
         "@vegastack/textarea"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Number keys pick, arrows rove (reaching Other), Enter picks and moves on, then submits",
@@ -12978,9 +13580,9 @@
         "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Only offered choices are drawn; Allow once and Always answer once with the right id, then hold",
@@ -14316,11 +14918,15 @@
         "exportThread": "Export thread",
         "saveTo": "Save to…",
         "threadDetails": "Thread details",
-        "threadActions": "Thread actions"
+        "threadActions": "Thread actions",
+        "markAsUnread": "Mark as unread",
+        "stop": "Stop",
+        "resolve": "Resolve",
+        "reopen": "Reopen"
       },
       "registryType": "registry:ui",
       "title": "Thread Actions Menu",
-      "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
+      "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Mark as unread · Stop · Resolve · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
       "status": "preview",
       "since": "0.183.0",
       "family": "chat",
@@ -14366,7 +14972,10 @@
             "shared",
             "favourite",
             "notify-on",
-            "items-gated-by-callback"
+            "items-gated-by-callback",
+            "working",
+            "resolved",
+            "host-rows"
           ],
           "evidence": "packages/ui/registry/ui/thread-actions-menu.tsx"
         },
@@ -15289,9 +15898,9 @@
         "@vegastack/thread-block"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Thread answers go once, keyed by question id; a skipped question has no key, and Skip with nothing answered skips them all",
@@ -16385,9 +16994,9 @@
       "docsSlug": "/docs/components/chat-skeleton",
       "registryDependencies": ["@vegastack/button", "@vegastack/skeleton"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -16722,9 +17331,9 @@
         "@vegastack/status-glyph"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -17081,9 +17690,9 @@
         "@vegastack/task-list"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -17380,9 +17989,9 @@
         "@vegastack/inline-chip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Edit and file callbacks fire for the right targets",
@@ -17728,9 +18337,9 @@
         "@vegastack/inline-chip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -18821,9 +19430,9 @@
       "docsSlug": "/docs/components/choice-card",
       "registryDependencies": ["@vegastack/field", "@vegastack/radio-group"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Choice cards act as radios: a click anywhere chooses, arrows move, the right value is reported"
@@ -19325,10 +19934,10 @@
         "@vegastack/use-overflow"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "hast-util-to-jsx-runtime@^2.3.6",
-        "lowlight@^3.3.0"
+        "lowlight@^3.3.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -19447,8 +20056,8 @@
       "registryDependencies": ["@vegastack/disclosure-trigger"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
         "lucide-react@^1.47.0",
+        "@vegastack/design-tokens@^0.46.0",
         "@vegastack/design@^0.46.0"
       ],
       "invariants": [
@@ -20698,9 +21307,9 @@
         "@vegastack/toggle-group"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Visible chips and the More menu report the picked scope and Include archived",
@@ -21360,9 +21969,9 @@
         "@vegastack/toggle-group"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Drafts are never lost: Escape, posting, remounts, order toggles and collapsed threads keep text",
@@ -21714,9 +22323,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A toggle chip flips aria-pressed by click and by keyboard"
@@ -22306,8 +22915,8 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -22467,8 +23076,8 @@
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -23786,10 +24395,10 @@
         "@vegastack/link-provider"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "lucide-react@^1.47.0",
-        "@base-ui/react@^1.6.0"
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
@@ -24043,9 +24652,9 @@
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Next, previous and page numbers request the right page; the current or an edge page requests nothing",
@@ -25662,9 +26271,9 @@
         "@vegastack/relative-time"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A preset resolves to the workspace's days and compare toggles",
@@ -25822,9 +26431,9 @@
         "@vegastack/use-async-search"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A chosen folder or space reports the exact destination; a refused destination cannot be picked",
@@ -26368,9 +26977,9 @@
       "docsSlug": "/docs/components/digest-group",
       "registryDependencies": ["@vegastack/button", "@vegastack/item"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -27523,9 +28132,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Find bar: Enter and Shift+Enter step once each, Escape closes, no matches steps nowhere",
@@ -29545,8 +30154,8 @@
         "@vegastack/use-overflow"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Enter commits, Escape cancels, an unchanged value never saves",
@@ -29749,9 +30358,9 @@
       "docsSlug": "/docs/components/effect-pill",
       "registryDependencies": ["@vegastack/badge"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -30116,10 +30725,10 @@
       "registryDependencies": ["@vegastack/illustration"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -31180,9 +31789,9 @@
         "@vegastack/select"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Editors commit on Enter/Tab, cancel on Escape, never commit during IME, and move as a spreadsheet does",
@@ -31778,9 +32387,9 @@
         "@vegastack/media-dock"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A click on the preview opens the viewer; Retry reads again after a failure",
@@ -32177,12 +32786,12 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "lucide-react@^1.47.0",
         "mammoth@1.13.0",
         "pdfjs-dist@^6.3.289",
-        "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+        "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "parseCsv handles quotes, escapes, embedded line breaks, sniffed delimiters and stops at maxRows",
@@ -34073,9 +34682,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Tree keyboard map: arrows, Home/End, typeahead, roving tab stop; Enter opens via href or onOpen",
@@ -34835,9 +35444,9 @@
       "docsSlug": "/docs/components/health-indicator",
       "registryDependencies": [],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -35232,9 +35841,9 @@
         "@vegastack/date-time"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Ask AI receives the chart payload; CSV on custom content is called without a payload",
@@ -36268,9 +36877,9 @@
       "docsSlug": "/docs/components/data-cells",
       "registryDependencies": ["@vegastack/chart-format"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -36403,9 +37012,9 @@
       "docsSlug": "/docs/components/number-cells",
       "registryDependencies": ["@vegastack/chart-format"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -36936,9 +37545,9 @@
         "@vegastack/notification-dot"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -37373,7 +37982,7 @@
       "copy": {
         "inbox": "Inbox",
         "closeLabel": "Close inbox",
-        "endLabel": "You’re all caught up",
+        "endLabel": "Nothing needs you right now.",
         "loadingMoreNotifications": "Loading more notifications",
         "tryAgain": "Try again",
         "inboxSettings": "Inbox settings",
@@ -38165,9 +38774,9 @@
         "@vegastack/meta-line"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -38354,9 +38963,9 @@
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -38486,9 +39095,9 @@
       "docsSlug": "/docs/components/info-hint",
       "registryDependencies": ["@vegastack/button", "@vegastack/popover"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Escape closes the hint and returns focus; keyboard focus opens it without stealing focus",
@@ -38812,9 +39421,9 @@
         "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "onOpen takes a plain click and Enter but never a modifier click; keys reach the caller's onKeyDown",
@@ -38940,9 +39549,9 @@
       "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "class-variance-authority@^0.7.1"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -40023,9 +40632,9 @@
         "@vegastack/truncated-text"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -40639,9 +41248,9 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@base-ui/react@^1.6.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "/ focuses the search and F opens the filter row",
@@ -41633,9 +42242,9 @@
       ],
       "npmDependencies": [
         "marked@^17.0.1",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Raw HTML, scripts and javascript: links never execute; remote images and embeds load only if allowed",
@@ -42169,17 +42778,18 @@
       "engines": [],
       "docsSlug": "/docs/components/media-card",
       "registryDependencies": [
-        "@vegastack/thumbnail",
-        "@vegastack/card",
         "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/file-kind",
         "@vegastack/skeleton",
+        "@vegastack/thumbnail",
         "@vegastack/truncated-text"
       ],
       "npmDependencies": [
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@base-ui/react@^1.6.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -42275,6 +42885,60 @@
         {
           "name": "MediaShortcutScope",
           "kind": "type",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaSeekRail",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A rail around the caller's own slider; it takes no ref."
+          }
+        },
+        {
+          "name": "MediaSeekRailProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaRailSurface",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailChapter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailMarker",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailRange",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
           "ref": {
             "status": "not-applicable",
@@ -42566,6 +43230,37 @@
       },
       "previewModule": "media-player-controls",
       "dataAttributes": {
+        "MediaSeekRail": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-media-comment-at",
+              "values": [""]
+            },
+            {
+              "name": "data-selecting",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "media-player-progress",
+                "media-player-range",
+                "media-player-range-select",
+                "media-player-seek-area",
+                "media-player-seek-preview"
+              ]
+            },
+            {
+              "name": "data-variant",
+              "values": ["default", "overlay"]
+            }
+          ],
+          "cssVariables": []
+        },
         "MediaPlayerControls": {
           "attributes": [
             {
@@ -42775,9 +43470,9 @@
       "docsSlug": "/docs/components/meeting-icon",
       "registryDependencies": ["@vegastack/spinner"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -43273,9 +43968,9 @@
         "@vegastack/avatar"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -43442,6 +44137,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "membersTuck",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/members-stack.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -43515,9 +44219,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "In a clickable row, the members stack and its popover never open the row"
@@ -43665,9 +44369,9 @@
         "@vegastack/inline-chip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": ["Undo and Edit act on the note they belong to"],
       "testFiles": ["packages/ui/registry/ui/memory-group.test.tsx"],
@@ -45158,9 +45862,9 @@
         "@vegastack/reactions"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Status and notice lines stay silent unless marked live, so a log never double-announces",
@@ -45970,6 +46674,8 @@
                 "section-header",
                 "section-header-action",
                 "section-header-count",
+                "section-header-description",
+                "section-header-group",
                 "section-header-title"
               ]
             }
@@ -46139,9 +46845,9 @@
         "@vegastack/date-picker"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Keyboard reorder reports the new neighbours; done toggles and Add report the right values",
@@ -46320,9 +47026,9 @@
         "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Number keys pick a model, Escape closes, and the shortcut opens Effort on the current level"
@@ -47866,7 +48572,7 @@
     },
     {
       "name": "page-header",
-      "phone": "n/a",
+      "phone": "AppGroundHeader",
       "copy": {
         "backLabel": "Go back"
       },
@@ -47954,9 +48660,40 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "ground",
+            "values": [
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ],
+            "evidence": "packages/ui/registry/ui/page-header.tsx: the `ground` prop"
+          },
+          {
+            "name": "tone",
+            "values": [
+              "accent",
+              "lilac",
+              "warm",
+              "blue",
+              "cyan",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "pink",
+              "magenta",
+              "purple"
+            ],
+            "evidence": "packages/ui/registry/ui/page-header.tsx: the `tone` prop"
+          }
+        ],
+        "rationale": "Quiet by default; `ground` sits the title block on one of HeroSurface's grounds, held still."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -47997,6 +48734,7 @@
       "docsSlug": "/docs/components/page-header",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/hero-surface",
         "@vegastack/truncated-text",
         "@vegastack/link-provider",
         "@vegastack/item",
@@ -48026,13 +48764,19 @@
         "PageHeader": {
           "attributes": [
             {
+              "name": "data-ground",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "page-header",
                 "page-header-actions",
+                "page-header-art",
                 "page-header-back",
                 "page-header-breadcrumb",
                 "page-header-description",
+                "page-header-ground",
                 "page-header-meta",
                 "page-header-tabs",
                 "page-header-title",
@@ -48051,6 +48795,10 @@
             {
               "name": "data-slot",
               "values": ["page-header-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -48940,9 +49688,9 @@
         "@vegastack/use-platform"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Escape closes and returns focus to the row; a field inside keeps its own Escape",
@@ -49290,9 +50038,9 @@
         "@vegastack/select"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Single and multiple picks report the right option; multiple keeps the popover open",
@@ -49476,9 +50224,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Keyboard: Enter opens on the first level, arrows move, Enter picks the level",
@@ -49717,9 +50465,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A pick reaches onChange with the row id, limited to allowedValues",
@@ -50001,9 +50749,9 @@
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -50423,9 +51171,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Inside NoNameCards a name is plain text, never a button nested in a link"
@@ -51127,9 +51875,9 @@
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "While busy, the pressed answer spins and the others are disabled (no double answer)",
@@ -51643,9 +52391,9 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "class-variance-authority@^0.7.1"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -53254,9 +54002,9 @@
         "@vegastack/skeleton"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Clicking a pill toggles that emoji; a pending toggle ignores repeat clicks",
@@ -53449,9 +54197,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "The strip is one Tab stop; arrows, Home and End rove between the cards",
@@ -53809,9 +54557,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -54263,9 +55011,9 @@
         "@vegastack/empty"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -54799,8 +55547,8 @@
         "@vegastack/truncated-text"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "onRename edits the title in place and saves on Enter",
@@ -55383,10 +56131,10 @@
         "@vegastack/use-view-transition"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
         "lucide-react@^1.47.0",
-        "@base-ui/react@^1.6.0"
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "The panel toggle and Cmd+. hide and show the panel and report each choice",
@@ -56071,10 +56819,10 @@
         "@vegastack/use-async-search"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
         "lucide-react@^1.47.0",
         "cmdk@^1.1.1",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Search, kind filter and recents pick the right record; records with a reason can't be picked",
@@ -56834,8 +57582,8 @@
       "docsSlug": "/docs/components/request-status-chip",
       "registryDependencies": ["@vegastack/status-chip"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -57113,9 +57861,9 @@
         "@vegastack/resource-kind"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A resource opens as a new-tab link with rel=noopener",
@@ -57388,9 +58136,9 @@
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
@@ -57423,6 +58171,7 @@
               "values": [
                 "form-dialog",
                 "form-dialog-body",
+                "form-dialog-error",
                 "form-dialog-footer",
                 "form-dialog-form"
               ]
@@ -57599,9 +58348,9 @@
         "@vegastack/link-provider"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A click marks the tab pending at once; modified clicks and the current tab start nothing",
@@ -57791,9 +58540,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -57975,8 +58724,8 @@
         "@vegastack/agent-activity"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Long runs stay within a small DOM budget until a fold is opened",
@@ -58275,8 +59024,8 @@
         "@vegastack/use-overflow"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "An error is announced only when it appears after loading, never at first paint",
@@ -61503,8 +62252,8 @@
         "@vegastack/icon-tile"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
         "lucide-react@^1.47.0",
+        "@vegastack/design-tokens@^0.46.0",
         "@vegastack/design@^0.46.0"
       ],
       "invariants": [
@@ -62375,9 +63124,9 @@
         "@vegastack/scroll-area"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.46.0",
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.46.0",
         "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
@@ -62575,6 +63324,15 @@
           ],
           "cssVariables": []
         },
+        "ShellBottomBarItem": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shell-bottombar-dot"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ShellController": {
           "attributes": [
             {
@@ -62736,8 +63494,8 @@
       "docsSlug": "/docs/components/shell-assistant",
       "registryDependencies": [],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -63232,8 +63990,8 @@
       "docsSlug": "/docs/guides/components",
       "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -63448,8 +64206,8 @@
         "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Plain-key shortcuts never fire while typing; chords do",
@@ -64203,9 +64961,9 @@
         "@vegastack/logo"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "[[n]] citations link to page n by title; numbers past the list stay plain text"
@@ -64422,9 +65180,9 @@
         "@vegastack/popover"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "SpacePicker picks the chosen space and refuses a disabled row"
@@ -65124,9 +65882,9 @@
       "docsSlug": "/docs/components/status-glyph",
       "registryDependencies": [],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -65844,9 +66602,9 @@
       "registryDependencies": ["@vegastack/button", "@vegastack/progress"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "class-variance-authority@^0.7.1"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Only revisitable steps become buttons when navigable, and they work from the keyboard",
@@ -66843,9 +67601,9 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Arrow keys follow orientation and reading direction; disabled tabs cannot be activated",
@@ -67503,9 +68261,9 @@
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Folds open in place and focused rows keep focus or hand it to the header as the list moves",
@@ -67707,8 +68465,8 @@
         "@tiptap/react@^3",
         "@tiptap/starter-kit@^3",
         "@tiptap/suggestion@^3",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Tokens round-trip as {{id}}; an unchanged value is never emitted; Backspace removes a chip whole",
@@ -68637,11 +69395,11 @@
         "@tiptap/react@^3",
         "@tiptap/suggestion@^3",
         "@tiptap/y-tiptap@^3.0.9",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "lucide-react@^1.47.0",
         "y-protocols@^1.0.7",
-        "yjs@^13.6.33"
+        "yjs@^13.6.33",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
@@ -68732,18 +69490,19 @@
     },
     {
       "name": "agent-activity",
-      "phone": "planned",
+      "phone": "AppAgentActivity",
       "copy": {
         "idle": "Ready",
         "thinking": "Thinking",
         "working": "Working",
         "needsYou": "Needs you",
         "done": "Done",
-        "failed": "Didn't finish"
+        "failed": "Didn't finish",
+        "queued": "Queued"
       },
       "registryType": "registry:ui",
       "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
+      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.",
       "status": "preview",
       "since": "0.174.0",
       "family": "chat",
@@ -68832,6 +69591,7 @@
               "idle",
               "thinking",
               "working",
+              "queued",
               "needs-you",
               "done",
               "failed"
@@ -68845,10 +69605,10 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["dot", "inline", "face"]
+            "values": ["dot", "inline", "mark", "face"]
           }
         ],
-        "rationale": "A bare mark, the mark with words, or the agent's face, breathing with a presence dot."
+        "rationale": "A bare dot, the mark with words, the agent's face in its state ring, or the face at work, breathing with a presence dot."
       },
       "states": {
         "behavior": {
@@ -68862,7 +69622,8 @@
             "done-settle",
             "failed",
             "arrived",
-            "step-change"
+            "step-change",
+            "queued"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
         },
@@ -68885,7 +69646,8 @@
             "done",
             "failed",
             "face",
-            "reduced-motion-still-mark"
+            "reduced-motion-still-mark",
+            "state-ring"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
         }
@@ -68912,8 +69674,9 @@
         "@vegastack/agent-face-anchor"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -69044,8 +69807,8 @@
       "docsSlug": "/docs/components/text-spinner",
       "registryDependencies": [],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -69150,9 +69913,9 @@
       "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "class-variance-authority@^0.7.1"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Controlled value and onChange work through Field.Control",
@@ -69273,9 +70036,9 @@
       "docsSlug": "/docs/components/thumbnail",
       "registryDependencies": ["@vegastack/file-kind", "@vegastack/file-tile"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -69317,6 +70080,137 @@
                 "thumbnail-placeholder",
                 "thumbnail-type"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "preview",
+      "since": "0.184.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "cover",
+      "phone": "AppCover",
+      "title": "Cover",
+      "summary": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/cover.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Cover",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverShape",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "shape",
+            "values": ["tile", "band"],
+            "evidence": "packages/ui/registry/ui/cover.tsx: the `shape` prop"
+          },
+          {
+            "name": "pattern",
+            "values": ["grain", "dots", "iso", "none"],
+            "evidence": "packages/ui/registry/ui/cover.tsx: the `pattern` prop"
+          }
+        ],
+        "rationale": "A tile in a grid, a band across a card."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "As wide as its box: a tile is 4:3, a band is 104px high."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["image", "loading", "art", "ground"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["decorative", "labelled-image"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A picture: it fills whatever box the host gives it."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "A cover never moves."
+        }
+      },
+      "docsSlug": "/docs/components/cover",
+      "previewModule": "cover",
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/thumbnail"],
+      "npmDependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "dataAttributes": {
+        "Cover": {
+          "attributes": [
+            {
+              "name": "data-arrangement",
+              "values": []
+            },
+            {
+              "name": "data-hue",
+              "values": []
+            },
+            {
+              "name": "data-shape",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["cover", "cover-art"]
             }
           ],
           "cssVariables": []
@@ -69610,9 +70504,9 @@
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Rows are one Tab stop: arrows move, Enter opens",
@@ -69938,9 +70832,9 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "class-variance-authority@^0.7.1"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "close, update and promise drive the same toast through its states",
@@ -70636,9 +71530,9 @@
         "@vegastack/tooltip"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A pick goes to the right row or class id, only among answersAllowed",
@@ -71527,9 +72421,9 @@
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Closing while active asks first; confirming cancels, and focus returns to the close button",
@@ -71829,9 +72723,9 @@
         "@vegastack/version-list"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Resizing flips the layout and keeps focus",
@@ -72283,10 +73177,10 @@
         "@vegastack/media-dock"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "lucide-react@^1.47.0",
-        "hls.js@1.7.4"
+        "hls.js@1.7.4",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Transport, seeking, speed and quality act on the media; keyboard shortcuts work even after controls fade",
@@ -74316,7 +75210,8 @@
         "whatsNew": "What’s new",
         "thoughtForTheDay": "Thought for the day",
         "lessLikeThis": "Less like this",
-        "yourWeek": "Your week"
+        "yourWeek": "Your week",
+        "couldntLoad": "Couldn’t load"
       },
       "registryType": "registry:ui",
       "title": "Home",
@@ -74838,7 +75733,10 @@
         "@vegastack/snooze-menu",
         "@vegastack/meta-line",
         "@vegastack/empty",
-        "@vegastack/hero-surface"
+        "@vegastack/hero-surface",
+        "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/icon-tile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -74879,6 +75777,10 @@
         "HomeOpening": {
           "attributes": [
             {
+              "name": "data-greeting",
+              "values": [""]
+            },
+            {
               "name": "data-plain",
               "values": [""]
             },
@@ -74887,6 +75789,7 @@
               "values": [
                 "home-opening",
                 "home-opening-by",
+                "home-opening-greeting",
                 "home-opening-skeleton",
                 "home-opening-status",
                 "home-opening-text"
@@ -74989,6 +75892,10 @@
               "values": [""]
             },
             {
+              "name": "data-row-trigger",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "work-row",
@@ -75025,7 +75932,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["today-item"]
+              "values": ["today-item", "today-item-logo"]
             }
           ],
           "cssVariables": []
@@ -75065,6 +75972,10 @@
             {
               "name": "data-slot",
               "values": ["for-you-today-card", "for-you-today-quote"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["row"]
             }
           ],
           "cssVariables": []
@@ -78764,10 +79675,10 @@
         "@vegastack/stage-color"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -79208,9 +80119,9 @@
         "@vegastack/use-file-drop"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -79388,9 +80299,9 @@
         "@vegastack/video-player"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -79530,10 +80441,10 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "A restricted record never shows its title, key, meta, status, link or the caller's identifying attributes; a deleted one opens nothing"
@@ -79736,9 +80647,9 @@
         "@vegastack/truncated-text"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -79902,9 +80813,9 @@
         "@vegastack/truncated-text"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -80038,9 +80949,9 @@
       "docsSlug": "/docs/components/record-changes",
       "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -80282,9 +81193,9 @@
         "@vegastack/use-overflow"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -81164,9 +82075,9 @@
       "docsSlug": "/docs/components/feature-intro",
       "registryDependencies": ["@vegastack/badge", "@vegastack/button"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -81457,9 +82368,9 @@
         "@vegastack/person-avatar"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -81643,9 +82554,9 @@
         "@vegastack/person-avatar"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -82563,7 +83474,7 @@
       "name": "hero-surface",
       "phone": "AppHeroSurface",
       "title": "Hero Surface",
-      "summary": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "summary": "A screen's one ground with colour, for its hero or its page header: aurora (drifting, the default) and conic (a slow ring of light) move; grain-soft, mesh, daylight and dots are still. In the accent, lilac, warm or a tag hue; no edge, pauses off screen and under reduced motion.",
       "family": "layout",
       "wave": "Content/marketing",
       "sourceFiles": ["packages/ui/registry/ui/hero-surface.tsx"],
@@ -82610,16 +83521,36 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["aurora", "conic", "grain-soft"],
+            "values": [
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ],
             "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `variant` prop"
           },
           {
             "name": "tone",
-            "values": ["accent", "lilac", "warm"],
+            "values": [
+              "accent",
+              "lilac",
+              "warm",
+              "blue",
+              "cyan",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "pink",
+              "magenta",
+              "purple"
+            ],
             "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `tone` prop"
           }
         ],
-        "rationale": "Decisions 26, 63: the aurora is the decided ground; conic and grain-soft for first-run and creation heroes."
+        "rationale": "Decisions 26, 63 and COL-28 (R2): aurora and conic move, for a hero; the four still grounds are for a page a person opens every day."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -82744,7 +83675,16 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["neutral", "ink", "aurora", "conic", "grain-soft"]
+            "values": [
+              "neutral",
+              "ink",
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ]
           }
         ],
         "rationale": "The surface with grain, ink with a faint brand light, or a HeroSurface ground."
@@ -82757,7 +83697,14 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "values": [
+            "link",
+            "static",
+            "action",
+            "span-2",
+            "skeleton",
+            "searching"
+          ],
           "evidence": "packages/ui/registry/ui/hero-panel.tsx"
         },
         "accessibility": {
@@ -82804,9 +83751,14 @@
         "HeroPanel": {
           "attributes": [
             {
+              "name": "data-searching",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "hero-panel",
+                "hero-panel-art",
                 "hero-panel-artifact-place",
                 "hero-panel-artifacts",
                 "hero-panel-prompt",
@@ -82998,9 +83950,9 @@
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "dataAttributes": {
         "DeckSlideFace": {
@@ -83178,13 +84130,14 @@
         "@vegastack/button",
         "@vegastack/link-provider",
         "@vegastack/thumbnail",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/tile-overlay"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "dataAttributes": {
         "FrameStrip": {
@@ -83796,7 +84749,7 @@
               "values": ["illustration", "illustration-motion"]
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--illustration-width"]
         }
       },
       "invariants": [
@@ -85757,6 +86710,7 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/icon-data",
         "@vegastack/icon-tile",
         "@vegastack/item",
@@ -85813,8 +86767,7 @@
                 "place-card-join",
                 "place-card-needs-you",
                 "place-card-projects",
-                "place-card-title",
-                "place-card-wash"
+                "place-card-title"
               ]
             }
           ],
@@ -86273,7 +87226,7 @@
       "docsSlug": "/docs/components/hero-band",
       "registryDependencies": [
         "@vegastack/dropdown-menu",
-        "@vegastack/hero-surface",
+        "@vegastack/hero-panel",
         "@vegastack/icon-tile",
         "@vegastack/input-group",
         "@vegastack/skeleton"
@@ -86302,17 +87255,8 @@
         "HeroBand": {
           "attributes": [
             {
-              "name": "data-searching",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "hero-band",
-                "hero-band-art",
-                "hero-band-field",
-                "hero-band-title"
-              ]
+              "values": ["hero-band"]
             }
           ],
           "cssVariables": []
@@ -86331,6 +87275,10 @@
             {
               "name": "data-slot",
               "values": ["hero-band-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -86437,6 +87385,317 @@
             }
           ],
           "cssVariables": ["--marquee-seconds"]
+        }
+      }
+    },
+    {
+      "phone": "planned",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [
+        {
+          "package": "input-otp",
+          "role": "one-time-password field state machine"
+        }
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "one-time-code-input",
+      "title": "One Time Code Input",
+      "summary": "The field for a code someone was sent or reads off their phone: six boxes over one input, with paste, autofill, one label and an error state.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/one-time-code-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "OneTimeCodeInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OneTimeCodeInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["empty", "typing", "complete", "invalid", "disabled"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["one-input", "field-label", "field-error", "autofill"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "focus", "invalid", "narrow"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "A box's border eases in; nothing moves."
+        }
+      },
+      "docsSlug": "/docs/components/one-time-code-input",
+      "previewModule": "one-time-code-input",
+      "registryDependencies": [
+        "@vegastack/input-otp",
+        "@vegastack/server-label"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "input-otp@^1.5.0",
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "dataAttributes": {
+        "OneTimeCodeInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["one-time-code-input"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "testFiles": ["packages/ui/registry/ui/one-time-code-input.test.tsx"],
+      "invariants": [
+        "A code pastes with the words and spaces around it, completes once and submits as one value",
+        "One field to a screen reader and the Tab key: its Field's label, description and error, and no focus trap"
+      ]
+    },
+    {
+      "phone": "n/a",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "signed-out-frame",
+      "title": "Signed Out Frame",
+      "summary": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "family": "layout",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/signed-out-frame.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SignedOutFrame",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutFrameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutMoment",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutMomentProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; `greeting` sets the title in the serif."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "notice", "step", "loading"],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "landmarks",
+            "heading",
+            "focus-on-step",
+            "decorative-drawing"
+          ],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The drawing draws itself on once and a step arrives in one short move; both settle at once."
+        }
+      },
+      "docsSlug": "/docs/components/signed-out-frame",
+      "previewModule": "signed-out-frame",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/field",
+        "@vegastack/hero-surface",
+        "@vegastack/illustration",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/vegastack-mark"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "dataAttributes": {
+        "SignedOutFrame": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "signed-out-frame",
+                "signed-out-lockup",
+                "signed-out-main"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutMoment": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-moment"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutPanel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-panel"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutPanelSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-panel-skeleton"]
+            }
+          ],
+          "cssVariables": []
         }
       }
     }
@@ -91661,8 +92920,8 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "@vegastack/design@^0.46.0"
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Changing scope re-asks with the same query; Enter on a scope chip switches scope and opens nothing",
@@ -91989,8 +93248,8 @@
         "@vegastack/list-toolbar"
       ],
       "npmDependencies": [
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "coverage": {
         "source": "required",
@@ -92103,15 +93362,15 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/card",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/password-input"
+        "@vegastack/password-input",
+        "@vegastack/signed-out-frame"
       ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0",
-        "lucide-react@^1.47.0"
+        "@vegastack/design-tokens@^0.46.0"
       ],
       "invariants": [
         "Submitting with empty or invalid fields sends no sign-in request and focuses the first bad field"
@@ -93239,6 +94498,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmailArt",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/email-kit/action-email.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailArtProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/email-kit/action-email.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

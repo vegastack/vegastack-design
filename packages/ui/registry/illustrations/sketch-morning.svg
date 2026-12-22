@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" data-tone="yellow" aria-hidden="true">
+  <defs>
+    <filter id="vs-sketch" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="2.6" />
+    </filter>
+  </defs>
+  <g filter="url(#vs-sketch)">
+    <g data-layer="accent" fill="var(--illustration-accent)" stroke="none" transform="translate(4 4)">
+      <path d="M84 62h34v14c0 10-6 18-17 18s-17-8-17-18z" />
+    </g>
+    <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M84 62h34v14c0 10-6 18-17 18s-17-8-17-18z" />
+      <path d="M118 67h5a7 7 0 0 1 0 14h-6" />
+      <path d="M95 52c-4-5 4-8 0-14M107 52c-4-5 4-8 0-14" />
+      <path d="M70 94H40a4 4 0 0 1-4-4V30a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v24" />
+      <path d="M46 48a12 12 0 0 1 24 0M42 48h32M58 32v-1" />
+      <path d="M46 60h22M46 70h26M46 80h16" />
+      <path d="M24 100h112" />
+    </g>
+  </g>
+</svg>

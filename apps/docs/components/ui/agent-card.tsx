@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.185.0 sha256-QC76y7vyC6io/jobfwjSq4SfySXIBH8f11KJiV3F0Ss=
+// @vegastack agent-card@0.185.0 sha256-YwISJxyM06LidLyZeK3An0T2nHVljjogDRoBG6UieMQ=
 
 "use client";
 
@@ -11,6 +11,7 @@ import {
   type AgentFaceSpec,
 } from "@/components/ui/agent-face";
 import { Card } from "@/components/ui/card";
+import { Cover } from "@/components/ui/cover";
 import { AppLink } from "@/components/ui/link-provider";
 
 /* ------------------------------------------------------------------------------------------------
@@ -96,6 +97,16 @@ export interface AgentCardProps extends Omit<
   pattern?: "grain" | "dots" | "iso" | "none";
   /** The status words, to translate or reword. @default { needs: "Needs you", paused: "Paused", more: (n) => `+${n} more` } */
   labels?: Partial<AgentCardLabels>;
+  /**
+   * The name as drawn, when it is more than `agent.name` (a link to its card, a Retired badge).
+   * @default undefined
+   */
+  name?: React.ReactNode;
+  /**
+   * One action at the card's top end or the row's end ("Chat", the ⋯). It stays its own control
+   * above the card's link. @default undefined
+   */
+  action?: React.ReactNode;
 }
 
 /** The fixed words an `AgentCard` says. */
@@ -123,27 +134,6 @@ const PALETTE_TONE: Record<string, AgentCardTone> = {
   green: "green",
   teal: "cyan",
 };
-
-/** Each hue as the band's two colours. Literal classes, so a consumer's Tailwind scanner sees them. */
-const TONE: Record<AgentCardTone, string> = {
-  blue: "[--band:var(--tag-blue)] [--band-bg:var(--tag-blue-subtle)]",
-  cyan: "[--band:var(--tag-cyan)] [--band-bg:var(--tag-cyan-subtle)]",
-  gray: "[--band:var(--tag-gray)] [--band-bg:var(--tag-gray-subtle)]",
-  green: "[--band:var(--tag-green)] [--band-bg:var(--tag-green-subtle)]",
-  lime: "[--band:var(--tag-lime)] [--band-bg:var(--tag-lime-subtle)]",
-  magenta: "[--band:var(--tag-magenta)] [--band-bg:var(--tag-magenta-subtle)]",
-  orange: "[--band:var(--tag-orange)] [--band-bg:var(--tag-orange-subtle)]",
-  pink: "[--band:var(--tag-pink)] [--band-bg:var(--tag-pink-subtle)]",
-  purple: "[--band:var(--tag-purple)] [--band-bg:var(--tag-purple-subtle)]",
-  red: "[--band:var(--tag-red)] [--band-bg:var(--tag-red-subtle)]",
-  yellow: "[--band:var(--tag-yellow)] [--band-bg:var(--tag-yellow-subtle)]",
-};
-
-/** The band's texture layer: the card patterns (DS-2.5). Grain draws on the band itself. */
-const PATTERN = {
-  dots: "surface-dots opacity-70",
-  iso: "surface-iso opacity-60",
-} as const;
 
 const FACE_SIZE = { card: 48, row: 32, template: 36 } as const;
 
@@ -239,9 +229,42 @@ function StatusLine({
  *   agent={{ name: "Email triage", tone: "blue" }}
  *   role="Sorts your inbox and drafts replies in your voice" />
  */
-function AgentCard({
+function AgentCard({ action, ...props }: AgentCardProps) {
+  if (action == null) return <AgentCardBody {...props} />;
+  // The card is one link, and a link holds no other control: the action sits over it, beside it in
+  // the tree.
+  return (
+    <div
+      data-slot="agent-card-frame"
+      data-variant={props.variant ?? "card"}
+      className="group/agent-card relative grid min-w-0"
+    >
+      <AgentCardBody
+        {...props}
+        className={cn(
+          props.variant !== "card" && props.variant && "pe-14",
+          props.className,
+        )}
+      />
+      <span
+        data-slot="agent-card-action"
+        className={cn(
+          "absolute flex items-center",
+          props.variant && props.variant !== "card"
+            ? "end-3 top-1/2 -translate-y-1/2"
+            : "end-3 top-3",
+        )}
+      >
+        {action}
+      </span>
+    </div>
+  );
+}
+
+function AgentCardBody({
   variant = "card",
   agent,
+  name = agent.name,
   role,
   week,
   needs,
@@ -253,7 +276,7 @@ function AgentCard({
   labels: labelsProp,
   className,
   ...props
-}: AgentCardProps) {
+}: Omit<AgentCardProps, "action">) {
   const labels = labelsProp ? { ...LABELS, ...labelsProp } : LABELS;
   const size = FACE_SIZE[variant];
   const face = <CardFace agent={agent} size={size} />;
@@ -289,26 +312,15 @@ function AgentCard({
           className,
         )}
       >
-        <div
-          aria-hidden="true"
+        <Cover
           data-slot="agent-card-band"
           data-tone={tone}
-          className={cn(
-            "relative isolate h-18 shrink-0 overflow-hidden",
-            "[background:radial-gradient(90%_140%_at_12%_0%,color-mix(in_oklab,var(--band)_34%,transparent),transparent_70%),radial-gradient(70%_120%_at_95%_10%,color-mix(in_oklab,var(--band)_18%,transparent),transparent_70%),var(--band-bg)]",
-            TONE[tone],
-            pattern === "grain" && "surface-grain",
-          )}
-        >
-          {pattern === "dots" || pattern === "iso" ? (
-            <span
-              className={cn(
-                "pointer-events-none absolute inset-0",
-                PATTERN[pattern],
-              )}
-            />
-          ) : null}
-        </div>
+          aria-hidden="true"
+          shape="band"
+          hue={tone}
+          pattern={pattern}
+          className="h-18 shrink-0 rounded-none mask-none"
+        />
         <div className="relative flex flex-1 flex-col px-4 pb-4">
           <span className="-mt-6 mb-2 block w-fit drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
             {face}
@@ -318,7 +330,7 @@ function AgentCard({
             title={agent.name}
             className="min-w-0 truncate text-chat font-semibold"
           >
-            {agent.name}
+            {name}
           </span>
           <p
             data-slot="agent-card-role"
@@ -361,35 +373,38 @@ function AgentCard({
     variant === "row" ? (
       <>
         {face}
-        <span
-          data-slot="agent-card-name"
-          title={agent.name}
-          className="w-55 shrink-0 truncate text-sm font-medium max-md:w-auto max-md:min-w-0 max-md:flex-1"
-        >
-          {agent.name}
-        </span>
-        <span
-          data-slot="agent-card-role"
-          className="min-w-0 flex-1 truncate text-small text-muted-foreground max-md:hidden"
-        >
-          {role}
-        </span>
-        <span className="w-70 shrink-0 max-md:w-auto max-md:max-w-1/2">
-          {status ? (
-            <StatusLine
-              needs={needs}
-              paused={paused}
-              labels={labels}
-              lines={1}
-            />
-          ) : week != null ? (
-            <span
-              data-slot="agent-card-week"
-              className="block truncate text-small text-muted-foreground"
-            >
-              {week}
-            </span>
-          ) : null}
+        {/* On a phone the status goes under the name, so neither gives its room to the other. */}
+        <span className="flex min-w-0 flex-1 gap-3 max-md:flex-col max-md:gap-0 md:items-center">
+          <span
+            data-slot="agent-card-name"
+            title={agent.name}
+            className="block w-55 shrink-0 truncate text-sm font-medium max-md:w-auto"
+          >
+            {name}
+          </span>
+          <span
+            data-slot="agent-card-role"
+            className="block min-w-0 flex-1 truncate text-small text-muted-foreground max-md:hidden"
+          >
+            {role}
+          </span>
+          <span className="block w-70 min-w-0 shrink-0 max-md:w-auto">
+            {status ? (
+              <StatusLine
+                needs={needs}
+                paused={paused}
+                labels={labels}
+                lines={1}
+              />
+            ) : week != null ? (
+              <span
+                data-slot="agent-card-week"
+                className="block truncate text-small text-muted-foreground"
+              >
+                {week}
+              </span>
+            ) : null}
+          </span>
         </span>
       </>
     ) : (
@@ -401,7 +416,7 @@ function AgentCard({
             title={agent.name}
             className="block truncate text-sm font-medium"
           >
-            {agent.name}
+            {name}
           </span>
           <span
             data-slot="agent-card-role"

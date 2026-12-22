@@ -62,8 +62,22 @@ bar: the host's `barStart` (play and the time), "3 selected", Discard and Confir
 `warning` sits on that row, in amber under its title, never above the list. `canApply={false}` is for someone who
 may read the suggestions but not confirm them: no picks, no Select all and no bar.
 
+A row the viewer can't confirm though they can confirm others is `locked`: no checkbox, and out of the
+count and of Select all; say why in its `detail`. Titles wrap, never cut. Below 640px
+`trailing` stands under the title; `narrowTrailing="hidden"` leaves it out.
+
 <ComponentPreview
   name="reviewBlockList"
+  file="components/preview/review-block.tsx"
+/>
+
+### Rows that can't be picked
+
+`locked` on an item keeps it in the list to be read: no tick, and Apply never counts it. A
+row's trailing control moves under its title below 640px.
+
+<ComponentPreview
+  name="reviewBlockLocked"
   file="components/preview/review-block.tsx"
 />
 

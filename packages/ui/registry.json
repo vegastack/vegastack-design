@@ -1116,7 +1116,7 @@
       "name": "media-dock",
       "type": "registry:ui",
       "title": "Media Dock",
-      "description": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "description": "The one player: an inline bar at the foot of a column (chapters, comment and reaction pins, skipped stretches, a stretch to comment on, a video frame at 16:9 above it, or the bar alone for a video playing in its own frame), the floating capsule of the global recording on AudioPlayerProvider, and MediaDockTimeline, the clip editor's timeline in its own file (range, trim, splits, speeds, words, filmstrip, zoom); skips 10 seconds, J/K/L and Space.",
       "categories": ["media"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -1126,9 +1126,14 @@
       "registryDependencies": [
         "@vegastack/audio-player",
         "@vegastack/button",
+        "@vegastack/context-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/media-player-controls",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
@@ -1140,10 +1145,15 @@
           "path": "packages/ui/registry/ui/media-dock-floating.tsx",
           "type": "registry:ui",
           "target": "@ui/media-dock-floating.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock-timeline.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src and stored peaks), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or the clip editor timeline (timeline, cuts, trim). MediaDockControls is the full transport for a video frame.",
+        "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.185.0"
       }
@@ -1333,6 +1343,94 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.185.0"
+      }
+    },
+    {
+      "name": "suggested",
+      "type": "registry:ui",
+      "title": "Suggested",
+      "description": "What an agent proposes on the Tasks board: a dashed card with who proposed it, why, its place, Start and Dismiss; the quiet lane they sit in, which folds to a rail saying how many wait; and the Needs you chip that quietens the rest of the board.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/person-avatar",
+        "@vegastack/toggle",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/suggested.tsx",
+          "type": "registry:ui",
+          "target": "@ui/suggested.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Suggested lane of a task board (Board's leading slot) and the board header's Needs you filter.",
+        "whenNotToUse": "A task that exists (BoardCard), or a suggestion inside a form or a record (SuggestionRow).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "people-row",
+      "type": "registry:ui",
+      "title": "People Row",
+      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, agents wear their state ring, and it wraps instead of clipping.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-activity",
+        "@vegastack/button",
+        "@vegastack/members-stack",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/people-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/people-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The people line under a task's title: Assignee, Contributors, then Due.",
+        "whenNotToUse": "A board card's or a row's faces (MembersStack variant assignee), or a place's members (MembersStack, MemberList).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "repeat-chip",
+      "type": "registry:ui",
+      "title": "Repeat Chip",
+      "description": "A task's repeat in words and the trigger that changes it: doesn't repeat, the rule in a sentence, stopped (amber, it needs someone), or ended.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0"
+      ],
+      "registryDependencies": ["@vegastack/button"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/repeat-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/repeat-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A task's Repeat field, or anywhere a repeat's state opens its picker or settings.",
+        "whenNotToUse": "Choosing the rule itself (RecurrencePicker), or an automation's schedule.",
+        "version": "0.183.0"
       }
     },
     {
@@ -2234,11 +2332,12 @@
         "@base-ui/react@^1.6.0"
       ],
       "registryDependencies": [
-        "@vegastack/thumbnail",
-        "@vegastack/card",
         "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/file-kind",
         "@vegastack/skeleton",
+        "@vegastack/thumbnail",
         "@vegastack/truncated-text"
       ],
       "files": [
@@ -2277,6 +2376,30 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.185.0"
+      }
+    },
+    {
+      "name": "cover",
+      "type": "registry:ui",
+      "title": "Cover",
+      "description": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/thumbnail"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/cover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cover.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
+        "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
+        "version": "0.0.0"
       }
     },
     {
@@ -14314,7 +14437,8 @@
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/link-provider",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/tile-overlay"
       ],
       "files": [
         {
@@ -15378,6 +15502,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/hero-surface",
         "@vegastack/truncated-text",
         "@vegastack/link-provider",
         "@vegastack/item",
@@ -15392,7 +15517,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
+        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.185.0"
       }
@@ -18269,6 +18394,7 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -18735,11 +18861,12 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
+      "description": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.46.0",
-        "@vegastack/design-tokens@^0.46.0"
+        "@vegastack/design-tokens@^0.46.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
@@ -19531,7 +19658,7 @@
       "name": "thread-actions-menu",
       "type": "registry:ui",
       "title": "Thread Actions Menu",
-      "description": "A thread page's one ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave on a thread shared with you), in that order; a temporary thread hides what it can't do and an item without its callback is not shown.",
+      "description": "A thread page's one ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Mark as unread · Stop · Resolve · Delete (Leave on a thread shared with you), in that order; a temporary thread hides what it can't do and an item without its callback is not shown.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22587,10 +22714,10 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/card",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/password-input"
+        "@vegastack/password-input",
+        "@vegastack/signed-out-frame"
       ],
       "files": [
         {
@@ -23333,7 +23460,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
+        "whenToUse": "Deprecated: use PeopleRow for the Contributors and AgentActivity for an agent's line. Kept until the Tasks page moves.",
         "whenNotToUse": "Members of a place (MemberList), or an agent's full card on a record (AgentPanel).",
         "version": "0.185.0"
       }
@@ -23801,7 +23928,10 @@
         "@vegastack/meta-line",
         "@vegastack/record-chip",
         "@vegastack/skeleton",
-        "@vegastack/snooze-menu"
+        "@vegastack/snooze-menu",
+        "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -24559,6 +24689,67 @@
       }
     },
     {
+      "name": "one-time-code-input",
+      "type": "registry:ui",
+      "title": "One Time Code Input",
+      "description": "The field for a code someone was sent or reads off their phone: six boxes over one input, with paste, autofill, one label and an error state.",
+      "categories": ["form"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0",
+        "@base-ui/react@^1.6.0",
+        "input-otp@^1.5.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/input-otp",
+        "@vegastack/server-label"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/one-time-code-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
+        "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "signed-out-frame",
+      "type": "registry:ui",
+      "title": "Signed Out Frame",
+      "description": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "categories": ["layout"],
+      "dependencies": [
+        "@vegastack/design@^0.46.0",
+        "@vegastack/design-tokens@^0.46.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/field",
+        "@vegastack/hero-surface",
+        "@vegastack/illustration",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/vegastack-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-frame.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
+        "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "record-menu",
       "type": "registry:ui",
       "title": "Record Menu",
@@ -24870,7 +25061,7 @@
       "name": "hero-surface",
       "type": "registry:ui",
       "title": "Hero Surface",
-      "description": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "description": "A screen's one ground with colour, for its hero or its page header: aurora (drifting, the default) and conic (a slow ring of light) move; grain-soft, mesh, daylight and dots are still. In the accent, lilac, warm or a tag hue; no edge, pauses off screen and under reduced motion.",
       "categories": ["layout", "marketing"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -24886,7 +25077,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
+        "whenToUse": "The one ground with colour of a screen: Home's check-in card, a first-run or creation hero, the download page. A main page's header takes it through PageHeader ground.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.185.0"
       }
@@ -24911,7 +25102,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
+        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.185.0"
       }
@@ -25616,6 +25807,7 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/icon-data",
         "@vegastack/icon-tile",
         "@vegastack/item",
@@ -25711,7 +25903,7 @@
       ],
       "registryDependencies": [
         "@vegastack/dropdown-menu",
-        "@vegastack/hero-surface",
+        "@vegastack/hero-panel",
         "@vegastack/icon-tile",
         "@vegastack/input-group",
         "@vegastack/skeleton"

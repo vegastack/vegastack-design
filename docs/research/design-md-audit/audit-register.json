@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "143bdf36e7846b8a856ebe08e755746caa84deca175fee07376fc3b791217096",
+  "contractSha256": "c90d1ed560e253342c116dc9215eda6d771b213dc9c336d022f17c80885d53e8",
   "expectedCounts": {
-    "totalRegistryItems": 996,
-    "components": 382,
+    "totalRegistryItems": 1002,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -266,6 +266,7 @@
       "family": "media",
       "sourceFiles": [
         "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock-timeline.tsx",
         "packages/ui/registry/ui/media-dock.tsx"
       ],
       "docsSlug": "/docs/components/media-dock",
@@ -368,6 +369,39 @@
         "packages/ui/registry/ui/board-card.tsx"
       ],
       "docsSlug": "/docs/components/board-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "suggested",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/suggested.tsx"
+      ],
+      "docsSlug": "/docs/components/suggested",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "people-row",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/people-row.tsx"
+      ],
+      "docsSlug": "/docs/components/people-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "repeat-chip",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/repeat-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/repeat-chip",
       "contractStatus": "reconciled"
     },
     {
@@ -3187,6 +3221,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "cover",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/cover.tsx"
+      ],
+      "docsSlug": "/docs/components/cover",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "time-field",
       "inventoryClass": "component",
       "wave": "Forms/editing",
@@ -4265,6 +4310,28 @@
         "packages/ui/registry/ui/marquee.tsx"
       ],
       "docsSlug": "/docs/components/marquee",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "one-time-code-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/one-time-code-input.tsx"
+      ],
+      "docsSlug": "/docs/components/one-time-code-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "signed-out-frame",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "layout",
+      "sourceFiles": [
+        "packages/ui/registry/ui/signed-out-frame.tsx"
+      ],
+      "docsSlug": "/docs/components/signed-out-frame",
       "contractStatus": "reconciled"
     },
     {

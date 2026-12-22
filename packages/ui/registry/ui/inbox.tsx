@@ -1,4 +1,4 @@
-// @vegastack inbox@0.185.0 sha256-UZzIp+4BADaNp7ItIJs0ANGbVkt0N8B7l5b/nnHpKQg=
+// @vegastack inbox@0.185.0 sha256-zILE/uU57JAqhfM0DnX6mPo8ZcUC/eIUUqIgSz7QNk8=
 
 "use client";
 
@@ -150,7 +150,7 @@ export interface InboxProps extends Omit<
   loadMoreError?: boolean;
   /**
    * The end of the list once `hasMore` is false.
-   * @default "You’re all caught up"
+   * @default "Nothing needs you right now."
    */
   endLabel?: React.ReactNode;
   /**
@@ -179,7 +179,7 @@ export interface InboxProps extends Omit<
  * a scrolling body of inset rows and an optional footer. Pass `onLoadMore` + `hasMore` +
  * `loadingMore` for infinite scroll: an IntersectionObserver sentinel pages as the list nears its
  * end, three skeleton rows stand in while a page loads, a ghost "Try again" follows a failure and
- * "You’re all caught up" ends the list. It fills its container, so put it in
+ * "Nothing needs you right now." ends the list. It fills its container, so put it in
  * a `Sheet`, a `Popover` or a docked panel; on a phone give that container the whole screen.
  * On an Inbox page use `layout="page"`: no header, and the rows scroll with the page.
  *
@@ -211,7 +211,7 @@ export function Inbox({
   hasMore = false,
   loadingMore = false,
   loadMoreError = false,
-  endLabel = "You’re all caught up",
+  endLabel = "Nothing needs you right now.",
   activeId: activeIdProp,
   onActiveChange,
   onOpen,
@@ -998,7 +998,10 @@ function OpenControl({
         event.preventDefault();
         onOpen();
       }}
-      className={cn("cursor-pointer outline-none", className)}
+      className={cn(
+        "cursor-pointer outline-none focus-visible:bg-none",
+        className,
+      )}
       {...props}
     />
   );
@@ -1438,7 +1441,7 @@ export function InboxRow({
         // LAY-20: an inset `rounded-item` surface (8px in from the pane on both sides); unread is
         // the dot and the title's weight, never a fill (COL-24).
         "group/inbox-item group/item relative flex min-h-15.5 scroll-mt-10 gap-3 rounded-item px-2.5 py-2.5 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
-        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:layer-focus",
         ROW_SWAP_CLASS,
         open && "cursor-pointer",
         menu &&
@@ -1645,7 +1648,7 @@ export function InboxUpdateGroup({
       data-unread={unread || undefined}
       className={cn(
         "group/inbox-item relative grid scroll-mt-10 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-item px-3 py-3 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
-        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:layer-focus",
         open && "cursor-pointer",
         className,
       )}

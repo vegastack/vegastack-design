@@ -44,7 +44,7 @@ and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs pr
 the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
 change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: a tile is never narrower than 13.75rem (220px), so six tiles sit six
 across from 87.5rem, three and three below that, then two a row, then one a row on a phone, and it
-works inside a narrow settings column too. A label keeps one line, ending in an ellipsis with the full label in a
+works inside a narrow settings column too. A label takes a second line before it is cut, with the full label in a
 tooltip; the unit always stays on the value's line.
 
 <ComponentPreview name="kpiCard" file="components/preview/kpi-card.tsx" />

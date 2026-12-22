@@ -16,6 +16,13 @@ import {
 import { AgentActivity } from "@/components/ui/agent-activity";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Logo } from "@/components/ui/logo";
 import { StreakCount } from "@/components/ui/streak-count";
 import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { PersonName } from "@/components/ui/person-hover-card";
@@ -234,6 +241,15 @@ function Today({ onOpen }: { onOpen?: (id: string) => void }) {
           kind: "meeting",
           time: "11:00",
           title: "Mehta call",
+          sub: "Dev, Arjun Mehta · in 1 hr 20 min",
+          logo: (
+            <Logo
+              provider="google-calendar"
+              name="Google Calendar"
+              size={16}
+              iconUrl={DOCS_ICON}
+            />
+          ),
           onSelect: jump("work-prep"),
         },
         {
@@ -336,6 +352,22 @@ function Opening() {
     >
       Two quotes wait on you before the Mehta call at 11. Rao Lighting's site
       survey is in, and the Sharma install has slipped two days.
+    </HomeOpening>
+  );
+}
+
+function Greeting() {
+  return (
+    <HomeOpening
+      date="Wednesday 9 December"
+      greeting="Morning, Asha."
+      by={
+        <>
+          <Zap className="size-4" aria-hidden /> Scout · written at 7:02
+        </>
+      }
+    >
+      Two quotes wait on you before the Mehta call at 11.
     </HomeOpening>
   );
 }
@@ -457,6 +489,29 @@ function DecideBody() {
   );
 }
 
+/** A row's ⋯: it takes the time's place on hover. */
+function RowMenu({ title }: { title: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`More actions for ${title}`}
+          >
+            <MoreHorizontal />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem>Snooze</DropdownMenuItem>
+        <DropdownMenuItem>Not useful</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** Your work as plain rows: one open at a time. */
 function Rows({ initial = "w1" }: { initial?: string | null }) {
   const [open, setOpen] = useState<string | null>(initial);
@@ -469,6 +524,7 @@ function Rows({ initial = "w1" }: { initial?: string | null }) {
           title={row.title}
           status={row.status}
           trailing={row.trailing}
+          menu={<RowMenu title={row.title} />}
           open={open === row.id}
           onOpenChange={(next) => setOpen(next ? row.id : null)}
         >
@@ -525,6 +581,35 @@ function Quote() {
   );
 }
 
+/* The docs site has no favicon route of its own: its previews ask Google's public favicon service. */
+const DOCS_ICON = (_site: string, page: string) =>
+  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
+
+/** Home as the phone app orders it: Your work first, Today after it, and Ask floating at the foot. */
+export function homeWorkFirst(): ReactNode {
+  return (
+    <div className="relative h-[40rem] w-full overflow-auto rounded-card border border-border bg-background">
+      <div className="mx-auto w-full max-w-[24.375rem] p-4">
+        <HomeFrame
+          narrowFirst="work"
+          opening={<Greeting />}
+          forYouCount={<HomeForYouCount count={13} href="#" />}
+          work={<Rows initial={null} />}
+          checkIn={<CheckIn />}
+          today={<Today />}
+          reports={<Reports />}
+          endQuote={<Quote />}
+          ask={
+            <Button shape="pill" size="lg">
+              Ask anything
+            </Button>
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 /** The whole frame, at the width given. */
 function Frame({ width }: { width: "wide" | "narrow" }) {
   return (
@@ -570,6 +655,7 @@ export function homeNarrow(): ReactNode {
 export function homeOpening(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch justify-start gap-10">
+      <Greeting />
       <Opening />
       <HomeOpening date="Saturday 12 December" plain>
         Good morning, Asha
@@ -753,6 +839,13 @@ export function homeCheckIn(): ReactNode {
         lastCheckIn="this morning at 09:12"
         onStart={() => {}}
       />
+      <CheckInCard
+        purpose="What will you finish before the Kestrel call?"
+        line="Two questions left."
+        startLabel="Open thread"
+        footer="Asked at 09:00"
+        onStart={() => {}}
+      />
       <CheckInCard purpose="" loading />
       <CheckInCard
         tone="default"
@@ -814,6 +907,13 @@ export function homeLists(): ReactNode {
       <Reports />
       <TodayList summary="Nothing today" items={[]} stale onRetry={() => {}} />
       <TodayList summary="" items={[]} failed onRetry={() => {}} />
+      <TodayList
+        summary=""
+        items={[]}
+        failed
+        thing="your day"
+        onRetry={() => {}}
+      />
       <TodayList summary="" items={[]} loading />
     </Wrapper>
   );
@@ -843,6 +943,34 @@ export function homeForYouToday(): ReactNode {
           Every card on Home now snoozes like the Inbox.
         </ForYouTodayCard>
         <ForYouTodayCardSkeleton />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** For you today as plain rows on the page. */
+export function homeForYouTodayRows(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <div className="mx-auto flex w-full max-w-76 flex-col gap-1">
+        <ForYouTodayCard
+          variant="row"
+          kind="win"
+          title="Acme signed the Q4 order"
+          source={{ label: "Acme order", href: "/orders/88" }}
+          onLessLikeThis={() => {}}
+        >
+          Your quote went out in a day. They signed in three.
+        </ForYouTodayCard>
+        <ForYouTodayCard
+          variant="row"
+          kind="tip"
+          title="Speak your check-in"
+          action={{ label: "Show me", href: "#" }}
+          onLessLikeThis={() => {}}
+        >
+          Tap the mic on the Check-in card and talk.
+        </ForYouTodayCard>
       </div>
     </Wrapper>
   );

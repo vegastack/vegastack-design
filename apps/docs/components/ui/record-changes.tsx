@@ -1,4 +1,4 @@
-// @vegastack record-changes@0.185.0 sha256-Cpwv+tqsbjtRhsu4KeIVEBlg9NDTnTTebhhXkwy9yzA=
+// @vegastack record-changes@0.185.0 sha256-9B9vWZ9vzV/Jnot257jfHnZgKPAcpwQ4BioLapQFMKE=
 
 import * as React from "react";
 import { ChevronRight, Redo2, Undo2 } from "lucide-react";
@@ -129,7 +129,7 @@ function RecordChangeLine({
         "group/change relative mx-1 flex min-h-11 min-w-0 items-center gap-3 rounded-item px-2.5 py-1.5",
         "not-first:before:absolute not-first:before:start-11.5 not-first:before:end-2.5 not-first:before:top-0 not-first:before:h-px not-first:before:bg-thread-hairline",
         href &&
-          "hover:bg-state-hover hover:before:opacity-0 has-focus-visible:bg-state-hover",
+          "hover:bg-state-hover hover:before:opacity-0 has-[[data-slot=record-changes-record]:focus-visible]:layer-focus",
       )}
     >
       {mark != null ? (
@@ -151,7 +151,7 @@ function RecordChangeLine({
               titleClass,
               // An undone name keeps its strike; an open one never underlines.
               !undone && "no-underline",
-              "after:absolute after:inset-0 after:rounded-[inherit]",
+              "after:absolute after:inset-0 after:rounded-[inherit] focus-visible:bg-none",
             )}
           >
             {record}

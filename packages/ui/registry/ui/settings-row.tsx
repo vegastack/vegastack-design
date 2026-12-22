@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.185.0 sha256-HSlu1qJh0cc2vpCstSd8NIJE1Tv/X+Xu7sqvE9cB5/I=
+// @vegastack settings-row@0.185.0 sha256-Yyy7h07k3Yb+GLGuy99Z+8Pgnn9sw0xpC1+6CtxUMMI=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -484,7 +484,7 @@ export function SettingsRow({
       "data-slot": "settings-row-opener",
       className: cn(
         labelClass,
-        "text-start outline-none after:absolute after:inset-0 after:rounded-[inherit]",
+        "text-start outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:bg-none",
         render?.props.className,
       ),
       children: label,

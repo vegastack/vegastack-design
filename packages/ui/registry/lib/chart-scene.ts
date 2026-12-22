@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.185.0 sha256-kWx9QhvqEf8LS4dS09FapB5edXKnyqFYWNo4zH86h1Y=
+// @vegastack chart-scene@0.185.0 sha256-s9y1eBPibkXj5fwq/0A8qkg3Zj7fF2+iDZB+eisnQZI=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -180,7 +180,8 @@ export interface ChartStatCard {
   label: string;
   value: string;
   change?: ReturnType<typeof chartChange>;
-  basis: ChartBasis;
+  /** Its own basis, when it isn't the chart's. */
+  basis?: ChartBasis;
 }
 
 /** Everything a renderer needs. */
@@ -1575,7 +1576,8 @@ export function statCards(
       label: String(row[spec.x] ?? ""),
       value: formatChartValue(value ?? null, format, { dateFormat }),
       change: change?.text ? change : undefined,
-      basis: basis ?? payload.meta.basis,
+      // The chart's own basis stands by its title: a card says its own only when it differs.
+      basis: basis === payload.meta.basis ? undefined : basis,
     };
   });
 }
@@ -1606,7 +1608,8 @@ function buildStats(ctx: Ctx): Partial<ChartScene> {
       round: "all",
     });
     // The basis sits top right, so the label and the change keep their width.
-    const basis = c.basis !== "measured" ? BASIS_LABELS[c.basis] : "";
+    const basis =
+      c.basis && c.basis !== "measured" ? BASIS_LABELS[c.basis] : "";
     const basisW = basis ? Math.min(textWidth(basis, 11) + 4, (w - 32) / 2) : 0;
     marks.push({
       t: "text",

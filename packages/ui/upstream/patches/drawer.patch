@@ -72,10 +72,10 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..c36f3c0 100644
+index 42d7186..34103b5 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,222 @@
+@@ -1,42 +1,247 @@
 -"use client"
 +"use client";
  
@@ -200,6 +200,7 @@ index 42d7186..c36f3c0 100644
 +  defaultOpen = false,
 +  dirty,
 +  discard,
++  narrow = "bottom",
 +  actionsRef,
 +  onOpenChange,
 +  children,
@@ -221,6 +222,11 @@ index 42d7186..c36f3c0 100644
 +   * @default { title: "Discard changes?", confirmLabel: "Discard", cancelLabel: "Keep editing" }
 +   */
 +  discard?: DrawerDiscard;
++  /**
++   * A side drawer below 640px: `bottom` opens it from the bottom with a grab handle (a form);
++   * `side` keeps it at its edge (a phone's navigation). @default "bottom"
++   */
++  narrow?: "bottom" | "side";
  }) {
 -  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
 -  const contextValue = React.useMemo(
@@ -250,7 +256,7 @@ index 42d7186..c36f3c0 100644
    )
 +    setLocked({ phone: viewportPhone, measured });
 +  const phone =
-+    (panel || swipeDirection === "down") &&
++    ((panel && narrow === "bottom") || swipeDirection === "down") &&
 +    (open ? locked.phone : viewportPhone);
 +  const direction = phone ? "down" : swipeDirection;
 +  const handle = showSwipeHandle ?? phone;
@@ -277,14 +283,33 @@ index 42d7186..c36f3c0 100644
 +  const [Question, setQuestion] = React.useState<Awaited<
 +    ReturnType<typeof loadQuestion>
 +  > | null>(null);
-+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
-+  // the drawer simply stays open, and the next close tries again.
++  // What a load that fails has to say, read when it fails.
++  const unasked = React.useRef<{ words: string } | null>(null);
++  React.useLayoutEffect(() => {
++    unasked.current =
++      asking && !Question
++        ? {
++            words:
++              typeof discard?.title === "string"
++                ? discard.title
++                : "Discard changes?",
++          }
++        : null;
++  });
++  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load
++  // (no connection), the browser asks instead: a drawer always has a way out.
 +  const prepare = React.useCallback(() => {
 +    loadQuestion().then(
 +      (component) => setQuestion(() => component),
-+      () => setAsking(false),
++      () => {
++        const waiting = unasked.current;
++        if (!waiting) return;
++        unasked.current = null;
++        setAsking(false);
++        if (window.confirm(waiting.words)) actions.current?.close();
++      },
 +    );
-+  }, []);
++  }, [actions]);
 +  const guarded = open && dirty === true;
 +  React.useEffect(() => {
 +    if (guarded) prepare();
@@ -316,7 +341,7 @@ index 42d7186..c36f3c0 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +224,58 @@ function Drawer({
+@@ -44,23 +249,58 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -382,7 +407,7 @@ index 42d7186..c36f3c0 100644
  }
  
  function DrawerOverlay({
-@@ -70,13 +285,14 @@ function DrawerOverlay({
+@@ -70,13 +310,14 @@ function DrawerOverlay({
    return (
      <DrawerPrimitive.Backdrop
        data-slot="drawer-overlay"
@@ -400,7 +425,7 @@ index 42d7186..c36f3c0 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +304,292 @@ function DrawerSwipeHandle({
+@@ -88,102 +329,295 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -717,6 +742,9 @@ index 42d7186..c36f3c0 100644
 +      data-slot="drawer-body"
 +      className={cn(
 +        "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
++        // With no footer under it, the last field stands clear of the panel's edge and, on a phone,
++        // of the home indicator.
++        "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
 +        BODY_GAP[gap],
 +        className,
 +      )}
@@ -750,7 +778,7 @@ index 42d7186..c36f3c0 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +598,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +626,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -764,7 +792,7 @@ index 42d7186..c36f3c0 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +615,105 @@ function DrawerDescription({
+@@ -209,11 +643,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -871,7 +899,7 @@ index 42d7186..c36f3c0 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +721,13 @@ export {
+@@ -221,7 +749,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

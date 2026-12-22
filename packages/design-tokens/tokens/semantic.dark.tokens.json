@@ -97,7 +97,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.605, 0, 0],
+      "components": [0.605, 0.15, 256],
       "alpha": 1
     }
   },
@@ -1622,8 +1622,12 @@
     "$value": {
       "colorSpace": "oklch",
       "components": [0.269, 0, 0],
-      "alpha": 0.6
+      "alpha": 0.72
     }
+  },
+  "glass-solid": {
+    "$type": "color",
+    "$value": "{popover}"
   },
   "glass-highlight": {
     "$type": "color",

@@ -1,0 +1,117 @@
+---
+title: Page character
+description: How a main page gets a look of its own from one family — six grounds, one page header, one cover and one set of drawings — and which page takes which.
+audience: public
+---
+
+Each main page has one thing you remember it by: a ground behind its title, a drawing, a cover, a
+living chart. They come from one family, so the pages differ and still belong together. A page that
+people work in all day (a table, a board, the Inbox) stays quiet, and its character lives in its
+empty and finished states.
+
+<ComponentPreview
+  name="pageCharacter"
+  file="components/preview/page-header.tsx"
+/>
+
+## The header
+
+Give [`PageHeader`](/docs/components/page-header) a `ground`, a `tone` and one `art`:
+
+```tsx
+<PageHeader
+  title="Spaces"
+  description="Twelve spaces. Three have something new for you."
+  actions={<Button>New space</Button>}
+  ground="mesh"
+  tone="green"
+  art={<Illustration name="sketch-spaces" />}
+/>
+```
+
+The ground is still. Tabs and the toolbar stay below it, on the page. The drawing is 160px wide,
+112px in a narrow column and 80px on a phone, where it stands beside the title. On a tag hue it takes
+the ground's colour. Leave `ground` out and the header is the quiet one.
+
+## The grounds
+
+Two move and four are still. Moving grounds are for a moment a person arrives at; a page opened many
+times a day takes a still one.
+
+| `ground`     | What it draws                                           | Moves | Good for                                     |
+| ------------ | ------------------------------------------------------- | ----- | -------------------------------------------- |
+| `aurora`     | three soft colour fields                                | yes   | the check-in card, Library's search          |
+| `conic`      | a ring of light around a calm centre                    | yes   | a first run, voice                           |
+| `grain-soft` | a warm wash in opposite corners, in its own two colours | no    | a catalogue                                  |
+| `mesh`       | two pools of the tone in the top corners                | no    | a module with a colour of its own            |
+| `daylight`   | one pool of light behind the drawing                    | no    | the quietest: a page that is mostly a list   |
+| `dots`       | a fine dot grid that fades out before the words         | no    | a page about structure: projects, a pipeline |
+
+<ComponentPreview
+  name="pageGrounds"
+  file="components/preview/hero-surface.tsx"
+/>
+
+`tone` is `accent`, `lilac`, `warm` or a tag hue. Lime and gray are left out: lime can't carry the
+secondary text on the dark aurora, and gray is no colour. `conic` and `grain-soft` keep their own.
+
+<ComponentPreview
+  name="pageGroundTones"
+  file="components/preview/hero-surface.tsx"
+/>
+
+Text on every ground is `hero-ink` and `hero-ink-muted`, held to 4.5:1 in both themes with every layer
+at full strength (`tooling/contrast-check.mjs`).
+
+## Which page takes which
+
+A suggestion: the page decides. Neighbours in the sidebar differ in ground, colour and drawing.
+
+| Page                                             | Ground and header                                                                          | Drawing                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Home                                             | quiet header; the check-in card is the moment (`HeroSurface`, `aurora`, moving)            | `checkin-*` in the card                                           |
+| Inbox                                            | quiet header                                                                               | `sketch-inbox` when empty, `sketch-done` when cleared             |
+| Tasks                                            | quiet header                                                                               | `sketch-tasks` when empty, `sketch-done` when all done            |
+| Recordings                                       | `PageHeader ground="daylight" tone="pink"`                                                 | `sketch-recordings`                                               |
+| Library                                          | `HeroPanel variant="aurora" tone="lilac"` with its search field, still while someone types | small tiles of the file kinds along the edge                      |
+| Spaces                                           | `PageHeader ground="mesh" tone="green"`                                                    | `sketch-spaces`                                                   |
+| Projects                                         | `PageHeader ground="dots" tone="blue"`                                                     | `sketch-projects`                                                 |
+| Agents                                           | `PageHeader ground="daylight" tone="purple"`                                               | `sketch-agent`                                                    |
+| Products                                         | `PageHeader ground="grain-soft"`                                                           | `sketch-products`                                                 |
+| Sales overview                                   | `PageHeader ground="dots" tone="orange"`                                                   | `sketch-sales`                                                    |
+| Deals, companies, contacts, leads, accessories   | quiet header                                                                               | `sketch-sales` when empty                                         |
+| A record, Settings, Trash                        | quiet header; a space or project may carry its `Cover`                                     | none                                                              |
+| An agent's first run, voice                      | `HeroSurface variant="conic"`, moving                                                      | the agent's face                                                  |
+| Sign in, a password, a second step, a connection | `SignedOutFrame`: one still ground beside the panel                                        | `sketch-door`, `sketch-key`, `sketch-phone`, `sketch-connect`     |
+| Page missing, no access, an error, offline       | no ground: the drawing is the moment                                                       | `sketch-lost`, `sketch-closed`, `sketch-broken`, `sketch-offline` |
+| Invite email, morning brief email                | no ground                                                                                  | `sketch-invite`, `sketch-morning`                                 |
+
+## Covers
+
+A space, a project, a collection or a product wears a [`Cover`](/docs/components/cover): its picture,
+one drawing, or a ground of its own hue. One crop and one corner everywhere, and it never moves.
+
+## Rules
+
+- **One moment per page.** A ground, or a moving hero, or a row of covers that leads. Not two.
+- **No slop.** No gradient text, no glow behind everything, no purple-blue wash without a reason, no
+  wall of equal cards, and never a border, a shadow and a fill at once.
+- **Say something.** The line under the title is a fact ("Seven are running. Two are due this week."),
+  not a description of the page.
+- A ground is only ever one of the six. Never write a gradient by hand.
+
+<DoDont
+  do="Pick the page's ground, tone and drawing from the table, and let its working area stay quiet."
+  dont="Put a ground on a table, a board, a record or a settings page, or add a second one lower down."
+/>
+
+## Phone
+
+`AppGroundHeader` is the same header on the same grounds (`DesignHero` in Dart), with the title at the
+phone's size and the drawing beside it. `AppCover` is the cover.
+
+## Related
+
+- [Hero surfaces](/docs/foundations/hero-surfaces)
+- [Illustrations](/docs/foundations/illustrations)
+- [Page layout](/docs/foundations/page-layout)

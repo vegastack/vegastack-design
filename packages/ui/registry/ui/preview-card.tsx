@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.185.0 sha256-0l4rGhaXlOEBh/0XiqVy5NXYiX8xLY0yo06OZ5UsaYI=
+// @vegastack preview-card@0.185.0 sha256-4XWotIKQehpxUvQSzliaqQwvm5EUMJZLtwPQ67TaVuc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -108,7 +108,7 @@ export interface PreviewCardProps extends Omit<
 }
 
 const LINK_STRETCH =
-  "min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none";
 
 /**
  * `PreviewCard` — title, one line, a living preview and one action, on a borderless surface that

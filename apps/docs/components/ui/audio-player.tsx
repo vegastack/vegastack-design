@@ -1,4 +1,4 @@
-// @vegastack audio-player@0.185.0 sha256-NNzVVsCTAuY95Wolqgv62sJYpylK7sZ/5VDy8Pe7jbI=
+// @vegastack audio-player@0.185.0 sha256-keVku96i7gqAfKvZLGoJNqhiHfMKWhCT5+VpZXhahOw=
 
 "use client";
 
@@ -1359,7 +1359,7 @@ function FloatingSeek({
   return (
     <div
       data-slot="audio-player-seek"
-      className="group/seek relative flex h-8 min-w-0 flex-1 items-center"
+      className="group/seek relative flex h-8 min-w-0 flex-1 items-center max-sm:order-1 max-sm:h-6 max-sm:basis-full"
       onPointerMove={(event) => {
         if (duration <= 0) return;
         const box = event.currentTarget.getBoundingClientRect();
@@ -1481,7 +1481,8 @@ function FloatingTransport({
       role="group"
       aria-label={`${label} controls`}
       data-slot="audio-player-transport"
-      className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2"
+      // A phone has no room for the rail between the buttons: it takes the row under them.
+      className="flex min-w-0 flex-1 items-center gap-1 max-sm:flex-wrap sm:gap-2"
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         const onSlider = target.closest("[data-slot=slider]") != null;
@@ -1550,7 +1551,7 @@ function FloatingTransport({
         formatTime={formatTime}
         onSeek={seekTo}
       />
-      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+      <span className="shrink-0 text-xs text-muted-foreground tabular-nums max-sm:me-auto max-sm:before:me-1 max-sm:before:content-['/']">
         {formatTime(shown(media.duration))}
       </span>
 

@@ -221,6 +221,34 @@ test("a value typed and left while the review is held is sent when the hold ends
   );
 });
 
+test("text that isn't a number is sent once, however many checks follow", async () => {
+  const onFieldChange = vi.fn();
+  const review = (held: boolean) => (
+    <ChangeReview
+      held={held}
+      onFieldChange={onFieldChange}
+      tabs={[
+        tab("changing", "Changing", [
+          {
+            id: "cri",
+            title: "CRI",
+            field: { kind: "number", label: "CRI", value: "80" },
+          },
+        ]),
+      ]}
+    />
+  );
+  const screen = await render(review(false));
+  const field = screen.getByRole("textbox", { name: "CRI" });
+  await field.fill("95 lm");
+  (field.element() as HTMLElement).blur();
+  await vi.waitFor(() => expect(onFieldChange).toHaveBeenCalledTimes(1));
+  for (const held of [true, false, true, false])
+    await screen.rerender(review(held));
+  expect(onFieldChange).toHaveBeenCalledTimes(1);
+  await expect.element(field).toHaveValue("95 lm");
+});
+
 test("answering in a tab keeps it: a row landing in an earlier tab doesn't take the review there", async () => {
   function Host() {
     const [moved, setMoved] = React.useState(false);

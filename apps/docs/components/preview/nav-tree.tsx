@@ -20,7 +20,7 @@ import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { ProjectRing } from "@/components/ui/project-ring";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 
-function HomeColumn({ size }: { size?: "default" | "touch" }) {
+function HomeColumn({ size }: { size?: "default" | "touch" | "drawer" }) {
   return (
     <nav
       aria-label={size === "touch" ? "Home (touch)" : "Home"}
@@ -97,6 +97,15 @@ export function navTreeTouch(): ReactNode {
   return (
     <Wrapper className="items-start">
       <HomeColumn size="touch" />
+    </Wrapper>
+  );
+}
+
+/** A phone's navigation drawer: 52px rows, 44px for the ones nested under them. */
+export function navTreeDrawer(): ReactNode {
+  return (
+    <Wrapper className="items-start">
+      <HomeColumn size="drawer" />
     </Wrapper>
   );
 }

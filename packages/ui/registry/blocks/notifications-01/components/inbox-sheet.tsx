@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.185.0 sha256-adCRvTqSzbvPPoP/2XkkpSiSfUOEhwsLiRG840vH/hY=
+// @vegastack notifications-01@0.185.0 sha256-SuSHgHqbfD5yWnJjb7S87FnWh1Jxcm+9irRrpj6R694=
 
 "use client";
 
@@ -72,7 +72,7 @@ export interface InboxSheetProps {
    */
   onLoadMore?: () => void;
   /**
-   * Older items exist; `false` ends the list on "You’re all caught up".
+   * Older items exist; `false` ends the list on "Nothing needs you right now."
    * @default false
    */
   hasMore?: boolean;
@@ -129,7 +129,7 @@ function rowMenu(unread: boolean, onToggleRead?: () => void) {
  * Earlier). For you and Done are calm `InboxRow`s (the served kind line, the title, one why line,
  * the unread dot; Mark read or unread in the row menu); Updates is one `InboxUpdateGroup` per
  * record. J / K walk the rows. The list pages 15 rows at a time as it scrolls (skeleton rows while
- * loading, "Try again" on failure) and ends on "You’re all caught up". Loading, a failed load
+ * loading, "Try again" on failure) and ends on "Nothing needs you right now." Loading, a failed load
  * (`ListError`) and the empty tabs have their own states, and "Marked all read" is announced once.
  *
  * @example

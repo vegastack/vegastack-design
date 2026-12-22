@@ -1,4 +1,4 @@
-// @vegastack request-card@0.185.0 sha256-iu3GMOdiHQHKL1TB1EfkcW5ulUtvM3obJI1Uxu6Omgc=
+// @vegastack request-card@0.185.0 sha256-a29tH1IgGa+/NoLTCM4/vVkdsF3Ape9jVVSEEqM0WXk=
 
 "use client";
 
@@ -576,6 +576,7 @@ function PermissionPills({
           shape="pill"
           variant={variant}
           disabled={held}
+          className="px-3"
           aria-describedby={`${lineId}-${which}`}
           onClick={() => onAnswer(first.id)}
         >
@@ -606,7 +607,7 @@ function PermissionPills({
               shape="pill"
               variant={variant}
               disabled={held}
-              className="pe-2"
+              className="ps-3 pe-2"
             />
           }
         >

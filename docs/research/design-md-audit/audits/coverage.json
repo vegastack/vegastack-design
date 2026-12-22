@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "143bdf36e7846b8a856ebe08e755746caa84deca175fee07376fc3b791217096",
+  "contractSha256": "c90d1ed560e253342c116dc9215eda6d771b213dc9c336d022f17c80885d53e8",
   "inventory": {
-    "expected": 996,
-    "actual": 996,
-    "unique": 996
+    "expected": 1002,
+    "actual": 1002,
+    "unique": 1002
   },
   "classes": {
-    "components": 382,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -51,8 +51,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 68,
-      "actual": 68,
+      "expected": 69,
+      "actual": 69,
       "members": [
         "accent",
         "accent-scope",
@@ -92,6 +92,7 @@
         "multi-value-field",
         "native-select",
         "number-field",
+        "one-time-code-input",
         "option-list-editor",
         "password-input",
         "people-picker",
@@ -125,8 +126,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 32,
-      "actual": 32,
+      "expected": 33,
+      "actual": 33,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -156,6 +157,7 @@
         "scroll-area",
         "settings-account-card",
         "shell",
+        "signed-out-frame",
         "stepper",
         "table-of-contents",
         "tabs",
@@ -203,8 +205,8 @@
       ]
     },
     "Data display": {
-      "expected": 107,
-      "actual": 107,
+      "expected": 111,
+      "actual": 111,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -231,6 +233,7 @@
         "contact-menu",
         "contact-value",
         "country-flag",
+        "cover",
         "cursor-pager",
         "data-cells",
         "data-grid",
@@ -275,6 +278,7 @@
         "number-cells",
         "number-source",
         "overview-grid",
+        "people-row",
         "period-summary",
         "permission-table",
         "person-hover-card",
@@ -294,6 +298,7 @@
         "record-list",
         "record-overview",
         "recording-icon",
+        "repeat-chip",
         "retention-table",
         "scan-review",
         "section-header",
@@ -302,6 +307,7 @@
         "stack-bar",
         "stat",
         "streak-count",
+        "suggested",
         "table",
         "template-card",
         "thumbnail",
@@ -1037,7 +1043,7 @@
       ]
     }
   },
-  "componentRoutes": 373,
+  "componentRoutes": 379,
   "blockRoutes": 27,
   "modeledExemptions": 3
 }

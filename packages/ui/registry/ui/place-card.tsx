@@ -1,4 +1,4 @@
-// @vegastack place-card@0.185.0 sha256-jypLIpxv7XNmUTbZvu0uTpJxfxiUkee9v+9BpH9Nkaw=
+// @vegastack place-card@0.185.0 sha256-19UrCEDo9tjepT1FC/r1I+RCcdBnZlQ0MM2UDNh6xGU=
 
 "use client";
 
@@ -11,6 +11,7 @@ import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Cover } from "@/components/ui/cover";
 import type { TagHue } from "@/components/ui/icon-tile";
 import { ItemTrailing } from "@/components/ui/item";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
@@ -22,7 +23,7 @@ import { toast, UndoToast } from "@/components/ui/toast";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
- * PlaceCard — a space, as a card (decision 84): a wash of its hue with a little grain at the top, its
+ * PlaceCard — a space, as a card (decision 84): its `Cover` across the top, its
  * mark, its name, two lines about it, one quiet line of its active projects, then who is in it and
  * when it last moved. The ⋯ takes the time's place (API-66); a space you can join shows Join there
  * instead, which joins at once with Undo. On hover the card's fill deepens; nothing in it moves.
@@ -46,13 +47,15 @@ export interface PlaceCardProject {
 
 /** The space a `PlaceCard` shows. */
 export interface PlaceCardPlace {
+  /** Its id: it picks its cover's arrangement, the same one on every screen (`Cover seed`). @default undefined */
+  id?: string;
   /** The name; the card's one link when `href` is set. */
   name: string;
   /** Where the card goes. @default undefined */
   href?: string;
   /** Its icon; an emoji shows as its nearest icon (ICO-12). @default the space icon */
   icon?: IconValue | null;
-  /** Its hue: the mark's and the wash's. None is neutral. @default undefined */
+  /** Its hue: the mark's and the cover's. None is neutral. @default undefined */
   hue?: AvatarHue | null;
   /** `private` shows a lock after the name; `personal` (My space) reads "Just you". @default "open" */
   access?: "open" | "private" | "personal";
@@ -96,25 +99,11 @@ export interface PlaceCardProps extends Omit<
   titleAs?: "h2" | "h3" | "h4" | "p";
 }
 
-/** The wash at the top, in each hue. Literal for Tailwind. */
-const WASH: Record<AvatarHue, string> = {
-  blue: "from-tag-blue-subtle",
-  cyan: "from-tag-cyan-subtle",
-  green: "from-tag-green-subtle",
-  lime: "from-tag-lime-subtle",
-  yellow: "from-tag-yellow-subtle",
-  orange: "from-tag-orange-subtle",
-  red: "from-tag-red-subtle",
-  pink: "from-tag-pink-subtle",
-  magenta: "from-tag-magenta-subtle",
-  purple: "from-tag-purple-subtle",
-};
-
 const LINK_STRETCH =
-  "min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none";
 
 /**
- * `PlaceCard` — a space's card: its wash and mark, name, two lines, its projects, its people and
+ * `PlaceCard` — a space's card: its cover and mark, name, two lines, its projects, its people and
  * when it last moved, with ⋯ or Join.
  *
  * @example
@@ -150,6 +139,7 @@ export function PlaceCard({
   ...props
 }: PlaceCardProps) {
   const {
+    id,
     name,
     href,
     icon,
@@ -207,18 +197,12 @@ export function PlaceCard({
       )}
       {...(props as React.ComponentProps<"div">)}
     >
-      <span
-        aria-hidden
-        data-slot="place-card-wash"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-1 h-26 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      >
-        <span
-          className={cn(
-            "surface-grain block size-full bg-linear-to-b to-transparent dark:opacity-70",
-            hue && !personal ? WASH[hue] : "from-muted",
-          )}
-        />
-      </span>
+      <Cover
+        shape="band"
+        hue={personal ? undefined : (hue ?? undefined)}
+        seed={id}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-1"
+      />
       <div className="flex min-w-0 items-start justify-between gap-3 px-4 pt-4">
         <PlaceIcon
           kind="space"

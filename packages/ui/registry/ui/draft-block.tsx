@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.185.0 sha256-UDlaKIvUZEdYZ8RR6Lgs5EZwj+YMiDQ2fd4XxbhlTyg=
+// @vegastack draft-block@0.185.0 sha256-e1gjd/lcM7FK7Z/OdXNEdgtXUmW447X/XnGNWNb/AAc=
 
 "use client";
 
@@ -1359,6 +1359,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               data-action="draft"
               size="sm"
               shape="pill"
+              className="px-3"
               variant="secondary"
               disabled={off}
               loading={pending === "draft" || pressed === "draft"}
@@ -1428,6 +1429,7 @@ function SendButton({
       data-action="send"
       size="sm"
       shape={variant ? undefined : "pill"}
+      className={variant ? undefined : "px-3"}
       variant={variant}
       disabled={disabled}
       aria-busy={sending || undefined}

@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.185.0 sha256-vmECEatosBggmqYU1qpI6dtietEgLsEsOLj0sV+r7Rc=
+// @vegastack dropdown-menu@0.185.0 sha256-u0bqY+POGzq871WyKJqIiT0omSmmpySAN58hHCFlf18=
 
 "use client";
 
@@ -377,6 +377,23 @@ function DropdownMenuSeparator({
   );
 }
 
+/** Named keys that are one cap ("Esc"), as `Kbd` writes them. */
+const NAMED_KEY =
+  /^(?:esc|escape|tab|enter|return|space|del|delete|backspace|home|end|f\d{1,2})$/i;
+
+/**
+ * A shortcut string as its caps: "Ctrl+K" by its pluses, "⌘⇧K" glyph by glyph, "Esc" as one. Plain
+ * words ("Soon", "2 left") are not keys: they stay text.
+ */
+function shortcutKeys(text: string): string[] | null {
+  if (text.length > 1 && text.includes("+")) return text.split("+");
+  if (NAMED_KEY.test(text)) return [text];
+  const glyphs = Array.from(text);
+  return glyphs.length === 1 || /[^\p{L}\p{N}\p{P}\s]/u.test(text)
+    ? glyphs
+    : null;
+}
+
 /**
  * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
  * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
@@ -391,12 +408,7 @@ function DropdownMenuShortcut({
   /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
   keys?: string | readonly string[];
 }) {
-  const glyphs =
-    typeof children === "string"
-      ? children.includes("+")
-        ? children.split("+")
-        : Array.from(children)
-      : null;
+  const glyphs = typeof children === "string" ? shortcutKeys(children) : null;
   return (
     <span
       data-slot="dropdown-menu-shortcut"

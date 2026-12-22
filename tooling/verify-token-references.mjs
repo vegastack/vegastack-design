@@ -141,7 +141,9 @@ const RUNTIME_VARIABLES = new Set([
 // (`var(--agent, var(--unread))`), never bare, since outside the scope a bare read is dropped
 // (R1 Codex tooling #13). `ThreadMessage`'s agent scope (COL-35) sets `--agent` from the agent's
 // face; a thread drawing (`Illustration`, DS-2.23) reads it with `--unread` as the fallback.
-const SCOPED_VARIABLES = new Set(["--agent"]);
+// `--illustration-scale` is how much smaller than its use size a host shows an `Illustration` with CSS;
+// its line falls back to the scale of its own `size`.
+const SCOPED_VARIABLES = new Set(["--agent", "--illustration-scale"]);
 
 /** The scoped variables a file reads with no fallback: `var(--x)` or the shorthand `(--x)`. */
 function bareScopedReads(rawSource) {

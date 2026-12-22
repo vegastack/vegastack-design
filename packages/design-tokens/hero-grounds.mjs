@@ -188,10 +188,7 @@ export function heroGrounds(css = readUtilities()) {
         insetY: num(insetY),
       },
     },
-    washes: {
-      "surface-grain-soft": wash("surface-grain-soft"),
-      "surface-mesh": wash("surface-mesh"),
-      "surface-mesh-wash": wash("surface-mesh-wash"),
-    },
+    // The still page grounds are not here: they are written from `tokens/grounds.json`.
+    washes: { "surface-grain-soft": wash("surface-grain-soft") },
   };
 }

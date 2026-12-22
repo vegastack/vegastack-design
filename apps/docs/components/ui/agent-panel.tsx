@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.185.0 sha256-BPYxw2u9Gaq7W2gOsR/z2knvBG46HZjs/EwKKuPFOoU=
+// @vegastack agent-panel@0.185.0 sha256-TtdxrCgV7NaWtWg3xpqa2rzkK0azylmsNBY6BDb6QTM=
 
 "use client";
 
@@ -250,6 +250,8 @@ export interface AgentStateBadgeProps extends Omit<
  *
  * @example <AgentStateBadge state="working" />
  * @example <AgentStateBadge state="needs-you" iconOnly />
+ *
+ * @deprecated Use `AgentActivity` (`agent` for the face in its state ring). Kept until the pages move.
  */
 export function AgentStateBadge({
   state,

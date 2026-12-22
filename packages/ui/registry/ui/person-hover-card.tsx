@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.185.0 sha256-9dft+Z2Iov++rVn86U9jDmToeyXXsSSJnSTISWKRWZ4=
+// @vegastack person-hover-card@0.185.0 sha256-u3/9pfVoqH2C8XqlsUIaPDXm8jEFytyV70lSDpzvjAo=
 
 "use client";
 
@@ -265,7 +265,7 @@ export interface Agent {
   face: AgentFaceSpec | null;
   /**
    * `removed` — the agent was removed: "Removed" after its name, and its card says so;
-   * `archived` — archived by its maintainers: "Archived" after its name.
+   * `archived` — retired by its maintainers: "Retired" after its name.
    */
   status: "active" | "removed" | "archived";
   /** What it does, on one line of its card. Filled when the card opens. @default undefined */
@@ -559,11 +559,11 @@ export function AgentName({
         Someone
       </span>
     );
-  // Removed or archived: muted, with its badge (the inactive state, API-49).
+  // Removed or retired: muted, with its badge (the inactive state, API-49).
   const removed = agent.status !== "active";
   const badge =
     agent.status === "archived"
-      ? "Archived"
+      ? "Retired"
       : (labels?.removedBadge ?? "Removed");
   const person = agentPerson(agent, forPerson);
   const label = (

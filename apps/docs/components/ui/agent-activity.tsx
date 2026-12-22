@@ -1,8 +1,9 @@
-// @vegastack agent-activity@0.185.0 sha256-BHuB+ePYOvPM6nQVBwm09qU7ktIwVnAguYjQvXwT5Vk=
+// @vegastack agent-activity@0.185.0 sha256-1zXWPmvOf1UwMRQUvxZvS1YMEPTwEUEym61XEsyjzZs=
 
 "use client";
 
 import * as React from "react";
+import { Clock } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
@@ -25,10 +26,15 @@ const AgentFace = React.lazy(() =>
  *   idle       nothing (or, on a face, the face alone)
  *   thinking   Pulse — before the first step, and while it works out a plan
  *   working    Strike, with the real step's words: "Reading 3 files"
+ *   queued     a still clock and "Queued": it waits for its turn, behind another agent
  *   needs-you  a still ✋ in the body ink and "Needs you" in weight — the person's turn, not an
  *              error and not the agent's presence (COL-25 amended)
  *   done       a muted ✓ that settles once when the work finishes, then stays still
  *   failed     a muted ✗, still
+ *
+ * Beside a title the agent itself is the mark (refresh DS-3.1, decision 36 "faces"): `inline` with
+ * an `agent`, and `mark`, draw its face inside a thin state ring — turning in the accent while it
+ * works, still amber when it needs you, none otherwise — in place of the bolt.
  *
  * Presence stays small (R14): the mark is the only coloured thing, the words are ink or muted in
  * Geist Sans, and a row shows one of these at most. Only thinking and working move, and only while
@@ -37,14 +43,18 @@ const AgentFace = React.lazy(() =>
 
 /** What an agent is doing, as `AgentActivity` shows it. */
 export type AgentActivityState =
-  "idle" | "thinking" | "working" | "needs-you" | "done" | "failed";
+  "idle" | "queued" | "thinking" | "working" | "needs-you" | "done" | "failed";
 
-/** How much of it shows: a bare mark, the mark with its words, or the agent's face. */
-export type AgentActivitySize = "dot" | "inline" | "face";
+/**
+ * How much of it shows: a bare dot, the mark with its words, the agent's face in its state ring, or
+ * the breathing face.
+ */
+export type AgentActivitySize = "dot" | "inline" | "mark" | "face";
 
 /** Each state's words when the host passes none. */
 export const AGENT_ACTIVITY_LABELS: Record<AgentActivityState, string> = {
   idle: "Ready",
+  queued: "Queued",
   thinking: "Thinking",
   working: "Working",
   "needs-you": "Needs you",
@@ -55,6 +65,7 @@ export const AGENT_ACTIVITY_LABELS: Record<AgentActivityState, string> = {
 /** What the face shows for each state (`FaceState`). */
 const FACE_STATE: Record<AgentActivityState, FaceState> = {
   idle: "idle",
+  queued: "scheduled",
   thinking: "thinking",
   working: "working",
   "needs-you": "needs-you",
@@ -158,6 +169,11 @@ export function AgentActivityMark({
             className="text-presence"
           />
         )
+      ) : state === "queued" ? (
+        <Clock
+          strokeWidth={1.5}
+          className={cn("text-muted-foreground", dot ? "size-3" : "size-3.5")}
+        />
       ) : (
         <StatusGlyph
           status={state as "needs-you" | "done" | "failed"}
@@ -195,13 +211,26 @@ export interface AgentActivityProps extends Omit<
    * `inline` — the mark and its words, at the text size of the line it sits in (a row's status
    * slot, a card's meta line). `dot` — the mark alone, the words for screen readers. `face` — the
    * agent's face (`agent`), breathing while it thinks or works, with a 6px presence dot at its
-   * corner.
+   * corner. `mark` — the agent's face in its state ring (`agent`), for a title, a board card or a
+   * people stack: the ring turns while it works and is amber when it needs you.
    * @default "inline"
    */
   size?: AgentActivitySize;
-  /** The agent, for `face`: its face, else one picked from its name. @default undefined */
+  /**
+   * The agent: its face, else one picked from its name. `inline` with it leads with the face in its
+   * state ring instead of the bolt; `mark` and `face` need it.
+   * @default undefined
+   */
   agent?: { name: string; face?: AgentFaceSpec | null };
-  /** The face's size in CSS pixels, for `face`. @default 24 */
+  /**
+   * `inline` with an `agent`: put its name before the words ("Sales agent · Attaching the quote").
+   * A queued agent always says its name.
+   * @default false
+   */
+  showName?: boolean;
+  /**
+   * The face's size in CSS pixels, its state ring included. @default 24 for `face`, 20 otherwise
+   */
   faceSize?: number;
   /**
    * The colour of the surface beneath, for `face`: the 2px gap round the presence dot and the
@@ -229,6 +258,12 @@ export interface AgentActivityProps extends Omit<
  * <AgentActivity state="working" label="Reading 3 files" />
  *
  * @example
+ * <AgentActivity state="working" agent={{ name: "Sales agent" }} label="Attaching the revised quote" />
+ *
+ * @example
+ * <AgentActivity state="needs-you" size="mark" faceSize={18} agent={{ name: "Quote check" }} />
+ *
+ * @example
  * <AgentActivity state="thinking" size="face" faceSize={48} agent={{ name: "Scout" }} />
  */
 export function AgentActivity({
@@ -236,7 +271,8 @@ export function AgentActivity({
   label,
   size = "inline",
   agent,
-  faceSize = 24,
+  showName = false,
+  faceSize,
   surface = "var(--background)",
   arrived = false,
   className,
@@ -254,12 +290,28 @@ export function AgentActivity({
         state={state}
         words={words}
         agent={agent}
-        faceSize={faceSize}
+        faceSize={faceSize ?? 24}
         surface={surface}
         settle={settle}
         className={className}
         {...props}
       />
+    );
+  }
+
+  if (size === "mark") {
+    return (
+      <span
+        role="img"
+        aria-label={agent ? `${agent.name}, ${words}` : words}
+        data-slot="agent-activity"
+        data-state={state}
+        data-size={size}
+        className={cn("inline-flex shrink-0", className)}
+        {...props}
+      >
+        <AgentRingFace state={state} agent={agent} size={faceSize ?? 20} />
+      </span>
     );
   }
 
@@ -291,7 +343,11 @@ export function AgentActivity({
       )}
       {...props}
     >
-      <AgentActivityMark state={state} settle={settle} />
+      {agent ? (
+        <AgentRingFace state={state} agent={agent} size={faceSize ?? 20} />
+      ) : (
+        <AgentActivityMark state={state} settle={settle} />
+      )}
       <span
         // A new step's words fade in once (`quick`); the first words and every other state are
         // simply there. Keyed so the fade replays per step, never per render.
@@ -308,8 +364,77 @@ export function AgentActivity({
         {/* MOT-19: while it thinks or works the words carry the live sweep (its own span, so the
             step's fade-in and the sweep never share one animation); any other state is plain ink
             the moment it arrives. */}
-        {live ? <span className="shimmer-live">{words}</span> : words}
+        {agent ? (
+          <>
+            {showName || state === "queued" ? (
+              `${agent.name} · `
+            ) : (
+              <span className="sr-only">{agent.name}, </span>
+            )}
+            {live ? <span className="text-working">{words}</span> : words}
+          </>
+        ) : live ? (
+          <span className="shimmer-live">{words}</span>
+        ) : (
+          words
+        )}
       </span>
+    </span>
+  );
+}
+
+/**
+ * The agent's face inside its state ring, decorative: the ring turns in the accent while it thinks
+ * or works, sits still in amber when it needs you, and is not drawn otherwise. `size` is the whole
+ * mark; the face takes 78% of it, so a row's marks are one size with or without a ring.
+ */
+function AgentRingFace({
+  state,
+  agent,
+  size,
+}: {
+  state: AgentActivityState;
+  agent?: { name: string; face?: AgentFaceSpec | null };
+  size: number;
+}) {
+  const face = Math.round(size * 0.78);
+  const live = isLive(state);
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="agent-activity-mark"
+      data-state={state}
+      className="relative grid shrink-0 place-items-center"
+      style={{ width: size, height: size }}
+    >
+      <React.Suspense
+        fallback={
+          <span
+            className="block rounded-full bg-muted"
+            style={{ width: face, height: face }}
+          />
+        }
+      >
+        <AgentFace
+          face={agent?.face}
+          name={agent?.name ?? ""}
+          state={FACE_STATE[state]}
+          size={face}
+          label=""
+          presence={false}
+        />
+      </React.Suspense>
+      {live || state === "needs-you" ? (
+        <span
+          data-slot="agent-activity-ring"
+          className={cn(
+            "absolute inset-0 rounded-full border-[1.5px]",
+            live
+              ? "animate-[spin_1.2s_linear_infinite] border-transparent border-t-unread"
+              : "border-tag-orange",
+          )}
+        />
+      ) : null}
     </span>
   );
 }

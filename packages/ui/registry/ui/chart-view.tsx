@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.185.0 sha256-UY3Pp6wa5ZQszweXGscYaZtSSUUToKdzNF2rX0LHowo=
+// @vegastack chart-view@0.185.0 sha256-Pg4cAKUdk9KIemhXW4uxZr6RQ/1+6ua4L8D4me89tfk=
 
 "use client";
 
@@ -359,8 +359,10 @@ export function ChartTableView({
                 <TableCell
                   key={j}
                   className={cn(
-                    table.columns[j]?.align === "end" &&
-                      "text-end tabular-nums",
+                    // Words give way before the numbers beside them do.
+                    table.columns[j]?.align === "end"
+                      ? "text-end tabular-nums"
+                      : "min-w-28 wrap-break-word whitespace-normal",
                     data && "h-11",
                     data && cell === "—" && "text-muted-foreground",
                   )}

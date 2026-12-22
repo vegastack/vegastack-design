@@ -192,15 +192,13 @@ const Z = {
   toast:
     "nothing — the Toast viewport sets its own z-60, the one exception to z-50",
 };
-const RETIRED_COMPONENTS = {
+export const RETIRED_COMPONENTS = {
   "icon-button":
     'Button with size="icon" (or icon-sm / icon-lg) and an aria-label',
   segmented: "a joined ToggleGroup",
   "progress-indicator": "Progress (determinate) or Spinner (indeterminate)",
   "field-inline": "EditableCell",
   "floating-surface": "Popover / HoverCard — FloatingSurface was internal only",
-  "section-header":
-    "nothing — removed with the marketing layer; compose your own heading",
   sonner:
     "toast (`@/components/ui/toast`, `toast.add({ title })`) — Sonner was retired in 0.12.0",
 };
@@ -334,7 +332,7 @@ export const RETIRED_VOCABULARY = [
     id: "retired component",
     // An import/require/dynamic-import specifier whose LAST path segment is a retired item — and
     // only when the specifier resolves INTO the ui alias directory (`accept`): a project's own
-    // `@/components/layout/section-header` or `./sonner` is its code, not a registry copy. A bare
+    // `@/components/layout/floating-surface` or `./sonner` is its code, not a registry copy. A bare
     // `"sonner"` (the npm package) is not a registry import and is left alone.
     re: new RegExp(
       String.raw`(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)["']([^"']*)\/(${Object.keys(RETIRED_COMPONENTS).join("|")})(?:\.[jt]sx?)?["']`,

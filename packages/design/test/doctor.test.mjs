@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = join(HERE, "..");
 const {
+  RETIRED_COMPONENTS,
   RETIRED_VOCABULARY,
   main,
   scanComposition,
@@ -198,12 +199,24 @@ test("the ui alias dir, node_modules and build output are skipped", () => {
   assert.deepEqual(matches(root, skip), ["src/app/page.tsx:1 text-h1"]);
 });
 
+test("no retired component names an item the registry ships today", () => {
+  const { items } = JSON.parse(
+    readFileSync(join(PKG, "../ui/registry.json"), "utf8"),
+  );
+  const shipped = new Set(items.map((item) => item.name));
+  assert.ok(shipped.has("button"));
+  assert.deepEqual(
+    Object.keys(RETIRED_COMPONENTS).filter((name) => shipped.has(name)),
+    [],
+  );
+});
+
 test("a retired component import counts only when it resolves into the ui alias dir", () => {
   const root = project({
     "src/components/ui/button.tsx": "",
     "src/components/app/page.tsx": [
       // the consumer's OWN components that happen to share a retired name — never reported
-      `import { SectionHeader } from "@/components/layout/section-header";`,
+      `import { FloatingSurface } from "@/components/layout/floating-surface";`,
       `import { Toaster } from "./sonner";`,
       `import { Segmented } from "../marketing/segmented";`,
       // registry copies, by every spelling that lands in the ui alias dir

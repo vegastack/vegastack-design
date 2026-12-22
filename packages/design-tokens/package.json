@@ -50,6 +50,7 @@
     "./behaviour.dart": "./dist/behaviour.dart",
     "./files.dart": "./dist/files.dart",
     "./hero.dart": "./dist/hero.dart",
+    "./glass.dart": "./dist/glass.dart",
     "./contract.g.dart": "./dist/contract.g.dart",
     "./illustrations.g.dart": "./dist/illustrations.g.dart",
     "./brand_marks.g.dart": "./dist/brand_marks.g.dart",

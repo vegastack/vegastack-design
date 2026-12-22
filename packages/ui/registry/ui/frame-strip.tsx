@@ -1,4 +1,4 @@
-// @vegastack frame-strip@0.185.0 sha256-kjvvq0GdQZbF/lvd22upEDxoOOLSJ7zH0kwhKVOZQh4=
+// @vegastack frame-strip@0.185.0 sha256-dIF9mqq8Gg45HmdOP/sbP2v8PRGlQbzXSRYyUT7lKJM=
 
 "use client";
 
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ThreadBlock } from "@/components/ui/thread-block";
 import { AppLink } from "@/components/ui/link-provider";
 import { Thumbnail } from "@/components/ui/thumbnail";
+import { tileOverlayButtonClasses } from "@/lib/tile-overlay";
 
 /** One still from a recording. */
 export type FrameStripFrame = {
@@ -216,7 +217,10 @@ function FrameTile({
           aria-label={`Open the frame at ${at}`}
           data-slot="frame-strip-open"
           onClick={() => onOpen(frame, { index, tile: tile.current })}
-          className="absolute end-1 top-1 bg-scrim/60 text-scrim-foreground opacity-0 transition-opacity duration-quick ease-standard group-hover/frame:opacity-100 group-focus-within/frame:opacity-100 hover:bg-scrim/70 hover:text-scrim-foreground pointer-coarse:opacity-100"
+          className={cn(
+            tileOverlayButtonClasses,
+            "absolute end-1 top-1 opacity-0 transition-opacity duration-quick ease-standard group-hover/frame:opacity-100 group-focus-within/frame:opacity-100 pointer-coarse:opacity-100",
+          )}
         >
           <Maximize2Icon />
         </Button>

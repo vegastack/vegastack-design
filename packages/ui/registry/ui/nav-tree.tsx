@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.185.0 sha256-xrmjjGdHA2ADLJaY0KvVpXe0dloIsk0oUqBliJfe1eE=
+// @vegastack nav-tree@0.185.0 sha256-s7Zs0838wftMRfnmIJdsXQRdEblBeyLD3Ixr1v/sBfQ=
 
 "use client";
 
@@ -44,7 +44,7 @@ its parent. Enter follows the row's link or presses its button.
 // @types/node still type-check the dev-only warning below.
 declare const process: { env: { NODE_ENV?: string } };
 
-type NavTreeSize = "default" | "touch";
+type NavTreeSize = "default" | "touch" | "drawer";
 
 const DepthContext = React.createContext(0);
 
@@ -159,7 +159,8 @@ function rowOf(el: Element | null): HTMLElement | null {
 export interface NavTreeProps extends React.ComponentProps<"div"> {
   /**
    * Row height: `default` is 32px (44px inside a shell narrower than 40rem, where the column is a
-   * phone sheet); `touch` is always 44px, for a list in a phone sheet of its own.
+   * phone sheet); `touch` is always 44px, for a list in a phone sheet of its own; `drawer` is a
+   * phone's navigation drawer: 52px rows with 16px text, 44px for the ones nested under them.
    * @default 'default'
    */
   size?: NavTreeSize;
@@ -323,7 +324,7 @@ export function NavTreeSection({
         // with no label adds no gap of its own: its rows follow the section above one pixel apart.
         "flex flex-col",
         !label && "not-first:-mt-0.75",
-        "[--nav-tree-row:--spacing(8)] group-data-[size=touch]/nav-tree:[--nav-tree-row:--spacing(11)] @max-[40rem]/shell:[--nav-tree-row:--spacing(11)]",
+        "[--nav-tree-row:--spacing(8)] group-data-[size=touch]/nav-tree:[--nav-tree-row:--spacing(11)] not-group-data-[size=drawer]/nav-tree:@max-[40rem]/shell:[--nav-tree-row:--spacing(11)] group-data-[size=drawer]/nav-tree:[--nav-tree-row:--spacing(13)] group-data-[size=drawer]/nav-tree:[&_[data-slot=nav-tree-group]]:[--nav-tree-row:--spacing(11)]",
         className,
       )}
       {...props}
@@ -500,6 +501,8 @@ export function NavTreeItem({
   React.useEffect(() => {
     // A quiet row is the same place listed again (Recent): the main row is the one to show.
     if (!active || quiet) return;
+    // A tree in a picture of the app (`AccentPreview`) is inert: showing its row would scroll the page.
+    if (liRef.current?.closest("[inert]")) return;
     liRef.current
       ?.querySelector<HTMLElement>(`:scope > div > ${ROW}`)
       ?.scrollIntoView({
@@ -534,7 +537,7 @@ export function NavTreeItem({
       // A label is never cut short (micro-craft 16): a long one, or a column dragged narrow, wraps
       // to a second line and the row grows. The icon, the count and the row's controls keep to
       // the first line, centred in its 20px box.
-      "state-layer relative flex min-h-(--nav-tree-row) w-full min-w-0 items-start gap-2 rounded-item px-2 py-[calc((var(--nav-tree-row)_-_--spacing(5))/2)] text-start leading-5 [&>svg]:mt-0.5 text-sm text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground data-active:[&>svg]:text-nav-selected-icon",
+      "state-layer relative flex min-h-(--nav-tree-row) w-full min-w-0 items-start gap-2 rounded-item px-2 py-[calc((var(--nav-tree-row)_-_--spacing(5))/2)] text-start leading-5 [&>svg]:mt-0.5 text-sm group-data-[size=drawer]/nav-tree:text-base/5 text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground data-active:[&>svg]:text-nav-selected-icon",
       quiet &&
         "data-active:bg-state-selected data-active:text-foreground data-active:[&>svg]:text-muted-foreground",
       parent && "pe-8",

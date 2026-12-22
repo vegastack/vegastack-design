@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.185.0 sha256-MKJYe7Is6tA5XLHbwY3EaweP6mM6EdjH5A1DO7QD1Co=
+// @vegastack thread-message@0.185.0 sha256-if35130LW6H95cdgtOMRSbUiiO9QVvzq2FJavdSWUpQ=
 
 "use client";
 
@@ -660,8 +660,9 @@ function ThreadDayDivider({
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
-  const options = { timeZone, dateFormat, now };
-  const delta = dayDelta(date, options);
+  // The long date until the browser's clock is known: the server's day may not be the reader's.
+  const options = { timeZone, dateFormat, now: now ?? date };
+  const delta = now === undefined ? null : dayDelta(date, options);
   const label =
     delta === 0
       ? "Today"

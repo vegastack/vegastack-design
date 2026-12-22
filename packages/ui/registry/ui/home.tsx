@@ -1,4 +1,4 @@
-// @vegastack home@0.185.0 sha256-WMHqv886Apc2Sh9/9o1NkVz4aiT+PtIbPNQ+nGmmBuM=
+// @vegastack home@0.185.0 sha256-vh5Jx56z4ksV0OhVrP7NWU13p+I0xHFUwCdsVJ6QI/I=
 
 "use client";
 
@@ -18,6 +18,7 @@ import {
   MessageSquare,
   MoreHorizontal,
   Quote,
+  RotateCw,
   Scale,
   Sparkles,
   Sun,
@@ -46,6 +47,7 @@ import {
 import { Empty } from "@/components/ui/empty";
 import { HeroSurface } from "@/components/ui/hero-surface";
 import { AppLink } from "@/components/ui/link-provider";
+import { IconTile } from "@/components/ui/icon-tile";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
 import { SplitChip, SplitChipButton } from "@/components/ui/record-chip";
@@ -57,7 +59,9 @@ import {
   type LoadAnswerPeople,
   type RequestAnswer,
 } from "@/components/ui/answer-menu";
+import { ItemTrailing } from "@/components/ui/item";
 import { MetaStatus } from "@/components/ui/meta-line";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 
@@ -181,6 +185,14 @@ export interface HomeFrameProps extends Omit<
   forYouToday?: React.ReactNode;
   /** The thought for the day (`EndQuote`), ending the page under both columns. @default undefined */
   endQuote?: React.ReactNode;
+  /**
+   * What comes first in a narrow frame: `day` keeps Today above Your work; `work` puts Today after
+   * it, as the phone app does. Pass `today` as one element either way: `work` draws it in both
+   * places and shows one. @default "day"
+   */
+  narrowFirst?: "day" | "work";
+  /** The Ask capsule, floating at the foot of the page while it scrolls. @default undefined */
+  ask?: React.ReactNode;
 }
 
 /** True when a slot was given something to draw. */
@@ -194,7 +206,7 @@ function Slot({
 }: {
   name: string;
   className?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   if (!given(children)) return null;
   return (
@@ -230,11 +242,14 @@ export function HomeFrame({
   reports,
   forYouToday,
   endQuote,
+  narrowFirst = "day",
+  ask,
   className,
   ...props
 }: HomeFrameProps) {
+  const workFirst = narrowFirst === "work" && given(today);
   const hasTop = given(opening) || given(composer);
-  const hasMain = given(work) || given(reports);
+  const hasMain = given(work) || given(reports) || workFirst;
   const hasRail =
     given(checkIn) || given(quickActions) || given(today) || given(forYouToday);
   const workHeadingId = React.useId();
@@ -264,7 +279,16 @@ export function HomeFrame({
           >
             <Slot name="check-in">{checkIn}</Slot>
             <Slot name="quick-actions">{quickActions}</Slot>
-            <Slot name="today">{today}</Slot>
+            <Slot
+              name="today"
+              className={
+                workFirst
+                  ? "hidden @min-[53.8125rem]/home-frame:block"
+                  : undefined
+              }
+            >
+              {today}
+            </Slot>
             <Slot
               name="for-you-today"
               className="hidden @min-[53.8125rem]/home-frame:block"
@@ -289,14 +313,21 @@ export function HomeFrame({
                 data-slot="home-frame-work"
                 className="flex min-w-0 flex-col gap-3"
               >
-                <div className="flex min-h-7 items-center justify-between gap-3">
-                  <h2 id={workHeadingId} className="text-lg font-semibold">
-                    Your work
-                  </h2>
-                  {forYouCount}
-                </div>
+                <SectionHeader
+                  titleId={workHeadingId}
+                  title="Your work"
+                  action={forYouCount}
+                />
                 {work}
               </section>
+            ) : null}
+            {workFirst ? (
+              <Slot
+                name="today-narrow"
+                className="@min-[53.8125rem]/home-frame:hidden"
+              >
+                {today}
+              </Slot>
             ) : null}
             <Slot name="reports">{reports}</Slot>
           </div>
@@ -314,6 +345,13 @@ export function HomeFrame({
           {endQuote}
         </Slot>
       </div>
+      <Slot
+        name="ask"
+        // Only the capsule takes presses: the page beside it stays in reach.
+        className="pointer-events-none sticky bottom-4 z-10 mt-6 flex justify-center *:pointer-events-auto"
+      >
+        {ask}
+      </Slot>
     </div>
   );
 }
@@ -324,11 +362,17 @@ export function HomeFrame({
 export interface HomeOpeningProps extends React.ComponentProps<"div"> {
   /** The line above the opening ("Saturday 12 December"). */
   date: string;
+  /**
+   * The greeting, the page's one serif line ("Morning, Asha."), above the opening's sentences. With
+   * it `status` sits on the date's own line, so neither ever moves what is under them.
+   * @default undefined
+   */
+  greeting?: React.ReactNode;
   /** The opening: two or three sentences, one block. With `plain`, the app's greeting line. @default undefined */
   children?: React.ReactNode;
   /** The line under it: the Assistant's face and name and when it was written. @default undefined */
   by?: React.ReactNode;
-  /** The Away or Offline line, under `by`. @default undefined */
+  /** The Away or Offline line, under `by`; after the date when there is a `greeting`. @default undefined */
   status?: React.ReactNode;
   /** No opening (AI off, or not written yet): `children` is the greeting, in sans. @default false */
   plain?: boolean;
@@ -340,15 +384,20 @@ export interface HomeOpeningProps extends React.ComponentProps<"div"> {
  * HomeOpening — the opening at the top of Home: the date, then two or three sentences the Assistant
  * wrote, in Geist Sans at the airy body size (16/24; R3, Regent operator 15-12-2026: AI text reads as
  * ordinary text, never serif), then who wrote it and when. `plain` draws the app's greeting as the
- * page's sans heading instead and drops `by`. It has no Reply link.
+ * page's sans heading instead and drops `by`. `greeting` sets the design's serif greeting above the
+ * sentences, which then read at the thread's size. It has no Reply link.
  *
  * @example
  * <HomeOpening date="Saturday 12 December" by={<>Scout · 7:02</>}>
  *   Two quotes wait on you before the Mehta call at 11.
  * </HomeOpening>
+ * @example
+ * <HomeOpening date="Wednesday 9 December" greeting="Morning, Asha." status={<AwayChip />}
+ *   by={<>Scout · 7:02</>}>Two quotes wait on you before the Mehta call at 11.</HomeOpening>
  */
 export function HomeOpening({
   date,
+  greeting,
   children,
   by,
   status,
@@ -357,6 +406,55 @@ export function HomeOpening({
   className,
   ...props
 }: HomeOpeningProps) {
+  if (given(greeting))
+    return (
+      <div
+        data-slot="home-opening"
+        data-greeting=""
+        aria-busy={loading || undefined}
+        className={cn("flex min-w-0 flex-col", className)}
+        {...props}
+      >
+        <div className="flex min-h-5 flex-wrap items-center gap-x-1.5 text-small text-muted-foreground">
+          <span>{date}</span>
+          {status ? (
+            <span
+              data-slot="home-opening-status"
+              className="flex min-w-0 items-center gap-1.5"
+            >
+              {status}
+            </span>
+          ) : null}
+        </div>
+        <h1
+          data-slot="home-opening-greeting"
+          className="mt-1.5 text-display-sm text-balance wrap-break-word text-foreground"
+        >
+          {greeting}
+        </h1>
+        {loading ? (
+          <OpeningSkeleton
+            data-slot="home-opening-skeleton"
+            className="mt-2.5 flex max-w-[58ch] flex-col"
+          />
+        ) : given(children) ? (
+          <p
+            data-slot="home-opening-text"
+            className="mt-2.5 max-w-[58ch] text-chat text-pretty wrap-break-word text-foreground/80"
+          >
+            {children}
+          </p>
+        ) : null}
+        {by && !loading ? (
+          <div
+            data-slot="home-opening-by"
+            className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            {by}
+          </div>
+        ) : null}
+      </div>
+    );
   return (
     <div
       data-slot="home-opening"
@@ -999,7 +1097,7 @@ export function WorkCard({
           <div
             data-slot="work-card-head"
             className={cn(
-              "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
+              "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:layer-focus",
               open && "items-start pt-4",
             )}
           >
@@ -1020,7 +1118,7 @@ export function WorkCard({
             {/* The whole head opens the card: the trigger's ::after covers it, the ⋯ sits above. */}
             <CollapsibleTrigger
               data-slot="work-card-trigger"
-              className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-['']"
+              className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-[''] focus-visible:bg-none"
             >
               {open ? (
                 <>
@@ -1242,10 +1340,15 @@ export interface WorkRowProps extends Omit<
   /** The status as words under the title ("Needs you · reason"). @default undefined */
   status?: WorkRowStatus;
   /**
-   * The trailing fact (a time, "Mon") or an action (a Start pill), at the row's end; the row's ⋯
-   * takes the fact's place on hover through `ItemTrailing swap`. @default undefined
+   * The trailing fact (a time, "Mon") or an action (a Start pill), at the row's end; the row's
+   * `menu` takes the fact's place on hover. @default undefined
    */
   trailing?: React.ReactNode;
+  /**
+   * The row's ⋯ (a menu trigger). It takes the trailing fact's place on hover, focus within the row
+   * and while its menu is open; on touch a long press on the row opens it. @default undefined
+   */
+  menu?: React.ReactNode;
   /** Open: the body shows under the title. @default false */
   open?: boolean;
   /** Opens or closes it; the whole row is its trigger when it has a body. @default undefined */
@@ -1273,6 +1376,7 @@ export function WorkRow({
   lead,
   status,
   trailing,
+  menu,
   open = false,
   onOpenChange,
   children,
@@ -1313,7 +1417,9 @@ export function WorkRow({
           // trailing slot sit above it.
           <CollapsibleTrigger
             data-slot="work-row-trigger"
-            className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-['']"
+            // It covers the row, so press and hold on it is the row's: it opens `menu`.
+            data-row-trigger=""
+            className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-[''] focus-visible:bg-none"
           >
             {head}
           </CollapsibleTrigger>
@@ -1329,7 +1435,15 @@ export function WorkRow({
           </CollapsibleContent>
         ) : null}
       </div>
-      {trailing != null ? (
+      {menu != null ? (
+        <ItemTrailing
+          swap
+          action={menu}
+          className="relative min-h-5 min-w-6 justify-items-end group-data-open/work-row:h-5"
+        >
+          {trailing}
+        </ItemTrailing>
+      ) : trailing != null ? (
         <span
           data-slot="work-row-trailing"
           className="relative flex shrink-0 items-center text-xs text-muted-foreground tabular-nums group-data-open/work-row:h-5"
@@ -1340,9 +1454,10 @@ export function WorkRow({
     </>
   );
   const rowClass = cn(
-    "group/work-row relative flex min-w-0 gap-3 rounded-item px-3 py-2 transition-colors duration-quick hover:bg-state-hover",
+    // `group/item` is the row `ItemTrailing`'s swap and long press read.
+    "group/item group/work-row relative flex min-w-0 gap-3 rounded-item px-3 py-2 transition-colors duration-quick hover:bg-state-hover",
     open ? "items-start bg-state-hover/60" : "items-center",
-    body && "has-[[data-slot=work-row-trigger]:focus-visible]:bg-state-hover",
+    body && "has-[[data-slot=work-row-trigger]:focus-visible]:layer-focus",
     className,
   );
   if (!body)
@@ -1418,6 +1533,15 @@ export interface CheckInCardProps extends React.ComponentProps<"div"> {
    * @default undefined
    */
   onSpeak?: () => void;
+  /**
+   * The button's words, when the check-in is already under way: "Reply", "Open thread".
+   * @default "Start check-in"
+   */
+  startLabel?: string;
+  /** A second line under the question, in the card's quiet ink ("Asked at 9:00"). @default undefined */
+  line?: React.ReactNode;
+  /** What the foot says in place of "Last check-in …"; `null` leaves it out. @default undefined */
+  footer?: React.ReactNode;
   /** The check-in is opening: Start shows its spinner. @default false */
   pending?: boolean;
   /** Offline: Start is disabled. @default false */
@@ -1448,6 +1572,9 @@ export function CheckInCard({
   onStart,
   onType,
   onSpeak,
+  startLabel = "Start check-in",
+  line,
+  footer,
   pending = false,
   disabled = false,
   loading = false,
@@ -1457,6 +1584,13 @@ export function CheckInCard({
   const hero = tone === "hero";
   const TimeIcon = evening ? Sunset : Sun;
   const start = onStart ?? onSpeak ?? onType;
+  const second = moment?.context ?? line;
+  const foot =
+    footer !== undefined
+      ? footer
+      : lastCheckIn
+        ? `Last check-in ${lastCheckIn}`
+        : null;
   const rootProps = {
     "data-slot": "check-in-card",
     "data-tone": tone,
@@ -1511,14 +1645,14 @@ export function CheckInCard({
           >
             {moment ? moment.question : purpose}
           </p>
-          {moment?.context ? (
+          {given(second) ? (
             <div
               className={cn(
                 "mt-1 text-sm",
                 hero ? "text-hero-ink-muted" : "text-muted-foreground",
               )}
             >
-              {moment.context}
+              {second}
             </div>
           ) : null}
           <div className="mt-4 flex items-center gap-2">
@@ -1531,19 +1665,19 @@ export function CheckInCard({
               onClick={start}
               className="bg-foreground px-4 text-background hover:bg-foreground/90"
             >
-              Start check-in
+              {startLabel}
             </Button>
           </div>
-          {lastCheckIn ? (
-            <p
+          {given(foot) ? (
+            <div
               data-slot="check-in-card-last"
               className={cn(
                 "mt-3 text-xs",
                 hero ? "text-hero-ink-muted" : "text-muted-foreground",
               )}
             >
-              Last check-in {lastCheckIn}
-            </p>
+              {foot}
+            </div>
           ) : null}
         </>
       )}
@@ -1574,6 +1708,12 @@ interface LiveListProps {
   failed?: boolean;
   /** Try again, for `stale` and `failed`. @default undefined */
   onRetry?: () => void;
+  /**
+   * What couldn't load, for one quiet line in place of `ListError` ("your day" reads "Couldn’t load
+   * your day" with Try again): at the heading's end when wide, on the list's one line when narrow.
+   * @default undefined
+   */
+  thing?: string;
   /** Two skeleton lines. @default false */
   loading?: boolean;
   /** Extra classes on the root. @default undefined */
@@ -1592,6 +1732,7 @@ function LiveList({
   summary,
   stale = false,
   failed = false,
+  thing,
   onRetry,
   loading = false,
   className,
@@ -1606,6 +1747,37 @@ function LiveList({
   const [open, setOpen] = React.useState(false);
   const rowsId = React.useId();
   const headingId = React.useId();
+  // The quiet failure: the heading stays, what couldn't load and Try again end its line, and there
+  // is nothing under it to open.
+  if (failed && thing)
+    return (
+      <section
+        data-slot={slot}
+        data-failed=""
+        aria-labelledby={headingId}
+        className={cn(
+          "flex min-h-11 min-w-0 items-center justify-between gap-2 @min-[53.8125rem]/home-frame:min-h-7",
+          className,
+        )}
+      >
+        <h2
+          id={headingId}
+          className="shrink-0 text-sm font-medium text-muted-foreground"
+        >
+          {name}
+        </h2>
+        <span
+          role="status"
+          className="flex min-w-0 items-center gap-1 text-small text-muted-foreground"
+        >
+          <span className="min-w-0 truncate">Couldn’t load {thing}</span>
+          <Button variant="ghost" size="sm" shape="pill" onClick={onRetry}>
+            <RotateCw aria-hidden />
+            Try again
+          </Button>
+        </span>
+      </section>
+    );
   return (
     <section
       data-slot={slot}
@@ -1694,7 +1866,7 @@ function LiveList({
 
 /** The classes of a live list's row: a quiet ghost row. */
 const ROW_CLASS =
-  "h-auto min-h-8 w-full justify-start gap-2 rounded-item px-2 py-1.5 text-start font-normal whitespace-normal";
+  "h-auto min-h-8 pointer-coarse:min-h-11 w-full justify-start gap-2 rounded-item px-2 py-1.5 text-start font-normal whitespace-normal";
 
 /** One row of {@link TodayList}. */
 export interface TodayItem {
@@ -1706,18 +1878,22 @@ export interface TodayItem {
   time?: string;
   /** The title. */
   title: string;
-  /** A task's line under the title. @default undefined */
+  /** A line under the title ("Due today · Rao Lighting", "Notes ready"). @default undefined */
   sub?: string;
   /** A meeting that has ended: its title is muted. @default false */
   past?: boolean;
   /** A task's status mark (`StatusIcon`). @default a muted circle */
   mark?: React.ReactNode;
+  /** Where it comes from, at the row's end: the calendar's `Logo`, named when nothing else says it. @default undefined */
+  logo?: React.ReactNode;
   /** Selecting the row: jump to its card. */
   onSelect: () => void;
 }
 
 /** Props for {@link TodayList}. */
 export interface TodayListProps extends LiveListProps {
+  /** The day in short at the heading's end when wide ("2 meetings · 1 due"). @default undefined */
+  note?: React.ReactNode;
   /** Today's meetings and tasks, in order. */
   items: readonly TodayItem[];
 }
@@ -1778,6 +1954,14 @@ export function TodayList({ items, ...props }: TodayListProps) {
                     </span>
                   ) : null}
                 </span>
+                {item.logo ? (
+                  <span
+                    data-slot="today-item-logo"
+                    className="mt-0.5 flex shrink-0 items-center"
+                  >
+                    {item.logo}
+                  </span>
+                ) : null}
               </Button>
             </li>
           ))}
@@ -1956,6 +2140,15 @@ const FOR_YOU_TODAY_KINDS: Record<
   thought: { label: "Thought for the day", icon: Quote },
 };
 
+/** Each kind's tile hue as a row. */
+const ROW_TONE = {
+  win: "yellow",
+  goal: "green",
+  tip: "blue",
+  whats_new: "purple",
+  thought: "gray",
+} as const satisfies Record<ForYouTodayKind, string>;
+
 /** Props for {@link ForYouTodayCard}. */
 export interface ForYouTodayCardProps extends Omit<
   React.ComponentProps<"article">,
@@ -1965,6 +2158,11 @@ export interface ForYouTodayCardProps extends Omit<
   kind: ForYouTodayKind;
   /** The Assistant's pick: `large` takes both columns of the two-column form. @default "small" */
   size?: "small" | "large";
+  /**
+   * `card` is the tile; `row` is one plain row on the page (the kind's coloured mark, the title and
+   * its text), the whole row opening the `action` or the `source`. @default "card"
+   */
+  variant?: "card" | "row";
   /** The title. @default undefined */
   title?: string;
   /** The text. @default undefined */
@@ -2001,6 +2199,7 @@ export interface ForYouTodayCardProps extends Omit<
 export function ForYouTodayCard({
   kind,
   size = "small",
+  variant = "card",
   title,
   children,
   action,
@@ -2018,6 +2217,58 @@ export function ForYouTodayCard({
   const thought = kind === "thought";
   const heading = thought && topic ? `${label} · ${topic}` : label;
   const by = [author, work].filter(Boolean).join(" · ");
+  if (variant === "row") {
+    const href = action?.href ?? source?.href;
+    return (
+      <article
+        data-slot="for-you-today-card"
+        data-kind={kind}
+        data-variant="row"
+        data-leaving={leaving ? "" : undefined}
+        inert={leaving || undefined}
+        aria-label={title ?? heading}
+        className={cn(LEAVING_CLASS, "-mx-2", className)}
+        {...props}
+      >
+        <div className="min-h-0 min-w-0 overflow-hidden">
+          <div
+            className={cn(
+              "group/fyt relative flex gap-3 rounded-item p-2",
+              href &&
+                "transition-colors duration-quick hover:bg-state-hover has-[a:focus-visible]:layer-focus",
+            )}
+          >
+            <IconTile icon={<Icon />} tone={ROW_TONE[kind]} size={32} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              {href ? (
+                <AppLink
+                  href={href}
+                  className="text-sm font-medium wrap-break-word text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-item after:content-[''] focus-visible:bg-none"
+                >
+                  {title ?? heading}
+                </AppLink>
+              ) : (
+                <p className="text-sm font-medium wrap-break-word">
+                  {title ?? heading}
+                </p>
+              )}
+              <div className="text-small text-pretty wrap-break-word text-muted-foreground">
+                {quote ?? children}
+              </div>
+            </div>
+            {onLessLikeThis ? (
+              <HomeMenu className="relative -me-1 pointer-fine:opacity-0 pointer-fine:group-focus-within/fyt:opacity-100 pointer-fine:group-hover/fyt:opacity-100 pointer-fine:data-popup-open:opacity-100">
+                <DropdownMenuItem onClick={onLessLikeThis}>
+                  <ThumbsDown />
+                  Less like this
+                </DropdownMenuItem>
+              </HomeMenu>
+            ) : null}
+          </div>
+        </div>
+      </article>
+    );
+  }
   return (
     <article
       data-slot="for-you-today-card"
@@ -2295,7 +2546,7 @@ export function EndQuote({
           {actions != null ? (
             <span
               data-slot="end-quote-actions"
-              className="absolute start-full top-1/2 ms-1 -translate-y-1/2 opacity-0 transition-opacity duration-quick group-focus-within/end-quote:opacity-100 group-hover/end-quote:opacity-100 has-data-popup-open:opacity-100"
+              className="absolute start-full top-1/2 ms-1 -translate-y-1/2 opacity-0 transition-opacity duration-quick group-focus-within/end-quote:opacity-100 group-hover/end-quote:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
             >
               {actions}
             </span>
