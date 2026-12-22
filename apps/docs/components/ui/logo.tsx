@@ -1,4 +1,4 @@
-// @vegastack logo@0.185.0 sha256-+bNVv5hVmKNMRaj6X7nVefwaWjXnyGyhk7FV9NuHjKI=
+// @vegastack logo@0.185.0 sha256-ZPcaaYpGoR03CiHdQb0YMAS3xoLV1C6nDMqPMydAf7g=
 
 "use client";
 
@@ -17,7 +17,9 @@ import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 where its kit allows (`provider`), else a site's own icon (`src`, else the host app's favicon route
 for `domain` or the provider's site), on a white plate with a hairline inset ring, dimmed a little
 with a light ring in dark. Until the image has loaded, and when there is none or it fails, the
-name's monogram shows in a tag hue: a letter first, never a grey box.
+name's monogram shows in a tag hue: a letter first, never a grey box. A Google or Microsoft service
+people connect (`OWN_LOGO_ONLY`) is only ever its own logo: until that is there, nothing shows, plate
+included, in the space it will take.
 --- */
 
 /** The logo sizes, in px. */
@@ -72,6 +74,34 @@ function hueOf(name: string): TagHue {
   return HUES[h % HUES.length]!;
 }
 
+/**
+ * The services drawn as their own logo or not at all: no monogram and no blank plate stands in while
+ * the logo loads or when it fails. The space keeps its size and its accessible name.
+ */
+const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
+  "google",
+  "gmail",
+  "google-calendar",
+  "google-contacts",
+  "google-drive",
+  "google-docs",
+  "google-sheets",
+  "google-slides",
+  "google-meet",
+  "microsoft-teams",
+  "microsoft",
+  "outlook",
+  "onedrive",
+]);
+
+/** The white logo plate and its hairline ring. */
+const PLATE =
+  "bg-white shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90";
+
+/** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
+const PLATE_WITH_MARK =
+  "has-[>img]:bg-white has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:has-[>img]:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90";
+
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
   const raw = domain.trim().toLowerCase();
@@ -111,7 +141,8 @@ export interface LogoProps extends Omit<
 
 /**
  * `Logo` — a company's or a provider's logo on a logo plate, with its monogram while it loads and
- * when there is none. An image named by `name`; pass `aria-hidden` when the name sits beside it.
+ * when there is none (a service in `OWN_LOGO_ONLY`, such as Gmail, shows nothing, at the same size).
+ * An image named by `name`; pass `aria-hidden` when the name sits beside it.
  *
  * @example
  * <Logo domain="halohotels.in" name="Halo Hotels" size={32} />
@@ -134,10 +165,21 @@ export function Logo({
     ? brandSource(provider, Math.round(size * 0.68))
     : null;
   const host = domain ? hostOf(domain) : null;
-  const imageSrc =
+  const requested =
     src ||
     (host ? iconUrl(host, `https://${host}/`) : null) ||
     (brand && !brand.hasMark ? iconUrl(brand.site, brand.page) : null);
+
+  // A previous product icon can still be immutable in the browser cache for a week.
+  const imageSrc =
+    requested &&
+    !src &&
+    !host &&
+    provider &&
+    OWN_LOGO_ONLY.has(provider) &&
+    iconUrl === brandIconUrl
+      ? `${requested}&v=2026`
+      : requested;
 
   const [state, setState] = React.useState<{
     src: string | null;
@@ -146,8 +188,13 @@ export function Logo({
   const loaded = state?.src === imageSrc && state.status === "loaded";
   const failed = state?.src === imageSrc && state.status === "failed";
   const showMark = !!brand?.hasMark;
-  const plate = showMark || (imageSrc && loaded);
-  const monogram = (
+  const ownLogoOnly = !!provider && OWN_LOGO_ONLY.has(provider);
+  const plate = showMark
+    ? ownLogoOnly
+      ? PLATE_WITH_MARK
+      : PLATE
+    : imageSrc && loaded && PLATE;
+  const monogram = ownLogoOnly ? null : (
     <IconTile
       aria-hidden
       icon={(brand?.name ?? name).trim().charAt(0).toUpperCase()}
@@ -166,7 +213,15 @@ export function Logo({
       data-shape={shape}
       data-brand={provider}
       data-size={size}
-      data-state={showMark ? "mark" : loaded ? "image" : "monogram"}
+      data-state={
+        showMark
+          ? "mark"
+          : loaded
+            ? "image"
+            : ownLogoOnly
+              ? "empty"
+              : "monogram"
+      }
       role="img"
       aria-label={name}
       {...props}
@@ -174,8 +229,7 @@ export function Logo({
         "relative inline-grid shrink-0 place-items-center overflow-hidden leading-none select-none",
         shape === "circle" ? "rounded-full" : "rounded-tile",
         SIZE[size],
-        plate &&
-          "bg-white shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90",
+        plate,
         className,
       )}
     >
@@ -198,7 +252,8 @@ export function Logo({
               referrerPolicy="no-referrer"
               className={cn(
                 "relative size-[68%] object-contain",
-                !loaded && "opacity-0",
+                // Not `opacity-0`: the plate's dark dimming would win over it.
+                !loaded && "invisible",
               )}
               // An image that loaded or failed before hydration fires no event for React.
               ref={(node) => {

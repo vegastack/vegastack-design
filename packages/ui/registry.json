@@ -25220,7 +25220,7 @@
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
-      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
+      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.46.0",

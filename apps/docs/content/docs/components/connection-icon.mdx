@@ -26,12 +26,15 @@ import { ConnectionIcon } from "@/components/ui/connection-icon";
 
 `ConnectionIcon` names a connected app by its logo — in a connections list, a tool step, a
 permission line or an automation row — the way integrations pages do (ICO-11). A built-in
-connection (`gmail`, `google_calendar`, `google_contacts`, `google_docs`, `google_drive`,
-`google_meet`, `google_sheets`, `google_slides`, `slack`, `github`, `microsoft`, `microsoft_teams`,
-`onedrive`, `outlook_mail`, `outlook_calendar`, `zoom`, `claude`, `claude_code`, `chatgpt`, `cursor`,
-`gemini`, `perplexity`) is its provider's [`BrandLogo`](/docs/components/brand-logo): the official
-mark where the provider's kit allows it (GitHub, Slack, Microsoft), loaded only where it is drawn,
-otherwise the provider's own site icon. A custom one (`outside:…`) shows its own `site`'s icon, checked by `normalizeSite` first. Site
+connection (`google`, `google_workspace`, `gmail`, `google_calendar`, `google_contacts`,
+`google_docs`, `google_drive`, `google_meet`, `google_sheets`, `google_slides`, `slack`, `github`,
+`microsoft`, `microsoft_365`, `microsoft_teams`, `microsoft_calendar`, `microsoft_contacts`,
+`onedrive`, `outlook`, `outlook_mail`, `outlook_calendar`, `outlook_contacts`, `zoom`, `claude`,
+`claude_code`, `chatgpt`, `cursor`, `gemini`, `perplexity`) is its provider's
+[`Logo`](/docs/components/logo): the official mark where the provider's kit allows it (GitHub, Slack,
+Google, Microsoft), loaded only where it is drawn, otherwise the provider's own site icon. A suite
+(`google_workspace`, `microsoft_365`) shows its company's mark; Microsoft's mail, calendar and
+contacts all show Outlook's. A custom one (`outside:…`) shows its own `site`'s icon, checked by `normalizeSite` first. Site
 icons come through the host app's favicon route (`/api/favicon?site=` by default), so the browser
 never calls the outside site. It renders on the server; only the site icon's load check runs in the
 browser.
@@ -45,10 +48,11 @@ browser.
 
 ### States
 
-An official mark swaps to its kit's dark file in dark mode; a site icon sits on a tile that is light
-in dark mode, so a dark icon stays readable. With no site, or when its icon fails to load, a custom
-MCP server shows MCP's logo and anything else a plug. `disabled` dims the tile for a connection that
-is off.
+Every logo sits on a white plate in both themes, so a dark icon stays readable. With no usable site,
+a custom MCP server shows MCP's logo and anything else a plug; a custom site whose icon fails to load
+shows its first letter. Google Workspace, Gmail, Google Drive, Calendar and Contacts, Microsoft 365,
+Outlook and OneDrive show their own logo only: while it loads, or if it fails, nothing is drawn, plate
+included, and the space keeps its size. `disabled` dims the tile for a connection that is off.
 
 <ComponentPreview
   name="connectionIconStates"

@@ -4,10 +4,7 @@ import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { Logo, type LogoSize } from "@/components/ui/logo";
 
-/* The docs site has no favicon route of its own: its previews ask Google's public favicon service,
-   as BrandLogo's do. */
-const DOCS_ICON = (_site: string, page: string) =>
-  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
+import { productIconUrl as DOCS_ICON } from "@/lib/product-icon-url";
 
 /** Providers by their official mark or site icon, and companies by their site's icon. */
 export function logo(): ReactNode {
@@ -31,6 +28,40 @@ export function logoMonogram(): ReactNode {
       <Logo name="Orchid Resorts" size={32} />
       <Logo name="Northwind Builders" size={32} />
       <Logo name="Kestrel Malls" size={32} shape="circle" />
+    </Wrapper>
+  );
+}
+
+/** Google's and Microsoft's connected services, each by its own logo. */
+export function logoServices(): ReactNode {
+  return (
+    <Wrapper>
+      <Logo
+        provider="google"
+        name="Google Workspace"
+        size={32}
+        iconUrl={DOCS_ICON}
+      />
+      <Logo provider="gmail" name="Gmail" size={32} iconUrl={DOCS_ICON} />
+      <Logo
+        provider="google-drive"
+        name="Google Drive"
+        size={32}
+        iconUrl={DOCS_ICON}
+      />
+      <Logo
+        provider="google-calendar"
+        name="Google Calendar"
+        size={32}
+        iconUrl={DOCS_ICON}
+      />
+      <Logo
+        provider="microsoft"
+        name="Microsoft 365"
+        size={32}
+        iconUrl={DOCS_ICON}
+      />
+      <Logo provider="outlook" name="Outlook" size={32} iconUrl={DOCS_ICON} />
     </Wrapper>
   );
 }
