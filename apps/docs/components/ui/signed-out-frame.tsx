@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.183.0 sha256-91AgPmiHa9lOGfNFFQj2r1dAeHjY1bzyuYAl+M6d/+0=
+// @vegastack signed-out-frame@0.183.0 sha256-09q3L/OX7K+dRegJZ9pbK2EOopfmFZJJrSf7NqyzTyQ=
 
 "use client";
 
@@ -123,11 +123,11 @@ export function SignedOutMoment({ art, line }: SignedOutMomentProps) {
       data-slot="signed-out-moment"
       className="absolute inset-0 flex items-end justify-between gap-4 p-4 sm:p-6 lg:flex-col lg:items-start lg:justify-between lg:p-10"
     >
-      <div className="order-2 ground-art [--illustration-scale:0.85] lg:order-none lg:flex lg:min-h-0 lg:w-full lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.35]">
+      <div className="order-2 ground-art w-1/3 max-w-32 shrink-0 [--illustration-scale:0.8] sm:max-w-40 lg:order-none lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.35]">
         <Illustration
           name={art}
           animate="draw"
-          className="w-32 sm:w-40 lg:w-full lg:max-w-120"
+          className="w-full lg:max-w-120"
         />
       </div>
       <p className="max-w-[14ch] motion-enter-up text-display-sm text-balance lg:text-display-lg">

@@ -47,7 +47,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NavTree, NavTreeItem } from "@/components/ui/nav-tree";
+import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Textarea } from "@/components/ui/textarea";
@@ -702,18 +702,20 @@ export function drawerNarrowSide(): ReactNode {
           <DrawerBody>
             <nav aria-label="Places">
               <NavTree size="drawer">
-                <NavTreeItem
-                  icon={<House />}
-                  label="Home"
-                  href="#home"
-                  active
-                />
-                <NavTreeItem icon={<Inbox />} label="Inbox" href="#inbox" />
-                <NavTreeItem
-                  icon={<CircleCheck />}
-                  label="Tasks"
-                  href="#tasks"
-                />
+                <NavTreeSection>
+                  <NavTreeItem
+                    icon={<House />}
+                    label="Home"
+                    href="#home"
+                    active
+                  />
+                  <NavTreeItem icon={<Inbox />} label="Inbox" href="#inbox" />
+                  <NavTreeItem
+                    icon={<CircleCheck />}
+                    label="Tasks"
+                    href="#tasks"
+                  />
+                </NavTreeSection>
               </NavTree>
             </nav>
           </DrawerBody>

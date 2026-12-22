@@ -141,8 +141,10 @@ Judge in both themes and every accent you captured.
     tense ("Updating Q-212"), a timer only after 5 s, then a past-tense summary (decisions 53, 65);
     no playful working word and no pixel type in the work log. Live words sweep (MOT-19) and stop
     when the state ends; reduced motion is still.
-33. **C33 Faces.** Agents are their faces (BRD-13); nothing sits behind a face; one animated mark
-    per row; no loop without a state change (MOT-8).
+33. **C33 Faces.** Agents are their faces (BRD-13); nothing sits behind a face. On a record the face
+    may sit in its state ring (`AgentActivity`): turning while it works, still and amber when it needs
+    you, no ring when queued or idle. One animated mark per row; no loop without a state change
+    (MOT-8).
 34. **C34 Your bubble** takes the agent's colour at its bubble tint (decision 71); outside an
     agent, the accent. Thread text uses the chat type scale (TYP-20).
 35. **C35 Hero surfaces** (COL-28): one per screen (the Check-in card's Aurora with no edge,
