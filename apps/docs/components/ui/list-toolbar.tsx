@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-umcszgKs6U9rkvBzwS9GybZPyTmVMiWftF/mM9JNtng=
+// @vegastack list-toolbar@0.188.0 sha256-3MzBw3g9qqxe9OLQLIkqiGO4g4Bc1/rRp3rur55bTlE=
 
 "use client";
 
@@ -1117,6 +1117,11 @@ export function ListToolbar({
   const iconSearch = search != null && level >= 3;
   const foldEdit = editCount > 0 && level >= 4;
 
+  const foldsIn =
+    hasDisplay && (hasLayout || hasSort)
+      ? (cssFold(hasLayout ? 1 : 2)?.show ?? null)
+      : null;
+
   /* --- Shortcuts --------------------------------------------------------------------------- */
   const shortcutsOn = shortcuts ?? !compact;
   const openRef = React.useRef({ filterOpen, setFilterOpen, hasFilter });
@@ -1183,6 +1188,7 @@ export function ListToolbar({
       phone,
       foldedSort: foldSort ? sort! : null,
       foldedLayout: foldLayout ? layout! : null,
+      foldsIn,
       foldedEdit: foldEdit ? edit! : null,
       reportFilterCount,
       closeFilterRow,
@@ -1195,6 +1201,7 @@ export function ListToolbar({
       sort,
       foldLayout,
       layout,
+      foldsIn,
       foldEdit,
       edit,
       reportFilterCount,

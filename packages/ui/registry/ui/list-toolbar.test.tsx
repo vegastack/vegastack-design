@@ -123,14 +123,20 @@ function rowParts(host: HTMLElement) {
   return [`row ${Math.round(origin.height)}`, ...parts];
 }
 
-test.each<[string, { primary: boolean; size?: "compact"; value?: string }]>([
+test.each<
+  [
+    string,
+    { primary: boolean; size?: "compact"; value?: string; bare?: boolean },
+  ]
+>([
   ["with a primary", { primary: true }],
   ["without one", { primary: false }],
   ["compact", { primary: true, size: "compact" }],
+  ["a Display that only holds what folds", { primary: true, bare: true }],
   ["holding a query", { primary: true, value: "orchid" }],
 ])(
   "the server's HTML is already the measured row, at every width: %s",
-  async (_name, { primary, size, value = "" }) => {
+  async (_name, { primary, size, value = "", bare }) => {
     const toolbar = (
       <ListToolbar
         size={size}
@@ -142,7 +148,22 @@ test.each<[string, { primary: boolean; size?: "compact"; value?: string }]>([
           options: ["list", "board"],
           onValueChange: () => {},
         }}
-        display={<DisplayMenu toggles={[]} />}
+        display={
+          <DisplayMenu
+            toggles={
+              bare
+                ? []
+                : [
+                    {
+                      id: "closed",
+                      label: "Show closed",
+                      checked: false,
+                      onCheckedChange: () => {},
+                    },
+                  ]
+            }
+          />
+        }
         more={
           <ListToolbarMenu
             items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
@@ -160,16 +181,19 @@ test.each<[string, { primary: boolean; size?: "compact"; value?: string }]>([
       document.body.append(host);
       const before = rowParts(host);
       const root = hydrateRoot(host, toolbar);
-      await expect
-        .poll(
-          () =>
-            host.querySelector('[data-slot="list-toolbar-lead"]')?.className,
-        )
-        .toBe("contents");
-      expect(before, `${width}px`).toEqual(rowParts(host));
+      try {
+        await expect
+          .poll(
+            () =>
+              host.querySelector('[data-slot="list-toolbar-lead"]')?.className,
+          )
+          .toBe("contents");
+        expect(before, `${width}px`).toEqual(rowParts(host));
+      } finally {
+        root.unmount();
+        host.remove();
+      }
       seen.add(before.length);
-      root.unmount();
-      host.remove();
     }
     // The sweep crossed the folds: narrow rows show fewer parts than wide ones.
     expect(seen.size).toBeGreaterThan(1);

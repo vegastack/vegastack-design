@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.188.0 sha256-0fpP8N/+Csisa626bBMKgUIRsnr6TpmehCp0vkDM0Ds=
+// @vegastack display-menu@0.188.0 sha256-C16/TUE0tVzkpkX28dIYo3ICszCKfgs+1URLp63+xq0=
 
 "use client";
 
@@ -508,7 +508,10 @@ export function DisplayMenu({
       </>
     );
 
-  if (sections.length === 0 && !showReset) return null;
+  // Nothing of its own yet: in the server's HTML it waits in CSS for the tools that fold into it.
+  const foldsIn =
+    sections.length === 0 && !showReset ? (toolbar?.foldsIn ?? null) : null;
+  if (sections.length === 0 && !showReset && !foldsIn) return null;
 
   return (
     <ListToolbarPopover
@@ -527,6 +530,7 @@ export function DisplayMenu({
           icon={<SlidersHorizontal aria-hidden />}
           label={labels.display}
           dot={dot}
+          className={foldsIn ?? undefined}
         />
       }
     >
