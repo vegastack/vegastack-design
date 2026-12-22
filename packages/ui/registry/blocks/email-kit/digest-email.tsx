@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.183.0 sha256-py9N7SgJ1mpQAzmEj+o+eX7XB/BZNiVI4x/EbvkqlF0=
+// @vegastack email-kit@0.183.0 sha256-SF3SzYvlR7uF9Crm6Lybbu/j8BV1nmhC4zongU99CUs=
 
 import { Section } from "react-email";
 
@@ -6,6 +6,7 @@ import type { EmailBrand, EmailFooter } from "./email-layout";
 import { EmailLayout } from "./email-layout";
 import type { EmailItemGroup } from "./email-parts";
 import {
+  EmailArt,
   EmailButton,
   EmailHeading,
   EmailItems,
@@ -36,6 +37,12 @@ export interface DigestEmailProps {
   dir?: "ltr" | "rtl";
   /** The digest's heading: "Your day in Acme". */
   heading: string;
+  /**
+   * A small still drawing above the heading (`EmailArt`), for an arrival: an invite, the morning
+   * email. An absolute PNG URL.
+   * @default undefined
+   */
+  art?: string;
   /**
    * An optional line under the heading: "5 updates since yesterday".
    * @default undefined
@@ -82,6 +89,7 @@ export function DigestEmail({
   lang,
   dir,
   heading,
+  art,
   body,
   groups,
   more,
@@ -99,8 +107,9 @@ export function DigestEmail({
       dir={dir}
       footer={footer}
     >
+      {art ? <EmailArt src={art} /> : null}
       <EmailHeading>{heading}</EmailHeading>
-      {body ? <EmailText tone="muted">{body}</EmailText> : null}
+      {body ? <EmailText>{body}</EmailText> : null}
       <EmailItems groups={groups} />
       {more ? (
         <Section style={{ paddingTop: "8px" }}>

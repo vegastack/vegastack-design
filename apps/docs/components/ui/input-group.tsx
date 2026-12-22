@@ -1,4 +1,4 @@
-// @vegastack input-group@0.183.0 sha256-iO/GXOgMpM8LyNfSjhUmkr5GW2njcJy8QLDiG3s0MWQ=
+// @vegastack input-group@0.183.0 sha256-jIhloAc99mdKSI8g7P1NFhqQDh+ovDhO/fqAbAghGos=
 
 "use client";
 
@@ -173,7 +173,7 @@ function InputGroupInput({
         onBlur?.(event);
       }}
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none not-[[type=file]]:read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent shadow-none focus:not-aria-invalid:not-read-only:not-[[type=file]]:shadow-none not-[[type=file]]:read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}
@@ -211,7 +211,7 @@ function InputGroupTextarea({
         onBlur?.(event);
       }}
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none field-sizing-content disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none focus:not-aria-invalid:not-read-only:shadow-none field-sizing-content disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}

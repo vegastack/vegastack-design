@@ -1,9 +1,10 @@
-// @vegastack email-kit@0.183.0 sha256-py9N7SgJ1mpQAzmEj+o+eX7XB/BZNiVI4x/EbvkqlF0=
+// @vegastack email-kit@0.183.0 sha256-SF3SzYvlR7uF9Crm6Lybbu/j8BV1nmhC4zongU99CUs=
 
 import type { EmailBrand, EmailFooter } from "./email-layout";
 import { EmailLayout } from "./email-layout";
 import type { EmailCardProps } from "./email-parts";
 import {
+  EmailArt,
   EmailButton,
   EmailCard,
   EmailHeading,
@@ -35,6 +36,12 @@ export interface ActionEmailProps {
   dir?: "ltr" | "rtl";
   /** What the person is asked to do: "Priya invited you to Acme". */
   heading: string;
+  /**
+   * A small still drawing above the heading (`EmailArt`), for an arrival: an invite, the morning
+   * email. An absolute PNG URL.
+   * @default undefined
+   */
+  art?: string;
   /**
    * One paragraph, or several.
    * @default undefined
@@ -91,6 +98,7 @@ export function ActionEmail({
   lang,
   dir,
   heading,
+  art,
   body,
   card,
   action,
@@ -111,6 +119,7 @@ export function ActionEmail({
       dir={dir}
       footer={footer}
     >
+      {art ? <EmailArt src={art} /> : null}
       <EmailHeading>{heading}</EmailHeading>
       {paragraphs.map((paragraph, index) => (
         <EmailText key={index}>{paragraph}</EmailText>

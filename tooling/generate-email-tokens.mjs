@@ -101,7 +101,8 @@ function resolver(primitives, semantic, fallback) {
 const ROLES = {
   light: {
     canvas: { primitive: "color.neutral.50" },
-    surface: { token: "card" },
+    // `card` (97.8 %) is darker than this canvas: the sheet is the page's own white instead.
+    surface: { token: "background" },
     text: { token: "card-foreground" },
     muted: { token: "muted-foreground" },
     border: { token: "border", over: "surface" },

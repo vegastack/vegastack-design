@@ -164,7 +164,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.183.0",
-        "integrity": "sha256-4imi1syR5l1yJiv6jjj1V3mA4+WxIMJa4eKQH6eQUa0="
+        "integrity": "sha256-DQekmLtAOAmygwb5qnoMDZ3OojO1MvRTO+SM/f/aKy0="
       }
     },
     {
@@ -4039,7 +4039,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.183.0",
-        "integrity": "sha256-jTuzqDWuXF3HxSylLvL9742KIvLGkT/lJ0AEomydIxU="
+        "integrity": "sha256-Z2PtAt//QUz509TgZXkcv6+NdGAT4Rsp/2IMHli4Wyc="
       }
     },
     {
@@ -17938,7 +17938,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.183.0",
-        "integrity": "sha256-iO/GXOgMpM8LyNfSjhUmkr5GW2njcJy8QLDiG3s0MWQ="
+        "integrity": "sha256-jIhloAc99mdKSI8g7P1NFhqQDh+ovDhO/fqAbAghGos="
       }
     },
     {
@@ -19407,7 +19407,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.183.0",
-        "integrity": "sha256-sHVlkYp0OUH71NDrVbzvMF69/Q9a/l0CRD9MIujdTKs="
+        "integrity": "sha256-o2E6VEOyp04z3AU/uSAxwkieRty+Q6Amd5W9JOJZEY4="
       }
     },
     {
@@ -27582,7 +27582,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.183.0",
-        "integrity": "sha256-py9N7SgJ1mpQAzmEj+o+eX7XB/BZNiVI4x/EbvkqlF0="
+        "integrity": "sha256-SF3SzYvlR7uF9Crm6Lybbu/j8BV1nmhC4zongU99CUs="
       }
     },
     {
@@ -29235,7 +29235,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.183.0",
-        "integrity": "sha256-xEUy81cSoRhCLR5CZU8avn0biuYLBkVCo1B4jJjvh3Q="
+        "integrity": "sha256-L5hFHvByYn13K1JQnzPTesCOgBd2bqQtV3V3VkuOd1I="
       }
     },
     {

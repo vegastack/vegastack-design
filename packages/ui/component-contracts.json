@@ -58171,6 +58171,7 @@
               "values": [
                 "form-dialog",
                 "form-dialog-body",
+                "form-dialog-error",
                 "form-dialog-footer",
                 "form-dialog-form"
               ]
@@ -94495,6 +94496,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "EmailArt",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/email-kit/action-email.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailArtProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/email-kit/action-email.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

@@ -1,4 +1,4 @@
-// @vegastack change-review@0.183.0 sha256-4imi1syR5l1yJiv6jjj1V3mA4+WxIMJa4eKQH6eQUa0=
+// @vegastack change-review@0.183.0 sha256-DQekmLtAOAmygwb5qnoMDZ3OojO1MvRTO+SM/f/aKy0=
 
 "use client";
 
@@ -585,9 +585,12 @@ function ValueField({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  // It was left during a check, which took nothing: it is sent once, when the check ends.
+  const waiting = React.useRef(false);
   const commit = () => {
     if (draft == null) return;
     setChecked(true);
+    waiting.current = held;
     if (held) return;
     const next = draft.trim();
     // Text that isn't a number stays as typed, whatever the host does with it.
@@ -603,7 +606,8 @@ function ValueField({
     commitRef.current = commit;
   });
   React.useEffect(() => {
-    if (!held && document.activeElement !== input.current) commitRef.current();
+    if (!held && waiting.current && document.activeElement !== input.current)
+      commitRef.current();
   }, [held]);
   const shared = {
     "aria-label": field.label,

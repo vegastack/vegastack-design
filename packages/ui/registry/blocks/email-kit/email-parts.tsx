@@ -1,7 +1,7 @@
-// @vegastack email-kit@0.183.0 sha256-py9N7SgJ1mpQAzmEj+o+eX7XB/BZNiVI4x/EbvkqlF0=
+// @vegastack email-kit@0.183.0 sha256-SF3SzYvlR7uF9Crm6Lybbu/j8BV1nmhC4zongU99CUs=
 
 import type { ReactNode } from "react";
-import { Button, Heading, Hr, Link, Section, Text } from "react-email";
+import { Button, Heading, Hr, Img, Link, Section, Text } from "react-email";
 
 import {
   emailAccent,
@@ -28,7 +28,7 @@ export interface EmailHeadingProps {
 }
 
 /**
- * The email's heading: 20px semibold for `h1`, 16px for `h2`.
+ * The email's heading: 22px semibold for `h1`, 16px for `h2`.
  *
  * @example
  * <EmailHeading>Priya commented on Fix login</EmailHeading>
@@ -42,14 +42,43 @@ export function EmailHeading({ children, as = "h1" }: EmailHeadingProps) {
       style={{
         color: c.text,
         fontFamily: font,
-        fontSize: h1 ? "20px" : "16px",
+        fontSize: h1 ? "22px" : "16px",
         fontWeight: 600,
-        lineHeight: h1 ? "28px" : "24px",
+        letterSpacing: h1 ? "-0.01em" : undefined,
+        lineHeight: h1 ? "30px" : "24px",
         margin: h1 ? "0 0 12px" : "24px 0 8px",
       }}
     >
       {children}
     </Heading>
+  );
+}
+
+/** Props for `EmailArt`. */
+export interface EmailArtProps {
+  /**
+   * Absolute URL of a transparent PNG drawn at 3x (360 by 270). One image serves both modes, so its
+   * ink is a mid grey that reads on white and on the dark card: Gmail recolours the card, never images.
+   */
+  src: string;
+}
+
+/**
+ * A small still drawing above the heading, for an arrival only: an invite, the morning email. It
+ * is decoration (empty `alt`, left out of the plain text), and the email reads the same with images off.
+ *
+ * @example
+ * <EmailArt src="https://app.example.com/email/invite.png" />
+ */
+export function EmailArt({ src }: EmailArtProps) {
+  return (
+    <Img
+      src={src}
+      alt=""
+      width="120"
+      height="90"
+      style={{ display: "block", margin: "-8px 0 8px -18px" }}
+    />
   );
 }
 
@@ -113,6 +142,7 @@ export function EmailLink({ href, children }: EmailLinkProps) {
         color: c.text,
         textDecoration: "underline",
         textDecorationLine: "underline",
+        textUnderlineOffset: "3px",
       }}
     >
       {children}
@@ -143,7 +173,7 @@ export interface EmailButtonProps {
 export function EmailButton({ href, children, accent }: EmailButtonProps) {
   const fill = emailAccents[emailAccent(accent)].light;
   return (
-    <Section style={{ padding: "8px 0 8px" }}>
+    <Section style={{ padding: "8px 0 16px" }}>
       <Button
         href={href}
         className="vs-button"
@@ -237,6 +267,7 @@ export function EmailCard({
               ...titleStyle,
               textDecoration: "underline",
               textDecorationLine: "underline",
+              textUnderlineOffset: "3px",
             }}
           >
             {title}
@@ -429,6 +460,7 @@ export function EmailItems({ groups }: EmailItemsProps) {
                       color: c.text,
                       textDecoration: "underline",
                       textDecorationLine: "underline",
+                      textUnderlineOffset: "3px",
                     }}
                   >
                     {sentence}

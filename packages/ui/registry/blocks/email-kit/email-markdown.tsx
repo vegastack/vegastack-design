@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.183.0 sha256-py9N7SgJ1mpQAzmEj+o+eX7XB/BZNiVI4x/EbvkqlF0=
+// @vegastack email-kit@0.183.0 sha256-SF3SzYvlR7uF9Crm6Lybbu/j8BV1nmhC4zongU99CUs=
 
 import {
   cloneElement,
@@ -45,7 +45,7 @@ const body: CSSProperties = {
 };
 
 const HEADING: Record<number, CSSProperties> = {
-  1: { fontSize: "20px", lineHeight: "28px", margin: "24px 0 8px" },
+  1: { fontSize: "18px", lineHeight: "26px", margin: "24px 0 8px" },
   2: { fontSize: "17px", lineHeight: "26px", margin: "20px 0 6px" },
   3: { fontSize: "15px", lineHeight: "24px", margin: "16px 0 4px" },
 };
@@ -292,7 +292,7 @@ function block(token: Token, ctx: Ctx, key: number): ReactNode {
               className="vs-text"
               style={{
                 ...body,
-                margin: "0 0 4px",
+                margin: i === table.rows.length ? "0 0 12px" : "0 0 4px",
                 fontWeight: i === 0 ? 600 : 400,
               }}
             >

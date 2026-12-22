@@ -8,6 +8,7 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  InputGroupTextarea,
 } from "./input-group";
 import {
   DropdownMenu,
@@ -74,4 +75,26 @@ test("INT-14: a click bubbled from a portalled menu does not focus the input; th
   expect(document.activeElement).not.toBe(input);
   await userEvent.click(screen.getByTestId("plain"));
   expect(document.activeElement).toBe(input);
+});
+
+test("a focused control draws no shadow of its own: the group has the one (Input, Textarea)", async () => {
+  const screen = await render(
+    <>
+      <InputGroup>
+        <InputGroupInput aria-label="Search" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupTextarea aria-label="Note" />
+      </InputGroup>
+    </>,
+  );
+  const shadow = (el: Element) => getComputedStyle(el).boxShadow;
+  for (const name of ["Search", "Note"]) {
+    const control = screen.getByRole("textbox", { name }).element();
+    (control as HTMLElement).focus();
+    const group = control.closest('[data-slot="input-group"]')!;
+    await expect.poll(() => shadow(group)).toContain("12px");
+    // Tailwind's `shadow-none` computes to transparent, zero-sized layers.
+    expect(shadow(control)).not.toMatch(/[1-9]\d*px/);
+  }
 });

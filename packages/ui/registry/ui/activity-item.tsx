@@ -1,4 +1,4 @@
-// @vegastack activity-item@0.183.0 sha256-xEUy81cSoRhCLR5CZU8avn0biuYLBkVCo1B4jJjvh3Q=
+// @vegastack activity-item@0.183.0 sha256-L5hFHvByYn13K1JQnzPTesCOgBd2bqQtV3V3VkuOd1I=
 
 "use client";
 
@@ -101,14 +101,22 @@ export function ActivityItem({
       <span className="flex min-h-8 min-w-0 flex-1 flex-col justify-center">
         {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-          <TruncatedText
-            data-slot="activity-item-title"
-            // The row is the button: its words take no tab stop of their own.
-            focusable={onOpen ? false : undefined}
-            className="min-w-0 text-sm"
-          >
-            {title}
-          </TruncatedText>
+          {/* The row is the button: its cut words are never one too (a tap would do both). */}
+          {onOpen ? (
+            <span
+              data-slot="activity-item-title"
+              className="min-w-0 truncate text-sm"
+            >
+              {title}
+            </span>
+          ) : (
+            <TruncatedText
+              data-slot="activity-item-title"
+              className="min-w-0 text-sm"
+            >
+              {title}
+            </TruncatedText>
+          )}
           {via ? (
             <Badge
               variant="outline"
@@ -117,22 +125,26 @@ export function ActivityItem({
               render={via.href && !onOpen ? <a href={via.href} /> : undefined}
               className="min-w-0 max-w-40 shrink"
             >
-              <TruncatedText focusable={false} className="min-w-0">
-                {via.label}
-              </TruncatedText>
+              <span className="min-w-0 truncate">{via.label}</span>
             </Badge>
           ) : null}
         </span>
-        {secondary != null && secondary !== "" ? (
+        {secondary == null || secondary === "" ? null : onOpen ? (
+          <span
+            data-slot="activity-item-secondary"
+            className="line-clamp-2 min-w-0 text-xs text-muted-foreground"
+          >
+            {secondary}
+          </span>
+        ) : (
           <TruncatedText
             data-slot="activity-item-secondary"
             lines={2}
-            focusable={onOpen ? false : undefined}
             className="min-w-0 text-xs text-muted-foreground"
           >
             {secondary}
           </TruncatedText>
-        ) : null}
+        )}
       </span>
       <span
         className={cn(

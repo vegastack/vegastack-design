@@ -1,4 +1,4 @@
-// @vegastack drawer@0.183.0 sha256-jTuzqDWuXF3HxSylLvL9742KIvLGkT/lJ0AEomydIxU=
+// @vegastack drawer@0.183.0 sha256-Z2PtAt//QUz509TgZXkcv6+NdGAT4Rsp/2IMHli4Wyc=
 
 "use client";
 
@@ -189,14 +189,33 @@ function Drawer({
   const [Question, setQuestion] = React.useState<Awaited<
     ReturnType<typeof loadQuestion>
   > | null>(null);
-  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
-  // the drawer simply stays open, and the next close tries again.
+  // What a load that fails has to say, read when it fails.
+  const unasked = React.useRef<{ words: string } | null>(null);
+  React.useLayoutEffect(() => {
+    unasked.current =
+      asking && !Question
+        ? {
+            words:
+              typeof discard?.title === "string"
+                ? discard.title
+                : "Discard changes?",
+          }
+        : null;
+  });
+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load
+  // (no connection), the browser asks instead: a drawer always has a way out.
   const prepare = React.useCallback(() => {
     loadQuestion().then(
       (component) => setQuestion(() => component),
-      () => setAsking(false),
+      () => {
+        const waiting = unasked.current;
+        if (!waiting) return;
+        unasked.current = null;
+        setAsking(false);
+        if (window.confirm(waiting.words)) actions.current?.close();
+      },
     );
-  }, []);
+  }, [actions]);
   const guarded = open && dirty === true;
   React.useEffect(() => {
     if (guarded) prepare();

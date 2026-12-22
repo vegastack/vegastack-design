@@ -97,6 +97,7 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
         trigger={<Button />}
         triggerChildren="New company"
         pending={pending}
+        error={error}
         onSubmit={async () => {
           setPending(true);
           try {
@@ -113,7 +114,6 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
         }}
       >
         <input aria-label="Name" />
-        <p>{error}</p>
       </FormDialog>
     );
   }
@@ -132,8 +132,8 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
   await screen.getByRole("button", { name: "Keep editing" }).click();
   fail();
   await expect
-    .element(screen.getByText("Couldn't save. Try again."))
-    .toBeVisible();
+    .element(screen.getByRole("alert"))
+    .toHaveTextContent("Couldn't save. Try again.");
   await expect.element(name).toHaveValue("Acme");
   const create = screen.getByRole("button", { name: "Create" });
   await expect.element(create).toBeEnabled();
