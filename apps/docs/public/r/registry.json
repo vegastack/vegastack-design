@@ -30961,7 +30961,7 @@
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
         "version": "0.185.0",
-        "integrity": "sha256-Z6ScvT4poKVaD3Yh9+rEbFmBJFFYsA9ll7Je/ol3fhk="
+        "integrity": "sha256-iEJsbyKKp1C3Wb4H46yrnpGW69qHNGx+9snhatCQcLM="
       }
     },
     {

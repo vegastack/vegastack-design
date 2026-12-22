@@ -59,6 +59,9 @@ test("the skeleton is the band's own height, on a phone where the line wraps too
       <HeroBandSkeleton />
     </>,
   );
+  // An inline box contains no paint: its sweep would run down the whole page.
+  for (const bone of screen.container.querySelectorAll(".skeleton-sweep"))
+    expect(getComputedStyle(bone).display).not.toBe("inline");
   const height = (slot: string) =>
     screen.container
       .querySelector(`[data-slot=${slot}]`)!
