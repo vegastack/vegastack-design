@@ -55,23 +55,24 @@ add the absolute time in a hover tooltip ("Sep 25, 2026 · 2:30 PM IST").
 
 ### Where to use what
 
-| Surface                                  | Use                                                         | Reads                                               |
-| ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
-| Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`      | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
-| Table columns (updated, last activity)   | `<RelativeTime>` (the ladder)                               | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
-| Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                 | Today · Mon · Sep 25                                |
-| Detail pages, audit rows                 | `formatDateTime` / `<DateTime variant="datetime">`          | Sep 25 · 2:30 PM                                    |
-| Hover tooltips                           | `formatTooltip` (built into every component)                | Sep 25, 2026 · 2:30 PM IST                          |
-| Notifications, feeds                     | `formatRelative` + `groupByDay` headers                     | 2m under "Today"                                    |
-| Sentences                                | `formatRelative({ style: "suffix" })`, `separator: "comma"` | 2m ago · Sep 25, 2:30 PM                            |
-| Due chips                                | `formatDueLabel` / `<DueLabel>`                             | Overdue 2d · Due today · Due Sep 30                 |
-| Durations (meetings, audio, SLAs)        | `formatDuration` / `<Duration>`; `clock` for players        | 1h 15m · 1:15:04                                    |
-| Durations in sentences and emails        | `formatDuration({ style: "long" })`                         | 1 hour 15 minutes · 7 days                          |
-| Page headers, greetings                  | `formatLongDate`; `hourOfDay` for the greeting              | Thursday, September 24                              |
-| Schedules, events                        | `formatDateRange`, `formatTimeOfDay`                        | Sep 25 · 2–3:30 PM                                  |
-| Grouped lists (inbox, activity)          | `groupByDay`                                                | Today / Yesterday / This week / Last week / Earlier |
-| Stored calendar days (a date field)      | `formatCalendarDate`; `parseCalendarDay` / `toCalendarDay`  | Oct 8, 2026 — the same day in every zone            |
-| API / JSON                               | ISO strings — never formatted text                          | 2026-09-25T09:00:00.000Z                            |
+| Surface                                  | Use                                                              | Reads                                               |
+| ---------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
+| Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`           | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
+| Versions, an automation's runs           | `<RelativeTime clock>` / `formatRelativeLadder({ clock: true })` | 5m · 14:00 · Yesterday, 14:00 · 15 Dec, 14:00       |
+| Table columns (updated, last activity)   | `<RelativeTime>` (the ladder)                                    | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
+| Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                      | Today · Mon · Sep 25                                |
+| Detail pages, audit rows                 | `formatDateTime` / `<DateTime variant="datetime">`               | Sep 25 · 2:30 PM                                    |
+| Hover tooltips                           | `formatTooltip` (built into every component)                     | Sep 25, 2026 · 2:30 PM IST                          |
+| Notifications, feeds                     | `formatRelative` + `groupByDay` headers                          | 2m under "Today"                                    |
+| Sentences                                | `formatRelative({ style: "suffix" })`, `separator: "comma"`      | 2m ago · Sep 25, 2:30 PM                            |
+| Due chips                                | `formatDueLabel` / `<DueLabel>`                                  | Overdue 2d · Due today · Due Sep 30                 |
+| Durations (meetings, audio, SLAs)        | `formatDuration` / `<Duration>`; `clock` for players             | 1h 15m · 1:15:04                                    |
+| Durations in sentences and emails        | `formatDuration({ style: "long" })`                              | 1 hour 15 minutes · 7 days                          |
+| Page headers, greetings                  | `formatLongDate`; `hourOfDay` for the greeting                   | Thursday, September 24                              |
+| Schedules, events                        | `formatDateRange`, `formatTimeOfDay`                             | Sep 25 · 2–3:30 PM                                  |
+| Grouped lists (inbox, activity)          | `groupByDay`                                                     | Today / Yesterday / This week / Last week / Earlier |
+| Stored calendar days (a date field)      | `formatCalendarDate`; `parseCalendarDay` / `toCalendarDay`       | Oct 8, 2026 — the same day in every zone            |
+| API / JSON                               | ISO strings — never formatted text                               | 2026-09-25T09:00:00.000Z                            |
 
 ## Anatomy
 
@@ -287,6 +288,12 @@ same ladder as a string.
 nothing else: `<RelativeTime date={at} />`, or `formatRelativeLadder` where a string is needed. Never
 write "Last Sun", mix a clock time with weekdays, or use `format` there: `2d` in a panel and `Sat` in
 the list beside it are the same moment said twice. The phone app follows the same rule.
+
+**Rows alike but for their time.** Versions of one document and one automation's runs keep the clock
+once they are over an hour old, so two from one day are told apart: `<RelativeTime date={at} clock />`,
+or `formatRelativeLadder(at, { clock: true })`, reads `14:00` today, `Yesterday, 14:00`, `Mon, 14:00`,
+`15 Dec, 14:00` and `15 Dec 2025, 14:00`, in the workspace's clock. A screen reader hears the full
+date and time.
 
 #### The ago form
 

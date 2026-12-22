@@ -5,7 +5,9 @@
 
 🐛 **`TextEdit` keeps words its host couldn't save.** `onCommit` may return the save: `false`, a rejection or a throw leaves the text uncommitted, so the next blur, hide, unmount or `flush()` hands it over again, and a new `value` waits rather than replace it. An older answer never settles newer words. Returning nothing works as before. When the app keeps or drops refused words itself, it calls `markSaved()`.
 
-**One time in list rows.** `Inbox`, `VersionList`, `AgentPanel` and `PeopleStrip` read `RelativeTime`'s ladder (now · 5m · 3h · Yesterday · Mon · 15 Dec · 15 Dec 2025). `RelativeTime format="minimal"` now reads the same and is deprecated: drop it. For how long something has waited, use `Duration`.
+**One time in list rows.** `Inbox`, `AgentPanel` and `PeopleStrip` read `RelativeTime`'s ladder (now · 5m · 3h · Yesterday · Mon · 15 Dec · 15 Dec 2025). `RelativeTime format="minimal"` now reads the same and is deprecated: drop it. For how long something has waited, use `Duration`.
+
+**Rows alike but for their time keep the clock.** `RelativeTime clock`, and `formatRelativeLadder(at, { clock: true })`, read 14:00 · Yesterday, 14:00 · Mon, 14:00 · 15 Dec, 14:00 · 15 Dec 2025, 14:00 once an hour has passed, in the reader's own clock, and are spoken in full. `VersionList` uses it, so two versions from one day are told apart; pass it for an automation's runs too.
 
 **What the app can delete**
 

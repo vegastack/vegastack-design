@@ -693,7 +693,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.186.0",
-        "integrity": "sha256-ZsQMMfkN3ABFsPTWQtuIhCj0LA2o8OWJcDcpIaFCZlI="
+        "integrity": "sha256-AEq//r3GfVR9TV4w2gkRCfR7Z14RrfDSduitM7VNPXU="
       }
     },
     {
@@ -19985,7 +19985,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.186.0",
-        "integrity": "sha256-qDy+Jz5kmkxF88uVdLEBWxX4fepP0lESw0E6cCDcML8="
+        "integrity": "sha256-P6NXhCTEHijhc3K5YWA+1AwrXCFaCj1HkfNq9gDCKWk="
       }
     },
     {

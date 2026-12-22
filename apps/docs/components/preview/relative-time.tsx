@@ -71,6 +71,7 @@ export function relativeTimeExamples(): ReactNode {
       <RelativeTime date={offset(-3 * 7 * DAY)} now={NOW} />
       <RelativeTime date={offset(-5 * 30 * DAY)} now={NOW} />
       <RelativeTime date={offset(-400 * DAY)} now={NOW} />
+      <RelativeTime date={offset(-22 * HOUR)} now={NOW} clock />
       <RelativeTime date={offset(2 * HOUR)} now={NOW} />
       <RelativeTime date={offset(3 * DAY)} now={NOW} />
     </Wrapper>

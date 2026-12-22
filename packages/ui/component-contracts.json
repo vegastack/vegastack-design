@@ -65790,7 +65790,8 @@
         "Scrolling to the end asks for the next page",
         "Restore offers only a previewed version that is not the current one",
         "The server-rendered list is axe-clean before it hydrates",
-        "Tab leaves the list for Restore without previewing another version"
+        "Tab leaves the list for Restore without previewing another version",
+        "Two versions from the same earlier day never read the same"
       ],
       "testFiles": ["packages/ui/registry/ui/version-list.test.tsx"],
       "coverage": {

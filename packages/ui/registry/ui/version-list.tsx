@@ -261,6 +261,8 @@ export function VersionList({
     ) : (
       <RelativeTime
         date={version.at}
+        // Versions of one day are told apart by their time.
+        clock
         // Alone on its line it starts it: "Now".
         capitalize={!line || !lead}
         now={now}
@@ -372,6 +374,7 @@ export function VersionList({
                       {version.author ? <span aria-hidden>·</span> : null}
                       <RelativeTime
                         date={version.at}
+                        clock
                         // Alone on its line (no author before it): it starts the line.
                         capitalize={!version.author}
                         now={now}

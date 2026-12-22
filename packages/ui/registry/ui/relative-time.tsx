@@ -375,15 +375,23 @@ export interface FormatRelativeLadderOptions {
   dateFormat?: DateFormat;
   /** BCP-47 locale for the weekday and the date. @default "en-US" */
   locale?: string;
+  /**
+   * Keep the time of day once an hour has passed: `"14:00"`, `"Yesterday, 14:00"`, `"Mon, 14:00"`,
+   * `"15 Dec, 14:00"`. For rows alike but for their time.
+   * @default false
+   */
+  clock?: boolean;
 }
 
 /**
  * The one relative-time ladder (API-50): `"now"` under a minute, `"5m"` under an hour, `"3h"`
  * earlier today, `"Yesterday"`, a weekday (`"Mon"`) within the last six days, `"15 Dec"` this
  * year and `"15 Dec 2025"` before it — the day and month in the workspace's order. Ahead of now it
- * reads `"in 5m"`, `"in 3h"`, `"Tomorrow"`, a weekday, then the date.
+ * reads `"in 5m"`, `"in 3h"`, `"Tomorrow"`, a weekday, then the date. With `clock` it keeps the time
+ * of day from an hour on, in the workspace's clock.
  *
  * @example
+ * formatRelativeLadder(run.startedAt, { clock: true }); // "Yesterday, 2:00 PM"
  * formatRelativeLadder(Date.now() - 5 * 60_000); // "5m"
  * formatRelativeLadder("2025-12-15T09:00:00Z", { dateFormat: { dateStyle: "dmy", hourCycle: "h23" } }); // "15 Dec 2025"
  */
@@ -394,6 +402,7 @@ export function formatRelativeLadder(
     timeZone,
     dateFormat,
     locale = DEFAULT_LOCALE,
+    clock = false,
   }: FormatRelativeLadderOptions = {},
 ): string {
   const target = toDate(date);
@@ -410,23 +419,32 @@ export function formatRelativeLadder(
     return ahead ? `in ${minutes}m` : `${minutes}m`;
   }
   const days = dayDelta(target, { now, timeZone });
+  const time = clock
+    ? formatTimeOfDay(target, { timeZone, dateFormat, locale })
+    : "";
+  if (days === 0 && clock) return time;
+  const then = time ? `, ${time}` : "";
   if (days === 0) {
     const hours = Math.max(1, Math.floor(distance / HOUR));
     return ahead ? `in ${hours}h` : `${hours}h`;
   }
-  if (days === -1) return "Yesterday";
-  if (days === 1) return "Tomorrow";
+  if (days === -1) return `Yesterday${then}`;
+  if (days === 1) return `Tomorrow${then}`;
   if (Math.abs(days) <= 6)
-    return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone })
-      .format(target)
-      .replace(/[\u202f\u00a0]/g, " ");
-  return formatDate(target, {
-    timeZone,
-    dateFormat,
-    locale,
-    now,
-    absolute: true,
-  });
+    return (
+      new Intl.DateTimeFormat(locale, { weekday: "short", timeZone })
+        .format(target)
+        .replace(/[\u202f\u00a0]/g, " ") + then
+    );
+  return (
+    formatDate(target, {
+      timeZone,
+      dateFormat,
+      locale,
+      now,
+      absolute: true,
+    }) + then
+  );
 }
 
 /** Upper-case the first character, in the label's own locale (`"today"` → `"Today"`). */
@@ -508,6 +526,14 @@ export interface RelativeTimeProps extends Omit<
    */
   withTime?: boolean;
   /**
+   * For rows alike but for their time (versions, an automation's runs): the ladder keeps the time of
+   * day once an hour has passed — `"14:00"`, `"Yesterday, 14:00"`, `"Mon, 14:00"`,
+   * `"15 Dec, 14:00"` — in the workspace's clock, and a screen reader hears the full date and time.
+   * Ignored in `mode="ago"` and `mode="day"`.
+   * @default false
+   */
+  clock?: boolean;
+  /**
    * Reveal the absolute date/time in a Tooltip on hover/focus.
    * - `true`: a localized full date-time (`"March 15, 2025, 2:30 PM"`).
    * - a string: your own label.
@@ -561,6 +587,7 @@ export interface RelativeTimeProps extends Omit<
  *
  * @example
  * <RelativeTime date={comment.createdAt} />            // "2h", "Yesterday", "Mon", "15 Dec"
+ * <RelativeTime date={version.at} clock />              // "2:00 PM", "Yesterday, 2:00 PM"
  * <RelativeTime date={edit.at} mode="ago" />            // "2h ago"
  * <RelativeTime date={dueDate} mode="day" />            // "tomorrow" / "March 15"
  * <RelativeTime date={ts} now={FIXED} refresh={false} /> // deterministic
@@ -587,6 +614,7 @@ export function RelativeTime({
   formatOptions = DEFAULT_DAY_FORMAT,
   capitalize = false,
   withTime = false,
+  clock = false,
   className,
   ref,
   ...props
@@ -597,6 +625,7 @@ export function RelativeTime({
     format === "minimal" && modeProp !== "day"
       ? "auto"
       : (modeProp ?? (format ? "ago" : "auto"));
+  const keepsTime = clock && mode === "auto";
   const isFocusable = useTruncationFocusable(focusable);
   const contextZone = useTimeZone();
   const timeZone = timeZoneProp ?? contextZone;
@@ -623,7 +652,7 @@ export function RelativeTime({
     Number.isNaN(targetMs) || base === undefined
       ? undefined
       : Math.abs(targetMs - base);
-  const clock =
+  const live =
     useDateTimeClock(
       !isControlled && refresh,
       mode === "day" ? 15 * MINUTE : clockGranularity(distance),
@@ -639,7 +668,7 @@ export function RelativeTime({
   const nowMs = isControlled
     ? now
     : refresh
-      ? clock
+      ? live
       : (mountedAt ?? referenceNow ?? 0);
   const nowDate = React.useMemo(() => new Date(nowMs), [nowMs]);
 
@@ -648,7 +677,7 @@ export function RelativeTime({
   const label = !isValid
     ? ""
     : isPendingHydration
-      ? clockFreeLabel(target, withTime ? "datetime" : "date", {
+      ? clockFreeLabel(target, withTime || keepsTime ? "datetime" : "date", {
           timeZone,
           dateFormat,
           locale: Array.isArray(locale) ? locale[0] : locale,
@@ -669,6 +698,7 @@ export function RelativeTime({
               now: nowMs,
               timeZone,
               dateFormat,
+              clock,
               locale: Array.isArray(locale) ? locale[0] : locale,
             })
           : formatRelative(target, {
@@ -704,11 +734,22 @@ export function RelativeTime({
         // (WCAG 2.5.8), and inline after " · " it sits right after the separator, never at the end
         // of an emptier 24px box. A trailing column right-aligns it itself.
         hasTooltip && TRIGGER_BOX,
+        keepsTime && "relative",
         className,
       )}
       {...props}
     >
-      {display}
+      {/* Written after hydration only, so the browser's words never differ from the server's. */}
+      {keepsTime && isValid && hydrated ? (
+        <>
+          <span aria-hidden="true">{display}</span>
+          <span className="sr-only">
+            {formatTooltip(target, { timeZone, dateFormat })}
+          </span>
+        </>
+      ) : (
+        display
+      )}
     </time>
   );
 
