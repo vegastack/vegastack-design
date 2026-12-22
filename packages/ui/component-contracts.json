@@ -42277,6 +42277,7 @@
       ],
       "invariants": [
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
+        "One press is one move: a double click, a second Enter or a held key never moves twice or finishes, and the arrow keeps the focus as it becomes the finish button",
         "Reachability, URL hash and persisted state can't bypass a gate; push/replace is reported right",
         "A dirty flow asks before leaving or refreshing; visited steps stay mounted so entries survive",
         "Each transition moves focus exactly once; a part outside the root fails loudly",

@@ -21371,7 +21371,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.188.0",
-        "integrity": "sha256-ZN2v7wb1WOvx4UcAdxu97v9SIMx3SBxrxORtDmWrVDw="
+        "integrity": "sha256-1UdC87FeP7r8lCiDV+ZeBycS1+BVh5p/rfHQqzfcYsc="
       }
     },
     {

@@ -104,6 +104,10 @@ passing it seals everything behind it.
   file="components/preview/multi-step-form.tsx"
 />
 
+One press is one move. For half a second after a move or a finish the form ignores another, and a
+held key counts once, so a double click on Next never skips a step or presses the finish button that
+took its place. After that the finish action can be pressed again, for a save the server refused.
+
 ### A gate that isn't an error
 
 A step that simply is not finished yet is `tone: "soft"` — a quiet polite line,
