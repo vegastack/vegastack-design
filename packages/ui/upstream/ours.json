@@ -2003,6 +2003,21 @@
       "family": "layout",
       "source": "Design refresh R2 batch 2 (sign-in, web #3469): the page lane's request of 2026-12-22",
       "rationale": "Upstream ships no frame for pages outside the app. The web's entry frame, moved here so web pages share one. No patch."
+    },
+    "file-viewer-code": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the code, JSON and CSV stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-find": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the find bar its stages share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "open-pdf": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the pdf.js worker and document setup its stage and an app's previews share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
     }
   }
 }

@@ -272,6 +272,32 @@ const TEXT: FileViewerItem = {
   downloadHref: "/preview/spec-sheet.pdf",
 };
 
+const CODE: FileViewerItem = {
+  id: "scene",
+  name: "fade-scene.ts",
+  contentType: "text/typescript",
+  size: 610,
+  src: textUrl(
+    [
+      'import { fixtures, type Fixture } from "./site";',
+      "",
+      "/** Fades every fixture in a room to a level, in steps the driver can hold. */",
+      "export async function fadeRoom(room: string, level: number, ms = 1200) {",
+      "  const lights: Fixture[] = fixtures.filter((each) => each.room === room);",
+      "  if (!lights.length) throw new Error(`No fixtures in ${room}`);",
+      "  const steps = Math.max(1, Math.round(ms / 40));",
+      "  for (let step = 1; step <= steps; step++) {",
+      "    const share = step / steps;",
+      "    await Promise.all(lights.map((light) => light.set(level * share)));",
+      "  }",
+      "  return lights.length; // how many moved",
+      "}",
+    ].join("\n"),
+    "text/typescript",
+  ),
+  downloadHref: "/preview/spec-sheet.pdf",
+};
+
 const CSV_ROWS = [
   "Room,Fixture,Qty,Notes",
   'Kitchen,"Nova pendant, brass",3,"Hang at 750 mm above the island"',
@@ -337,7 +363,7 @@ export function fileViewerText(): ReactNode {
         <FileCodeIcon data-icon="inline-start" />
         Open site-survey.json
       </Button>
-      <FileViewer items={[TEXT]} {...viewer.props} />
+      <FileViewer items={[CODE, TEXT]} {...viewer.props} />
     </Wrapper>
   );
 }

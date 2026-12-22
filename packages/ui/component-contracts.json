@@ -28840,6 +28840,20 @@
         "showingTheFirst": "Showing the first",
         "slides": "Slides",
         "tryAgain": "Try again",
+        "rotate": "Rotate",
+        "find": "Find",
+        "findInThisFile": "Find in this file",
+        "searching": "Searching…",
+        "noMatches": "No matches",
+        "passwordTitle": "Enter the password to open this PDF",
+        "password": "Password",
+        "open": "Open",
+        "wrongPassword": "Wrong password. Try again.",
+        "wrapLines": "Wrap lines",
+        "copy": "Copy",
+        "copyThePartShown": "Copy the part shown",
+        "showOriginal": "Show original",
+        "showFormatted": "Show formatted",
         "previousFile": "Previous file",
         "nextFile": "Next file",
         "present": "Present",
@@ -28847,7 +28861,7 @@
       },
       "registryType": "registry:ui",
       "title": "File Viewer",
-      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
+      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs page by page with selectable text, links, find, rotate and a password prompt, by a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text and code (line numbers, colours, wrap, find), CSV (a table) and Markdown, in the encoding each was saved in; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
       "status": "stable",
       "since": "0.23.61",
       "family": "media",
@@ -28855,7 +28869,10 @@
       "sourceFiles": [
         "packages/ui/registry/ui/file-viewer-office.ts",
         "packages/ui/registry/ui/file-viewer-pdf.tsx",
-        "packages/ui/registry/ui/file-viewer.tsx"
+        "packages/ui/registry/ui/file-viewer.tsx",
+        "packages/ui/registry/ui/open-pdf.ts",
+        "packages/ui/registry/ui/file-viewer-find.tsx",
+        "packages/ui/registry/ui/file-viewer-code.tsx"
       ],
       "publicSymbols": [
         {
@@ -29082,6 +29099,123 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "addMatches",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileFind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileMatch",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCode",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCodeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatJson",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "loadPdfjs",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "openPdf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PDFJS_FILES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageToolbar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useFileFind",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useFindPaint",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerFindBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -29173,12 +29307,18 @@
       "docsSlug": "/docs/components/file-viewer",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/code-block",
+        "@vegastack/code-highlight",
+        "@vegastack/copy-button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
+        "@vegastack/document-layout",
         "@vegastack/drawer",
         "@vegastack/file-kind",
         "@vegastack/image",
+        "@vegastack/input",
         "@vegastack/markdown-view",
+        "@vegastack/media-dock",
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
@@ -29186,23 +29326,25 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
-        "@vegastack/video-player",
-        "@vegastack/media-dock"
+        "@vegastack/video-player"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "mammoth@1.13.0",
         "pdfjs-dist@^6.3.289",
+        "lowlight@^3.3.0",
         "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "invariants": [
-        "parseCsv handles quotes, escapes, embedded line breaks, sniffed delimiters and stops at maxRows",
+        "parseCsv handles quotes, escapes, embedded line breaks, a named (sep=) or sniffed delimiter and stops at maxRows",
+        "A text file reads in the encoding it was saved in: UTF-8, UTF-16 with or without its mark, Windows-1252",
+        "Formatting packed JSON changes white space only: every number, string and repeated key stays as written",
         "Word documents render only sanitised HTML",
         "Arrow keys page, Escape closes and focus returns; rail tabs keep arrows and controlled rail state",
-        "Unreadable files offer Retry that reads again; unplayable media renews its source first",
+        "A file that did not load offers Try again, which reads it again; unplayable media renews its source first",
         "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest",
         "A deck's onPresent re-reads before presenting: a throw stays in the viewer, fresh slides are what present"
       ],
@@ -29284,6 +29426,27 @@
             }
           ],
           "cssVariables": []
+        },
+        "FileViewerCode": {
+          "attributes": [
+            {
+              "name": "data-block",
+              "values": []
+            },
+            {
+              "name": "data-code",
+              "values": [""]
+            },
+            {
+              "name": "data-line",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["file-viewer-code-toolbar"]
+            }
+          ],
+          "cssVariables": ["--digits"]
         }
       }
     },
