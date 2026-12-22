@@ -956,8 +956,9 @@ export function messagePartsTurnSummary(): ReactNode {
 
 /** The first part of the reply is done and the model is thinking again: the line is back. */
 export function messagePartsTurnThinkingAgain(): ReactNode {
-  const [message] = useState(() => ({
-    ...liveTurn(),
+  const [message] = useState((): ChatMessageLike => ({
+    id: "thinking-again",
+    role: "assistant",
     parts: [
       ...WORK,
       {
@@ -966,6 +967,14 @@ export function messagePartsTurnThinkingAgain(): ReactNode {
         state: "done",
       },
     ],
+    metadata: {
+      turn: {
+        state: "running",
+        startedAt: ago(80_000),
+        lastEventAt: ago(4_000),
+        waitingOn: "model",
+      },
+    },
   }));
   return (
     <Wrapper className="items-start justify-start bg-background">
