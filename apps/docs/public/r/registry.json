@@ -3578,7 +3578,7 @@
         "version": "0.183.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-AKLHR5/WSzL4CEU4KtRFWPvBXpyu0vtXWwrljGmlf0Q="
+        "integrity": "sha256-ZUFbraoNp8htHif6woDZWHxXoqOFfWkDdFqOe/skB7M="
       }
     },
     {
@@ -21084,7 +21084,7 @@
         "version": "0.183.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-4kY9kKkLBBA4Dz4c6WYZNn55GlZQ9+vjmk4IFltIwiQ="
+        "integrity": "sha256-jaSWsRZe60zhkyIv5oQLPzyiIyAy5v2c7LR4lS1Iasc="
       }
     },
     {
