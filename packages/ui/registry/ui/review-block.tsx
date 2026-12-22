@@ -5,6 +5,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@vegastack/design";
+import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 
 import type { Agent } from "@/components/ui/person-hover-card";
@@ -496,6 +497,7 @@ function ReviewList({
     else next.delete(index);
     set(next);
   };
+  const themeScope = useInternalThemeScope();
   const bar = (
     <div
       data-slot="review-block-bar"
@@ -545,7 +547,10 @@ function ReviewList({
       role="group"
       aria-labelledby={headingId}
       data-slot="review-block-foot"
-      className="@container/review sticky bottom-3 z-10 order-last mt-auto w-full"
+      className={cn(
+        "@container/review sticky bottom-3 z-10 order-last mt-auto w-full",
+        themeScope,
+      )}
     >
       {bar}
     </div>

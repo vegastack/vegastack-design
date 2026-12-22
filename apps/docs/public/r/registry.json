@@ -22963,7 +22963,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-oacGXsc8SoNV3g8Mqj9/P9Mubzr4tc3/BnUWI+1Ijxk="
+        "integrity": "sha256-Lktju6wHR/Dn01v69Y6YLlTKWmFIR92vg+tROKtz1DA="
       }
     },
     {
