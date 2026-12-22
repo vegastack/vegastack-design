@@ -1,4 +1,4 @@
-// @vegastack drawer@0.186.0 sha256-CRb2IjHrowNhHxXLt4mINOV9+A2M8lbA+0nFb+1S+CQ=
+// @vegastack drawer@0.186.0 sha256-/7O0E4kKFqO2tRQgnmEBH0gh7gyVdujYxnvsHpZ6dYg=
 
 "use client";
 
@@ -347,7 +347,7 @@ function DrawerSwipeHandle({
       className={cn(
         "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-drawer-handle group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
         phone &&
-          "group-data-[swipe-axis=y]/drawer-popup:h-3.25 group-data-[swipe-axis=y]/drawer-popup:after:h-1.25 group-data-[swipe-axis=y]/drawer-popup:after:w-9",
+          "group-data-[swipe-axis=y]/drawer-popup:after:h-1.25 group-data-[swipe-axis=y]/drawer-popup:after:w-9",
         className,
       )}
       {...props}

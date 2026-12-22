@@ -540,7 +540,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.186.0",
-        "integrity": "sha256-px1mT3zRGeI9X651m6oRyeDhMDI1mxgER5sa3VupuKY="
+        "integrity": "sha256-ZXxkDnvsw8GuvVieFZryxpVHTQhklge6Z3y2BF2aA5w="
       }
     },
     {
@@ -4029,7 +4029,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.186.0",
-        "integrity": "sha256-CRb2IjHrowNhHxXLt4mINOV9+A2M8lbA+0nFb+1S+CQ="
+        "integrity": "sha256-/7O0E4kKFqO2tRQgnmEBH0gh7gyVdujYxnvsHpZ6dYg="
       }
     },
     {
