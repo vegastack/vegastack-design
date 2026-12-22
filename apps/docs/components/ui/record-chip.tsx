@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.188.0 sha256-9cf+kXQOZwYeFCl4WUhpr1GOx6FK/o6ZzbbdhmCN+xg=
+// @vegastack record-chip@0.188.0 sha256-ncT3Ju4bxZ4awFHsHDchIBOXdKRWBDHkUIeL/T+YW3I=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -214,13 +214,18 @@ export function SplitChipSeparator({
 
 /**
  * The filled chip (`variant="default"`): the hover step as its rest fill (5% of the ink, so it sits
- * one step above a page, card or dialog alike), no border. Without a ↗ the picker is the whole chip;
- * with one, both keep SplitChip's 2px inset, so each shows its own hover.
+ * one step above a page, card or dialog alike), no border. The chip owns its one fill: open, the
+ * selected step REPLACES it, for on a stack of the two the placeholder's muted ink falls under AA.
  */
 const FILLED_CHIP =
-  "h-7 border-0 bg-state-hover text-small font-normal data-empty:text-muted-foreground dark:bg-state-hover pointer-coarse:h-8 not-has-data-[slot=split-chip-separator]:p-0";
+  "h-7 border-0 bg-state-hover text-small font-normal transition-colors duration-instant ease-standard data-empty:text-muted-foreground dark:bg-state-hover pointer-coarse:h-8 has-[>button[aria-expanded=true]]:bg-state-selected";
+/** With no ↗ the picker is the whole chip, so its hover replaces the fill too. */
+const FILLED_CHIP_WHOLE =
+  "p-0 has-[>button:not([data-disabled])]:hover:bg-state-selected";
+const FILLED_TRIGGER_WHOLE = "hover:not-active:bg-none";
+/** With one, both keep SplitChip's 2px inset and each lays its own hover on the chip's fill. */
 const FILLED_TRIGGER =
-  "h-full rounded-chip px-2.5 text-small font-normal [&:has(+[data-slot=split-chip-separator])]:rounded-mark [&:has(+[data-slot=split-chip-separator])]:ps-2 [&:has(+[data-slot=split-chip-separator])]:pe-1.5";
+  "h-full rounded-chip px-2.5 text-small font-normal aria-expanded:bg-transparent [&:has(+[data-slot=split-chip-separator])]:rounded-mark [&:has(+[data-slot=split-chip-separator])]:ps-2 [&:has(+[data-slot=split-chip-separator])]:pe-1.5";
 
 /** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
 const GLYPH_SOLID: React.CSSProperties = {
@@ -320,7 +325,7 @@ export function RecordChip({
       <Badge
         variant="outline"
         data-slot="record-chip-badge"
-        className="shrink-0 text-xs font-normal text-muted-foreground"
+        className="shrink-0 text-xs font-normal text-muted-foreground group-hover/button:text-foreground"
       >
         {person.badge}
       </Badge>
@@ -338,7 +343,7 @@ export function RecordChip({
         ghost
           ? // No border and no fill: the chip is the value's text; the button carries the tint.
             "gap-1 border-0 bg-transparent p-0 text-sm font-normal text-inherit data-empty:text-muted-foreground dark:bg-transparent"
-          : FILLED_CHIP,
+          : cn(FILLED_CHIP, !showLink && FILLED_CHIP_WHOLE),
         className,
       )}
     >
@@ -359,7 +364,7 @@ export function RecordChip({
                 // the ▾ stay on the first line.
                 "h-auto min-h-6 items-start gap-2 rounded-segment px-1.5 py-0.5 text-start text-sm font-normal whitespace-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mt-0.75",
               )
-            : FILLED_TRIGGER
+            : cn(FILLED_TRIGGER, !showLink && FILLED_TRIGGER_WHOLE)
         }
         // A record the person can't see: none of the caller's attributes that could name it
         // (`id`, `title`, `aria-*`, `data-*`) reach the button (`withoutIdentifying`).

@@ -123,81 +123,181 @@ function rowParts(host: HTMLElement) {
   return [`row ${Math.round(origin.height)}`, ...parts];
 }
 
-test.each<
-  [
-    string,
-    { primary: boolean; size?: "compact"; value?: string; bare?: boolean },
-  ]
->([
-  ["with a primary", { primary: true }],
-  ["without one", { primary: false }],
-  ["compact", { primary: true, size: "compact" }],
-  ["a Display that only holds what folds", { primary: true, bare: true }],
-  ["holding a query", { primary: true, value: "orchid" }],
-])(
-  "the server's HTML is already the measured row, at every width: %s",
-  async (_name, { primary, size, value = "", bare }) => {
-    const toolbar = (
-      <ListToolbar
-        size={size}
-        search={{ value, onValueChange: () => {}, placeholder: "Search tasks" }}
-        filterRow={<FilterRow chips={[]} />}
-        sort={{ content: null }}
-        layout={{
-          value: "list",
-          options: ["list", "board"],
-          onValueChange: () => {},
-        }}
-        display={
-          <DisplayMenu
-            toggles={
-              bare
-                ? []
-                : [
-                    {
-                      id: "closed",
-                      label: "Show closed",
-                      checked: false,
-                      onCheckedChange: () => {},
-                    },
-                  ]
-            }
-          />
-        }
-        more={
+/** A page's toolbar as the server sends it, for the first-paint tests. */
+function PageToolbar({
+  primary,
+  size,
+  value = "",
+  bare,
+  state,
+  edit,
+  count,
+}: {
+  primary?: string;
+  size?: "compact";
+  value?: string;
+  /** Display holds nothing of its own. */
+  bare?: boolean;
+  /** The state button's width, in px. */
+  state?: number;
+  /** Undo and redo, with no ⋯ of the page's own. */
+  edit?: boolean;
+  count?: number;
+}) {
+  return (
+    <ListToolbar
+      size={size}
+      search={{ value, onValueChange: () => {}, placeholder: "Search tasks" }}
+      filter={{ count }}
+      filterRow={<FilterRow chips={[]} />}
+      sort={{ content: null }}
+      layout={{
+        value: "list",
+        options: ["list", "board"],
+        onValueChange: () => {},
+      }}
+      display={
+        <DisplayMenu
+          toggles={
+            bare
+              ? []
+              : [
+                  {
+                    id: "closed",
+                    label: "Show closed",
+                    checked: false,
+                    onCheckedChange: () => {},
+                  },
+                ]
+          }
+        />
+      }
+      more={
+        edit ? undefined : (
           <ListToolbarMenu
             items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
           />
-        }
-        primary={primary ? <Button>New task</Button> : undefined}
-      />
-    );
-    const html = renderToString(toolbar);
-    const seen = new Set<number>();
-    for (let width = 180; width <= 700; width += 13) {
-      const host = document.createElement("div");
-      host.style.width = `${width}px`;
-      host.innerHTML = html;
-      document.body.append(host);
-      const before = rowParts(host);
-      const root = hydrateRoot(host, toolbar);
-      try {
-        await expect
-          .poll(
-            () =>
-              host.querySelector('[data-slot="list-toolbar-lead"]')?.className,
-            { interval: 5 },
-          )
-          .toBe("contents");
-        expect(before, `${width}px`).toEqual(rowParts(host));
-      } finally {
-        root.unmount();
-        host.remove();
+        )
       }
-      seen.add(before.length);
+      state={
+        state ? <Button style={{ width: state }}>Save view</Button> : undefined
+      }
+      edit={
+        edit
+          ? [
+              { id: "undo", label: "Undo", icon: <Undo2 />, onSelect() {} },
+              { id: "redo", label: "Redo", icon: <Redo2 />, onSelect() {} },
+            ]
+          : undefined
+      }
+      primary={primary ? <Button>{primary}</Button> : undefined}
+    />
+  );
+}
+
+/** The server's HTML on the page, and the page coming alive. */
+function serverPage(toolbar: React.ReactElement, width: number) {
+  const host = document.createElement("div");
+  host.style.width = `${width}px`;
+  host.innerHTML = renderToString(toolbar);
+  document.body.append(host);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  return {
+    host,
+    async comeAlive() {
+      const lead = () =>
+        host.querySelector('[data-slot="list-toolbar-lead"]')?.className;
+      const before = lead();
+      root = hydrateRoot(host, toolbar);
+      await expect.poll(lead, { interval: 5 }).not.toBe(before);
+    },
+    leave() {
+      root?.unmount();
+      host.remove();
+    },
+  };
+}
+
+test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
+  ["with a primary", { primary: "New task" }],
+  ["without one", {}],
+  ["compact", { primary: "New task", size: "compact" }],
+  ["a Display that only holds what folds", { primary: "New task", bare: true }],
+  ["holding a query", { primary: "New task", value: "orchid" }],
+  [
+    "a primary wider than the tools",
+    { primary: "New project from a template" },
+  ],
+  ["a filter count", { primary: "New task", count: 12 }],
+  ["a wide state button", { primary: "New row", state: 145 }],
+  ["edit tools", { edit: true }],
+  [
+    "edit tools and a state button",
+    { primary: "New row", edit: true, state: 86 },
+  ],
+  [
+    "edit tools and a wide state button",
+    { primary: "New row", edit: true, state: 145 },
+  ],
+])(
+  "the server's HTML is already the measured row, at every width: %s",
+  async (_name, props) => {
+    const seen = new Set<number>();
+    const moved: Record<string, [string[], string[]]> = {};
+    for (let width = 180; width <= 860; width += 10) {
+      const page = serverPage(<PageToolbar {...props} />, width);
+      try {
+        const before = rowParts(page.host);
+        await page.comeAlive();
+        const after = rowParts(page.host);
+        if (String(before) !== String(after))
+          moved[`${width}px`] = [before, after];
+        seen.add(before.length);
+      } finally {
+        page.leave();
+      }
     }
+    expect(moved).toEqual({});
     // The sweep crossed the folds: narrow rows show fewer parts than wide ones.
     expect(seen.size).toBeGreaterThan(1);
+  },
+);
+
+test.each<[string, boolean, React.ReactElement, number]>([
+  ["Search tasks", false, <PageToolbar primary="New task" />, 340],
+  ["Search tasks", true, <PageToolbar primary="New task" />, 340],
+  ["More", false, <PageToolbar edit />, 200],
+  ["More", true, <PageToolbar edit />, 200],
+])(
+  "a stand-in used before the page is live hands over: %s, tapped %s",
+  async (name, tapped, toolbar, width) => {
+    const page = serverPage(toolbar, width);
+    try {
+      const standIn = [
+        ...page.host.querySelectorAll<HTMLElement>(
+          `button[aria-label="${name}"]`,
+        ),
+      ].find((node) => node.offsetWidth > 0)!;
+      if (tapped) await userEvent.click(standIn);
+      else
+        for (let i = 0; i < 9 && document.activeElement !== standIn; i++)
+          await userEvent.tab();
+      expect(document.activeElement).toBe(standIn);
+      await page.comeAlive();
+      if (!tapped) {
+        // Tabbed to: the real tool has the focus, and nothing opened.
+        expect(page.host.contains(document.activeElement)).toBe(true);
+        expect(document.activeElement?.getAttribute("aria-label")).toBe(name);
+        expect(document.activeElement?.tagName).toBe("BUTTON");
+      } else if (name === "More")
+        await expect
+          .poll(() => document.querySelector('[role="menu"]')?.textContent)
+          .toContain("Undo");
+      else
+        await expect.poll(() => document.activeElement?.tagName).toBe("INPUT");
+    } finally {
+      page.leave();
+    }
   },
 );
 

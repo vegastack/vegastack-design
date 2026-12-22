@@ -2760,7 +2760,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.188.0",
-        "integrity": "sha256-Fhc0d6Lh08n6gqY2pbrqukxObM5+//HlBH6wcSFv6ik="
+        "integrity": "sha256-L7rBgLYvLBO6HBS0FBU5XMkva6QFdtV+RiFO/xOdzI4="
       }
     },
     {
@@ -18476,7 +18476,7 @@
       "name": "record-chip",
       "type": "registry:ui",
       "title": "Record Chip",
-      "description": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
+      "description": "A filled chip that shows the record something belongs to and picks another: icon and name, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
       "categories": [
         "forms"
       ],
@@ -18505,7 +18505,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.188.0",
-        "integrity": "sha256-9cf+kXQOZwYeFCl4WUhpr1GOx6FK/o6ZzbbdhmCN+xg="
+        "integrity": "sha256-ncT3Ju4bxZ4awFHsHDchIBOXdKRWBDHkUIeL/T+YW3I="
       }
     },
     {
@@ -19067,7 +19067,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.188.0",
-        "integrity": "sha256-RDNgVwQ1Mhh+dc7wVi+nVkgamsbV2neSzIZxOVwZDDc="
+        "integrity": "sha256-7VDL8RLPZVw762TFpAk1MC7J8syEfPmWF6KbLuvX8y4="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -19738,7 +19738,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.188.0",
-        "integrity": "sha256-CEFhVW68smCO6ICqRjZEEoXak/0MsgFuCO5c8oLvrSo="
+        "integrity": "sha256-j+YWA1jxczsSdHgP7LXtV5Duijv+7+utkRQ6AUfHjf4="
       }
     },
     {

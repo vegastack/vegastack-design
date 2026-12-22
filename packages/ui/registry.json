@@ -15069,7 +15069,7 @@
       "name": "record-chip",
       "type": "registry:ui",
       "title": "Record Chip",
-      "description": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
+      "description": "A filled chip that shows the record something belongs to and picks another: icon and name, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
       "categories": ["forms"],
       "dependencies": [
         "lucide-react@^1.47.0",

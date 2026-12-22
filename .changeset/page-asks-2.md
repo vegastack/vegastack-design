@@ -4,9 +4,9 @@
 "@vegastack/design": patch
 ---
 
-🧩 **`RecordChip` is filled.** The default chip is 28px of light fill (32px under a finger) with 13px text: no border, no ▾ and no dashed edge while empty, where the placeholder is muted instead. A chip with no ↗ link is one button and tints whole. `SplitChip`, `SuggestionChip` and `variant="ghost"` look as before. The app can delete any classes that take the border or the ▾ off a chip.
+🧩 **`RecordChip` is filled.** The default chip is 28px of light fill (32px under a finger) with 13px text: no border, no ▾ and no dashed edge while empty, where the placeholder is muted instead. A chip with no ↗ link is one button and tints whole. `SplitChip`, `SuggestionChip` and `variant="ghost"` look as before. `StatusPicker variant="outline"` is this chip, so it is filled too: no border, no ▾. The app can delete any classes that take the border or the ▾ off a chip.
 
-**A list's row is right from the first paint.** `ListToolbar` now folds in CSS until the page is live, so a phone's first paint shows the phone's row: the search as an icon, Sort and Layout inside Display, the primary button on screen. Nothing moves when the page comes alive, at any width. The primary button now sits beside `list-toolbar-tools`, not inside it, for anyone who selects on that slot.
+**A list's row is right from the first paint.** `ListToolbar` now folds in CSS until the page is live, so a phone's first paint shows the phone's row: the search as an icon, Sort and Layout inside Display, the primary button on screen. Nothing moves when the page comes alive, at any width, and a search icon or ⋯ reached before then keeps the focus and answers the tap. The row keeps 160px for `state`; pass `stateWidth` for a wider one. The primary button now sits beside `list-toolbar-tools`, not inside it, for anyone who selects on that slot.
 
 **`Board` shows more lanes.** Lanes share the board's width: 320px each while there is room, giving way together to 212px, then scrolling. Four lanes and the hidden list, now 160px, stand side by side on a laptop. `columnWidth` still fixes every lane at one width; before, leaving it out meant 320px always. A card's status glyph has its place already: pass `status` to `BoardCard` and it leads the title's line, with `titleWeight="medium"` for the design's weight.
 

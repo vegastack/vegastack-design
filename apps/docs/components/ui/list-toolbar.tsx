@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-Fhc0d6Lh08n6gqY2pbrqukxObM5+//HlBH6wcSFv6ik=
+// @vegastack list-toolbar@0.188.0 sha256-L7rBgLYvLBO6HBS0FBU5XMkva6QFdtV+RiFO/xOdzI4=
 
 "use client";
 
@@ -323,6 +323,12 @@ export interface ListToolbarProps extends Omit<
    * @default undefined
    */
   state?: React.ReactNode;
+  /**
+   * The width the row keeps for `state`, in px, so it folds at the same width before and after the
+   * page is live. Set it only for a `state` wider than the default.
+   * @default 160
+   */
+  stateWidth?: number;
   /**
    * Edit tools (a table's Undo, Redo): icon buttons with a divider after them. They move into ⋯
    * last of all.
@@ -737,59 +743,64 @@ const METRICS = {
  */
 const MAX_LEVEL = 4;
 
-/** What the row holds, in px: a slot's width is 0 when it isn't there. */
+/** What the row holds beside the primary, in px at a 16px root: 0 for a slot that isn't there. */
 interface ToolbarParts {
-  scale: number;
   /** One icon tool. */
   tool: number;
   /** The Filter tool, wider while it shows a count. */
   filter: number;
+  /** The Sort tool, the same. */
+  sort: number;
   state: number;
-  primary: number;
   editCount: number;
   hasSearch: boolean;
-  hasSort: boolean;
   hasLayout: boolean;
   hasDisplay: boolean;
   hasMore: boolean;
 }
 
-/** The width the row needs at a collapse level: measured parts once live, known sizes before. */
+/** The width those parts need at a collapse level. */
 function neededWidth(level: number, parts: ToolbarParts): number {
-  const { scale, tool, filter, state, primary, editCount, hasDisplay } = parts;
-  const toolGap = METRICS.toolGap * scale;
-  const gap = METRICS.gap * scale;
+  const { tool, filter, sort, state, editCount, hasDisplay } = parts;
   const tools: number[] = [];
   if (filter > 0) tools.push(filter);
-  if (parts.hasSort && !(level >= 2 && hasDisplay)) tools.push(tool);
+  if (sort > 0 && !(level >= 2 && hasDisplay)) tools.push(sort);
   if (parts.hasLayout && !(level >= 1 && hasDisplay)) tools.push(tool);
   if (hasDisplay) tools.push(tool);
   if (parts.hasMore || (editCount > 0 && level >= 4)) tools.push(tool);
   const zones = [
     tools.reduce((sum, w) => sum + w, 0) +
-      Math.max(0, tools.length - 1) * toolGap,
+      Math.max(0, tools.length - 1) * METRICS.toolGap,
   ];
-  if (parts.hasSearch) zones.push(level >= 3 ? tool : METRICS.search * scale);
+  if (parts.hasSearch) zones.push(level >= 3 ? tool : METRICS.search);
   if (editCount > 0 && level < 4)
-    zones.push(editCount * tool + (editCount - 1) * toolGap + 1 + gap);
+    zones.push(
+      editCount * tool + (editCount - 1) * METRICS.toolGap + 1 + METRICS.gap,
+    );
   if (state > 0 && level < 4) zones.push(state);
-  if (primary > 0) zones.push(primary);
   return (
     zones.reduce((sum, w) => sum + w, 0) +
-    Math.max(0, zones.filter((w) => w > 0).length - 1) * gap
+    Math.max(0, zones.filter((w) => w > 0).length - 1) * METRICS.gap
   );
 }
 
-/** A state button's or a primary's width before it can be measured. */
-const SLOT_FALLBACK = 96;
-/** What a one-digit count adds to the Filter tool. */
-const COUNT_WIDTH = 11;
+/**
+ * A tool's width: its square, or, with a count, the icon, a 4px gap, 8px at each end, the 1px borders
+ * and at most 8px a digit.
+ */
+const toolWidth = (tool: number, count = 0) =>
+  count > 0 ? 38 + 8 * String(count).length : tool;
+
+/** What the row keeps for a state button, so it folds at the same width before it is measured. */
+const STATE_WIDTH = 160;
 
 /**
- * The same steps in CSS, for the server's HTML: a tool hides, or its stand-in shows, while the row
- * (less the primary) is narrower than `px`. Tailwind needs whole class names, so these are the widths
- * a toolbar can need with no edit tools or state (one to five tools, 32px or compact), exact, and
- * a few wider ones; any other need takes the next step up. In rem, as large text scales the tools.
+ * The widths the row folds at. Live, the toolbar compares its measured row with them; in the server's
+ * HTML the same steps are CSS: a tool hides, or its stand-in shows, while the row (less the primary)
+ * is narrower than `px`. Any need takes the next step up, live as well, so both fold together.
+ * Tailwind needs whole class names, so these are the widths a toolbar can need with no edit tools or
+ * state (one to five tools, 32px or compact), exact, then a step every 24 to 40px. In rem, as large
+ * text scales the tools.
  */
 const FOLD_STEPS = [
   {
@@ -867,15 +878,65 @@ const FOLD_STEPS = [
     hide: "@max-[28.5rem]/list-toolbar-lead:hidden",
     show: "hidden @max-[28.5rem]/list-toolbar-lead:inline-flex",
   },
+  {
+    px: 480,
+    hide: "@max-[30rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[30rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 504,
+    hide: "@max-[31.5rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[31.5rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 528,
+    hide: "@max-[33rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[33rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 552,
+    hide: "@max-[34.5rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[34.5rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 576,
+    hide: "@max-[36rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[36rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 600,
+    hide: "@max-[37.5rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[37.5rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 640,
+    hide: "@max-[40rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[40rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 680,
+    hide: "@max-[42.5rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[42.5rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 720,
+    hide: "@max-[45rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[45rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 760,
+    hide: "@max-[47.5rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[47.5rem]/list-toolbar-lead:inline-flex",
+  },
+  {
+    px: 800,
+    hide: "@max-[50rem]/list-toolbar-lead:hidden",
+    show: "hidden @max-[50rem]/list-toolbar-lead:inline-flex",
+  },
 ] as const;
 
-/** The CSS step that folds a tool in a row narrower than `px`. */
-function foldBelow(px: number) {
-  return (
-    FOLD_STEPS.find((step) => step.px >= px) ??
-    FOLD_STEPS[FOLD_STEPS.length - 1]!
-  );
-}
+/** The step that folds a tool in a row narrower than `px`; past the last one, only a live row folds. */
+const foldBelow = (px: number) => FOLD_STEPS.find((step) => step.px >= px);
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -914,6 +975,7 @@ export function ListToolbar({
   display,
   more,
   state,
+  stateWidth = STATE_WIDTH,
   edit,
   primary,
   size = "default",
@@ -1001,10 +1063,11 @@ export function ListToolbar({
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const widths = React.useRef<Record<string, number>>({});
   const [level, setLevel] = React.useState(0);
-  /** Everything is folded and the row is still too narrow: the primary takes the next line. */
+  /** Folded, the tools still leave the primary no room: it takes the next line. */
   const [wrapped, setWrapped] = React.useState(false);
   /** Measured. False in the server's HTML and while hydrating, where CSS folds the row instead. */
   const [live, setLive] = React.useState(false);
+  const liveRef = React.useRef(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const frozen = React.useRef(false);
   const hasDisplay = display != null;
@@ -1018,36 +1081,71 @@ export function ListToolbar({
   /** An open or filled search: the freeze below, as a primitive the measuring effect follows. */
   const searchHeld = search != null && (searchOpen || search.value !== "");
 
-  const measure = React.useCallback(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    const available = row.clientWidth;
-    const cache = widths.current;
-    const scale =
-      (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) /
-      16;
-    const tool = icon * scale;
-    const read = (slot: string, fallback: number) => {
-      const node = row.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
-      if (node && node.offsetWidth > 0) cache[slot] = node.offsetWidth;
-      return cache[slot] ?? fallback;
-    };
-    const parts: ToolbarParts = {
-      scale,
-      tool,
-      filter: hasFilter ? read("list-toolbar-filter", tool) : 0,
-      state: hasState ? read("list-toolbar-state", SLOT_FALLBACK) : 0,
-      primary: hasPrimary ? read("list-toolbar-primary", SLOT_FALLBACK) : 0,
+  const sortCount = sort?.variant === "multi" ? sort.count : 0;
+  const parts = React.useMemo<ToolbarParts>(
+    () => ({
+      tool: icon,
+      filter: hasFilter ? toolWidth(icon, filterCount) : 0,
+      sort: hasSort ? toolWidth(icon, sortCount) : 0,
+      state: hasState ? stateWidth : 0,
       editCount,
       hasSearch,
-      hasSort,
       hasLayout,
       hasDisplay,
       hasMore,
+    }),
+    [
+      editCount,
+      filterCount,
+      hasDisplay,
+      hasFilter,
+      hasLayout,
+      hasMore,
+      hasSearch,
+      hasSort,
+      hasState,
+      icon,
+      sortCount,
+      stateWidth,
+    ],
+  );
+
+  /** The part of the server's row that had the focus as the page came alive. */
+  const early = React.useRef<{ node: HTMLElement; tapped: boolean } | null>(
+    null,
+  );
+  const measure = React.useCallback(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const scale =
+      (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) /
+      16;
+    const cache = widths.current;
+    // The laid-out width with its fraction, as the CSS steps see it, whatever scales the page.
+    const widthOf = (node: HTMLElement) =>
+      parseFloat(getComputedStyle(node).width) || 0;
+    const read = (slot: string) => {
+      const node = row.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+      const width = node ? widthOf(node) : 0;
+      if (width > 0) cache[slot] = width;
+      return (cache[slot] ?? 0) / scale;
     };
+    const available = widthOf(row) / scale;
+    const measured = {
+      ...parts,
+      state: hasState ? Math.max(parts.state, read("list-toolbar-state")) : 0,
+    };
+    const primaryWidth = hasPrimary ? read("list-toolbar-primary") : 0;
+    // What the primary leaves them; the whole line once it takes the next one.
+    const beside =
+      primaryWidth > 0 ? available - primaryWidth - METRICS.gap : available;
+    const wraps =
+      primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside + 0.05;
+    const lead = wraps ? available : beside;
     let next = MAX_LEVEL;
     for (let lvl = 0; lvl <= MAX_LEVEL; lvl++) {
-      if (neededWidth(lvl, parts) <= available + 0.5) {
+      const need = neededWidth(lvl, measured);
+      if ((foldBelow(need)?.px ?? need) <= lead + 0.05) {
         next = lvl;
         break;
       }
@@ -1055,23 +1153,17 @@ export function ListToolbar({
     // While an icon search is open the level never drops below the icon step, so the field does
     // not flip back mid-edit; a narrowing row still collapses further.
     if (frozen.current) next = Math.max(next, 3);
+    const focused = document.activeElement;
+    if (!liveRef.current && focused instanceof HTMLElement)
+      early.current = row.contains(focused)
+        ? // A tap or click leaves a button focused but not `:focus-visible`; Tab leaves it both.
+          { node: focused, tapped: !focused.matches(":focus-visible") }
+        : null;
+    liveRef.current = true;
     setLevel(next);
-    setWrapped(
-      parts.primary > 0 && neededWidth(MAX_LEVEL, parts) > available + 0.5,
-    );
+    setWrapped(wraps);
     setLive(true);
-  }, [
-    editCount,
-    hasDisplay,
-    hasFilter,
-    hasLayout,
-    icon,
-    hasMore,
-    hasSearch,
-    hasSort,
-    hasState,
-    hasPrimary,
-  ]);
+  }, [hasPrimary, hasState, parts]);
   // Re-measured on a size change only (the row, or a measured slot's own width), never on a host
   // render: a host passes new `search`/`sort`/`state` objects every render, and measuring forces
   // layout, so a selection change in a long list paid for a toolbar layout pass each time.
@@ -1081,9 +1173,9 @@ export function ListToolbar({
     if (!row || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(row);
-    // The measured slots change width on their own (a filter count, the state's text).
+    // The measured slots change width on their own (the state's text).
     for (const slot of row.querySelectorAll<HTMLElement>(
-      '[data-slot="list-toolbar-filter"], [data-slot="list-toolbar-state"], [data-slot="list-toolbar-primary"]',
+      '[data-slot="list-toolbar-state"], [data-slot="list-toolbar-primary"]',
     ))
       observer.observe(slot);
     return () => observer.disconnect();
@@ -1091,22 +1183,23 @@ export function ListToolbar({
     // open or filled icon search holds the level (`frozen`); letting go re-measures at once.
   }, [measure, level, searchHeld]);
 
-  /** Before that: where each step folds, from the sizes a tool has by design. */
-  const unmeasured: ToolbarParts = {
-    scale: 1,
-    tool: icon,
-    filter: hasFilter ? icon + (filterCount > 0 ? COUNT_WIDTH : 0) : 0,
-    state: hasState ? SLOT_FALLBACK : 0,
-    primary: 0,
-    editCount,
-    hasSearch,
-    hasSort,
-    hasLayout,
-    hasDisplay,
-    hasMore,
-  };
+  // A stand-in the person reached before the page was live is gone now: the tool it stood for takes
+  // its focus, and the tap it could not answer. After the tools' own effects, so they are ready for it.
+  React.useEffect(() => {
+    if (!live) return;
+    const reached = early.current;
+    early.current = null;
+    if (reached == null || reached.node.isConnected) return;
+    const tool = rowRef.current?.querySelector<HTMLElement>(
+      `[data-slot="${reached.node.dataset.slot}"]`,
+    );
+    tool?.focus();
+    if (reached.tapped) tool?.click();
+  }, [live]);
+
+  /** Before that: the step in CSS. */
   const cssFold = (level: number) =>
-    live ? null : foldBelow(neededWidth(level - 1, unmeasured));
+    live ? undefined : foldBelow(neededWidth(level - 1, parts));
 
   // Open while focused from the icon, or while it holds a query (a restored search included).
   const searchExpanded =
@@ -1116,6 +1209,8 @@ export function ListToolbar({
   const foldSort = hasDisplay && sort != null && level >= 2;
   const iconSearch = search != null && level >= 3;
   const foldEdit = editCount > 0 && level >= 4;
+  /** The primary is on the next line and even the folded parts may not fit on the first. */
+  const tight = wrapped && level === MAX_LEVEL;
 
   const foldsIn =
     hasDisplay && (hasLayout || hasSort)
@@ -1497,12 +1592,14 @@ export function ListToolbar({
               live
                 ? undefined
                 : ({
-                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, unmeasured) / 16}rem`,
+                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, parts) / 16}rem`,
                   } as React.CSSProperties)
             }
             className={
               live
-                ? "contents"
+                ? wrapped && !tight
+                  ? "flex w-full min-w-0 items-center gap-2"
+                  : "contents"
                 : "@container/list-toolbar-lead flex min-w-[min(100%,var(--list-toolbar-lead))] flex-1 items-center gap-2"
             }
           >
@@ -1510,11 +1607,9 @@ export function ListToolbar({
             {searchStandIn}
             <div
               data-slot="list-toolbar-tools"
-              // Wrapped, its parts are the row's own, so the primary alone takes the next line.
+              // Tight, its parts are the row's own and wrap in it.
               className={
-                wrapped
-                  ? "contents"
-                  : "ms-auto flex shrink-0 items-center gap-2"
+                tight ? "contents" : "ms-auto flex shrink-0 items-center gap-2"
               }
             >
               {state != null && level < 4 ? (
@@ -1536,7 +1631,7 @@ export function ListToolbar({
                 data-slot="list-toolbar-cluster"
                 className={cn(
                   "flex shrink-0 items-center gap-1",
-                  wrapped && "ms-auto max-w-full flex-wrap justify-end",
+                  tight && "ms-auto max-w-full flex-wrap justify-end",
                 )}
               >
                 {filterTool}

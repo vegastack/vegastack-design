@@ -36400,6 +36400,7 @@
       ],
       "invariants": [
         "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
+        "A stand-in focused or tapped before the page is live hands its focus and its tap to the real tool",
         "/ focuses the search and F opens the filter row",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it"
@@ -49451,7 +49452,7 @@
       },
       "registryType": "registry:ui",
       "title": "Record Chip",
-      "summary": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record.",
+      "summary": "A filled chip that shows the record something belongs to and picks another: icon and name, plus an arrow link to the record.",
       "status": "stable",
       "since": "0.23.10",
       "family": "form",

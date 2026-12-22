@@ -71,7 +71,7 @@ starts with `icon-` is a component and never an icon.
 - **`password-input`** — A password field with a show/hide toggle, composed from InputGroup, forwarding native input props and the ref to the inner input.
 - **`people-picker`** — The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line tells namesakes apart ("Group · email"), "(you)", group sizes, agents and people under their own headings (PEOPLE_AND_AGENTS_GROUPS), skeleton loading, footer actions and active people only.
 - **`radio-group`** — Mutually-exclusive options with arrow-key navigation and a 24px invisible hit area (A11Y-2).
-- **`record-chip`** — A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record.
+- **`record-chip`** — A filled chip that shows the record something belongs to and picks another: icon and name, plus an arrow link to the record.
 - **`recurrence-picker`** — The body of a repeat popover: presets, a custom editor (every n days, weeks, months or years; weekdays; month day; ends; time) and the host's preview of the next dates. Never computes a date.
 - **`search-field`** — The one search field: a list's filter, a panel's search, the palette's input and the top bar's capsule, at three sizes and three looks.
 - **`search-input`** — A token-safe search field with a consistent clear action and controlled or uncontrolled native input semantics.

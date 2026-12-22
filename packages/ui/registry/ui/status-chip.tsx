@@ -1,4 +1,4 @@
-// @vegastack status-chip@0.188.0 sha256-CEFhVW68smCO6ICqRjZEEoXak/0MsgFuCO5c8oLvrSo=
+// @vegastack status-chip@0.188.0 sha256-j+YWA1jxczsSdHgP7LXtV5Duijv+7+utkRQ6AUfHjf4=
 
 "use client";
 
@@ -295,7 +295,7 @@ export interface StatusPickerProps {
   groups?: readonly StatusPickerGroup[];
   /**
    * What opens the list:
-   * - `chip` — the property chip (`RecordChip`): ghost in a property panel, outlined with
+   * - `chip` — the property chip (`RecordChip`): ghost in a property panel, filled with
    *   `variant="outline"`.
    * - `inline` — the whole value in a list cell (`layout="cell"`) or a board card
    *   (`layout="card"`), as `InlineEditTrigger`.
@@ -304,7 +304,7 @@ export interface StatusPickerProps {
    */
   trigger?: "chip" | "inline" | "icon";
   /**
-   * `chip` only: `ghost` for a property value, `outline` for a bordered pill (a create dialog, a
+   * `chip` only: `ghost` for a property value, `outline` for a filled chip (a create dialog, a
    * toolbar).
    * @default "ghost"
    */
