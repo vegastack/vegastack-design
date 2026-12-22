@@ -10,8 +10,10 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   DownloadIcon,
+  MaximizeIcon,
+  MinimizeIcon,
   PanelRightIcon,
-  PresentationIcon,
+  PlayIcon,
   XIcon,
 } from "lucide-react";
 
@@ -29,16 +31,17 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { FileTile } from "@/components/ui/file-tile";
+import {
+  FileViewerCopy,
+  type FileCopyInfo,
+  type FileCopyShape,
+} from "@/components/ui/file-viewer-copy";
+import type { GridTables } from "@/components/ui/file-viewer-grid";
+import { StageActionsContext } from "@/components/ui/file-viewer-stage";
 import { Image } from "@/components/ui/image";
 import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { useAnnouncer } from "@/components/ui/use-announcer";
@@ -46,6 +49,7 @@ import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useModalInert } from "@/components/ui/use-modal-inert";
 import { VideoPlayer } from "@/components/ui/video-player";
 import {
+  FILE_KIND_LABEL,
   FileTypeIcon,
   fileKindOf,
   fileNameOf,
@@ -69,17 +73,19 @@ vocabulary under an opaque dark `background`. PDF rendering is the one heavy par
 A video or audio file with a `src` plays on the stage in the system's own `VideoPlayer` /
 `MediaDock`, which pause when the viewer pages away or closes; neither autoplays.
 
-A text, CSV or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request, in
-the encoding it was saved in (UTF-8, UTF-16 or Windows-1252) — and shown as text, a table (a small
-built-in CSV parser; the first 500 rows) or rendered Markdown. Code and text show through
-`file-viewer-code.tsx`, loaded the first time one opens: line numbers, colours, wrap and find. An Excel workbook or a Word `.docx` with a `src` (up to 20 MB) is read by
-`file-viewer-office.ts`, imported the first time one opens, which imports SheetJS or mammoth in
-turn: a workbook shows a tab per sheet over the same table (the first 500 rows of each), a
-document shows mammoth's HTML rebuilt through `MarkdownView`'s allowlist. A larger file, or one
-that fails to read, shows the Download card. Anything else is the app's to parse: `loadPreview`
-hands back text, a table, a workbook, HTML, a richer card — or a deck's slides (`kind: "deck"`),
-which read one after another, with Present in the header (`DeckPresenter`). The viewer never opens
-a .pptx itself: the host reads the slides (their words, or pictures of rendered pages).
+A text or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request, in the
+encoding it was saved in (UTF-8, UTF-16 or Windows-1252). Code and text show through
+`file-viewer-code.tsx`: line numbers, colours, wrap and find. A CSV is read whole up to 20 MB (a
+small built-in parser) and shows in the spreadsheet grid, `file-viewer-grid.tsx`.
+
+A browser can't open a Word, PowerPoint or Excel file, so the host makes a viewing copy on its
+server and serves it at the item's `viewSrc` (`file-viewer-copy.tsx`): a document's pages, a deck's
+slides with its notes and Present, a workbook's sheets with their widths, colours, formulas and
+charts. Without a copy the viewer reads what it can itself, through `file-viewer-office.ts`, which
+imports SheetJS or mammoth in turn: a workbook's first 500 rows a sheet, a document's text. A larger
+file shows the Download card. Anything else is the app's to parse: `loadPreview` hands back text, a
+table, a workbook, HTML, a richer card — or a deck's slides (`kind: "deck"`), which read one after
+another, with Present in the header (`DeckPresenter`). Each stage loads the first time it is needed.
 
 On a phone the overlay can be a bottom drawer with detents (`phoneLayout="drawer"`): drag its
 grab handle between them or down to close; the stage still swipes sideways to page. The rail's
@@ -87,8 +93,7 @@ grab handle between them or down to close; the stage still swipes sideways to pa
 and `ref` reach the popup itself, for a host's View Transition from a tile into the viewer.
 
 Deliberately NOT done here: signing URLs (the caller passes resolved `src`/`pdfSrc`/
-`downloadHref`, and `refreshSrc` renews an expired one), other Office formats, and wrap-around
-paging.
+`downloadHref`, and `refreshSrc` renews an expired one), making the copies, and wrap-around paging.
 --- */
 
 /** One file the viewer can show. */
@@ -122,6 +127,15 @@ export type FileViewerItem = {
    * shows the file card.
    */
   pdfSrc?: string | null;
+  /**
+   * Where the host serves an Office file's viewing copy, on the app's own origin: a document's pages,
+   * a deck's slides, a workbook's sheets. `GET` answers `{ state: "ready", stem, info }`,
+   * `{ state: "preparing" }` while the copy is made, or `{ state: "none", reason? }`; its parts are at
+   * `<viewSrc>/<stem>.pdf` and `<viewSrc>/<stem>-<part>`, with range requests.
+   */
+  viewSrc?: string | null;
+  /** The rest of the line under the name, after its type and size: where it is, who added it. */
+  meta?: React.ReactNode;
   /** The download URL (attachment disposition). */
   downloadHref: string;
   /**
@@ -143,8 +157,7 @@ export type FileViewerItem = {
 
 /**
  * Content the app parsed for a file the viewer cannot read itself — what `loadPreview` returns.
- * `text` shows monospaced, coloured and numbered when the file's name says it is code; `table` rows (the first is the header) show as a table of at most 500
- * rows; `markdown` and `html` render through `MarkdownView` (HTML is rebuilt through its
+ * `text` shows monospaced, coloured and numbered when the file's name says it is code; `table` rows (the first is the header) show in the spreadsheet grid; `markdown` and `html` render through `MarkdownView` (HTML is rebuilt through its
  * allowlist, never injected); `card` is the file card with a picture and facts ("12 slides").
  */
 export type FileViewerPreview =
@@ -152,7 +165,7 @@ export type FileViewerPreview =
   | {
       kind: "table";
       rows: readonly (readonly string[])[];
-      /** Data rows in the whole file, when known: "Showing first 500 of 12,400 rows". */
+      /** Data rows in the whole file, when known: "Showing the first 500 of 12,400 rows". */
       totalRows?: number;
       truncated?: boolean;
     }
@@ -160,7 +173,7 @@ export type FileViewerPreview =
   | { kind: "html"; html: string }
   | {
       kind: "workbook";
-      /** Each sheet's rows (the first is the header); at most 500 data rows show per sheet. */
+      /** Each sheet's rows (the first is the header). */
       sheets: readonly {
         name: string;
         rows: readonly (readonly string[])[];
@@ -429,13 +442,18 @@ type Kind =
   | "word"
   | "card"
   | "deck"
+  | "slides"
+  | "office"
   | "error";
 type ReadKind = "text" | "table" | "markdown" | "workbook" | "word";
 
 /** The first megabyte of a text, CSV or Markdown file is what the viewer reads. */
 const DEFAULT_PREVIEW_BYTES = 1024 * 1024;
-/** The most data rows the table shows. */
-const TABLE_ROWS = 500;
+/** A CSV is read whole up to this, and shows this many data rows. */
+const TABLE_BYTES = 20 * 1024 * 1024;
+const TABLE_ROWS = 100_000;
+/** The most rows read of each sheet of a workbook that has no viewing copy. */
+const WORKBOOK_ROWS = 500;
 type ZoomOp = "in" | "out" | "reset";
 
 // Markdown and HTML previews load the renderer (and its `marked` lexer) the first time one shows.
@@ -470,6 +488,12 @@ const LazyCode = React.lazy(() =>
 const LazyPdf = React.lazy(() =>
   import("@/components/ui/file-viewer-pdf").then((module) => ({
     default: module.FileViewerPdf,
+  })),
+);
+
+const LazyGrid = React.lazy(() =>
+  import("@/components/ui/file-viewer-grid").then((module) => ({
+    default: module.FileViewerGrid,
   })),
 );
 
@@ -522,6 +546,7 @@ function kindOf(item: FileViewerItem): Kind {
   if (kind === "image" && (item.src || item.thumb?.src)) return "image";
   if (kind === "pdf" && item.pdfSrc) return "pdf";
   if ((kind === "video" || kind === "audio") && item.src) return kind;
+  if (item.viewSrc) return "office";
   if (item.src) return readKindOf(item) ?? "card";
   return "card";
 }
@@ -538,9 +563,31 @@ const KIND_LABEL: Record<Kind, string> = {
   workbook: "Spreadsheet",
   word: "Document",
   card: "File",
-  deck: "Deck",
+  deck: "Presentation",
+  slides: "Presentation",
+  office: "File",
   error: "File",
 };
+
+/** A file's type as its name line says it: "Spreadsheet", "CSV". */
+function typeLabelOf(item: FileViewerItem): string {
+  if (readKindOf(item) === "table")
+    return /\.tsv$/i.test(item.name) ? "TSV" : "CSV";
+  return FILE_KIND_LABEL[fileKindOf(item.contentType, item.name)];
+}
+
+/** What an Office file will show, before its copy says so. */
+function shapeOf(item: FileViewerItem): FileCopyShape {
+  const kind = fileKindOf(item.contentType, item.name);
+  return kind === "presentation"
+    ? "slides"
+    : kind === "document" || kind === "pdf"
+      ? "pages"
+      : "sheets";
+}
+
+const counted = (count: number, one: string) =>
+  `${count.toLocaleString()} ${one}${count === 1 ? "" : "s"}`;
 
 /**
  * Parse CSV (RFC 4180) into rows of fields: quoted fields with `,`, line breaks and `""` escapes
@@ -777,6 +824,16 @@ export async function readFileHead(
 /** A file that is too large for its preview: the Download card, not a failure. */
 const TOO_LARGE = "Too large to preview";
 
+/** Why a file has no viewing copy, in words. */
+const NO_COPY: Record<string, string> = {
+  locked: "the file has a password",
+  damaged: "the file is damaged",
+  too_large: "the file is too large to preview",
+  empty: "the file has nothing to show",
+  failed: "the preview couldn't be made",
+  late: "the preview is taking too long",
+};
+
 /**
  * Why a preview couldn't load, as the words after "Couldn't load the preview:" — from a failed
  * request (`HTTP 404`), a dropped connection or pdf.js. `null` when it isn't a failure: a file too
@@ -794,6 +851,7 @@ export function previewFailureReason(error: unknown): string | null {
   )
     return null;
   if (error.message === TOO_LARGE) return null;
+  if (error.name === "NoCopy") return NO_COPY[error.message] ?? NO_COPY.failed!;
   const status =
     Number(/^HTTP (\d{3})/.exec(error.message)?.[1]) ||
     Number((error as { status?: unknown }).status) ||
@@ -824,7 +882,7 @@ async function readPreview(
       item.src ?? "",
       item.size,
       signal,
-      TABLE_ROWS,
+      WORKBOOK_ROWS,
     );
     return { kind: "workbook", sheets };
   }
@@ -838,6 +896,7 @@ async function readPreview(
     return { kind: "html", html };
   }
   const { text, truncated } = await readFileHead(item.src ?? "", {
+    bytes: kind === "table" ? TABLE_BYTES : undefined,
     size: item.size,
     signal,
   });
@@ -1362,198 +1421,50 @@ function SheetStage({
   );
 }
 
-/**
- * A cell that is an amount as a sheet shows one: an optional sign, currency mark and accounting
- * parentheses (balanced), digits plain or grouped in threes or the Indian lakh pattern, decimals,
- * then an optional percent ("1,840", "-3.5", "₹2,350", "1,00,000", "(1,234.50)", "12%", ".5").
- * Phone numbers and ids stay text: a leading zero or "+", or ten digits or more ungrouped.
- */
-const AMOUNT =
-  /^[-]?[₹$€£¥]?\s?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)?(?:\.\d+)?%?$/;
-function isAmount(raw: string): boolean {
-  const paren = raw.startsWith("(") && raw.endsWith(")");
-  const cell = paren ? raw.slice(1, -1).trim() : raw;
-  if (!/\d/.test(cell) || /[()]/.test(cell) || cell.startsWith("+"))
-    return false;
-  const digits = cell.replace(/^[-]?[₹$€£¥]?\s?/, "");
-  if (/^0\d/.test(digits)) return false;
-  if (/^\d{10,}$/.test(digits)) return false;
-  return AMOUNT.test(cell);
+/** A table or a workbook the viewer or the app read, as the grid takes it; null when it is empty. */
+function tablesOf(preview: FileViewerPreview | null): GridTables | null {
+  if (preview?.kind === "table") {
+    const { rows, totalRows, truncated } = preview;
+    const total =
+      totalRows ?? (truncated ? null : Math.max(0, rows.length - 1));
+    return rows.some((row) => row.length)
+      ? { tables: [{ name: "Rows", rows, total }] }
+      : null;
+  }
+  if (preview?.kind === "workbook" && preview.sheets.length)
+    return {
+      tables: preview.sheets.map(({ name, rows, totalRows }) => ({
+        name,
+        rows,
+        total: totalRows ?? Math.max(0, rows.length - 1),
+      })),
+    };
+  return null;
 }
 
-/** Rows of a table preview: the first is the header; at most `TABLE_ROWS` data rows show. */
-function TableStage({
-  item,
-  preview,
-  onSwipe,
-  before,
-  moreNote,
-}: {
-  item: FileViewerItem;
-  preview: Extract<FileViewerPreview, { kind: "table" }>;
-  onSwipe: (direction: Swipe) => void;
-  /** Above the table — a workbook's sheet tabs. */
-  before?: React.ReactNode;
-  /** The note when rows are cut, in place of the row count. */
-  moreNote?: React.ReactNode;
-}) {
-  const [head = [], ...body] = preview.rows;
-  const rows = body.slice(0, TABLE_ROWS);
-  const columns = rows.reduce(
-    (most, row) => Math.max(most, row.length),
-    head.length,
-  );
-  const cells = (row: readonly string[]) =>
-    Array.from({ length: columns }, (_, index) => row[index] ?? "");
-  // A column whose filled cells are all numbers reads right-aligned in tabular figures, its header
-  // over its values (micro-craft 5).
-  const numeric = Array.from({ length: columns }, (_, index) => {
-    const filled = rows
-      .map((row) => (row[index] ?? "").trim())
-      .filter((cell) => cell !== "");
-    return filled.length > 0 && filled.every(isAmount);
-  });
-  const more =
-    preview.truncated ||
-    body.length > rows.length ||
-    (preview.totalRows ?? 0) > rows.length;
-  const count = rows.length.toLocaleString();
-  const note = !more
-    ? null
-    : moreNote
-      ? moreNote
-      : preview.totalRows && preview.totalRows > rows.length
-        ? `Showing first ${count} of ${preview.totalRows.toLocaleString()} rows`
-        : `Showing first ${count} rows`;
-  const side = React.useContext(ViewerModeContext) === "side";
-  if (columns === 0)
-    return (
-      <>
-        {before}
-        <SheetStage item={item} slot="file-viewer-table" onSwipe={onSwipe}>
-          <p className="p-4 text-sm text-muted-foreground">
-            This file is empty.
-          </p>
-        </SheetStage>
-      </>
-    );
-  return (
-    <div
-      data-slot="file-viewer-table"
-      className={cn(
-        "flex size-full flex-col items-center gap-2 px-4 pb-4",
-        !side && "pointer-fine:px-20",
-      )}
-    >
-      {before}
-      {/* One named, focusable scroller for both axes, so the header can stick to its top. */}
-      <div
-        role="region"
-        aria-label={`${item.name} preview`}
-        tabIndex={0}
-        className="relative max-h-full min-h-0 w-auto max-w-full shrink overflow-auto rounded-card border border-border bg-card text-card-foreground focus-visible:-outline-offset-2"
-      >
-        <table className="w-max min-w-full caption-bottom text-sm">
-          <TableHeader className="sticky top-0 z-10 bg-card">
-            <TableRow>
-              {cells(head).map((cell, index) => (
-                <TableHead
-                  key={index}
-                  scope="col"
-                  className={cn(
-                    "max-w-96 truncate",
-                    numeric[index] && "text-right",
-                  )}
-                >
-                  {cell}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row, rowIndex) => (
-              <TableRow key={rowIndex}>
-                {cells(row).map((cell, index) => (
-                  <TableCell
-                    key={index}
-                    className={cn(
-                      "max-w-96 align-top whitespace-pre-wrap wrap-anywhere",
-                      numeric[index] && "text-right tabular-nums",
-                    )}
-                  >
-                    {cell}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </table>
-      </div>
-      {note ? <PreviewNote>{note}</PreviewNote> : null}
-    </div>
-  );
-}
-
-/**
- * A workbook: a tab per sheet above the CSV preview's table, each sheet cut at its first
- * `TABLE_ROWS` rows with "Showing the first 500 rows · Download".
- */
-function WorkbookStage({
-  item,
-  preview,
-  onSwipe,
-}: {
-  item: FileViewerItem;
-  preview: Extract<FileViewerPreview, { kind: "workbook" }>;
-  onSwipe: (direction: Swipe) => void;
-}) {
-  const [active, setActive] = React.useState(0);
-  const sheet = preview.sheets[active] ?? preview.sheets[0];
-  const tabs =
-    preview.sheets.length > 1 ? (
-      <Tabs
-        value={active}
-        onValueChange={(value) => setActive(Number(value))}
-        className="w-full max-w-full shrink-0 items-center"
-      >
-        <TabsList
-          data-slot="file-viewer-sheets"
-          aria-label={`Sheets in ${item.name}`}
-          className="relative max-w-full overflow-x-auto"
-        >
-          {preview.sheets.map((entry, index) => (
-            <TabsTrigger key={index} value={index}>
-              {entry.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-    ) : null;
-  return (
-    <TableStage
-      key={active}
-      item={item}
-      preview={{
-        kind: "table",
-        rows: sheet?.rows ?? [],
-        totalRows: sheet?.totalRows,
-      }}
-      onSwipe={onSwipe}
-      before={tabs}
-      moreNote={
-        <>
-          Showing the first {TABLE_ROWS.toLocaleString()} rows ·{" "}
-          <a
-            href={item.downloadHref}
-            download
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Download
-          </a>
-        </>
-      }
-    />
-  );
+/** What a preview holds, in words, for the line under the file's name. */
+function factsOf(
+  preview: FileViewerPreview,
+  item: FileViewerItem,
+): string | null {
+  if (preview.kind === "table") {
+    const total =
+      preview.totalRows ??
+      (preview.truncated ? null : Math.max(0, preview.rows.length - 1));
+    return total === null ? null : counted(total, "row");
+  }
+  if (preview.kind === "workbook")
+    return counted(preview.sheets.length, "sheet");
+  if (preview.kind === "deck") return counted(preview.slides.length, "slide");
+  // JSON shows laid out, so its own line count would match nothing on screen.
+  if (
+    preview.kind === "text" &&
+    preview.text &&
+    !preview.truncated &&
+    fileKindOf(item.contentType, item.name) !== "json"
+  )
+    return counted(preview.text.replace(/\n$/, "").split("\n").length, "line");
+  return null;
 }
 
 /**
@@ -1569,19 +1480,28 @@ function PreviewStage({
   onResolve,
   onFail,
   onSlideInView,
+  zoomRef,
   findRef,
+  keysRef,
 }: {
   item: FileViewerItem;
   kind: ReadKind | "card";
   loadPreview: FileViewerProps["loadPreview"];
   onSwipe: (direction: Swipe) => void;
-  onResolve: (kind: Kind, slides?: readonly DeckSlide[]) => void;
+  onResolve: (
+    kind: Kind,
+    facts?: string | null,
+    slides?: readonly DeckSlide[],
+  ) => void;
   /** A deck's slide scrolled into view: Present starts there. */
   onSlideInView: (index: number) => void;
   /** The built-in read failed: the viewer shows why, with Retry and Download. */
   onFail: (reason: string) => void;
+  zoomRef: React.RefObject<((op: ZoomOp) => void) | null>;
   /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
   findRef: React.RefObject<(() => void) | null>;
+  /** The viewer's key slot: a grid's arrows move its chosen cell. */
+  keysRef: React.RefObject<((key: string) => boolean) | null>;
 }) {
   const immediate = kind === "card" && !loadPreview;
   const [preview, setPreview] = React.useState<FileViewerPreview | null>(
@@ -1630,9 +1550,11 @@ function PreviewStage({
     if (preview)
       resolveRef.current(
         preview.kind,
+        factsOf(preview, itemRef.current),
         preview.kind === "deck" ? preview.slides : undefined,
       );
   }, [preview]);
+  const tables = React.useMemo(() => tablesOf(preview), [preview]);
 
   const loading = (
     <div
@@ -1674,9 +1596,33 @@ function PreviewStage({
         </React.Suspense>
       );
     case "table":
-      return <TableStage item={item} preview={preview} onSwipe={onSwipe} />;
     case "workbook":
-      return <WorkbookStage item={item} preview={preview} onSwipe={onSwipe} />;
+      return tables ? (
+        <React.Suspense fallback={loading}>
+          <LazyGrid
+            source={tables}
+            name={item.name}
+            downloadHref={item.downloadHref}
+            zoomRef={zoomRef}
+            findRef={findRef}
+            keysRef={keysRef}
+            onError={(error) =>
+              onFail(previewFailureReason(error) ?? NO_COPY.failed!)
+            }
+            loading={loading}
+          />
+        </React.Suspense>
+      ) : (
+        <SheetStage
+          item={item}
+          slot={`file-viewer-${preview.kind}`}
+          onSwipe={onSwipe}
+        >
+          <p className="p-4 text-sm text-muted-foreground">
+            This file is empty.
+          </p>
+        </SheetStage>
+      );
     case "deck":
       return (
         <DeckStage
@@ -1892,6 +1838,42 @@ function failureOf(reason: string): {
         title: "This PDF is damaged",
         detail: "Another app may still open it.",
         main: "download",
+      };
+    case NO_COPY.locked:
+      return {
+        title: "This document has a password",
+        detail: "Download it and open it in its own app.",
+        main: "download",
+      };
+    case NO_COPY.damaged:
+      return {
+        title: "This file is damaged",
+        detail: "Another app may still open it.",
+        main: "download",
+      };
+    case NO_COPY.too_large:
+      return {
+        title: "This file is too large to preview",
+        detail: "Download it to see all of it.",
+        main: "download",
+      };
+    case NO_COPY.empty:
+      return {
+        title: "This file has nothing to show",
+        detail: "Every slide or sheet in it is hidden, or it has none.",
+        main: "download",
+      };
+    case NO_COPY.failed:
+      return {
+        title: "The preview couldn’t be made",
+        detail: "The file itself is fine to download.",
+        main: "download",
+      };
+    case NO_COPY.late:
+      return {
+        title: "The preview isn’t ready yet",
+        detail: "It’s taking longer than usual to prepare.",
+        main: "retry",
       };
     case "the connection failed":
       return {
@@ -2161,6 +2143,7 @@ export function FileViewer({
   const [resolved, setResolved] = React.useState<{
     id: string;
     kind: Kind;
+    facts?: string | null;
     slides?: readonly DeckSlide[];
   } | null>(null);
   const settled = item && resolved?.id === item.id ? resolved : null;
@@ -2168,10 +2151,27 @@ export function FileViewer({
   const slides = settled?.slides?.length ? settled.slides : null;
   const itemId = item?.id;
   const onResolve = React.useCallback(
-    (next: Kind, deck?: readonly DeckSlide[]) => {
-      if (itemId != null) setResolved({ id: itemId, kind: next, slides: deck });
+    (next: Kind, facts?: string | null, deck?: readonly DeckSlide[]) => {
+      if (itemId != null)
+        setResolved({ id: itemId, kind: next, facts, slides: deck });
     },
     [itemId],
+  );
+  const onCopy = React.useCallback(
+    (info: FileCopyInfo, facts: string) =>
+      onResolve(
+        info.kind === "pages"
+          ? "word"
+          : info.kind === "slides"
+            ? "slides"
+            : "workbook",
+        facts,
+      ),
+    [onResolve],
+  );
+  const onPages = React.useCallback(
+    (pages: number) => onResolve("pdf", counted(pages, "page")),
+    [onResolve],
   );
   // The deck slide in view: Present starts there.
   const slideInView = React.useRef(0);
@@ -2210,6 +2210,38 @@ export function FileViewer({
   };
   const zoomRef = React.useRef<((op: ZoomOp) => void) | null>(null);
   const findRef = React.useRef<(() => void) | null>(null);
+  const keysRef = React.useRef<((key: string) => boolean) | null>(null);
+  // Where the stage on screen puts its own controls in the header.
+  const [tools, setTools] = React.useState<HTMLElement | null>(null);
+  const [mainSlot, setMainSlot] = React.useState<HTMLElement | null>(null);
+  const slots = React.useMemo(
+    () => ({ tools, main: mainSlot }),
+    [tools, mainSlot],
+  );
+  // Full screen is the viewer's own element's, so the page's menus and sheets can't show over it:
+  // the controls that open one are away meanwhile.
+  const [full, setFull] = React.useState(false);
+  const [canFill, setCanFill] = React.useState(false);
+  const fullNode = React.useRef<Element | null>(null);
+  React.useEffect(() => {
+    // Not on an iPhone, where only a video may.
+    setCanFill(document.fullscreenEnabled === true);
+    const changed = () =>
+      setFull(
+        document.fullscreenElement !== null &&
+          document.fullscreenElement === fullNode.current,
+      );
+    document.addEventListener("fullscreenchange", changed);
+    return () => document.removeEventListener("fullscreenchange", changed);
+  }, []);
+  const toggleFull = (from: Element) => {
+    if (full) void document.exitFullscreen().catch(() => {});
+    else {
+      fullNode.current = from.closest("[data-slot=file-viewer]");
+      // Refused (an embedded page, a browser's own rule): the viewer stays as it is.
+      void fullNode.current?.requestFullscreen().catch(() => {});
+    }
+  };
   // The popup itself takes focus on open (a `tabindex="-1"` region, so no tint): the default —
   // the first tabbable, the Download link — would open with it looking hovered.
   const popupNode = React.useRef<HTMLDivElement | null>(null);
@@ -2269,7 +2301,7 @@ export function FileViewer({
     preload(items[current - 1]);
   }, [open, current, items]);
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onKey = (event: React.KeyboardEvent | KeyboardEvent, host: Element) => {
     // A stage with its own words finds in them; anywhere else the browser's find opens.
     if (
       findRef.current &&
@@ -2312,7 +2344,18 @@ export function FileViewer({
       /auto|scroll/.test(getComputedStyle(target).overflowX)
     )
       return;
+    // A deck's slides and a sheet's chosen cell move before the files page.
+    if (keysRef.current?.(event.key)) {
+      event.preventDefault();
+      return;
+    }
     switch (event.key) {
+      case "f":
+      case "F":
+        if (!canFill || event.repeat) return;
+        event.preventDefault();
+        toggleFull(host);
+        break;
       case "ArrowLeft":
         event.preventDefault();
         go(-1);
@@ -2334,6 +2377,28 @@ export function FileViewer({
         break;
     }
   };
+
+  const onKeyDown = (event: React.KeyboardEvent) =>
+    onKey(event, event.currentTarget);
+  // A file's own page is all there is to read: its keys work before anything in it is pressed.
+  const pageNode = React.useRef<HTMLElement | null>(null);
+  const pageRef = React.useMemo(
+    () => mergeRefs<HTMLElement>(pageNode, ref as React.Ref<HTMLElement>),
+    [ref],
+  );
+  const onKeyRef = React.useRef(onKey);
+  React.useEffect(() => {
+    onKeyRef.current = onKey;
+  });
+  React.useEffect(() => {
+    if (!page) return;
+    const listen = (event: KeyboardEvent) => {
+      if (event.target === document.body && pageNode.current)
+        onKeyRef.current(event, pageNode.current);
+    };
+    document.addEventListener("keydown", listen);
+    return () => document.removeEventListener("keydown", listen);
+  }, [page]);
 
   // The rail: a tab per slot given; a column beside the stage, a bottom sheet on a phone.
   const labels = { ...RAIL_LABELS, ...railLabels };
@@ -2399,9 +2464,21 @@ export function FileViewer({
     markFailed(item.id, reason);
     announce(`${failureOf(reason).title}.`);
   };
-  const onPdfError = (error: unknown) => {
+  const onReadError = (error: unknown) => {
     const reason = previewFailureReason(error);
     if (reason) onFail(reason);
+  };
+
+  const reading = {
+    item,
+    loadPreview,
+    onSwipe,
+    onResolve,
+    onFail,
+    onSlideInView,
+    zoomRef,
+    findRef,
+    keysRef,
   };
 
   const railBody = hasRail ? (
@@ -2483,34 +2560,58 @@ export function FileViewer({
       </Drawer>
     ) : null;
 
+  const facts = [
+    typeLabelOf(item),
+    settled?.facts,
+    item.size != null ? formatBytes(item.size) : null,
+  ].filter(Boolean);
+  // Beside the name where the stage goes edge to edge: over it the buttons would cover its words.
+  const pagesInHeader =
+    side ||
+    kind === "slides" ||
+    kind === "workbook" ||
+    kind === "table" ||
+    (baseKind === "office" && !settled);
+
   const frame = (
     <>
       <div
         data-slot="file-viewer-header"
         className="flex min-w-0 shrink-0 items-center gap-2 ps-[calc(var(--spacing)*4+env(safe-area-inset-left))] pe-[calc(var(--spacing)*2+env(safe-area-inset-right))] pt-[calc(var(--spacing)*2+env(safe-area-inset-top))] pb-2"
       >
-        <div
-          className={cn(
-            "flex min-w-16 flex-1 items-baseline gap-3",
-            side && "items-center",
-          )}
-        >
-          {page ? (
-            <h1
-              id={titleId}
-              data-slot="file-viewer-title"
-              className="min-w-0 text-sm font-medium"
+        <div className="flex min-w-16 flex-1 items-center gap-3">
+          <FileTile
+            contentType={item.contentType}
+            name={item.name}
+            size={36}
+            aria-hidden
+            className="max-sm:hidden"
+          />
+          <div className="flex min-w-0 flex-col">
+            {page ? (
+              <h1
+                id={titleId}
+                data-slot="file-viewer-title"
+                className="min-w-0 text-base font-semibold"
+              >
+                <span className="block truncate">{item.name}</span>
+              </h1>
+            ) : (
+              <Title
+                data-slot="file-viewer-title"
+                className="min-w-0 text-base font-semibold"
+              >
+                <span className="block truncate">{item.name}</span>
+              </Title>
+            )}
+            <p
+              data-slot="file-viewer-meta"
+              className="truncate text-small text-muted-foreground tabular-nums"
             >
-              <span className="block truncate">{item.name}</span>
-            </h1>
-          ) : (
-            <Title
-              data-slot="file-viewer-title"
-              className="min-w-0 text-sm font-medium"
-            >
-              <span className="block truncate">{item.name}</span>
-            </Title>
-          )}
+              {facts.join(" · ")}
+              {item.meta ? <> · {item.meta}</> : null}
+            </p>
+          </div>
           {count > 1 ? (
             <span
               data-slot="file-viewer-count"
@@ -2519,8 +2620,7 @@ export function FileViewer({
               {current + 1} of {count}
             </span>
           ) : null}
-          {side && count > 1 ? (
-            // In a side sheet the paging buttons sit by the count: on the stage they'd cover text.
+          {pagesInHeader && count > 1 ? (
             <span
               data-slot="file-viewer-paging"
               className="flex shrink-0 items-center self-center"
@@ -2552,19 +2652,25 @@ export function FileViewer({
           data-slot="file-viewer-controls"
           className="relative flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-none"
         >
-          {kind === "deck" && slides ? (
+          <div
+            ref={setTools}
+            data-slot="file-viewer-stage-actions"
+            className="flex shrink-0 items-center gap-1 empty:hidden"
+          />
+          {canFill && kind !== "error" && kind !== "card" ? (
             <Button
               variant="ghost"
-              data-slot="file-viewer-present"
-              aria-label="Present"
-              onClick={() => present(item, slideInView.current)}
-              className="text-foreground pointer-coarse:h-11 max-sm:aspect-square max-sm:px-0 max-sm:[&>span]:sr-only"
+              size="icon"
+              data-slot="file-viewer-full-screen"
+              aria-label={full ? "Exit full screen" : "Full screen"}
+              title={full ? "Exit full screen" : "Full screen"}
+              onClick={(event) => toggleFull(event.currentTarget)}
+              className={cn(chromeButton, "max-sm:hidden")}
             >
-              <PresentationIcon data-icon="inline-start" />
-              <span>Present</span>
+              {full ? <MinimizeIcon /> : <MaximizeIcon />}
             </Button>
           ) : null}
-          {actions ? (
+          {actions && !full ? (
             <div
               data-slot="file-viewer-actions"
               className="flex shrink-0 items-center gap-1 [&_[data-slot=button]]:text-foreground max-sm:[&_[data-slot=button]]:aspect-square max-sm:[&_[data-slot=button]]:px-0 max-sm:[&_[data-slot=button]>span]:sr-only"
@@ -2572,7 +2678,8 @@ export function FileViewer({
               {actions(item)}
             </div>
           ) : null}
-          {header?.share !== undefined || header?.watch !== undefined ? (
+          {!full &&
+          (header?.share !== undefined || header?.watch !== undefined) ? (
             <div
               data-slot="file-viewer-header-slots"
               className="flex shrink-0 items-center gap-1 [&_[data-slot=button]]:text-foreground max-sm:[&_[data-slot=button]]:aspect-square max-sm:[&_[data-slot=button]]:px-0 max-sm:[&_[data-slot=button]>span]:sr-only"
@@ -2594,7 +2701,7 @@ export function FileViewer({
           >
             <DownloadIcon />
           </a>
-          {header?.menu !== undefined ? (
+          {header?.menu !== undefined && !full ? (
             <div
               data-slot="file-viewer-menu"
               className="flex shrink-0 items-center [&_[data-slot=button]]:text-foreground"
@@ -2602,7 +2709,7 @@ export function FileViewer({
               {resolveSlot(header.menu, item)}
             </div>
           ) : null}
-          {hasRail ? (
+          {hasRail && !(full && phone) ? (
             <Button
               variant="ghost"
               size="icon"
@@ -2618,6 +2725,22 @@ export function FileViewer({
               }}
             >
               <PanelRightIcon className="rtl:-scale-x-100" />
+            </Button>
+          ) : null}
+          <div
+            ref={setMainSlot}
+            data-slot="file-viewer-stage-main"
+            className="flex shrink-0 items-center empty:hidden"
+          />
+          {kind === "deck" && slides ? (
+            <Button
+              data-slot="file-viewer-present"
+              aria-label="Present"
+              onClick={() => present(item, slideInView.current)}
+              className="pointer-coarse:h-11 max-sm:aspect-square max-sm:px-0 max-sm:[&>span]:sr-only"
+            >
+              <PlayIcon data-icon="inline-start" />
+              <span>Present</span>
             </Button>
           ) : null}
         </div>
@@ -2651,7 +2774,9 @@ export function FileViewer({
             drawer &&
               "pb-[max(env(safe-area-inset-bottom),var(--viewer-hidden,0px))] transition-[padding] duration-layout ease-enter",
             // A PDF's white pages need a ground to sit on in the page's own theme.
-            side && baseKind === "pdf" && "bg-muted",
+            (side || page) &&
+              (baseKind === "pdf" || kind === "word" || kind === "slides") &&
+              "bg-muted",
           )}
         >
           {baseKind === "error" ? (
@@ -2677,10 +2802,31 @@ export function FileViewer({
                 name={item.name}
                 zoomRef={zoomRef}
                 findRef={findRef}
-                onError={onPdfError}
+                onError={onReadError}
                 loading={<PdfLoading item={item} />}
+                onPages={onPages}
               />
             </React.Suspense>
+          ) : baseKind === "office" ? (
+            <FileViewerCopy
+              key={`${stageKey}:${item.viewSrc}`}
+              viewSrc={item.viewSrc ?? ""}
+              name={item.name}
+              shape={shapeOf(item)}
+              startAt={item.slide}
+              downloadHref={item.downloadHref}
+              zoomRef={zoomRef}
+              findRef={findRef}
+              keysRef={keysRef}
+              onReady={onCopy}
+              onError={onReadError}
+              fallback={
+                <PreviewStage
+                  {...reading}
+                  kind={(item.src && readKindOf(item)) || "card"}
+                />
+              }
+            />
           ) : baseKind === "video" || baseKind === "audio" ? (
             <MediaStage
               key={stageKey}
@@ -2692,7 +2838,7 @@ export function FileViewer({
           ) : (
             <PreviewStage
               key={stageKey}
-              item={item}
+              {...reading}
               kind={
                 baseKind === "text" ||
                 baseKind === "table" ||
@@ -2702,16 +2848,10 @@ export function FileViewer({
                   ? baseKind
                   : "card"
               }
-              loadPreview={loadPreview}
-              onSwipe={onSwipe}
-              onResolve={onResolve}
-              onFail={onFail}
-              onSlideInView={onSlideInView}
-              findRef={findRef}
             />
           )}
 
-          {count > 1 && !side ? (
+          {count > 1 && !pagesInHeader ? (
             <>
               {/* Centred with `inset-y-0 my-auto`, not a translate: the button's press
                     `translate-y-px` shares `translate` and would drop it by half its height. */}
@@ -2779,14 +2919,16 @@ export function FileViewer({
 
   const framed = (
     <ViewerModeContext.Provider value={mode}>
-      {frame}
+      <StageActionsContext.Provider value={slots}>
+        {frame}
+      </StageActionsContext.Provider>
     </ViewerModeContext.Provider>
   );
 
   if (page)
     return (
       <section
-        ref={ref as React.Ref<HTMLElement>}
+        ref={pageRef}
         data-slot="file-viewer"
         data-mode="page"
         data-fill={fill ? "" : undefined}

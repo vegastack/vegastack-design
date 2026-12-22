@@ -3,7 +3,6 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
 
 import { DocumentLayoutFindBar } from "@/components/ui/document-layout-tools";
 
@@ -16,7 +15,7 @@ highlights over the text (the CSS Custom Highlight API, so no text node is split
 export type FileMatch = { at: number; start: number; end: number };
 
 /** A find stops counting here: past it the words are too common to step through. */
-const MAX_MATCHES = 1_000;
+export const MAX_MATCHES = 1_000;
 
 /** Lower-cased with every character kept in its place: "İ" alone would lower to two. */
 const fold = (text: string) => {
@@ -58,7 +57,7 @@ export function addMatches(
 const ALL = "vs-file-find";
 const CURRENT = "vs-file-find-current";
 /** Tints, not fills: a PDF's words are in the picture under the text the highlight paints. */
-const PAINT = `::highlight(${ALL}){background-color:color-mix(in oklab,var(--warning) 25%,transparent)}::highlight(${CURRENT}){background-color:color-mix(in oklab,var(--warning) 55%,transparent)}`;
+const PAINT = `::highlight(${ALL}){background-color:color-mix(in oklab,var(--tag-yellow) 25%,transparent)}::highlight(${CURRENT}){background-color:color-mix(in oklab,var(--tag-yellow) 55%,transparent)}`;
 
 /** Every open stage's (or page's) ranges: the two highlight names are the document's own. */
 const painted = new Map<string, { all: Range[]; current: Range[] }>();
@@ -241,28 +240,5 @@ export function FileViewerFindBar({
         />
       </div>
     </>
-  );
-}
-
-/**
- * The floating bar of a stage's own controls, over its bottom edge.
- *
- * @example
- * <StageToolbar><Button size="icon-sm" aria-label="Zoom in">…</Button></StageToolbar>
- */
-export function StageToolbar({
-  className,
-  ...props
-}: React.ComponentPropsWithRef<"div">) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] z-10 flex justify-center">
-      <div
-        {...props}
-        className={cn(
-          "pointer-events-auto flex items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm",
-          className,
-        )}
-      />
-    </div>
   );
 }

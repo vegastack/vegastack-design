@@ -2018,6 +2018,26 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of file-viewer (the pdf.js worker and document setup its stage and an app's previews share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-stage": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the header slots, floating bar and zoom its stages share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-copy": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (an Office file's viewing copy: waiting, its stage, why there is none); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-slides": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the deck stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-grid": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the spreadsheet and CSV stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
     }
   }
 }

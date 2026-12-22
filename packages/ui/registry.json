@@ -14350,6 +14350,26 @@
           "path": "packages/ui/registry/ui/file-viewer-code.tsx",
           "type": "registry:ui",
           "target": "@ui/file-viewer-code.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-stage.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-stage.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-copy.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-copy.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-slides.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-slides.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-grid.tsx"
         }
       ],
       "meta": {
