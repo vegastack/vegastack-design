@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.191.0 sha256-CbY62+ADkex47tehq89GMAVCQb3urmRk8Ggi4WxgI7A=
+// @vegastack file-viewer@0.191.0 sha256-tbnozFpWAMLCw1MIDKAVbuT9ZRBYv48zpGBQq8sO/qE=
 
 "use client";
 
@@ -13,6 +13,17 @@ import { Button } from "@/components/ui/button";
 What `FileViewer`'s stages share: the place in the viewer's header where a stage puts its own
 controls (Find, Wrap, Copy, Present), the floating bar over a stage's bottom edge, and zoom.
 --- */
+
+/**
+ * Whether the server refused a read for good: a 4xx, but not one that only means "not now" (408,
+ * 425, 429).
+ *
+ * @example
+ * isRefusal(new Error("HTTP 403")); // true
+ */
+export function isRefusal(error: unknown): boolean {
+  return /^HTTP 4(?!08|25|29)/.test((error as Error | null)?.message ?? "");
+}
 
 /** Where in the viewer's header a stage's own controls go; null until it is there. */
 export const FileViewerStageSlots = React.createContext<{
