@@ -1,4 +1,4 @@
-// @vegastack composer@0.186.0 sha256-fukD2u8PdwI2FxmMNvtbUqpVcrcC7RSUxYKsFkaETBo=
+// @vegastack composer@0.186.0 sha256-PgSFF5k8jDG0dxQBG6SLzLMhAZfIvinAbVreZBi1y30=
 
 "use client";
 
@@ -695,7 +695,9 @@ export function Composer({
     const last = mic.current;
     if (last?.cancel) last.cancel();
     // Without its own way to throw words away, the host's mic stops; what it settles is dropped.
-    else if (last && last.state !== "stopping") last.toggle();
+    // One already off stays off: a toggle would open it again.
+    else if (last && last.state !== "stopping" && last.state !== "idle")
+      last.toggle();
   };
 
   const submit = async (text: string, keepCaret = !resting) => {

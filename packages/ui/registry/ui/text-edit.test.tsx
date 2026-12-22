@@ -3062,6 +3062,42 @@ test("dictation: ✕ takes back only what was said; words typed among them, or i
   await vi.waitFor(() => expect(text()).toMatch(/^Hi at .* Jonas$/));
 });
 
+for (const [typed, caretBack, said, then, left] of [
+  // Next to typed text or a full stop.
+  ["Call Bob.", 1, "tomorrow", "", "Call Bob."],
+  ["Call Bob", 3, "please", "", "Call Bob"],
+  ["Call Bob", 3, "my friend", "", "Call Bob"],
+  // Something typed straight after it.
+  ["", 0, "meet Jon tomorrow", ".", "."],
+  ["Hi", 0, "meet Jon tomorrow", ", not before nine", "Hi, not before nine"],
+  ["Hi", 0, "meet Jon tomorrow", "{Shift>}{Enter}{/Shift}typed", "Hi\ntyped"],
+  // Among it: a line break is not typing into a word, and what stays keeps one space.
+  [
+    "Hi",
+    0,
+    "meet Jon tomorrow",
+    "{ArrowLeft>9/}{Shift>}{Enter}{/Shift}typed",
+    "Hi\ntyped",
+  ],
+  ["Call Bob", 3, "meet Jon now", "{ArrowLeft>4/}as", "Call Jonas Bob"],
+] as const)
+  test(`dictation: ✕ leaves no spoken word: "${typed}", said "${said}", then "${then}"`, async () => {
+    const handleRef = React.createRef<TextEditHandle>();
+    const screen = await markdownEditor({ handleRef });
+    const box = screen.getByRole("textbox", { name: "Notes" });
+    await box.click();
+    if (typed) await userEvent.keyboard(typed);
+    if (caretBack) await userEvent.keyboard(`{ArrowLeft>${caretBack}/}`);
+    handleRef.current!.beginDictation();
+    handleRef.current!.commitInterim(said);
+    await vi.waitFor(() => expect(box.element().textContent).toContain(said));
+    if (then) await userEvent.keyboard(then);
+    handleRef.current!.discardDictation();
+    await vi.waitFor(() =>
+      expect((box.element() as HTMLElement).innerText.trimEnd()).toBe(left),
+    );
+  });
+
 test("pendingUploads counts uploads still landing, and onPendingUploadsChange reports each change (A7)", async () => {
   let land!: (result: { src: string }) => void;
   const onImageUpload = vi.fn(

@@ -24,7 +24,7 @@ The composer's text glides between the resting capsule and the open card on the 
 
 - **Your app:** put `<ThreadJumpToLatest count />` and `<Composer>` in `<ComposerDock className="px-2 pb-2">`, inside `MessageScrollerViewport` straight after `MessageScrollerContent`, and drop your own sticky wrapper. Its padding is the gap round the card. The content leaves 24px above it by itself, whatever `p-*`, `py-*` or `pb-*` it has.
 
-**The jump button is glass:** `ThreadJumpToLatest` and `MessageScrollerButton` read over any message in both themes, "↓ 3 new" with a `count` and the arrow alone without one. The button's default variant is `ghost`; one you pass with a fill of its own replaces the glass.
+**The jump button is glass:** `ThreadJumpToLatest` and `MessageScrollerButton` read over any message in both themes, "↓ 3 new" with a `count` and the arrow alone without one. The button's default variant is `ghost`; one you pass with a solid fill (`default`, `secondary`) replaces the glass and keeps its own ink.
 
 **Submenus in the `@` menu:** `TextEdit`'s `mentions.submenus` opens kinds from one row each before anything is typed ("Agents ›", "People ›"); typing is still one flat list. Escape goes back one level at a time. `SuggestionMenu` rows take `options`, with `activeSubIndex` and `suggestionMenuControls` for your own editor.
 

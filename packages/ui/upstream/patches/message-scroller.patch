@@ -50,7 +50,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/message-scroller.tsx b/message-scroller.tsx
-index 0e44435..5543c20 100644
+index 0e44435..559e006 100644
 --- a/message-scroller.tsx
 +++ b/message-scroller.tsx
 @@ -1,21 +1,22 @@
@@ -152,7 +152,7 @@ index 0e44435..5543c20 100644
  }
  
  function MessageScrollerButton({
-@@ -86,11 +98,20 @@ function MessageScrollerButton({
+@@ -86,11 +98,22 @@ function MessageScrollerButton({
    className,
    children,
    render,
@@ -169,12 +169,14 @@ index 0e44435..5543c20 100644
 +  // preference can be honoured is here, and it overrides whatever the consumer passed.
 +  const prefersReducedMotion = usePrefersReducedMotion();
 +  // The one glass on a page (`surface-chrome`): it floats over running text of any colour, so it
-+  // blurs what is behind it. Ghost, because a variant with a fill of its own would paint over that.
++  // blurs what is behind it. Not for a variant with a solid fill, which keeps its own ink: the glass's would
++  // not read on it.
 +  // At the end it is gone, so it never covers the last line.
++  const glass = variant !== "default" && variant !== "secondary";
    return (
      <MessageScrollerPrimitive.Button
        data-slot="message-scroller-button"
-@@ -98,24 +119,24 @@ function MessageScrollerButton({
+@@ -98,24 +121,26 @@ function MessageScrollerButton({
        data-variant={variant}
        data-size={size}
        direction={direction}
@@ -182,7 +184,9 @@ index 0e44435..5543c20 100644
        className={cn(
 -        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
 -        className
-+        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border border-glass-edge text-glass-ink chrome-lift surface-chrome transition-[translate,scale,opacity] duration-state hover:text-glass-ink [&_svg:not([class*='text-']):not([data-icon-tone])]:text-current data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
++        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule chrome-lift transition-[translate,scale,opacity] duration-state data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
++        glass &&
++          "border border-glass-edge text-glass-ink surface-chrome hover:text-glass-ink [&_svg:not([class*='text-']):not([data-icon-tone])]:text-current",
 +        className,
        )}
        render={render ?? <Button variant={variant} size={size} />}
@@ -204,7 +208,7 @@ index 0e44435..5543c20 100644
  }
  
  export {
-@@ -128,4 +149,4 @@ export {
+@@ -128,4 +153,4 @@ export {
    useMessageScroller,
    useMessageScrollerScrollable,
    useMessageScrollerVisibility,

@@ -821,16 +821,18 @@ test("Enter keeps the caret when speaking began at rest and the person then clic
 
 /** A thread with the composer docked over its end, in the scroller's own defaults. */
 function Docked({
+  autoScroll = false,
   extra = 0,
   tall = 40,
   className,
 }: {
+  autoScroll?: boolean;
   extra?: number;
   tall?: number;
   className?: string;
 }) {
   return (
-    <MessageScrollerProvider>
+    <MessageScrollerProvider autoScroll={autoScroll}>
       <MessageScroller className="h-96 w-80">
         <MessageScrollerViewport>
           <MessageScrollerContent className={className}>
@@ -914,6 +916,23 @@ test("focus in the thread never lands behind the dock, and focus in the composer
   await settled();
   expect(viewport().scrollTop).toBe(reading);
 });
+
+for (const keys of ["a b", "{ArrowUp}"])
+  test(`"${keys}" in the docked composer is not scrolling: the thread still follows its end`, async () => {
+    // The scroller follows again whenever it measures itself at the end, so let the mount, then the
+    // card's opening, finish first: only the keys may tell it anything.
+    const quiet = () => new Promise((resolve) => setTimeout(resolve, 300));
+    const screen = await render(<Docked autoScroll />);
+    await quiet();
+    await box().click();
+    await quiet();
+    await userEvent.keyboard(keys);
+    await quiet();
+    expect(belowView()).toBeLessThanOrEqual(8);
+    await screen.rerender(<Docked autoScroll extra={400} />);
+    await quiet();
+    expect(belowView()).toBeLessThanOrEqual(8);
+  });
 
 test("a screen reader hears that the mic listens: the live region is never hidden", async () => {
   const screen = await render(<Speaking onSubmit={() => {}} />);

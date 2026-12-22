@@ -422,8 +422,8 @@ our token chrome and nothing more.
 
 `MessageScrollerButton` forwards `variant` and `size` to [`Button`](/docs/components/button) and
 accepts custom `children` in place of the default arrow. It defaults to `ghost` / `icon-sm` on the
-glass of `surface-chrome`, so it reads over any message in both themes; a `variant` with a fill of its
-own replaces the glass. With Reduce Transparency or Increase Contrast on, it is solid.
+glass of `surface-chrome`, so it reads over any message in both themes; a `variant` with a solid fill
+(`default`, `secondary`) replaces the glass and keeps its own ink. With Reduce Transparency or Increase Contrast on, it is solid.
 
 It stands centred, 8px over the frame's end. With a composer over the thread's foot, put the button in
 its [`ComposerDock`](/docs/components/composer#over-its-thread): it stays 8px over the composer however

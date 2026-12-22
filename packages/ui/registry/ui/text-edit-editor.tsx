@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.186.0 sha256-oR0QIDYg4mjkPK37udj376w+Fd8ITg4REE54wCuw2Ao=
+// @vegastack text-edit@0.186.0 sha256-WZ+QSHZVJfDjLsBX2APxZwaTYrFiQsPZ4L9KoMhROjU=
 
 "use client";
 
@@ -3327,7 +3327,13 @@ function gapBefore(doc: PMNode, pos: number, text: string): string {
 }
 
 /** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
-type Said = readonly { from: number; to: number }[];
+type Said = readonly {
+  from: number;
+  to: number;
+  /** Something was put in among the said words here, so a word at this edge may be one typed into. */
+  cutStart?: boolean;
+  cutEnd?: boolean;
+}[];
 type SaidMeta = { begin: true } | { add: { from: number; to: number } };
 
 const SAID_KEY = new PluginKey<Said>("textEditSaid");
@@ -3336,17 +3342,21 @@ const SAID_KEY = new PluginKey<Said>("textEditSaid");
 function saidAfter(said: Said, tr: Transaction): Said {
   let next = said;
   for (const map of tr.mapping.maps)
-    next = next.flatMap(({ from, to }) => {
-      const parts: { from: number; to: number }[] = [];
+    next = next.flatMap((range) => {
+      const { from, to } = range;
+      const parts: Said[number][] = [];
       let start = from;
+      let cutStart = range.cutStart;
       map.forEach((oldStart, oldEnd, newStart, newEnd) => {
         if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
-        parts.push({ from: start, to: oldStart });
+        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true });
         start = oldEnd;
+        cutStart = true;
       });
-      return [...parts, { from: start, to }]
+      return [...parts, { from: start, to, cutStart, cutEnd: range.cutEnd }]
         .filter((part) => part.from < part.to)
         .map((part) => ({
+          ...part,
           from: map.map(part.from, 1),
           to: map.map(part.to, -1),
         }))
@@ -3357,31 +3367,42 @@ function saidAfter(said: Said, tr: Transaction): Said {
 
 /**
  * What ✕ deletes: the said words, whole. A word someone typed into is theirs and stays, and what is
- * left on either side keeps one space between.
+ * left on either side of it keeps one space between. Said words that only stand next to typed ones,
+ * a full stop, a line break or a chip all go.
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
-  const runs: { from: number; to: number }[] = [];
-  for (const { from, to } of [...said].sort((a, b) => a.from - b.from)) {
+  const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
+  for (const part of [...said].sort((a, b) => a.from - b.from)) {
     const last = runs.at(-1);
-    if (last && from <= last.to) last.to = Math.max(last.to, to);
-    else runs.push({ from, to });
+    if (last && part.from <= last.to) {
+      if (part.to < last.to) continue;
+      last.to = part.to;
+      last.cutEnd = part.cutEnd;
+    } else runs.push({ ...part });
   }
   return runs
-    .map(({ from, to }) => {
+    .map(({ from, to, cutStart, cutEnd }) => {
       const $from = doc.resolve(from);
       const { parent } = $from;
       if (!parent.inlineContent || to > $from.end()) return { from, to };
       const start = $from.start();
-      const letter = (pos: number) =>
-        pos >= start &&
-        pos < start + parent.content.size &&
-        /\S/.test(
-          parent.textBetween(pos - start, pos - start + 1, undefined, "\uFFFC"),
-        );
+      const at = (pos: number) =>
+        pos >= start && pos < start + parent.content.size
+          ? parent.textBetween(pos - start, pos - start + 1, undefined, " ")
+          : "";
+      const letter = (pos: number) => /\S/.test(at(pos));
+      const space = (pos: number) => /\s/.test(at(pos));
       let [a, b] = [from, to];
-      if (letter(a - 1)) while (a < b && letter(a)) a += 1;
-      if (letter(b)) while (a < b && letter(b - 1)) b -= 1;
-      if (a < b && letter(a - 1) && letter(b)) b -= 1;
+      if (cutStart && letter(a - 1)) while (a < b && letter(a)) a += 1;
+      if (cutEnd && letter(b)) while (a < b && letter(b - 1)) b -= 1;
+      if (
+        (cutStart || cutEnd) &&
+        letter(a - 1) &&
+        /[\p{L}\p{N}]/u.test(at(b))
+      ) {
+        if (a < b && space(b - 1)) b -= 1;
+        else if (a < b && space(a)) a += 1;
+      }
       return { from: a, to: b };
     })
     .filter(({ from, to }) => from < to);
