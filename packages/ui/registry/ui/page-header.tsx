@@ -1,4 +1,4 @@
-// @vegastack page-header@0.186.0 sha256-yntjoMwiskb314sfJoWrN1TYHJE39VwL2OMkv2+YfEI=
+// @vegastack page-header@0.186.0 sha256-EB/zkcZ24SilW4XDzv8LATzhJGl13NMUxfjFEa5TO+o=
 
 "use client";
 
@@ -34,10 +34,16 @@ export interface PageHeaderProps extends Omit<
 > {
   /**
    * The page title — rendered as the `<h1>`. Accepts a string or rich nodes.
-   * Truncated via `TruncatedText` when it overflows the title row, revealing
+   * Two lines at most (`titleLines`); past them `TruncatedText` clips it and reveals
    * the full title on hover/focus (tap on touch) — see the component doc.
    */
   title: React.ReactNode;
+  /**
+   * The page's mark beside its title, description and meta: a space's `PlaceIcon size="lg"`. The
+   * tabs and the toolbar stay on the page's edge, under the mark.
+   * @default undefined
+   */
+  mark?: React.ReactNode;
   /**
    * Optional supporting copy rendered under the title (muted).
 
@@ -88,7 +94,7 @@ export interface PageHeaderProps extends Omit<
    * How many lines the title may take before it clips with an ellipsis (the full title then
    * shows in a Tooltip). `"none"` lets a long title wrap freely, with no truncation at all —
    * for record pages whose name is the content.
-   * @default 1
+   * @default 2
    */
   titleLines?: number | "none";
   /**
@@ -201,6 +207,10 @@ export interface PageHeaderProps extends Omit<
  * />
  *
  * @example
+ * // A space: its mark beside the title, its tabs on the page's edge
+ * <PageHeader mark={<PlaceIcon kind="space" size="lg" icon={space.icon} />} title={space.name} tabs={<RouteTabs … />} />
+ *
+ * @example
  * // With breadcrumb, back button and actions
  * <PageHeader
  *   breadcrumb={<Breadcrumb>…</Breadcrumb>}
@@ -212,13 +222,14 @@ export interface PageHeaderProps extends Omit<
  */
 export function PageHeader({
   title,
+  mark,
   description,
   breadcrumb,
   backHref,
   backRender,
   onBack,
   backLabel = "Go back",
-  titleLines = 1,
+  titleLines = 2,
   meta,
   actions,
   secondaryMenu,
@@ -260,7 +271,7 @@ export function PageHeader({
     tone !== "lilac" &&
     tone !== "warm";
   const muted = ground ? "text-hero-ink-muted" : "text-muted-foreground";
-  const titleBlock = (
+  const words = (
     <>
       <div className="flex items-center gap-1">
         {hasBack && onBack ? (
@@ -290,7 +301,7 @@ export function PageHeader({
             // when it wraps freely and inside a multi-line clamp (where a token wider than
             // the line was clipped with no ellipsis). The page-title step is 26/32 and carries
             // its weight, 600 (TYP-21, UI ground rules T1).
-            "min-w-0 font-heading text-page-title wrap-anywhere",
+            "min-w-0 font-heading text-page-title text-balance wrap-anywhere",
             ground ? "text-hero-ink" : "text-foreground",
           )}
         >
@@ -323,6 +334,17 @@ export function PageHeader({
       ) : null}
     </>
   );
+  const titleBlock =
+    mark != null ? (
+      <div className="flex min-w-0 items-start gap-4">
+        <div data-slot="page-header-mark" className="mt-0.5 flex shrink-0">
+          {mark}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">{words}</div>
+      </div>
+    ) : (
+      words
+    );
 
   return (
     <header

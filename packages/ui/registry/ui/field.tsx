@@ -1,4 +1,4 @@
-// @vegastack field@0.186.0 sha256-IgbnVl4y6dy8q+BdGS7QXsKP5jloX5LqqVA2vGlZWc4=
+// @vegastack field@0.186.0 sha256-JQzwMyCq1NobeVKzX3644R9qSCJfpWBQ/Oq7Mogc0Lw=
 
 "use client";
 
@@ -95,7 +95,10 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 const fieldVariants = cva("group/field flex w-full gap-2", {
   variants: {
     orientation: {
-      vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+      // A `FieldAction` put after the control (tab order: field, then its link) keeps its place at
+      // the end of the label's row.
+      vertical:
+        "flex-col *:w-full [&>.sr-only]:w-auto has-[>[data-slot=field-action]]:grid has-[>[data-slot=field-action]]:grid-cols-[minmax(min-content,1fr)_auto] has-[>[data-slot=field-action]]:items-baseline has-[>[data-slot=field-action]]:gap-x-4 has-[>[data-slot=field-action]]:[&>:not([data-slot=field-label],[data-slot=field-action])]:col-span-full",
       horizontal:
         "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
       responsive:
@@ -218,13 +221,23 @@ function FieldHeader({ className, ...props }: React.ComponentProps<"div">) {
  * row taller than the label. It centres on that row rather than sharing the label's baseline: a
  * button that leads with an icon takes its baseline from the icon's bottom edge, which lifted
  * "+ Add more" 2.5px above the label.
+ *
+ * A link that comes after the field ("Forgot password?") goes straight in the `Field`, after its
+ * control, with no `FieldHeader`: it draws on the label's row and Tab reaches the control first.
+ *
+ * @example
+ * <Field>
+ *   <FieldLabel>Password</FieldLabel>
+ *   <PasswordInput autoComplete="current-password" />
+ *   <FieldAction><a href="/forgot-password">Forgot password?</a></FieldAction>
+ * </Field>
  */
 function FieldAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-action"
       className={cn(
-        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
+        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center [[data-slot=field]>&]:col-start-2 [[data-slot=field]>&]:row-start-1 [[data-slot=field]>&]:w-auto [[data-slot=field]>&]:self-baseline",
         className,
       )}
       {...props}

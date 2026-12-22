@@ -1,4 +1,4 @@
-// @vegastack record-header@0.186.0 sha256-ZGH7io/coshNj5OTi0fwXWvD2Qa+y0KMOUvMBAH3UvA=
+// @vegastack record-header@0.186.0 sha256-4l9JVR9Z3AcHiFOKF6ALZtRc+MP+Mn10MFzPTigsB2k=
 
 "use client";
 
@@ -178,6 +178,7 @@ export function RecordHeader({
   const reading = variant === "reading";
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
   const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
+  const minLine = reading ? "min-h-10.5" : level === 1 ? "min-h-8" : "min-h-7";
   const titleBlock = (
     <>
       {eyebrow || keyBadge ? (
@@ -259,7 +260,7 @@ export function RecordHeader({
               onSave={onRename}
             />
           ) : (
-            <TruncatedText lines={3}>{title || placeholder}</TruncatedText>
+            <TruncatedText lines={2}>{title || placeholder}</TruncatedText>
           )}
         </Heading>
         {primary || actions ? (
@@ -269,8 +270,9 @@ export function RecordHeader({
             // the title row, right-aligned, never above it.
             className={cn(
               // A ghost button last at the edge is pulled out by its padding (optical alignment).
-              "flex shrink-0 items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1 [&>[data-variant=ghost]:last-child]:-me-2.5",
-              line,
+              // Wider than the header (large text on a phone) they wrap, never past its edge.
+              "flex max-w-full shrink-0 flex-wrap items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1 [&>[data-variant=ghost]:last-child]:-me-2.5",
+              minLine,
             )}
           >
             {actions}

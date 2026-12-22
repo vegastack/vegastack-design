@@ -1,4 +1,4 @@
-// @vegastack media-card@0.186.0 sha256-Xo96NDMTWtC58MTovTeKb33uyZ2JFg0qpPUH3bmD3n4=
+// @vegastack media-card@0.186.0 sha256-cZ1b6rbwm/rtkjIC2rSZXG4xTarEo8Qfc6pDWRjlC/0=
 
 "use client";
 
@@ -531,12 +531,12 @@ function RecordCard({
     />
   ) : null;
   // One muted line, "·" between its parts ("8 products · 3 sub-families · 2h ago"). It wraps at a
-  // word, never cutting a phrase, and a meta longer than two lines ends in an ellipsis.
+  // word, never cutting a phrase, and a meta longer than three lines (large text) ends in an ellipsis.
   const metaLine =
     meta != null || timestamp != null ? (
       <div
         data-slot="media-card-meta"
-        className="line-clamp-2 min-w-0 text-xs text-muted-foreground tabular-nums"
+        className="line-clamp-3 min-w-0 text-xs text-muted-foreground tabular-nums"
       >
         {meta}
         {meta != null && timestamp != null ? " · " : null}

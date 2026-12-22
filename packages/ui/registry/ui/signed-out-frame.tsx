@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.186.0 sha256-gm/texKUccp69WLZoNURovCLUG9UVs1N5tWVm6ir0Tc=
+// @vegastack signed-out-frame@0.186.0 sha256-JkmsTSemGVxoJB+MlbYRqm5VtVpym+9uipQ4f7cftTs=
 
 "use client";
 
@@ -47,7 +47,7 @@ export interface SignedOutFrameProps extends React.ComponentPropsWithRef<"div"> 
  *
  * @example
  * <SignedOutFrame moment={<SignedOutMoment art="sketch-door" line="Where people and agents work" />}>
- *   <SignedOutPanel title="Welcome back" greeting description="Sign in with your work email.">
+ *   <SignedOutPanel title="Welcome back" description="Sign in with your work email.">
  *     <SignInForm />
  *   </SignedOutPanel>
  * </SignedOutFrame>
@@ -127,11 +127,12 @@ export function SignedOutMoment({ art, line }: SignedOutMomentProps) {
     >
       {/* The line leads: on a phone the drawing is small beside it, and leaves where the line needs the
           whole width (a small phone, a large text size). */}
-      <div className="order-2 ground-art hidden w-18 shrink-0 [--illustration-scale:0.8] @xs/moment:block sm:w-1/3 sm:max-w-40 lg:order-none lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.35]">
+      <div className="order-2 ground-art w-18 shrink-0 [--illustration-scale:0.8] @max-xs/moment:hidden sm:w-1/3 sm:max-w-40 lg:order-none lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.6]">
         <Illustration
           name={art}
           animate="draw"
-          className="w-full lg:max-w-120"
+          // Beside the form it is the panel's one picture: large, centred, and never taller than its room.
+          className="w-full lg:max-w-[min(--spacing(160),calc((100svh---spacing(60))*4/3))]"
         />
       </div>
       <p className="max-w-[14ch] motion-enter-up text-display-sm text-balance lg:text-display-lg">
@@ -148,8 +149,6 @@ export interface SignedOutPanelProps extends Omit<
 > {
   /** What the page asks for ("Set a new password"); the page's `h1`. */
   title: React.ReactNode;
-  /** The title greets someone ("Welcome back"), so it takes the serif. Never for a task. @default false */
-  greeting?: boolean;
   /** One line under the title. @default undefined */
   description?: React.ReactNode;
   /** An `Alert` in the description's place: why the person was sent here. @default undefined */
@@ -187,7 +186,6 @@ const focusOnArrival = (title: HTMLHeadingElement | null) => {
  */
 export function SignedOutPanel({
   title,
-  greeting = false,
   description,
   notice,
   lead,
@@ -214,10 +212,8 @@ export function SignedOutPanel({
           id={titleId}
           ref={step ? focusOnArrival : undefined}
           tabIndex={step ? -1 : undefined}
-          className={cn(
-            "wrap-anywhere outline-none",
-            greeting ? "text-display-md" : "text-page-title leading-9",
-          )}
+          // One title style on every page out here, a welcome included; the moment's line is the serif.
+          className="text-page-title leading-9 wrap-anywhere outline-none"
         >
           {title}
         </h1>

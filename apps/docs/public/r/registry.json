@@ -301,7 +301,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-tdPG4b+cZs4oyps9irTTlFPrWt6k0UAnYcYApR60rgM="
+        "integrity": "sha256-iH+GwaRhRHtDSuoQhlJ6bbcucmE+fWprT6e7OFJI3Vc="
       }
     },
     {
@@ -2159,7 +2159,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.186.0",
-        "integrity": "sha256-U9ZEyI6k2G9BAq2uV/qchCvCmFsXd0dmus3UOgOTbHU="
+        "integrity": "sha256-dwrI4n9PaxuU32ZkKojiqrspBnYWNqtJLrz3nUkCVe0="
       }
     },
     {
@@ -2663,7 +2663,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.186.0",
-        "integrity": "sha256-Xo96NDMTWtC58MTovTeKb33uyZ2JFg0qpPUH3bmD3n4="
+        "integrity": "sha256-cZ1b6rbwm/rtkjIC2rSZXG4xTarEo8Qfc6pDWRjlC/0="
       }
     },
     {
@@ -2803,7 +2803,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.186.0",
-        "integrity": "sha256-54Ok5ObQ7ht3S8VD4NiNJ19LccGkoWFm2tK/tLaNjmI="
+        "integrity": "sha256-6q3TAp8QQjRni833c0grBF04f+C83mBbkrtH5fsscjg="
       }
     },
     {
@@ -4446,7 +4446,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.186.0",
-        "integrity": "sha256-IgbnVl4y6dy8q+BdGS7QXsKP5jloX5LqqVA2vGlZWc4="
+        "integrity": "sha256-JQzwMyCq1NobeVKzX3644R9qSCJfpWBQ/Oq7Mogc0Lw="
       }
     },
     {
@@ -19004,7 +19004,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.186.0",
-        "integrity": "sha256-yntjoMwiskb314sfJoWrN1TYHJE39VwL2OMkv2+YfEI="
+        "integrity": "sha256-EB/zkcZ24SilW4XDzv8LATzhJGl13NMUxfjFEa5TO+o="
       }
     },
     {
@@ -19786,7 +19786,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.186.0",
-        "integrity": "sha256-ZGH7io/coshNj5OTi0fwXWvD2Qa+y0KMOUvMBAH3UvA="
+        "integrity": "sha256-4l9JVR9Z3AcHiFOKF6ALZtRc+MP+Mn10MFzPTigsB2k="
       }
     },
     {
@@ -20265,7 +20265,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.186.0",
-        "integrity": "sha256-NfEZMJZR/CvFRU93gGgroUqu4WbtHS2nCl3zBYvi3TA="
+        "integrity": "sha256-NyZdU0+v9+S1PvOZJ4wEgycQdRfSEne8igTAgEcpQKw="
       }
     },
     {
@@ -20664,7 +20664,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.186.0",
-        "integrity": "sha256-+oeH2nw3NZE9VU+/IaWXLbXIcgcXR6d8f002C+HgDos="
+        "integrity": "sha256-oHlRIgjQOxoZb1c5dpc6MDc6f08pfCGyaAKImrAsmzk="
       }
     },
     {
@@ -27394,7 +27394,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.186.0",
-        "integrity": "sha256-bK/t77t7umTtWPKxf9Zz/EUSlTzCrMSNwRszocyiSfQ="
+        "integrity": "sha256-QZXHmSZ9vo5a//EsslvrbOTz6RcH50MGdQbuiVVs0/8="
       }
     },
     {
@@ -29070,7 +29070,7 @@
         "whenToUse": "A company's address, a table's address field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.186.0",
-        "integrity": "sha256-eiP30Faa8XjNpwsqWZHXpoojK2V83Z3BqdCU6vTGky8="
+        "integrity": "sha256-/JNK4iBmWZw5cvqWPGfzq4soCkf6Tn662pYOY8PLjNw="
       }
     },
     {
@@ -29575,7 +29575,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.186.0",
-        "integrity": "sha256-gm/texKUccp69WLZoNURovCLUG9UVs1N5tWVm6ir0Tc="
+        "integrity": "sha256-JkmsTSemGVxoJB+MlbYRqm5VtVpym+9uipQ4f7cftTs="
       }
     },
     {

@@ -606,6 +606,31 @@ export function fieldHeaderAction(): ReactNode {
 }
 
 /**
+ * A link that comes after its field in the tab order: `FieldAction` after the control, straight in
+ * the `Field`, still at the end of the label's row.
+ */
+export function fieldActionAfter(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <FieldGroup className="mx-auto w-full max-w-sm">
+        <Field>
+          <FieldLabel>Password</FieldLabel>
+          <Input type="password" autoComplete="current-password" />
+          <FieldAction>
+            <a
+              href="#forgot-password"
+              className="text-sm underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </a>
+          </FieldAction>
+        </Field>
+      </FieldGroup>
+    </Wrapper>
+  );
+}
+
+/**
  * The character counter: at the end of the label row, shown from 80% of `maxLength` (the textarea
  * starts there), destructive at the limit.
  */
