@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.183.0 sha256-0WPhqOucdtrukvy6K6r2Wn1By7FifMiAtebYfKbgMYY=
+// @vegastack signed-out-frame@0.183.0 sha256-TCZ28aGyte5R0YqjjG1NS2OFhleclvyiz0JYCwvHaEs=
 
 "use client";
 
@@ -123,9 +123,9 @@ export function SignedOutMoment({ art, line }: SignedOutMomentProps) {
       data-slot="signed-out-moment"
       className="@container/moment absolute inset-0 flex items-end justify-between gap-3 p-4 sm:gap-4 sm:p-6 lg:flex-col lg:items-start lg:justify-between lg:p-10"
     >
-      {/* The line leads: the drawing takes a quarter of a phone's band, and leaves it at a text size
-          that needs the whole width. */}
-      <div className="order-2 ground-art hidden w-1/4 shrink-0 [--illustration-scale:0.8] @3xs/moment:block sm:w-1/3 sm:max-w-40 lg:order-none lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.35]">
+      {/* The line leads: on a phone the drawing is small beside it, and leaves where the line needs the
+          whole width (a small phone, a large text size). */}
+      <div className="order-2 ground-art hidden w-18 shrink-0 [--illustration-scale:0.8] @xs/moment:block sm:w-1/3 sm:max-w-40 lg:order-none lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:[--illustration-scale:1.35]">
         <Illustration
           name={art}
           animate="draw"

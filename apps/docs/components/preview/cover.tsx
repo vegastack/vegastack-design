@@ -23,9 +23,7 @@ export function cover(): ReactNode {
       {PROJECTS.map((project) => (
         <div key={project.name} className="flex min-w-0 flex-col gap-2">
           <Cover hue={project.hue} seed={project.name} />
-          <span className="line-clamp-2 text-sm font-medium">
-            {project.name}
-          </span>
+          <span className="text-sm font-medium">{project.name}</span>
         </div>
       ))}
     </Wrapper>

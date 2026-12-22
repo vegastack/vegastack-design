@@ -1,4 +1,4 @@
-// @vegastack review-block@0.185.0 sha256-DW5SMXCGSdxSaGzhI52PJ+S1dBjKnNCLi5k5v3j7slg=
+// @vegastack review-block@0.185.0 sha256-eZnzoYR3hBsoFv6ugY+EgPOzC2MBFY4aUhVTKO9MzjQ=
 
 "use client";
 
@@ -491,7 +491,7 @@ function ReviewList({
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="font-medium outline-none"
+          className="shrink-0 font-medium outline-none"
         >
           {title}
         </h3>
@@ -504,7 +504,8 @@ function ReviewList({
             data-slot="review-block-count"
             className="text-muted-foreground tabular-nums"
           >
-            · {picked.size} of {open.length} selected
+            · {picked.size} of {open.length}
+            <span className="@max-2xs/review:sr-only"> selected</span>
           </span>
         )}
         <span className="flex-1" />
@@ -627,7 +628,7 @@ function ReviewList({
           <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
             {picked.size} selected
           </span>
-          <div className="flex items-center gap-x-1 @md/review:gap-x-3">
+          <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
             <Button
               data-action="discard"
               variant="ghost"

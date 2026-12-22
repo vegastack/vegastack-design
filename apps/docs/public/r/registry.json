@@ -1285,7 +1285,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.185.0",
-        "integrity": "sha256-oQ1pAgmbBAHFXGdWr/80PKxvmn4BuxuE8bgZiPeDr9E="
+        "integrity": "sha256-JOskPGzkQSen25piHtySRKHrwaAixpLsxPUNT86chHg="
       }
     },
     {
@@ -18214,7 +18214,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.185.0",
-        "integrity": "sha256-HZWa0kcfeoo68rQvlpLgfBPsfMIBXODm89+ZcjPqc30="
+        "integrity": "sha256-LFPwe8MjSKi7jw+po8VtBobc2L6aKZ8jrIv7WjUj3Bc="
       }
     },
     {
@@ -23864,7 +23864,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.185.0",
-        "integrity": "sha256-DW5SMXCGSdxSaGzhI52PJ+S1dBjKnNCLi5k5v3j7slg="
+        "integrity": "sha256-eZnzoYR3hBsoFv6ugY+EgPOzC2MBFY4aUhVTKO9MzjQ="
       }
     },
     {
@@ -29632,7 +29632,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.183.0",
-        "integrity": "sha256-0WPhqOucdtrukvy6K6r2Wn1By7FifMiAtebYfKbgMYY="
+        "integrity": "sha256-TCZ28aGyte5R0YqjjG1NS2OFhleclvyiz0JYCwvHaEs="
       }
     },
     {
@@ -30091,7 +30091,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.185.0",
-        "integrity": "sha256-DK8BhCK5uFyu7ASYfp3oXLA+Qe7ku1UZsD1Q+j+Jdeg="
+        "integrity": "sha256-+D2/zqF2+HrHyS/sNzhvLMVVbTj3m2QHlwvnnFGOIpQ="
       }
     },
     {

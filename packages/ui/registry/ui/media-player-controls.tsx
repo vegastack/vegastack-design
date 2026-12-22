@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.185.0 sha256-HZWa0kcfeoo68rQvlpLgfBPsfMIBXODm89+ZcjPqc30=
+// @vegastack media-player-controls@0.185.0 sha256-LFPwe8MjSKi7jw+po8VtBobc2L6aKZ8jrIv7WjUj3Bc=
 
 "use client";
 
@@ -1439,7 +1439,10 @@ function MarkerPin({
         PIN_BOX_CLASS,
         // A 20px pin with a 24px target (WCAG 2.5.8): the hit area is invisible, not a bigger pin.
         "before:absolute before:-inset-0.5 before:content-['']",
-        !isComment && surface === "overlay" && "bg-media-foreground",
+        // The light bubble is light in both themes, so its count is dark in both.
+        !isComment &&
+          surface === "overlay" &&
+          "bg-media-foreground text-scrim hover:bg-media-foreground/90 aria-expanded:bg-media-foreground/90 aria-expanded:text-scrim",
         // An avatar pin is the avatars: no box of its own, the count beside them on the surface.
         avatars &&
           cn(

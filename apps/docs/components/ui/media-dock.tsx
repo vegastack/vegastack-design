@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-oQ1pAgmbBAHFXGdWr/80PKxvmn4BuxuE8bgZiPeDr9E=
+// @vegastack media-dock@0.185.0 sha256-JOskPGzkQSen25piHtySRKHrwaAixpLsxPUNT86chHg=
 
 "use client";
 
@@ -572,8 +572,9 @@ const BAR =
   "min-h-14 flex-wrap gap-x-2 rounded-card bg-background p-2 shadow-composer @md/media-dock:flex-nowrap @md/media-dock:py-0";
 /** The row beside play: the bar less play's 40px and the gap. */
 const BAR_RAIL = "basis-[calc(100%-var(--spacing)*12)] @md/media-dock:basis-0";
-/** Under the rail, on its edge. */
-const BAR_TIME = "order-1 ms-12 @md/media-dock:order-none @md/media-dock:ms-0";
+/** Under the rail, on its edge; under play where that leaves the buttons no room. */
+const BAR_TIME =
+  "order-1 ms-2 @3xs/media-dock:ms-12 @md/media-dock:order-none @md/media-dock:ms-0";
 const BAR_LENGTH =
   "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @md/media-dock:order-none @md/media-dock:ms-0 @md/media-dock:me-0 @md/media-dock:before:content-none";
 /** Follows the time on the second row. */

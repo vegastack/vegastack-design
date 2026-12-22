@@ -23,7 +23,7 @@ import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
-import { TimeZoneProvider } from "@/components/ui/relative-time";
+import { useDateTimeNow } from "@/components/ui/relative-time";
 import { MessageSquare } from "lucide-react";
 import { ThreadRow } from "@/components/ui/thread-row";
 
@@ -325,7 +325,7 @@ export function agentActivityIdle(): ReactNode {
  * (or loops only while the state lasts), and is still under reduced motion. */
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
-/** One fixed instant and zone, so the static docs page shows the same times on the server and in the browser. */
+/** Until the browser's clock is known, so the static docs page and the browser start from the same times. */
 const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
 const HOUR = 3_600_000;
 
@@ -458,6 +458,7 @@ export function characterWaiting(): ReactNode {
 export function characterArrived(): ReactNode {
   function Demo(): ReactNode {
     const [view, setView] = useState(1);
+    const now = Math.floor((useDateTimeNow() ?? PREVIEW_NOW) / HOUR) * HOUR;
     return (
       <div className="flex w-full max-w-160 flex-col gap-2">
         <div key={view} className="flex flex-col">
@@ -484,8 +485,8 @@ export function characterArrived(): ReactNode {
             origin={{
               kind: "automation",
               name: "Daily digest",
-              lastRunAt: new Date(PREVIEW_NOW - HOUR).toISOString(),
-              nextRunAt: new Date(PREVIEW_NOW + 20 * HOUR).toISOString(),
+              lastRunAt: new Date(now - HOUR).toISOString(),
+              nextRunAt: new Date(now + 20 * HOUR).toISOString(),
               agent: ledger,
             }}
           />
@@ -502,11 +503,9 @@ export function characterArrived(): ReactNode {
     );
   }
   return (
-    <TimeZoneProvider timeZone="UTC" referenceNow={PREVIEW_NOW}>
-      <Wrapper className="items-stretch p-2">
-        <Demo />
-      </Wrapper>
-    </TimeZoneProvider>
+    <Wrapper className="items-stretch p-2">
+      <Demo />
+    </Wrapper>
   );
 }
 

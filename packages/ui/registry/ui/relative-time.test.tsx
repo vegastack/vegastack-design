@@ -362,6 +362,7 @@ test("a thread row's times and a day line hydrate cleanly across midnight, then 
     <>
       <ThreadRow
         title="Digest"
+        time="1h"
         origin={{
           kind: "automation",
           name: "Digest",
@@ -369,7 +370,7 @@ test("a thread row's times and a day line hydrate cleanly across midnight, then 
           nextRunAt: null,
         }}
       />
-      <ThreadRow title="Quote" status={{ kind: "waiting", until }} />
+      <ThreadRow title="Quote" time="2h" status={{ kind: "waiting", until }} />
       <DayLine date={lastRunAt} />
     </>
   );
