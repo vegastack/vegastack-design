@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "7ce4b074a916467c1c748223714440bf9d7bc72daf81d0707463cba660112989",
+  "contractSha256": "779e08c29f137986732824ddfcea500d88792b0c52a40c493db04c13c7616ee4",
   "expectedCounts": {
-    "totalRegistryItems": 959,
-    "components": 347,
+    "totalRegistryItems": 962,
+    "components": 350,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -21,7 +21,6 @@
       "sourceFiles": [
         "packages/ui/registry/ui/accent-scope.tsx",
         "packages/ui/registry/ui/accent-picker.tsx",
-        "packages/ui/registry/ui/accent-preview.tsx",
         "packages/ui/registry/ui/accent-script.tsx"
       ],
       "docsSlug": "/docs/components/accent-scope",
@@ -3911,6 +3910,39 @@
         "packages/ui/registry/ui/signed-out-frame.tsx"
       ],
       "docsSlug": "/docs/components/signed-out-frame",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "choice-chip",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/choice-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/choice-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "image-tile",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/image-tile.tsx"
+      ],
+      "docsSlug": "/docs/components/image-tile",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "theme-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/theme-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/theme-picker",
       "contractStatus": "reconciled"
     },
     {

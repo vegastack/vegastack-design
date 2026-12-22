@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 959,
-    "components": 347,
+    "totalRegistryItems": 962,
+    "components": 350,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -22,7 +22,7 @@
   },
   "expectedWaveCounts": {
     "Core controls": 27,
-    "Forms/editing": 66,
+    "Forms/editing": 69,
     "Navigation/layout": 30,
     "Overlays": 31,
     "Data display": 103,
@@ -129,7 +129,10 @@
       "settings-capsule",
       "choice-carousel",
       "day-toggle-group",
-      "one-time-code-input"
+      "one-time-code-input",
+      "choice-chip",
+      "image-tile",
+      "theme-picker"
     ],
     "Navigation/layout": [
       "accordion",
@@ -470,30 +473,11 @@
       "name": "accent-scope",
       "phone": "n/a",
       "copy": {
-        "workspaceLabel": "Workspace theme",
-        "tasks": "My tasks",
-        "newTask": "New task",
-        "taskDone": "Pick two rug options",
-        "taskOpen": "Update the product sheet",
-        "inbox": "Inbox",
-        "linkBefore": "Priya shared the",
-        "link": "lighting plan",
-        "badge": "New",
-        "notify": "Notify the group",
-        "choice": "Everyone in Design",
-        "otherChoice": "Only me",
-        "cancel": "Cancel",
-        "save": "Save",
-        "same": "Stays the same with every colour",
-        "overdue": "Overdue",
-        "inProgress": "In progress",
-        "done": "Done",
-        "remove": "Delete",
-        "retry": "Try again"
+        "workspaceLabel": "Workspace theme"
       },
       "registryType": "registry:ui",
       "title": "Accent Scope",
-      "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
+      "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.",
       "status": "stable",
       "since": "0.135.0",
       "family": "form",
@@ -501,7 +485,6 @@
       "sourceFiles": [
         "packages/ui/registry/ui/accent-scope.tsx",
         "packages/ui/registry/ui/accent-picker.tsx",
-        "packages/ui/registry/ui/accent-preview.tsx",
         "packages/ui/registry/ui/accent-script.tsx"
       ],
       "publicSymbols": [
@@ -516,6 +499,24 @@
         },
         {
           "name": "AccentPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/accent-scope.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AccentPickerSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/accent-scope.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AccentPickerSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/accent-scope.tsx",
           "ref": {
@@ -585,33 +586,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "AccentPreview",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AccentPreviewLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AccentPreviewProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -635,7 +609,7 @@
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "The cards fill their container in as many columns as fit."
+        "rationale": "24px dots, each in a 32px box with a 44px press height."
       },
       "states": {
         "behavior": {
@@ -653,19 +627,19 @@
         },
         "accessibility": {
           "status": "covered",
-          "values": ["named-options", "check-on-colour", "inert-preview"],
+          "values": ["named-options", "check-on-colour"],
           "evidence": "packages/ui/registry/ui/accent-scope.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["selected", "disabled"],
+          "values": ["selected", "disabled", "loading"],
           "evidence": "packages/ui/registry/ui/accent-picker.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["container-reflow"],
-        "rationale": "Eight, four, then two columns by the container; names wrap and never truncate."
+        "rationale": "One line at every width: spread over a phone's row, at the end of a wide settings row."
       },
       "motion": {
         "status": "not-applicable",
@@ -677,16 +651,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/accent-scope",
-      "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/checkbox",
-        "@vegastack/nav-tree",
-        "@vegastack/notification-dot",
-        "@vegastack/radio-group",
-        "@vegastack/workflow-icon",
-        "@vegastack/switch"
-      ],
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/tooltip"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -721,7 +686,7 @@
           ],
           "cssVariables": []
         },
-        "AccentPreview": {
+        "AccentPickerSkeleton": {
           "attributes": [
             {
               "name": "data-accent",
@@ -729,7 +694,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["accent-preview"]
+              "values": ["accent-picker-skeleton"]
             }
           ],
           "cssVariables": []
@@ -16812,9 +16777,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no variant dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "disclosure", "row"],
+            "evidence": "packages/ui/registry/ui/collapsible.tsx: CollapsibleTrigger variant prop"
+          }
+        ]
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -16896,7 +16866,7 @@
             },
             {
               "name": "data-variant",
-              "values": ["disclosure"]
+              "values": []
             }
           ],
           "cssVariables": []
@@ -27609,6 +27579,7 @@
       ],
       "invariants": [
         "The character counter announces only when it crosses a threshold, never per keystroke",
+        "FieldCounter last shows it for the last so many characters, whatever the threshold",
         "A FieldAction after the control sits on the label's row and follows the control in the tab order",
         "A valid form submits the typed value through the resolver; an invalid one surfaces the schema message"
       ],
@@ -40761,7 +40732,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/reactions",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-delayed-pending"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -40773,6 +40745,7 @@
         "Hidden message actions reveal on keyboard focus",
         "The version switch stops at each end and fires one callback per press",
         "Activity opens while running, closes a second after, then stays as the reader leaves it",
+        "The live line returns when the model thinks again after text, never while text streams, a call is open or the turn has ended",
         "A ThreadMessage inside an answer shows its actions for itself alone"
       ],
       "testFiles": ["packages/ui/registry/ui/message-parts.test.tsx"],
@@ -43405,9 +43378,11 @@
         "@vegastack/input",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
-        "@vegastack/stage-dot"
+        "@vegastack/stage-dot",
+        "@vegastack/settings-row"
       ],
       "npmDependencies": [
+        "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
@@ -43432,7 +43407,15 @@
         "OptionListEditor": {
           "attributes": [
             {
+              "name": "data-add-row",
+              "values": [""]
+            },
+            {
               "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-divided",
               "values": [""]
             },
             {
@@ -57953,7 +57936,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Sortable List",
-      "summary": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
+      "summary": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.",
       "status": "stable",
       "since": "0.4.0",
       "family": "data",
@@ -58092,6 +58075,10 @@
         "SortableList": {
           "attributes": [
             {
+              "name": "data-divided",
+              "values": [""]
+            },
+            {
               "name": "data-drag-item",
               "values": []
             },
@@ -58134,6 +58121,7 @@
             {
               "name": "data-slot",
               "values": [
+                "row-actions-menu-trigger",
                 "sortable-list",
                 "sortable-list-actions",
                 "sortable-list-footer",
@@ -67161,7 +67149,7 @@
       },
       "registryType": "registry:ui",
       "title": "Status Group Editor",
-      "summary": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "summary": "A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.",
       "status": "stable",
       "since": "0.159.0",
       "family": "form",
@@ -67311,7 +67299,6 @@
       "engines": [],
       "docsSlug": "/docs/components/status-group-editor",
       "registryDependencies": [
-        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -67319,11 +67306,10 @@
         "@vegastack/option-list-editor",
         "@vegastack/responsive-dialog",
         "@vegastack/select",
-        "@vegastack/skeleton",
-        "@vegastack/workflow-icon"
+        "@vegastack/workflow-icon",
+        "@vegastack/settings-row"
       ],
       "npmDependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
@@ -67362,10 +67348,6 @@
                 "status-group-editor-defaults",
                 "status-group-editor-group"
               ]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
             }
           ],
           "cssVariables": []
@@ -78999,6 +78981,395 @@
             {
               "name": "data-slot",
               "values": ["signed-out-panel-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "choice-chip",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Choice Chip",
+      "summary": "A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/choice-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChoiceChipGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ChoiceChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ChoiceChipGroupProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChoiceChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; the chosen fill is Toggle's solid state."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "32px, and 36px under 640px."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unchecked", "checked", "disabled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-chip.tsx + packages/ui/registry/ui/choice-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-by-its-words", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "disabled"],
+          "evidence": "packages/ui/registry/ui/choice-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Chips wrap; 36px tall under 640px."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own beyond Toggle's colour change."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/choice-chip",
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/toggle"],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Choice chips are radios in one tab stop: arrows and a click choose, a disabled chip is skipped, and inside a Field each chip keeps its own name"
+      ],
+      "testFiles": ["packages/ui/registry/ui/choice-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "choice-chip",
+      "dataAttributes": {
+        "ChoiceChipGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["choice-chip-group"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChoiceChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["choice-chip"]
+            },
+            {
+              "name": "data-state",
+              "values": ["off", "on"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "image-tile",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Image Tile",
+      "summary": "An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/image-tile.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ImageTileGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ImageTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ImageTileGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ImageTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "96px square."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["remove", "focus-return", "fallback", "disabled"],
+          "evidence": "packages/ui/registry/ui/image-tile.tsx + packages/ui/registry/ui/image-tile.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-remove-button", "list"],
+          "evidence": "packages/ui/registry/ui/image-tile.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "loading", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/image-tile.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Fixed squares that wrap."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/image-tile",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/image",
+        "@vegastack/tile-overlay"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Removing a tile moves focus to the next remove button, else the one before, else the host's own control",
+        "A tile removed later never takes focus from where the person went"
+      ],
+      "testFiles": ["packages/ui/registry/ui/image-tile.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "image-tile",
+      "dataAttributes": {
+        "ImageTileGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["image-tile-group"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ImageTile": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["image-tile", "image-tile-remove"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "theme-picker",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Theme Picker",
+      "summary": "System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/theme-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ThemePicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ThemePickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThemeChoice",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; the pictures are the themes."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "92px tall; a third of the row each, 136px at most."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unknown", "checked", "keyboard", "disabled"],
+          "evidence": "packages/ui/registry/ui/theme-picker.tsx + packages/ui/registry/ui/theme-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-options", "keyboard"],
+          "evidence": "packages/ui/registry/ui/theme-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "disabled"],
+          "evidence": "packages/ui/registry/ui/theme-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Three share the width at every size."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/theme-picker",
+      "registryDependencies": ["@vegastack/radio-group"],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Three named radios: none is marked while the theme is null, then one, and a click or the arrows choose"
+      ],
+      "testFiles": ["packages/ui/registry/ui/theme-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "theme-picker",
+      "dataAttributes": {
+        "ThemePicker": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "theme-picker",
+                "theme-picker-check",
+                "theme-picker-option"
+              ]
             }
           ],
           "cssVariables": []

@@ -7,12 +7,14 @@ import {
   SortableList,
   type SortableListItem,
 } from "@/components/ui/sortable-list";
-import { Trash2 } from "lucide-react";
+import { CalendarDays, Hash, Plus, Tag, Trash2, Type } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
+import { SettingsCard, SettingsRow } from "@/components/ui/settings-row";
 import {
   Attachment,
   AttachmentContent,
@@ -224,6 +226,89 @@ export function sortableListWholeRow(): ReactNode {
           setItems((prev) => applyMove(prev, id, to.index))
         }
       />
+    </Wrapper>
+  );
+}
+
+const FIELDS = [
+  { id: "site", label: "Site", type: "Single choice", icon: Tag, tone: "cyan" },
+  {
+    id: "quote",
+    label: "Quote value",
+    type: "Currency · Required",
+    icon: Hash,
+    tone: "green",
+  },
+  {
+    id: "visit",
+    label: "Next visit",
+    type: "Date",
+    icon: CalendarDays,
+    tone: "orange",
+  },
+  {
+    id: "access",
+    label: "Access notes",
+    type: "Text",
+    icon: Type,
+    tone: "gray",
+  },
+] as const;
+
+/** `layout="settings"`: the list inside a settings card, each item its `SettingsRow`. */
+export function sortableListSettings(): ReactNode {
+  const [fields, setFields] = useState([...FIELDS]);
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsCard className="mx-auto w-full max-w-180">
+        <SortableList
+          layout="settings"
+          aria-label="Custom fields"
+          items={fields}
+          onReorder={({ id, to }) =>
+            setFields((prev) => applyMove(prev, id, to.index))
+          }
+          getItemActions={(field) => [
+            {
+              label: "Delete field",
+              destructive: true,
+              onSelect: () =>
+                setFields((prev) => prev.filter((f) => f.id !== field.id)),
+            },
+          ]}
+          renderItem={(field, actions) => (
+            <SettingsRow
+              lead={
+                <IconTile
+                  aria-hidden
+                  icon={<field.icon />}
+                  tone={field.tone}
+                  size={32}
+                />
+              }
+              label={field.label}
+              description={field.type}
+              render={<button type="button" />}
+              affordance="none"
+            >
+              {actions}
+            </SettingsRow>
+          )}
+          footer={
+            <SettingsRow
+              // As wide as the rows' tiles, so its words start where theirs do.
+              lead={
+                <span className="flex size-8 items-center justify-center">
+                  <Plus aria-hidden className="size-4.5" />
+                </span>
+              }
+              label="Add field"
+              render={<button type="button" />}
+              affordance="none"
+            />
+          }
+        />
+      </SettingsCard>
     </Wrapper>
   );
 }

@@ -1,0 +1,85 @@
+---
+title: Image Tile
+description: An image someone is about to send — a square with its remove button always in the corner.
+audience: public
+registry: image-tile
+status: stable
+since: 0.187.0
+a11y: a list; each remove button named; focus kept after a removal
+preview: imageTile
+---
+
+## Install
+
+<InstallSteps name="image-tile" />
+
+## Usage
+
+```tsx
+import { ImageTile, ImageTileGroup } from "@/components/ui/image-tile";
+
+<ImageTileGroup aria-label="Images" finalFocus={() => addRef.current}>
+  {images.map((image, i) => (
+    <ImageTile
+      key={image.id}
+      src={image.url}
+      alt={`Image ${i + 1}`}
+      removeLabel={`Remove image ${i + 1}`}
+      onRemove={() => remove(image.id)}
+    />
+  ))}
+</ImageTileGroup>;
+```
+
+The picture is the tile: no name under it and no frame round it. ✕ is always there, since it is the
+only thing to do. `position` picks the part that shows; a screenshot is told by its top, so give it
+`"left top"`.
+
+<ComponentPreview name="imageTile" file="components/preview/image-tile.tsx" />
+
+## Scope
+
+- Owns: the crop, the corner ✕, and where focus goes when a tile is removed.
+- Does not own: picking, checking or uploading files (`Dropzone`), nor making and revoking the
+  object URL.
+- For a file with a name, a size or an upload state use `Attachment`.
+
+## Anatomy
+
+<Anatomy name="image-tile" />
+
+## Examples
+
+### Sending, and an image that didn't load
+
+<ComponentPreview
+  name="imageTileStates"
+  file="components/preview/image-tile.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/image-tile.tsx"
+  name="ImageTileProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/image-tile.tsx"
+  name="ImageTileGroupProps"
+/>
+
+## Accessibility
+
+- The group is a list; name it. `removeLabel` says which image goes, since the ✕ has no words.
+- Removing a tile moves focus to the next one's ✕, else the one before it, else to `finalFocus`. If
+  the host removes it later, focus moves then, and only if the person hasn't gone elsewhere.
+
+<StatesTested name="image-tile" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it in a form for images picked just now, with finalFocus on the control that adds one."
+  dont="Use it for saved files or records (Attachment, Thumbnail), or in a gallery people reorder (SortableList)."
+/>

@@ -1,4 +1,4 @@
-// @vegastack field@0.188.0 sha256-j6eT8jpUD2oajBGnqAGBZ/yDtmEvgMf18oeiYcd58fc=
+// @vegastack field@0.188.0 sha256-wwc0W7uWgX6zsEqGiJjj5r5tI9KRv54G1tYvnHn26gc=
 
 "use client";
 
@@ -259,6 +259,12 @@ interface FieldCounterProps extends Omit<
    * @default 0.8
    */
   threshold?: number;
+  /**
+   * Show it for the last so many characters instead: a long limit (2,000) wants 200 left, not 80%.
+   * Wins over `threshold`.
+   * @default undefined
+   */
+  last?: number;
 }
 
 type FieldCounterBand = "below" | "near" | "limit";
@@ -266,16 +272,16 @@ type FieldCounterBand = "below" | "near" | "limit";
 function counterBand(
   length: number,
   maxLength: number,
-  threshold: number,
+  from: number,
 ): FieldCounterBand {
   if (length >= maxLength) return "limit";
-  return length >= maxLength * threshold ? "near" : "below";
+  return length >= from ? "near" : "below";
 }
 
 /**
  * The character counter of a text field. It sits at the end of the label row (`FieldHeader`), so
  * it takes no room under the control, and shows only once the value nears the limit (`92/100`,
- * from `threshold` of `maxLength`), in the destructive ink at the limit. Inside a `Field` it is a
+ * from `threshold` of `maxLength`, or for its `last` characters), in the destructive ink at the limit. Inside a `Field` it is a
  * field description, so the control's `aria-describedby` names it while it shows. Screen readers
  * hear it only when it crosses a threshold — "8 characters left", then "Character limit
  * reached" — never on every keystroke.
@@ -293,12 +299,17 @@ function FieldCounter({
   value,
   maxLength,
   threshold = 0.8,
+  last,
   className,
   ...props
 }: FieldCounterProps) {
   const inField = useContext(FieldScopeContext) !== false;
   const length = value.length;
-  const band = counterBand(length, maxLength, threshold);
+  const band = counterBand(
+    length,
+    maxLength,
+    last === undefined ? maxLength * threshold : maxLength - last,
+  );
   const remaining = Math.max(0, maxLength - length);
   // The polite message changes only when the band does, so a screen reader hears the counter at
   // its thresholds and never per keystroke. The first render announces nothing.

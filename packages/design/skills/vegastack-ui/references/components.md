@@ -3,7 +3,7 @@
 <!-- GENERATED — do not hand-edit. Regenerated from the design system's component contract,
      which is the authority for membership and counts. -->
 
-**347 components**, plus 467 animated-icon items, 16 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 18 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `start-page-01`, `feature-intro-01`, `download-01`), 68 chart blocks across 7 families, and 43 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `module-icons`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 959 registry items in total.
+**350 components**, plus 467 animated-icon items, 16 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 18 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `start-page-01`, `feature-intro-01`, `download-01`), 68 chart blocks across 7 families, and 43 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `module-icons`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 962 registry items in total.
 
 Install any of them with `shadcn add @vegastack/<name>`. Animated icons install as
 `@vegastack/icon-<name>`; the bare name is reserved for components, so a component whose name
@@ -41,7 +41,7 @@ starts with `icon-` is a component and never an icon.
 
 ## Form
 
-- **`accent-scope`** — The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.
+- **`accent-scope`** — The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.
 - **`auto-save-input`** — An input that debounces edits and persists them via an async onSave, with an inline idle/saving/saved/error status; plus useAutoSave (debounced, serialised changed-fields save for a whole form) and AutoSaveIndicator.
 - **`block-toolbar`** — The one place a block's own controls sit — its top-right corner, 28px icon buttons, at most four and a ⋯ menu for the rest — shared by code blocks, images and diagrams.
 - **`calendar`** — A date-field calendar on React DayPicker — single, multiple and range selection.
@@ -49,6 +49,7 @@ starts with `icon-` is a component and never an icon.
 - **`chip-input`** — Free-token entry field — Enter/comma/paste commits chips, Backspace removes, per-chip validation marks invalid entries instead of dropping them. InputGroup field chrome + real Tag chips.
 - **`choice-card`** — A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.
 - **`choice-carousel`** — A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures.
+- **`choice-chip`** — A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.
 - **`color-picker`** — A swatch-triggered popover presenting a grid of preset colors — pick one, fire onValueChange, mark the selection.
 - **`combobox`** — A filterable listbox behind a text input — grouped items, an announced empty state and a chips mode.
 - **`date-picker`** — Pick a single date, a date and a time, or a date range from a calendar popover — token-styled, keyboard-navigable, with optional quick presets.
@@ -60,6 +61,7 @@ starts with `icon-` is a component and never an icon.
 - **`field-cell`** — One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).
 - **`field-grid`** — A responsive one-to-three column grid of Fields by container width, plus FieldChoices: radios or checkboxes in a wrapping row.
 - **`health-picker`** — On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.
+- **`image-tile`** — An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.
 - **`input`** — A styled Base UI input for every text-entry type: a bordered default whose border darkens subtly on focus with no fill, or a borderless ghost title field tinted on hover; sm, default and lg sizes.
 - **`input-group`** — An input or textarea with addons — icons, text, buttons, kbd hints and spinners on one surface.
 - **`input-otp`** — A one-time-password field with per-character slots, driven by one hidden input.
@@ -80,10 +82,11 @@ starts with `icon-` is a component and never an icon.
 - **`slider`** — A number or range over a continuous track — horizontal or vertical, any number of thumbs.
 - **`space-picker`** — SpaceChip — a space as a quiet property chip (tile, name, chevron), or an outlined one for a create dialog's header — and SpacePicker, that chip opening a searchable list of spaces, one line each, with My space first, a check on the current one and disabled rows that say why.
 - **`status-chip`** — StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.
-- **`status-group-editor`** — A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.
+- **`status-group-editor`** — A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.
 - **`switch`** — An on/off toggle for instant settings — two sizes and a 24px invisible hit area (A11Y-2).
 - **`task-inline`** — A task in running text — one box (its done state), the title that opens it, the assignee's avatar, a due chip and ↗ to its page — and MakeTaskPopover, which makes that task from a checklist line in place.
 - **`textarea`** — A styled native textarea that grows with its content; focus darkens its border subtly with an ease and paints no fill.
+- **`theme-picker`** — System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.
 - **`time-field`** — A time of day as one typed field: "HH:mm" in and out, shown on the locale's 12- or 24-hour clock, stepped by the arrow keys within min and max.
 
 ## Display
@@ -217,7 +220,7 @@ starts with `icon-` is a component and never an icon.
 - **`record-list`** — A numbered list of the records a change affects — a muted record-type icon, the name with a new-tab link after it, a badge and a description line — plus a footer that loads the next rows on scroll and keeps the numbering. For confirmation dialogs.
 - **`repeat-chip`** — A task's repeat in words and the trigger that changes it: doesn't repeat, the rule in a sentence, stopped (amber, it needs someone), or ended.
 - **`sort-menu`** — The one-key sort: the fields, then the two directions worded by field type (Oldest first, A → Z, Low → high), with Reset while not at the page default.
-- **`sortable-list`** — Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.
+- **`sortable-list`** — Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.
 - **`suggested`** — What an agent proposes on the Tasks board: a dashed card with who proposed it, why, its place, Start and Dismiss; the quiet lane they sit in, which folds to a rail saying how many wait; and the Needs you chip that quietens the rest of the board.
 - **`thumbnail`** — A small rounded, cover-fit image, 32 or 48px, with a fallback for records that have no image.
 - **`update-stream`** — A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import {
+  ArrowLeft,
   ArrowUpRight,
   Building2,
   CalendarDays,
@@ -918,8 +919,7 @@ function TaskBody() {
 /**
  * The Inbox page (decision 35): the list on the left, the opened record on the right with its
  * answers on top, Snooze and "6 of 13" in the pane's header. J / K walk the list; the stepper's
- * arrows (and J / K from the pane) move the open item. Under 48rem of its own width only the list
- * shows.
+ * arrows (and J / K from the pane) move the open item.
  */
 export function inboxPage(): ReactNode {
   const [active, setActive] = useState<string | null>("nda");
@@ -951,6 +951,47 @@ export function inboxPage(): ReactNode {
         }
       />
     </PageFrame>
+  );
+}
+
+/** Where one pane fits: the open item covers the list, under the page's own bar with the way back. */
+export function inboxPageCovered(): ReactNode {
+  const [active, setActive] = useState<string | null>("nda");
+  return (
+    <div className="not-prose mx-auto flex h-[34rem] w-full max-w-sm flex-col overflow-hidden rounded-card border bg-background">
+      <TimeZoneProvider
+        timeZone="Asia/Kolkata"
+        dateFormat={{ dateStyle: "dmy", hourCycle: "h23" }}
+      >
+        <div className="flex h-12 shrink-0 items-center gap-1 px-2">
+          {active ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Back to Inbox"
+                onClick={() => setActive(null)}
+              >
+                <ArrowLeft />
+              </Button>
+              <span className="text-sm font-medium">Halo Hotels</span>
+            </>
+          ) : (
+            <span className="px-2 text-sm font-medium">Inbox</span>
+          )}
+        </div>
+        <InboxSplit
+          className="flex-1"
+          open={active !== null}
+          list={<PageList active={active} onActive={setActive} />}
+          detail={
+            <InboxDetailPane header="beside" crumb={["Halo Hotels", "Tasks"]}>
+              {active ? <TaskBody /> : null}
+            </InboxDetailPane>
+          }
+        />
+      </TimeZoneProvider>
+    </div>
   );
 }
 

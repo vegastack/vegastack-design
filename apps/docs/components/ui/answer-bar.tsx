@@ -1,4 +1,4 @@
-// @vegastack answer-bar@0.188.0 sha256-aOgSmIEEjmpGbP8EHAH1W7yzb4mHB3woJktGHcxCjV8=
+// @vegastack answer-bar@0.188.0 sha256-fElNHjRz5VEfQTaeYMwQC7QBG3HbQRKczDFatcw7unY=
 
 "use client";
 
@@ -127,7 +127,7 @@ export function AnswerBar({
       )}
       <div
         data-slot="answer-bar-answers"
-        className="flex shrink-0 flex-wrap items-center gap-1.5"
+        className="flex max-w-full shrink-0 flex-wrap items-center gap-1.5"
       >
         {shown.map((answer, i) => (
           <Button

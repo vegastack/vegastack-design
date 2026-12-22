@@ -1,4 +1,4 @@
-// @vegastack collapsible@0.188.0 sha256-wYRb1brU3X0w/Yb7QRQErJi+IlozZwpNjovIgxaOZ4g=
+// @vegastack collapsible@0.188.0 sha256-DRvqJxqRiSYi/052fwVP+cGoRv+c1UOeTi+ygBnLJz8=
 
 "use client";
 
@@ -20,16 +20,28 @@ function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {
 const DISCLOSURE =
   "group/disclosure state-layer -ms-2 inline-flex min-h-7 w-fit max-w-[calc(100%+--spacing(2))] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground transition-colors duration-instant ease-standard outline-none hover:text-foreground aria-expanded:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
+/**
+ * API-69: `variant="row"` is the same toggle across the whole line, for one under a form's or a
+ * panel's own rows: the label at the start, the chevron at the end. The row reaches 8px past its
+ * container on both sides, so the label and the chevron keep its edges.
+ */
+const ROW =
+  "group/disclosure state-layer -mx-2 flex min-h-8 w-[calc(100%+--spacing(4))] min-w-0 items-center justify-between gap-2 rounded-item px-2 py-1 text-start text-sm text-muted-foreground transition-colors duration-instant ease-standard outline-none hover:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+
 function CollapsibleTrigger({
   variant = "default",
   className,
   children,
   ...props
 }: CollapsiblePrimitive.Trigger.Props & {
-  /** `disclosure`: the quiet section toggle with its own chevron. @default "default" */
-  variant?: "default" | "disclosure";
+  /**
+   * `disclosure`: the quiet section toggle with its own chevron. `row`: that toggle across the
+   * whole line, its chevron at the end.
+   * @default "default"
+   */
+  variant?: "default" | "disclosure" | "row";
 }) {
-  if (variant !== "disclosure")
+  if (variant === "default")
     return (
       <CollapsiblePrimitive.Trigger
         data-slot="collapsible-trigger"
@@ -39,26 +51,31 @@ function CollapsibleTrigger({
         {children}
       </CollapsiblePrimitive.Trigger>
     );
+  const row = variant === "row";
+  const chevron = (
+    <ChevronRightIcon
+      aria-hidden
+      data-slot="collapsible-chevron"
+      className="transition-transform duration-state ease-standard group-data-panel-open/disclosure:rotate-90 rtl:-scale-x-100 rtl:group-data-panel-open/disclosure:rotate-90"
+    />
+  );
   return (
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
-      data-variant="disclosure"
+      data-variant={variant}
       data-disclosure=""
       className={(state) =>
         cn(
-          DISCLOSURE,
+          row ? ROW : DISCLOSURE,
           disclosureTriggerClasses,
           typeof className === "function" ? className(state) : className,
         )
       }
       {...props}
     >
-      <ChevronRightIcon
-        aria-hidden
-        data-slot="collapsible-chevron"
-        className="transition-transform duration-state ease-standard group-data-panel-open/disclosure:rotate-90 rtl:-scale-x-100 rtl:group-data-panel-open/disclosure:rotate-90"
-      />
+      {row ? null : chevron}
       {children}
+      {row ? chevron : null}
     </CollapsiblePrimitive.Trigger>
   );
 }

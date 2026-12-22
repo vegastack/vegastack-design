@@ -2050,7 +2050,7 @@
         "whenToUse": "A single show/hide region — extra detail, an optional form section, 'read more'.",
         "whenNotToUse": "Several coordinated sections where one opens at a time — use Accordion.",
         "version": "0.188.0",
-        "integrity": "sha256-wYRb1brU3X0w/Yb7QRQErJi+IlozZwpNjovIgxaOZ4g="
+        "integrity": "sha256-DRvqJxqRiSYi/052fwVP+cGoRv+c1UOeTi+ygBnLJz8="
       }
     },
     {
@@ -2341,6 +2341,7 @@
         "form"
       ],
       "dependencies": [
+        "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
@@ -2354,6 +2355,7 @@
         "@vegastack/dropdown-menu-form",
         "@vegastack/empty",
         "@vegastack/input",
+        "@vegastack/settings-row",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/stage-dot"
@@ -2369,24 +2371,22 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.188.0",
-        "integrity": "sha256-xZcF1ylKIUlCg88pCKE1gf5mIQ6+fqadnCvnFvMZ7nk="
+        "integrity": "sha256-diQqbK3BJqXX+fko7eWr7uRL3BoRtJ/T1n2kEMTOEWU="
       }
     },
     {
       "name": "status-group-editor",
       "type": "registry:ui",
       "title": "Status Group Editor",
-      "description": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "description": "A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.",
       "categories": [
         "form"
       ],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2394,7 +2394,7 @@
         "@vegastack/option-list-editor",
         "@vegastack/responsive-dialog",
         "@vegastack/select",
-        "@vegastack/skeleton",
+        "@vegastack/settings-row",
         "@vegastack/workflow-icon"
       ],
       "files": [
@@ -2408,7 +2408,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.188.0",
-        "integrity": "sha256-H0vbnwVQ/Ag88A0d2kQ8w2Ca2XlCFpbhreZRq+Ke4rM="
+        "integrity": "sha256-EKLvhAOzXai9zN07paZu5cv5OshKhNnY9j3aLgNhpCE="
       }
     },
     {
@@ -2489,7 +2489,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-izt06Dz5Y62hFPEqo97YDXxZPRUW/2Z72QNVISQ5b4k="
+        "integrity": "sha256-1NFXSy1OM3W76YftbqbvUbtmY3FxZZRcX+m3q+XSAUA="
       }
     },
     {
@@ -3540,7 +3540,7 @@
         "version": "0.188.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-PvpPlGfq8O2xmPS/y1vYYm40hks0nh/I2jARIOMIB88="
+        "integrity": "sha256-dLt9aBv81vWZ8F1hO7eRYyp8ndPRxzQ8tQwacjKIc1w="
       }
     },
     {
@@ -4404,7 +4404,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.188.0",
-        "integrity": "sha256-j6eT8jpUD2oajBGnqAGBZ/yDtmEvgMf18oeiYcd58fc="
+        "integrity": "sha256-wwc0W7uWgX6zsEqGiJjj5r5tI9KRv54G1tYvnHn26gc="
       }
     },
     {
@@ -18764,7 +18764,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.188.0",
-        "integrity": "sha256-6NSaeAZZcrFD7TsdcPZ3Wk6R8jTo6PSGlcw7G7Xdktk="
+        "integrity": "sha256-OLUvCpbM1h7j4nMopDaTnv+1o2aVMa9ROqiVGW8DVIc="
       }
     },
     {
@@ -18796,7 +18796,7 @@
         "whenToUse": "A record opened from For you that needs an answer: a reminder's Done · Still on it, a recording's Confirm, an access request's Approve.",
         "whenNotToUse": "An answer on the Inbox row itself (InboxRow actions), a question in a thread (QuestionCard), a permission request in a thread (RequestCard).",
         "version": "0.188.0",
-        "integrity": "sha256-aOgSmIEEjmpGbP8EHAH1W7yzb4mHB3woJktGHcxCjV8="
+        "integrity": "sha256-fElNHjRz5VEfQTaeYMwQC7QBG3HbQRKczDFatcw7unY="
       }
     },
     {
@@ -20238,7 +20238,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.188.0",
-        "integrity": "sha256-Mo/egMHKiY+jEEDwY0MvWW4NAkXT6ZrwJs9JQj9oxLk="
+        "integrity": "sha256-m1dCPqrrFQAYzn3kFem5NKVrU/arG8SZadLMQpOzAy4="
       }
     },
     {
@@ -20672,7 +20672,7 @@
       "name": "sortable-list",
       "type": "registry:ui",
       "title": "Sortable List",
-      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
+      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.",
       "categories": [
         "data"
       ],
@@ -20701,7 +20701,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.188.0",
-        "integrity": "sha256-JUtT4JtNXOz+X4h6EJ0LRNNHszaM71SSxCAKQY80Ke8="
+        "integrity": "sha256-cIeRFhdFkPYe6mewIFnakCoAIyJAzNjupcqqIzcxuSg="
       }
     },
     {
@@ -23376,7 +23376,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/reactions",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-delayed-pending"
       ],
       "files": [
         {
@@ -23389,7 +23390,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.188.0",
-        "integrity": "sha256-AxVhaRS47TYGwZeLijYEpW5hCea7Aj5mzZzb52uZOno="
+        "integrity": "sha256-esw1xslVg5qTPfoZtbz+AkrSxeUojx8E/+IQhLhThgk="
       }
     },
     {
@@ -23533,7 +23534,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.185.0",
-        "integrity": "sha256-E4sHy1Ax0GGUHg2pqUxE65hw1iH1tb3b1xuUpbN+2zY="
+        "integrity": "sha256-+P0XvN1xTWYbvGB8yxcW5wo6yAmnq/2eEQRB4jMhVzw="
       }
     },
     {
@@ -27440,7 +27441,7 @@
       "name": "accent-scope",
       "type": "registry:ui",
       "title": "Accent Scope",
-      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
+      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.",
       "categories": [
         "form",
         "settings"
@@ -27452,14 +27453,8 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/checkbox",
-        "@vegastack/nav-tree",
-        "@vegastack/notification-dot",
         "@vegastack/radio-group",
-        "@vegastack/workflow-icon",
-        "@vegastack/switch"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -27473,11 +27468,6 @@
           "target": "@ui/accent-picker.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/accent-preview.tsx",
-          "type": "registry:ui",
-          "target": "@ui/accent-preview.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/accent-script.tsx",
           "type": "registry:ui",
           "target": "@ui/accent-script.tsx"
@@ -27487,7 +27477,7 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.188.0",
-        "integrity": "sha256-/Qorojx8hf/nu5nsdbCNb+3KKef5DwDILBZ6j8Ivw2U="
+        "integrity": "sha256-bS31fuQz5afUf2YXwOBnD3nPdSPyd1WHKvk5/215vnM="
       }
     },
     {
@@ -29682,6 +29672,101 @@
         "whenNotToUse": "Content someone must read in order, or a list to pick from (a grid).",
         "version": "0.188.0",
         "integrity": "sha256-Cz8LHdy1NPI7Pf/mfvgR/TCJMVTuq+HJo58UN67785g="
+      }
+    },
+    {
+      "name": "choice-chip",
+      "type": "registry:ui",
+      "title": "Choice Chip",
+      "description": "A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/radio-group",
+        "@vegastack/toggle"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/choice-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choice-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One of three to six options of a word or two in a form, all in view: a report's category.",
+        "whenNotToUse": "Options that each need a sentence (ChoiceCard), switching a view (ToggleGroup, ScopeTabs), many options (Select), or several at once (ToggleGroup multiple).",
+        "version": "0.186.0",
+        "integrity": "sha256-BrhAZ77zL2YAsfKi+Zxc3JCVMDk0qPKpLUwWn1ZuiR8="
+      }
+    },
+    {
+      "name": "image-tile",
+      "type": "registry:ui",
+      "title": "Image Tile",
+      "description": "An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/image",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/image-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Images picked for a form, a report or a message before it is sent, told apart by the picture alone.",
+        "whenNotToUse": "A file with a name or a state (Attachment), a record's image in a list (Thumbnail), or a gallery to reorder (SortableList grid).",
+        "version": "0.186.0",
+        "integrity": "sha256-zzYaFsU3BFekcflpcy2U5QiKqmV4PMQEKG4FK7+W7p0="
+      }
+    },
+    {
+      "name": "theme-picker",
+      "type": "registry:ui",
+      "title": "Theme Picker",
+      "description": "System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.",
+      "categories": [
+        "form",
+        "settings"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/radio-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/theme-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/theme-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Theme setting on a preferences page.",
+        "whenNotToUse": "The theme in a user menu (DropdownMenuRadioGroup), the person's colour (AccentPicker), or options that aren't themes (ChoiceCard).",
+        "version": "0.186.0",
+        "integrity": "sha256-1vztPLRRecBeUDWBN6J8eS2QBGcM7978TtDGnu/tLF0="
       }
     }
   ]

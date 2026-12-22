@@ -267,3 +267,42 @@ test("settled: one muted sentence from the server; the answer is never folded; d
   expect(screen.container.textContent).toContain("Line 39 of the answer.");
   expect(screen.container.textContent).not.toMatch(/Show more/);
 });
+
+test("the live line comes back when the model thinks again after some of its reply, and is gone while text streams, a call is still open and once the turn ends", async () => {
+  // The live line is the work log's header while it works; its words are in its status.
+  const line = () =>
+    screen.container.querySelector(
+      '[data-slot="work-log"][data-state="working"] [role="status"]',
+    );
+  const done = tool("c1", "output-available");
+  const first = { type: "text", text: "First part", state: "done" };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 450));
+  const screen = await render(<MessageParts message={message([])} live />);
+  expect(line()).not.toBeNull();
+  const show = (parts: ChatMessageLike["parts"], live = true) =>
+    screen.rerender(<MessageParts message={message(parts)} live={live} />);
+
+  await show([done, { ...first, state: "streaming" }]);
+  await settle();
+  expect(line()).toBeNull();
+
+  await show([done, first]);
+  // Not at once: the reply's last text is also done for a moment before the turn ends.
+  expect(line()).toBeNull();
+  await vi.waitFor(() => expect(line()?.textContent).toContain("Thinking"));
+
+  await show([done, first, tool("c2", "input-available")]);
+  expect(line()?.textContent).toContain("LED downlights India");
+
+  await show([tool("c2", "input-available"), first]);
+  await settle();
+  expect(line()).toBeNull();
+  await show([done, first, { ...first, text: "Second", state: "streaming" }]);
+  await settle();
+  expect(line()).toBeNull();
+
+  await show([done, first]);
+  await vi.waitFor(() => expect(line()).not.toBeNull());
+  await show([done, first], false);
+  expect(line()).toBeNull();
+});

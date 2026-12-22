@@ -7,6 +7,7 @@ import {
   type SortableListItem,
   type SortableListProps,
 } from "./sortable-list";
+import { SettingsRow } from "./settings-row";
 
 function Controlled({
   onMove,
@@ -409,4 +410,34 @@ test('handle="row": the keyboard moves a row past a locked one from its menu, an
   expect(onMove).toHaveBeenCalledWith("won", 0);
   await expect.poll(() => rowLabels()).toEqual(["Won", "Lead"]);
   await expect.element(menu).toHaveFocus();
+});
+
+test('layout="settings": a row drags by the button that opens it, and its ⋯ moves it', async () => {
+  const onMove = vi.fn();
+  const onOpen = vi.fn();
+  const screen = await render(
+    <Controlled
+      layout="settings"
+      onMove={onMove}
+      renderItem={(item, actions) => (
+        <SettingsRow
+          label={item.label}
+          render={<button type="button" onClick={() => onOpen(item.id)} />}
+          affordance="none"
+        >
+          {actions}
+        </SettingsRow>
+      )}
+    />,
+  );
+  const opener = screen.getByRole("button", { name: "Alpha", exact: true });
+  await opener.click();
+  expect(onOpen).toHaveBeenCalledWith("alpha");
+  const row = opener.element().closest<HTMLElement>("[data-drag-item]")!;
+  startDragAt(row, opener.element() as HTMLElement);
+  await expect.poll(() => row.hasAttribute("data-dragging")).toBe(true);
+  row.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+  await screen.getByRole("button", { name: "Actions for Alpha" }).click();
+  await screen.getByRole("menuitem", { name: "Move down" }).click();
+  expect(onMove).toHaveBeenCalledWith("alpha", 1);
 });

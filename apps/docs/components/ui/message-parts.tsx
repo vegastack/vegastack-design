@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.188.0 sha256-AxVhaRS47TYGwZeLijYEpW5hCea7Aj5mzZzb52uZOno=
+// @vegastack message-parts@0.188.0 sha256-esw1xslVg5qTPfoZtbz+AkrSxeUojx8E/+IQhLhThgk=
 
 "use client";
 
@@ -85,6 +85,7 @@ import {
   type WorkLogProps,
 } from "@/components/ui/work-log";
 import { MarkdownView } from "@/components/ui/markdown-view";
+import { useDelayedPending } from "@/components/ui/use-delayed-pending";
 import { fileNameOf, type FilePartLike } from "@/lib/file-kind";
 
 /* ------------------------------------------------------------------------------------------------
@@ -2107,8 +2108,19 @@ function MessageParts({
     : taskList
       ? [...workParts, taskList]
       : workParts;
+  // With interleaved thinking the model can think again after some of its reply: the turn is live,
+  // its last text is done and nothing runs. The delay keeps the line away at the turn's own end,
+  // when the last text is done a moment before the turn is.
+  const lastText = parts.filter((part) => part.type === "text").at(-1) as
+    { state?: string } | undefined;
+  const thinkingAgain =
+    live &&
+    answerStarted &&
+    lastText?.state !== "streaming" &&
+    !parts.some((part) => isToolPart(part) && isToolRunning(part));
+  const thinkingHeld = useDelayedPending(thinkingAgain);
   // The log is live while the turn works; once the answer starts it settles into its summary.
-  const showLive = live && !answerStarted;
+  const showLive = live && (!answerStarted || (thinkingAgain && thinkingHeld));
   const liveLine = liveLineOf(parts);
   // The settled line fades in only when it replaces a live line, never on a history load.
   const [wasLive, setWasLive] = React.useState(showLive);
@@ -2227,7 +2239,7 @@ function MessageParts({
           parts={logParts}
           live={showLive}
           waiting={showLive && turn.waitingOn === "person" ? true : undefined}
-          label={liveLine.started ? liveLine.words : undefined}
+          label={liveLine.started || thinkingAgain ? liveLine.words : undefined}
           summary={summary}
           startedAt={Number.isFinite(startedAt) ? startedAt : undefined}
           workedMs={turn.workedMs}

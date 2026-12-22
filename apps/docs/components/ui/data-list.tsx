@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-izt06Dz5Y62hFPEqo97YDXxZPRUW/2Z72QNVISQ5b4k=
+// @vegastack data-list@0.188.0 sha256-1NFXSy1OM3W76YftbqbvUbtmY3FxZZRcX+m3q+XSAUA=
 
 "use client";
 
@@ -1383,6 +1383,53 @@ export interface DataListSection {
 
 const EMPTY_GROUP_STATE: GroupState = {};
 
+/** What the measured column fit depends on: a change to any of them measures it afresh. */
+interface FitInputs {
+  containerWidth: number | null;
+  /** Every column's {@link columnLayoutKey}. */
+  layout: string;
+  rows: readonly unknown[];
+  loading: boolean;
+  selectable: boolean;
+  groups: GroupState;
+}
+
+/**
+ * What a column's width comes from, as one string. Never the column object or its functions: hosts
+ * write them inline, so their identity changes on every render while the layout stays the same.
+ */
+function columnLayoutKey<T>(column: DataListColumn<T>): string {
+  return [
+    column.key,
+    column.minWidth,
+    column.mobile,
+    column.align,
+    column.mono,
+    column.numeric,
+    column.nowrap,
+    column.sortable,
+    column.className,
+    column.headerClassName,
+    typeof column.header === "string" ? column.header : "",
+    column.leading != null,
+    column.thumbnail != null,
+  ].join(",");
+}
+
+/** `rows` compares row by row, so `rows.filter(…)` written inline is the same list. */
+function sameFitInputs(a: FitInputs, b: FitInputs): boolean {
+  return (
+    a.containerWidth === b.containerWidth &&
+    a.layout === b.layout &&
+    a.loading === b.loading &&
+    a.selectable === b.selectable &&
+    a.groups === b.groups &&
+    (a.rows === b.rows ||
+      (a.rows.length === b.rows.length &&
+        a.rows.every((row, index) => row === b.rows[index])))
+  );
+}
+
 /**
  * A reorder seam on a list row (`onReorderRow`): `data-drop-edge` paints a 2px line in the
  * drop-indicator blue (`drag-item`'s `bg-info`) along the row's top or bottom edge, as a
@@ -1974,8 +2021,10 @@ export function DataList<T>({
   //     or only the primary and `visible` columns are left.
   //  3. STRAIN — still overflowing with nothing left to merge (several `visible` columns of
   //     unbreakable content): the fit cells release too, and headers wrap between words.
-  // The verdict is keyed to the layout inputs by identity and only ever advances for one key —
-  // never re-measured back down — so it cannot oscillate at a boundary width.
+  // The verdict is keyed to what the layout reads (`sameFitInputs`) and only ever advances for one
+  // key — never re-measured back down — so it cannot oscillate at a boundary width, and a host that
+  // writes its columns inline keeps it across renders. Every render still measures, so a value that
+  // grows past its column advances it at once.
   // Section state: declared here because the fit verdict is keyed on it — collapsing the section
   // that held the wide value must let the table re-fit with fewer merges.
   const [groups, commitGroups] = useControlledState<GroupState>(
@@ -1983,19 +2032,22 @@ export function DataList<T>({
     defaultGroupState ?? EMPTY_GROUP_STATE,
     onGroupStateChange,
   );
-  const fitKey = React.useMemo(
-    () => ({}),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the identity IS the signal
-    [containerWidth, allColumns, rawData, loading, selectable, groups],
-  );
+  const fitKey: FitInputs = {
+    containerWidth,
+    layout: allColumns.map(columnLayoutKey).join("|"),
+    rows: rawData,
+    loading,
+    selectable,
+    groups,
+  };
   const [fitState, setFitState] = React.useState<{
-    key: object;
+    key: FitInputs;
     squeezed: boolean;
     extra: number;
     strained: boolean;
   } | null>(null);
   const fit =
-    fitState?.key === fitKey
+    fitState && sameFitInputs(fitState.key, fitKey)
       ? fitState
       : { key: fitKey, squeezed: false, extra: 0, strained: false };
   const { squeezed, strained } = fit;

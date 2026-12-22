@@ -1,4 +1,4 @@
-// @vegastack accent-scope@0.188.0 sha256-/Qorojx8hf/nu5nsdbCNb+3KKef5DwDILBZ6j8Ivw2U=
+// @vegastack accent-scope@0.188.0 sha256-bS31fuQz5afUf2YXwOBnD3nPdSPyd1WHKvk5/215vnM=
 
 "use client";
 
@@ -12,6 +12,11 @@ import {
   type AccentId,
 } from "@vegastack/design-tokens/accents";
 import { RadioGroup } from "@/components/ui/radio-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 /** The radio value of the option that follows the workspace, whose `value` is `null`. */
 const FOLLOW = "workspace";
@@ -26,12 +31,12 @@ export interface AccentPickerProps extends Omit<
   /** Called with the new choice; `null` when the workspace's is chosen. */
   onValueChange: (value: AccentId | null) => void;
   /**
-   * The workspace's own accent. Given, a first option follows it; left out, only the colours show.
+   * The workspace's own accent. Given, a first dot follows it; left out, only the colours show.
    * @default undefined
    */
   workspaceAccent?: AccentId;
   /**
-   * The words on the option that follows the workspace.
+   * The words on the dot that follows the workspace.
    * @default "Workspace theme"
    */
   workspaceLabel?: string;
@@ -42,70 +47,82 @@ export interface AccentPickerProps extends Omit<
   labels?: Partial<Record<AccentId, string>>;
 }
 
-function Option({
+/**
+ * One line at every width: spread over a phone's row, side by side at the end of a wide settings
+ * row. Each dot stands in a 32px box, which hangs 4px past the line, so the dots keep its edges.
+ */
+const LINE =
+  "-ms-1 flex w-full max-w-72 items-center justify-between gap-0 @sm/settings-row:ms-0 @sm/settings-row:-me-1 @sm/settings-row:w-auto @sm/settings-row:justify-end";
+const BOX = "grid h-8 w-8 min-w-6 place-items-center";
+const SWATCH =
+  "size-6 shrink-0 rounded-full bg-primary forced-color-adjust-none";
+
+function Dot({
   value,
   accent,
-  label,
   name,
-  className,
 }: {
   value: string;
   accent: AccentId;
-  label: string;
-  /** The accessible name, where it says more than the label. */
-  name?: string;
-  className?: string;
+  name: string;
 }) {
-  const id = React.useId();
   return (
-    <RadioPrimitive.Root
-      value={value}
-      data-slot="accent-picker-option"
-      // Inside a `Field` Base UI would name every option after the field; an option is its colour.
-      render={(optionProps: React.ComponentProps<"span">) => (
-        <span
-          {...optionProps}
-          aria-label={name}
-          aria-labelledby={name ? undefined : id}
-        />
-      )}
-      className={cn(
-        "group/accent-option flex min-h-22 min-w-0 cursor-pointer flex-col items-center gap-2 rounded-item px-0.5 py-3 text-center text-xs select-none state-layer data-disabled:cursor-not-allowed data-disabled:opacity-50 @min-[40rem]/accent-picker:text-sm",
-        className,
-      )}
-    >
-      <span
-        data-slot="accent-picker-swatch"
-        // Only the swatch wears the colour; the name and the focus tint stay the page's.
-        data-accent={accent}
-        className="grid size-10 flex-none place-items-center rounded-full bg-primary text-primary-foreground forced-color-adjust-none"
-      >
-        {value === FOLLOW ? (
-          <Building2
-            aria-hidden="true"
-            className="col-start-1 row-start-1 size-4.5 group-data-checked/accent-option:hidden"
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <RadioPrimitive.Root
+            value={value}
+            data-slot="accent-picker-option"
+            // Inside a `Field` Base UI would name every dot after the field; a dot is its colour.
+            render={(dotProps: React.ComponentProps<"span">) => (
+              <span
+                {...dotProps}
+                aria-label={name}
+                aria-labelledby={undefined}
+              />
+            )}
+            // The box takes the focus tint in the page's colour. The press area is 44px tall.
+            className={cn(
+              BOX,
+              "group/accent-option relative cursor-pointer rounded-item select-none state-layer after:absolute after:inset-x-0 after:-inset-y-1.5 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+            )}
           />
-        ) : null}
-        <Check
-          data-slot="accent-picker-check"
-          aria-hidden="true"
-          strokeWidth={2.5}
-          className="col-start-1 row-start-1 hidden size-4.5 group-data-checked/accent-option:block"
-        />
-      </span>
-      <span id={id} className="group-data-checked/accent-option:font-medium">
-        {label}
-      </span>
-    </RadioPrimitive.Root>
+        }
+      >
+        <span
+          data-slot="accent-picker-swatch"
+          // Only the dot wears the colour. Chosen is its mark and an outline with a clear gap.
+          data-accent={accent}
+          className={cn(
+            SWATCH,
+            "grid place-items-center text-primary-foreground outline-offset-2 outline-primary group-data-checked/accent-option:outline-2",
+          )}
+        >
+          {value === FOLLOW ? (
+            // The building stays when it is chosen: the same colour may be a dot of its own.
+            <Building2 aria-hidden="true" className="size-3" />
+          ) : (
+            <Check
+              data-slot="accent-picker-check"
+              aria-hidden="true"
+              strokeWidth={3}
+              className="hidden size-3 group-data-checked/accent-option:block"
+            />
+          )}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{name}</TooltipContent>
+    </Tooltip>
   );
 }
 
 /**
- * `AccentPicker` — the seven colours as a radio group of round swatches with their names. With
- * `workspaceAccent` a first option, marked with a building, follows the workspace (its value is
- * `null`). The chosen one shows a check on its colour and a heavier name, never an outline; arrow
- * keys move the choice. It applies nothing itself: call `setAccent` and save in `onValueChange`.
- * Give it a label; on its own it is named "Colour".
+ * `AccentPicker` — the seven colours as one line of small dots, a radio group, each named by its
+ * tooltip. With `workspaceAccent` a first dot, marked with a building, follows the workspace (its
+ * value is `null`). The chosen dot has a check and an outline; arrow keys move the choice. In a
+ * `SettingsRow` the line sits at the row's end, and under its words on a phone. It applies nothing
+ * itself: call `setAccent` and save in `onValueChange`. Give it a label; on its own it is named
+ * "Colour".
  *
  * @example
  * <AccentPicker
@@ -131,44 +148,57 @@ export function AccentPicker({
   const name = (id: AccentId) =>
     labels?.[id] ?? ACCENTS.find((accent) => accent.id === id)!.label;
   return (
-    <div data-slot="accent-picker" className="@container/accent-picker w-full">
-      <RadioGroup
-        {...props}
-        aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Colour")}
-        aria-labelledby={ariaLabelledby}
-        value={value ?? FOLLOW}
-        onValueChange={(next) => onValueChange(isAccentId(next) ? next : null)}
-        className={cn(
-          "auto-rows-fr grid-cols-2 gap-1 @min-[17rem]/accent-picker:grid-cols-4 @min-[40rem]/accent-picker:gap-2",
-          workspaceAccent
-            ? "@min-[40rem]/accent-picker:grid-cols-8"
-            : "@min-[40rem]/accent-picker:max-w-204 @min-[40rem]/accent-picker:grid-cols-7",
-          className,
-        )}
-      >
-        {workspaceAccent ? (
-          <Option
-            value={FOLLOW}
-            accent={workspaceAccent}
-            label={workspaceLabel}
-            name={`${workspaceLabel}, ${name(workspaceAccent)}`}
-          />
-        ) : null}
-        {ACCENTS.map(({ id }) => (
-          <Option
-            key={id}
-            value={id}
-            accent={id}
-            label={name(id)}
-            // Seven in two columns: the last takes its whole row, so nothing is left hanging.
-            className={
-              workspaceAccent
-                ? undefined
-                : "last-of-type:col-span-2 @min-[17rem]/accent-picker:last-of-type:col-span-1"
-            }
-          />
-        ))}
-      </RadioGroup>
+    <RadioGroup
+      {...props}
+      data-slot="accent-picker"
+      aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Colour")}
+      aria-labelledby={ariaLabelledby}
+      value={value ?? FOLLOW}
+      onValueChange={(next) => onValueChange(isAccentId(next) ? next : null)}
+      className={cn(LINE, className)}
+    >
+      {workspaceAccent ? (
+        <Dot
+          value={FOLLOW}
+          accent={workspaceAccent}
+          name={`${workspaceLabel}, ${name(workspaceAccent)}`}
+        />
+      ) : null}
+      {ACCENTS.map(({ id }) => (
+        <Dot key={id} value={id} accent={id} name={name(id)} />
+      ))}
+    </RadioGroup>
+  );
+}
+
+/** Props accepted by `AccentPickerSkeleton`. */
+export interface AccentPickerSkeletonProps {
+  /** Leave the first place for the dot that follows the workspace. @default false */
+  follow?: boolean;
+}
+
+/**
+ * `AccentPickerSkeleton` — the line while the choice loads: the colours are known, only which one is
+ * chosen isn't, so nothing moves when it is.
+ *
+ * @example
+ * <AccentPickerSkeleton follow />
+ */
+export function AccentPickerSkeleton({
+  follow = false,
+}: AccentPickerSkeletonProps) {
+  return (
+    <div aria-hidden="true" data-slot="accent-picker-skeleton" className={LINE}>
+      {follow ? (
+        <span className={BOX}>
+          <span className="size-6 shrink-0 rounded-full bg-muted" />
+        </span>
+      ) : null}
+      {ACCENTS.map(({ id }) => (
+        <span key={id} className={BOX}>
+          <span data-accent={id} className={SWATCH} />
+        </span>
+      ))}
     </div>
   );
 }

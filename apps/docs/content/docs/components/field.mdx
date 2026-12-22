@@ -237,7 +237,7 @@ goes from the field before to this control, then to the link.
 `FieldCounter` counts a text field's characters against its `maxLength`. It sits at the end of the
 label row (`FieldHeader`), on the label's line, so it takes no room under the control, and it
 stays hidden until the value nears the limit — from 80% of `maxLength` by default, or the share
-`threshold` names — then reads `92/100` in small muted figures, and turns destructive at the
+`threshold` names, or the `last` characters — then reads `92/100` in small muted figures, and turns destructive at the
 limit. Pass the same `maxLength` to the control so the browser enforces it. Inside a `Field` the
 counter is a field description, so the `Input` or `Textarea` is described by it while it shows;
 a screen reader hears it only when it crosses a threshold ("8 characters left", "Character limit
@@ -262,6 +262,11 @@ reached"), never on every keystroke.
   name="fieldCharacterCounter"
   file="components/preview/field.tsx"
 />
+
+A long limit wants the last stretch, not a share: `last={200}` on a 2,000 character report stays
+away until 200 are left.
+
+<ComponentPreview name="fieldCounterLast" file="components/preview/field.tsx" />
 
 ### Automatic wiring
 

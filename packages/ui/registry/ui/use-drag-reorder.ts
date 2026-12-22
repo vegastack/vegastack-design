@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.185.0 sha256-E4sHy1Ax0GGUHg2pqUxE65hw1iH1tb3b1xuUpbN+2zY=
+// @vegastack use-drag-reorder@0.185.0 sha256-+P0XvN1xTWYbvGB8yxcW5wo6yAmnq/2eEQRB4jMhVzw=
 
 "use client";
 
@@ -513,6 +513,7 @@ export function useDragReorder({
               document
                 .elementFromPoint(input.clientX, input.clientY)
                 ?.closest(INTERACTIVE_DESCENDANT)
+                ?.matches(":not([data-drag-surface])")
             ),
           // The browser sizes its own drag image from the item's box INCLUDING every
           // descendant's box — and a Base UI Checkbox or Switch without a `name` renders its

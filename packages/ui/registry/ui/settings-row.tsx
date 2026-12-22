@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.188.0 sha256-Mo/egMHKiY+jEEDwY0MvWW4NAkXT6ZrwJs9JQj9oxLk=
+// @vegastack settings-row@0.188.0 sha256-m1dCPqrrFQAYzn3kFem5NKVrU/arG8SZadLMQpOzAy4=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -482,6 +482,8 @@ export function SettingsRow({
       ...(href !== undefined && { href }),
       ...(described && { "aria-describedby": `${id}-description` }),
       "data-slot": "settings-row-opener",
+      // In a sortable card the row drags by its whole self, its opener included.
+      "data-drag-surface": "",
       className: cn(
         labelClass,
         "text-start outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:bg-none",
@@ -561,6 +563,10 @@ export function SettingsRow({
                   "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
                   // A switch is narrow: its row stays side by side at every width, a phone's included.
                   "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+                  // So does a row whose control is its ⋯.
+                  "has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:gap-4",
+                  // The theme's pictures go under its words at every width.
+                  "@sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:flex-col @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:items-stretch @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:gap-3",
                 ],
         )}
       >
@@ -595,7 +601,7 @@ export function SettingsRow({
               "flex items-center gap-2",
               inline
                 ? "w-full min-w-0 text-sm @xs/settings-row:w-auto @xs/settings-row:flex-1 [&>:first-child]:min-w-0"
-                : "shrink-0 @sm/settings-row:justify-end",
+                : "shrink-0 @sm/settings-row:justify-end @sm/settings-row:has-[>[data-slot=theme-picker]]:justify-start",
               !inline &&
                 (controlSize === undefined
                   ? FIELD_CONTROL_DEFAULT

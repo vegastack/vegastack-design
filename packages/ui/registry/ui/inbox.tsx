@@ -1,4 +1,4 @@
-// @vegastack inbox@0.188.0 sha256-6NSaeAZZcrFD7TsdcPZ3Wk6R8jTo6PSGlcw7G7Xdktk=
+// @vegastack inbox@0.188.0 sha256-OLUvCpbM1h7j4nMopDaTnv+1o2aVMa9ROqiVGW8DVIc=
 
 "use client";
 
@@ -1840,16 +1840,23 @@ export interface InboxSplitProps extends Omit<
   detail?: React.ReactNode;
   /** The detail pane, when `detail` is not given. @default undefined */
   children?: React.ReactNode;
+  /**
+   * An item is open. Under 48rem, where only one pane fits, the detail then covers the list; from
+   * 48rem both show either way.
+   * @default false
+   */
+  open?: boolean;
 }
 
 /**
  * InboxSplit — the Inbox page: the list on the left (384px), the opened record on the right
  * (decision 35), with no gap and no sheet. It measures its own width, not the window's: under
- * 48rem only the list shows, and the app opens an item as a page of its own. The app owns the
+ * 48rem one pane shows, the list, or the detail while an item is `open`. The app owns the
  * routing and the keys: J / K in the list, the {@link InboxStepper} in the pane.
  *
  * @example
  * <InboxSplit
+ *   open={openId !== null}
  *   list={<Inbox layout="split" filters={tabs} actions={listMenu} activeId={openId} onOpen={open}>{groups}</Inbox>}
  *   detail={<InboxDetailPane crumb={crumb} stepper={stepper}>{record}</InboxDetailPane>}
  * />
@@ -1858,6 +1865,7 @@ export function InboxSplit({
   list,
   detail,
   children,
+  open = false,
   className,
   ...props
 }: InboxSplitProps) {
@@ -1870,13 +1878,19 @@ export function InboxSplit({
       <div className="flex h-full min-h-0 w-full">
         <div
           data-slot="inbox-split-list"
-          className="flex min-h-0 w-full min-w-0 flex-col @3xl/inbox-split:w-96 @3xl/inbox-split:shrink-0 @3xl/inbox-split:border-e"
+          className={cn(
+            "min-h-0 w-full min-w-0 flex-col @3xl/inbox-split:flex @3xl/inbox-split:w-96 @3xl/inbox-split:shrink-0 @3xl/inbox-split:border-e",
+            open ? "hidden" : "flex",
+          )}
         >
           {list}
         </div>
         <div
           data-slot="inbox-split-detail"
-          className="hidden min-h-0 min-w-0 flex-1 flex-col @3xl/inbox-split:flex"
+          className={cn(
+            "min-h-0 min-w-0 flex-1 flex-col @3xl/inbox-split:flex",
+            open ? "flex" : "hidden",
+          )}
         >
           {detail ?? children}
         </div>
@@ -2008,6 +2022,12 @@ export interface InboxDetailPaneProps extends Omit<
   /** Header buttons after the stepper (Open full page). @default undefined */
   trailing?: React.ReactNode;
   /**
+   * `beside`: the header shows only beside the list. Where the pane covers the list
+   * ({@link InboxSplit}'s `open` under 48rem) the page's own bar holds the place and the actions.
+   * @default "always"
+   */
+  header?: "always" | "beside";
+  /**
    * `page`: the body scrolls, the record centred at 720px with the page's padding. `fill`: the
    * record (a thread with its own composer) fills the body and scrolls itself.
    * @default "page"
@@ -2046,6 +2066,7 @@ export function InboxDetailPane({
   actions,
   stepper,
   trailing,
+  header = "always",
   body = "page",
   empty,
   "aria-label": label = "Opened item",
@@ -2068,7 +2089,12 @@ export function InboxDetailPane({
       {...props}
     >
       {open ? (
-        <header className="flex h-12 shrink-0 items-center gap-1.5 ps-6 pe-3">
+        <header
+          className={cn(
+            "flex h-12 shrink-0 items-center gap-1.5 ps-6 pe-3",
+            header === "beside" && "@max-3xl/inbox-split:hidden",
+          )}
+        >
           <nav
             aria-label="Breadcrumb"
             className="min-w-0 flex-1 text-small text-muted-foreground"

@@ -1740,3 +1740,55 @@ test("at 200% text a phone-width list of files never scrolls sideways, with the 
     await screen.unmount();
   }
 });
+
+/* The fit is measured, and each step of it is a second render before paint. */
+test("columns and rows written inline keep the fit: re-rendering the host fits nothing again", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const people = [
+    { id: "a", name: "Ada", code: "REGENT-DOWNLIGHT-2700K-TRIAC-WHITE-0001" },
+    { id: "b", name: "Bea", code: "REGENT-DOWNLIGHT-4000K-DALI2-BLACK-0002" },
+  ];
+  let fits = 0;
+  let renders = 0;
+  let codeWidth = 80;
+  const Host = () => (
+    <React.Profiler
+      id="list"
+      onRender={(_, phase) => {
+        renders += 1;
+        if (phase === "nested-update") fits += 1;
+      }}
+    >
+      <div style={{ width: 420 }}>
+        <DataList
+          columns={[
+            { key: "name", header: "Name", minWidth: 200 },
+            { key: "code", header: "Code", minWidth: codeWidth },
+            { key: "note", header: "Note", minWidth: 80, render: () => "Ok" },
+          ]}
+          data={people.filter(() => true)}
+          getRowId={(person) => person.id}
+        />
+      </div>
+    </React.Profiler>
+  );
+  const screen = await render(<Host />);
+  const merged = () =>
+    screen.container.querySelectorAll('[data-slot="data-list-merged"]').length;
+  // The codes outgrow their 80px, so the measured fit folds columns away.
+  await expect.poll(merged).toBeGreaterThan(0);
+  const settled = merged();
+  fits = 0;
+  renders = 0;
+  for (let i = 0; i < 10; i++) await screen.rerender(<Host />);
+  expect(renders).toBeGreaterThanOrEqual(10);
+  expect(fits).toBe(0);
+  expect(merged()).toBe(settled);
+  // A column that asks for a different width is a different layout, and fits again.
+  codeWidth = 90;
+  await screen.rerender(<Host />);
+  expect(fits).toBeGreaterThan(0);
+});

@@ -954,6 +954,28 @@ export function messagePartsTurnSummary(): ReactNode {
   );
 }
 
+/** The first part of the reply is done and the model is thinking again: the line is back. */
+export function messagePartsTurnThinkingAgain(): ReactNode {
+  const [message] = useState(() => ({
+    ...liveTurn(),
+    parts: [
+      ...WORK,
+      {
+        type: "text",
+        text: "**Halonix** and **Wipro Lighting** are the closest to Regent: both sell commercial downlights through distributors in the same cities. I'll check Surya Roshni next.",
+        state: "done",
+      },
+    ],
+  }));
+  return (
+    <Wrapper className="items-start justify-start bg-background">
+      <div className="w-full max-w-180">
+        <MessageParts message={message} live onStop={() => {}} />
+      </div>
+    </Wrapper>
+  );
+}
+
 export function messagePartsTurnVerbose(): ReactNode {
   return (
     <Wrapper className="items-start justify-start bg-background">
