@@ -1,10 +1,10 @@
-// @vegastack thread-message@0.187.0 sha256-SM2VPeMt6rkyHhnsCj7DoMnUPaTP9+hrVwVSa5nA2LY=
+// @vegastack thread-message@0.188.0 sha256-hWy+iMWRauhQ9ubefxgxjMAppV+2Hf+eoKyGnwzy5Co=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowDown, Clock3, Pencil, Quote, RotateCcw, X } from "lucide-react";
+import { ArrowDown, Clock3, Pencil, Quote, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -14,16 +14,15 @@ import {
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
 import { FileTile } from "@/components/ui/file-tile";
-import { CopyButton } from "@/components/ui/copy-button";
-import {
-  markdownAsShown,
-  useInlineChipResolver,
-  useShownText,
-} from "@/components/ui/inline-chip";
+import { useShownText } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
-import { MessageScrollerButton } from "@/components/ui/message-scroller";
+import {
+  MessageScrollerButton,
+  MessageScrollerProvider,
+} from "@/components/ui/message-scroller";
+import { ReplyRow } from "@/components/ui/message-parts";
+import type { UseStickToBottomResult } from "@/components/ui/use-stick-to-bottom";
 import type { Person } from "@/components/ui/person-avatar";
-import { ReactionAdd } from "@/components/ui/reactions";
 import {
   useDateFormat,
   useDateTimeNow,
@@ -40,8 +39,7 @@ import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
  * ThreadMessage — a person's message in a thread. Your own sit on the right in a soft tint of the
  * agent's own colour (COL-35, decision 71); other people's on the left under their name, on the
  * quiet muted ground. AgentScope sets that colour for everything inside a thread.
- * ThreadReplyActions (old, merged into `ReplyRow`) are an agent reply's actions, QuotedReplyChip the
- * composer's chip for a quoted reply, and ThreadDayDivider the day that stays in view while the
+ * QuotedReplyChip is the composer's chip for a quoted reply, and ThreadDayDivider the day that stays in view while the
  * thread scrolls.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -136,11 +134,6 @@ export interface ThreadMessageProps {
   typeScale?: "default" | "chat";
   /** Lines shown before the message fades, in its own tint, into "Show more". @default 9 */
   clampLines?: number;
-  /**
-   * @deprecated Use `clampLines`; read when `clampLines` is not set. Removed in R2 (DS-3.11).
-   * @default undefined
-   */
-  maxLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
@@ -181,8 +174,7 @@ function ThreadMessage({
   files,
   onOpenFile,
   typeScale = "chat",
-  clampLines: clampLinesProp,
-  maxLines,
+  clampLines = 9,
   onEdit,
   time,
   queued = false,
@@ -190,13 +182,11 @@ function ThreadMessage({
   mentionHref,
   className,
 }: ThreadMessageProps) {
-  const clampLines = clampLinesProp ?? maxLines ?? 9;
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [fullHeight, setFullHeight] = React.useState<number | null>(null);
   const bodyId = React.useId();
-  const chipResolver = useInlineChipResolver();
   const own = side === "own";
   const chat = typeScale === "chat";
 
@@ -390,127 +380,38 @@ function ThreadMessage({
             </>
           ) : null}
         </p>
-      ) : (
-        // Under the bubble, 6 below it, the glyphs flush with its edge; shown on hover or focus
-        // inside the turn gap, so it never reserves a row.
-        <div
-          data-slot="thread-message-actions"
+      ) : text.trim() || (own && (onEdit || time != null)) ? (
+        // The replies' own row: 6 under the bubble, its glyphs flush with its edge. It shows in the
+        // turn gap and gives its 34px back, so it never reserves a row.
+        <ReplyRow
+          align={own ? "end" : "start"}
+          label="Message actions"
+          time={own ? time : undefined}
+          text={text}
           className={cn(
-            "absolute top-full flex items-center gap-0.5 pt-1.5 text-xs text-muted-foreground opacity-0 transition-opacity duration-instant group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
-            own ? "end-0 -me-1.5" : "start-0 -ms-1.5",
+            "-mb-8.5",
+            // For this message alone: it may stand inside an answer, whose row shows for the answer.
+            "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
           )}
         >
-          {own && time != null ? (
-            <span className="me-1 tabular-nums">{time}</span>
-          ) : null}
-          {text.trim() ? (
-            <CopyButton
-              value={markdownAsShown(text, chipResolver)}
-              variant="ghost"
-              size="icon-sm"
-              copyLabel="Copy message"
-            />
-          ) : null}
           {own && onEdit ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Edit message"
-              onClick={onEdit}
-            >
-              <Pencil aria-hidden="true" strokeWidth={1.5} />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Edit message"
+                    onClick={onEdit}
+                  />
+                }
+              >
+                <Pencil aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>Edit</TooltipContent>
+            </Tooltip>
           ) : null}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Props accepted by `ThreadReplyActions`.
- * @deprecated Use `ReplyRowProps` from message-parts (DS-2.38); retires in R2.
- */
-export interface ThreadReplyActionsProps extends Omit<
-  React.ComponentProps<"div">,
-  "children"
-> {
-  /** The reply's text, as Markdown, for Copy. */
-  text: string;
-  /** React with an emoji. @default undefined */
-  onReact?: (emoji: string) => void;
-  /** Quote the reply into the composer (`QuotedReplyChip`). @default undefined */
-  onQuote?: () => void;
-  /** Try a reply that failed again; shown only on one that failed. @default undefined */
-  onRetry?: () => void;
-  /**
-   * Show only on hover or focus of the reply whose root carries `group/thread-reply` (always on
-   * touch); `false` keeps them in view.
-   * @default true
-   */
-  revealOnHover?: boolean;
-}
-
-/**
- * An agent reply's actions, in their fixed order: React, Copy, Quote, and Retry on a reply that
- * failed. The caller supplies the handlers; an action without one is left out. They show on hover
- * or focus of the reply (always on touch) when the reply's root carries `group/thread-reply`.
- *
- * @deprecated Merged into `ReplyRow` (message-parts, DS-2.38): Copy · Try again · 👍 · 👎 · ⋯ with
- * Quote and React; retires in R2.
- * @example
- * <div className="group/thread-reply">
- *   <MarkdownView>{reply.text}</MarkdownView>
- *   <ThreadReplyActions text={reply.text} onReact={react} onQuote={quote} />
- * </div>
- */
-function ThreadReplyActions({
-  text,
-  onReact,
-  onQuote,
-  onRetry,
-  revealOnHover = true,
-  className,
-  ...props
-}: ThreadReplyActionsProps) {
-  const chipResolver = useInlineChipResolver();
-  return (
-    <div
-      data-slot="thread-reply-actions"
-      className={cn(
-        "flex items-center gap-1 text-muted-foreground",
-        revealOnHover &&
-          "opacity-0 transition-opacity duration-instant group-focus-within/thread-reply:opacity-100 group-hover/thread-reply:opacity-100 pointer-coarse:opacity-100 has-aria-expanded:opacity-100",
-        className,
-      )}
-      {...props}
-    >
-      {onReact ? <ReactionAdd onSelect={onReact} label="React" /> : null}
-      <CopyButton
-        value={markdownAsShown(text, chipResolver)}
-        variant="ghost"
-        size="icon-xs"
-        copyLabel="Copy reply"
-      />
-      {onQuote ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Quote"
-          onClick={onQuote}
-        >
-          <Quote aria-hidden="true" strokeWidth={1.5} />
-        </Button>
-      ) : null}
-      {onRetry ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Try again"
-          onClick={onRetry}
-        >
-          <RotateCcw aria-hidden="true" strokeWidth={1.5} />
-        </Button>
+        </ReplyRow>
       ) : null}
     </div>
   );
@@ -547,15 +448,15 @@ export interface QuotedReplyChipProps extends Omit<
  * @deprecated Use `ComposerQuote` (`composer`), which wraps the quote inside the card instead of
  * cutting it to one line in the attachments row. Kept until the apps have moved.
  *
- * The composer's chip for a quoted reply, above the input inside `ChatComposer`: a leading bar,
+ * The composer's chip for a quoted reply, above the input inside `Composer`: a leading bar,
  * "Quoting <name>" and the reply's first words on one line, and × (Remove quote). The sent message
  * carries the quote as a Markdown blockquote; there is no chip in it.
  *
  * @example
- * <ChatComposer …>
+ * <Composer …>
  *   {quote ? <QuotedReplyChip author={scout} text={quote.text} onRemove={() => setQuote(null)} /> : null}
- *   <ChatComposerInput />
- * </ChatComposer>
+ *   <ComposerInput />
+ * </Composer>
  */
 function QuotedReplyChip({
   author,
@@ -707,33 +608,76 @@ export type ThreadJumpToLatestProps = Omit<
 > & {
   /** Messages that arrived below the reader's place since they scrolled up. @default 0 */
   count?: number;
+  /**
+   * `useStickToBottom`'s own answer, where the page or a plain box scrolls the thread: the button
+   * then shows by it, and needs no `MessageScroller` around it.
+   * @default undefined
+   */
+  atBottom?: boolean;
+  /** `useStickToBottom`'s own, with `atBottom`: goes to the end, smoothly. @default undefined */
+  scrollToBottom?: UseStickToBottomResult<
+    HTMLElement,
+    HTMLElement
+  >["scrollToBottom"];
 };
 
 /**
  * Jump to latest: the message scroller's end button as a glass pill, "↓ 3 new" (the arrow alone with
  * none new), centred 8px above the scroller's foot, where the composer starts. It is named "Jump to
  * latest, 3 new", shows while the reader is away from the end and goes at it. Put it inside
- * `MessageScroller`.
+ * `MessageScroller`, or give it what `useStickToBottom` returns where something else scrolls; in a
+ * `ComposerDock`, at any depth, it stands 8px over the composer.
  *
  * @example
  * <MessageScroller>
  *   <MessageScrollerViewport>…</MessageScrollerViewport>
  *   <ThreadJumpToLatest count={unseen} />
  * </MessageScroller>
+ *
+ * @example
+ * const { attachContent, atBottom, scrollToBottom } = useStickToBottom({ scroller: "page" });
+ * <ComposerDock>
+ *   <ThreadJumpToLatest count={unseen} atBottom={atBottom} scrollToBottom={scrollToBottom} />
+ *   <Composer />
+ * </ComposerDock>
  */
 function ThreadJumpToLatest({
   count = 0,
+  atBottom,
+  scrollToBottom,
   className,
+  onClick,
   ...props
 }: ThreadJumpToLatestProps) {
-  const label = count > 0 ? `Jump to latest, ${count} new` : "Jump to latest";
-  return (
+  const own = atBottom !== undefined;
+  const button = (
     <MessageScrollerButton
-      direction="end"
+      aria-label={count > 0 ? `Jump to latest, ${count} new` : "Jump to latest"}
       size={count > 0 ? "sm" : "icon-sm"}
-      aria-label={label}
       data-count={count > 0 ? count : undefined}
       className={cn("gap-1", className)}
+      {...(own
+        ? {
+            "data-active": !atBottom,
+            inert: atBottom,
+            tabIndex: atBottom ? -1 : 0,
+            // On the button itself: the scroller's part hears a press only while its own engine
+            // has somewhere to go, and here there is none.
+            render: (
+              <Button
+                variant="ghost"
+                size={count > 0 ? "sm" : "icon-sm"}
+                onClick={(event) => {
+                  onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+                  if (event.defaultPrevented) return;
+                  // Focus is not left on a button that goes.
+                  event.currentTarget.blur();
+                  scrollToBottom?.({ behavior: "smooth" });
+                }}
+              />
+            ),
+          }
+        : { onClick })}
       {...props}
     >
       <ArrowDown aria-hidden="true" />
@@ -744,12 +688,17 @@ function ThreadJumpToLatest({
       ) : null}
     </MessageScrollerButton>
   );
+  // The part reads a scroller's engine; an empty one of its own says nothing.
+  return own ? (
+    <MessageScrollerProvider>{button}</MessageScrollerProvider>
+  ) : (
+    button
+  );
 }
 
 export {
   AgentScope,
   ThreadMessage,
-  ThreadReplyActions,
   QuotedReplyChip,
   ThreadDayDivider,
   ThreadJumpToLatest,

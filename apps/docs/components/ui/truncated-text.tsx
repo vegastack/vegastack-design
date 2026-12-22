@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.186.0 sha256-pKk7lDzArjIdijnGO86RQwARISK5Cz9PXIRwqVjFhBM=
+// @vegastack truncated-text@0.188.0 sha256-z0L8KM31TlKVxJHDoZ1mlBVC/hkbrnanprmFwOdzQrg=
 
 "use client";
 

@@ -137,6 +137,36 @@ export function versionListByDay(): ReactNode {
   );
 }
 
+/** One line per version, for a small menu: the name or "Current", then the length and the time. */
+export function versionListLine(): ReactNode {
+  const [selected, setSelected] = React.useState("c4");
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-72 rounded-card border border-border bg-popover p-1">
+        <VersionList
+          layout="line"
+          heading="Versions"
+          headingHidden
+          versions={[
+            {
+              id: "c4",
+              author: null,
+              at: NOW - HOUR / 120,
+              kind: "auto",
+              summary: "0:48",
+            },
+            ...CLIP_VERSIONS,
+          ]}
+          currentId="c4"
+          selectedId={selected}
+          onSelect={setSelected}
+          now={NOW}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** A clip's versions: the last 10, previewed before one is restored. */
 const CLIP_VERSIONS: VersionItem[] = [
   {

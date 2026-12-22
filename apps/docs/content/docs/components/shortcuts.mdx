@@ -114,17 +114,17 @@ tokens to `TooltipContent shortcut`, which draws the same `Kbd` chips.
 
 ### Layers
 
-A dialog, sheet or full-screen view that has its own keys wraps its content in `ShortcutLayer`.
+A dialog, drawer or full-screen view that has its own keys wraps its content in `ShortcutLayer`.
 While it is active only its bindings fire; the page's stand down and come back when it closes.
 Bindings marked `global` (⌘K) fire in every layer. Without a layer, the page's bindings still stand
 down while any modal dialog is open or focus is in a menu, listbox, tree or grid.
 
 ```tsx
-<SheetContent>
+<DrawerContent>
   <ShortcutLayer>
     <TaskSheetShortcuts />
   </ShortcutLayer>
-</SheetContent>
+</DrawerContent>
 ```
 
 ### A ⌘K "Shortcuts" section

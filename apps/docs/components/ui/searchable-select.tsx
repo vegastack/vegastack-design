@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.186.0 sha256-NfEZMJZR/CvFRU93gGgroUqu4WbtHS2nCl3zBYvi3TA=
+// @vegastack searchable-select@0.188.0 sha256-KQHM/qQw6DUDX0vwitmixjZBkUPF0YhHQN2MQsRCxAg=
 
 "use client";
 
@@ -355,8 +355,8 @@ export interface SearchableSelectProps<
   flat?: boolean;
   /**
    * Show the whole selected value: the trigger grows a line at a time from its fixed height
-   * instead of cutting the value off, and a long option wraps in the list rather than running out
-   * of the panel. For a long user-entered name — a product, a task, a company — in a dialog,
+   * instead of cutting the value off, and a long option wraps in the list, above its description too,
+   * rather than running out of the panel. For a long user-entered name — a product, a task, a company — in a dialog,
    * sheet or popover. A long unbroken word breaks anywhere. The person contract's one-line name
    * and email are unchanged.
    * @default false
@@ -912,7 +912,12 @@ export function SearchableSelect<
       >
         {description !== undefined ? (
           <ItemContent>
-            <ItemTitle>{main}</ItemTitle>
+            {/* `wrap`: the whole name, on the lines it needs, so names that differ at the end do. */}
+            <ItemTitle
+              className={wrap ? "wrap-anywhere whitespace-normal" : undefined}
+            >
+              {main}
+            </ItemTitle>
             <ItemDescription>{description}</ItemDescription>
           </ItemContent>
         ) : (
@@ -1145,7 +1150,8 @@ export function SearchableSelect<
           className={cn(
             "w-(--anchor-width) p-0",
             // A person list (name over email) gets room so neither line truncates.
-            itemToSecondaryLabel && "min-w-72",
+            itemToSecondaryLabel &&
+              "min-w-[min(100vw,var(--available-width,100vw),--spacing(72))]",
             contentClassName,
           )}
         >

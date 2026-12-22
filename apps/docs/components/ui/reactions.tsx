@@ -1,4 +1,4 @@
-// @vegastack reactions@0.187.0 sha256-fnd+h6wU7kbfSu44pM2envUVBGM2IF7R6S7L1qPBeMo=
+// @vegastack reactions@0.188.0 sha256-6W+gGrzZF5SbuVnYgI7TnPKY28I21e6X7YTgwVPmwvc=
 
 "use client";
 
@@ -321,7 +321,7 @@ export interface FeedbackChoicesProps {
 /**
  * `FeedbackChoices` — the thumbs-down under a reply and the menu it opens, in this order: Not
  * accurate, Didn't follow instructions, Too long, Other. Other continues in the same menu with
- * "What went wrong?", a note and Send (`RespondStep`). While it sends the menu is `aria-busy`; a
+ * "What went wrong?", a note and Send (`AnswerStep`). While it sends the menu is `aria-busy`; a
  * failure shows a line and keeps the menu open with what was typed.
  *
  * @example

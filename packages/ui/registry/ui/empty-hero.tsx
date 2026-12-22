@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.186.0 sha256-gBOKTG8E1mP8tttuWgLxWtajlM3WV5y0+VUE8CjfnlU=
+// @vegastack empty-hero@0.188.0 sha256-P5TJqiq6Bmp9dYJQMZ/3PKqpj+eHD02B36NJtDJRynA=
 
 "use client";
 
@@ -153,8 +153,7 @@ const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
   ],
 };
 
-/** Props accepted by `EmptyHeroMark`. */
-export interface EmptyHeroMarkProps extends Omit<
+interface HeroMarkProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
@@ -174,22 +173,14 @@ export interface EmptyHeroMarkProps extends Omit<
   draw?: boolean;
 }
 
-/**
- * `EmptyHeroMark` — one of `EmptyHero`'s dot-matrix marks on its own (decorative): 11 × 11 dots, the
- * lit ones in ink, the rest a faint grid.
- *
- * @deprecated Use `Empty` with `art` (an illustration of the sketch set). Retired in R2 (DS-2.24).
- * @example
- * <EmptyHeroMark mark="tasks" />
- * <EmptyHeroMark mark="inbox" size="sm" draw />
- */
-export function EmptyHeroMark({
+/** One of the hero's dot-matrix marks: 11 × 11 dots, the lit ones in the ink (decorative). */
+function HeroMark({
   mark,
   size = "default",
   draw = false,
   className,
   ...props
-}: EmptyHeroMarkProps) {
+}: HeroMarkProps) {
   const rows = MARKS[mark];
   return (
     <div
@@ -318,7 +309,7 @@ function FirstViewMark({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
   return (
-    <EmptyHeroMark
+    <HeroMark
       mark={mark}
       draw={phase === "draw"}
       className={cn("mb-2", phase === "reading" && "invisible")}
@@ -358,7 +349,7 @@ export function EmptyHero({
       drawIn ? (
         <FirstViewMark mark={mark as EmptyHeroMarkName} drawIn={drawIn} />
       ) : (
-        <EmptyHeroMark mark={mark as EmptyHeroMarkName} className="mb-2" />
+        <HeroMark mark={mark as EmptyHeroMarkName} className="mb-2" />
       )
     ) : (
       (mark as React.ReactNode)

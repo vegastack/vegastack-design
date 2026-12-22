@@ -479,4 +479,14 @@ test("the default ladder: now, 5m, 3h, Yesterday, a weekday, 15 Dec, 15 Dec 2025
     <RelativeTime date={NOW - 5 * 60_000} now={NOW} title={false} />,
   );
   await expect.element(screen.getByText("5m")).toBeVisible();
+  // The deprecated `minimal` reads it too, never a bare "20h" or "3d".
+  const old = await render(
+    <RelativeTime
+      date={NOW - 20 * 3_600_000}
+      now={NOW}
+      format="minimal"
+      title={false}
+    />,
+  );
+  await expect.element(old.getByText("Yesterday")).toBeVisible();
 });

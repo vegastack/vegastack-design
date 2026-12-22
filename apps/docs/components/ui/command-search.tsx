@@ -1,4 +1,4 @@
-// @vegastack command-search@0.186.0 sha256-YOqFubcueqWfEuWcJgyTsvfOigl7/lP6fh1wOJABTqE=
+// @vegastack command-search@0.188.0 sha256-HPQvqa80EWodahhcP4lqC4uvJU2kh9NOIZCr5bozhnk=
 
 "use client";
 

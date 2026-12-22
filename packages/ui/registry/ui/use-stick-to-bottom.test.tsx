@@ -14,6 +14,8 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "./message-scroller";
+import { ComposerDock } from "./composer";
+import { ThreadJumpToLatest } from "./thread-message";
 import { isAtScrollBottom, useStickToBottom } from "./use-stick-to-bottom";
 
 type Controls = {
@@ -279,4 +281,57 @@ test("page mode: the page's own scroller follows, lets go on scroll up, and atBo
   controls.current!.send();
   await expect.poll(() => isAtScrollBottom(pageEl, 4)).toBe(true);
   await expect.poll(flag).toBe("true");
+});
+
+test("with useStickToBottom, Jump to latest shows away from the end, goes there, and stands over the dock at any depth", async () => {
+  function Page() {
+    const { attachViewport, attachContent, atBottom, scrollToBottom } =
+      useStickToBottom<HTMLDivElement, HTMLDivElement>();
+    return (
+      <div
+        ref={attachViewport}
+        data-testid="page"
+        style={{ height: 300, width: 390, overflowY: "auto" }}
+      >
+        <div ref={attachContent}>
+          <div style={{ height: 1200, paddingBottom: "var(--composer-dock)" }}>
+            Messages
+          </div>
+        </div>
+        <ComposerDock>
+          <div className="contents">
+            <ThreadJumpToLatest
+              count={3}
+              atBottom={atBottom}
+              scrollToBottom={scrollToBottom}
+            />
+          </div>
+          <div style={{ height: 60 }} />
+        </ComposerDock>
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const scroller = screen.getByTestId("page").element() as HTMLElement;
+  const jump = screen.container.querySelector<HTMLButtonElement>(
+    '[data-slot="message-scroller-button"]',
+  )!;
+  const left = () =>
+    scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  scroller.scrollTop = scroller.scrollHeight;
+  await expect.poll(() => jump.dataset.active).toBe("false");
+  expect(jump.inert).toBe(true);
+
+  scroller.dispatchEvent(new WheelEvent("wheel", { deltaY: -500 }));
+  scroller.scrollTop = 200;
+  await expect.poll(() => jump.dataset.active).toBe("true");
+  expect(jump.inert).toBe(false);
+  await expect.poll(() => jump.getAnimations().length).toBe(0);
+  const dock = scroller.querySelector('[data-slot="composer-dock"]')!;
+  expect(
+    dock.getBoundingClientRect().top - jump.getBoundingClientRect().bottom,
+  ).toBe(8);
+  await screen.getByRole("button", { name: "Jump to latest, 3 new" }).click();
+  await expect.poll(left, { timeout: 3000 }).toBeLessThanOrEqual(1);
+  await expect.poll(() => jump.dataset.active).toBe("false");
 });

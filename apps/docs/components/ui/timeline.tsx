@@ -1,4 +1,4 @@
-// @vegastack timeline@0.186.0 sha256-Jwxdb9gP3SmZJGsxysynQFkSEl2Qwi1tGq6ukeYtDYc=
+// @vegastack timeline@0.188.0 sha256-wQDIAZKyxhbqQgMElUQ2MYk3rju8CDsuLLL8ED9IquI=
 
 "use client";
 

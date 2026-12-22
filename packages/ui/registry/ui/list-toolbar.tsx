@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.186.0 sha256-54Ok5ObQ7ht3S8VD4NiNJ19LccGkoWFm2tK/tLaNjmI=
+// @vegastack list-toolbar@0.188.0 sha256-HlFyi6dgh0JsKB94TfQUy9DlLY4GldJTSalcICSvB0s=
 
 "use client";
 
@@ -65,9 +65,10 @@ primary is never in the page bar). Scope tabs (or a table's saved views) sit in 
 it, and the filter row of chips opens UNDER it from the Filter tool. A tool renders only when the
 page passes it something to do.
 
-The row never wraps. It measures its own width and gives way in a fixed order: the search
+The row measures its own width and gives way in a fixed order: the search
 shrinks, Layout and then Sort move into Display, the search becomes an icon, and a table's
-undo/redo move into ⋯. Filter, Display and ⋯ never go. On a phone every tool's popover is a bottom
+undo/redo move into ⋯. Filter, Display and ⋯ never go. Only when that still isn't enough (large
+text on a phone) does the primary button move to a line of its own, its label whole. On a phone every tool's popover is a bottom
 sheet.
 --- */
 
@@ -271,8 +272,8 @@ export interface ListToolbarProps extends Omit<
   "children"
 > {
   /**
-   * The row ABOVE the toolbar: scope `Tabs` (`TabsList overflow="menu"`), `RouteTabs`
-   * (`overflow="menu"`) or a table's `ViewTabs`. At most one. It folds into a dropdown on its own
+   * The row ABOVE the toolbar: `ScopeTabs`, `Tabs` (`TabsList overflow="menu"`)
+   * or a table's `ViewTabs`. At most one. It folds into a dropdown on its own
    * when it does not fit.
    * @default undefined
    */
@@ -716,7 +717,7 @@ export function ListToolbarMenu({
  * ListToolbar
  * ----------------------------------------------------------------------------------------------*/
 
-/** Fixed metrics the collapse arithmetic uses (px). */
+/** Fixed metrics the collapse arithmetic uses (px at a 16px root, scaled with the text size). */
 const METRICS = {
   /** Between the search and the tools, and between the right zone's parts. */
   gap: 8,
@@ -857,6 +858,8 @@ export function ListToolbar({
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const widths = React.useRef<Record<string, number>>({});
   const [level, setLevel] = React.useState(0);
+  /** Everything is folded and the row is still too narrow: the primary takes the next line. */
+  const [wrapped, setWrapped] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const frozen = React.useRef(false);
   const hasDisplay = display != null;
@@ -875,34 +878,40 @@ export function ListToolbar({
     if (!row) return;
     const available = row.clientWidth;
     const cache = widths.current;
+    const scale =
+      (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) /
+      16;
+    const tool = icon * scale;
+    const toolGap = METRICS.toolGap * scale;
+    const gap = METRICS.gap * scale;
     const read = (slot: string, fallback: number) => {
       const node = row.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
       if (node && node.offsetWidth > 0) cache[slot] = node.offsetWidth;
       return cache[slot] ?? fallback;
     };
-    const filterWidth = hasFilter ? read("list-toolbar-filter", icon) : 0;
+    const filterWidth = hasFilter ? read("list-toolbar-filter", tool) : 0;
     const stateWidth = hasState ? read("list-toolbar-state", 96) : 0;
     const primaryWidth = hasPrimary ? read("list-toolbar-primary", 96) : 0;
     const editWidth =
-      editCount > 0 ? editCount * icon + (editCount - 1) * METRICS.toolGap : 0;
+      editCount > 0 ? editCount * tool + (editCount - 1) * toolGap : 0;
     const need = (lvl: number) => {
       const tools: number[] = [];
       if (hasFilter) tools.push(filterWidth);
-      if (hasSort && !(lvl >= 2 && hasDisplay)) tools.push(icon);
-      if (hasLayout && !(lvl >= 1 && hasDisplay)) tools.push(icon);
-      if (hasDisplay) tools.push(icon);
-      if (hasMore || (editCount > 0 && lvl >= 4)) tools.push(icon);
+      if (hasSort && !(lvl >= 2 && hasDisplay)) tools.push(tool);
+      if (hasLayout && !(lvl >= 1 && hasDisplay)) tools.push(tool);
+      if (hasDisplay) tools.push(tool);
+      if (hasMore || (editCount > 0 && lvl >= 4)) tools.push(tool);
       const parts = [
         tools.reduce((sum, w) => sum + w, 0) +
-          Math.max(0, tools.length - 1) * METRICS.toolGap,
+          Math.max(0, tools.length - 1) * toolGap,
       ];
-      if (hasSearch) parts.push(lvl >= 3 ? icon : METRICS.search);
-      if (editCount > 0 && lvl < 4) parts.push(editWidth + 1 + METRICS.gap);
+      if (hasSearch) parts.push(lvl >= 3 ? tool : METRICS.search * scale);
+      if (editCount > 0 && lvl < 4) parts.push(editWidth + 1 + gap);
       if (stateWidth && lvl < 4) parts.push(stateWidth);
       if (primaryWidth) parts.push(primaryWidth);
       return (
         parts.reduce((sum, w) => sum + w, 0) +
-        Math.max(0, parts.filter((w) => w > 0).length - 1) * METRICS.gap
+        Math.max(0, parts.filter((w) => w > 0).length - 1) * gap
       );
     };
     let next = MAX_LEVEL;
@@ -916,6 +925,7 @@ export function ListToolbar({
     // not flip back mid-edit; a narrowing row still collapses further.
     if (frozen.current) next = Math.max(next, 3);
     setLevel(next);
+    setWrapped(primaryWidth > 0 && need(MAX_LEVEL) > available + 0.5);
   }, [
     editCount,
     hasDisplay,
@@ -1256,6 +1266,7 @@ export function ListToolbar({
         data-slot="list-toolbar"
         data-size={size}
         data-level={level}
+        data-wrapped={wrapped ? "" : undefined}
         className={cn(
           "@container/list-toolbar flex w-full min-w-0 flex-col gap-2",
           className,
@@ -1265,7 +1276,7 @@ export function ListToolbar({
         {tabs != null ? (
           <div
             data-slot="list-toolbar-tabs"
-            // Its own row: the tab control (Tabs, RouteTabs, ViewTabs) fills it and folds into a
+            // Its own row: the tab control (ScopeTabs, Tabs, ViewTabs) fills it and folds into a
             // dropdown by itself when it does not fit. The page rhythm: 12px from the tabs (their
             // line indicator) to the toolbar row, 8px from the toolbar row to the filter row.
             className="flex w-full min-w-0 items-center pb-1 *:min-w-0 *:flex-1"
@@ -1282,14 +1293,18 @@ export function ListToolbar({
             "relative flex w-full min-w-0 items-center gap-2",
             // A compact row's search folded to its icon is a 28px tool like the rest.
             compact
-              ? "h-7 [&_[data-slot=list-toolbar-search-toggle]]:size-7"
-              : "h-8",
+              ? "[&_[data-slot=list-toolbar-search-toggle]]:size-7"
+              : undefined,
+            wrapped ? "flex-wrap" : compact ? "h-7" : "h-8",
           )}
         >
           {searchField}
           <div
             data-slot="list-toolbar-tools"
-            className="ms-auto flex shrink-0 items-center gap-2"
+            // Wrapped, its parts are the row's own, so the primary alone takes the next line.
+            className={
+              wrapped ? "contents" : "ms-auto flex shrink-0 items-center gap-2"
+            }
           >
             {state != null && level < 4 ? (
               <div
@@ -1307,7 +1322,10 @@ export function ListToolbar({
             {editTools}
             <div
               data-slot="list-toolbar-cluster"
-              className="flex shrink-0 items-center gap-1"
+              className={cn(
+                "flex shrink-0 items-center gap-1",
+                wrapped && "ms-auto max-w-full flex-wrap justify-end",
+              )}
             >
               {filterTool}
               {sortTool}
@@ -1321,6 +1339,7 @@ export function ListToolbar({
                 className={cn(
                   "flex shrink-0 items-center",
                   compact ? "*:h-7" : "*:h-8",
+                  wrapped && "ms-auto max-w-full",
                 )}
               >
                 {primary}

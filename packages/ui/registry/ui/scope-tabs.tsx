@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.186.0 sha256-Uqm1NBWs5tJmM2d8PEWFTf6RlJ6nDeJP8tqUN8JVrkA=
+// @vegastack scope-tabs@0.188.0 sha256-wgSltJcVb6ezLhKjTTkZad9UQj4da4CqeBFJZL0ZMek=
 
 "use client";
 
@@ -36,7 +36,7 @@ import { useOverflow } from "@/components/ui/use-overflow";
 /* ---
 `ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
 All"), a record's own tabs ("Overview · Tasks · Files") and a table's saved views. It replaces
-`RouteTabs`, `ViewTabs` and `TabsList overflow="menu"`. The phone draws the same control with the
+`ViewTabs` and `TabsList overflow="menu"`. The phone draws the same control with the
 same props (`AppScopeTabs`).
 
 It takes one list of items and has two modes. `mode="links"` (the default when every item has an

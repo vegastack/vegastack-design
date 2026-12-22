@@ -1,4 +1,4 @@
-// @vegastack transcript@0.186.0 sha256-Yj+MGBJbGEQ/2GZ/tIPywY5V79K+tv0KcjyI+oelehw=
+// @vegastack transcript@0.188.0 sha256-2q9Sr24J1GB8WQaP6Rm8bLmzszVtmbhMUmDJiFASyfA=
 
 "use client";
 
@@ -29,7 +29,10 @@ import {
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
+import {
+  useMediaQuery,
+  usePrefersReducedMotion,
+} from "@/components/ui/use-media-query";
 
 /* ---
 Transcript (DS-49) is a THIN layer on MessageScroller's primitive, and it owns no scroll logic.
@@ -257,6 +260,26 @@ export interface TranscriptProps extends Omit<
    * @default undefined
    */
   reveal?: { id: string; key: number };
+  /**
+   * What stands beside a line (its comments), under it where the list is narrow; `null` for a line
+   * with none. Keep it referentially stable (`useCallback`) on a long transcript, as every line
+   * reads it.
+   * @default undefined
+   */
+  lineAside?: (segment: TranscriptSegment) => React.ReactNode;
+  /**
+   * One action on a line ("Comment on this line"), at the end of its first row: it shows on the
+   * line the pointer or the focus is on. `anchor` is the button, to open something beside it: once
+   * pressed it stays, out of sight, so what it opened keeps its place and can give the focus back.
+   * @default undefined
+   */
+  lineAction?: {
+    /** The button's accessible name. */
+    label: string;
+    /** Its icon. */
+    icon: React.ReactNode;
+    onSelect: (segment: TranscriptSegment, anchor: HTMLElement) => void;
+  };
   /** Names the scrollable transcript region. */
   "aria-label": string;
   /** `TranscriptSearch` (optional) and `TranscriptList`. */
@@ -665,11 +688,14 @@ export function Transcript({
   emptyState,
   backLabel = "Back to current line",
   reveal,
+  lineAside,
+  lineAction,
   "aria-label": label,
   className,
   children,
   ...props
 }: TranscriptProps) {
+  const coarse = useMediaQuery("(pointer: coarse)");
   const activeIndex = findActiveIndex(segments, currentTime);
   const activeId = activeIndex >= 0 ? segments[activeIndex]!.id : null;
 
@@ -903,7 +929,13 @@ export function Transcript({
           className={cn("flex min-h-0 flex-col", className)}
           {...props}
         >
-          {children}
+          <LineAsideContext.Provider value={lineAside}>
+            <LineActionContext.Provider value={lineAction}>
+              <LineActionAlways.Provider value={coarse}>
+                {children}
+              </LineActionAlways.Provider>
+            </LineActionContext.Provider>
+          </LineAsideContext.Provider>
           <Announcer />
         </div>
         <TranscriptFollow activeId={activeId} following={following} />
@@ -1005,6 +1037,56 @@ function Words({
   );
 }
 
+/** What stands beside a line and the action on it, read by the lines themselves, so a host's inline
+ *  handler never re-renders the list. */
+const LineAsideContext =
+  React.createContext<TranscriptProps["lineAside"]>(undefined);
+const LineActionContext =
+  React.createContext<TranscriptProps["lineAction"]>(undefined);
+/** On a touch screen, where nothing hovers, every line shows its action. */
+const LineActionAlways = React.createContext(false);
+
+function LineAside({ segment }: { segment: TranscriptSegment }) {
+  const aside = React.useContext(LineAsideContext)?.(segment);
+  if (aside == null || aside === false) return null;
+  return (
+    <div
+      data-slot="transcript-line-aside"
+      className="flex w-full min-w-0 flex-col gap-1.5 @lg/transcript:w-47 @lg/transcript:shrink-0"
+    >
+      {aside}
+    </div>
+  );
+}
+
+function LineAction({
+  segment,
+  shown,
+  onUsed,
+}: {
+  segment: TranscriptSegment;
+  shown: boolean;
+  onUsed: () => void;
+}) {
+  const action = React.useContext(LineActionContext);
+  if (!action) return null;
+  return (
+    <Button
+      data-slot="transcript-line-action"
+      variant="ghost"
+      size="icon-xs"
+      aria-label={action.label}
+      className={cn("ms-auto text-muted-foreground", !shown && "opacity-0")}
+      onClick={(event) => {
+        onUsed();
+        action.onSelect(segment, event.currentTarget);
+      }}
+    >
+      {action.icon}
+    </Button>
+  );
+}
+
 interface RowProps {
   segment: TranscriptSegment;
   activeStore: ActiveStore;
@@ -1052,6 +1134,13 @@ const TranscriptRow = React.memo(function TranscriptRow({
   );
   const words = needle || !ranges ? undefined : segment.words;
   const wordIndex = useWordIndex(wordStore, words, active);
+  // The line's action mounts on the line the pointer or the focus is on, not on hundreds of them;
+  // a line with nothing else to focus keeps it, or the keyboard could never reach it.
+  const [pointed, setPointed] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  // Once pressed it stays mounted: something may be open beside it, and gives the focus back to it.
+  const [used, setUsed] = React.useState(false);
+  const always = React.useContext(LineActionAlways) || (!seek && !onRename);
   return (
     <Item
       size="sm"
@@ -1059,13 +1148,21 @@ const TranscriptRow = React.memo(function TranscriptRow({
       data-slot="transcript-segment"
       aria-current={active ? "true" : undefined}
       highlighted={flashed}
-      className="flex-nowrap items-start [content-visibility:visible] aria-[current=true]:bg-muted"
+      // Narrow, what stands beside the line wraps under it.
+      className="items-start [content-visibility:visible] aria-[current=true]:bg-muted @lg/transcript:flex-nowrap"
+      onPointerEnter={() => setPointed(true)}
+      onPointerLeave={() => setPointed(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setFocused(false);
+      }}
       render={<MessageScrollerItem messageId={segment.id} />}
     >
-      <ItemContent className="min-w-0 gap-1">
+      <ItemContent className="min-w-0 basis-full gap-1 @lg/transcript:basis-0">
         <div
           data-slot="transcript-turn-header"
-          className="flex min-w-0 items-center gap-2"
+          className="flex min-h-6 min-w-0 items-center gap-2"
         >
           {active ? (
             <span data-slot="transcript-now-playing" className="sr-only">
@@ -1121,6 +1218,13 @@ const TranscriptRow = React.memo(function TranscriptRow({
               <span className="truncate">{speaker}</span>
             )}
           </ItemTitle>
+          {pointed || focused || always || used ? (
+            <LineAction
+              segment={segment}
+              shown={pointed || focused || always}
+              onUsed={() => setUsed(true)}
+            />
+          ) : null}
         </div>
         <p data-slot="transcript-text" className="text-sm text-foreground">
           {words?.length && ranges ? (
@@ -1134,6 +1238,7 @@ const TranscriptRow = React.memo(function TranscriptRow({
           )}
         </p>
       </ItemContent>
+      <LineAside segment={segment} />
     </Item>
   );
 });
@@ -1482,7 +1587,7 @@ export function TranscriptList({
         <MessageScrollerContent
           role="list"
           aria-busy={loading || undefined}
-          className="gap-0.5 p-1"
+          className="@container/transcript gap-0.5 p-1"
         >
           {rows}
         </MessageScrollerContent>

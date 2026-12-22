@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.186.0 sha256-d5gfc735mGhCl5LFf+HAomTiGkpEQn/KgQjbx8p3vAc=
+// @vegastack inline-chip@0.188.0 sha256-y6QWVd67dZT6lu+HbH1dSP0pSOKZ9gkkq9pNy3SQuwU=
 
 "use client";
 
@@ -198,7 +198,7 @@ export interface InlineChipState {
   /** A small tag after the label ("Canceled", "Duplicate"). @default undefined */
   status?: string;
   /**
-   * The record's own glyph in place of its kind's (a meeting's `MeetingIcon`: one person, a group,
+   * The record's own glyph in place of its kind's (a meeting's `RecordingIcon`: one person, a group,
    * or the spinner while it records). A finished task's check still wins. @default undefined
    */
   icon?: React.ReactElement;

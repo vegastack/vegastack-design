@@ -75,9 +75,8 @@ width the shell gives it, not the window's.
 
 The frame's DOM is the narrow order, so keyboard focus follows it at every width; wide, the column
 on the right is placed by the grid. For you today is drawn once at each width: at the column's end
-when wide, after My reports when narrow. Quick actions leave Home for the one Create menu
-(decision 62); the `quickActions` slot still draws under the Check-in card until the app stops
-passing it.
+when wide, after My reports when narrow. Quick actions live in the one Create menu
+(decision 62), not on Home.
 
 Your work is plain rows on the page, not a card: a state mark, the title and its status as words
 ("Needs you · reason"). Opening a row never changes its type: the title keeps 14/20 medium and the
@@ -95,7 +94,7 @@ two columns from 861px, so open the example full screen to see the desktop layou
   thought for the day.
 - Does not own: which cards there are, their words, answers or Snooze choices (the server serves
   them), the composer, or what an answer, a snooze or a thumbs-down does.
-- Compose with: `AnswerPair` and `RespondMenu` (a card's buttons), `SnoozeMenu` (its Snooze),
+- Compose with: `AnswerPair` and `AnswerMenu` (a card's buttons), `SnoozeMenu` (its Snooze),
   `ListError`, `PersonName` (My reports), `UndoToast` (after a card leaves).
 
 ## Anatomy
@@ -103,8 +102,7 @@ two columns from 861px, so open the example full screen to see the desktop layou
 <Anatomy name="home" />
 
 - `HomeFrame` — the layout: slots for the opening, the composer, the For you line, Your work, the
-  Check-in card, Today, My reports, For you today and the quote (`endQuote`); `quickActions` is
-  deprecated.
+  Check-in card, Today, My reports, For you today and the quote (`endQuote`).
 - `HomeOpening` — the date, the opening in body text (or the greeting as a heading) and who wrote it.
 - `HomeForYouCount` — "4 in For you" and an arrow, at the end of the Your work heading.
 - `WorkList` — Your work's surface, the "3 more waiting" count and the empty state; `labels.more`
@@ -182,7 +180,7 @@ shows the line, the facts (neighbours with the same label grouped), the buttons 
 
 ### The three button forms
 
-One or two answers are `AnswerPair`, the first filled; three or more are `RespondMenu`. Only an
+One or two answers are `AnswerPair`, the first filled; three or more are `AnswerMenu`. Only an
 open card shows buttons. Snooze sits beside the ⋯ menu, which holds Ask about this,
 then Not useful and Don't show this kind — the thumbs-down pair. A work card has no Less like this.
 

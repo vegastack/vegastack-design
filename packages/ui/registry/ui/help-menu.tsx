@@ -1,4 +1,4 @@
-// @vegastack help-menu@0.186.0 sha256-lC6QQLbrJD2fvwo4F6Q9swd33is6zBpEtqhed/Lx7Pg=
+// @vegastack help-menu@0.188.0 sha256-K0+A6VKSwMQyyqYFRo8Flcx58kz2r+wCrmtI7NR6mYg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -154,7 +154,7 @@ function linkElement(
  * its foot. The trigger is the Help button you pass, with the dot on it.
  *
  * @example
- * <GlobalBarTrailing>
+ * <TopBarTrailing>
  *   <HelpMenu
  *     trigger={<Button variant="ghost" size="icon-sm" aria-label={unread ? "Help (new updates)" : "Help"} className="relative"><CircleHelp />{unread ? <NotificationDot className="absolute top-0.5 end-0.5" /> : null}</Button>}
  *     whatsNewUnread={unread}
@@ -167,7 +167,7 @@ function linkElement(
  *       support: { href: "mailto:support@example.com" },
  *     }}
  *   />
- * </GlobalBarTrailing>
+ * </TopBarTrailing>
  */
 export function HelpMenu({
   links = {},

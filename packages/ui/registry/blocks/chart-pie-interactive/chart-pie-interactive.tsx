@@ -1,4 +1,4 @@
-// @vegastack chart-pie-interactive@0.186.0 sha256-X3RJbCXLIGx8hNphrZ+SPehXvC+Ri1EgbTSo4LzqX90=
+// @vegastack chart-pie-interactive@0.188.0 sha256-6+BQn0YefnD9HsFJhfrGB4yX2zo9gO+tFDvcuhAGmWk=
 
 "use client";
 

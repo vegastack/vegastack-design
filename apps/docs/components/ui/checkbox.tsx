@@ -1,4 +1,4 @@
-// @vegastack checkbox@0.186.0 sha256-Ruz6n56FG6V5LEGtSdFSqvnTj6SAB/vQn7ARVlBmIog=
+// @vegastack checkbox@0.188.0 sha256-+xNe68k70H47/v4WZJ3KHKvQuvcB4Gl9iGiT1aDLfT8=
 
 "use client";
 

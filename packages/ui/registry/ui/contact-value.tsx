@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.186.0 sha256-jnaEbfX4xS60du1+1++nGIf+B6W6M1frO/UK1LBycYk=
+// @vegastack contact-value@0.188.0 sha256-veDWtMVrwZOlYoFQ/MJYd83h5mD3Zw7fs9fk4HsHFK0=
 
 "use client";
 
@@ -125,7 +125,10 @@ function breakableEmail(email: string): React.ReactNode {
   const parts = email.split(/(?<=@)|(?=\.)/u);
   return parts.map((part, index) => (
     <React.Fragment key={index}>
-      {index > 0 ? <wbr /> : null}
+      {/* Only where the value wraps: in a truncating cell a break point would cut it short. */}
+      {index > 0 ? (
+        <wbr className="hidden in-data-[slot=property-value]:inline" />
+      ) : null}
       {part}
     </React.Fragment>
   ));

@@ -1,17 +1,8 @@
-// @vegastack status-pages-01@0.186.0 sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk=
-
-import { Lock } from "lucide-react";
+// @vegastack status-pages-01@0.188.0 sha256-izRj9MGOZZ/r93JbqiMmU1jz74E3+KWZV7TCoPzibwc=
 
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { cn } from "@vegastack/design";
+
+import { StatusPage } from "./status-page";
 
 /** Props for {@link ForbiddenPage}. */
 export interface ForbiddenPageProps {
@@ -29,8 +20,8 @@ export interface ForbiddenPageProps {
 }
 
 /**
- * The 403 page: an `Empty` whose title is the page's one `h1`, a decorative `Lock`, the one thing
- * the reader can do about it, and a way out.
+ * The 403 page: a closed door, the title as the page's one `h1`, the one thing the reader can do
+ * about it, and a way out.
  *
  * @example
  * // app/(app)/forbidden.tsx
@@ -43,21 +34,16 @@ export function ForbiddenPage({
   homeHref = "/",
 }: ForbiddenPageProps) {
   return (
-    <Empty className={cn(standalone ? "min-h-svh" : "min-h-[60svh]")}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Lock aria-hidden />
-        </EmptyMedia>
-        <EmptyTitle render={<h1 />}>
-          You don’t have access to this page
-        </EmptyTitle>
-        <EmptyDescription>Ask your admin if you need it.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
+    <StatusPage
+      standalone={standalone}
+      art="sketch-closed"
+      title="You don’t have access to this page"
+      description="Ask your admin if you need it."
+      actions={
         <a href={homeHref} className={buttonVariants()}>
           Go to Home
         </a>
-      </EmptyContent>
-    </Empty>
+      }
+    />
   );
 }

@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { HeroPanel } from "@/components/ui/hero-panel";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import { makeArtifacts } from "../../../../packages/ui/registry/blocks/make-01/components/make-artifacts";
-import { MakePrompt } from "../../../../packages/ui/registry/blocks/make-01/components/make-prompt";
+import { makeArtifacts } from "../../../../packages/ui/registry/blocks/start-page-01/components/make-artifacts";
+import { MakePrompt } from "../../../../packages/ui/registry/blocks/start-page-01/components/make-prompt";
 
 /** The neutral hero: the surface with grain, the prompt, and five real artifacts at one scale. */
 export function heroPanel(): ReactNode {

@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.187.0 sha256-n1eIzZr6+c5jILMBb7B2elBXN6WPwG06wSVhFBzK7pU=
+// @vegastack message-parts@0.188.0 sha256-AxVhaRS47TYGwZeLijYEpW5hCea7Aj5mzZzb52uZOno=
 
 "use client";
 
@@ -61,6 +61,11 @@ import { QUICK_REACTIONS } from "@/components/ui/reactions";
 import { SiteIcon } from "@/components/ui/source-list";
 import { Spinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
@@ -619,7 +624,7 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
 
 /**
  * Shown while the pointer is over the `Message` or focus is inside it, always on a touch screen —
- * `MessageActions reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
+ * `ReplyRow reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
  */
 const REVEAL_ON_HOVER =
   "opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
@@ -636,6 +641,22 @@ const REVEAL_ON_REPLY_HOVER =
 const ONE_ACTION =
   "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
 
+/** An icon-only action's word, on hover and focus. */
+function RowTip({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
  * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
@@ -643,7 +664,7 @@ const ONE_ACTION =
  * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
  * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
- * size a host's own button has.
+ * size a host's own button has, and its word is in its tooltip.
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
  * holds the writes while one is in flight.
  *
@@ -701,54 +722,66 @@ export function ReplyRow({
     >
       {align === "end" ? sent : null}
       {text?.trim() ? (
-        <CopyButton
-          value={markdownAsShown(text, chipResolver)}
-          variant="ghost"
-          size="icon-sm"
-          copyLabel="Copy"
-        />
+        <RowTip label="Copy">
+          <CopyButton
+            value={markdownAsShown(text, chipResolver)}
+            variant="ghost"
+            size="icon-sm"
+            copyLabel="Copy"
+          />
+        </RowTip>
       ) : null}
       {onRetry ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Try again"
-          disabled={pending}
-          onClick={onRetry}
-        >
-          <RotateCcw aria-hidden="true" />
-        </Button>
+        <RowTip label="Try again">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Try again"
+            disabled={pending}
+            onClick={onRetry}
+          >
+            <RotateCcw aria-hidden="true" />
+          </Button>
+        </RowTip>
       ) : null}
       {onRate ? (
         <>
-          <Toggle
-            size="sm"
-            aria-label="Helpful"
-            pressed={rating === "up"}
-            disabled={pending}
-            onPressedChange={(on) => onRate(on ? "up" : null)}
-          >
-            <ThumbsUp aria-hidden="true" />
-          </Toggle>
-          <Toggle
-            size="sm"
-            aria-label="Not helpful"
-            pressed={rating === "down"}
-            disabled={pending}
-            onPressedChange={(on) => onRate(on ? "down" : null)}
-          >
-            <ThumbsDown aria-hidden="true" />
-          </Toggle>
+          <RowTip label="Helpful">
+            <Toggle
+              size="sm"
+              aria-label="Helpful"
+              pressed={rating === "up"}
+              disabled={pending}
+              onPressedChange={(on) => onRate(on ? "up" : null)}
+            >
+              <ThumbsUp aria-hidden="true" />
+            </Toggle>
+          </RowTip>
+          <RowTip label="Not helpful">
+            <Toggle
+              size="sm"
+              aria-label="Not helpful"
+              pressed={rating === "down"}
+              disabled={pending}
+              onPressedChange={(on) => onRate(on ? "down" : null)}
+            >
+              <ThumbsDown aria-hidden="true" />
+            </Toggle>
+          </RowTip>
         </>
       ) : null}
       {children}
       {more ? (
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label="More" />}
-          >
-            <Ellipsis aria-hidden="true" />
-          </DropdownMenuTrigger>
+          <RowTip label="More">
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon-sm" aria-label="More" />
+              }
+            >
+              <Ellipsis aria-hidden="true" />
+            </DropdownMenuTrigger>
+          </RowTip>
           <DropdownMenuContent align="start" className="w-56">
             {onQuote ? (
               <DropdownMenuItem onClick={onQuote}>
@@ -1811,66 +1844,6 @@ export function MessageActivityResults({
         ))}
       </ul>
     </div>
-  );
-}
-
-// The old name, published beside the new one for one release (P43); it retires in R2 (DS-3.11).
-// It keeps today's shape: a container for the host's own buttons, its place held while hidden.
-
-/**
- * Props accepted by `MessageActions`.
- * @deprecated Use `ReplyRowProps` (DS-2.38); retires in R2.
- */
-export interface MessageActionsProps extends React.ComponentProps<"div"> {
-  /**
-   * `hover` — shown while the pointer is over the message or focus is inside it, and always on a
-   * touch screen. `always` — for the last message, where the next step is likely one of these.
-   * @default "hover"
-   */
-  reveal?: "hover" | "always";
-  /** Names the group of buttons. @default "Message actions" */
-  label?: string;
-}
-
-/**
- * One button style in the actions row, whatever size a host passes: every button in it (a `Button`,
- * `CopyButton` or `Toggle`, bare or inside a `TooltipTrigger` or `PopoverTrigger`, which rename its
- * `data-slot`) is a 24px square with a 14px icon, and 28px with a 16px icon on a coarse pointer or
- * below `sm`, so Copy, Retry, 👍 and 👎 always match. An icon given its own `size-*` class keeps it.
- */
-const ONE_BUTTON_SIZE =
-  "[&_button]:size-6 [&_button]:min-w-6 [&_button:not([hidden])]:px-0 [&_button]:rounded-segment [&_button_svg:not([class*='size-'])]:size-3.5 pointer-coarse:[&_button]:size-7 pointer-coarse:[&_button]:min-w-7 pointer-coarse:[&_button_svg:not([class*='size-'])]:size-4 max-sm:[&_button]:size-7 max-sm:[&_button]:min-w-7 max-sm:[&_button_svg:not([class*='size-'])]:size-4";
-
-/**
- * `MessageActions` — the host's own buttons in a row under the message, their place kept while
- * hidden. Merged into `ReplyRow`, which draws the row's actions itself.
- *
- * @deprecated Use `ReplyRow` (DS-2.38); retires in R2.
- * @example
- * <MessageActions>
- *   <Button size="icon-sm" variant="ghost" aria-label="Copy"><Copy aria-hidden /></Button>
- * </MessageActions>
- */
-export function MessageActions({
-  reveal = "hover",
-  label = "Message actions",
-  className,
-  ...props
-}: MessageActionsProps) {
-  return (
-    <div
-      data-slot="message-actions"
-      data-reveal={reveal}
-      role="group"
-      aria-label={label}
-      className={cn(
-        "flex min-w-0 items-center text-muted-foreground",
-        ONE_BUTTON_SIZE,
-        reveal === "hover" && REVEAL_ON_HOVER,
-        className,
-      )}
-      {...props}
-    />
   );
 }
 

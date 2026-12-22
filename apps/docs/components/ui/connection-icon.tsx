@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.186.0 sha256-8lj6Vlmz52BFHI3lkpRHGPTSnRc26iGSIIzyYLhpzFU=
+// @vegastack connection-icon@0.188.0 sha256-VfxD3fGB4mpLxB39L5U53CPwjE+w/FY8w3xty+ZglgI=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -56,6 +56,9 @@ const BUILTIN_BRANDS: Readonly<Record<string, Brand>> = {
   perplexity: "perplexity",
 };
 
+/** The tile sizes `ConnectionIcon` draws: `BrandLogo`'s, and `lg` (32px). */
+export type ConnectionIconSize = BrandLogoSize | "lg";
+
 /** Props accepted by `ConnectionIcon`. */
 export interface ConnectionIconProps {
   /**
@@ -78,11 +81,11 @@ export interface ConnectionIconProps {
   mcp?: boolean;
   /**
    * `sm` is a 16px tile for pickers and rows; `default` is 20px for a list's name cell; `xs` is a
-   * 12px badge beside small text (a thread's origin). A mark below its kit's minimum shows the
+   * 12px badge beside small text (a thread's origin); `lg` is 32px for a settings row or a card. A mark below its kit's minimum shows the
    * provider's site icon instead (see `BrandLogo`).
    * @default "sm"
    */
-  size?: BrandLogoSize;
+  size?: ConnectionIconSize;
   /**
    * Where a site's icon is served from, given the site and the product's page. The web app's own
    * route by default; the desktop app and the docs site point elsewhere.
@@ -96,10 +99,11 @@ export interface ConnectionIconProps {
 }
 
 /** Each ConnectionIcon size as a `Logo` size in px. */
-const PX: Record<BrandLogoSize, Extract<LogoSize, 12 | 16 | 20>> = {
+const PX: Record<ConnectionIconSize, Extract<LogoSize, 12 | 16 | 20 | 32>> = {
   xs: 12,
   sm: 16,
   default: 20,
+  lg: 32,
 };
 
 /**
@@ -148,7 +152,7 @@ export function ConnectionIcon({
       {...shared}
       data-fallback=""
       icon={<Plug strokeWidth={1.5} />}
-      size={px === 20 ? 20 : 18}
+      size={px === 32 ? 32 : px === 20 ? 20 : 18}
       className={cn(
         px === 16 && "size-4",
         px === 12 && "size-3",

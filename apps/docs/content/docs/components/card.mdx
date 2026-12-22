@@ -212,8 +212,8 @@ Upstream's file plus `packages/ui/upstream/patches/card.patch`. Every hunk:
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **API-30, MOT-20, BRD-14 (DS-2.27)** — `Card` takes `surface` (`tonal` | `plain`), `pattern`
   (`grain` | `dots` | `iso` | `mesh`, a `surface-*` layer under the content), `media` (a full-bleed
-  cover), `href` and `linkRender` (the card renders as one link, with `press`), `lift` (accepted
-  and retired: hover is a background fill on every card) and `render`. It renders
+  cover), `href` and `linkRender` (the card renders as one link, with `press`) and `render`; hover is
+  a background fill on every card, never a lift. It renders
   through `useRender`, like `CardTitle`. `MediaCard` and `TemplateCard` are presets on it.
 
 Nothing else. The `--card-spacing` mechanism, the seven parts and every other class are upstream's,

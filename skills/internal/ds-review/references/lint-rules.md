@@ -26,8 +26,7 @@ register's one header line and have no ID any more.
   - agent parts: `no-status-fill`
   - API and React: `render-contract`, `forward-ref`, `raw-interactive-html`,
     `presentational-client-boundary`, `icon-button-name`, `hand-rolled-ref-merge`
-  - parts to compose: `polish-avatar-group`, `polish-confirm-fork`, `polish-share-fork`,
-    `polish-sheet`
+  - parts to compose: `polish-avatar-group`, `polish-confirm-fork`, `polish-share-fork`
   - hygiene: `important`, `flex-truncate-conflict`, `class-whitespace`,
     `descendant-override-density`, `class-glue`
 - [Deleted by the reset](#deleted-by-the-reset-and-why-do-not-report-these)
@@ -326,8 +325,6 @@ that catch bugs nobody can see in review.
     tonal surface inside a tonal surface is `data-surface="nested"` on `bg-raised`, nothing tonal goes
     inside a nested one, and a nested surface never paints its parent's own tone. Panels with their
     own structural border (`docked`, `overlay`, `sheet`, `side`) are not levels.
-38. **`polish-sheet`** (OVL-33, **new 2026-12-22**, warn) — `Sheet` outside `sheet.tsx`: it is the
-    deprecated name of `Drawer`, so a form, a record editor or a side panel is a `Drawer`.
 
 ### Deleted by the reset, and why (do not report these)
 

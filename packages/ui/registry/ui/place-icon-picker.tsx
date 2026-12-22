@@ -1,4 +1,4 @@
-// @vegastack place-icon-picker@0.186.0 sha256-vVUr92xBdHX/CRjDMNed0HtK9dw7bWpmOymCXC7/fuM=
+// @vegastack place-icon-picker@0.188.0 sha256-cqZ5KIq+FTKY+xWQ2z6wezzubWFMdMxrPz5xkIrstD4=
 
 "use client";
 import * as React from "react";
@@ -105,7 +105,7 @@ const PREVIEW_SIZES = ["sm", "2xs"] as const;
 /**
  * `PlaceIconPicker` — choose a space's, project's or group's mark (L33): an icon from the
  * identity catalogue, searched by name and keywords, and a hue from the tag hues, with a live
- * preview of the resulting `IdentityMark` at the sizes it shows at. Never emoji: a stored emoji
+ * preview of the resulting `PlaceIcon` at the sizes it shows at. Never emoji: a stored emoji
  * shows as its mapped icon, and the next pick replaces it.
  *
  * @example <PlaceIconPicker kind="space" name="Launch" value={icon} onValueChange={setIcon} hue={hue} onHueChange={setHue} />

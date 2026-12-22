@@ -1,5 +1,79 @@
 # @vegastack/design
 
+## 0.48.0
+
+### Minor Changes
+
+- [#1265](https://github.com/vegastack/vegastack-design/pull/1265) [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A phone menu's corner and shadow come from one place.** `--drawer-shadow` joins `--drawer-radius` (44px) and `--drawer-scale`: the `shadow-drawer` utility and Dart's `DesignShadows.drawer` both read it, and dark draws the hairline. A page that moves aside over its menu uses these instead of values of its own.
+
+- [#1265](https://github.com/vegastack/vegastack-design/pull/1265) [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **`Shell` no longer animates a page change.** Its `routeKey` prop is gone: delete it. The entrance faded a page that was already on screen, so every page change flashed white. A new page or its skeleton is now there at once.
+
+### Patch Changes
+
+- [#1265](https://github.com/vegastack/vegastack-design/pull/1265) [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page loads only the drawing it shows.** `Illustration`, and with it `Empty` and `PageHeader art`, used to bring all 33 drawings into every page that named one. Each is now a file of its own, loaded the first time it is drawn: in the HTML when the server renders it, and with its space kept until it arrives in the browser, so nothing moves. `illustrationArt(name)` now returns a promise of the drawing.
+
+  `Empty`'s description balances its lines; the base style of a paragraph was winning.
+
+  A `Drawer` opened from another dims the one behind it, as a dialog does. A side drawer or a dialog opens on its first field also when a control before it is switched off: focus used to fall back to the page.
+
+  The `status-pages-01` block matches the app's status pages: a lost page, a closed door and a torn page, drawn on once, "Couldn’t load this page", and `report` for a way to report the error.
+
+- [#1265](https://github.com/vegastack/vegastack-design/pull/1265) [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **`TextEdit` keeps words its host couldn't save.** `onCommit` may return the save: `false`, a rejection or a throw leaves the text uncommitted, so the next blur, hide, unmount or `flush()` hands it over again, and a new `value` waits rather than replace it. An older answer never settles newer words. Returning nothing works as before. When the app keeps or drops refused words itself, it calls `markSaved()`: do that before a Discard that remounts the editor, or closing it hands them over once more. A failed save is also reported, once (`reportError`).
+
+  **Who must pass `TextEdit recordId`.** Any host that returns its save and shows one record after another in the same editor, without a `key` per record: a side panel, a next/previous page. A new id ends the last record's edit under its own `onCommit` and starts clean, so refused words never reach another record and a save that never answers holds nobody up. Pass it too when `onCommit` carries something that changes, such as a version: without it, refused words go back to the `onCommit` that refused them. A draft that can give way to another record needs an id of its own.
+
+  **One time in list rows.** `Inbox`, `AgentPanel` and `PeopleStrip` read `RelativeTime`'s ladder (now · 5m · 3h · Yesterday · Mon · 15 Dec · 15 Dec 2025). `RelativeTime format="minimal"` now reads the same and is deprecated: drop it. For how long something has waited, use `Duration`.
+
+  **Rows alike but for their time keep the clock.** `RelativeTime clock`, and `formatRelativeLadder(at, { clock: true })`, read 14:00 · Yesterday, 14:00 · Mon, 14:00 · 15 Dec, 14:00 · 15 Dec 2025, 14:00 once an hour has passed, in the reader's own clock, and are spoken in full. `VersionList` uses it, so two versions from one day are told apart; pass it for an automation's runs too.
+
+  **What the app can delete**
+
+  - `ThreadJumpToLatest` takes `atBottom` and `scrollToBottom` straight from `useStickToBottom`: no `data-active`, `inert`, `tabIndex`, position classes, `onClick` or `MessageScrollerProvider` of your own. It stands over a `ComposerDock` at any depth in it.
+  - `ComposerDock` finds what scrolls it each time, so it needs no `key` when the thread moves between a panel and the page.
+  - `ReviewBlock layout="list"` takes `barContainer`, the page's own column: the bar stands at that column's foot, last on the page, with no layout from you. `data-slot="review-block-bar"` stays on what sticks, so a rule that lifts it over the phone's tab bar still does.
+
+  **Smaller**
+
+  - A toast never covers an open sheet's buttons, nor the discard question's: it stands above the sheet, or above its footer when there is no room, and follows when the phone's keyboard lifts it.
+  - `ThreadMessage` draws its actions with `ReplyRow`, and `ReplyRow`'s icons have tooltips. A message's copy button is named "Copy", as a reply's is. `ThreadStatusWords` stands 8px after the title in a breadcrumb.
+  - `TableOfContents`: a long heading takes two lines before it is cut.
+  - `DataList`: a phone list of files no longer scrolls sideways at 200% text, with its checkboxes shown.
+
+  **Fixes from the batch's review**
+
+  - `--shell-topbar-height` is the phone bar's 56px at phone width too, so a page sized by it no longer runs 8px long. `ShellColumnHeader` follows it. Setting the token still sets both.
+  - `FormDialog`: while `pending`, the ways out work as before (`dirty` asks first); only a second submit is blocked, so a save that never answers traps nobody.
+  - `Transcript lineAction`: once pressed, the line's button stays mounted, so a popover opened beside it keeps its place and gives the focus back.
+  - `FileChip`: a chip nobody can press copies its whole name ("report.final.pdf"), and a page search finds it.
+
+- [#1265](https://github.com/vegastack/vegastack-design/pull/1265) [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Parts and props no app uses are gone.** Each had a replacement for at least one release. Run `npx vegastack-design rename --map r1` and `--map r2` before deleting the old files.
+
+  **A part your app kept may still import one.** `rename` now rewrites those too: files under `components/ui` that `components.owned.json` doesn't list are the app's own. An app-kept `icon-picker` is one. By hand it is two changes:
+
+  - `import { PickerPanel, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-panel"` → `import { PickerRow, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-row"`, with the same props.
+  - `[data-slot="picker-panel"]` → `[data-slot="picker-row"]`, where it looks up its search field. Without it, opening the picker no longer focuses the search.
+
+  **What went, and what replaces it**
+
+  - `Sheet` → `Drawer` with `swipeDirection="right"` (`--map r2`).
+  - `ListPageHeader` → `PageHeader` with `toolbar` and `tabs`.
+  - `MiniFaces` → `MiniList` with `from` on each item.
+  - `get-app-01` → `download-01`.
+  - `RouteTabs` → `ScopeTabs` with links.
+  - `ActionListEmpty` (record details) → `<Empty tier="inline">`.
+  - The key names re-exported from `shortcuts` → import them from `shortcut-keys`.
+  - The old names of the renamed parts, published beside the new ones until every project had moved: `chat-composer`, `chat-skeleton`, `chat-chip`, `chat-work-log`, `chat-subagents`, `chat-task-list`, `chat-message-parts`, `identity-mark`, `identity-mark-picker`, `meeting-icon`, `touchpoint-item`, `status-picker`, `svg-block`, `shell-assistant`, `record-aside`, `agent-name-lazy`, `respond`, `data-cells`, `status-icon`, `filter-bar-managed`, `basis-badge`, `cohort-grid`, `interaction-summary`, `change-line`, `context-ring`, `context-panel`, `picker-panel`, `global-bar` and `make-01`. `--map r1` moves a project over.
+  - Replaced parts: `ask-card` and `chat-request-card` → `RequestCard`; `chat-question-card` → `QuestionCard`; `chat-plan-card` → `PlanCard`; `chat-user-bubble` → `ThreadMessage`; `request-status-chip` → `StatusChip`; `digest-group`, `tool-permission-list`, `routine-row` and `side-chat` had no user left.
+  - `ComposerAgent` → `ComposerMeta`'s `agent`; `MessageActions` and `ThreadReplyActions` → `ReplyRow`; `maxLines` on `ThreadMessage` → `clampLines`.
+  - `StatEmpty` → `<Empty tier="inline" title="No connection" />`; `EmptyHeroMark` → `Empty` with `art`.
+  - `useOverflowFold` → `useOverflow({ fold: true })`; the `accent` module → `accent-scope`.
+  - In `thread-block` and `thread-block-rows`: `ChatRow`, `ChatGroup` and their props → `ThreadBlockRow` and `ThreadBlockGroup`. `chat-card`'s own parts of the same names stay.
+  - `PreviewCard` no longer re-exports `MiniStages`: import it from `mini-stages`.
+  - Props that drew nothing: `lift` on `Card` and `PreviewCard`, `quickActions` on `HomeFrame`, `mark` on `WorkList`, `icon` and `mark` on `InboxEmpty`, `icon` on `DataList`'s `noResults` and on a Board lane's `empty`, and `defaultOpen` on `RecentStrip`.
+
+- Updated dependencies [[`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb), [`0c9de9e`](https://github.com/vegastack/vegastack-design/commit/0c9de9e55d1bd9ca6637908d2a063126237863eb)]:
+  - @vegastack/design-tokens@0.48.0
+
 ## 0.47.1
 
 ### Patch Changes

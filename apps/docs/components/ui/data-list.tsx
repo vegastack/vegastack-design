@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-Vln8wR8TAUAMmrpRgOjbFDXPdeZxI1bUP9KLbr3jRxQ=
+// @vegastack data-list@0.188.0 sha256-izt06Dz5Y62hFPEqo97YDXxZPRUW/2Z72QNVISQ5b4k=
 
 "use client";
 
@@ -27,6 +27,9 @@ import {
   revealColumns,
   PEEK_ACTIVE_CARD_CLASS,
   PEEK_ACTIVE_ROW_CLASS,
+  PHONE_EDGE_CLASS,
+  PHONE_FILE_CLASS,
+  PHONE_LINE_WRAP_CLASS,
   SELECTED_ROW_CLASS,
   SELECTION_COLUMN_WIDTH,
   SelectAllHead,
@@ -689,7 +692,8 @@ export interface DataListProps<T> extends Omit<
    * value per line, or `line`, one compact meta line under the primary value with the values
    * joined by a dot ("Today · High · Arjun Mehta"). A `line` is one text line that truncates:
    * avatars inside it are hidden, and a value that renders nothing, `""` or `"—"` is dropped with
-   * its dot. It pairs well with `mergedRender` (return `null` to drop a value).
+   * its dot. It pairs well with `mergedRender` (return `null` to drop a value). At a phone's width a
+   * comfortable list lets the line run to two before its ellipsis.
    * @default "stack"
    */
   mergedLayout?: "stack" | "line";
@@ -750,6 +754,18 @@ export interface DataListProps<T> extends Omit<
    * @default undefined
    */
   trailing?: (row: T) => React.ReactNode;
+  /**
+   * The visible heading over `trailing` ("Updated"). Without it the heading is read by assistive
+   * technology only. A column that also sorts or can be hidden is `trailingColumn()`.
+   * @default undefined
+   */
+  trailingHeader?: React.ReactNode;
+  /**
+   * The column headers are read by assistive technology only: a list whose columns say what they
+   * are. They show again while focus is in them, and a list sorted from its headers keeps them.
+   * @default false
+   */
+  headerHidden?: boolean;
   /**
    * `sections`: a sectioned list whose section rows are plain text rows with their count, no
    * fill (Tasks' due groups). `default` keeps the section row's band.
@@ -1019,12 +1035,6 @@ export function DataListEmptyState(props: DataListEmpty) {
 /** The `noResults` state's copy and its "Clear filters" action. */
 export interface DataListNoResults {
   /**
-   * The icon.
-   * @deprecated Not drawn: the preset's search sketch is (DS-2.24).
-   * @default undefined
-   */
-  icon?: React.ReactNode;
-  /**
    * The title.
    * @default "No matches"
    */
@@ -1095,7 +1105,7 @@ function ListNoResults({
 
 /**
  * `NoResultsEmpty` — the standard "no matches" empty state, also usable outside a DataList (a
- * Board, a card grid). `icon` is no longer drawn: the preset's search sketch is.
+ * Board, a card grid).
  *
  * @deprecated Use `Empty` with `preset="no-results"`, or the list's `noResults` prop. Retired in R2.
  * @example
@@ -1181,56 +1191,119 @@ export function rowActionsColumn<T>({
   };
 }
 
+/** Options for `trailingColumn`: every `DataListColumn` option but its cell, and the row's fact and actions. */
+export interface TrailingColumnOptions<T> extends Partial<DataListColumn<T>> {
+  /** Not taken: `trailing` and the actions draw the cell. */
+  render?: never;
+  /** The row's fact at rest: a time, an owner, a count. */
+  trailing: (row: T) => React.ReactNode;
+  /** The row's name, for the ⋯ ("Actions for Halo Hotels"). */
+  getRowLabel: (row: T) => string;
+  /** The ⋯ menu's actions; none, no ⋯. @default undefined */
+  actions?: (row: T) => RowAction[];
+  /**
+   * One or two everyday actions before the ⋯, on a computer: ghost icon `Button`s, each with its
+   * `aria-label`. On touch they are left to the ⋯, so put them in `actions` too.
+   * @default undefined
+   */
+  quickActions?: (row: T) => React.ReactNode;
+  /**
+   * The ⋯ trigger's accessible name, from the row's label.
+   * @default (label) => `Actions for ${label}`
+   */
+  actionsLabel?: (label: string) => string;
+}
+
 /**
- * The trailing cell (API-66): the row's fact, and with actions its ⋯ in the same box, shown in
- * the fact's place on hover, focus within the row or an open menu (always on touch).
+ * The last column of a list (API-66): the row's fact, with its actions in the same box, shown in
+ * the fact's place on hover, focus within the row or an open menu, so nothing is reserved for
+ * them. It takes a header, a sort and a place in Display › Columns as any column does. Without a
+ * `header` the ⋯ takes the fact's place on touch too; with one the fact stays beside it.
+ *
+ * `trailing` and `rowActions` on `DataList` draw this column with no header.
+ *
+ * @example
+ * columns={[
+ *   ...columns,
+ *   trailingColumn({
+ *     key: "last_touch",
+ *     header: "Last touch",
+ *     sortable: true,
+ *     sortFirst: "desc",
+ *     trailing: (c) => <RelativeTime date={c.lastTouch} />,
+ *     getRowLabel: (c) => c.name,
+ *     actions: companyMenu,
+ *   }),
+ * ]}
  */
-function trailingColumn<T>({
+export function trailingColumn<T>({
   trailing,
   getRowLabel,
   actions,
+  quickActions,
   actionsLabel,
-}: {
-  trailing: (row: T) => React.ReactNode;
-  getRowLabel: (row: T) => string;
-  actions?: (row: T) => RowAction[];
-  actionsLabel?: (label: string) => string;
-}): DataListColumn<T> {
+  header,
+  ...column
+}: TrailingColumnOptions<T>): DataListColumn<T> {
+  const headed = header != null;
   return {
     key: "__row-trailing",
-    header: <span className="sr-only">{actions ? "Actions" : "Details"}</span>,
     align: "end",
     mobile: "visible",
-    interactive: Boolean(actions),
+    ...column,
+    header: headed ? (
+      header
+    ) : (
+      <span className="sr-only">{actions ? "Actions" : "Details"}</span>
+    ),
+    interactive: Boolean(actions ?? quickActions),
     render: (row) => {
       const menu = actions ? actions(row) : [];
+      const quick = quickActions?.(row);
+      const acts = menu.length > 0 || quick != null;
       const fact = (
         <span
           data-slot="data-list-trailing-fact"
           className={cn(
             "text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant",
-            menu.length > 0 &&
-              "pointer-coarse:invisible pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+            acts &&
+              "pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+            menu.length > 0 && !headed && "pointer-coarse:invisible",
           )}
         >
           {trailing(row)}
         </span>
       );
-      if (menu.length === 0) return fact;
+      if (!acts) return fact;
       return (
         <span
           data-slot="data-list-trailing"
           // The ⋯ floats over the fact, so it never makes the row taller than its line (the
           // Tasks list keeps 40px rows).
-          className="relative flex min-h-5 items-center justify-end"
+          className={cn(
+            "relative flex min-h-5 items-center justify-end",
+            // As wide as the actions, so they never cover the column before.
+            quick != null && "pointer-fine:min-w-26",
+          )}
         >
           {fact}
-          <span className="absolute end-0 top-1/2 flex -translate-y-1/2 opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
-            <RowActionsMenu
-              label={getRowLabel(row)}
-              actions={menu}
-              actionsLabel={actionsLabel}
-            />
+          <span
+            className={cn(
+              "absolute end-0 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100",
+              headed &&
+                "pointer-coarse:static pointer-coarse:-my-2 pointer-coarse:translate-y-0",
+            )}
+          >
+            {quick != null ? (
+              <span className="flex pointer-coarse:hidden">{quick}</span>
+            ) : null}
+            {menu.length > 0 ? (
+              <RowActionsMenu
+                label={getRowLabel(row)}
+                actions={menu}
+                actionsLabel={actionsLabel}
+              />
+            ) : null}
           </span>
         </span>
       );
@@ -1443,6 +1516,9 @@ const PHONE_HEADER_CLASS =
 /** The checkboxes, likewise; a keyboard's focus on one shows its cell. */
 const PHONE_BOXES_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)]:sr-only pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child]:hidden";
+/** The hidden checkboxes' row starts at the next cell: on the page's edge, its fill rounded there. */
+const PHONE_BOXES_EDGE_CLASS =
+  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
 
 /**
  * Touch selection for a selectable list: a long press on a row selects it (the phone posture shows
@@ -1788,6 +1864,8 @@ export function DataList<T>({
   rowActions,
   rowActionsLabel,
   trailing,
+  trailingHeader,
+  headerHidden = false,
   variant = "default",
   view,
   density = "comfortable",
@@ -1825,6 +1903,8 @@ export function DataList<T>({
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
   const lineLayout = compactLine ? "line" : mergedLayout;
+  // On a phone a `line` list's folded values are running text; a compact row is one line by definition.
+  const phoneLine = lineLayout === "line" && !compactLine;
   const loadingStatusId = React.useId();
   const hiddenHintId = React.useId();
   const sortHintId = React.useId();
@@ -1842,6 +1922,7 @@ export function DataList<T>({
             ...columns,
             trailingColumn<T>({
               trailing,
+              header: trailingHeader,
               getRowLabel: (row) => getRowLabel?.(row) ?? "row",
               actions: rowActions,
               actionsLabel: rowActionsLabel,
@@ -1858,7 +1939,14 @@ export function DataList<T>({
               }),
             ]
           : columns,
-    [columns, rowActions, rowActionsLabel, getRowLabel, trailing],
+    [
+      columns,
+      rowActions,
+      rowActionsLabel,
+      getRowLabel,
+      trailing,
+      trailingHeader,
+    ],
   );
 
   const [measureRef, containerWidth] = useContainerWidth();
@@ -2530,6 +2618,7 @@ export function DataList<T>({
                       // releases text — the line is kept out of that release, `SQUEEZE_CLASS`).
                       "flex-row flex-nowrap items-center gap-x-1 overflow-hidden whitespace-nowrap contain-inline-size [&_[data-slot=avatar]]:hidden"
                     : "flex-col gap-0.5",
+                  phoneLine && PHONE_LINE_WRAP_CLASS,
                 )}
               >
                 {mergedValues.map(({ merged, node }, mergedIdx) => (
@@ -2567,7 +2656,15 @@ export function DataList<T>({
                   >
                     {lineLayout === "line" && mergedIdx > 0 ? (
                       // `line`: a decorative dot before every value but the first.
-                      <span aria-hidden="true" className="me-1 shrink-0">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "me-1 shrink-0",
+                          // In running text it holds to the value before it; a line breaks after it.
+                          phoneLine &&
+                            "@max-[30rem]/data-list:me-0 @max-[30rem]/data-list:ms-1 @max-[30rem]/data-list:after:content-['_']",
+                        )}
+                      >
                         ·
                       </span>
                     ) : null}
@@ -3124,7 +3221,7 @@ export function DataList<T>({
               PHONE_HEADER_CLASS,
             !(selectable && selected.size > 0) &&
               !headerSorts &&
-              singleColumn &&
+              (singleColumn || headerHidden) &&
               "[&>thead:not(:focus-within)]:sr-only",
             // A row of several lines (a secondary line, folded values) holds every cell on its
             // first line: a chevron or a count aligns with the title, never centres on the block
@@ -3139,8 +3236,28 @@ export function DataList<T>({
             (singleColumn || variant === "sections") && [
               "[&_[data-slot=data-list-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
+              !compactLine && PHONE_EDGE_CLASS,
+              singleColumn && PHONE_FILE_CLASS,
+              // Shown checkboxes stand 8px inside the row's fill, not on its corner.
+              !compactLine &&
+                selectable &&
+                "@max-[30rem]/data-list:[&_tr>:first-child]:ps-2",
             ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
+            // The first cell after the hidden checkbox is the row's start then.
+            selectable &&
+              selected.size === 0 &&
+              (singleColumn || variant === "sections") &&
+              !compactLine &&
+              PHONE_BOXES_EDGE_CLASS,
+            // With the header and the checkboxes gone, a section's label gives up the checkbox
+            // column's inset too, so it starts where its rows do.
+            selectable &&
+              selected.size === 0 &&
+              !headerSorts &&
+              ((singleColumn || variant === "sections") && !compactLine
+                ? "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-0"
+                : "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-2"),
             // A long press selects: no text selection or link callout under the finger.
             selectable &&
               "pointer-coarse:[&_[data-slot=data-list-row]]:[-webkit-touch-callout:none] pointer-coarse:[&_[data-slot=data-list-row]]:select-none",

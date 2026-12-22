@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.186.0 sha256-z1puTg/RHNKKr2wF80rmHqbXK/g4klTnHgHscCBtREo=
+// @vegastack space-picker@0.188.0 sha256-hY75XV9TX4EYkPJfVzWllK3L3h90PxxkvC3tF3Mnh+4=
 
 "use client";
 
@@ -27,7 +27,7 @@ import type { AvatarHue } from "@/components/ui/avatar";
 export interface Space {
   /** Name shown beside the glyph. */ name: string;
   /**
-   * Its chosen icon, drawn as an `IdentityMark` on its hue; a stored emoji draws as its nearest
+   * Its chosen icon, drawn as an `PlaceIcon` on its hue; a stored emoji draws as its nearest
    * icon, none as the spaces icon. @default undefined
    */
   icon?: IconValue | null;
@@ -275,13 +275,15 @@ export function SpaceChip({
 export interface SpacePickerItem {
   /** The space's id — what `value` and `onValueChange` carry. */
   id: string;
-  /** The space, drawn with `IdentityMark`. `access: "personal"` lists it under "My space". */
+  /** The space, drawn with `PlaceIcon`. `access: "personal"` lists it under "My space". */
   space: Space;
   /**
    * Shown but not choosable. A string says why, muted at the row's end: "You can't add here".
    * @default false
    */
   disabled?: boolean | string;
+  /** A few muted words at the row's end: "Your default". A `disabled` reason shows instead. @default undefined */
+  note?: string;
 }
 
 /** Props for `SpacePicker`. */
@@ -353,7 +355,7 @@ export function SpacePicker({
   const shared = spaces.filter((item) => item.space.access !== "personal");
 
   const row = (item: SpacePickerItem) => {
-    const reason = typeof item.disabled === "string" ? item.disabled : null;
+    const note = typeof item.disabled === "string" ? item.disabled : item.note;
     return (
       <CommandItem
         key={item.id}
@@ -374,12 +376,12 @@ export function SpacePicker({
           size="2xs"
         />
         <span className="min-w-0 flex-1 truncate">{item.space.name}</span>
-        {reason ? (
+        {note ? (
           <span
-            title={reason}
+            title={note}
             className="max-w-1/2 shrink-0 truncate text-xs text-muted-foreground"
           >
-            {reason}
+            {note}
           </span>
         ) : null}
       </CommandItem>

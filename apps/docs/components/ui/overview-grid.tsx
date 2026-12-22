@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.186.0 sha256-LpGaapWuDhFYqUU4ZduyUA6T8hZWnbnLe2vU6Fkfc8A=
+// @vegastack overview-grid@0.188.0 sha256-FQqKQoM5RzOzSlRTHPQc/+YnvsXwAnAvMQWgbNLdizg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -168,7 +168,7 @@ export interface LivingCardProps extends Omit<
   href?: string;
   /** The link element to render instead of `<a>` (a router `Link`). @default undefined */
   linkRender?: React.ReactElement<Record<string, unknown>>;
-  /** A space's or project's chosen icon, on its `IdentityMark` tile. @default the kind's default */
+  /** A space's or project's chosen icon, on its `PlaceIcon` tile. @default the kind's default */
   icon?: IconValue | null;
   /** The identity mark's hue; the generated cover takes it too. @default undefined */
   hue?: AvatarHue | null;
@@ -434,9 +434,12 @@ export function LivingCard({
       size="sm"
       href={href}
       linkRender={linkRender}
-      lift={href !== undefined}
       media={hasBand ? band : undefined}
-      className={cn("h-full gap-0 py-0", className)}
+      className={cn(
+        "h-full gap-0 py-0",
+        href !== undefined && "has-focus-visible:layer-focus",
+        className,
+      )}
       {...props}
     >
       <div

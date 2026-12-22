@@ -63,6 +63,16 @@ A list whose rows share one bulk action ("Move to…") passes just that; without
   file="components/preview/selection-bar.tsx"
 />
 
+### All matching, not counted
+
+`count={null}` is every matching row when nobody has counted them: the bar reads "All matching
+selected", with no number.
+
+<ComponentPreview
+  name="selectionBarAllMatching"
+  file="components/preview/selection-bar.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

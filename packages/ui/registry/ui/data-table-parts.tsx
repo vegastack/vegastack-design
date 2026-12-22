@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.186.0 sha256-CbrGf+xCPQpnNRMH5WaBZAG6AqmqDKIXNqnB+NLOYzU=
+// @vegastack data-table-parts@0.188.0 sha256-Pbdd4/SnZF91cNIx33CoUOwhyuLjegUf0YTgFuZDYl8=
 
 "use client";
 
@@ -261,6 +261,10 @@ export interface DataTableColumnRole {
  *   inline size), so releasing it only broke its values mid-word ("Produc" / "t", "25" / "MB")
  *   inside a squeezed phone row instead of ellipsizing them.
  *
+ * One kept control still gives up width: a `FileChip`'s name stays on one line and ends in an
+ * ellipsis before its extension, but may be cut at any character, so a long file name no longer
+ * sets the table's width (a nowrap name's min-content is all of it). Its icon stays whole.
+ *
  * Four things look like controls but are TEXT, and stay released:
  *
  * - DataList's own row-action wrapper (`data-list-row-action`) and the sort
@@ -281,7 +285,7 @@ export interface DataTableColumnRole {
  * a literal class.
  */
 const SQUEEZE_CLASS =
-  "in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere cell-squeeze";
+  "in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere cell-squeeze in-data-squeezed:[&_[data-slot=file-chip-stem]]:line-clamp-1 in-data-squeezed:[&_[data-slot=file-chip-stem]]:break-all in-data-squeezed:[&_[data-slot=file-chip-stem]]:whitespace-normal";
 
 /**
  * The LAST rung, for fit cells only: `data-strained`, which a renderer sets once the fill cell is
@@ -430,11 +434,33 @@ export const ROW_HOVER_CLASS = "row-fill";
  * column) insets the same fill by `--row-inset` on both sides and rounds it with the item corner,
  * as menus and nav trees do (BRD-12's divider-less case; the design's Tasks list, DS-2.33). The
  * first and last cells' `row-fill` slices move in, and their content keeps 12px inside the fill (the
- * row's start and end padding, the header's too); a bordered table keeps the square band. Worn by
- * the table (it reaches every body row).
+ * row's start and end padding, the header's too; a sort control brings 6px of its own); a bordered table keeps the square band. Worn
+ * by the table (it reaches every body row).
  */
 export const ROW_FILL_INSET_CLASS =
-  "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
+  "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_th:first-child:has(>[data-slot=data-table-sort])]:ps-3.5 [&_th:last-child:has(>[data-slot=data-table-sort])]:pe-3.5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
+
+/**
+ * The same list at a phone's width: the rows start on the page's edge, under the search field, and
+ * the last control (the ⋯) ends on it, with or without checkboxes. The fill spans the row, since the content no longer sits 12px inside it. The last
+ * cell clips its control's touch target at that edge, which would otherwise scroll the list by it.
+ */
+export const PHONE_EDGE_CLASS =
+  "@max-[30rem]/data-list:[&_tr>:first-child]:ps-0 @max-[30rem]/data-list:[&_tr>:last-child]:overflow-x-clip @max-[30rem]/data-list:[&_tr>:last-child]:pe-0 @max-[30rem]/data-list:[&_tbody>tr>:first-child]:before:start-0 @max-[30rem]/data-list:[&_tbody>tr>:last-child]:before:end-0";
+
+/**
+ * A file there never sets the table's width: its cell takes what the checkbox and the ⋯ leave, and the
+ * name shortens inside it, down to its extension at 200% text.
+ */
+export const PHONE_FILE_CLASS =
+  "@max-[30rem]/data-list:[&_td:has([data-slot=file-chip])]:w-full @max-[30rem]/data-list:[&_td:has([data-slot=file-chip])]:max-w-0";
+
+/**
+ * A comfortable list's folded `line` there: up to two lines of running text, then an ellipsis. On one line four
+ * values left each other a letter or two ("Y… · 1…"). A chip stays whole inside the text.
+ */
+export const PHONE_LINE_WRAP_CLASS =
+  "@max-[30rem]/data-list:line-clamp-2 @max-[30rem]/data-list:whitespace-normal @max-[30rem]/data-list:wrap-anywhere @max-[30rem]/data-list:[&>span]:inline @max-[30rem]/data-list:[&>span>span:not(.sr-only)]:inline @max-[30rem]/data-list:[&_*:not([data-slot=badge],.sr-only)]:whitespace-normal @max-[30rem]/data-list:[&>span>span>[data-slot=badge]]:inline-block @max-[30rem]/data-list:[&>span>span>[data-slot=badge]]:align-middle";
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries
@@ -819,9 +845,11 @@ export function offscreenSortSummary(
   // secondary key only means something after its primary.
   if (sort.every((entry) => shown.has(entry.key))) return null;
   const label = (key: string) => {
-    const column = columns.find((candidate) => candidate.key === key);
-    return typeof column?.header === "string" ? column.header : key;
+    const header = columns.find((candidate) => candidate.key === key)?.header;
+    return typeof header === "string" && header ? header : null;
   };
+  // An order by something the table never names (its own default) says nothing a reader can use.
+  if (sort.some((entry) => label(entry.key) === null)) return null;
   return `Sorted by ${sort
     .map(
       (entry) =>

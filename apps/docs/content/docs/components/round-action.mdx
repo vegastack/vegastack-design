@@ -1,0 +1,66 @@
+---
+title: Round Action
+description: One of the few things a person does most with a record — an icon on a round ground with its word under it.
+audience: public
+registry: round-action
+status: stable
+since: 0.187.0
+a11y: a button or a link named by its word
+preview: roundAction
+---
+
+## Install
+
+<InstallSteps name="round-action" />
+
+## Usage
+
+```tsx
+import { RoundAction } from "@/components/ui/round-action";
+
+<div className="flex gap-1">
+  <RoundAction icon={<Phone />} label="Call" href={`tel:${phone}`} />
+  <RoundAction icon={<NotebookPen />} label="Log" onClick={openLog} />
+</div>;
+```
+
+Two to four stand in a row under a contact's name. Leave out one the record can't use (no phone, no
+Call) rather than switching it off.
+
+<ComponentPreview
+  name="roundAction"
+  file="components/preview/round-action.tsx"
+/>
+
+## Examples
+
+### Off for now
+
+<ComponentPreview
+  name="roundActionDisabled"
+  file="components/preview/round-action.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/round-action.tsx"
+  name="RoundActionProps"
+/>
+
+Every other prop and the ref reach the [Button](/docs/components/button).
+
+## Accessibility
+
+- The control is named by `label`; the word under the circle is the same word, and part of the
+  target.
+- With `href` it is a link: `tel:` and `mailto:` open the device's own app, another site a new tab.
+
+<StatesTested name="round-action" />
+
+## Do / Don't
+
+<DoDont
+  do="Use one short word each, the same word everywhere the action appears."
+  dont="Put a page's main action here, or tint one circle to make it stand out."
+/>

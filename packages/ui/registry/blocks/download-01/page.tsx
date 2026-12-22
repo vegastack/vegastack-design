@@ -1,4 +1,4 @@
-// @vegastack download-01@0.186.0 sha256-eABnPQFyHH1daus0lENsZ+cd5AbCtCJmVCvsNEyYUyE=
+// @vegastack download-01@0.188.0 sha256-+Dlp2qR4Uz2uPB/1daeeKfHRmG4nWPPQnblv3su8n0U=
 
 import { Globe, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,7 @@ import { DownloadPage } from "./components/download-page";
 /**
  * `download-01` — the public download page (decision 44): the aurora hero names the visitor's
  * platform with the page's one large button and a slice of the app; every platform follows on two
- * cards, with a QR code and, when signed in, a link by email for the other device. It replaces
- * `get-app-01`. Read the platform from the request, so the right button paints first.
+ * cards, with a QR code and, when signed in, a link by email for the other device. Read the platform from the request, so the right button paints first.
  *
  * Server-safe: only `EmailLink` and the hero's drift run in the browser.
  *

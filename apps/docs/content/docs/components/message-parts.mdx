@@ -63,7 +63,7 @@ import { SourceList } from "@/components/ui/source-list";
 Compose these inside [`MessageContent`](/docs/components/message), next to the text. The answer's
 text is [`MarkdownView`](/docs/components/markdown-view) at `typeScale="reading"`; a person's
 message is `MessageBubble`, which reads at the same size and leading. The AI disclaimer belongs once
-near the composer (a [`ChatComposerNotice`](/docs/components/composer) or the chat's header), not on every answer.
+near the composer (a [`ComposerNotice`](/docs/components/composer) or the chat's header), not on every answer.
 
 A site icon (`MessageSource.icon`) comes from the host: serve favicons through the app's own origin
 so the reader's browser never calls the cited site. The pages an answer cites are
@@ -106,7 +106,7 @@ buttons included. The latest answer's row stays in view (`reveal="always"`, the 
 reply's (`reveal="hover"`) shows on hover anywhere on the reply, on keyboard focus and while its ⋯ is
 open; it keeps its place, so nothing moves, and on touch it stays in view. The reply's root is a
 `Message`, or anything carrying `group/thread-reply`. Under your own bubble, `align="end"` puts the
-time first and the last glyph flush with the bubble's edge.
+time first and the last glyph flush with the bubble's edge. Each icon's word is in its tooltip.
 
 **The room a clipping list leaves.** The row is in the flow, never outside its message, so a list
 that clips its items (`overflow: hidden`, `content-visibility: auto`) never cuts it. Two things are
@@ -121,8 +121,7 @@ the list's:
 An action without its handler is not shown: a reader who may not act gets Copy alone, and a host
 with its own rating flow (a "What went wrong?" step under 👎) leaves out `onRate` and passes its
 toggles as children, in the ratings' place. `pending` holds Try again, 👍 and 👎 while a write is
-in flight. `MessageActions` (a container for the host's own buttons) and `ThreadReplyActions` stay
-until R2.
+in flight.
 
 <ComponentPreview
   name="messagePartsReplyRow"

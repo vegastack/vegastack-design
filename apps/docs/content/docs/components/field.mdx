@@ -214,6 +214,24 @@ the control's own actions stay inside the control.
   file="components/preview/field.tsx"
 />
 
+### A link after the field
+
+An action a person needs only after trying the field ("Forgot password?") goes straight in the
+`Field`, after the control and with no `FieldHeader`. It draws at the end of the label's row, and Tab
+goes from the field before to this control, then to the link.
+
+```tsx
+<Field>
+  <FieldLabel>Password</FieldLabel>
+  <PasswordInput autoComplete="current-password" />
+  <FieldAction>
+    <a href="/forgot-password">Forgot password?</a>
+  </FieldAction>
+</Field>
+```
+
+<ComponentPreview name="fieldActionAfter" file="components/preview/field.tsx" />
+
 ### Character counter
 
 `FieldCounter` counts a text field's characters against its `maxLength`. It sits at the end of the

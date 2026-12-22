@@ -1924,5 +1924,9 @@
       "components": [0.985, 0, 0],
       "alpha": 0.09
     }
+  },
+  "drawer-shadow": {
+    "$type": "shadow",
+    "$value": "0 0 0 1px var(--thread-hairline)"
   }
 }

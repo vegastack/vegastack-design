@@ -1,4 +1,4 @@
-// @vegastack place-card@0.186.0 sha256-tUOpRr1prJkEkgAYOtMbtFNLdwOUqMge/I+EL8SQxQg=
+// @vegastack place-card@0.188.0 sha256-T4tSzlFQ8NJV7TQXlK1X1tFydla+8rPjpNE1n/xGrmI=
 
 "use client";
 
@@ -199,9 +199,10 @@ export function PlaceCard({
     >
       <Cover
         shape="band"
-        hue={personal ? undefined : (hue ?? undefined)}
+        // A faint tint; a space with no hue of its own takes the blue one, never a grey.
+        hue={(!personal && hue) || "blue"}
         seed={id}
-        className="pointer-events-none absolute inset-x-0 top-0 -z-1"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-1 opacity-40"
       />
       <div className="flex min-w-0 items-start justify-between gap-3 px-4 pt-4">
         <PlaceIcon

@@ -1,4 +1,4 @@
-// @vegastack scan-review@0.186.0 sha256-KB6g+a3nEIfHvCXWeKeFPQGQ0pcC5Zb7liMao0jzTGo=
+// @vegastack scan-review@0.188.0 sha256-0UH33R0++EynSdWXqfIUKlcKPVZqMNQoK/3Mwa1vIwE=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack dialog@0.186.0 sha256-6Xlvv5Qwt/XZSGahhAaJfHQfphj2Q6YR6h6J8optR2w=
+// @vegastack dialog@0.188.0 sha256-LQN5qnvcaFZmcIfGv16mE138QOv6by45C60iR9+lC2Q=
 
 "use client";
 
@@ -6,7 +6,10 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-import { useModalInert } from "@/components/ui/use-modal-inert";
+import {
+  firstFocusTarget,
+  useModalInert,
+} from "@/components/ui/use-modal-inert";
 import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
@@ -58,20 +61,6 @@ function DialogOverlay({
   );
 }
 
-/**
- * Where focus lands when the popup opens: the first field or control in the content, never the
- * close ×, else the popup itself — so opening it never lights up the × (FOC-13).
- */
-function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-  if (!popup) return true;
-  const first = Array.from(
-    popup.querySelectorAll<HTMLElement>(
-      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-    ),
-  ).find((el) => !el.closest('[data-slot$="-close"]'));
-  return first ?? popup;
-}
-
 function DialogContent({
   className,
   children,
@@ -104,7 +93,10 @@ function DialogContent({
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         ref={mergedRef}
-        initialFocus={() => initialFocusTarget(nodeRef.current)}
+        // The first field or control, never the × (FOC-13), so opening it never lights that up.
+        initialFocus={() =>
+          firstFocusTarget(nodeRef.current, '[data-slot$="-close"]')
+        }
         data-slot="dialog-content"
         data-size={size}
         className={cn(

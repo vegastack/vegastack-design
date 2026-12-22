@@ -1,4 +1,4 @@
-// @vegastack file-tile@0.186.0 sha256-aguq0VCgds6YHwnjYPLO6/4FuFVcB0z8byILkrZxqS0=
+// @vegastack file-tile@0.188.0 sha256-0kfqsiNoodn70c6g9ohFeh44M+SfYYnaOiXRmfHXy2o=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -102,7 +102,7 @@ export function FileTile({
       }
       {...props}
       className={cn(
-        mono && "bg-file-mono text-file-mono-ink [&_svg]:size-[42%]",
+        mono && "bg-file-mono text-file-mono-ink [&&&_svg]:size-[42%]",
         className,
       )}
     />

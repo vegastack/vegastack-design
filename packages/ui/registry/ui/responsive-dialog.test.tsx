@@ -82,12 +82,14 @@ test("the form is locked while open: crossing 640px keeps it open with its typed
   );
 });
 
-test("OVL-33: a pending or failed save keeps the form open with what was typed", async () => {
+test("OVL-33: a save on its way traps nobody: every way out asks, and only a second submit is blocked", async () => {
   let fail: () => void = () => {};
   let land: () => void = () => {};
+  const onSubmit = vi.fn();
   function NewCompany() {
     const [open, setOpen] = React.useState(false);
     const [pending, setPending] = React.useState(false);
+    const [typed, setTyped] = React.useState("");
     const [error, setError] = React.useState("");
     return (
       <FormDialog
@@ -96,9 +98,11 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
         title="New company"
         trigger={<Button />}
         triggerChildren="New company"
+        dirty={typed !== ""}
         pending={pending}
         error={error}
         onSubmit={async () => {
+          onSubmit();
           setPending(true);
           try {
             await new Promise<void>((resolve, reject) => {
@@ -113,7 +117,11 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
           }
         }}
       >
-        <input aria-label="Name" />
+        <input
+          aria-label="Name"
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+        />
       </FormDialog>
     );
   }
@@ -123,23 +131,47 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
   const name = screen.getByRole("textbox", { name: "Name" });
   await name.fill("Acme");
   await userEvent.keyboard("{Enter}");
-  await expect
-    .element(screen.getByRole("button", { name: "Create" }))
-    .toBeDisabled();
+  const create = screen.getByRole("button", { name: "Create" });
+  await expect.element(create).toBeDisabled();
+  await userEvent.keyboard("{Enter}");
+  expect(onSubmit).toHaveBeenCalledOnce();
 
-  // Not marked dirty by the host, and still Escape asks while the save is on its way.
-  await userEvent.keyboard("{Escape}");
-  await screen.getByRole("button", { name: "Keep editing" }).click();
+  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
+  const press = (selector: string) =>
+    document.querySelector<HTMLElement>(selector)!.click();
+  const keepEditing = () =>
+    [...question()!.querySelectorAll("button")]
+      .find((button) => button.textContent === "Keep editing")!
+      .click();
+  for (const leave of [
+    () => userEvent.keyboard("{Escape}"),
+    () => press('[data-slot="drawer-close"]'),
+    () => press('[data-slot="drawer-dismiss"]'),
+    () => {
+      const backdrop = document.querySelector('[data-slot="drawer-overlay"]')!;
+      for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
+        backdrop.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, cancelable: true }),
+        );
+      (backdrop as HTMLElement).click();
+    },
+  ]) {
+    await leave();
+    await expect.poll(question).not.toBeNull();
+    keepEditing();
+    await expect.poll(question).toBeNull();
+    await expect.element(name).toHaveValue("Acme");
+  }
+
+  // A save that fails has lost nothing.
   fail();
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("Couldn't save. Try again.");
   await expect.element(name).toHaveValue("Acme");
-  const create = screen.getByRole("button", { name: "Create" });
   await expect.element(create).toBeEnabled();
 
-  // The save that lands closes it, and takes a question still open with it.
-  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
+  // One that lands closes the form, and the question with it.
   await create.click();
   await expect.element(create).toBeDisabled();
   await userEvent.keyboard("{Escape}");
@@ -149,6 +181,18 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
     .poll(() => document.querySelector('[data-slot="form-dialog"]'))
     .toBeNull();
   await expect.poll(question).toBeNull();
+
+  // And one that never answers can be left.
+  await screen.getByRole("button", { name: "New company" }).click();
+  await userEvent.click(create);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(question).not.toBeNull();
+  [...question()!.querySelectorAll("button")]
+    .find((button) => button.textContent === "Discard")!
+    .click();
+  await expect
+    .poll(() => document.querySelector('[data-slot="form-dialog"]'))
+    .toBeNull();
 });
 
 test("OVL-33: on a phone the form is a bottom drawer: its footer sits on the keyboard and only its body scrolls", async () => {

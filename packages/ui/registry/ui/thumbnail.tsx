@@ -1,4 +1,4 @@
-// @vegastack thumbnail@0.186.0 sha256-i3M169KdE1GrJLh+qwYkFqcptWOXxJjoTkcqcGm4rUw=
+// @vegastack thumbnail@0.188.0 sha256-pP7sdMEGRp2lapb6tTdVyapdFrEPX8RWBDL4O1uQBHk=
 
 "use client";
 
@@ -139,14 +139,16 @@ export function Thumbnail({
   const candidate = src ? `${src} ${srcSet ?? ""}` : null;
   const [failed, setFailed] = React.useState<string | null>(null);
   const showImage = !!candidate && failed !== candidate;
-  // An image already decoded before hydration fires no `load`, so the element is read on mount too.
+  // An image that loaded or failed before hydration fires no event for React, so the element is
+  // read on mount too.
   const [loaded, setLoaded] = React.useState<string | null>(null);
   // COL-33: the type's fill stands in until the image has loaded (a blur `placeholder` wins).
   const waiting = showImage && loaded !== candidate;
   const imgRef = React.useCallback(
     (img: HTMLImageElement | null) => {
-      if (img?.complete && img.naturalWidth > 0 && candidate)
-        setLoaded(candidate);
+      if (!img?.complete || !img.currentSrc || !candidate) return;
+      if (img.naturalWidth > 0) setLoaded(candidate);
+      else setFailed(candidate);
     },
     [candidate],
   );

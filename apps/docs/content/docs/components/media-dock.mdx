@@ -41,8 +41,8 @@ Every time in and out is in seconds on the media's own clock.
 
 ### A recording's page
 
-`chapters` break the rail and add a menu that jumps between them. `markers` are pins on the bar's
-top edge: a comment shows its author's face, a reaction its emoji, and pins too close to tell apart
+`chapters` break the rail and add a menu that jumps between them. `markers` are pins inside the
+bar, over the waveform: a comment shows its author's face, a reaction its emoji, and pins too close to tell apart
 share one that opens a list. Pressing a pin seeks, then calls `onMarkerSelect(marker, rect)`, so
 the page can open the thread beside it. With `onCommentAt` the rail's hover card offers "+ Comment"
 and C comments at the playhead.

@@ -574,7 +574,7 @@ const TOUCHPOINT_KINDS = [
   ["task", "Task"],
 ] as const;
 
-/** The touchpoint kinds a record's Activity tab draws (`TouchpointItem` shows them in a tile). */
+/** The touchpoint kinds a record's Activity tab draws (`ActivityItem` shows them in a tile). */
 export function activityFeedTouchpointKinds(): ReactNode {
   return (
     <Demo>

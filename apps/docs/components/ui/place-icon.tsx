@@ -1,4 +1,4 @@
-// @vegastack place-icon@0.186.0 sha256-O5XMm6/VLFMU04HcMe/5lfYnbt1wJB4A4Tu2hk/0NI8=
+// @vegastack place-icon@0.188.0 sha256-sImXDyM+D0SZb5BNHAo3GYvOLQilGlmw6MQOlkJTW64=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
@@ -617,13 +617,13 @@ const GLYPH_HUE: Record<AvatarHue, string> = {
 
 /** The glyph's box at each step: the icon fills it, as the tile's step would be. */
 const GLYPH_SIZE: Record<PersonAvatarSize, string> = {
-  "2xs": "size-4 [&_svg]:size-4",
-  xs: "size-5 [&_svg]:size-5",
-  sm: "size-6 [&_svg]:size-6",
-  md: "size-7 [&_svg]:size-7",
-  default: "size-8 [&_svg]:size-8",
-  lg: "size-10 [&_svg]:size-10",
-  xl: "size-16 [&_svg]:size-16",
+  "2xs": "size-4 [&&&_svg]:size-4",
+  xs: "size-5 [&&&_svg]:size-5",
+  sm: "size-6 [&&&_svg]:size-6",
+  md: "size-7 [&&&_svg]:size-7",
+  default: "size-8 [&&&_svg]:size-8",
+  lg: "size-10 [&&&_svg]:size-10",
+  xl: "size-16 [&&&_svg]:size-16",
 };
 
 /**

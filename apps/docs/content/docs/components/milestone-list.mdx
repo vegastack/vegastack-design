@@ -84,9 +84,11 @@ The empty words are yours (`emptyState`); the add row stays under them.
 
 ### Narrow
 
-In a list narrower than 24rem the name takes the whole line and its facts (weight, tasks done, the
-warning, the date) move to the line under it. A name still too long truncates, with the whole name
-in a tooltip.
+In a list narrower than 24rem the date stays at the row's end and the other facts (weight, tasks
+done, the warning) move to the line under the name. A row whose name or date is edited in place
+gives its name the whole line and its date the one under it. A name still too long truncates, with
+the whole name in a tooltip. With a mouse the grip shows on the row under the pointer; on touch it
+always shows.
 
 <ComponentPreview
   name="milestoneListNarrow"

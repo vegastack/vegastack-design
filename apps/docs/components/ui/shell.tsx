@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-tfhh12/LGzZUc1gKdyDyLo3li/FEqKXfxiZXbqMwwpc=
+// @vegastack shell@0.188.0 sha256-bOvgXtO8eeJqK7neIOwmQkhvbANK5k6wfNqHkeN3R/8=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -48,7 +48,7 @@ in `@/lib/shell-layout` is the frame's rule in TypeScript; the browser test hold
 
 The client islands are small and live in `shell-client.tsx`: the controller (⌘\, F6, hover-peek,
 the tablet slide-over, the cookie, the `data-tier`/`data-column` mirror for scripts), the column's resize
-handle, the skip link, the column toggle and the phone bottom bar. The global bar (`global-bar`),
+handle, the skip link, the column toggle and the phone bottom bar. The global bar (`top-bar`),
 the rail (`rail`) and the column's items (`nav-tree`) are their own items, passed in as slots.
 --- */
 
@@ -78,6 +78,9 @@ ${S} {
   color: var(--foreground);
   --shell-column-current-width: var(--shell-column-saved, var(--shell-column-width));
   --shell-globalbar-room: 0px;
+  /* The phone's bar is 56px to the 48 everywhere else, as a share of the token so a host that
+     sets the token (0px with no bar) sets both. */
+  --shell-topbar-height-phone: calc(var(--shell-topbar-height) * 7 / 6);
 }
 ${S}[data-fill="parent"] { height: 100%; }
 ${S}[data-has-global-bar] { --shell-globalbar-room: var(--shell-globalbar-height); }
@@ -158,13 +161,18 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 /* Phone (under 40rem): no rail, no column in the flow, the page scrolls the document so the
    browser's own toolbars can compact, the bar sits at the bottom. */
 @container shell (width < 40rem) {
-  [data-slot="shell-topbar"] { position: sticky; top: 0; z-index: 10; background: var(--background); }
+  /* The one place it is set: the bar, the column's first row and a page that fills the rest read it. */
+  [data-slot="shell-room"] { --shell-topbar-height: var(--shell-topbar-height-phone); }
+  [data-slot="shell-topbar"] { position: sticky; top: 0; z-index: 10; }
+  /* The page's title is said once (S6): a root page's is large and scrolls with the page; a pushed
+     page's is the bar's own, so its header keeps only what follows the title. */
+  [data-slot="page-header-title"] { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; }
+  [data-slot="shell-main-area"]:has(> [data-slot="shell-topbar"][data-phone="pushed"]) [data-slot="page-header-title"] { display: none; }
   ${S}[data-fill="parent"] [data-slot="shell-main-area"] { height: 100%; }
   ${S}[data-fill="parent"] [data-slot="shell-content"] { overflow-y: auto; }
   ${S}[data-has-bottombar] [data-slot="shell-content"] { padding-bottom: calc(var(--shell-bottombar-height) + env(safe-area-inset-bottom)); }
   /* The column has no ▤ here: the bar's places button opens it as a sheet (L13). */
   ${S}[data-has-column] [data-slot="shell-column-switch"] { display: inline-flex; }
-  [data-slot="shell-topbar-heading"] > h1 { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 600; }
   ${S}:not([data-fill="parent"]) [data-slot="shell-floating-area"] {
     position: fixed;
     inset-inline-end: max(1rem, env(safe-area-inset-right));
@@ -292,7 +300,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   }
   ${COL_OPEN} [data-slot="shell-main-area"] { margin-inline-start: 0; --shell-layout-column: shown; }
 }
-/* The desktop app's title row is the global bar's (\`global-bar\`): it drags the window and clears
+/* The desktop app's title row is the global bar's (\`top-bar\`): it drags the window and clears
    the window's own buttons, so nothing below it does. */
 
 @media (prefers-reduced-motion: reduce) {
@@ -313,7 +321,7 @@ export interface ShellProps extends Omit<
   "children"
 > {
   /**
-   * The 44px bar over everything: a `GlobalBar` (column toggle, back and forward, workspace
+   * The 44px bar over everything: a `TopBar` (column toggle, back and forward, workspace
    * switcher · search · Ask, Help, account). It is the desktop app's title row; hidden on phones.
    * @default undefined
    */
@@ -335,7 +343,7 @@ export interface ShellProps extends Omit<
   /** Floating items at the page's bottom-right: a `ShellFloatingArea`. @default undefined */
   floating?: React.ReactNode;
   /**
-   * The assistant: an `AssistantCard`, docked beside the page card as a second card while open
+   * The assistant: an `AssistantPanel`, docked beside the page card as a second card while open
    * (the split view, LAY-26). From 40rem only: a phone puts the card's parts in a bottom sheet.
    * @default undefined
    */
@@ -346,15 +354,6 @@ export interface ShellProps extends Omit<
    * @default 'viewport'
    */
   fill?: "viewport" | "parent";
-  /**
-   * What names the current page: the pathname (`usePathname()` in Next.js). When it changes, the
-   * page (`ShellMain`) fades and rises in; the frame, the top bar and open overlays never move. Nothing
-   * else animates it, so a refresh, a revalidation or content that streams in just appears. Leave it out for no page transition.
-   * `undefined` means "not known yet", so the first value it gets plays nothing: a prerendered
-   * frame can pass the pathname once it can read it.
-   * @default undefined
-   */
-  routeKey?: string;
   /** The top bar and the page: a `ShellTopBar` and a `ShellMain`. */
   children: React.ReactNode;
 }
@@ -370,7 +369,7 @@ export interface ShellProps extends Omit<
  *
  * @example
  * <Shell
- *   globalBar={<GlobalBar>…</GlobalBar>}
+ *   globalBar={<TopBar>…</TopBar>}
  *   rail={<Rail>…</Rail>}
  *   column={<ShellColumn label="Tasks">…</ShellColumn>}
  *   bottomBar={<ShellBottomBar>…</ShellBottomBar>}
@@ -389,7 +388,6 @@ export function Shell({
   floating,
   assistant,
   fill = "viewport",
-  routeKey,
   className,
   style,
   children,
@@ -445,7 +443,7 @@ export function Shell({
       </div>
       {hasColumn ? <div data-slot="shell-scrim" aria-hidden="true" /> : null}
       {bottomBar}
-      <ShellController routeKey={routeKey} />
+      <ShellController />
     </div>
   );
 }
@@ -537,7 +535,7 @@ export interface ShellColumnHeaderProps extends Omit<
 
 /**
  * `ShellColumnHeader` — the column's first row, on every module (D4): the module's name and one or
- * two actions, 48px and level with the page's top bar. It stays put while the column scrolls.
+ * two actions, as tall as the page's top bar and level with it. It stays put while the column scrolls.
  *
  * @example
  * <ShellColumnHeader title="Agents" actions={<Button size="icon-sm" variant="ghost" aria-label="New conversation"><SquarePen /></Button>} />
@@ -603,14 +601,32 @@ export function ShellColumnSearch({
   );
 }
 
+/*
+ * At phone width (S6): 56px (`--shell-topbar-height` there) with no ground and no hairline. A wash of the page's colour keeps the
+ * bar's room calm while rows pass under the glass, and the three columns keep the title in the
+ * middle whatever stands on either side.
+ */
+const PHONE_BAR =
+  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-40% @max-[40rem]/shell:before:to-transparent";
+
 /** Props accepted by `ShellTopBar`. */
-export type ShellTopBarProps = React.ComponentProps<"header">;
+export interface ShellTopBarProps extends React.ComponentProps<"header"> {
+  /**
+   * Which of the two forms the bar takes at phone width (nothing changes above it). `root`: a
+   * module's own page, with its large title in the page. `pushed`: a page opened from another, whose
+   * title is the bar's, centred, so its `PageHeader` hides its own.
+   * @default 'root'
+   */
+  phone?: "root" | "pushed";
+}
 
 /**
  * `ShellTopBar` — the 48px bar over the page. Its slots keep one order whatever order a page
  * writes them in (UI ground rules P1): the title, then at the end `[members] · [Share] ·
  * [Watch] · [☆] · [⋯]`, with ⋯ last but for a record page's ▥ (`ShellTopBarPanel`) and, on a
- * phone, Help and the avatar (`ShellTopBarAccount`), which wider screens keep in the global bar. Every
+ * phone, Help and the avatar (`ShellTopBarAccount`), which wider screens keep in the global bar. At
+ * phone width it is floating chrome with no ground and no hairline (S6): `ShellTopBarStart` as one
+ * glass circle, the title centred, and `ShellTopBarActions` as one glass capsule. Every
  * control is ghost and 28px: no primary, no
  * outline, no other tools — a list's primary is its toolbar's last control. Narrow, Share shows
  * its icon alone and the members leave. There is no save status: saving is silent, and a failed
@@ -625,14 +641,77 @@ export type ShellTopBarProps = React.ComponentProps<"header">;
  *   <ShellTopBarMore><MoreMenu /></ShellTopBarMore>
  * </ShellTopBar>
  */
-export function ShellTopBar({ className, ...props }: ShellTopBarProps) {
+export function ShellTopBar({
+  phone = "root",
+  className,
+  ...props
+}: ShellTopBarProps) {
   return (
     <header
       data-slot="shell-topbar"
       data-shell-region="topbar"
+      data-phone={phone}
       tabIndex={-1}
       className={cn(
-        "@container/shell-topbar flex h-(--shell-topbar-height) min-w-0 items-center gap-1 border-b ps-3.5 pe-2.5 outline-none",
+        "@container/shell-topbar relative flex h-(--shell-topbar-height) min-w-0 items-center gap-1 border-b ps-3.5 pe-2.5 outline-none",
+        PHONE_BAR,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `ShellTopBarStart`. */
+export type ShellTopBarStartProps = React.ComponentProps<"div">;
+
+/**
+ * `ShellTopBarStart` — at phone width, the bar's one control before the title, in a 44px glass circle:
+ * the menu on a root page, the way back (or close) on a pushed one. Wider screens have the rail and
+ * the breadcrumb, so there it takes no room. Its child is one icon `Button` or link, named for where
+ * it goes ("Back to Settings").
+ *
+ * @example
+ * <ShellTopBarStart><Button variant="ghost" size="icon" aria-label="Open menu"><Menu /></Button></ShellTopBarStart>
+ */
+export function ShellTopBarStart({
+  className,
+  ...props
+}: ShellTopBarStartProps) {
+  return (
+    <div
+      data-slot="shell-topbar-start"
+      className={cn(
+        "hidden size-11 flex-none rounded-capsule surface-chrome chrome-float *:size-full *:rounded-capsule [&&&_svg:not([data-icon-tone])]:text-glass-ink @max-[40rem]/shell:col-start-1 @max-[40rem]/shell:row-start-1 @max-[40rem]/shell:block [&_svg:not([class*='size-'])]:size-5.5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `ShellTopBarActions`. */
+export type ShellTopBarActionsProps = React.ComponentProps<"div">;
+
+/**
+ * `ShellTopBarActions` — the bar's end: the slots after the title, in their fixed order. At phone
+ * width they share one 44px glass capsule (a single one is a circle); above it the box is not there and the slots
+ * are the bar's own. With nothing to press in it, it takes no room.
+ *
+ * @example
+ * <ShellTopBarActions><ShellTopBarMore>…</ShellTopBarMore><ShellTopBarAccount>…</ShellTopBarAccount></ShellTopBarActions>
+ */
+export function ShellTopBarActions({
+  className,
+  ...props
+}: ShellTopBarActionsProps) {
+  return (
+    <div
+      data-slot="shell-topbar-actions"
+      className={cn(
+        "contents",
+        "@max-[40rem]/shell:col-start-3 @max-[40rem]/shell:row-start-1 @max-[40rem]/shell:flex @max-[40rem]/shell:h-11 @max-[40rem]/shell:items-center @max-[40rem]/shell:justify-center @max-[40rem]/shell:justify-self-end @max-[40rem]/shell:rounded-capsule @max-[40rem]/shell:px-0.5 @max-[40rem]/shell:surface-chrome @max-[40rem]/shell:chrome-float",
+        "@max-[40rem]/shell:not-has-[:is(button,a[href],[role=button])]:hidden",
         className,
       )}
       {...props}
@@ -642,6 +721,11 @@ export function ShellTopBar({ className, ...props }: ShellTopBarProps) {
 
 /** Props accepted by `ShellTopBarTitle`. */
 export interface ShellTopBarTitleProps extends React.ComponentProps<"div"> {
+  /**
+   * The page's own heading is on screen. At phone width the bar's title waits, faded out, until the
+   * heading has scrolled under the bar, so a root page never says its name twice. @default false
+   */
+  headingShown?: boolean;
   /** The breadcrumb before the title: links to the parents, separated for you. @default undefined */
   parents?: React.ReactNode;
 }
@@ -655,6 +739,7 @@ export interface ShellTopBarTitleProps extends React.ComponentProps<"div"> {
  * <ShellTopBarTitle parents={<><a href="/library">Library</a><a href="/library/f">Pricing</a></>}>Q3 review</ShellTopBarTitle>
  */
 export function ShellTopBarTitle({
+  headingShown = false,
   parents,
   className,
   children,
@@ -665,7 +750,7 @@ export function ShellTopBarTitle({
     <div
       data-slot="shell-topbar-title"
       className={cn(
-        "order-1 flex min-w-0 flex-1 items-center gap-1 pe-1 text-sm",
+        "order-1 flex min-w-0 flex-1 items-center gap-1 pe-1 text-sm @max-[40rem]/shell:col-start-2 @max-[40rem]/shell:row-start-1 @max-[40rem]/shell:justify-center @max-[40rem]/shell:pe-0",
         className,
       )}
       {...props}
@@ -675,7 +760,8 @@ export function ShellTopBarTitle({
         // title to a sliver mid-glyph: the title is what the bar is for.
         <nav
           aria-label="Breadcrumb"
-          className="flex min-w-0 flex-none @max-xs/shell-topbar:hidden"
+          // A phone's way back is the circle before the title (`ShellTopBarStart`).
+          className="flex min-w-0 flex-none @max-xs/shell-topbar:hidden @max-[40rem]/shell:hidden"
         >
           <ol className="flex items-center gap-1">
             {crumbs.map((crumb, i) => (
@@ -695,9 +781,12 @@ export function ShellTopBarTitle({
       ) : null}
       <div
         data-slot="shell-topbar-heading"
-        className="relative flex min-w-0 items-center gap-0.5"
+        data-heading-shown={headingShown ? "" : undefined}
+        className="relative flex min-w-0 items-center gap-0.5 transition-opacity duration-state ease-standard @max-[40rem]/shell:data-heading-shown:pointer-events-none @max-[40rem]/shell:data-heading-shown:opacity-0"
       >
-        <h1 className="min-w-0 truncate text-sm font-medium">{children}</h1>
+        <h1 className="min-w-0 truncate text-sm font-medium @max-[40rem]/shell:text-base @max-[40rem]/shell:font-semibold">
+          {children}
+        </h1>
       </div>
     </div>
   );
@@ -711,6 +800,9 @@ export interface ShellTopBarSlotProps extends React.ComponentProps<"div"> {
 
 // Every control in the bar is one ghost shape, 28px tall (UI ground rules P1, C1): the members
 // stack, Share (icon and label), the Watch and ☆ toggles (the same 28px circle) and ⋯.
+// At phone width each is a round 40px cell of the glass capsule instead.
+const PHONE_CELL =
+  "@max-[40rem]/shell:[&_:is(button,a[href],[role=button])]:h-10 @max-[40rem]/shell:[&_:is(button,a[href],[role=button])]:min-w-10 @max-[40rem]/shell:[&_:is(button,a[href],[role=button])]:rounded-capsule @max-[40rem]/shell:[&_:is(button,a[href],[role=button])]:px-0 @max-[40rem]/shell:[&&&_:is(button,a[href],[role=button])_svg:not([data-icon-tone])]:text-glass-ink @max-[40rem]/shell:[&_:is(button,a[href],[role=button])_svg:not([class*='size-'])]:size-5";
 const BUTTON_SHAPE =
   "*:data-[slot=button]:h-7 *:[&[aria-pressed]]:size-7 *:[&[aria-pressed]]:min-w-7 *:[&[aria-pressed]]:px-0";
 
@@ -740,6 +832,7 @@ function topBarSlot(slot: string, order: string, extra = "") {
           "flex flex-none items-center empty:hidden has-[>:only-child:empty]:hidden",
           order,
           extra,
+          PHONE_CELL,
           className,
         )}
         style={
@@ -840,7 +933,7 @@ export const ShellTopBarMore = topBarSlot(
  * keeps its whole name beside ▥, Help and the avatar.
  */
 const PANEL_DIVIDER =
-  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(>:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
+  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
 
 /**
  * `ShellTopBarPanel` — a record page's ▥ (`RecordPanelToggle`), after ⋯ and a hairline divider:
@@ -1156,14 +1249,16 @@ export function ShellBottomBarItem({
         ? `${label}, new`
         : undefined,
     className: cn(
-      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink",
+      // Equal tabs, until large text on a phone: then each takes its label's width, so a longer
+      // label ("Recordings") borrows room from the shorter ones instead of being cut.
+      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink @max-2xs/bottombar:basis-auto",
       className,
     ),
     children: (
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid h-6.5 w-full max-w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
         >
           <span className="relative grid size-5 place-items-center">
             {icon}

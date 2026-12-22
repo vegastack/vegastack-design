@@ -28,6 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Wrapper } from "./wrapper";
 
@@ -179,6 +180,28 @@ export function pageHeaderWrappingTitle(): ReactNode {
           actions={<Button>Export</Button>}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** `mark`: a space's tile beside its name; the tabs start on the page's edge, under the tile. */
+export function pageHeaderMark(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <PageHeader
+        mark={<PlaceIcon kind="space" size="lg" hue="blue" />}
+        title="Hyatt Regency Pune fit-out"
+        meta={<span>Private · 6 members</span>}
+        tabs={
+          <Tabs defaultValue="overview">
+            <TabsList variant="line" aria-label="Space sections">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="tasks">Tasks</TabsTrigger>
+              <TabsTrigger value="library">Library</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        }
+      />
     </Wrapper>
   );
 }

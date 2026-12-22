@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.186.0 sha256-veeWlJ9PqTmMR1kFxGAqxiKO9xkDjsundkIPJZPqAAQ=
+// @vegastack avatar-picker@0.188.0 sha256-Ozawofr9f/tCKiJ8y6TPyhw5zuI9laJ8xP+vIyLqFU8=
 
 "use client";
 
@@ -67,10 +67,17 @@ export interface AvatarPickerProps extends Omit<
    */
   maxSize?: number;
   /**
-   * The inline circle: `xs` 32px, `sm` 40px, `md` 48px, `lg` 64px, `xl` 80px; the initials scale.
+   * The inline circle: `xs` 32px, `sm` 40px, `md` 48px, `lg` 64px, `xl` 80px, `2xl` 96px (a profile
+   * page's own photo); the initials scale.
    * @default "sm"
    */
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+  /**
+   * A visible button under the circle ("Edit photo") that opens the same dialog, for a page where
+   * the photo is the subject. Without it the circle alone is the button.
+   * @default undefined
+   */
+  buttonLabel?: string;
   /**
    * The dialog's title.
    * @default "Profile photo"
@@ -122,6 +129,10 @@ const TRIGGER: Record<
   xl: {
     circle: "size-20 *:data-[slot=avatar-fallback]:text-2xl",
     icon: "size-4",
+  },
+  "2xl": {
+    circle: "size-24 *:data-[slot=avatar-fallback]:text-3xl",
+    icon: "size-5",
   },
 };
 
@@ -188,7 +199,8 @@ function CircleFace({
   circle: string;
   icon: string;
   active: boolean;
-  badge: string;
+  /** The badge's place and size; `null` for none. */
+  badge: string | null;
 }) {
   const shown = active;
   return (
@@ -224,7 +236,7 @@ function CircleFace({
             the overlay's own ink. */}
         <Pencil data-icon-tone="" className={icon} />
       </span>
-      {shown ? null : (
+      {shown || badge === null ? null : (
         <span
           aria-hidden="true"
           data-slot="avatar-picker-badge"
@@ -233,7 +245,7 @@ function CircleFace({
             badge,
           )}
         >
-          <Pencil />
+          <Pencil data-icon-tone="" className="size-2.5" />
         </span>
       )}
     </>
@@ -259,6 +271,7 @@ export function AvatarPicker({
   accept = "image/jpeg,image/png,image/webp",
   maxSize,
   size = "sm",
+  buttonLabel,
   title = "Profile photo",
   uploadLabel = "Upload photo",
   changeLabel = "Change photo",
@@ -361,7 +374,11 @@ export function AvatarPicker({
     <span
       data-slot="avatar-picker"
       data-size={size}
-      className={cn("inline-flex", className)}
+      className={cn(
+        "inline-flex",
+        buttonLabel !== undefined && "flex-col items-center gap-3",
+        className,
+      )}
       {...props}
     >
       <Dialog
@@ -389,9 +406,21 @@ export function AvatarPicker({
             circle={trigger.circle}
             icon={trigger.icon}
             active={false}
-            badge="-end-0.5 -bottom-0.5 size-4 [&_svg]:size-2.5"
+            // The button names the action, so the badge would say it twice.
+            badge={
+              buttonLabel === undefined
+                ? "-end-0.5 -bottom-0.5 size-4 [&_svg]:size-2.5"
+                : null
+            }
           />
         </DialogTrigger>
+        {buttonLabel !== undefined ? (
+          <DialogTrigger
+            render={<Button type="button" variant="secondary" shape="pill" />}
+          >
+            {buttonLabel}
+          </DialogTrigger>
+        ) : null}
         <DialogContent size="sm" data-slot="avatar-picker-dialog">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>

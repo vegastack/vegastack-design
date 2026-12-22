@@ -44,7 +44,7 @@ const REPLY =
 export function threadMessage(): ReactNode {
   return (
     <Wrapper className="items-start bg-background">
-      <div className="flex w-full max-w-180 flex-col gap-4">
+      <div className="flex w-full max-w-180 flex-col gap-10">
         <ThreadDayDivider date={Date.now()} />
         <ThreadMessage
           side="other"

@@ -166,6 +166,23 @@ export function workLogWaiting(): ReactNode {
   );
 }
 
+/** 45 seconds with no news: a line says who waits on what, with Stop and Keep waiting. */
+export function workLogStuck(): ReactNode {
+  return (
+    <Frame>
+      <WorkLog
+        parts={RUN(3)}
+        startedAt={Date.now() - 95_000}
+        lastEventAt={new Date(Date.now() - 52_000).toISOString()}
+        waitingOn="Xero"
+        agentName="Scout"
+        onStop={() => {}}
+        onKeepWaiting={() => {}}
+      />
+    </Frame>
+  );
+}
+
 /** A step didn't finish: the red dot, its error unfolded with Try again. */
 export function workLogFailed(): ReactNode {
   return (

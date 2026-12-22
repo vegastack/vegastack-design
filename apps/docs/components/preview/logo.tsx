@@ -66,7 +66,7 @@ export function logoServices(): ReactNode {
   );
 }
 
-const SIZES: LogoSize[] = [14, 16, 18, 20, 24, 28, 32, 36, 40, 56];
+const SIZES: LogoSize[] = [14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56];
 
 /** Every size, tile and circle. */
 export function logoSizes(): ReactNode {

@@ -1,4 +1,4 @@
-// @vegastack table-of-contents@0.186.0 sha256-2Sa5OUoLYfNlU2ZueHO0OrV6v+pI3rRNH2eQ9NX/KRE=
+// @vegastack table-of-contents@0.188.0 sha256-JxSZdIyvW/U9NFei04E07LwbOt9D9kx4zahIoEFdi8w=
 
 "use client";
 
@@ -612,7 +612,8 @@ function TableOfContentsNav({
             >
               <span
                 data-slot="table-of-contents-label"
-                className="min-w-0 truncate"
+                // Two lines before it is cut: most headings then say what they say.
+                className="line-clamp-2 min-w-0 wrap-break-word"
               >
                 {item.text}
               </span>

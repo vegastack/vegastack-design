@@ -112,7 +112,9 @@ needs no body scroll: whatever isn't needed to create the record belongs on the 
   file="components/preview/responsive-dialog.tsx"
 />
 
-Pass `dirty` while there are unsaved changes, and closing it any way but Save asks first. `size` maps
+Pass `dirty` while there are unsaved changes, and closing it any way but Save asks first. `pending`
+blocks a second submit and nothing else, so a save that never answers traps nobody.
+`noValidate` leaves checking to the app. `size` maps
 onto the drawer's widths: `sm` is `sm`, `default` is `md`, anything wider is `lg`.
 
 ### Form in a dialog

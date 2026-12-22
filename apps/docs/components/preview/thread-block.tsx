@@ -5,7 +5,7 @@ import { FileText } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import {
-  ChatRow,
+  ThreadBlockRow,
   ThreadBlock,
   ThreadLine,
   type ThreadLineProps,
@@ -37,8 +37,16 @@ export function threadBlock(): ReactNode {
           </>
         }
       >
-        <ChatRow verb="Read" subject="pune-site-plan.pdf" meta="12 pages" />
-        <ChatRow verb="Wrote" subject="pune-site-boq.xlsx" meta="24 rows" />
+        <ThreadBlockRow
+          verb="Read"
+          subject="pune-site-plan.pdf"
+          meta="12 pages"
+        />
+        <ThreadBlockRow
+          verb="Wrote"
+          subject="pune-site-boq.xlsx"
+          meta="24 rows"
+        />
       </ThreadBlock>
     </Wrapper>
   );

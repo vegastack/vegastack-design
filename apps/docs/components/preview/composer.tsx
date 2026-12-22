@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/chat-composer` (dogfoods the registry) → auto-scanned.
+// Copied INTO apps/docs via `shadcn add @vegastack/composer` (dogfoods the registry) → auto-scanned.
 import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import {

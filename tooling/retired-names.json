@@ -1,5 +1,13 @@
 [
   {
+    "name": "ActionListEmpty",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "Empty tier=\"inline\"",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "AgentChip",
     "kind": "export",
     "package": "DS-9",
@@ -12,6 +20,14 @@
     "kind": "export",
     "package": "DS-9",
     "replacedBy": "ContributorRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ComposerAgent",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ComposerMeta with agent",
     "match": "token",
     "allow": []
   },
@@ -36,6 +52,22 @@
     "kind": "export",
     "package": "DS-9",
     "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "EmptyHeroMark",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "Empty art",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "GetApp",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "download-01",
     "match": "token",
     "allow": []
   },
@@ -72,6 +104,67 @@
     "allow": []
   },
   {
+    "name": "ListPageHeader",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "PageHeader toolbar",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MessageActions",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ReplyRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MiniFaces",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "MiniList",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "RouteTabs",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ScopeTabs",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "SheetContent",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "DrawerContent",
+    "match": "token",
+    "allow": [
+      {
+        "path": "apps/docs/content/docs/guides/migrating-shadcn-reset.mdx",
+        "why": "The upgrade guide from 0.4.x names the parts as they were at that release."
+      }
+    ]
+  },
+  {
+    "name": "StatEmpty",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "Empty tier=\"inline\"",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ThreadReplyActions",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ReplyRow",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "customer",
     "kind": "word",
     "package": "DS-9",
@@ -86,10 +179,6 @@
     "replacedBy": "companies",
     "match": "word",
     "allow": [
-      {
-        "path": "packages/ui/registry/ui/identity-mark.tsx",
-        "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
-      },
       {
         "path": "packages/ui/registry/ui/place-icon.tsx",
         "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
@@ -160,16 +249,8 @@
         "why": "an icon's search keywords: the words people type to find it, not a product name"
       },
       {
-        "path": "packages/ui/registry/ui/ask-card.test.tsx",
-        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
-      },
-      {
         "path": "packages/ui/registry/ui/chat-card.tsx",
         "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
-      },
-      {
-        "path": "packages/ui/registry/ui/identity-mark.tsx",
-        "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
       },
       {
         "path": "packages/ui/registry/ui/member-list.tsx",
@@ -256,6 +337,14 @@
     "package": "DS-9",
     "replacedBy": "contributor-removed",
     "match": "word",
+    "allow": []
+  },
+  {
+    "name": "useOverflowFold",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "useOverflow",
+    "match": "token",
     "allow": []
   },
   {

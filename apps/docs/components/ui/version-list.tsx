@@ -1,4 +1,4 @@
-// @vegastack version-list@0.186.0 sha256-mPhrXCcFDraC9bIDhuhRT8k9j2tWtwHcf809VIEMT5M=
+// @vegastack version-list@0.188.0 sha256-RWfJRD2sVffoMAsY6uY02jJUFIeAk7dTZ4BzxuFyG1o=
 
 "use client";
 
@@ -114,6 +114,12 @@ export interface VersionListProps {
   /** The list's heading ("History" where the host calls it that). @default "Version history" */
   heading?: string;
   /**
+   * `line` draws each version on one line for a small menu (the clip editor's Versions): its name,
+   * "Current" or the time at the start; its `summary` and the time muted at the end; no face and
+   * no badge but Approved. @default "default"
+   */
+  layout?: "default" | "line";
+  /**
    * `day` groups the rows under a heading per calendar day ("Today", "Yesterday", "26 October"),
    * in the viewer's time zone, and an unnamed row shows its time of day only.
    * @default undefined
@@ -188,6 +194,7 @@ export function VersionList({
   emptyState = "No versions yet",
   now,
   headingHidden = false,
+  layout = "default",
   heading = "Version history",
   groupBy,
   hint,
@@ -237,6 +244,33 @@ export function VersionList({
     const selected = version.id === selectedId;
     const badge = badgeOf(version);
     const item = nav.getItemProps(index);
+    const line = layout === "line";
+    const current = version.id === currentId;
+    // What a one-line row leads with; a version with neither leads with its time.
+    const lead = version.name || (current ? "Current" : null);
+    // The day is the group's heading: the row says the time.
+    const time = byDay ? (
+      <DateTime
+        date={version.at}
+        variant="time"
+        title={false}
+        focusable={false}
+        timeZone={timeZone}
+        className="tabular-nums"
+      />
+    ) : (
+      <RelativeTime
+        date={version.at}
+        // Versions of one day are told apart by their time.
+        clock
+        // Alone on its line it starts it: "Now".
+        capitalize={!line || !lead}
+        now={now}
+        // An option holds no tab stop of its own: the list is one (its roving focus).
+        focusable={false}
+        className="tabular-nums"
+      />
+    );
     return (
       <div
         key={version.id}
@@ -254,99 +288,111 @@ export function VersionList({
         onClick={() => {
           if (!selected) onSelect?.(version.id);
         }}
-        className="flex min-w-0 cursor-default items-start gap-2.5 rounded-item px-2.5 py-2 select-none state-layer data-selected:bg-state-selected"
+        className={cn(
+          "flex min-w-0 cursor-default gap-2.5 rounded-item px-2.5 py-2 select-none state-layer data-selected:bg-state-selected",
+          line ? "items-baseline" : "items-start",
+        )}
       >
-        {version.author ? (
-          <PersonAvatar person={version.author} size="xs" />
-        ) : null}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-small font-medium">
-            {version.name ? (
-              <span className="min-w-0 wrap-anywhere">{version.name}</span>
-            ) : byDay ? (
-              // The day is the group's heading: the row says the time.
-              <DateTime
-                date={version.at}
-                variant="time"
-                title={false}
-                focusable={false}
-                timeZone={timeZone}
-                className="tabular-nums"
-              />
-            ) : (
-              <RelativeTime
-                date={version.at}
-                mode="day"
-                withTime
-                capitalize
-                now={now}
-                // An option holds no tab stop of its own: the list is one (its roving focus).
-                focusable={false}
-                className="tabular-nums"
-              />
-            )}
-            {version.id === currentId ? (
-              <span
-                data-slot="version-list-current"
-                className="font-normal text-muted-foreground"
-              >
-                {"· "}
-                Current
-              </span>
-            ) : null}
-            {badge ? (
-              <Badge
-                variant={version.kind === "approved" ? "success" : "outline"}
-              >
-                {badge}
-              </Badge>
-            ) : null}
-          </span>
-          {version.author || version.name ? (
-            <span className="flex min-w-0 items-center gap-x-1.5 text-xs leading-4.5 text-muted-foreground">
-              {version.author ? (
-                <>
-                  <span className="min-w-0 truncate">
-                    {/* The row is an option: its name is text, with no card of its own. */}
-                    <NoNameCards>
-                      <PersonName person={version.author} variant="compact" />
-                    </NoNameCards>
-                  </span>
-                  {version.author.kind === "agent" ? (
-                    // Outside the truncation, so the label stays whole; the name already
-                    // says "agent" to a screen reader.
-                    <PersonAgentLabel aria-hidden />
-                  ) : null}
-                  {/* An agent already carries its label; a host's own "Agent" badge would repeat it. */}
-                  {version.author.kind === "agent" &&
-                  version.author.badge === "Agent" ? null : (
-                    <PersonBadge badge={version.author.badge} />
-                  )}
-                </>
-              ) : null}
-              {version.name ? (
-                <>
-                  {version.author ? <span aria-hidden>·</span> : null}
-                  <RelativeTime
-                    date={version.at}
-                    mode="day"
-                    withTime
-                    // Alone on its line (no author before it): it starts the line.
-                    capitalize={!version.author}
-                    now={now}
-                    focusable={false}
-                    className="shrink-0 tabular-nums"
-                  />
-                </>
+        {line ? (
+          <>
+            <span className="min-w-0 flex-1 truncate text-small font-medium">
+              {lead ?? time}
+              {version.name && current ? (
+                <span className="font-normal text-muted-foreground">
+                  {" · "}
+                  Current
+                </span>
               ) : null}
             </span>
-          ) : null}
-          {version.summary ? (
-            <span className="text-xs leading-4.5 text-muted-foreground">
+            {version.kind === "approved" && badge ? (
+              <Badge variant="success">{badge}</Badge>
+            ) : null}
+            <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
               {version.summary}
+              {version.summary && lead ? " · " : null}
+              {lead ? time : null}
             </span>
-          ) : null}
-        </span>
+          </>
+        ) : (
+          <>
+            {version.author ? (
+              <PersonAvatar person={version.author} size="xs" />
+            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-small font-medium">
+                {version.name ? (
+                  <span className="min-w-0 wrap-anywhere">{version.name}</span>
+                ) : (
+                  time
+                )}
+                {current ? (
+                  <span
+                    data-slot="version-list-current"
+                    className="font-normal text-muted-foreground"
+                  >
+                    {"· "}
+                    Current
+                  </span>
+                ) : null}
+                {badge ? (
+                  <Badge
+                    variant={
+                      version.kind === "approved" ? "success" : "outline"
+                    }
+                  >
+                    {badge}
+                  </Badge>
+                ) : null}
+              </span>
+              {version.author || version.name ? (
+                <span className="flex min-w-0 items-center gap-x-1.5 text-xs leading-4.5 text-muted-foreground">
+                  {version.author ? (
+                    <>
+                      <span className="min-w-0 truncate">
+                        {/* The row is an option: its name is text, with no card of its own. */}
+                        <NoNameCards>
+                          <PersonName
+                            person={version.author}
+                            variant="compact"
+                          />
+                        </NoNameCards>
+                      </span>
+                      {version.author.kind === "agent" ? (
+                        // Outside the truncation, so the label stays whole; the name already
+                        // says "agent" to a screen reader.
+                        <PersonAgentLabel aria-hidden />
+                      ) : null}
+                      {/* An agent already carries its label; a host's own "Agent" badge would repeat it. */}
+                      {version.author.kind === "agent" &&
+                      version.author.badge === "Agent" ? null : (
+                        <PersonBadge badge={version.author.badge} />
+                      )}
+                    </>
+                  ) : null}
+                  {version.name ? (
+                    <>
+                      {version.author ? <span aria-hidden>·</span> : null}
+                      <RelativeTime
+                        date={version.at}
+                        clock
+                        // Alone on its line (no author before it): it starts the line.
+                        capitalize={!version.author}
+                        now={now}
+                        focusable={false}
+                        className="shrink-0 tabular-nums"
+                      />
+                    </>
+                  ) : null}
+                </span>
+              ) : null}
+              {version.summary ? (
+                <span className="text-xs leading-4.5 text-muted-foreground">
+                  {version.summary}
+                </span>
+              ) : null}
+            </span>
+          </>
+        )}
       </div>
     );
   };
@@ -374,7 +420,7 @@ export function VersionList({
         {onNamedOnlyChange ? (
           <label
             htmlFor={switchId}
-            className="flex items-center gap-2 text-sm text-muted-foreground"
+            className="ms-auto flex items-center gap-2 text-sm text-muted-foreground"
           >
             <Switch
               id={switchId}

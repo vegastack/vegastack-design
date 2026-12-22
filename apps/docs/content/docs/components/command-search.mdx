@@ -108,6 +108,24 @@ visible. Pick a scope from the chips or from More; a scope picked from More name
   file="components/preview/command-search.tsx"
 />
 
+### One mark on every row
+
+Every group's rows start with the same 32px mark: a record's tinted `IconTile`, a file's `FileTile`,
+a company's `Logo`, a person's or an agent's face. That holds in Recent and Favourites as much as in
+the results, so a task looks the same wherever it is listed. A place or an action takes a neutral
+tile. A module's icon and its records' hue come from `MODULE_ICONS` and `MODULE_TONES` in
+[`module-icons`](/docs/guides/components).
+
+### Nothing matches
+
+Put a `compact` [`Empty`](/docs/components/empty) inside `CommandEmpty`: the drawn magnifier, the
+words that matched nothing, and one line on what to do.
+
+<ComponentPreview
+  name="commandSearchNoResults"
+  file="components/preview/command-search.tsx"
+/>
+
 ### Preview pane
 
 Pass `preview` with the highlighted result's summary and, from 1280px of viewport, the palette

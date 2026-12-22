@@ -326,10 +326,10 @@ const ROUTES = ["Overview", "Activity", "Settings"] as const;
  * it. In an app the links are the router's `Link` and `current` comes from the pathname.
  */
 export function tabsRoute(): ReactNode {
-  return <RouteTabs />;
+  return <LinkTabs />;
 }
 
-function RouteTabs(): ReactNode {
+function LinkTabs(): ReactNode {
   const [current, setCurrent] = useState<string>("Overview");
   return (
     <Wrapper>

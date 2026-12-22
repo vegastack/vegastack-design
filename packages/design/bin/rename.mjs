@@ -7,9 +7,10 @@
 //
 // It parses with the consumer's OWN `typescript` (web and desktop both have it), so the package adds
 // no dependency. A name is touched only where it is imported from the old DS module: a local symbol
-// with the same name (a page's own `ChatRow`) is never renamed. Files carrying a registry ownership
-// header (`// @vegastack <item>@…`) or inside the `ui` alias directory are registry copies the pull
-// replaces, and are skipped.
+// with the same name (a page's own `ChatRow`) is never renamed. Registry copies, which the pull
+// replaces, are skipped: files carrying an ownership header (`// @vegastack <item>@…`) and files in
+// the `ui` alias directory, except those the project's `components.owned.json` doesn't list. Those
+// are the app's own (a part it kept after the registry dropped it) and move like any other file.
 //
 //   vegastack-design rename [--dry-run] [--map <phase>] [--root <dir>]
 //                           [--ui-alias <alias>] [--ui-dir <dir>] [--include-owned]
@@ -27,6 +28,8 @@ import {
   resolve,
   sep,
 } from "node:path";
+
+import { readOwnedRecord } from "./owned-files.mjs";
 
 const USAGE = `
 Usage: vegastack-design rename [options]
@@ -1350,6 +1353,9 @@ export function run(opts) {
   const ui = resolveUi(root, opts);
   const rules = textRules(map);
   const ts = loadTypescript(root);
+  const record = readOwnedRecord(root);
+  const kept = (file) =>
+    record !== null && !record.has(relative(root, file).split(sep).join("/"));
   const results = [];
   const warnings = [];
   for (const file of walk(root)) {
@@ -1360,11 +1366,10 @@ export function run(opts) {
     } catch {
       continue;
     }
-    // Registry copies (the `ui` alias directory, or a file with an ownership header) are replaced
-    // by the pull, never rewritten here.
+    // Registry copies are replaced by the pull, never rewritten here.
     if (
       !opts.includeOwned &&
-      (OWNED.test(text) || file.startsWith(ui.dir + sep))
+      (OWNED.test(text) || (file.startsWith(ui.dir + sep) && !kept(file)))
     )
       continue;
     let out = text;

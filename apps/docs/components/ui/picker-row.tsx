@@ -1,4 +1,4 @@
-// @vegastack picker-row@0.186.0 sha256-PMrzcJ7CBLqWIv4R8DxwsIe1n0ldM2g/hZP/6E2bVbA=
+// @vegastack picker-row@0.188.0 sha256-/MAyF1wosrbuS1+gcrMgHxEXW0n1k24T/gyM3ilZkF0=
 
 "use client";
 import * as React from "react";

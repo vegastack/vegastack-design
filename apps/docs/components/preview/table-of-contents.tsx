@@ -18,7 +18,12 @@ const SECTIONS = [
   { slug: "overview", level: 1, text: "Kitchen circuit", lines: 3 },
   { slug: "supply", level: 2, text: "Supply and isolation", lines: 5 },
   { slug: "wiring", level: 2, text: "Wiring", lines: 4 },
-  { slug: "cable-sizes", level: 3, text: "Cable sizes", lines: 4 },
+  {
+    slug: "cable-sizes",
+    level: 3,
+    text: "Cable sizes for the cooker, the oven and the island sockets",
+    lines: 4,
+  },
   { slug: "earthing", level: 3, text: "Earthing", lines: 3 },
   { slug: "labels", level: 4, text: "Panel labels", lines: 2 },
   { slug: "sign-off", level: 2, text: "Sign-off", lines: 1 },

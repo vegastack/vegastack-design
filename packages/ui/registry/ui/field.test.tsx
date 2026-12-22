@@ -2,7 +2,15 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { Field, FieldCounter, FieldHeader, FieldLabel } from "./field";
+// Real layout: the action's place on the label's row comes from the compiled classes.
+import geometryCss from "../../test/geometry.css?inline";
+import {
+  Field,
+  FieldAction,
+  FieldCounter,
+  FieldHeader,
+  FieldLabel,
+} from "./field";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 
@@ -60,4 +68,34 @@ test("FieldCounter announces only when it crosses a threshold, never per keystro
   );
   expect(counter(screen.container)).toBeNull();
   expect(status.textContent).toBe("");
+});
+
+test("a FieldAction after the control sits on the label's row, and Tab reaches the control first", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  const screen = await render(
+    <div style={{ width: 384 }}>
+      <button type="button">Before</button>
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <Input type="password" />
+        <FieldAction>
+          <a href="#forgot">Forgot password?</a>
+        </FieldAction>
+      </Field>
+    </div>,
+  );
+  const box = (element: Element) => element.getBoundingClientRect();
+  const control = screen.container.querySelector("input")!;
+  const link = screen.container.querySelector("a")!;
+  expect(box(link).bottom).toBeLessThanOrEqual(box(control).top);
+  expect(box(link).right).toBeCloseTo(box(control).right, 0);
+  expect(box(control).width).toBeCloseTo(384, 0);
+  screen.container.querySelector("button")!.focus();
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(control);
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(link);
+  sheet.remove();
 });

@@ -43,7 +43,7 @@ them running. This skill is the decision guide.
 | Sent message                       | `motion-send`                                                                                                  |
 | Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
 | Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                       |
-| Route change                       | `Shell routeKey` fades in `ShellMain` only: `page` (200 ms) with a 4 px lift; the shell never moves            |
+| Route change                       | Nothing: the new page or its skeleton is there at once; a fade over a page already on screen blinks white      |
 | Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
 
 ## Loops (MOT-8)

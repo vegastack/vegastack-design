@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.186.0 sha256-f0G2ouIIbYqdPmrt8lgbRdqgXPDDZVDoUMpFp4N4Sv4=
+// @vegastack people-picker@0.188.0 sha256-f8j/Z2seeY5yX066moeNzu4l86Yo20oN8owEIoyf0Ck=
 
 "use client";
 
@@ -774,7 +774,7 @@ const OVERLAY_DIALOG = '[role="dialog"], [role="alertdialog"]';
 
 /** The footers of the overlays a picker can sit in: their actions (Add, Save) must stay reachable. */
 const OVERLAY_FOOTER =
-  '[data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"], [data-slot="drawer-footer"]';
+  '[data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="drawer-footer"]';
 
 /**
  * A-104: how far the popover must stay above the bottom of the window so it never covers the

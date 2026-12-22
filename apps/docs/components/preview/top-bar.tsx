@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { History, PanelLeft } from "lucide-react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/global-bar` (dogfoods the registry) → auto-scanned.
+// Copied INTO apps/docs via `shadcn add @vegastack/top-bar` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
   TopBar,
@@ -61,7 +61,7 @@ export function topBar(): ReactNode {
 }
 
 /**
- * The app's frame is a capsule zone: `GlobalBar` carries `capsule-scope`, so its search, Ask, Help
+ * The app's frame is a capsule zone: `TopBar` carries `capsule-scope`, so its search, Ask, Help
  * and History are pills and circles, and the search's fills sit 3px in on every side.
  */
 export function topBarShapeFrame(): ReactNode {

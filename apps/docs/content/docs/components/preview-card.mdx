@@ -104,7 +104,6 @@ no chart engine, so a card stays server-rendered.
 
 A linked card answers hover, or keyboard focus on its link, with a background fill (MOT-20). It
 never grows, lifts or gains a shadow, and its content and its neighbours stay where they are.
-`lift` is retired: it is still accepted and changes nothing.
 
 <ComponentPreview
   name="previewCardHover"
@@ -144,7 +143,6 @@ not; without it the preview is decorative (`aria-hidden`).
 | `MiniDoc`      | A page's first heading in Geist Serif and two faded lines on a sheet of paper            |
 | `MiniThread`   | A person's ask, a tool step in Geist Pixel, the agent's reply with its face              |
 | `MiniRoute`    | Two labelled ends and the arc between, travelled to a marker: a trip, a handoff          |
-| `MiniFaces`    | Agent faces and people in a cluster, the first larger, then "+n"                         |
 | `MiniStages`   | A stage track, filled in the current stage's colour up to it: a deal, a hire, an order   |
 
 ## API Reference
@@ -203,13 +201,6 @@ not; without it the preview is decorative (`aria-hidden`).
 <ApiTable
   path="../../packages/ui/registry/ui/mini-route.tsx"
   name="MiniRouteProps"
-/>
-
-### MiniFaces
-
-<ApiTable
-  path="../../packages/ui/registry/ui/mini-faces.tsx"
-  name="MiniFacesProps"
 />
 
 ### MiniStages

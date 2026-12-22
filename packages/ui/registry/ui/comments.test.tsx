@@ -1489,3 +1489,37 @@ test("an agent at work, or one that couldn't finish, shows while the replies are
     .element(screen.getByText("Scout couldn't finish"))
     .toBeInTheDocument();
 });
+
+test("focusReply opens the reply with the caret in it once, and never takes it from a field in use", async () => {
+  const thread = { id: "t1", root: rootComment, replies: [] };
+  const view = (focusReply: boolean) => (
+    <>
+      <input aria-label="Search" />
+      <CommentThread
+        thread={thread}
+        onReply={async () => {}}
+        density="compact"
+        focusReply={focusReply}
+      />
+    </>
+  );
+  const screen = await render(view(false));
+  await userEvent.click(screen.getByRole("textbox", { name: "Search" }));
+  await screen.rerender(view(true));
+  await new Promise((r) => setTimeout(r, 100));
+  expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull();
+
+  await screen.rerender(view(false));
+  (document.activeElement as HTMLElement).blur();
+  await screen.rerender(view(true));
+  await vi.waitFor(() =>
+    expect(surfaceOf(screen).contains(document.activeElement)).toBe(true),
+  );
+  // Left empty, it folds and stays folded.
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() =>
+    expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull(),
+  );
+  await screen.rerender(view(true));
+  expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull();
+});

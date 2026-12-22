@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.186.0 sha256-38GsX9efUh+aZ3VtZ9gzqAN+U0d1sBxXWcQ5UrXoMzY=
+// @vegastack thread-block@0.188.0 sha256-qNnQRwg99p3U0v5/EDTq2NHdGRG2jWxZg+hHaS/Dotw=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { AppLink } from "@/components/ui/link-provider";
+import { metaStatusInk, type MetaState } from "@/components/ui/meta-line";
 import {
   StatusGlyph,
   type ChatStatus,
@@ -985,11 +986,14 @@ export interface ThreadLineProps extends Omit<
   variant?: "default" | "compact";
 }
 
-/** The status word's ink in a compact line: amber for Needs you (decision 12), accent while it works. */
-const STATUS_INK: Partial<Record<ThreadState["kind"], string>> = {
-  "needs-you": "text-tag-orange-text",
-  working: "text-primary-text",
-  failed: "text-destructive-text",
+/** The status word takes the one ink every meta line reads (`metaStatusInk`): "Done" is green here too (T8). */
+const STATUS_STATE: Partial<Record<ThreadState["kind"], MetaState>> = {
+  "needs-you": "needs",
+  working: "working",
+  ready: "done",
+  idle: "done",
+  resolved: "done",
+  failed: "failed",
 };
 
 /** A compact line's reason: the state's words without a leading copy of its own status word. */
@@ -1023,8 +1027,9 @@ export interface ThreadStatusWordsProps extends Omit<
 /**
  * A thread's status word and its reason on one line (DS-2.43): "Needs you · Post the result in
  * #sales-quotes?" with the word in amber, "Working · Reading Price list v7" in the accent ink,
- * "Didn't finish · …" in the destructive ink, "Done · …" quiet; a suggestion says only why. The
- * compact `ThreadLine` and the compact `ThreadRow` draw it.
+ * "Didn't finish · …" in the destructive ink, "Done · …" in green; a suggestion says only why. The
+ * compact `ThreadLine` and the compact `ThreadRow` draw it; in a `BreadcrumbItem` it stands 8px after
+ * the thread's title.
  *
  * @example
  * <ThreadStatusWords state={{ kind: "needs-you", words: "Post the result in #sales-quotes?" }} />
@@ -1045,6 +1050,8 @@ function ThreadStatusWords({
       title={reason}
       className={cn(
         "min-w-0 truncate text-small text-muted-foreground",
+        // Beside a title in the page bar it stands 8 off it: the crumb's own 4, and 4 more.
+        "in-data-[slot=breadcrumb-item]:ms-1",
         className,
       )}
       {...props}
@@ -1054,7 +1061,13 @@ function ThreadStatusWords({
         reason
       ) : (
         <>
-          <span className={cn("font-medium", STATUS_INK[state.kind])}>
+          <span
+            className={cn(
+              "font-medium",
+              STATUS_STATE[state.kind] &&
+                metaStatusInk({ state: STATUS_STATE[state.kind] }),
+            )}
+          >
             {labels.status[state.kind]}
           </span>
           {reason ? <> · {reason}</> : null}
@@ -1361,19 +1374,5 @@ export {
   threadStateWords,
 };
 // The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).
-/**
- * @deprecated Renamed `ThreadBlockRow` (DS-2.9); retires in R2.
- * @example <ThreadBlockRow verb="Searched" subject="Indian lighting makers" />
- */
-export const ChatRow = ThreadBlockRow;
-/**
- * @deprecated Renamed `ThreadBlockGroup` (DS-2.9); retires in R2.
- * @example <ThreadBlockGroup summary="Worked for 41s">…</ThreadBlockGroup>
- */
-export const ChatGroup = ThreadBlockGroup;
 /** @deprecated Renamed `formatThreadDuration` (DS-2.9); retires in R2. */
 export const formatChatDuration = formatThreadDuration;
-/** @deprecated Renamed `ThreadBlockRowProps` (DS-2.9); retires in R2. */
-export type ChatRowProps = ThreadBlockRowProps;
-/** @deprecated Renamed `ThreadBlockGroupProps` (DS-2.9); retires in R2. */
-export type ChatGroupProps = ThreadBlockGroupProps;

@@ -1,10 +1,10 @@
-// @vegastack status-pages-01@0.186.0 sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk=
+// @vegastack status-pages-01@0.188.0 sha256-izRj9MGOZZ/r93JbqiMmU1jz74E3+KWZV7TCoPzibwc=
 
 import { NotFoundPage } from "./components/not-found-page";
 
 /**
- * `status-pages-01` — the three status pages an app needs, 404, 403 and error, each an `Empty`
- * whose title is the page's one `h1`. This page shows the 404 on its own, the way a root
+ * `status-pages-01` — the three status pages an app needs, 404, 403 and error, each a drawing
+ * over the page's one `h1`. This page shows the 404 on its own, the way a root
  * `not-found.tsx` renders it. Copy the part you need into each boundary file:
  *
  * - `app/not-found.tsx` → `<NotFoundPage standalone />`; `app/(app)/not-found.tsx` → `<NotFoundPage />`

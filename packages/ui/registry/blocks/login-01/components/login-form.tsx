@@ -1,4 +1,4 @@
-// @vegastack login-01@0.186.0 sha256-bK/t77t7umTtWPKxf9Zz/EUSlTzCrMSNwRszocyiSfQ=
+// @vegastack login-01@0.188.0 sha256-p2ERPZzz6NPRMPmA9fTf3hsjIr1tXabAQIicIeYHP0Q=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
+  FieldAction,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -133,11 +134,7 @@ export function LoginForm({
   }
 
   return (
-    <SignedOutPanel
-      greeting
-      title="Welcome back"
-      description="Use your work email."
-    >
+    <SignedOutPanel title="Welcome back" description="Use your work email.">
       {/* `post`: a submit before the page is ready must never put the password in the address. */}
       <form method="post" noValidate onSubmit={handleSubmit}>
         <FieldGroup>
@@ -162,15 +159,7 @@ export function LoginForm({
             <FieldError>{errors.email}</FieldError>
           </Field>
           <Field data-invalid={errors.password ? true : undefined}>
-            <div className="flex items-center">
-              <FieldLabel>Password</FieldLabel>
-              <a
-                href={forgotPasswordHref}
-                className="relative ms-auto inline-block text-sm underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
-              >
-                Forgot password?
-              </a>
-            </div>
+            <FieldLabel>Password</FieldLabel>
             <PasswordInput
               ref={passwordRef}
               name="password"
@@ -178,6 +167,15 @@ export function LoginForm({
               required
               onChange={() => clearError("password")}
             />
+            {/* After the field: Tab goes from Email to Password, then here. */}
+            <FieldAction>
+              <a
+                href={forgotPasswordHref}
+                className="relative inline-block text-sm underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
+              >
+                Forgot password?
+              </a>
+            </FieldAction>
             <FieldError>{errors.password}</FieldError>
           </Field>
           <Field>

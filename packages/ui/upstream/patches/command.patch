@@ -97,7 +97,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..fd63ec4 100644
+index 5cb64c9..bdb5213 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -421,7 +421,7 @@ index 5cb64c9..fd63ec4 100644
 -          className
 +          // A flex column with no gap: the list ends flush above the footer, with no empty
 +          // grid row (and its gap) left under it.
-+          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[51.25rem]",
++          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[min(51.25rem,calc(100%-2rem))]",
 +          className,
          )}
          showCloseButton={showCloseButton}
@@ -478,7 +478,7 @@ index 5cb64c9..fd63ec4 100644
            )}
            {...props}
          />
-@@ -86,36 +347,295 @@ function CommandInput({
+@@ -86,36 +347,299 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -594,9 +594,13 @@ index 5cb64c9..fd63ec4 100644
 -    <CommandPrimitive.Empty
 +    <div
        data-slot="command-empty"
+-      className={cn("py-6 text-center text-sm", className)}
 +      cmdk-empty=""
 +      role="presentation"
-       className={cn("py-6 text-center text-sm", className)}
++      className={cn(
++        "py-6 text-center text-sm has-data-[slot=empty]:py-0",
++        className,
++      )}
        {...props}
 -    />
 -  )
@@ -606,7 +610,8 @@ index 5cb64c9..fd63ec4 100644
 +          `role="listbox"` removed (A11Y-7), so a status is never nested inside a listbox. */}
 +      {/* With footer actions the list stays a listbox, and a status may not sit in one: the
 +          message is plain text there, and the result announcer (A11Y-3) speaks the empty count. */}
-+      <span role={actions > 0 ? undefined : "status"}>{children}</span>
++      {/* A block, so it can hold a compact `Empty` (X1) as well as a line of text. */}
++      <div role={actions > 0 ? undefined : "status"}>{children}</div>
 +    </div>
 +  );
 +}
@@ -781,7 +786,7 @@ index 5cb64c9..fd63ec4 100644
  }
  
  function CommandGroup({
-@@ -126,45 +646,81 @@ function CommandGroup({
+@@ -126,45 +650,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -872,7 +877,7 @@ index 5cb64c9..fd63ec4 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +732,70 @@ function CommandShortcut({
+@@ -176,21 +736,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

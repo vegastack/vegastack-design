@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.186.0 sha256-Wj+r/nHBPKWIWtz+7cDIBw/Rx/nkvDCea1SIWUMvXms=
+// @vegastack activity-feed@0.188.0 sha256-ZjEBt6y2nooQj6+LeJdV034ZZMynu7ljGEutAGn9g8U=
 
 "use client";
 
@@ -553,7 +553,7 @@ export function ActivityFeedItem({
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * The kinds of a touchpoint on a record's Activity tab (`TouchpointItem`): logged activity of the
+ * The kinds of a touchpoint on a record's Activity tab (`ActivityItem`): logged activity of the
  * seeded types (`call`, `whatsapp`, `email`, `meeting`, `site-visit`, `note`), and the entries the
  * record gathers — a `recording`, a `clip`, a `voice-note`, a calendar `event`, a `task`.
  */

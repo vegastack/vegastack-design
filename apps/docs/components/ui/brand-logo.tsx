@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.186.0 sha256-CZRqjsocMhzpP8mFWKPas++jZ5jwamT8ZQEbvB1m93I=
+// @vegastack brand-logo@0.188.0 sha256-lMdvkfX0m/dq0D0zOME+hBKmXUNOUdmcDxyRy/ziHFU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -248,6 +248,21 @@ const SITES: Readonly<Record<Brand, { site: string; page?: string }>> = {
   perplexity: { site: "perplexity.ai" },
   mcp: { site: "modelcontextprotocol.io" },
 };
+
+const SERVICE_HOSTS: ReadonlySet<string> = new Set(
+  Object.values(SITES).map(({ site }) => site),
+);
+
+/**
+ * Whether a host is a service this system knows by name. Its
+ * icon has its own colours, so it sits on the soft tile in dark too (P9).
+ *
+ * @example
+ * isServiceSite("claude.ai"); // true
+ */
+export function isServiceSite(host: string): boolean {
+  return SERVICE_HOSTS.has(host);
+}
 
 /** The host app's favicon route for a site: `/api/favicon?site=<host>`. */
 export function brandIconUrl(site: string): string {

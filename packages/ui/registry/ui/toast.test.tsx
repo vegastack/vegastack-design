@@ -1,7 +1,19 @@
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { expect, onTestFinished, test, vi } from "vitest";
+// The real compiled CSS: where a toast stands beside a sheet is a claim about boxes.
+import "../../test/stacking.css";
 import { UNDO_MS } from "../lib/undo";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "./drawer";
 import { Toaster, UndoToast, createToastManager } from "./toast";
 
 /*
@@ -229,7 +241,7 @@ test("A11Y-9: an aria-hidden toast leaves the tab order, and comes back with it"
 
 /** A bottom stack's edge: 16px, plus the room `UploadPanel` publishes while it is on screen. */
 const BOTTOM_EDGE =
-  "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px))]";
+  "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))]";
 
 /** The six logical corners, with the growth sign and block edge each one must emit. */
 const POSITIONS = [
@@ -326,3 +338,106 @@ test("OVL-28: UndoToast lasts UNDO_MS and its Undo calls onUndo and closes it", 
   expect(onUndo).toHaveBeenCalledOnce();
   await expect.poll(() => toastEl("Marked done")).toBeUndefined();
 });
+
+// --- Over a sheet (OVL-15) ------------------------------------------------------------------------
+
+test.for([
+  ["a short sheet", 80, false, true],
+  ["a tall sheet", 700, false, true],
+  ["the discard question", 80, true, true],
+  // `base.css` under reduced motion: every property of every element moves, for an instant.
+  ["the discard question under reduced motion", 80, true, false],
+] as const)(
+  "OVL-15: on a phone a toast never covers the buttons of %s",
+  async ([, body, dirty, motion]) => {
+    if (!motion) {
+      const still = document.createElement("style");
+      still.textContent = "* { transition-duration: 0.01ms !important }";
+      document.head.append(still);
+      onTestFinished(() => still.remove());
+    }
+    await page.viewport(390, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const { manager, ui } = host();
+    const screen = await render(
+      <>
+        {ui}
+        <Drawer dirty={dirty}>
+          <DrawerTrigger>Open</DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>New task</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody>
+              <input aria-label="Title" />
+              <div style={{ height: body }} />
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose>Cancel</DrawerClose>
+              <button type="button">Save</button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </>,
+    );
+    manager.add({ title: "Couldn't save the task.", timeout: 0 });
+    await waitForToast("Couldn't save the task.");
+    const toast = () => toastEl("Couldn't save the task.")!;
+    const rest = () => Math.round(toast().getBoundingClientRect().bottom);
+    await expect.poll(rest).toBe(844 - 16);
+
+    await screen.getByRole("button", { name: "Open" }).click();
+    const last = (selector: string) =>
+      [...document.querySelectorAll<HTMLElement>(selector)].at(-1);
+    if (dirty) {
+      await expect.poll(() => last('[data-slot="drawer-close"]')).toBeTruthy();
+      last('[data-slot="drawer-close"]')!.click();
+      await expect
+        .poll(() => last('[data-slot="confirm-dialog-footer"]'))
+        .toBeTruthy();
+    }
+    const footer = () =>
+      last(
+        dirty
+          ? '[data-slot="confirm-dialog-footer"]'
+          : '[data-slot="drawer-footer"]',
+      );
+    // Once the sheet has come to rest: clear of its buttons, and on the screen, for good.
+    const moving = () =>
+      footer()?.closest('[role="dialog"],[role="alertdialog"]')?.getAnimations()
+        .length;
+    await expect.poll(moving).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(moving()).toBe(0);
+    const sheet = footer()!.closest('[role="dialog"],[role="alertdialog"]')!;
+    const room = sheet.getBoundingClientRect().top - 16;
+    const box = toast().getBoundingClientRect();
+    const over = box.height <= room ? sheet : footer()!;
+    expect(over.getBoundingClientRect().top - box.bottom).toBeCloseTo(8, 0);
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    // And it stays: moving the stack never makes it measure itself again.
+    const styles: string[] = [];
+    const watch = new MutationObserver(() =>
+      styles.push(viewport()!.style.cssText),
+    );
+    watch.observe(viewport()!, { attributeFilter: ["style"] });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    watch.disconnect();
+    expect(styles).toEqual([]);
+    if (dirty) return;
+    // The phone's keyboard opens under the sheet, then closes: `VirtualKeyboardProvider` writes how
+    // far to rise on the drawer's viewport, with no resize and no transition to hear.
+    const drawer = last('[data-slot="drawer-viewport"]')!;
+    const apart = () =>
+      footer()!.getBoundingClientRect().top -
+      toast().getBoundingClientRect().bottom;
+    for (const inset of ["300px", "0px"]) {
+      drawer.style.setProperty("--drawer-keyboard-inset", inset);
+      await expect.poll(apart).toBeGreaterThanOrEqual(7);
+      expect(toast().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    }
+    last('[data-slot="drawer-close"]')!.click();
+    await expect.poll(() => last('[data-slot="drawer-popup"]')).toBeUndefined();
+    await expect.poll(rest).toBe(844 - 16);
+  },
+);

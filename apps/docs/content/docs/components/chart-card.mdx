@@ -21,7 +21,7 @@ import { ChartCard } from "@/components/ui/chart-card";
 <ChartCard payload={payload} onAskAi={(p) => openAssistant(p)} />;
 ```
 
-`ChartCard` frames a ChartSpec payload (or a FunnelChart, CohortGrid, StackBar or Meter passed as
+`ChartCard` frames a ChartSpec payload (or a FunnelChart, RetentionTable, StackBar or Meter passed as
 children). The title line carries the title, an (i) with how the number is counted and the basis
 badge (Measured included); the sub-line under it ends with the freshness: "People who used
 VegaStack each day · **Since Jan 18**", or "… · **As of 02:10**" for a snapshot. When the range

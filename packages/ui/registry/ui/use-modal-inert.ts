@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.186.0 sha256-QZSjZN/wBqv/wmstMG9gWyhmTdrAQfClAMSZ4R32YNg=
+// @vegastack use-modal-inert@0.188.0 sha256-VmxyA27uQhziqfjFrHJR9wwyewN9J9yB2l1oeqnc6Vw=
 
 "use client";
 
@@ -151,4 +151,29 @@ export function useModalInert<T extends HTMLElement>({
   }, [enabled, popup]);
 
   return mergedRef;
+}
+
+const CONTROLS =
+  'input:not([type="hidden"]), textarea, select, button, a[href], [contenteditable="true"], [tabindex]';
+/** Off, out of the tab order, or a hidden input that stands behind the control people see. */
+const UNREACHABLE =
+  ':disabled, [aria-disabled="true"], [tabindex="-1"], [aria-hidden="true"]';
+
+/**
+ * Where focus lands when a modal opens: the first field or control in it that can take focus, never
+ * its close button (`dismiss`), else the popup itself.
+ *
+ * @example
+ * <BaseDialog.Popup initialFocus={() => firstFocusTarget(popup.current, '[data-slot="dialog-close"]')} />
+ */
+export function firstFocusTarget(
+  popup: HTMLElement | null,
+  dismiss: string,
+): HTMLElement | true {
+  if (!popup) return true;
+  return (
+    Array.from(popup.querySelectorAll<HTMLElement>(CONTROLS)).find(
+      (el) => !el.matches(UNREACHABLE) && !el.closest(dismiss),
+    ) ?? popup
+  );
 }

@@ -1,4 +1,4 @@
-// @vegastack action-bar@0.186.0 sha256-b3H0g66HgsiMl0QWaJow4vqsGLMRqeYxZTSpPPHKV+M=
+// @vegastack action-bar@0.188.0 sha256-5GvxVJCqoGJMJ+NbWe9rMAAqj2XbA9jdpsBAoTl9bqQ=
 
 "use client";
 
@@ -271,7 +271,7 @@ export function ActionBar({
             // On a phone the bar is capped at the screen width less its margins, and
             // `secondaryActions` fold into a ⋯ menu so the primary ones fit. The actions never
             // shrink into each other (a label under its own icon); an over-long set scrolls.
-            "relative flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0",
+            "relative flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0 max-sm:flex-1",
             pending && "opacity-50 select-none",
           )}
         >

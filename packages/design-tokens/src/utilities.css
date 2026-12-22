@@ -655,7 +655,7 @@
 /* ---------------------------------------------------------------------------------------------
  * glyph-box + inline-glyph — the one glyph box beside a label: every kind of `InlineChip` in
  * running text (`glyph-box inline-glyph`), and the leading glyph of every chip that lays out as a
- * flex row (`glyph-box` alone: ChatChip, ComposerChip, FileChip, RecordChip, StatusChip,
+ * flex row (`glyph-box` alone: WorkChip, ComposerChip, FileChip, RecordChip, StatusChip,
  * ToolCallChip, SourceMark), where the row's own centre line is the label's cap-height centre in
  * Geist (within 0.1px). One anatomy for every kind (operator, 16-12-2026: "consistent through all
  * mention types"):
@@ -2646,6 +2646,16 @@
   }
 }
 
+/* `chrome-lift` with the hairline edge drawn in: what lifts the phone top bar's circle and capsule off
+ * the page (S6). Beside `surface-chrome` on a circle or a capsule, never on a bar that
+ * meets the screen's edge (that takes `border-glass-edge` on one side). */
+@utility chrome-float {
+  box-shadow:
+    0 0 0 var(--glass-edge-width) var(--glass-edge),
+    inset 0 var(--glass-edge-width) 0 var(--glass-highlight),
+    0 8px 24px -8px var(--glass-shadow);
+}
+
 /* The lift of a floating piece of `surface-chrome`: the light along its top edge and a soft drop. */
 @utility chrome-lift {
   box-shadow:
@@ -4213,7 +4223,8 @@
   --elevation-sm: 0 0 0 1px var(--thread-hairline);
 }
 /* The composer at rest (the design's composer and smart input: a 0.5px edge and a soft 8% drop)
-   and the phone drawer's pushed screen (-10 0 40, black 20%). Dark: the hairline. */
+   and the phone drawer's pushed screen (`--drawer-shadow`; its corner is `--drawer-radius`, its scale
+   `--drawer-scale`). Dark: the hairline. */
 @utility shadow-composer {
   box-shadow:
     0 0 0 0.5px var(--border),
@@ -4223,10 +4234,7 @@
   }
 }
 @utility shadow-drawer {
-  box-shadow: -10px 0 40px oklch(0 0 0 / 0.2);
-  @variant dark {
-    box-shadow: 0 0 0 1px var(--thread-hairline);
-  }
+  box-shadow: var(--drawer-shadow);
 }
 @utility shadow-lift {
   box-shadow: 0 2px 12px oklch(0 0 0 / 0.06);

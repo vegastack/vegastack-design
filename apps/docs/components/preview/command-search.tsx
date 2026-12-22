@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { FileText, House, ListChecks, Plus, Table2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/command-search` (dogfoods the registry) → auto-scanned.
 import {
@@ -20,6 +20,11 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
+import { AgentFace } from "@/components/ui/agent-face";
+import { Empty } from "@/components/ui/empty";
+import { FileTile } from "@/components/ui/file-tile";
+import { IconTile } from "@/components/ui/icon-tile";
+import { MODULE_ICONS, MODULE_TONES } from "@/lib/module-icons";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { useAsyncSearch } from "@/components/ui/use-async-search";
 
@@ -84,7 +89,6 @@ const INDEX: Result[] = [
   },
 ];
 
-const ICONS = { pages: FileText, tables: Table2, tasks: ListChecks } as const;
 const HEADINGS = { pages: "Pages", tables: "Tables", tasks: "Tasks" } as const;
 
 /** A slow search: 700ms per answer, so the in-flight state is visible. */
@@ -112,6 +116,19 @@ function useDemoSearch(open: boolean, scope: string, archived: boolean) {
       }),
     { enabled: open, deps: [scope, archived] },
   );
+}
+
+/** Every row's mark, in every group: a file's tile, a record's tinted tile or an agent's face (S9). */
+function ResultMark({ type }: { type: Result["type"] }) {
+  if (type === "tasks")
+    return (
+      <IconTile
+        icon={<MODULE_ICONS.tasks />}
+        tone={MODULE_TONES.tasks}
+        size={32}
+      />
+    );
+  return <FileTile kind={type === "tables" ? "table" : "page"} size={32} />;
 }
 
 function Palette({
@@ -168,17 +185,21 @@ function Palette({
             <>
               {!search.loading && search.items.length === 0 ? (
                 <CommandEmpty>
-                  No results for “{search.query.trim()}”
+                  <Empty
+                    tier="compact"
+                    preset="no-results"
+                    title={`Nothing matches “${search.query.trim()}”.`}
+                    description="Try fewer words, or ask your Assistant."
+                  />
                 </CommandEmpty>
               ) : null}
               {(["pages", "tables", "tasks"] as const).map((type) => {
                 const items = search.items.filter((r) => r.type === type);
-                const Icon = ICONS[type];
                 return items.length ? (
                   <CommandGroup key={type} heading={HEADINGS[type]}>
                     {items.map((r) => (
                       <CommandItem key={r.id} value={r.id}>
-                        <Icon aria-hidden />
+                        <ResultMark type={type} />
                         <ItemContent>
                           <ItemTitle>{r.title}</ItemTitle>
                           <ItemDescription>{r.meta}</ItemDescription>
@@ -191,20 +212,30 @@ function Palette({
             </>
           ) : (
             <CommandSearchSections
-              recent={INDEX.slice(0, 2).map((r) => (
-                <CommandItem key={r.id} value={`recent-${r.id}`}>
-                  <FileText aria-hidden />
-                  {r.title}
-                </CommandItem>
-              ))}
+              recent={[
+                <CommandItem key="assistant" value="recent-assistant">
+                  <AgentFace
+                    face={{ v: 1, preset: "squish", palette: "violet" }}
+                    size={32}
+                    label=""
+                  />
+                  Assistant
+                </CommandItem>,
+                ...INDEX.slice(0, 2).map((r) => (
+                  <CommandItem key={r.id} value={`recent-${r.id}`}>
+                    <ResultMark type={r.type} />
+                    {r.title}
+                  </CommandItem>
+                )),
+              ]}
               create={
                 <>
                   <CommandItem value="new-page">
-                    <Plus aria-hidden />
+                    <IconTile icon={<Plus />} size={32} />
                     New page
                   </CommandItem>
                   <CommandItem value="new-task">
-                    <Plus aria-hidden />
+                    <IconTile icon={<Plus />} size={32} />
                     New task
                   </CommandItem>
                 </>
@@ -212,11 +243,15 @@ function Palette({
               places={
                 <>
                   <CommandItem value="home">
-                    <House aria-hidden />
+                    <IconTile icon={<MODULE_ICONS.home />} size={32} />
                     Home
                   </CommandItem>
                   <CommandItem value="tasks">
-                    <ListChecks aria-hidden />
+                    <IconTile
+                      icon={<MODULE_ICONS.tasks />}
+                      tone={MODULE_TONES.tasks}
+                      size={32}
+                    />
                     Tasks
                   </CommandItem>
                 </>
@@ -233,6 +268,11 @@ function Palette({
 /** The palette, results first: type to search (700ms), switch scope, or pick from More. */
 export function commandSearch(): ReactNode {
   return <Palette />;
+}
+
+/** Nothing matches: the drawn empty at its compact size, inside `CommandEmpty`. */
+export function commandSearchNoResults(): ReactNode {
+  return <Palette defaultQuery="kestrel" />;
 }
 
 /** With a query already typed and a preview pane beside the results from 1280px. */

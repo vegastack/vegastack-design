@@ -145,52 +145,10 @@ const BANNED_WORDS = [
   "managed",
 ];
 const BANNED_FILE_ALLOW = new Map([
-  [
-    "agent-name-lazy",
-    "renamed to person-name in DS-2.9; retires in R2 (DS-3.11)",
-  ],
   ["chat-card", "DS-2.40 retires it"],
-  ["chat-chip", "renamed to work-chip in DS-2.9; retires in R2 (DS-3.11)"],
-  ["chat-composer", "renamed to composer in DS-2.9; retires in R2 (DS-3.11)"],
   ["chat-menu", "DS-2.29 merges it into DropdownMenu"],
-  [
-    "chat-message-parts",
-    "renamed to message-parts in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  ["chat-plan-card", "DS-2.40 retires it"],
-  ["chat-question-card", "DS-2.40 retires it"],
-  ["chat-request-card", "DS-2.40 retires it"],
-  [
-    "chat-skeleton",
-    "renamed to thread-skeleton in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  ["chat-subagents", "renamed to helpers in DS-2.9; retires in R2 (DS-3.11)"],
-  [
-    "chat-task-list",
-    "renamed to thread-task-list in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  ["chat-user-bubble", "DS-2.30 retires it"],
-  ["chat-work-log", "renamed to work-log in DS-2.9; retires in R2 (DS-3.11)"],
-  [
-    "filter-bar-managed",
-    "renamed to filter-builder in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  [
-    "meeting-icon",
-    "renamed to recording-icon in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  ["routine-row", "DS-2.29 retires it"],
-  ["side-chat", "retired in R3 after BE-6.18 removes the app copy"],
-  [
-    "touchpoint-item",
-    "renamed to activity-item in DS-2.9; retires in R2 (DS-3.11)",
-  ],
 ]);
 const EXPORT_NAME_ALLOW = new Map([
-  [
-    "agent-name-lazy",
-    "renamed to person-name in DS-2.9; retires in R2 (DS-3.11)",
-  ],
   ["audio-player-global", "family module of audio-player"],
   [
     "brand-logo-client",
@@ -199,42 +157,17 @@ const EXPORT_NAME_ALLOW = new Map([
   ["breadcrumb-cascade", "family module of breadcrumb"],
   ["breadcrumb-drop-target", "family module of breadcrumb"],
   ["chart-view", "family module of chart"],
-  [
-    "chat-message-parts",
-    "renamed to message-parts in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  ["chat-question-card", "DS-2.40 retires it"],
-  ["chat-subagents", "renamed to helpers in DS-2.9; retires in R2 (DS-3.11)"],
-  ["chat-user-bubble", "DS-2.30 retires it"],
-  ["chat-work-log", "renamed to work-log in DS-2.9; retires in R2 (DS-3.11)"],
-  ["data-cells", "renamed to number-cells in DS-2.9; retires in R2 (DS-3.11)"],
   ["data-table-parts", "family module (DS-2.9 keeps it)"],
   ["document-layout-tools", "family module of document-layout"],
   ["dropdown-menu-form", "family module of dropdown-menu"],
   ["field-cell-contact", "family module of field-cell"],
   ["file-viewer-office", "family module of file-viewer"],
-  [
-    "filter-bar-managed",
-    "renamed to filter-builder in DS-2.9; retires in R2 (DS-3.11)",
-  ],
-  [
-    "global-bar-client",
-    "client half of global-bar; renamed to top-bar-client in DS-2.9; retires in R2 (DS-3.11)",
-  ],
   ["markdown-view-client", "client half of markdown-view"],
   ["number-cells", "family module (InlineBar, DeltaText)"],
   ["provider", "family module"],
   ["rail-client", "client half of rail"],
   ["reactions-feedback", "family module of reactions"],
-  [
-    "record-layout-side",
-    "renamed to record-panel in DS-2.9; retires in R2 (DS-3.11)",
-  ],
   ["row-actions", "family module"],
-  [
-    "shell-assistant",
-    "renamed to assistant-panel in DS-2.9; retires in R2 (DS-3.11)",
-  ],
   ["shell-client", "client half of shell"],
   ["shell-scripts", "family module of shell"],
   ["shortcuts", "family module"],

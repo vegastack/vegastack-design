@@ -9,12 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Stat,
   StatDelta,
-  StatEmpty,
   StatGroup,
   StatLabel,
   StatSkeleton,
   StatValue,
 } from "@/components/ui/stat";
+import { Empty } from "@/components/ui/empty";
 
 export function stat(): ReactNode {
   // Record-highlights voice: 12/500 muted labels over 14/500 values, honest empties.
@@ -31,7 +31,7 @@ export function stat(): ReactNode {
         </Stat>
         <Stat>
           <StatLabel>Connection strength</StatLabel>
-          <StatEmpty>No connection</StatEmpty>
+          <Empty tier="inline" title="No connection" />
         </Stat>
       </div>
     </Wrapper>

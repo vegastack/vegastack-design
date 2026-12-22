@@ -29,7 +29,9 @@ import {
   ShellPage,
   ShellTopBar,
   ShellTopBarAccount,
+  ShellTopBarActions,
   ShellTopBarMore,
+  ShellTopBarStart,
   ShellTopBarTitle,
 } from "@/components/ui/shell";
 
@@ -64,17 +66,21 @@ import {
   }
 >
   <ShellTopBar>
-    {/* A phone's way to the column: the workspace's logo, the module and ⌄. */}
-    <ShellColumnSwitch media={<WorkspaceLogo />}>Home</ShellColumnSwitch>
-    <ShellTopBarTitle>My tasks</ShellTopBarTitle>
-    <ShellTopBarMore>
-      <MoreMenu />
-    </ShellTopBarMore>
-    {/* A phone has no global bar: Help and the avatar end its top bar. */}
-    <ShellTopBarAccount>
-      <HelpMenu … />
-      <AccountMenu />
-    </ShellTopBarAccount>
+    {/* A phone only: the menu's glass circle. */}
+    <ShellTopBarStart>
+      <ShellColumnSwitch />
+    </ShellTopBarStart>
+    <ShellTopBarTitle headingShown={headingShown}>My tasks</ShellTopBarTitle>
+    {/* One glass capsule on a phone; wider, the slots are the bar's own. */}
+    <ShellTopBarActions>
+      <ShellTopBarMore>
+        <MoreMenu />
+      </ShellTopBarMore>
+      {/* A phone has no global bar, so Help ends its top bar. */}
+      <ShellTopBarAccount>
+        <HelpMenu … />
+      </ShellTopBarAccount>
+    </ShellTopBarActions>
   </ShellTopBar>
   <ShellMain>
     <ShellPage>…</ShellPage>
@@ -133,7 +139,7 @@ and `--sidebar` at `--shell-column`, so pages, lists and the record side panel p
 did; the side panel stays flush with the card's end. Under 40rem the card has no box of its own and
 the page is full bleed.
 
-Pass an `AssistantCard` as `assistant`: while open it is a second card beside the page, 400px wide
+Pass an `AssistantPanel` as `assistant`: while open it is a second card beside the page, 400px wide
 (`--shell-assistant-width`) with the same inset and corner, and the page gives it room. Under 40rem
 the shell shows no card; a phone puts the assistant's parts in a bottom sheet.
 
@@ -148,7 +154,7 @@ does.
 
 ### The column
 
-A column is a `ShellColumn` (the navigation landmark) that starts with a 48px
+A column is a `ShellColumn` (the navigation landmark) that starts with a
 `ShellColumnHeader`, the module's name and one or two actions, level with the page's top bar and
 fixed while the column scrolls. Its places are a [`NavTree`](/docs/components/nav-tree). The
 column scrolls in a [`ScrollArea`](/docs/components/scroll-area) whose viewport is the
@@ -167,6 +173,7 @@ sits in the content, beside the work.
 
 | Slot                  | Holds                                                                       |
 | --------------------- | --------------------------------------------------------------------------- |
+| `ShellTopBarStart`    | On a phone only: the menu or the way back, first                            |
 | `ShellTopBarTitle`    | The breadcrumb and the page's `<h1>`                                        |
 | `ShellTopBarMembers`  | Who has access: one [`MembersStack`](/docs/components/members-stack), first |
 | `ShellTopBarShare`    | Share, a ghost button with its icon and label                               |
@@ -199,16 +206,20 @@ draws no divider, so the bar never ends in an orphan "|".
 
 ### Phones
 
-There is no rail, ▤ or global bar on a phone, so its top bar carries their jobs. At the top of a
-module, the bar starts with one button: the workspace's 28px logo, the module's name and ⌄
-(`ShellColumnSwitch`, given the logo as `media`). It opens the module's column as a sheet, and the
-shell shows it only on a phone with a column. On an inner page the bar starts with
-`‹ <parent>` instead, a `BreadcrumbTrail` with `compact`: one link back, whose name shows whole
-or not at all. Give it its natural width with no cap of its own (no `max-w-*`, no `flex-none`) and
-let the page's title beside it yield first; only when the bar has no room for the whole name does it drop to ‹ alone,
-still named "Back to …", never cut mid-word. A phone's bar draws no divider before the panel toggle.
-`ShellTopBarAccount` ends the bar with Help (a 36px ghost icon button) and the person's 30px
-avatar; above a phone it takes no room. Picking a place closes the sheet, and focus returns to the
+There is no rail, ▤ or global bar on a phone, so its top bar carries their jobs. It has no ground and
+no hairline: its controls float over the page as glass, a soft wash of the page's colour behind them.
+It takes one of two forms, which `phone` names:
+
+- **`root`** (the default), a module's own page: `ShellTopBarStart` holds the menu, the page's own
+  large title (`PageHeader`, 30/36 here) scrolls with the page, and the bar's title stays faded out
+  while that heading is on screen (`headingShown` on `ShellTopBarTitle`).
+- **`pushed`**, a page opened from another: `ShellTopBarStart` holds the way back, named "Back to …",
+  and the title is the bar's, centred. The page's `PageHeader` hides its own, so the name is said once.
+
+`ShellTopBarActions` wraps the slots after the title. On a phone they share one glass capsule, or a
+circle when there is one; wider, the wrapper is not there at all. Where the menu opens the module's column as a sheet, put a
+`ShellColumnSwitch` with no children in `ShellTopBarStart`. `ShellTopBarAccount` ends the capsule with
+Help; above a phone it takes no room. Picking a place closes the sheet, and focus returns to the
 button that opened it. The sheet's rows are 44px targets. Dragging
 the sheet down from its top, or pulling its list down once it is at the top, moves the sheet with
 the finger and closes it past a short distance or on a flick; the drag never scrolls the page behind
@@ -225,10 +236,7 @@ and no number to give takes `dot`; a `badge` wins over it. Set
 
 <ComponentPreview name="shellBottomBar" file="components/preview/shell.tsx" />
 
-<ComponentPreview
-  name="shellPhoneRecordBar"
-  file="components/preview/shell.tsx"
-/>
+<ComponentPreview name="shellPhoneBar" file="components/preview/shell.tsx" />
 
 ### Sections, bleeds and the gutter
 

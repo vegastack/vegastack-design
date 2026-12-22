@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.186.0 sha256-b267kzhKOHqwtig+9vqGcRCDmyuiNmcdthmN4SlTaXM=
+// @vegastack file-preview@0.188.0 sha256-sMznm5sqON7Wo46NJQIC5i3QqUaK16Mg3IUb65LC1nc=
 
 "use client";
 

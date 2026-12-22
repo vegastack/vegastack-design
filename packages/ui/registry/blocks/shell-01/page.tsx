@@ -1,30 +1,20 @@
-// @vegastack shell-01@0.186.0 sha256-4UehcZeXsrPKUB1aZo3VWuqY0JDbSayv9AQItaLOM7g=
+// @vegastack shell-01@0.188.0 sha256-CsilvPfbokKR8MdE0osfgSZe081nHAEYK8XSNkiGMb4=
 
 "use client";
 
 import * as React from "react";
 import {
-  BarChart3,
-  Boxes,
-  CalendarDays,
   Circle,
   CircleCheck,
   CircleDashed,
   CircleHelp,
   Clock,
   History,
-  Hexagon,
-  Home,
-  Inbox,
   LayoutDashboard,
-  Library,
-  ListChecks,
   Bell,
   MoreHorizontal,
   Plus,
-  Settings2,
   Share2,
-  Sparkles,
   Star,
   X,
 } from "lucide-react";
@@ -59,6 +49,7 @@ import {
   RailTop,
 } from "@/components/ui/rail";
 import { AssistantPanel } from "@/components/ui/assistant-panel";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   Shell,
   ShellBottomBar,
@@ -70,6 +61,8 @@ import {
   ShellMain,
   ShellPage,
   ShellTopBar,
+  ShellTopBarStart,
+  ShellTopBarActions,
   ShellTopBarAccount,
   ShellTopBarFavorite,
   ShellTopBarLabel,
@@ -79,6 +72,7 @@ import {
   ShellTopBarTitle,
   ShellTopBarWatch,
 } from "@/components/ui/shell";
+import { MODULE_ICONS } from "@/lib/module-icons";
 import { TASKS, type Task } from "./components/tasks";
 
 const people = [
@@ -159,14 +153,40 @@ export default function Shell01Page({
           <RailTop>
             <RailTile label="Workspace: Acme. Switch workspace">A</RailTile>
           </RailTop>
-          <RailItem icon={<Home />} label="Home" href="#home" active />
-          <RailItem icon={<Inbox />} label="Inbox" href="#inbox" badge={120} />
-          <RailItem icon={<Hexagon />} label="Spaces" href="#spaces" />
-          <RailItem icon={<Sparkles />} label="Agents" href="#agents" />
-          <RailItem icon={<Boxes />} label="Products" href="#products" />
-          <RailItem icon={<BarChart3 />} label="Sales" href="#sales" />
+          <RailItem
+            icon={<MODULE_ICONS.home />}
+            label="Home"
+            href="#home"
+            active
+          />
+          <RailItem
+            icon={<MODULE_ICONS.inbox />}
+            label="Inbox"
+            href="#inbox"
+            badge={120}
+          />
+          <RailItem
+            icon={<MODULE_ICONS.spaces />}
+            label="Spaces"
+            href="#spaces"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.agents />}
+            label="Agents"
+            href="#agents"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.products />}
+            label="Products"
+            href="#products"
+          />
+          <RailItem icon={<MODULE_ICONS.sales />} label="Sales" href="#sales" />
           <RailBottom>
-            <RailItem icon={<Settings2 />} label="Settings" href="#settings" />
+            <RailItem
+              icon={<MODULE_ICONS.settings />}
+              label="Settings"
+              href="#settings"
+            />
             <RailTile shape="avatar" label="Manoj Kumar, account">
               <Avatar>
                 <AvatarFallback>MK</AvatarFallback>
@@ -200,7 +220,7 @@ export default function Shell01Page({
             <NavTreeSection label="Work">
               <NavTreeItem
                 label="Tasks"
-                icon={<ListChecks />}
+                icon={<MODULE_ICONS.tasks />}
                 count={17}
                 href="#tasks"
                 defaultOpen
@@ -210,14 +230,18 @@ export default function Shell01Page({
                 <NavTreeItem label="Overdue" count={3} href="#overdue" />
               </NavTreeItem>
               <NavTreeItem
-                label="Meetings"
-                icon={<CalendarDays />}
-                href="#meetings"
+                label="Recordings"
+                icon={<MODULE_ICONS.recordings />}
+                href="#recordings"
               >
                 <NavTreeItem label="Upcoming" href="#upcoming" />
-                <NavTreeItem label="Recordings" href="#recordings" />
+                <NavTreeItem label="Voice notes" href="#notes" />
               </NavTreeItem>
-              <NavTreeItem label="Library" icon={<Library />} href="#library" />
+              <NavTreeItem
+                label="Library"
+                icon={<MODULE_ICONS.library />}
+                href="#library"
+              />
             </NavTreeSection>
             <NavTreeSection label="Recent">
               <NavTreeItem
@@ -232,109 +256,95 @@ export default function Shell01Page({
       bottomBar={
         <ShellBottomBar>
           <ShellBottomBarItem
-            icon={<Home />}
+            icon={<MODULE_ICONS.home />}
             label="Home"
             href="#home"
             active
           />
           <ShellBottomBarItem
-            icon={<Inbox />}
+            icon={<MODULE_ICONS.tasks />}
+            label="Tasks"
+            href="#tasks"
+          />
+          <ShellBottomBarItem
+            icon={<MODULE_ICONS.recordings />}
+            label="Recordings"
+            href="#recordings"
+          />
+          <ShellBottomBarItem
+            icon={<MODULE_ICONS.inbox />}
             label="Inbox"
             href="#inbox"
             badge={120}
-          />
-          <ShellBottomBarItem
-            icon={<Sparkles />}
-            label="Agents"
-            href="#agents"
-          />
-          <ShellBottomBarItem
-            icon={<Hexagon />}
-            label="Spaces"
-            href="#spaces"
-          />
-          <ShellBottomBarItem
-            icon={<MoreHorizontal />}
-            label="More"
-            href="#more"
           />
         </ShellBottomBar>
       }
     >
       <ShellTopBar>
-        {/* A phone's top bar: the workspace's logo, the module and ⌄ open its places. */}
-        <ShellColumnSwitch
-          media={
-            <span
-              aria-hidden="true"
-              className="grid size-7 place-items-center rounded-tile bg-ink text-sm font-semibold text-ink-foreground"
-            >
-              A
-            </span>
-          }
-        >
-          Home
-        </ShellColumnSwitch>
-        <ShellTopBarTitle
-          parents={<a href="#home">Home</a>}
-          // A phone's bar names the module, not the page: the page keeps its own title.
-          className="@max-[40rem]/shell:[&>nav]:hidden @max-[40rem]/shell:[&>[data-slot=shell-topbar-heading]]:sr-only"
-        >
+        {/* On a phone the bar floats: the menu's circle, then the page's actions in one capsule. The
+            page's own large title says where you are. */}
+        <ShellTopBarStart>
+          <ShellColumnSwitch />
+        </ShellTopBarStart>
+        <ShellTopBarTitle parents={<a href="#home">Home</a>} headingShown>
           My tasks
         </ShellTopBarTitle>
-        <ShellTopBarMembers>
-          <MembersStack people={people} total={5} />
-        </ShellTopBarMembers>
-        <ShellTopBarMore>
-          <Button variant="ghost" size="icon-sm" aria-label="More">
-            <MoreHorizontal />
-          </Button>
-        </ShellTopBarMore>
-        <ShellTopBarFavorite className={PHONE_FOLDS}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Favourite"
-            aria-pressed={false}
-          >
-            <Star />
-          </Button>
-        </ShellTopBarFavorite>
-        <ShellTopBarWatch className={PHONE_FOLDS}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Watch"
-            aria-pressed={false}
-          >
-            <Bell />
-          </Button>
-        </ShellTopBarWatch>
-        <ShellTopBarShare className={PHONE_FOLDS}>
-          <Button variant="ghost" size="sm">
-            <Share2 />
-            <ShellTopBarLabel>Share</ShellTopBarLabel>
-          </Button>
-        </ShellTopBarShare>
-        {/* A phone has no global bar: Help and the avatar end its top bar. */}
-        <ShellTopBarAccount>
-          <Button variant="ghost" size="icon-lg" aria-label="Help">
-            <CircleHelp />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            className="rounded-full"
-            aria-label="Manoj Kumar, account"
-          >
-            <Avatar className="size-7.5">
-              <AvatarFallback>MK</AvatarFallback>
-            </Avatar>
-          </Button>
-        </ShellTopBarAccount>
+        <ShellTopBarActions>
+          <ShellTopBarMembers>
+            <MembersStack people={people} total={5} />
+          </ShellTopBarMembers>
+          <ShellTopBarMore>
+            <Button variant="ghost" size="icon-sm" aria-label="More">
+              <MoreHorizontal />
+            </Button>
+          </ShellTopBarMore>
+          <ShellTopBarFavorite className={PHONE_FOLDS}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Favourite"
+              aria-pressed={false}
+            >
+              <Star />
+            </Button>
+          </ShellTopBarFavorite>
+          <ShellTopBarWatch className={PHONE_FOLDS}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Watch"
+              aria-pressed={false}
+            >
+              <Bell />
+            </Button>
+          </ShellTopBarWatch>
+          <ShellTopBarShare className={PHONE_FOLDS}>
+            <Button variant="ghost" size="sm">
+              <Share2 />
+              <ShellTopBarLabel>Share</ShellTopBarLabel>
+            </Button>
+          </ShellTopBarShare>
+          {/* A phone has no global bar: Help and the avatar end its top bar. */}
+          <ShellTopBarAccount>
+            <Button variant="ghost" size="icon-lg" aria-label="Help">
+              <CircleHelp />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="rounded-full"
+              aria-label="Manoj Kumar, account"
+            >
+              <Avatar className="size-7.5">
+                <AvatarFallback>MK</AvatarFallback>
+              </Avatar>
+            </Button>
+          </ShellTopBarAccount>
+        </ShellTopBarActions>
       </ShellTopBar>
       <ShellMain>
         <ShellPage>
+          <PageHeader title="My tasks" />
           <ul role="list" aria-label="My tasks" className="-mx-2 flex flex-col">
             {TASKS.map((t) => (
               <li key={t.id}>

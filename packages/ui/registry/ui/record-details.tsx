@@ -1,4 +1,4 @@
-// @vegastack record-details@0.186.0 sha256-q0rnk4Y2Fj1Xj3ILda0sFu7RziVF4WfRPssS6Z+9lcA=
+// @vegastack record-details@0.188.0 sha256-r8TCgJ9cdfAjkFXs6iIy4L1+6+hfnwJXxT0qfn+aG+A=
 
 "use client";
 
@@ -8,7 +8,6 @@ import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { Card, CardContent } from "@/components/ui/card";
-import { Empty } from "@/components/ui/empty";
 import {
   Collapsible,
   CollapsibleContent,
@@ -28,7 +27,7 @@ import {
 } from "@/components/ui/tooltip";
 
 /* ------------------------------------------------------------------------------------------------
- * RecordAside — the cards of a record page's right rail (and of its small-screen Details sheet):
+ * Record details — the cards of a record page's right rail (and of its small-screen Details sheet):
  * a `RecordDetails` holds `RecordDetailsSection`s, each a small header (title, count, an icon
  * action with a tooltip, or a button) above its content — an inline `PropertyList`, a
  * `PropertySection`, or an `ActionList` whose rows run to the card's edges like the Inbox's.
@@ -293,7 +292,7 @@ export type ActionListProps = React.ComponentPropsWithRef<"div">;
  * `ActionList` — full-width rows that run to 6px from the card's edges (the Inbox's rows), for a
  * section's records: tasks, suggestions. The inset lets each row's `rounded-item` hover show its
  * corners, concentric with the card (16 − 6 = 10). Put `ActionListItem`s inside, or one
- * `ActionListEmpty`.
+ * `Empty tier="inline"`.
  *
  * @example
  * <ActionList><ActionListItem>…</ActionListItem></ActionList>
@@ -356,30 +355,6 @@ export function ActionListChips({ className, ...props }: ActionListChipsProps) {
       data-slot="action-list-chips"
       className={cn("flex min-w-0 flex-wrap items-center gap-1", className)}
       {...props}
-    />
-  );
-}
-
-/** Native paragraph props for `ActionListEmpty`. */
-export type ActionListEmptyProps = React.ComponentPropsWithRef<"p">;
-
-/**
- * `ActionListEmpty` — the compact one-line empty state of a section: the one `Empty` at `inline`.
- * @deprecated Use `<Empty tier="inline" title="No suggestions" />`. Retired in R2.
- * @example <ActionListEmpty>No suggestions</ActionListEmpty>
- */
-export function ActionListEmpty({
-  className,
-  children,
-  ...props
-}: ActionListEmptyProps) {
-  return (
-    <Empty
-      tier="inline"
-      data-slot="action-list-empty"
-      title={children}
-      className={className}
-      {...(props as React.ComponentProps<"div">)}
     />
   );
 }

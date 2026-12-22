@@ -32,7 +32,7 @@ import { ScopeTabs } from "@/components/ui/scope-tabs";
 `ScopeTabs` is the one switcher for pages (DS-2.29): the scope over a list (Mine · Created · All,
 between the title and the toolbar, UI ground rules P4), a record's own tabs, a section's sub-pages
 and a table's saved views. The phone draws the same control from the same props. It replaces
-`RouteTabs`, `ViewTabs` and `TabsList overflow="menu"`, which stay for one release and retire in R2.
+`ViewTabs` and `TabsList overflow="menu"`, which go once no app uses them.
 
 `mode="links"` (the default when every item has an `href`) is navigation — a named `nav`, the current
 tab marked `aria-current="page"`, rendered through `linkRender` (your router's `Link`); a clicked tab

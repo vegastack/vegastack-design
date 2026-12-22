@@ -116,6 +116,23 @@ app's word for a set of people.
   file="components/preview/share-dialog.tsx"
 />
 
+### A project in a space
+
+`peopleRows` takes [Member List](/docs/components/member-list)'s `rows` in place of `people`. In an
+open project the space is one row with its people's faces, then who was added by name.
+
+<ComponentPreview
+  name="shareDialogSpaceRow"
+  file="components/preview/share-dialog.tsx"
+/>
+
+In a private one each person has a tick, with `selectable`, `selected` and `onSelectedChange`.
+
+<ComponentPreview
+  name="shareDialogTicks"
+  file="components/preview/share-dialog.tsx"
+/>
+
 ### Hints
 
 `hints` places a help node — usually an [`InfoHint`](/docs/components/info-hint) — right after the

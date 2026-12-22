@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/chat-skeleton` (dogfoods the registry).
+// Copied INTO apps/docs via `shadcn add @vegastack/thread-skeleton` (dogfoods the registry).
 import {
   ThreadSkeleton,
   ScrollToLatest,

@@ -1,5 +1,5 @@
 /**
- * QuestionCard — the invariants of the two parts it replaces (`chat-question-card` for the thread,
+ * QuestionCard — the invariants of the two parts it replaced (the thread's own card,
  * `agent-question-form` for the form): one decision per card, keys, a new interaction starting
  * clean, own words as the answer, one answer per question, and `disabled` locking a reader out.
  */

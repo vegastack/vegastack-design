@@ -1,4 +1,4 @@
-// @vegastack empty@0.186.0 sha256-Y8P042NRPoicYG2Xjkj1aWyjuS9PBwZcyz0sXr1zBw0=
+// @vegastack empty@0.188.0 sha256-7YOh36c5FbxaoGCtFHx3a3OsdWz0qC7wraMcyyKMj3w=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/illustration";
 
 /** How much room the empty state takes, from a whole view down to one line in a card. */
-type EmptyTier = "hero" | "page" | "section" | "inline";
+type EmptyTier = "hero" | "page" | "section" | "compact" | "inline";
 
 const EMPTY_TIER: Record<
   EmptyTier,
@@ -36,6 +36,13 @@ const EMPTY_TIER: Record<
     art: 120,
     title: "mt-4 text-base font-semibold",
     description: "mt-1 text-sm/6",
+  },
+  // A menu or the ⌘K palette with nothing to list: the same drawing, small.
+  compact: {
+    root: "px-4 py-6",
+    art: 72,
+    title: "mt-2 text-sm font-medium",
+    description: "mt-0.5 text-small",
   },
   // One muted line where the list would be, read from the start like the rows it stands in
   // for (the design's "No related tasks"): no box, no art.
@@ -63,7 +70,8 @@ const EMPTY_PRESET = {
 interface EmptyStateProps {
   /**
    * `hero` a whole view with nothing yet, `page` a page's list, `section` a section or panel,
-   * `inline` one line in a card (no art). @default "section"
+   * `compact` a menu or the ⌘K palette (inside `CommandEmpty`), `inline` one line in a card (no
+   * art). @default "section"
    */
   tier?: EmptyTier;
   /** A drawing of the set by name, or your own node. Not drawn at `inline`. @default the preset's */
@@ -145,7 +153,8 @@ function Empty({
           <p
             data-slot="empty-description"
             className={cn(
-              "max-w-[38ch] text-muted-foreground wrap-anywhere",
+              // Said on the paragraph itself: the base style of every `p` is `pretty`.
+              "max-w-[38ch] text-balance text-muted-foreground wrap-anywhere",
               t.description,
               // A line with no title above it keeps the title's distance from the art.
               heading == null && drawing != null && tier !== "inline" && "mt-4",

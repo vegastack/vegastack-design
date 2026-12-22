@@ -1,17 +1,8 @@
-// @vegastack status-pages-01@0.186.0 sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk=
-
-import { SearchX } from "lucide-react";
+// @vegastack status-pages-01@0.188.0 sha256-izRj9MGOZZ/r93JbqiMmU1jz74E3+KWZV7TCoPzibwc=
 
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { cn } from "@vegastack/design";
+
+import { StatusPage } from "./status-page";
 
 /** Props for {@link NotFoundPage}. */
 export interface NotFoundPageProps {
@@ -29,9 +20,8 @@ export interface NotFoundPageProps {
 }
 
 /**
- * The 404 page: an `Empty` whose title is the page's one `h1`, a decorative `SearchX`, and one way
- * out. The copy does not say whether the page exists, because a page the reader can't access
- * answers 404 too.
+ * The 404 page: a lost page, the title as the page's one `h1`, and one way out. The copy does not say
+ * whether the page exists, because a page the reader can't access answers 404 too.
  *
  * @example
  * // app/not-found.tsx
@@ -44,21 +34,16 @@ export function NotFoundPage({
   homeHref = "/",
 }: NotFoundPageProps) {
   return (
-    <Empty className={cn(standalone ? "min-h-svh" : "min-h-[60svh]")}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <SearchX aria-hidden />
-        </EmptyMedia>
-        <EmptyTitle render={<h1 />}>Page not found</EmptyTitle>
-        <EmptyDescription>
-          This page doesn’t exist, or you don’t have access to it.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
+    <StatusPage
+      standalone={standalone}
+      art="sketch-lost"
+      title="Page not found"
+      description="This page doesn’t exist, or you don’t have access to it."
+      actions={
         <a href={homeHref} className={buttonVariants()}>
           Go to Home
         </a>
-      </EmptyContent>
-    </Empty>
+      }
+    />
   );
 }
