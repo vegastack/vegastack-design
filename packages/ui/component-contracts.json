@@ -62559,42 +62559,6 @@
           ],
           "cssVariables": []
         },
-        "TextEdit": {
-          "attributes": [
-            {
-              "name": "data-disabled",
-              "values": [""]
-            },
-            {
-              "name": "data-editable",
-              "values": [""]
-            },
-            {
-              "name": "data-invalid",
-              "values": [""]
-            },
-            {
-              "name": "data-placeholder",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "text-edit",
-                "text-edit-actions",
-                "text-edit-content",
-                "text-edit-footer",
-                "text-edit-header",
-                "text-edit-leading"
-              ]
-            },
-            {
-              "name": "data-variant",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
         "TextEditEditor": {
           "attributes": [
             {
