@@ -312,7 +312,9 @@ test("export * aliases re-export types with export type, and compile under isola
     "src/components/ui/composer.tsx": `${decl.join("\n")}\nexport * from "./composer-labels";\n`,
     "src/components/ui/composer-labels.ts":
       "export interface ComposerLabels { send?: string }\n",
-    "src/components/ui/chat-composer.tsx": 'export * from "./composer";\n',
+    // …and the old copy still holds the parts with no new name, for a hand edit
+    "src/components/ui/chat-composer.tsx":
+      'export * from "./composer";\nexport interface ChatComposerAgentProps {}\nexport function ChatComposerAgent() {}\n',
   });
   try {
     const report = run({ root, map: "r1" });
