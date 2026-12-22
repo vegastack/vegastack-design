@@ -72,7 +72,7 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..8f01d40 100644
+index 42d7186..34103b5 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,247 @@
@@ -425,7 +425,7 @@ index 42d7186..8f01d40 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +329,292 @@ function DrawerSwipeHandle({
+@@ -88,102 +329,295 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -742,6 +742,9 @@ index 42d7186..8f01d40 100644
 +      data-slot="drawer-body"
 +      className={cn(
 +        "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
++        // With no footer under it, the last field stands clear of the panel's edge and, on a phone,
++        // of the home indicator.
++        "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
 +        BODY_GAP[gap],
 +        className,
 +      )}
@@ -775,7 +778,7 @@ index 42d7186..8f01d40 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +623,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +626,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -789,7 +792,7 @@ index 42d7186..8f01d40 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +640,105 @@ function DrawerDescription({
+@@ -209,11 +643,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -896,7 +899,7 @@ index 42d7186..8f01d40 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +746,13 @@ export {
+@@ -221,7 +749,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,
