@@ -203,7 +203,10 @@ function TasksToolbar({ width }: { width?: number }) {
             },
           },
         }}
-        filter={{ defaultOpen: true }}
+        filter={{
+          defaultOpen: true,
+          count: (status.length ? 1 : 0) + chips.length,
+        }}
         filterRow={
           <FilterRow
             addFilter={

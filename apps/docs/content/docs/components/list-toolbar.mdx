@@ -90,6 +90,9 @@ with three or more it steps through them, and Display's Layout section picks any
 layouts are List, Board, Grid and Timeline (a list of dated work drawn as a `Timeline`, so a list
 switches List ↔ Timeline with `options: ["list", "timeline"]`).
 
+The row is right from the server's first paint, folded for its width. Pass `filter.count` when the
+page knows it: a count left to `FilterRow` shows once the page is live and widens the button then.
+
 The filter row (`filterRow`, a [`FilterRow`](/docs/components/filter-row)) opens under the row from
 the Filter tool, 8px below it. It stays mounted while closed, so its facets keep reporting, and it
 tells the Filter tool how many filters are applied. Opening it shows the row and moves focus to
