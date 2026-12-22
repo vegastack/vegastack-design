@@ -1,4 +1,4 @@
-// @vegastack combobox@0.186.0 sha256-U9ZEyI6k2G9BAq2uV/qchCvCmFsXd0dmus3UOgOTbHU=
+// @vegastack combobox@0.186.0 sha256-dwrI4n9PaxuU32ZkKojiqrspBnYWNqtJLrz3nUkCVe0=
 
 "use client";
 
@@ -80,12 +80,28 @@ function ComboboxClear({
   );
 }
 
+/**
+ * API-34: Escape never clears. Base UI's closed field answers it by dropping the value (every chip
+ * of a multiple one) and swallowing the key, so a dialog around it never heard it. With the list
+ * open Escape closes the list and drops typed, unpicked text; closed, it belongs to what is around.
+ */
+function keepOnEscape(
+  event: Parameters<NonNullable<ComboboxPrimitive.Input.Props["onKeyDown"]>>[0],
+) {
+  if (
+    event.key === "Escape" &&
+    event.currentTarget.getAttribute("aria-expanded") !== "true"
+  )
+    event.preventBaseUIHandler();
+}
+
 function ComboboxInput({
   className,
   children,
   disabled = false,
   showTrigger = true,
   showClear = false,
+  onKeyDown,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
@@ -96,6 +112,10 @@ function ComboboxInput({
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          keepOnEscape(event);
+        }}
       />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
@@ -196,7 +216,7 @@ function ComboboxContent({
           data-slot="combobox-content"
           data-chips={!!anchor}
           className={cn(
-            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) [--combobox-room:min(100vw,var(--available-width,100vw))] max-w-(--combobox-room) min-w-[min(var(--combobox-room),max(calc(var(--anchor-width)+--spacing(7)),--spacing(56)))] origin-(--transform-origin) overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[chips=true]:min-w-[min(var(--combobox-room),max(var(--anchor-width),--spacing(56)))] data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
@@ -435,6 +455,7 @@ function ComboboxChip({
 
 function ComboboxChipsInput({
   className,
+  onKeyDown,
   ...props
 }: ComboboxPrimitive.Input.Props) {
   return (
@@ -442,6 +463,10 @@ function ComboboxChipsInput({
       data-slot="combobox-chip-input"
       className={cn("min-h-6 min-w-16 flex-1 outline-hidden", className)}
       {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        keepOnEscape(event);
+      }}
     />
   );
 }

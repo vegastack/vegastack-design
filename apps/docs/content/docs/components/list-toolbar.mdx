@@ -127,7 +127,8 @@ holds a primary; a record page's or a form's main action sits in the content, be
 The toolbar measures its own width, not the viewport, and gives way one step at a time: the search
 shrinks from 320px to 144px, Layout moves into Display, Sort moves into Display, the search becomes
 an icon, and a table's undo/redo (and its state button) move into ⋯. Filter, Display and ⋯ never
-go, and the row never wraps. The tab row above folds to a dropdown on its own.
+go. Only when all of that still leaves the row too narrow (large text on a phone) does the primary
+button take a line of its own, its label whole. The tab row above folds to a dropdown on its own.
 
 <ComponentPreview
   name="listToolbarWidths"

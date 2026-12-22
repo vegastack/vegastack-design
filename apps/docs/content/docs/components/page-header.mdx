@@ -60,6 +60,7 @@ left **title block** (back button, `<h1>`, description) and a right **actions bl
   `<main>` / `<nav>` / `<section>`.
 - `page-header-breadcrumb` — wraps the breadcrumb node above the title row. Omitted when no `breadcrumb`.
 - `page-header-back` — the back affordance: the `backRender` element (your framework link) or an `<a>` when `backHref` is set, each with a `ChevronLeft`; a button when `onBack` is set. Omitted when none is set.
+- `page-header-mark` — the `mark` beside the title, description and meta. Omitted when no `mark`.
 - `page-header-title` — the page `<h1>`. The title text itself routes through `TruncatedText`
   (`data-slot="truncated-text"`, nested inside the `<h1>`), so an overlong tenant/workspace title
   clips with an ellipsis instead of overflowing the header row, and reveals in full via a tooltip
@@ -140,8 +141,7 @@ import Link from "next/link";
 
 ### Long title
 
-An overlong tenant or workspace title truncates with an ellipsis instead of overflowing the
-header row. The full title reveals via a tooltip on hover or keyboard focus — a tap-to-toggle
+A title takes up to two balanced lines, then ends in an ellipsis. The full title reveals via a tooltip on hover or keyboard focus — a tap-to-toggle
 disclosure on devices that can't hover (see `TruncatedText`):
 
 <ComponentPreview
@@ -155,7 +155,7 @@ disclosure on devices that can't hover (see `TruncatedText`):
 
 ### Wrapping title
 
-`titleLines` sets how many lines the title may take before it clips — `2` clamps to two lines —
+`titleLines` sets how many lines the title may take before it clips (`2` by default),
 and `"none"` lets it wrap freely with no truncation, for record pages whose name is the content.
 An unbroken token — a 170-character file name, a pasted URL — breaks anywhere rather than pushing
 the page sideways, and inside a clamp it breaks too, so the ellipsis still lands.
@@ -164,6 +164,25 @@ the page sideways, and inside a clamp it breaks too, so the ellipsis still lands
   name="pageHeaderWrappingTitle"
   file="components/preview/page-header.tsx"
 />
+
+### With a mark
+
+`mark` is the page's own tile beside its title, description and meta: a space's `PlaceIcon size="lg"`.
+The tabs and the toolbar stay on the page's edge, under the mark, in line with the content below.
+
+<ComponentPreview
+  name="pageHeaderMark"
+  file="components/preview/page-header.tsx"
+/>
+
+```tsx
+<PageHeader
+  mark={<PlaceIcon kind="space" size="lg" hue="blue" />}
+  title={space.name}
+  meta={<span>Private · 6 members</span>}
+  tabs={<RouteTabs label="Space sections" tabs={tabs} />}
+/>
+```
 
 ### View tabs
 

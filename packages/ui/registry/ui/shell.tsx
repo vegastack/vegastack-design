@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-tdPG4b+cZs4oyps9irTTlFPrWt6k0UAnYcYApR60rgM=
+// @vegastack shell@0.186.0 sha256-iH+GwaRhRHtDSuoQhlJ6bbcucmE+fWprT6e7OFJI3Vc=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -1254,14 +1254,16 @@ export function ShellBottomBarItem({
         ? `${label}, new`
         : undefined,
     className: cn(
-      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink",
+      // Equal tabs, until large text on a phone: then each takes its label's width, so a longer
+      // label ("Recordings") borrows room from the shorter ones instead of being cut.
+      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink @max-2xs/bottombar:basis-auto",
       className,
     ),
     children: (
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid h-6.5 w-full max-w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
         >
           <span className="relative grid size-5 place-items-center">
             {icon}

@@ -20656,6 +20656,7 @@
       "invariants": [
         "Typing filters (incl. itemToStringValue), choosing writes the option back, autoHighlight works",
         "Clear-all removes every chip in one press; both clear controls are keyboard stops while closed",
+        "Escape on a closed list keeps the value and the chips and reaches the dialog around the field",
         "The aria-hidden addon holds nothing tabbable yet still works by mouse",
         "Empty and status live regions stay mounted so later messages are announced"
       ],
@@ -31328,6 +31329,7 @@
       ],
       "invariants": [
         "The character counter announces only when it crosses a threshold, never per keystroke",
+        "A FieldAction after the control sits on the label's row and follows the control in the tab order",
         "A valid form submits the typed value through the resolver; an invalid one surfaces the schema message"
       ],
       "testFiles": [
@@ -41467,6 +41469,10 @@
             {
               "name": "data-state",
               "values": ["closed", "open"]
+            },
+            {
+              "name": "data-wrapped",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -48900,6 +48906,7 @@
                 "page-header-breadcrumb",
                 "page-header-description",
                 "page-header-ground",
+                "page-header-mark",
                 "page-header-meta",
                 "page-header-tabs",
                 "page-header-title",
@@ -87812,7 +87819,7 @@
       "variants": {
         "status": "not-applicable",
         "dimensions": [],
-        "rationale": "One look; `greeting` sets the title in the serif."
+        "rationale": "One look: every page outside the app has the same title."
       },
       "sizes": {
         "status": "not-applicable",
