@@ -1,4 +1,4 @@
-// @vegastack chat-subagents@0.183.0 sha256-bADHp8boe8URweeHK4tPAfz7bne9hVLCM4Ctw+OYJqw=
+// @vegastack chat-subagents@0.185.0 sha256-ZkmFHDLpdVXiKJSWc30/HesE45hHfF0agj8Mv6iEHyE=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack chart-tooltip-indicator-none@0.183.0 sha256-Ax0olm3FN6WJh6lF0ErGt/0/r4l38GnK6SwS+fSoftk=
+// @vegastack chart-tooltip-indicator-none@0.185.0 sha256-YWvEJaOVyOzvgp2p0v6Wxkj8pVvzAeCJgURVHVxxLqg=
 
 "use client";
 

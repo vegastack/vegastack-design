@@ -1,4 +1,4 @@
-// @vegastack frame-strip@0.183.0 sha256-6Z72hE4LLBekxQcSPHUZ7SaoGdEkPjjR8uC4LS9sLxU=
+// @vegastack frame-strip@0.185.0 sha256-kjvvq0GdQZbF/lvd22upEDxoOOLSJ7zH0kwhKVOZQh4=
 
 "use client";
 

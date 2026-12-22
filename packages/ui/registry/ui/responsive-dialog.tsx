@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.183.0 sha256-sHVlkYp0OUH71NDrVbzvMF69/Q9a/l0CRD9MIujdTKs=
+// @vegastack responsive-dialog@0.185.0 sha256-HWlx2snwH+3C7NyNWgNJw/L9Tgt6Zee95GtcKw4vtnI=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack place-icon@0.183.0 sha256-LksrF48l0XqfexRk3TE/6PtY2+h5KLR6bhv8NHoT+Ps=
+// @vegastack place-icon@0.185.0 sha256-Kcn5vPnXotfccf5USsqIeZm0CDckcrekW/KO9jljAks=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";

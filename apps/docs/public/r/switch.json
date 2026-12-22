@@ -5,8 +5,8 @@
   "description": "An on/off toggle for instant, self-saving binary settings — two sizes and a 24px invisible hit area (A11Y-2). Built on Base UI Switch.",
   "dependencies": [
     "@base-ui/react@^1.6.0",
-    "@vegastack/design@^0.45.0",
-    "@vegastack/design-tokens@^0.45.0"
+    "@vegastack/design@^0.46.0",
+    "@vegastack/design-tokens@^0.46.0"
   ],
   "registryDependencies": [
     "@vegastack/server-label"
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/switch.tsx",
-      "content": "// @vegastack switch@0.183.0 sha256-c6QLFlkwwfJHYjvOxRvW4v42KuXERmcphyHjU19zB7M=\n\n\"use client\";\n\nimport { Switch as SwitchPrimitive } from \"@base-ui/react/switch\";\nimport { cn } from \"@vegastack/design\";\n\nimport { useServerLabel } from \"@/lib/server-label\";\n\nfunction Switch({\n  className,\n  size = \"default\",\n  ...props\n}: SwitchPrimitive.Root.Props & {\n  size?: \"sm\" | \"default\";\n}) {\n  return (\n    <SwitchPrimitive.Root\n      // A11Y-16: named on the server too, before Base UI reads the label.\n      {...useServerLabel(props)}\n      data-slot=\"switch\"\n      data-size={size}\n      className={cn(\n        \"peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-y-4 aria-invalid:border-destructive data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 data-checked:bg-primary data-unchecked:bg-control-boundary dark:data-unchecked:border-control-boundary dark:data-unchecked:bg-transparent data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className=\"pointer-events-none block rounded-full bg-background ring-0 transition-transform duration-instant ease-standard group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0 dark:data-unchecked:bg-muted-foreground\"\n      />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
+      "content": "// @vegastack switch@0.185.0 sha256-E8LtTgOpH+ZF+ixJyuKm9K+KoahvxxSClWy4F/aB6mM=\n\n\"use client\";\n\nimport { Switch as SwitchPrimitive } from \"@base-ui/react/switch\";\nimport { cn } from \"@vegastack/design\";\n\nimport { useServerLabel } from \"@/lib/server-label\";\n\nfunction Switch({\n  className,\n  size = \"default\",\n  ...props\n}: SwitchPrimitive.Root.Props & {\n  size?: \"sm\" | \"default\";\n}) {\n  return (\n    <SwitchPrimitive.Root\n      // A11Y-16: named on the server too, before Base UI reads the label.\n      {...useServerLabel(props)}\n      data-slot=\"switch\"\n      data-size={size}\n      className={cn(\n        \"peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-y-4 aria-invalid:border-destructive data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 data-checked:bg-primary data-unchecked:bg-control-boundary dark:data-unchecked:border-control-boundary dark:data-unchecked:bg-transparent data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className=\"pointer-events-none block rounded-full bg-background ring-0 transition-transform duration-instant ease-standard group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0 dark:data-unchecked:bg-muted-foreground\"\n      />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
       "type": "registry:ui",
       "target": "@ui/switch.tsx"
     }
@@ -22,8 +22,8 @@
   "meta": {
     "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
     "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
-    "version": "0.183.0",
-    "integrity": "sha256-c6QLFlkwwfJHYjvOxRvW4v42KuXERmcphyHjU19zB7M="
+    "version": "0.185.0",
+    "integrity": "sha256-E8LtTgOpH+ZF+ixJyuKm9K+KoahvxxSClWy4F/aB6mM="
   },
   "categories": [
     "form"

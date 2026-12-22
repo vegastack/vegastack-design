@@ -1,4 +1,4 @@
-// @vegastack chart-radial-stacked@0.183.0 sha256-n/oSSXL+Al/dU+l8jCStVeTACh65fR97xGbfscVPzcs=
+// @vegastack chart-radial-stacked@0.185.0 sha256-TSHQWbZsIz9NJSyINC2IfJXvQTHXUMkNIGsBOsEK5mU=
 
 "use client";
 

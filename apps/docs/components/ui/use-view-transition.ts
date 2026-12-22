@@ -1,4 +1,4 @@
-// @vegastack use-view-transition@0.183.0 sha256-w5FMi46pHe1dRpxw40ioQGqxiMIBPrlotXTVRuyl3/E=
+// @vegastack use-view-transition@0.185.0 sha256-xRFthcZ7a/6G91PI3Ung4tGja47LRoiOkQ73b0Gfs9o=
 
 "use client";
 
