@@ -1,4 +1,4 @@
-// @vegastack logo@0.186.0 sha256-YPvy5LdDs3pU28tzY75/I0hIBWzCr1TOpR4bURHmOxU=
+// @vegastack logo@0.186.0 sha256-4goNEmp8yUsKtUBFPy9Svm52ZIBbWDl92pbfYdbGU+4=
 
 "use client";
 
@@ -8,6 +8,7 @@ import {
   BrandMark,
   brandIconUrl,
   brandSource,
+  isServiceSite,
   type Brand,
 } from "@/components/ui/brand-logo";
 import { IconTile, type TagHue } from "@/components/ui/icon-tile";
@@ -16,9 +17,9 @@ import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 `Logo` is a company's or a provider's logo on a logo plate (ICO-11): a provider's official mark
 where its kit allows (`provider`), else a site's own icon (`src`, else the host app's favicon route
 for `domain` or the provider's site), on one soft tile in both themes (P9): the tile's own neutral
-ground, never a white square. A mark swaps to its kit's dark-surface file with the theme, and the services in
-`OWN_LOGO_ONLY` are in full colour; any other site's icon, whose ink nobody knows, keeps a light
-ground in dark, dimmed. Until the image has loaded, and when there is none or it fails, the
+ground, never a white square. A mark swaps to its kit's dark-surface file with the theme, and a service known by name
+(`brand-logo`'s sites) reads on the tile as it is. A company's own icon, whose ink nobody knows,
+keeps a light ground in dark, dimmed. Until the image has loaded, and when there is none or it fails, the
 name's monogram shows in a tag hue: a letter first, never a grey box. A Google or Microsoft service
 people connect (`OWN_LOGO_ONLY`) is only ever its own logo: until that is there, nothing shows, plate
 included, in the space it will take.
@@ -200,11 +201,13 @@ export function Logo({
   const failed = state?.src === imageSrc && state.status === "failed";
   const showMark = !!brand?.hasMark;
   const ownLogoOnly = !!provider && OWN_LOGO_ONLY.has(provider);
+  // A company's own icon may be black on nothing; a service known by name never is.
+  const known = !src && (host ? isServiceSite(host) : !!provider);
   const plate = showMark
     ? ownLogoOnly
       ? PLATE_WITH_MARK
       : PLATE
-    : imageSrc && loaded && (ownLogoOnly ? PLATE : PLATE_WITH_SITE_ICON);
+    : imageSrc && loaded && (known ? PLATE : PLATE_WITH_SITE_ICON);
   const monogram = ownLogoOnly ? null : (
     <IconTile
       aria-hidden

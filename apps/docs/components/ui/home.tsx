@@ -1,4 +1,4 @@
-// @vegastack home@0.186.0 sha256-jYrcPDPvfr2Yq5DRSGO0/FlBXZIRlGXFUiBgR1399cY=
+// @vegastack home@0.186.0 sha256-vQENmosIu7ubiTNZE9A2qMBrPUjQqS9curv5s77w4dY=
 
 "use client";
 
@@ -170,13 +170,6 @@ export interface HomeFrameProps extends Omit<
   work?: React.ReactNode;
   /** The Check-in card (`CheckInCard`). @default undefined */
   checkIn?: React.ReactNode;
-  /**
-   * Quick actions, under the Check-in card at the column's own gap.
-   * @deprecated Home's quick actions move into the one Create menu (decision 62); the slot goes
-   * once the app stops passing it.
-   * @default undefined
-   */
-  quickActions?: React.ReactNode;
   /** Today (`TodayList`). @default undefined */
   today?: React.ReactNode;
   /** My reports (`ReportsList`), under Your work. @default undefined */
@@ -237,7 +230,6 @@ export function HomeFrame({
   forYouCount,
   work,
   checkIn,
-  quickActions,
   today,
   reports,
   forYouToday,
@@ -250,8 +242,7 @@ export function HomeFrame({
   const workFirst = narrowFirst === "work" && given(today);
   const hasTop = given(opening) || given(composer);
   const hasMain = given(work) || given(reports) || workFirst;
-  const hasRail =
-    given(checkIn) || given(quickActions) || given(today) || given(forYouToday);
+  const hasRail = given(checkIn) || given(today) || given(forYouToday);
   const workHeadingId = React.useId();
   return (
     <div
@@ -278,7 +269,6 @@ export function HomeFrame({
             className="flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-2 @min-[53.8125rem]/home-frame:row-span-2 @min-[53.8125rem]/home-frame:row-start-1 @min-[53.8125rem]/home-frame:gap-9"
           >
             <Slot name="check-in">{checkIn}</Slot>
-            <Slot name="quick-actions">{quickActions}</Slot>
             <Slot
               name="today"
               className={
@@ -790,11 +780,6 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   next?: string;
   /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
   labels?: Partial<WorkListLabels>;
-  /**
-   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
-   * @default undefined
-   */
-  mark?: string;
 }
 
 /** The words of {@link WorkList}. */
@@ -822,8 +807,6 @@ export function WorkList({
   more,
   next,
   labels: labelsProp,
-  // Deprecated and not drawn; kept off the DOM.
-  mark: _mark,
   className,
   ...props
 }: WorkListProps) {

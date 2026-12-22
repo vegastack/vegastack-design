@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.186.0 sha256-X7nhU5oAjYS/CwLAzAnX2dsPEFsEfUebj8h9nXlw60Y=
+// @vegastack route-tabs@0.186.0 sha256-sA4J2red8EaTv65BpqjgpCt8YZew+bQqaNdwD/O38YQ=
 
 "use client";
 
@@ -19,7 +19,7 @@ import {
   tabsListVariants,
   tabsTriggerVariants,
 } from "@/components/ui/tabs";
-import { useOverflowFold } from "@/components/ui/use-overflow-fold";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
 `RouteTabs` are Tabs whose panels are pages: a named `nav` of links drawn as the
@@ -304,7 +304,8 @@ export function RouteTabs({
   };
 
   const strip = React.useRef<HTMLDivElement>(null);
-  const fold = useOverflowFold<HTMLElement, HTMLDivElement>({
+  const fold = useOverflow<HTMLElement, HTMLDivElement>({
+    fold: true,
     disabled: overflow !== "menu",
     deps: [tabs.map((t) => `${t.href}:${t.count ?? ""}`).join("|")],
   });

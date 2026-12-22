@@ -1,4 +1,4 @@
-// @vegastack stat@0.186.0 sha256-+V/VKh5m1CsV57zBQ3SplnV9jsfuqeA5iranJcPRDds=
+// @vegastack stat@0.186.0 sha256-hwP3cGSNEK/TsQHZeo9+56SJLC9XD+3GZhGj3q/6HWs=
 
 "use client";
 
@@ -49,7 +49,7 @@ export interface StatProps extends React.ComponentPropsWithRef<"div"> {
 }
 
 /**
- * `Stat` — compose `StatLabel` + `StatValue` (or `StatEmpty` when there is no
+ * `Stat` — compose `StatLabel` + `StatValue` (or `Empty tier="inline"` when there is no
  * value) and optionally `StatDelta` for a change indicator.
  *
  * @example
@@ -164,28 +164,6 @@ export function StatValue({ className, ...props }: StatValueProps) {
     <div
       data-slot="stat-value"
       className={cn(statValueVariants({ size }), className)}
-      {...props}
-    />
-  );
-}
-
-/** Native props for an honest empty statistic value. */
-export type StatEmptyProps = React.ComponentPropsWithRef<"div">;
-
-/**
- * `StatEmpty` — the honest empty value ("No connection", "No group"): a muted,
- * contrast-safe phrase instead of a dash or a zero that would read as data. The one `Empty` at
- * `inline`.
- * @deprecated Use `<Empty tier="inline" title="No connection" />`. Retired in R2.
- * @example <StatEmpty>No connection</StatEmpty>
- */
-export function StatEmpty({ className, children, ...props }: StatEmptyProps) {
-  return (
-    <Empty
-      tier="inline"
-      data-slot="stat-empty"
-      title={children ?? "No data"}
-      className={className}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.186.0 sha256-deLi3cW9CIFySs94crx4SVbrxLk2BcoLxLW1kyYFmfk=
+// @vegastack thread-block@0.186.0 sha256-G1PAf5BRHDfDZtJy0fEiaEmovy4gRpD5XqX/0kKj4AE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -24,7 +24,7 @@ import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
  * tonal step (`surface="tonal"`) where it sits over a busy ground; the card corner, a header (the app's icon,
  * the title, a kind badge, quiet meta with the agent that made it, an aside), the body, the actions
  * and a footnote. Once acted on, a block settles into one muted line with a ✓ or ✗ and what
- * happened ("Sent to Priya · 14:02"), the same way a request settles. `ChatRow`, `ChatGroup` and
+ * happened ("Sent to Priya · 14:02"), the same way a request settles. `ThreadBlockRow`, `ChatGroup` and
  * `formatChatDuration` (the lines of work inside a reply) live in thread-block-rows and are
  * re-exported here.
  * ----------------------------------------------------------------------------------------------*/
@@ -254,7 +254,7 @@ function ThreadBlock({
 
 export { ThreadBlock };
 export {
-  ThreadBlockRow as ChatRow,
+  ThreadBlockRow,
   ThreadBlockGroup as ChatGroup,
   formatThreadDuration as formatChatDuration,
   ThreadLine,
@@ -265,8 +265,8 @@ export {
   THREAD_LABELS,
   type ThreadLabels,
   type ThreadLabelOverrides,
-  type ThreadBlockRowProps as ChatRowProps,
-  type ThreadBlockGroupProps as ChatGroupProps,
+  type ThreadBlockRowProps,
+  type ThreadBlockGroupProps,
   type ThreadLineProps,
   type ThreadMarkProps,
   type ThreadStateLineProps,

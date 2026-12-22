@@ -75,9 +75,8 @@ width the shell gives it, not the window's.
 
 The frame's DOM is the narrow order, so keyboard focus follows it at every width; wide, the column
 on the right is placed by the grid. For you today is drawn once at each width: at the column's end
-when wide, after My reports when narrow. Quick actions leave Home for the one Create menu
-(decision 62); the `quickActions` slot still draws under the Check-in card until the app stops
-passing it.
+when wide, after My reports when narrow. Quick actions live in the one Create menu
+(decision 62), not on Home.
 
 Your work is plain rows on the page, not a card: a state mark, the title and its status as words
 ("Needs you · reason"). Opening a row never changes its type: the title keeps 14/20 medium and the
@@ -103,8 +102,7 @@ two columns from 861px, so open the example full screen to see the desktop layou
 <Anatomy name="home" />
 
 - `HomeFrame` — the layout: slots for the opening, the composer, the For you line, Your work, the
-  Check-in card, Today, My reports, For you today and the quote (`endQuote`); `quickActions` is
-  deprecated.
+  Check-in card, Today, My reports, For you today and the quote (`endQuote`).
 - `HomeOpening` — the date, the opening in body text (or the greeting as a heading) and who wrote it.
 - `HomeForYouCount` — "4 in For you" and an arrow, at the end of the Your work heading.
 - `WorkList` — Your work's surface, the "3 more waiting" count and the empty state; `labels.more`

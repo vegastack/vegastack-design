@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.186.0 sha256-mwBCaI67AyCJI2+Len2tELT5r0XoDbty0fJffAMT4EA=
+// @vegastack chat-message-parts@0.186.0 sha256-xTAqzezuH7Ym2kqpS1kyYoeXJwd6/jj9c/v8Rzcilhs=
 
 "use client";
 
@@ -6,7 +6,10 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { FileText } from "lucide-react";
 
-import { ChatRow, formatChatDuration } from "@/components/ui/thread-block-rows";
+import {
+  ThreadBlockRow,
+  formatChatDuration,
+} from "@/components/ui/thread-block-rows";
 import {
   ChatTaskList,
   type TaskListData,
@@ -355,7 +358,7 @@ function MessageParts({
       const file = part as unknown as FilePartLike;
       const name = fileNameOf(file);
       body.push(
-        <ChatRow
+        <ThreadBlockRow
           key={key}
           verb="Made"
           subject={

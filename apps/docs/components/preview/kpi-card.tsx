@@ -155,6 +155,54 @@ export function kpiCardGrid(): ReactNode {
   );
 }
 
+/** `narrow="pair"`: on a phone, two tiles a row with their sparklines; wide, the grid as ever. */
+export function kpiCardPair(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <KpiGrid narrow="pair" className="w-full">
+        <KpiCard
+          label="Tasks closed"
+          metric="tasks-closed"
+          value="38"
+          delta={{
+            text: "↑ 6",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "up",
+          }}
+          spark={[3, 4, 2, 6, 5, 7, 4, 7]}
+        />
+        <KpiCard
+          label="Recordings"
+          metric="recordings"
+          value="11"
+          delta={{
+            text: "↑ 2",
+            vs: "vs previous",
+            direction: "up",
+            goodDirection: "up",
+          }}
+          spark={[1, 2, 1, 2, 1, 2, 1, 1]}
+        />
+        <KpiCard
+          label="Agent runs"
+          metric="runs"
+          value="2,140"
+          delta={{ text: "↑ 310", vs: "vs previous", direction: "up" }}
+          spark={[240, 260, 280, 300, 310, 350, 400]}
+        />
+        <KpiCard
+          label="People worked with"
+          metric="people"
+          value="6"
+          delta={{ text: "No change", direction: "flat" }}
+          spark={[3, 4, 4, 5, 4, 5, 6, 6]}
+        />
+      </KpiGrid>
+    </Wrapper>
+  );
+}
+
 /**
  * Tone by threshold: a status glyph beside the label, or before the notice when there is one. The
  * value stays ink and the sparkline keeps the metric's hue.

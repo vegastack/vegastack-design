@@ -127,9 +127,12 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
     .element(screen.getByRole("button", { name: "Create" }))
     .toBeDisabled();
 
-  // Not marked dirty by the host, and still Escape asks while the save is on its way.
+  // While the save is on its way, Escape and Cancel neither close it nor ask.
+  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
   await userEvent.keyboard("{Escape}");
-  await screen.getByRole("button", { name: "Keep editing" }).click();
+  await screen.getByRole("button", { name: "Cancel" }).click();
+  await expect.element(name).toHaveValue("Acme");
+  expect(question()).toBeNull();
   fail();
   await expect
     .element(screen.getByRole("alert"))
@@ -138,12 +141,9 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
   const create = screen.getByRole("button", { name: "Create" });
   await expect.element(create).toBeEnabled();
 
-  // The save that lands closes it, and takes a question still open with it.
-  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
+  // The save that lands closes it.
   await create.click();
   await expect.element(create).toBeDisabled();
-  await userEvent.keyboard("{Escape}");
-  await expect.poll(question).not.toBeNull();
   land();
   await expect
     .poll(() => document.querySelector('[data-slot="form-dialog"]'))

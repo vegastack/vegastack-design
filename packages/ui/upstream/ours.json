@@ -1041,12 +1041,6 @@
       "source": "Regent list & table toolbar proposal (40-proposal §7) with operator decisions T1–T4 — approved by MK 2026-10-29",
       "rationale": "Upstream ships no display menu. Layout, sort, rows and Show switches in one popover surface with drill-ins; composes upstream toggle-group, switch and our sortable-list."
     },
-    "use-overflow-fold": {
-      "disposition": "keep",
-      "family": "hook",
-      "source": "Regent list & table toolbar proposal (40-proposal §7) with operator decisions T1–T4 — approved by MK 2026-10-29",
-      "rationale": "Upstream ships no fold hook. A measured fold-when-it-does-not-fit decision shared by Tabs (LAY-14 menu), RouteTabs, ViewTabs and ListToolbar."
-    },
     "floating-cell-editor": {
       "disposition": "keep",
       "family": "data",
@@ -1351,12 +1345,6 @@
       "family": "internal",
       "source": "internal part of record-layout (its client side panel: strip, panels, phone row). VegaStack layout v2, P0 part 5 — operator approval 17-11-2026"
     },
-    "accent": {
-      "disposition": "keep",
-      "family": "form",
-      "source": "Regent accent themes — operator batch approval 25-11-2026 \"Approve, go dark\" (A1–A13, R1–R5, COL-27)",
-      "rationale": "Upstream ships no accent switch. The person's accent on <html data-accent>, its cookie, a page-level scope and a picker over upstream radio-group and button recipes; no patch."
-    },
     "accent-picker": {
       "disposition": "keep",
       "family": "internal",
@@ -1614,11 +1602,6 @@
       "family": "internal",
       "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
     },
-    "mini-faces": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
-    },
     "mini-list": {
       "disposition": "keep",
       "family": "internal",
@@ -1699,12 +1682,6 @@
       "family": "chat",
       "source": "Design refresh R1, DS-2.42 Thread outputs (contract §3.2 rows 2.42, ruling r2-6; design screens/thread.tsx ds lines 20–22, s-thread-outputs)",
       "rationale": "Upstream has no list of records an agent changed. Lines with our Button (Undo, Redo) and AppLink (the line opens the record), transparent with a hairline and inset dividers; no patch."
-    },
-    "list-page-header": {
-      "disposition": "keep",
-      "family": "navigation",
-      "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
-      "rationale": "Upstream ships no list page head. A composition of our PageHeader (the h1 and description) and ListToolbar (its tabs row and primary slot) that fixes the order title, tabs, toolbar; no patch."
     },
     "scope-tabs": {
       "disposition": "keep",

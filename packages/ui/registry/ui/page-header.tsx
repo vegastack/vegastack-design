@@ -1,4 +1,4 @@
-// @vegastack page-header@0.186.0 sha256-b65l9rDlifzevbsByuF6thJnbjeGLAer+GKB5xRxZhE=
+// @vegastack page-header@0.186.0 sha256-yntjoMwiskb314sfJoWrN1TYHJE39VwL2OMkv2+YfEI=
 
 "use client";
 
@@ -126,7 +126,7 @@ export interface PageHeaderProps extends Omit<
    */
   tabs?: React.ReactNode;
   /**
-   * A list page's toolbar row (DS-2.31, `ListPageHeader` merged in): `ListToolbar`'s props
+   * A list page's toolbar row (DS-2.31): `ListToolbar`'s props
    * (search, filter, sort, layout, display, more, primary), its `primary` the page's one primary
    * action. With a toolbar, `tabs` ride in the toolbar's own row above it, 24px under the title
    * block (16px on a phone), as a list page lays them out.

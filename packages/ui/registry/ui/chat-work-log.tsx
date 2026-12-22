@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.186.0 sha256-iQMsFFeMbNkra+qZ23nNMTWBdI7PDZ45hK3N4UtlY2I=
+// @vegastack chat-work-log@0.186.0 sha256-YU/vIO6Sr0ggqEy4ybJl3MERiWyCgHBcyiG4kEvj8EM=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatRow } from "@/components/ui/thread-block-rows";
+import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
@@ -820,7 +820,7 @@ function WorkToolRow({
       className="relative min-w-0"
     >
       <StepGlyph part={part} icon={icon} />
-      <ChatRow
+      <ThreadBlockRow
         verb={verb}
         subject={words.subject ?? part.title ?? name}
         meta={meta}

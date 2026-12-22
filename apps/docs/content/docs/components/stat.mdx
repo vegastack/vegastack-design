@@ -16,13 +16,7 @@ preview: stat
 ## Usage
 
 ```tsx
-import {
-  Stat,
-  StatDelta,
-  StatEmpty,
-  StatLabel,
-  StatValue,
-} from "@/components/ui/stat";
+import { Stat, StatDelta, StatLabel, StatValue } from "@/components/ui/stat";
 
 <Stat>
   <StatLabel>Estimated ARR</StatLabel>
@@ -43,8 +37,8 @@ meaning; colour is never the only signal.
 
 ### Honest empties
 
-When there is no value, render `StatEmpty` ("No connection", "No group") in the
-`text-muted-foreground` placeholder register — never a dash or a zero that would read as data. This mirrors the
+When there is no value, render `<Empty tier="inline" title="No connection" />`: one
+muted line — never a dash or a zero that would read as data. This mirrors the
 system-wide inline-empty tier (a muted placeholder span).
 
 ## Anatomy
@@ -96,7 +90,7 @@ for a whole band of tiles before any count arrives.
 
 <ApiTable path="../../packages/ui/registry/ui/stat.tsx" name="StatProps" />
 
-### StatLabel, StatValue, and StatEmpty
+### StatLabel and StatValue
 
 These structural parts accept native `<div>` props and forward their refs to their respective
 elements.
@@ -124,7 +118,7 @@ Each item:
 
 - Keep the label visible so the value has an adjacent human-readable name.
 - Delta copy carries direction with words or a sign; color is supplementary.
-- Use `StatEmpty` for missing data instead of a dash or a misleading numeric zero.
+- Use `Empty tier="inline"` for missing data instead of a dash or a misleading numeric zero.
 - Tabular numerals keep changing values aligned without changing their spoken representation.
 - A `StatGroup` cell that is loading is `aria-busy`; its dash on a failed read is hidden from
   assistive technology, which hears `errorLabel` instead.

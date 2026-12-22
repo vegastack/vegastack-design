@@ -30,8 +30,10 @@ import { Logo } from "@/components/ui/logo";
 `Logo` names a company or a provider by its own logo. A `provider` draws its official mark (see
 [`BrandLogo`](/docs/components/brand-logo) › Provenance), else its site icon. A company draws its stored logo (`src`), else its site's icon through the host app's favicon
 route (`/api/favicon?site=<domain>`). Every logo sits on one soft tile, the same neutral ground in light and dark, with a
-hairline edge. An official mark swaps to its kit's dark-surface file with the theme. Any other
-site's icon can be a transparent black one, so in dark its tile keeps a light, dimmed ground.
+hairline edge. An official mark swaps to its kit's dark-surface file with the theme. A service
+known by name (Claude, Cursor, Zoom and the rest of `BrandLogo`'s list) reads on the
+tile as it is. A company's own icon can be black on nothing, so in dark its tile keeps a light,
+dimmed ground.
 
 Until the image has loaded, and when there is none or it fails, the name's monogram shows: its first
 letter on a tag hue that stays the same for the name. There is never a grey box.

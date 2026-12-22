@@ -25,10 +25,10 @@ read from the start, where the rows would be: no box, no art); `art` is a drawin
 "Couldn't load this", announced as an alert) bring their art and words. One action. A line with
 no title is fine where the words are one sentence.
 
-It replaces the DS's own empties, which now draw it and retire in R2: `EmptyHero` and
-`EmptyHeroMark` (art replaces the pixel marks), `DataListEmptyState` and `NoResultsEmpty` (the
-list's `empty` and `noResults` props), `InboxEmpty`, `StatEmpty`, `ActionListEmpty`,
-`RecordPanelEmpty` (all `tier="inline"` but the Inbox's) and `EmptyRow`. `ListError`'s `section`
+It replaces the DS's own empties, which draw it until the apps have moved: `EmptyHero` (art
+replaces the pixel marks), `DataListEmptyState` and `NoResultsEmpty` (the list's `empty` and
+`noResults` props), `InboxEmpty`, `ActionListEmpty` and `RecordPanelEmpty` (both
+`tier="inline"`). `ListError`'s `section`
 and `page` sizes are `Empty` with the error preset; its `inline` size stays one line with Try
 again.
 
@@ -101,21 +101,12 @@ tile sizes whatever icon you pass, so never put a `size-*` class on it.
 </Empty>
 ```
 
-**Compact.** `size="sm"` is the size for a section — tier 2, a tab, a panel or a side panel with
-nothing in it — with a 16px padding and an 8px gap. Its media is the small dot-matrix mark that
-draws itself once (see [Section](#section)); an icon takes a 40px tile with a 20px icon, for a
-condition (blocked, no matches) in a small space. `DataList`'s built-in `noResults` and `emptyState`
-use the default size:
+**Compact.** `tier="compact"` is the small one, for a menu, a palette or a narrow card: the drawing
+at 72px and the words under it. `size="sm"` on a composed `Empty` keeps a 16px padding and an 8px
+gap, with a 40px icon tile for a condition (blocked, no matches):
 
 ```tsx
-<Empty size="sm">
-  <EmptyMedia>
-    <EmptyHeroMark mark="tasks" size="sm" draw />
-  </EmptyMedia>
-  <EmptyHeader>
-    <EmptyTitle>No tasks here yet</EmptyTitle>
-  </EmptyHeader>
-</Empty>
+<Empty tier="compact" art="sketch-tasks" title="No tasks here yet" />
 ```
 
 <ComponentPreview name="emptyCompact" file="components/preview/empty.tsx" />
@@ -156,9 +147,8 @@ Empty
 
 ### Section
 
-Ours (L27): tier 2, a tab, a panel or a section with nothing in it. The media is `EmptyHeroMark` at
-`size="sm"` with `draw`, so the mark draws itself once on first view; the title is the good news
-and the description says what lands here, with at most one action. See
+Ours (L27): tier 2, a tab, a panel or a section with nothing in it. It has
+no drawing (those belong to a page's own empty): the title is the good news and the description says what lands here, with at most one action. See
 [Foundations › Empty states](/docs/foundations/empty-states).
 
 <ComponentPreview name="emptySection" file="components/preview/empty.tsx" />

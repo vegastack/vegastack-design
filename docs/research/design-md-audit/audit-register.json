@@ -2,28 +2,17 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "5ed60fe99004631bf1e13d5582b01b1bb715d52552e93fddf6de10b11f761182",
+  "contractSha256": "6dd4874f8b9276a82a8092eebdcf4b0f07d0b92ed1156088b26e89c170641b30",
   "expectedCounts": {
-    "totalRegistryItems": 1004,
-    "components": 389,
+    "totalRegistryItems": 999,
+    "components": 386,
     "animatedIcons": 467,
-    "hooks": 17,
-    "blocks": 20,
+    "hooks": 16,
+    "blocks": 19,
     "libs": 43,
     "chartBlocks": 68
   },
   "records": [
-    {
-      "name": "accent",
-      "inventoryClass": "component",
-      "wave": "Forms/editing",
-      "family": "form",
-      "sourceFiles": [
-        "packages/ui/registry/ui/accent.tsx"
-      ],
-      "docsSlug": "/docs/components/accent",
-      "contractStatus": "reconciled"
-    },
     {
       "name": "accent-scope",
       "inventoryClass": "component",
@@ -2778,8 +2767,7 @@
         "packages/ui/registry/ui/mini-chart.tsx",
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
-        "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx"
+        "packages/ui/registry/ui/mini-route.tsx"
       ],
       "docsSlug": "/docs/components/preview-card",
       "contractStatus": "reconciled"
@@ -2840,17 +2828,6 @@
         "packages/ui/registry/ui/share-dialog.tsx"
       ],
       "docsSlug": "/docs/components/share-dialog",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "sheet",
-      "inventoryClass": "component",
-      "wave": "Overlays",
-      "family": "overlay",
-      "sourceFiles": [
-        "packages/ui/registry/ui/sheet.tsx"
-      ],
-      "docsSlug": "/docs/components/sheet",
       "contractStatus": "reconciled"
     },
     {
@@ -3857,17 +3834,6 @@
         "packages/ui/registry/ui/record-changes.tsx"
       ],
       "docsSlug": "/docs/components/record-changes",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "list-page-header",
-      "inventoryClass": "component",
-      "wave": "Navigation/layout",
-      "family": "navigation",
-      "sourceFiles": [
-        "packages/ui/registry/ui/list-page-header.tsx"
-      ],
-      "docsSlug": "/docs/components/list-page-header",
       "contractStatus": "reconciled"
     },
     {
@@ -9648,17 +9614,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "use-overflow-fold",
-      "inventoryClass": "hook",
-      "wave": "Hooks",
-      "family": "hook",
-      "sourceFiles": [
-        "packages/ui/registry/ui/use-overflow-fold.ts"
-      ],
-      "docsSlug": "/docs/guides/components",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "use-tabs-swipe",
       "inventoryClass": "hook",
       "wave": "Hooks",
@@ -9933,19 +9888,6 @@
         "packages/ui/registry/blocks/feature-intro-01/page.tsx"
       ],
       "docsSlug": "/docs/blocks/feature-intro-01",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "get-app-01",
-      "inventoryClass": "block",
-      "wave": "Block",
-      "family": "starter-block",
-      "sourceFiles": [
-        "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-        "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
-        "packages/ui/registry/blocks/get-app-01/page.tsx"
-      ],
-      "docsSlug": "/docs/blocks/get-app-01",
       "contractStatus": "reconciled"
     },
     {

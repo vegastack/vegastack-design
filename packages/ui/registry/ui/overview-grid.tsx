@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.186.0 sha256-LpGaapWuDhFYqUU4ZduyUA6T8hZWnbnLe2vU6Fkfc8A=
+// @vegastack overview-grid@0.186.0 sha256-8Vz1Z8jDE+HBfNv6dSUY4ONm4AqE4XAY6iBYbnHO/1w=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -434,9 +434,12 @@ export function LivingCard({
       size="sm"
       href={href}
       linkRender={linkRender}
-      lift={href !== undefined}
       media={hasBand ? band : undefined}
-      className={cn("h-full gap-0 py-0", className)}
+      className={cn(
+        "h-full gap-0 py-0",
+        href !== undefined && "has-focus-visible:layer-focus",
+        className,
+      )}
       {...props}
     >
       <div

@@ -1919,10 +1919,13 @@ export function dataListTrailing(): ReactNode {
   return (
     <Wrapper className="block">
       <DataList
-        columns={columns.slice(0, 3)}
+        columns={columns
+          .slice(0, 3)
+          .map((column) => ({ ...column, sortable: false }))}
         data={people}
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
+        selectable
         variant="sections"
         sections={[
           { id: "active", label: "Active" },
@@ -1931,6 +1934,7 @@ export function dataListTrailing(): ReactNode {
         ]}
         getRowSection={(p) => p.status}
         trailing={(p) => `${p.id} Dec`}
+        trailingHeader="Updated"
         rowActions={() => [
           { label: "Edit", onSelect: () => {} },
           { label: "Remove", onSelect: () => {}, destructive: true },

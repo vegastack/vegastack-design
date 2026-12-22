@@ -15,7 +15,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
 import { MiniChart } from "@/components/ui/mini-chart";
-import { MiniFaces } from "@/components/ui/mini-faces";
 import { MiniList } from "@/components/ui/mini-list";
 import { MiniThread } from "@/components/ui/mini-thread";
 import { Input } from "@/components/ui/input";
@@ -318,6 +317,66 @@ export function settingsMatrix(): ReactNode {
   );
 }
 
+/** A control beside a switch: how long an email waits, once email is on. */
+export function settingsMatrixCells(): ReactNode {
+  const [values, setValues] = useState([
+    [true, true, true],
+    [true, false, false],
+  ]);
+  const [delay, setDelay] = useState("10");
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsMatrix
+        className="mx-auto w-full max-w-reading"
+        columns={["Phone", "Email", "Slack"]}
+        rows={[
+          {
+            label: "For you",
+            description: "Requests, reminders and questions that need you",
+          },
+          { label: "Updates", description: "Changes to things you follow" },
+        ].map((row, index) => ({
+          ...row,
+          values: values[index]!,
+          onChange: (column, checked) =>
+            setValues((current) =>
+              current.map((cells, i) =>
+                i === index
+                  ? cells.map((on, c) => (c === column ? checked : on))
+                  : cells,
+              ),
+            ),
+          cells: [
+            null,
+            values[index]![1] ? (
+              <Select
+                key="delay"
+                items={{ "10": "10 min", "30": "30 min", "60": "1 h" }}
+                value={delay}
+                onValueChange={(next) => setDelay(String(next))}
+              >
+                <SelectTrigger
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${row.label}: send the email after`}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">After 10 min</SelectItem>
+                  <SelectItem value="30">After 30 min</SelectItem>
+                  <SelectItem value="60">After 1 h</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : null,
+            null,
+          ],
+        }))}
+      />
+    </Wrapper>
+  );
+}
+
 export function settingsOverview(): ReactNode {
   return (
     <Wrapper className="block bg-background">
@@ -327,14 +386,22 @@ export function settingsOverview(): ReactNode {
           description="12 people and 4 agents in Acme Lighting"
           href="#members"
           preview={
-            <MiniFaces
-              caption="2 invites waiting"
-              people={[
-                { name: "Scout", kind: "agent" },
-                { name: "Asha Rao", hue: "green" },
-                { name: "Priya Shah", hue: "purple" },
-                { name: "Ledger", kind: "agent" },
-                { name: "Manoj K", hue: "blue" },
+            <MiniList
+              items={[
+                {
+                  title: "Asha Rao",
+                  meta: "Lead",
+                  from: { name: "Asha Rao", hue: "green" },
+                },
+                {
+                  title: "Priya Shah",
+                  from: { name: "Priya Shah", hue: "purple" },
+                },
+                {
+                  title: "Scout",
+                  meta: "Agent",
+                  from: { name: "Scout", kind: "agent" },
+                },
               ]}
             />
           }

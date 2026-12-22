@@ -12,25 +12,25 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 1004,
-    "components": 389,
+    "totalRegistryItems": 999,
+    "components": 386,
     "animatedIcons": 467,
-    "hooks": 17,
-    "blocks": 20,
+    "hooks": 16,
+    "blocks": 19,
     "libs": 43,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 28,
-    "Forms/editing": 69,
-    "Navigation/layout": 33,
-    "Overlays": 34,
+    "Forms/editing": 68,
+    "Navigation/layout": 32,
+    "Overlays": 33,
     "Data display": 112,
     "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
-    "Hooks": 17,
-    "Block": 20,
+    "Hooks": 16,
+    "Block": 19,
     "Animated icons": 467
   },
   "expectedWaveMembers": {
@@ -104,7 +104,6 @@
       "option-list-editor",
       "time-field",
       "recurrence-picker",
-      "accent",
       "suggestion-chip",
       "status-group-editor",
       "activity-type-chips",
@@ -163,7 +162,6 @@
       "nav-tree",
       "global-bar",
       "rail",
-      "list-page-header",
       "scope-tabs",
       "place-tree",
       "top-bar",
@@ -199,7 +197,6 @@
       "responsive-dialog",
       "selection-bar",
       "share-dialog",
-      "sheet",
       "shortcut-overlay",
       "shortcuts",
       "snooze-menu",
@@ -452,7 +449,6 @@
       "use-platform",
       "use-tabs-swipe",
       "use-view-transition",
-      "use-overflow-fold",
       "use-grid-selection",
       "use-stick-to-bottom",
       "use-roving-focus",
@@ -476,7 +472,6 @@
       "shell-01",
       "make-01",
       "feature-intro-01",
-      "get-app-01",
       "start-page-01",
       "download-01"
     ],
@@ -511,145 +506,6 @@
     ]
   },
   "components": [
-    {
-      "name": "accent",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Accent",
-      "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
-      "status": "deprecated",
-      "since": "0.135.0",
-      "family": "form",
-      "wave": "Forms/editing",
-      "sourceFiles": ["packages/ui/registry/ui/accent.tsx"],
-      "publicSymbols": [
-        {
-          "name": "AccentScope",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/accent.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AccentScopeProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/accent.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "restoreAccent",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/accent.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "setAccent",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/accent.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "useAccent",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/accent.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "accent",
-            "values": [
-              "black",
-              "blue",
-              "green",
-              "orange",
-              "pink",
-              "teal",
-              "violet"
-            ]
-          }
-        ],
-        "rationale": "The seven accent ids; Black is no mark on the page."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "The cards fill their container in as many columns as fit."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "set",
-            "restore",
-            "scope",
-            "before-paint",
-            "controlled-value",
-            "workspace-default",
-            "keyboard"
-          ],
-          "evidence": "packages/ui/registry/ui/accent.tsx + packages/ui/registry/ui/accent.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["named-options", "check-on-colour", "inert-preview"],
-          "evidence": "packages/ui/registry/ui/accent.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["selected", "disabled"],
-          "evidence": "packages/ui/registry/ui/accent-picker.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["container-reflow"],
-        "rationale": "Eight, four, then two columns by the container; names wrap and never truncate."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "The accent changes in one frame with transitions off."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/accent",
-      "registryDependencies": ["@vegastack/accent-scope"],
-      "npmDependencies": [
-        "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "accent",
-      "dataAttributes": {}
-    },
     {
       "name": "accent-scope",
       "phone": "n/a",
@@ -8791,6 +8647,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "isServiceSite",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -13788,33 +13653,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "ChatGroup takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "ChatGroupProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/thread-block-rows.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ChatRow",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/thread-block-rows.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ChatRow takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "ChatRowProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/thread-block-rows.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -40812,6 +40650,10 @@
               "values": ["compact"]
             },
             {
+              "name": "data-narrow",
+              "values": ["pair"]
+            },
+            {
               "name": "data-slot",
               "values": ["kpi-grid", "kpi-grid-frame", "kpi-grid-note"]
             }
@@ -58468,8 +58310,8 @@
         "@vegastack/tabs",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow-fold",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -60493,6 +60335,8 @@
               "values": [
                 "settings-matrix",
                 "settings-matrix-cell",
+                "settings-matrix-cell-extra",
+                "settings-matrix-cell-group",
                 "settings-matrix-cell-label",
                 "settings-matrix-cells",
                 "settings-matrix-header",
@@ -60730,8 +60574,7 @@
         "packages/ui/registry/ui/mini-chart.tsx",
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
-        "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx"
+        "packages/ui/registry/ui/mini-route.tsx"
       ],
       "publicSymbols": [
         {
@@ -60940,42 +60783,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "MiniFaces",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/mini-faces.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "MiniFaces forwards its ref to its root element."
-          }
-        },
-        {
-          "name": "MiniFacesProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-faces.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniFacesPerson",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-faces.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniStages",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/preview-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
@@ -61067,8 +60874,7 @@
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/text-edit-grammar",
-        "@vegastack/mini-stages"
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -61263,21 +61069,6 @@
             {
               "name": "data-tone",
               "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "MiniFaces": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "mini-faces",
-                "mini-faces-agents",
-                "mini-faces-caption",
-                "mini-faces-more",
-                "mini-faces-people"
-              ]
             }
           ],
           "cssVariables": []
@@ -62436,247 +62227,6 @@
                 "share-published-dot",
                 "share-published-notice"
               ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "sheet",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Sheet",
-      "summary": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
-      "status": "deprecated",
-      "since": "0.1.0",
-      "family": "overlay",
-      "wave": "Overlays",
-      "sourceFiles": ["packages/ui/registry/ui/sheet.tsx"],
-      "publicSymbols": [
-        {
-          "name": "Sheet",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetTrigger",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetClose",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetContent",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetHeader",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetAction",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "API-21: spreads props, ref included, onto its div."
-          }
-        },
-        {
-          "name": "SheetBody",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "API-21: spreads props, ref included, onto its div."
-          }
-        },
-        {
-          "name": "SheetFooter",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetTitle",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetDescription",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "element",
-            "rationale": "Upstream forwards the ref to its own render target."
-          }
-        },
-        {
-          "name": "SheetSection",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "section",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/sheet.tsx."
-          }
-        },
-        {
-          "name": "SheetSectionDescription",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "p",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/sheet.tsx."
-          }
-        },
-        {
-          "name": "SheetSectionLabel",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "h3",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/sheet.tsx."
-          }
-        },
-        {
-          "name": "SheetSectionProps",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/sheet.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "side",
-            "values": ["top", "right", "bottom", "left"],
-            "evidence": "packages/ui/registry/ui/sheet.tsx: side prop"
-          }
-        ]
-      },
-      "sizes": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "size",
-            "values": ["sm", "default", "lg", "xl"],
-            "evidence": "packages/ui/registry/ui/sheet.tsx: size prop, mapped to the nearest Drawer width"
-          }
-        ]
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "open", "closed", "modal", "non-modal"],
-          "evidence": "Observed from branches, state attributes, and inline source contract."
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["native-or-base-ui-semantics", "keyboard-navigation"],
-          "evidence": "packages/ui/registry/ui/sheet.tsx + packages/ui/registry/ui/sheet.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "open", "closed", "hover", "focus"],
-          "evidence": "Observed from token classes, state selectors, or visual branches."
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [],
-        "rationale": "Drawer's: below 640px a side sheet opens as a bottom drawer."
-      },
-      "motion": {
-        "status": "observed",
-        "mechanisms": ["Drawer's"],
-        "reducedMotion": {
-          "status": "covered",
-          "rationale": "The global reduced-motion reset in base.css neutralises it (MOT-5)."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/sheet",
-      "registryDependencies": ["@vegastack/drawer"],
-      "npmDependencies": [
-        "@base-ui/react@^1.6.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "invariants": [
-        "A modal sheet makes the background inert and restores it; modal={false} keeps it interactive",
-        "side reaches the drawer underneath as its swipe direction",
-        "SheetClose and Escape close the panel and return focus to the trigger"
-      ],
-      "testFiles": ["packages/ui/registry/ui/sheet.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "sheet",
-      "dataAttributes": {
-        "SheetContent": {
-          "attributes": [
-            {
-              "name": "data-side",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["sheet-content"]
             }
           ],
           "cssVariables": []
@@ -65578,25 +65128,6 @@
           }
         },
         {
-          "name": "StatEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/stat.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/stat.tsx."
-          }
-        },
-        {
-          "name": "StatEmptyProps",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/stat.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "StatLabel",
           "kind": "component",
           "source": "packages/ui/registry/ui/stat.tsx",
@@ -65872,15 +65403,6 @@
             {
               "name": "data-slot",
               "values": ["stat-value"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "StatEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["stat-empty"]
             }
           ],
           "cssVariables": []
@@ -73538,8 +73060,7 @@
         "@vegastack/select",
         "@vegastack/tabs",
         "@vegastack/tooltip",
-        "@vegastack/use-overflow",
-        "@vegastack/use-overflow-fold"
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -73628,6 +73149,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ConnectionIconSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/connection-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -81167,108 +80697,6 @@
       }
     },
     {
-      "name": "list-page-header",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "List Page Header",
-      "summary": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
-      "status": "preview",
-      "since": "0.174.0",
-      "family": "navigation",
-      "wave": "Navigation/layout",
-      "sourceFiles": ["packages/ui/registry/ui/list-page-header.tsx"],
-      "publicSymbols": [
-        {
-          "name": "ListPageHeaderProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/list-page-header.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ListPageHeader",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/list-page-header.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ListPageHeader does not forward a stable public ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Props, not a variant axis."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Inherits the composed parts' tiers."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "described", "tabs", "toolbar"],
-          "evidence": "packages/ui/registry/ui/list-page-header.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled"],
-          "evidence": "packages/ui/registry/ui/list-page-header.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "described", "tabs", "toolbar"],
-          "evidence": "packages/ui/registry/ui/list-page-header.tsx"
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "Measured folds and container widths in the composed parts."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; Retry's spinner is Button's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/list-page-header",
-      "registryDependencies": [
-        "@vegastack/list-toolbar",
-        "@vegastack/page-header"
-      ],
-      "npmDependencies": [
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "list-page-header",
-      "dataAttributes": {
-        "ListPageHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["list-page-header", "list-page-header-tabs"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "scope-tabs",
       "phone": "AppScopeTabs",
       "copy": {
@@ -82019,24 +81447,6 @@
           }
         },
         {
-          "name": "EmptyHeroMarkProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "EmptyHeroMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "EmptyHeroMark does not forward a stable public ref."
-          }
-        },
-        {
           "name": "EmptyHeroStarter",
           "kind": "interface",
           "source": "packages/ui/registry/ui/empty-hero.tsx",
@@ -82121,31 +81531,6 @@
       },
       "previewModule": "empty-hero",
       "dataAttributes": {
-        "EmptyHeroMark": {
-          "attributes": [
-            {
-              "name": "data-draw",
-              "values": [""]
-            },
-            {
-              "name": "data-lit",
-              "values": [""]
-            },
-            {
-              "name": "data-mark",
-              "values": []
-            },
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["empty-hero-mark"]
-            }
-          ],
-          "cssVariables": []
-        },
         "EmptyHero": {
           "attributes": [
             {
@@ -92083,110 +91468,6 @@
       }
     },
     {
-      "name": "use-overflow-fold",
-      "registryType": "registry:hook",
-      "title": "useOverflowFold",
-      "summary": "Measured fold — decide whether a row (tabs, saved views) fits the room it is given, and fold it into one control when it does not, with hysteresis so it never flickers.",
-      "family": "hook",
-      "wave": "Hooks",
-      "sourceFiles": ["packages/ui/registry/ui/use-overflow-fold.ts"],
-      "publicSymbols": [
-        {
-          "name": "useOverflowFold",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/use-overflow-fold.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
-          "name": "UseOverflowFoldOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/use-overflow-fold.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UseOverflowFoldResult",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/use-overflow-fold.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "measureFold",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/use-overflow-fold.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "A measurement hook has no variant axis."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "A measurement hook has no size scale."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "folded", "disabled"],
-          "evidence": "Returns false until measured, true once the content is wider than the root, and unfolds only past the hysteresis."
-        },
-        "accessibility": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "Pure hooks do not render an accessibility tree."
-        },
-        "visual": {
-          "status": "not-applicable",
-          "values": ["not-applicable"],
-          "evidence": "Pure hooks do not render visual states."
-        }
-      },
-      "responsive": {
-        "status": "observed",
-        "risks": ["overflow-and-scroll", "text-truncation-and-flex-shrink"],
-        "rationale": "One ResizeObserver watches the root and the content, so a resize, a sidebar and a count arriving all re-decide."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism observed."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/guides/components",
-      "registryDependencies": [],
-      "npmDependencies": [],
-      "invariants": [
-        "Folding unfolds only past the hysteresis, so it never flickers"
-      ],
-      "testFiles": ["packages/ui/registry/ui/use-overflow-fold.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "shared-guide-only",
-        "navigation": "exempt",
-        "preview": "exempt",
-        "vrt": "exempt",
-        "crossBrowserSmoke": "not-selected-intentional-subset"
-      }
-    },
-    {
       "name": "use-tabs-swipe",
       "registryType": "registry:hook",
       "title": "useTabsSwipe",
@@ -95435,149 +94716,6 @@
       },
       "previewModule": "feature-intro-01",
       "dataAttributes": {}
-    },
-    {
-      "name": "get-app-01",
-      "registryType": "registry:block",
-      "title": "Get App 01",
-      "summary": "The download page: web, Mac and phone as three equal cards, each a real slice of the product on a toned stage with one line through all three, and icon buttons; the button for the current device is primary.",
-      "family": "starter-block",
-      "wave": "Block",
-      "sourceFiles": [
-        "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-        "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
-        "packages/ui/registry/blocks/get-app-01/page.tsx"
-      ],
-      "publicSymbols": [
-        {
-          "name": "GetApp",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GetAppLinks",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GetAppProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MacFragment",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "Page",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "PhoneFragment",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "WebFragment",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "A block is a copy-once composition with no prop surface of its own; every variant it shows belongs to a component it composes."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Sizing is the page layout's, and the composed components own their own scales."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default"],
-          "evidence": "Observed from the block's own branches and the state its parts carry."
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["semantic-html"],
-          "evidence": "packages/ui/registry/blocks/get-app-01/page.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "hover", "focus"],
-          "evidence": "Observed from the token classes the composition carries."
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["responsive-or-container-layout"],
-        "rationale": "Stacks to one column under 768px; checked at 1440 and 390."
-      },
-      "motion": {
-        "status": "modeled",
-        "mechanisms": ["the composed components' own transitions"],
-        "reducedMotion": {
-          "status": "covered",
-          "rationale": "The global reduced-motion reset in base.css neutralises every transition the composition inherits (MOT-5); the block adds none of its own."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/blocks/get-app-01",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/kbd",
-        "@vegastack/qr-code",
-        "@vegastack/use-platform",
-        "@vegastack/vegastack-mark"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "get-app-01",
-      "dataAttributes": {},
-      "status": "deprecated"
     },
     {
       "registryType": "registry:block",

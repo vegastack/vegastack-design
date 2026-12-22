@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.186.0 sha256-+8AurBB51N3cJ37gs8lUdS9lR3nEM/9wGOhUvEv1ans=
+// @vegastack kpi-card@0.186.0 sha256-ECHZeZDzv/uVS+UT/yRF+9NUKauMB1TzbsIDvPgCdws=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
@@ -13,7 +13,6 @@ import { BASIS_LABELS } from "@/lib/chart-format";
 import {
   Stat,
   StatDelta,
-  StatEmpty,
   StatLabel,
   StatSkeleton,
   StatValue,
@@ -244,9 +243,13 @@ const TILE_GRID =
 const TILE_COMPACT =
   "[[data-slot=kpi-grid][data-density=compact]>&]:px-3 [[data-slot=kpi-grid][data-density=compact]>&]:[--card-spacing:--spacing(2.5)]";
 
-/** The value: 30px semibold with the heading ramp's tracking, 20px in a compact grid. */
+/** The same for a `narrow="pair"` grid's phone width: 12px at the sides. */
+const TILE_PAIR =
+  "[[data-slot=kpi-grid][data-narrow=pair]>&]:@max-[28.5rem]/kpi-grid:px-3 [[data-slot=kpi-grid][data-narrow=pair]>&]:@max-[28.5rem]/kpi-grid:[--card-spacing:--spacing(3)]";
+
+/** The value: 30px semibold with the heading ramp's tracking, 20px in a compact grid, 24px in a narrow pair. */
 const VALUE_CLASS =
-  "text-3xl font-semibold tabular-nums in-data-[density=compact]:text-xl";
+  "text-3xl font-semibold tabular-nums in-data-[density=compact]:text-xl in-data-[narrow=pair]:@max-[28.5rem]/kpi-grid:text-2xl";
 
 const SPARK_MAX_POINTS = 120;
 const SPARK_HEIGHT = 28;
@@ -378,7 +381,7 @@ export function KpiCard({
         role="group"
         aria-label={label}
         aria-busy
-        className={cn(TILE_GRID, TILE_COMPACT, className)}
+        className={cn(TILE_GRID, TILE_COMPACT, TILE_PAIR, className)}
         {...props}
       >
         {/* The placeholders take the loaded tile's lines, so a row never shifts as tiles load. */}
@@ -504,6 +507,7 @@ export function KpiCard({
         TILE_GRID,
         "relative",
         TILE_COMPACT,
+        TILE_PAIR,
         slot && HUE_SERIES[slot],
         className,
       )}
@@ -705,6 +709,13 @@ export interface KpiGridProps extends React.ComponentPropsWithRef<"div"> {
    */
   density?: "default" | "compact";
   /**
+   * What a grid too narrow for two 13.75rem tiles does: `stack` gives each tile the row, `pair`
+   * keeps two a row from 19rem (an odd last tile spans it), with a 24px value, less padding and
+   * the sparkline kept. For short values: a count, a percentage. Not with `compact`, which pairs
+   * already. @default "stack"
+   */
+  narrow?: "stack" | "pair";
+  /**
    * What every tile in the grid shares, said once in a muted line above the tiles ("Estimated · as
    * of 7:00 AM"). Tiles then leave out the `basis` and `asOf` it states; a tile keeps its own only
    * where it differs.
@@ -756,6 +767,28 @@ const KPI_SPAN_RESET: Record<number, string> = {
   3: "@min-[27.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
   5: "@min-[46.5rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
 };
+
+/** A `pair` grid's odd last tile spans the row until the first count that fills every row. */
+const KPI_PAIR_SPAN_RESET: Record<number, string> = {
+  3: "@min-[43.25rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+  5: "@min-[72.75rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-1",
+};
+
+/** Two tiles a row from 19rem, ahead of the balanced counts a wider grid takes. */
+function kpiGridPairColumns(n: number): string[] | null {
+  const wide = kpiGridColumns(n);
+  if (wide === null || n < 2) return wide;
+  return [
+    "@min-[19rem]/kpi-grid:grid-cols-[repeat(2,minmax(min-content,1fr))]",
+    ...(n % 2
+      ? [
+          "@min-[19rem]/kpi-grid:[&>:last-child:nth-child(odd)]:col-span-2",
+          KPI_PAIR_SPAN_RESET[n] as string,
+        ]
+      : []),
+    ...wide,
+  ];
+}
 
 /**
  * The column classes for `n` tiles in a compact grid: two a row from 17rem (an odd last tile spans
@@ -822,6 +855,7 @@ function tileCount(children: React.ReactNode): number {
  */
 export function KpiGrid({
   density = "default",
+  narrow = "stack",
   note,
   className,
   style,
@@ -831,7 +865,11 @@ export function KpiGrid({
 }: KpiGridProps) {
   const n = tileCount(children);
   const columns =
-    density === "compact" ? kpiGridCompactColumns(n) : kpiGridColumns(n);
+    density === "compact"
+      ? kpiGridCompactColumns(n)
+      : narrow === "pair"
+        ? kpiGridPairColumns(n)
+        : kpiGridColumns(n);
   // The frame is the box a consumer sizes (`className`, `style`) and the container the column
   // queries measure, so a narrowed grid takes fewer columns; the grid inside owns its columns.
   return (
@@ -852,8 +890,12 @@ export function KpiGrid({
         ref={ref}
         data-slot="kpi-grid"
         data-density={density === "compact" ? "compact" : undefined}
+        data-narrow={
+          narrow === "pair" && density !== "compact" ? "pair" : undefined
+        }
         className={cn(
           "grid gap-4",
+          narrow === "pair" && "@max-[28.5rem]/kpi-grid:gap-3",
           KPI_AUTO_HUE,
           columns
             ? ["grid-cols-1", ...columns]

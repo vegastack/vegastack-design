@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.186.0 sha256-deLi3cW9CIFySs94crx4SVbrxLk2BcoLxLW1kyYFmfk=
+// @vegastack thread-block@0.186.0 sha256-G1PAf5BRHDfDZtJy0fEiaEmovy4gRpD5XqX/0kKj4AE=
 
 "use client";
 
@@ -1372,18 +1372,9 @@ export {
 };
 // The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).
 /**
- * @deprecated Renamed `ThreadBlockRow` (DS-2.9); retires in R2.
- * @example <ThreadBlockRow verb="Searched" subject="Indian lighting makers" />
- */
-export const ChatRow = ThreadBlockRow;
-/**
  * @deprecated Renamed `ThreadBlockGroup` (DS-2.9); retires in R2.
  * @example <ThreadBlockGroup summary="Worked for 41s">…</ThreadBlockGroup>
  */
 export const ChatGroup = ThreadBlockGroup;
 /** @deprecated Renamed `formatThreadDuration` (DS-2.9); retires in R2. */
 export const formatChatDuration = formatThreadDuration;
-/** @deprecated Renamed `ThreadBlockRowProps` (DS-2.9); retires in R2. */
-export type ChatRowProps = ThreadBlockRowProps;
-/** @deprecated Renamed `ThreadBlockGroupProps` (DS-2.9); retires in R2. */
-export type ChatGroupProps = ThreadBlockGroupProps;

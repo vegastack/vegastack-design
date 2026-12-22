@@ -1,4 +1,4 @@
-// @vegastack interaction-summary@0.186.0 sha256-N3dWqrozy4pKvjdnyN6AeC7JQnjmjBq5zt96eGYGto8=
+// @vegastack interaction-summary@0.186.0 sha256-dojPH8jnN35wdcFc1HlDBqufIZrqwRjH23hqZYiwJiI=
 
 "use client";
 
@@ -9,13 +9,7 @@ import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { DateTime, RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Stat,
-  StatEmpty,
-  StatLabel,
-  StatSkeleton,
-  StatValue,
-} from "@/components/ui/stat";
+import { Stat, StatLabel, StatSkeleton, StatValue } from "@/components/ui/stat";
 import {
   StrengthBars,
   strengthLevelFromBand,
@@ -165,7 +159,7 @@ export function InteractionTiles({
               </div>
             </>
           ) : (
-            <StatEmpty>{labels.none}</StatEmpty>
+            <Empty tier="inline" title={labels.none} />
           )}
         </Stat>
       </div>

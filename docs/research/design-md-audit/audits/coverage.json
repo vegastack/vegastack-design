@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "5ed60fe99004631bf1e13d5582b01b1bb715d52552e93fddf6de10b11f761182",
+  "contractSha256": "6dd4874f8b9276a82a8092eebdcf4b0f07d0b92ed1156088b26e89c170641b30",
   "inventory": {
-    "expected": 1004,
-    "actual": 1004,
-    "unique": 1004
+    "expected": 999,
+    "actual": 999,
+    "unique": 999
   },
   "classes": {
-    "components": 389,
+    "components": 386,
     "animatedIcons": 467,
-    "hooks": 17,
-    "blocks": 20,
+    "hooks": 16,
+    "blocks": 19,
     "chartBlocks": 68,
     "libs": 43
   },
@@ -51,10 +51,9 @@
       ]
     },
     "Forms/editing": {
-      "expected": 69,
-      "actual": 69,
+      "expected": 68,
+      "actual": 68,
       "members": [
-        "accent",
         "accent-scope",
         "activity-type-chips",
         "address-input",
@@ -126,8 +125,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 33,
-      "actual": 33,
+      "expected": 32,
+      "actual": 32,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -142,7 +141,6 @@
         "global-bar",
         "help-menu",
         "link-provider",
-        "list-page-header",
         "menubar",
         "multi-step-form",
         "nav-tree",
@@ -165,8 +163,8 @@
       ]
     },
     "Overlays": {
-      "expected": 34,
-      "actual": 34,
+      "expected": 33,
+      "actual": 33,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -196,7 +194,6 @@
         "responsive-dialog",
         "selection-bar",
         "share-dialog",
-        "sheet",
         "shortcut-overlay",
         "shortcuts",
         "snooze-menu",
@@ -454,8 +451,8 @@
       ]
     },
     "Hooks": {
-      "expected": 17,
-      "actual": 17,
+      "expected": 16,
+      "actual": 16,
       "members": [
         "use-announcer",
         "use-async-search",
@@ -468,7 +465,6 @@
         "use-mobile",
         "use-modal-inert",
         "use-overflow",
-        "use-overflow-fold",
         "use-platform",
         "use-roving-focus",
         "use-stick-to-bottom",
@@ -477,8 +473,8 @@
       ]
     },
     "Block": {
-      "expected": 20,
-      "actual": 88,
+      "expected": 19,
+      "actual": 87,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -553,7 +549,6 @@
         "download-01",
         "email-kit",
         "feature-intro-01",
-        "get-app-01",
         "issue-detail-01",
         "library-01",
         "list-page-01",
@@ -1044,7 +1039,7 @@
       ]
     }
   },
-  "componentRoutes": 380,
-  "blockRoutes": 27,
+  "componentRoutes": 377,
+  "blockRoutes": 26,
   "modeledExemptions": 3
 }

@@ -1,4 +1,4 @@
-// @vegastack inbox@0.186.0 sha256-HF8Is3j+DAXXEL/C/QJGX8Dg6mCANxmL1WH3btu06vA=
+// @vegastack inbox@0.186.0 sha256-H4YuLKCf0V/xJuJFAYhWeNPxdqrPa6T+vcqJzlmDvWs=
 
 "use client";
 
@@ -2163,16 +2163,6 @@ export interface InboxEmptyProps {
   title?: React.ReactNode;
   /** @default undefined */
   description?: React.ReactNode;
-  /**
-   * @deprecated Not drawn: the Inbox's empty carries its sketch (DS-2.24).
-   * @default undefined
-   */
-  icon?: React.ReactNode;
-  /**
-   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
-   * @default undefined
-   */
-  mark?: string;
 }
 
 /**

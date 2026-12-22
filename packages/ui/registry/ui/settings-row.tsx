@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.186.0 sha256-c5cncwpAJbqzzx8/c6+qGWl/ALRebbxJQ0tfyeMy9c4=
+// @vegastack settings-row@0.186.0 sha256-XDYZZnBReRsfvnGI0RQI8S3tP6Q1zV1J1fO2GK4JwbA=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -658,6 +658,13 @@ export interface SettingsMatrixRow {
    * @default false
    */
   disabled?: boolean | readonly boolean[];
+  /**
+   * What sits beside each switch, one per column: the delay an email waits ("10 min ⌄"), say. Its
+   * own control, never part of the switch's label. The column widens to hold it, and a row with
+   * none keeps its switch in line with the others.
+   * @default undefined
+   */
+  cells?: readonly React.ReactNode[];
 }
 
 /** Props accepted by `SettingsMatrix`. */
@@ -708,6 +715,8 @@ export function SettingsMatrix({
   ...props
 }: SettingsMatrixProps) {
   const id = React.useId();
+  // The columns where some row puts a control beside its switch.
+  const wide = columns.map((_, i) => rows.some((row) => row.cells?.[i]));
   return (
     <div
       ref={ref}
@@ -719,7 +728,13 @@ export function SettingsMatrix({
       )}
       style={
         {
-          "--settings-matrix-columns": columns.length,
+          "--settings-matrix-columns": columns
+            .map((_, i) =>
+              wide[i]
+                ? "calc(var(--spacing) * 34)"
+                : "calc(var(--spacing) * 16)",
+            )
+            .join(" "),
           ...style,
         } as React.CSSProperties
       }
@@ -728,7 +743,7 @@ export function SettingsMatrix({
       <div
         data-slot="settings-matrix-header"
         aria-hidden
-        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] items-center gap-x-4 rounded-t-card border-b border-border bg-surface px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
+        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_var(--settings-matrix-columns)] items-center gap-x-4 rounded-t-card border-b border-border bg-surface px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
       >
         <span className="min-w-0 truncate">{label}</span>
         {columns.map((column, index) => (
@@ -746,7 +761,7 @@ export function SettingsMatrix({
             data-divided=""
             className="px-5"
           >
-            <div className="row-divider flex flex-col gap-3 py-3.5 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4">
+            <div className="row-divider flex flex-col gap-3 py-3.5 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_var(--settings-matrix-columns)] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4">
               <div
                 data-slot="settings-matrix-label"
                 className="flex min-w-0 flex-col gap-0.5"
@@ -765,14 +780,20 @@ export function SettingsMatrix({
               </div>
               <div
                 data-slot="settings-matrix-cells"
-                className="flex flex-wrap items-center gap-x-6 gap-y-2 @md/settings-matrix:contents"
+                className={cn(
+                  "flex @md/settings-matrix:contents",
+                  // With a control beside a switch, each channel takes a line of its own.
+                  wide.some(Boolean)
+                    ? "flex-col gap-2"
+                    : "flex-wrap items-center gap-x-6 gap-y-2",
+                )}
               >
                 {columns.map((column, columnIndex) => {
                   const cellId = `${rowId}-${columnIndex}`;
                   const disabled = Array.isArray(row.disabled)
                     ? row.disabled[columnIndex] === true
                     : row.disabled === true;
-                  return (
+                  const control = (
                     <label
                       key={columnIndex}
                       data-slot="settings-matrix-cell"
@@ -800,6 +821,24 @@ export function SettingsMatrix({
                         {column}
                       </span>
                     </label>
+                  );
+                  if (!wide[columnIndex]) return control;
+                  return (
+                    <span
+                      key={columnIndex}
+                      data-slot="settings-matrix-cell-group"
+                      // Side by side in equal halves, so the switches keep one line down the
+                      // column whether or not a row has the extra.
+                      className="flex min-h-7 items-center justify-between gap-1 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[auto_minmax(0,1fr)]"
+                    >
+                      {control}
+                      <span
+                        data-slot="settings-matrix-cell-extra"
+                        className="flex min-w-0 items-center"
+                      >
+                        {row.cells?.[columnIndex]}
+                      </span>
+                    </span>
                   );
                 })}
               </div>

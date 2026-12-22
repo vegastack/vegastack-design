@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.186.0 sha256-MwM4zWujn+MX/R1tZvHmtPgXOCBHx8U0RoAnul84EDI=
+// @vegastack recent-strip@0.186.0 sha256-89pBbVmeD0JrW7oFpy1Y7YroZtLo1j1adshBdYO3Sks=
 
 "use client";
 
@@ -72,12 +72,6 @@ export interface RecentStripProps extends Omit<
    */
   open?: boolean;
   /**
-   * Whether a collapsible strip starts open (uncontrolled).
-   * @deprecated Goes with `collapsible`.
-   * @default true
-   */
-  defaultOpen?: boolean;
-  /**
    * Called when the toggle opens or folds the strip — persist it to remember the choice.
    * @deprecated Goes with `collapsible`.
    * @default undefined
@@ -149,7 +143,6 @@ export function RecentStrip({
   headingRender,
   collapsible = false,
   open,
-  defaultOpen = true,
   onOpenChange,
   linkRender,
   loading = false,
@@ -162,7 +155,7 @@ export function RecentStrip({
   const headingId = React.useId();
   const shown = items.slice(0, Math.max(0, max));
   const empty = !loading && shown.length === 0;
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(true);
   const isOpen = collapsible ? (open ?? uncontrolledOpen) : true;
 
   if (empty && emptyState === undefined) return null;

@@ -40,6 +40,22 @@
     "allow": []
   },
   {
+    "name": "EmptyHeroMark",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "Empty art",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "GetApp",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "download-01",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "Handed off",
     "kind": "word",
     "package": "DS-8",
@@ -68,6 +84,43 @@
     "kind": "export",
     "package": "DS-9",
     "replacedBy": "InboxHeaderAction",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ListPageHeader",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "PageHeader toolbar",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MiniFaces",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "MiniList",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "SheetContent",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "DrawerContent",
+    "match": "token",
+    "allow": [
+      {
+        "path": "apps/docs/content/docs/guides/migrating-shadcn-reset.mdx",
+        "why": "The upgrade guide from 0.4.x names the parts as they were at that release."
+      }
+    ]
+  },
+  {
+    "name": "StatEmpty",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "Empty tier=\"inline\"",
     "match": "token",
     "allow": []
   },
@@ -256,6 +309,14 @@
     "package": "DS-9",
     "replacedBy": "contributor-removed",
     "match": "word",
+    "allow": []
+  },
+  {
+    "name": "useOverflowFold",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "useOverflow",
+    "match": "token",
     "allow": []
   },
   {

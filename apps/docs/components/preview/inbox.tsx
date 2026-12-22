@@ -167,10 +167,7 @@ export function inboxEmpty(): ReactNode {
       <Inbox
         filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
       >
-        <InboxEmpty
-          mark="done"
-          description="New assignments and meeting updates show up here."
-        />
+        <InboxEmpty description="New assignments and meeting updates show up here." />
       </Inbox>
     </Frame>
   );

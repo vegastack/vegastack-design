@@ -41,7 +41,7 @@ line of chips. The strip is one Tab stop; ← and → move between the cards.
 - Owns: the heading, the strip's layout, scroll fades and end buttons, the card
   and chip shapes, the roving tab stop, the loading skeleton, and rendering nothing when empty.
 - Does not own: which records are recent, their order, their icons or meta text.
-- Recent is always open: `collapsible`, `open`, `defaultOpen` and `onOpenChange` are deprecated and
+- Recent is always open: `collapsible`, `open` and `onOpenChange` are deprecated and
   go once no app sets them.
 - Compose with: a router link through `linkRender`; a formatted time in the `meta` text (the card
   is one link, so `meta` is plain text, never a control); the list it sits

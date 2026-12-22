@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-zGLv5mM+JBD37Fe5REquORn/Oem+UMg4h9k0Dto4BCc=
+// @vegastack data-list@0.186.0 sha256-zpr1qJtK8fwyKdDiOO+5P+78nIeTXo5lLV1XjBZptkQ=
 
 "use client";
 
@@ -751,6 +751,12 @@ export interface DataListProps<T> extends Omit<
    */
   trailing?: (row: T) => React.ReactNode;
   /**
+   * The visible heading over `trailing` ("Updated"). Without it the heading is read by assistive
+   * technology only. A column that also sorts or can be hidden is `trailingColumn()`.
+   * @default undefined
+   */
+  trailingHeader?: React.ReactNode;
+  /**
    * The column headers are read by assistive technology only: a list whose columns say what they
    * are. They show again while focus is in them, and a list sorted from its headers keeps them.
    * @default false
@@ -1025,12 +1031,6 @@ export function DataListEmptyState(props: DataListEmpty) {
 /** The `noResults` state's copy and its "Clear filters" action. */
 export interface DataListNoResults {
   /**
-   * The icon.
-   * @deprecated Not drawn: the preset's search sketch is (DS-2.24).
-   * @default undefined
-   */
-  icon?: React.ReactNode;
-  /**
    * The title.
    * @default "No matches"
    */
@@ -1101,7 +1101,7 @@ function ListNoResults({
 
 /**
  * `NoResultsEmpty` — the standard "no matches" empty state, also usable outside a DataList (a
- * Board, a card grid). `icon` is no longer drawn: the preset's search sketch is.
+ * Board, a card grid).
  *
  * @deprecated Use `Empty` with `preset="no-results"`, or the list's `noResults` prop. Retired in R2.
  * @example
@@ -1857,6 +1857,7 @@ export function DataList<T>({
   rowActions,
   rowActionsLabel,
   trailing,
+  trailingHeader,
   headerHidden = false,
   variant = "default",
   view,
@@ -1912,6 +1913,7 @@ export function DataList<T>({
             ...columns,
             trailingColumn<T>({
               trailing,
+              header: trailingHeader,
               getRowLabel: (row) => getRowLabel?.(row) ?? "row",
               actions: rowActions,
               actionsLabel: rowActionsLabel,
@@ -1928,7 +1930,14 @@ export function DataList<T>({
               }),
             ]
           : columns,
-    [columns, rowActions, rowActionsLabel, getRowLabel, trailing],
+    [
+      columns,
+      rowActions,
+      rowActionsLabel,
+      getRowLabel,
+      trailing,
+      trailingHeader,
+    ],
   );
 
   const [measureRef, containerWidth] = useContainerWidth();
@@ -3211,6 +3220,12 @@ export function DataList<T>({
               ROW_FILL_INSET_CLASS,
             ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
+            // With the header and the checkboxes gone, a section's label gives up the checkbox
+            // column's inset too, so it starts where its rows do.
+            selectable &&
+              selected.size === 0 &&
+              !headerSorts &&
+              "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-2",
             // A long press selects: no text selection or link callout under the finger.
             selectable &&
               "pointer-coarse:[&_[data-slot=data-list-row]]:[-webkit-touch-callout:none] pointer-coarse:[&_[data-slot=data-list-row]]:select-none",

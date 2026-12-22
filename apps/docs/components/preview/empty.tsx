@@ -20,7 +20,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { EmptyHeroMark } from "@/components/ui/empty-hero";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -308,23 +307,15 @@ export function emptyCompact(): ReactNode {
   return (
     <Wrapper>
       <div className="w-full max-w-xs rounded-card bg-card">
-        <Empty size="sm">
-          <EmptyMedia>
-            <EmptyHeroMark mark="tasks" size="sm" draw />
-          </EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>No tasks here yet</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <Empty tier="compact" art="sketch-tasks" title="No tasks here yet" />
       </div>
     </Wrapper>
   );
 }
 
 /**
- * Tier 2 (L27): a tab, a panel or a section with nothing in it — a small dot-matrix mark that draws
- * itself once, the good news as the title, one line of what lands here, and at most one action.
- * No grain and no serif: those belong to tier 1's `EmptyHero`.
+ * Tier 2 (L27): a tab, a panel or a section with nothing in it — the good news as the title, one line
+ * of what lands here, and at most one action. No drawing: those belong to a page's own empty.
  */
 export function emptySection(): ReactNode {
   return (
@@ -333,36 +324,22 @@ export function emptySection(): ReactNode {
         aria-label="Updates"
         className="flex min-h-72 w-full max-w-xs flex-col rounded-card bg-card"
       >
-        <Empty size="sm">
-          <EmptyMedia>
-            <EmptyHeroMark mark="inbox" size="sm" draw />
-          </EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>You&apos;re all caught up</EmptyTitle>
-            <EmptyDescription>
-              Updates from your spaces and agents land here.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Empty
+          tier="section"
+          title="You're all caught up"
+          description="Updates from your spaces and agents land here."
+        />
       </section>
       <section
         aria-label="Confirm"
         className="flex min-h-72 w-full max-w-sm flex-col rounded-card bg-card"
       >
-        <Empty size="sm">
-          <EmptyMedia>
-            <EmptyHeroMark mark="done" size="sm" draw />
-          </EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>Nothing left to confirm</EmptyTitle>
-            <EmptyDescription>
-              Every suggestion from this chat was handled.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button variant="ghost">Open the chat</Button>
-          </EmptyContent>
-        </Empty>
+        <Empty
+          tier="section"
+          title="Nothing left to confirm"
+          description="Every suggestion from this chat was handled."
+          action={<Button variant="ghost">Open the chat</Button>}
+        />
       </section>
     </Wrapper>
   );

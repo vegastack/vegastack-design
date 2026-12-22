@@ -2443,8 +2443,7 @@
         "@vegastack/select",
         "@vegastack/tabs",
         "@vegastack/tooltip",
-        "@vegastack/use-overflow",
-        "@vegastack/use-overflow-fold"
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -2457,27 +2456,6 @@
         "whenToUse": "Switching between saved views of one table or list (grid and board views, shared and personal).",
         "whenNotToUse": "Deprecated (DS-2.29): use ScopeTabs with locked, changed, section, onCreate and getItemActions; ViewTabs retires in R2. A layout switch between a list and a card grid of the same data (ListToolbar's Layout tool), or page sections (Tabs).",
         "version": "0.186.0"
-      }
-    },
-    {
-      "name": "use-overflow-fold",
-      "type": "registry:hook",
-      "title": "useOverflowFold",
-      "description": "Measured fold — decide whether a row (tabs, saved views) fits the room it is given, and fold it into one control when it does not, with hysteresis so it never flickers.",
-      "categories": ["hook"],
-      "dependencies": [],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/use-overflow-fold.ts",
-          "type": "registry:hook",
-          "target": "@ui/use-overflow-fold.ts"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A row that should become one dropdown when it does not fit its container — scope tabs, route tabs, saved views.",
-        "whenNotToUse": "Deprecated (DS-2.29): use useOverflow({ fold: true }); retires in R2. Truncating one piece of text (useOverflow, TruncatedText) or a layout CSS container queries can express.",
-        "version": "0.183.0"
       }
     },
     {
@@ -16881,7 +16859,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -16896,8 +16874,7 @@
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/text-edit-grammar",
-        "@vegastack/mini-stages"
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -16934,11 +16911,6 @@
           "path": "packages/ui/registry/ui/mini-route.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-route.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-faces.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-faces.tsx"
         }
       ],
       "meta": {
@@ -17081,31 +17053,6 @@
       "meta": {
         "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
         "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
-        "version": "0.186.0"
-      }
-    },
-    {
-      "name": "sheet",
-      "type": "registry:ui",
-      "title": "Sheet",
-      "description": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
-      "categories": ["overlay"],
-      "dependencies": [
-        "@base-ui/react@^1.6.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "registryDependencies": ["@vegastack/drawer"],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/sheet.tsx",
-          "type": "registry:ui",
-          "target": "@ui/sheet.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Never in new code. Existing code moves with `npx vegastack-design rename --map r2`.",
-        "whenNotToUse": "Everything: use Drawer with `swipeDirection=\"right\"` (OVL-33).",
         "version": "0.186.0"
       }
     },
@@ -23591,7 +23538,7 @@
         "@vegastack/tabs",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow-fold",
+        "@vegastack/use-overflow",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -23834,32 +23781,6 @@
         "version": "0.186.0"
       },
       "registryDependencies": []
-    },
-    {
-      "name": "accent",
-      "type": "registry:ui",
-      "title": "Accent",
-      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
-      "categories": ["form", "settings"],
-      "dependencies": [
-        "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "registryDependencies": ["@vegastack/accent-scope"],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/accent.tsx",
-          "type": "registry:ui",
-          "target": "@ui/accent.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
-        "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
-        "version": "0.186.0"
-      }
     },
     {
       "name": "accent-scope",
@@ -24600,33 +24521,6 @@
       }
     },
     {
-      "name": "list-page-header",
-      "type": "registry:ui",
-      "title": "List Page Header",
-      "description": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
-      "categories": ["navigation"],
-      "dependencies": [
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/list-toolbar",
-        "@vegastack/page-header"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/list-page-header.tsx",
-          "type": "registry:ui",
-          "target": "@ui/list-page-header.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "The head of every list page — Tasks, Library, Projects, Members, Search.",
-        "whenNotToUse": "A record page (RecordHeader) or a settings page (PageHeader).",
-        "version": "0.186.0"
-      }
-    },
-    {
       "name": "scope-tabs",
       "type": "registry:ui",
       "title": "Scope Tabs",
@@ -25292,47 +25186,6 @@
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
-        "version": "0.186.0"
-      }
-    },
-    {
-      "name": "get-app-01",
-      "type": "registry:block",
-      "title": "Get App 01",
-      "description": "The download page: web, Mac and phone as three equal cards, each a real slice of the product on a toned stage with one line through all three, and icon buttons; the button for the current device is primary.",
-      "categories": ["download", "marketing"],
-      "dependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/kbd",
-        "@vegastack/qr-code",
-        "@vegastack/use-platform",
-        "@vegastack/vegastack-mark"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/blocks/get-app-01/components/get-app.tsx",
-          "type": "registry:component",
-          "target": "app/get-app-01/components/get-app.tsx"
-        },
-        {
-          "path": "packages/ui/registry/blocks/get-app-01/components/app-fragments.tsx",
-          "type": "registry:component",
-          "target": "app/get-app-01/components/app-fragments.tsx"
-        },
-        {
-          "path": "packages/ui/registry/blocks/get-app-01/page.tsx",
-          "type": "registry:page",
-          "target": "app/get-app-01/page.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
-        "whenNotToUse": "A store listing or release notes.",
         "version": "0.186.0"
       }
     },

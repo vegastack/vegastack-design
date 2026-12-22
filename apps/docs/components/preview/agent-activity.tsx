@@ -19,7 +19,8 @@ import {
   ComposerSubmit,
 } from "@/components/ui/composer";
 import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
-import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
+import { EmptyHero } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
@@ -303,20 +304,21 @@ export function agentActivityInRows(): ReactNode {
   );
 }
 
-/** An agent with nothing yet: a still dot-matrix agent, one sentence, one action. No loop. */
+/** An agent with nothing yet: one drawing, one sentence, one action. No loop. */
 export function agentActivityIdle(): ReactNode {
   return (
-    <Wrapper className="flex-col gap-3 py-8 text-center">
-      <EmptyHeroMark
-        mark="agents"
-        className="gap-0.5 [&>span]:size-1 [&>span[data-lit]]:bg-muted-foreground"
+    <Wrapper>
+      <Empty
+        tier="page"
+        art="sketch-agent"
+        title="No runs yet"
+        description="Scout's work shows here as it happens."
+        action={
+          <Button size="sm" variant="outline">
+            Give Scout a task
+          </Button>
+        }
       />
-      <p className="max-w-sm text-sm text-balance text-muted-foreground">
-        No runs yet. Scout's work shows here as it happens.
-      </p>
-      <Button size="sm" variant="outline">
-        Give Scout a task
-      </Button>
     </Wrapper>
   );
 }

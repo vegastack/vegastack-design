@@ -1,4 +1,4 @@
-// @vegastack card@0.186.0 sha256-3mn+kZFVWmTBpyvV7EhztGNia2HQqG0BtYDWj9ptR0M=
+// @vegastack card@0.186.0 sha256-1B1J7R3hoCsboMTq4HeeqkFd8EoSG0pWWPlZ5T5l7PE=
 
 "use client";
 
@@ -46,13 +46,6 @@ type CardProps = Omit<React.ComponentProps<"div">, "ref"> & {
   linkRender?: React.ReactElement<Record<string, unknown>>;
   /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
   press?: boolean;
-  /**
-   * The lift it named is gone: every card answers hover, or keyboard focus inside it, with a
-   * background fill only (MOT-20). Still accepted, for a card whose link sits inside it.
-   * @default false
-   * @deprecated Leave it out; it goes in R3.
-   */
-  lift?: boolean;
 };
 
 function Card({
@@ -65,7 +58,6 @@ function Card({
   href,
   linkRender,
   press,
-  lift = false,
   children,
   ref,
   render,
@@ -92,7 +84,6 @@ function Card({
         "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
       // MOT-20: hover and keyboard focus change the background fill, and nothing else.
       linked && "state-layer focus-visible:layer-focus",
-      lift && "state-layer has-focus-visible:layer-focus",
       pressed && "press",
       className,
     ),

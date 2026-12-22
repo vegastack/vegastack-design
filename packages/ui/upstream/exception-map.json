@@ -422,7 +422,7 @@
     "LAY-29": ["table"],
     "LAY-30": ["slider"],
     "OVL-32": ["select"],
-    "OVL-33": ["drawer", "sheet"]
+    "OVL-33": ["drawer"]
   },
   "advisory": {
     "A11Y-2": [
