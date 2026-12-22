@@ -1,4 +1,4 @@
-// @vegastack decisions-sent@0.188.0 sha256-hLPkSptAwHG5NtAtJeWQm7OxShHVN+lYTbhAWUzeMNA=
+// @vegastack decisions-sent@0.188.0 sha256-/mZeyckUQ5YEKRRNk8XhXJyw0EVz0rE3hy4NZsDxPPA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -75,7 +75,9 @@ export function DecisionsSent({
                   // Running text, not a box: it wraps with the row and keeps its baseline. Its touch
                   // target stops where the next row's starts.
                   "inline text-start whitespace-normal [font:inherit] text-inherit pointer-coarse:after:-inset-y-1",
-                  underlineValueClass(d.fill === "empty" ? "sure" : d.fill),
+                  underlineValueClass(
+                    d.fill === "check" || d.fill === "set" ? d.fill : "sure",
+                  ),
                 )}
               >
                 {d.sentence}

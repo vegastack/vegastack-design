@@ -29289,7 +29289,7 @@
         "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
         "whenNotToUse": "After sending (DecisionsSent).",
         "version": "0.188.0",
-        "integrity": "sha256-LW8fEe5wvHLPzwgKyg6Yy2UQNau8h400LHWCovFUmzI="
+        "integrity": "sha256-NGkuJTmTgpoE/uh9X45DWS2A1yhaTHwNTM16RMBM/QE="
       }
     },
     {
@@ -29465,7 +29465,7 @@
         "whenToUse": "Under a sent message.",
         "whenNotToUse": "Before sending (DecisionLine).",
         "version": "0.188.0",
-        "integrity": "sha256-hLPkSptAwHG5NtAtJeWQm7OxShHVN+lYTbhAWUzeMNA="
+        "integrity": "sha256-/mZeyckUQ5YEKRRNk8XhXJyw0EVz0rE3hy4NZsDxPPA="
       }
     },
     {

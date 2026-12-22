@@ -1,4 +1,4 @@
-// @vegastack decision-line@0.188.0 sha256-LW8fEe5wvHLPzwgKyg6Yy2UQNau8h400LHWCovFUmzI=
+// @vegastack decision-line@0.188.0 sha256-NGkuJTmTgpoE/uh9X45DWS2A1yhaTHwNTM16RMBM/QE=
 
 "use client";
 
@@ -164,7 +164,9 @@ function DecisionPhrase({
         className={cn(
           look,
           underlineValueClass(
-            decision.fill === "empty" ? "sure" : decision.fill,
+            decision.fill === "check" || decision.fill === "set"
+              ? decision.fill
+              : "sure",
           ),
         )}
       >
