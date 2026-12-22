@@ -29596,7 +29596,7 @@
         "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
         "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
         "version": "0.183.0",
-        "integrity": "sha256-OQJp718gHCYomfZHUeaiT/h/lOMAyWB14XNyBxPAf28="
+        "integrity": "sha256-SxerLI9GORdbvnGdVsTxGOqs+GGJqG33Yjm9e40UXkg="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack one-time-code-input@0.183.0 sha256-OQJp718gHCYomfZHUeaiT/h/lOMAyWB14XNyBxPAf28=
+// @vegastack one-time-code-input@0.183.0 sha256-SxerLI9GORdbvnGdVsTxGOqs+GGJqG33Yjm9e40UXkg=
 
 "use client";
 
@@ -47,7 +47,7 @@ export interface OneTimeCodeInputProps extends Omit<
   onValueChange?: (value: string) => void;
   /**
    * Called when the last digit is in, typed, pasted or filled in: the place to submit. Again for a
-   * corrected code, once per code. @default undefined
+   * corrected code, once each time the code is filled in. @default undefined
    */
   onComplete?: (value: string) => void;
 }
@@ -91,8 +91,8 @@ export function OneTimeCodeInput({
     // What it opens with was not entered.
     if (value === shown.current) return;
     shown.current = value;
-    // An emptied field starts over: the same code can be tried again.
-    if (value === "") completed.current = null;
+    // A shortened code starts over: typed in full again, the same one can be tried again.
+    if (value.length < length) completed.current = null;
     if (value.length !== length || value === completed.current) return;
     completed.current = value;
     complete.current?.(value);

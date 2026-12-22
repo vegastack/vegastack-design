@@ -69,7 +69,7 @@ test("one field to a screen reader and the Tab key, with its Field's label, help
     .toHaveFocus();
 });
 
-test("a corrected code pasted or autofilled over a full one completes too, each code once", async () => {
+test("a corrected code pasted or autofilled over a full one completes too, once each time it is filled in", async () => {
   const onComplete = vi.fn();
   const screen = await render(
     <OneTimeCodeInput aria-label="Code" onComplete={onComplete} />,
@@ -87,8 +87,10 @@ test("a corrected code pasted or autofilled over a full one completes too, each 
   await field.fill("111222");
   await vi.waitFor(() => expect(onComplete).toHaveBeenLastCalledWith("111222"));
   expect(onComplete).toHaveBeenCalledTimes(3);
-  // Emptied, the same code is a new try.
+  // Emptied, or its last digit typed again, the same code is a new try.
   await field.fill("");
   await userEvent.keyboard("111222");
   await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(4));
+  await userEvent.keyboard("{Backspace}2");
+  await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(5));
 });
