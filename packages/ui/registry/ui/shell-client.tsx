@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-CZ5sVGEDzeNm7C54p/x462MygNK0OKxqhetThSdYnjw=
+// @vegastack shell@0.186.0 sha256-yyMz3gv0QmrJwdr2xI32Wxyuc0Eym+Pjrr21Q9zxJPE=
 
 "use client";
 
@@ -132,57 +132,14 @@ function visible(el: Element): boolean {
   return box.offsetParent !== null;
 }
 
-/** A page's entrance (`duration-page`, `page-lift`). */
-function enterPage(page: HTMLElement) {
-  const style = getComputedStyle(page);
-  const time = style.getPropertyValue("--duration-page").trim();
-  const duration = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000) || 0;
-  // A page that scrolls the document (a phone) only fades: moving it would re-anchor whatever it
-  // fixes to the window. Reduced motion sets the lift to 0.
-  const lift = /auto|scroll/.test(style.overflowY)
-    ? style.getPropertyValue("--page-lift").trim() || "0px"
-    : "0px";
-  page.animate?.(
-    [
-      parseFloat(lift)
-        ? { opacity: 0, translate: `0 ${lift}` }
-        : { opacity: 0 },
-      parseFloat(lift) ? { opacity: 1, translate: "0 0" } : { opacity: 1 },
-    ],
-    {
-      duration,
-      easing: style.getPropertyValue("--motion-ease-standard").trim() || "ease",
-    },
-  );
-}
-
 /**
  * The shell's behaviour, mounted by `Shell` itself. It renders nothing visible.
  *
  * @example
  * <ShellController /> // rendered by Shell itself
  */
-export function ShellController({ routeKey }: { routeKey?: string }) {
+export function ShellController() {
   const ref = React.useRef<HTMLSpanElement>(null);
-
-  // DS-2.15: a route change brings the page in. It animates the page's own element, in the commit
-  // that changed `routeKey`: a view transition snapshots the whole window, so it also moved the
-  // frame, covered open overlays and ran for every refresh and reveal (0.45.2).
-  const shownRoute = React.useRef(routeKey);
-  React.useLayoutEffect(() => {
-    // Unknown is not a route: an app that learns its pathname a commit after the first paint (a
-    // prerendered frame) has shown this page already, and one that loses it for a commit never left.
-    if (routeKey === undefined || shownRoute.current === routeKey) return;
-    const first = shownRoute.current === undefined;
-    shownRoute.current = routeKey;
-    if (first) return;
-    const root = ref.current?.parentElement;
-    const page = [
-      ...(root?.querySelectorAll<HTMLElement>('[data-slot="shell-content"]') ??
-        []),
-    ].find((node) => node.closest('[data-slot="shell"]') === root);
-    if (page) enterPage(page);
-  }, [routeKey]);
 
   React.useEffect(() => {
     const root = ref.current?.parentElement;

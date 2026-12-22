@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-CZ5sVGEDzeNm7C54p/x462MygNK0OKxqhetThSdYnjw=
+// @vegastack shell@0.186.0 sha256-yyMz3gv0QmrJwdr2xI32Wxyuc0Eym+Pjrr21Q9zxJPE=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -354,15 +354,6 @@ export interface ShellProps extends Omit<
    * @default 'viewport'
    */
   fill?: "viewport" | "parent";
-  /**
-   * What names the current page: the pathname (`usePathname()` in Next.js). When it changes, the
-   * page (`ShellMain`) fades and rises in; the frame, the top bar and open overlays never move. Nothing
-   * else animates it, so a refresh, a revalidation or content that streams in just appears. Leave it out for no page transition.
-   * `undefined` means "not known yet", so the first value it gets plays nothing: a prerendered
-   * frame can pass the pathname once it can read it.
-   * @default undefined
-   */
-  routeKey?: string;
   /** The top bar and the page: a `ShellTopBar` and a `ShellMain`. */
   children: React.ReactNode;
 }
@@ -397,7 +388,6 @@ export function Shell({
   floating,
   assistant,
   fill = "viewport",
-  routeKey,
   className,
   style,
   children,
@@ -453,7 +443,7 @@ export function Shell({
       </div>
       {hasColumn ? <div data-slot="shell-scrim" aria-hidden="true" /> : null}
       {bottomBar}
-      <ShellController routeKey={routeKey} />
+      <ShellController />
     </div>
   );
 }

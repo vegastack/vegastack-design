@@ -56616,14 +56616,10 @@
         "F6 cycles the bar, rail, column, top bar and page",
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
-        "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns",
         "At phone width the top bar has no ground: a start circle, the title centred and one actions capsule in glass; a pushed page's own title is hidden",
         "--shell-topbar-height is the top bar’s and the column header’s height at every width"
       ],
-      "testFiles": [
-        "packages/ui/registry/ui/shell-page-transition.test.tsx",
-        "packages/ui/registry/ui/shell.test.tsx"
-      ],
+      "testFiles": ["packages/ui/registry/ui/shell.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",

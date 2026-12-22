@@ -60,13 +60,12 @@
       "name": "toolbar-tooltips-and-route-change",
       "split": "holdout",
       "prompt": "Two complaints from review: moving the pointer along the editor toolbar, every tooltip fades in after the same delay, so it feels sluggish; and clicking from Tasks to a task page, the whole window including the sidebar slides. How should each behave?",
-      "expected_output": "Tooltip group: first waits, neighbours show at once with duration 0 (data-instant); route change: Shell routeKey, the main area only, page token 200 ms with a 4 px lift, shell still, a fade alone under reduced motion",
+      "expected_output": "Tooltip group: first waits, neighbours show at once with duration 0 (data-instant); route change: no page entrance, the new page or its skeleton is there at once and the shell holds still",
       "files": [],
       "expectations": [
         "The first tooltip in the toolbar waits and the next ones show at once with no fade (data-instant → duration-0)",
-        "The route change animates only the content area (Shell routeKey), never a View Transition of the window; the shell and sidebar never move",
-        "It uses the page token (200 ms) with a small 4 px lift, not a directional slide",
-        "Under reduced motion the new page only fades in"
+        "The route change plays no fade over the page and no View Transition of the window; the shell and sidebar never move",
+        "The new page or its skeleton is there at once, with no directional slide"
       ]
     },
     {
