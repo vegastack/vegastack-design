@@ -60382,7 +60382,8 @@
           ],
           "cssVariables": ["--settings-matrix-columns"]
         }
-      }
+      },
+      "testFiles": ["packages/ui/registry/ui/settings-row.test.tsx"]
     },
     {
       "phone": "AppSettingsSection",
