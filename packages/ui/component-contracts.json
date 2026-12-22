@@ -55948,7 +55948,8 @@
         "Invite adds people at the chosen level; only the switch publishes, and stop is confirmed",
         "A read-only viewer gets no invite row or menus; canPublish gates Publish apart from canManage",
         "Without public links the Share tab shows; onPublishRequest can keep publishing off",
-        "defaultInvitees keeps edits until it changes; past messageMaxLength Invite waits"
+        "defaultInvitees keeps edits until it changes; past messageMaxLength Invite waits",
+        "Notify is locked while an invite sends; onTabChange reports the shown tab only while open"
       ],
       "testFiles": ["packages/ui/registry/ui/share-dialog.test.tsx"],
       "coverage": {
