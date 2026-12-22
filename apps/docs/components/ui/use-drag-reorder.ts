@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.185.0 sha256-+P0XvN1xTWYbvGB8yxcW5wo6yAmnq/2eEQRB4jMhVzw=
+// @vegastack use-drag-reorder@0.185.0 sha256-sRFXD1X0/+QP0JbaUywZ4kqaNNmbTLXev2AYacTCHss=
 
 "use client";
 
@@ -501,7 +501,15 @@ export function useDragReorder({
       itemElements.current.set(`${container}:${id}`, element);
       const allowedEdges: Edge[] =
         axisRef.current === "vertical" ? ["top", "bottom"] : ["left", "right"];
+      // A link is draggable by itself, and the innermost draggable wins: one marked
+      // `data-drag-surface` gives that up as it is pressed, so the row is what lifts.
+      const yieldLink = (event: PointerEvent) =>
+        (event.target as Element)
+          .closest("a[data-drag-surface]")
+          ?.setAttribute("draggable", "false");
+      element.addEventListener("pointerdown", yieldLink, true);
       const cleanup = combine(
+        () => element.removeEventListener("pointerdown", yieldLink, true),
         draggable({
           element,
           dragHandle: handleElements.current.get(`${container}:${id}`),

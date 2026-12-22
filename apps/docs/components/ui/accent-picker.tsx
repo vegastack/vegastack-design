@@ -1,4 +1,4 @@
-// @vegastack accent-scope@0.188.0 sha256-bS31fuQz5afUf2YXwOBnD3nPdSPyd1WHKvk5/215vnM=
+// @vegastack accent-scope@0.188.0 sha256-YnxPUYyIA+TzGppUyUFPA2IiCYVbOMOqrvDuZOTKyY4=
 
 "use client";
 
@@ -152,7 +152,8 @@ export function AccentPicker({
       {...props}
       data-slot="accent-picker"
       aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Colour")}
-      aria-labelledby={ariaLabelledby}
+      // Left out when not given: passed as undefined it would erase a `Field`'s own label.
+      {...(ariaLabelledby ? { "aria-labelledby": ariaLabelledby } : {})}
       value={value ?? FOLLOW}
       onValueChange={(next) => onValueChange(isAccentId(next) ? next : null)}
       className={cn(LINE, className)}

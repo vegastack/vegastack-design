@@ -19440,8 +19440,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/reactions",
-        "@vegastack/tooltip",
-        "@vegastack/use-delayed-pending"
+        "@vegastack/tooltip"
       ],
       "files": [
         {

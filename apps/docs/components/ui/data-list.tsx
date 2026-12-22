@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-1NFXSy1OM3W76YftbqbvUbtmY3FxZZRcX+m3q+XSAUA=
+// @vegastack data-list@0.188.0 sha256-hQ7zsA+y04Cf7WEvlTxoOqNP+UkjL1TKGBeGC9bJvYU=
 
 "use client";
 
@@ -1386,12 +1386,50 @@ const EMPTY_GROUP_STATE: GroupState = {};
 /** What the measured column fit depends on: a change to any of them measures it afresh. */
 interface FitInputs {
   containerWidth: number | null;
-  /** Every column's {@link columnLayoutKey}. */
+  /** The density, the merged values' layout and every column's {@link columnLayoutKey}. */
   layout: string;
   rows: readonly unknown[];
   loading: boolean;
   selectable: boolean;
-  groups: GroupState;
+}
+
+/**
+ * What a node says, without mounting it: its strings and numbers, props included. For what the
+ * table doesn't draw (a folded column's header, a hidden column's cells).
+ */
+function nodeWords(node: unknown): string {
+  if (typeof node === "string" || typeof node === "number") return `${node}`;
+  if (Array.isArray(node)) return node.map(nodeWords).join(" ");
+  if (React.isValidElement(node))
+    return Object.values(node.props as object)
+      .map(nodeWords)
+      .join(" ");
+  return "";
+}
+
+/** What a folded table's cells held when its fit settled. */
+interface FitContent {
+  words: string;
+  /** Each fit column's width: narrower with the same words is a smaller control or a late font. */
+  widths: readonly number[];
+}
+
+function readFitContent(
+  table: HTMLTableElement,
+  fillIndex: number,
+  hiddenWords: string,
+): FitContent {
+  const folded = table.querySelectorAll('[data-slot="data-list-merged"] *');
+  return {
+    // Digits are one width, near enough, so a running time ("12s") isn't new content.
+    words: `${table.textContent}|${folded.length}|${hiddenWords}`.replace(
+      /\d/g,
+      "0",
+    ),
+    widths: Array.from(table.tHead?.rows[0]?.cells ?? [])
+      .slice(fillIndex + 1)
+      .map((cell) => cell.getBoundingClientRect().width),
+  };
 }
 
 /**
@@ -1410,7 +1448,7 @@ function columnLayoutKey<T>(column: DataListColumn<T>): string {
     column.sortable,
     column.className,
     column.headerClassName,
-    typeof column.header === "string" ? column.header : "",
+    nodeWords(column.header),
     column.leading != null,
     column.thumbnail != null,
   ].join(",");
@@ -1423,7 +1461,6 @@ function sameFitInputs(a: FitInputs, b: FitInputs): boolean {
     a.layout === b.layout &&
     a.loading === b.loading &&
     a.selectable === b.selectable &&
-    a.groups === b.groups &&
     (a.rows === b.rows ||
       (a.rows.length === b.rows.length &&
         a.rows.every((row, index) => row === b.rows[index])))
@@ -2022,11 +2059,12 @@ export function DataList<T>({
   //  3. STRAIN — still overflowing with nothing left to merge (several `visible` columns of
   //     unbreakable content): the fit cells release too, and headers wrap between words.
   // The verdict is keyed to what the layout reads (`sameFitInputs`) and only ever advances for one
-  // key — never re-measured back down — so it cannot oscillate at a boundary width, and a host that
-  // writes its columns inline keeps it across renders. Every render still measures, so a value that
-  // grows past its column advances it at once.
-  // Section state: declared here because the fit verdict is keyed on it — collapsing the section
-  // that held the wide value must let the table re-fit with fewer merges.
+  // key and one content, so it cannot oscillate at a boundary width, and a host that writes its
+  // columns inline keeps it across renders. Every render still measures, so a value that grows past
+  // its column advances it at once. Going back needs no word from the host: a folded table
+  // remembers what its cells held when it settled (`readFitContent`), and a render that changes
+  // them (a shorter value from the host's own state, a section or a parent folded away) fits once
+  // from the start, before paint.
   const [groups, commitGroups] = useControlledState<GroupState>(
     groupState,
     defaultGroupState ?? EMPTY_GROUP_STATE,
@@ -2034,11 +2072,10 @@ export function DataList<T>({
   );
   const fitKey: FitInputs = {
     containerWidth,
-    layout: allColumns.map(columnLayoutKey).join("|"),
+    layout: [density, lineLayout, ...allColumns.map(columnLayoutKey)].join("|"),
     rows: rawData,
     loading,
     selectable,
-    groups,
   };
   const [fitState, setFitState] = React.useState<{
     key: FitInputs;
@@ -2051,6 +2088,9 @@ export function DataList<T>({
       ? fitState
       : { key: fitKey, squeezed: false, extra: 0, strained: false };
   const { squeezed, strained } = fit;
+  const settledFit = React.useRef<
+    (FitContent & { fit: typeof fitState }) | null
+  >(null);
   const { visibleColumns, mergedColumns, hiddenColumns } = React.useMemo(
     () =>
       revealColumns(
@@ -2066,6 +2106,32 @@ export function DataList<T>({
     const table = tableNode.current;
     const container = table?.parentElement;
     if (!table || !container) return;
+    const content =
+      fit === fitState
+        ? readFitContent(
+            table,
+            selectable ? 1 : 0,
+            hiddenColumns
+              .map((col) =>
+                rawData
+                  .map((row, i) =>
+                    nodeWords(renderCell(col, row, i, getRowId(row, i), false)),
+                  )
+                  .join(" "),
+              )
+              .join("|"),
+          )
+        : null;
+    const settled = settledFit.current;
+    if (
+      content &&
+      settled?.fit === fit &&
+      (content.words !== settled.words ||
+        content.widths.some((width, i) => width + 1 < settled.widths[i]!))
+    ) {
+      setFitState(null);
+      return;
+    }
     const overflowing = container.scrollWidth > container.clientWidth + 1;
     // The fill column's header cell: after the selection head when there is one.
     const fillHead = table.tHead?.rows[0]?.cells[selectable ? 1 : 0];
@@ -2081,7 +2147,10 @@ export function DataList<T>({
       visibleColumns.length > 1 &&
       table.getBoundingClientRect().width + 1 >= container.clientWidth &&
       fillHead.getBoundingClientRect().width + 1 < fillBudget;
-    if (!overflowing && !starved) return;
+    if (!overflowing && !starved) {
+      if (content) settledFit.current = { ...content, fit };
+      return;
+    }
     if (overflowing && !fit.squeezed) {
       setFitState({ ...fit, squeezed: true });
       return;
@@ -2109,6 +2178,7 @@ export function DataList<T>({
     // 3. STRAIN — nothing is left to merge and it still overflows: the fit cells release too.
     else if (overflowing && !fit.strained)
       setFitState({ ...fit, strained: true });
+    else if (content) settledFit.current = { ...content, fit };
   });
 
   // Sort state — controlled when `sort` is provided (even as null), else internal.

@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.188.0 sha256-m1dCPqrrFQAYzn3kFem5NKVrU/arG8SZadLMQpOzAy4=
+// @vegastack settings-row@0.188.0 sha256-qfzBd7A4qIIXYZkSkywLl+Ay6MVvv5o4WsP2JBLexU0=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -563,8 +563,8 @@ export function SettingsRow({
                   "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
                   // A switch is narrow: its row stays side by side at every width, a phone's included.
                   "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
-                  // So does a row whose control is its ⋯.
-                  "has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=row-actions-menu-trigger]]:gap-4",
+                  // So does a row whose control is its ⋯, or the × a sortable card gives it.
+                  "has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:flex-row has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:items-center has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:justify-between has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:gap-4",
                   // The theme's pictures go under its words at every width.
                   "@sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:flex-col @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:items-stretch @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:gap-3",
                 ],

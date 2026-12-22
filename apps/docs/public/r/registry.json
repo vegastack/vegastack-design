@@ -2489,7 +2489,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-1NFXSy1OM3W76YftbqbvUbtmY3FxZZRcX+m3q+XSAUA="
+        "integrity": "sha256-hQ7zsA+y04Cf7WEvlTxoOqNP+UkjL1TKGBeGC9bJvYU="
       }
     },
     {
@@ -20238,7 +20238,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.188.0",
-        "integrity": "sha256-m1dCPqrrFQAYzn3kFem5NKVrU/arG8SZadLMQpOzAy4="
+        "integrity": "sha256-qfzBd7A4qIIXYZkSkywLl+Ay6MVvv5o4WsP2JBLexU0="
       }
     },
     {
@@ -23376,8 +23376,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/reactions",
-        "@vegastack/tooltip",
-        "@vegastack/use-delayed-pending"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -23390,7 +23389,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.188.0",
-        "integrity": "sha256-esw1xslVg5qTPfoZtbz+AkrSxeUojx8E/+IQhLhThgk="
+        "integrity": "sha256-rmPFyxeynt2T/jZnC0VNQWxxfLN9qkU8fw9p8y1SDO8="
       }
     },
     {
@@ -23534,7 +23533,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.185.0",
-        "integrity": "sha256-+P0XvN1xTWYbvGB8yxcW5wo6yAmnq/2eEQRB4jMhVzw="
+        "integrity": "sha256-sRFXD1X0/+QP0JbaUywZ4kqaNNmbTLXev2AYacTCHss="
       }
     },
     {
@@ -27477,7 +27476,7 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.188.0",
-        "integrity": "sha256-bS31fuQz5afUf2YXwOBnD3nPdSPyd1WHKvk5/215vnM="
+        "integrity": "sha256-YnxPUYyIA+TzGppUyUFPA2IiCYVbOMOqrvDuZOTKyY4="
       }
     },
     {
@@ -29734,7 +29733,7 @@
         "whenToUse": "Images picked for a form, a report or a message before it is sent, told apart by the picture alone.",
         "whenNotToUse": "A file with a name or a state (Attachment), a record's image in a list (Thumbnail), or a gallery to reorder (SortableList grid).",
         "version": "0.186.0",
-        "integrity": "sha256-zzYaFsU3BFekcflpcy2U5QiKqmV4PMQEKG4FK7+W7p0="
+        "integrity": "sha256-TvVoBx/xlfoHQ5uko/CPLmpd70jGzNMBcm261VfY1i4="
       }
     },
     {
@@ -29766,7 +29765,7 @@
         "whenToUse": "The Theme setting on a preferences page.",
         "whenNotToUse": "The theme in a user menu (DropdownMenuRadioGroup), the person's colour (AccentPicker), or options that aren't themes (ChoiceCard).",
         "version": "0.186.0",
-        "integrity": "sha256-1vztPLRRecBeUDWBN6J8eS2QBGcM7978TtDGnu/tLF0="
+        "integrity": "sha256-VqjKC+pTWFwPvdPbLRfd7+3QPzJ88in5/6+P3chULLw="
       }
     }
   ]

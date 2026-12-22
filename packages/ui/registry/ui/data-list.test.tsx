@@ -1771,6 +1771,7 @@ test("columns and rows written inline keep the fit: re-rendering the host fits n
           ]}
           data={people.filter(() => true)}
           getRowId={(person) => person.id}
+          groupState={{}}
         />
       </div>
     </React.Profiler>
@@ -1792,3 +1793,75 @@ test("columns and rows written inline keep the fit: re-rendering the host fits n
   await screen.rerender(<Host />);
   expect(fits).toBeGreaterThan(0);
 });
+
+/* A cell drawn from the host's own state can get wider and narrower with the same rows and columns.
+   Nothing the host passes says so, and the list once stayed folded until its width changed. */
+test.for(["merge", "hidden"] as const)(
+  "a folded list (mobile: %s) unfolds when the host's own state makes its cells short again, and only then",
+  async (mobile) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = geometryCss;
+    document.head.append(sheet);
+    onTestFinished(() => sheet.remove());
+    const people = [
+      { id: "a", name: "Ada" },
+      { id: "b", name: "Bea" },
+    ];
+    let fits = 0;
+    const Host = ({ wide, tick = 0 }: { wide: boolean; tick?: number }) => (
+      <React.Profiler
+        id="list"
+        onRender={(_, phase) => {
+          if (phase === "nested-update") fits += 1;
+        }}
+      >
+        <div style={{ width: 420 }}>
+          <DataList
+            columns={[
+              {
+                key: "name",
+                header: "Name",
+                minWidth: 200,
+                render: (person) => `${person.name} ${tick}s`,
+              },
+              {
+                key: "code",
+                header: <span>Code</span>,
+                minWidth: 80,
+                mobile,
+                render: () => (
+                  <span>
+                    {wide ? "REGENT-DOWNLIGHT-2700K-TRIAC-WHITE-0001" : "Ok"}
+                  </span>
+                ),
+              },
+              { key: "note", header: "Note", minWidth: 80, render: () => "Ok" },
+            ]}
+            data={people}
+            getRowId={(person) => person.id}
+          />
+        </div>
+      </React.Profiler>
+    );
+    const screen = await render(<Host wide={false} />);
+    const heads = () =>
+      screen.container.querySelectorAll('[data-slot="data-list-head"]').length;
+    await expect.poll(heads).toBe(3);
+    for (let round = 0; round < 2; round++) {
+      await screen.rerender(<Host wide />);
+      expect(heads()).toBeLessThan(3);
+      fits = 0;
+      for (let tick = 0; tick < 10; tick++)
+        await screen.rerender(<Host wide tick={tick} />);
+      expect(fits).toBe(0);
+      await screen.rerender(<Host wide={false} />);
+      expect(heads()).toBe(3);
+      expect(
+        screen.container.querySelector("[data-squeezed], [data-strained]"),
+      ).toBeNull();
+      fits = 0;
+      await screen.rerender(<Host wide={false} />);
+      expect(fits).toBe(0);
+    }
+  },
+);

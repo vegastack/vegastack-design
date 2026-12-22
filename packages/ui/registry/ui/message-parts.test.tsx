@@ -306,3 +306,62 @@ test("the live line comes back when the model thinks again after some of its rep
   await show([done, first], false);
   expect(line()).toBeNull();
 });
+
+test("the live line never comes back over a turn that is over or waits on someone, and starts its wait afresh each time", async () => {
+  const line = () =>
+    screen.container.querySelector(
+      '[data-slot="work-log"][data-state="working"] [role="status"]',
+    );
+  const done = tool("c1", "output-available");
+  const text = (state: string) => ({ type: "text", text: "Reply", state });
+  const wait = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+  const told: boolean[] = [];
+  const screen = await render(<MessageParts message={message([])} live />);
+  const show = (
+    parts: ChatMessageLike["parts"],
+    turn: Record<string, unknown> = {},
+  ) =>
+    screen.rerender(
+      <MessageParts
+        message={message(parts, turn)}
+        live
+        renderData={{
+          "data-compaction": (_, { liveLine }) => {
+            told.push(liveLine);
+            return null;
+          },
+        }}
+      />,
+    );
+
+  // The host's stream stays open a while after the turn's own end, and through a pause.
+  await show([done, text("done")], { state: "done" });
+  await wait(450);
+  expect(line()).toBeNull();
+  await show([done, text("done")], { state: "paused", waitingOn: "person" });
+  await wait(450);
+  expect(line()).toBeNull();
+  await show([tool("c1", "approval-requested"), text("done")]);
+  await wait(450);
+  expect(line()).toBeNull();
+
+  // Shown, gone with the next words, and those done within half a second: a wait of its own again.
+  await show([done, text("done")], { state: "running", waitingOn: null });
+  await vi.waitFor(() => expect(line()?.textContent).toContain("Thinking"));
+  await show([done, text("done"), text("streaming")]);
+  expect(line()).toBeNull();
+  await show([done, text("done"), text("done")]);
+  expect(line()).toBeNull();
+  await wait(100);
+  expect(line()).toBeNull();
+  await vi.waitFor(() => expect(line()).not.toBeNull());
+
+  // A card that reports the same progress is told which of the two says it.
+  const compaction = { type: "data-compaction", id: "k", data: {} };
+  told.length = 0;
+  await show([done, compaction, text("streaming")]);
+  expect(told.at(-1)).toBe(false);
+  await show([done, compaction, text("done")]);
+  expect(told.at(-1)).toBe(true);
+});

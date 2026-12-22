@@ -11,7 +11,7 @@ test("three named radios: none marked until the theme is known, then one, and th
     const [theme, setTheme] = React.useState<ThemeChoice>("system");
     return (
       <Field>
-        <FieldLabel>Theme</FieldLabel>
+        <FieldLabel>Appearance</FieldLabel>
         <ThemePicker
           value={known ? theme : null}
           onValueChange={(next) => {
@@ -30,7 +30,7 @@ test("three named radios: none marked until the theme is known, then one, and th
       .filter((radio) => radio.getAttribute("aria-checked") === "true")
       .map((radio) => radio.getAttribute("aria-label"));
   await expect
-    .element(screen.getByRole("radiogroup", { name: "Theme" }))
+    .element(screen.getByRole("radiogroup", { name: "Appearance" }))
     .toBeVisible();
   expect(
     screen

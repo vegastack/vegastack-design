@@ -1,4 +1,4 @@
-// @vegastack theme-picker@0.186.0 sha256-1vztPLRRecBeUDWBN6J8eS2QBGcM7978TtDGnu/tLF0=
+// @vegastack theme-picker@0.186.0 sha256-VqjKC+pTWFwPvdPbLRfd7+3QPzJ88in5/6+P3chULLw=
 
 "use client";
 
@@ -78,7 +78,8 @@ export function ThemePicker({
       {...props}
       data-slot="theme-picker"
       aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Theme")}
-      aria-labelledby={ariaLabelledby}
+      // Left out when not given: passed as undefined it would erase a `Field`'s own label.
+      {...(ariaLabelledby ? { "aria-labelledby": ariaLabelledby } : {})}
       value={value}
       onValueChange={(next) => onValueChange(next as ThemeChoice)}
       className={cn(

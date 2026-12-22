@@ -20873,7 +20873,8 @@
         "Row activation fires exactly once and never from checkboxes, nested controls or the row menu",
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
         "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
-        "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown"
+        "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown",
+        "The column fit is kept while the host re-renders with the same content, and unfolds by itself when the cells get short again"
       ],
       "testFiles": ["packages/ui/registry/ui/data-list.test.tsx"],
       "coverage": {
@@ -40617,6 +40618,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ChatDataContext",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -40732,8 +40742,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
         "@vegastack/reactions",
-        "@vegastack/tooltip",
-        "@vegastack/use-delayed-pending"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -40745,7 +40754,7 @@
         "Hidden message actions reveal on keyboard focus",
         "The version switch stops at each end and fires one callback per press",
         "Activity opens while running, closes a second after, then stays as the reader leaves it",
-        "The live line returns when the model thinks again after text, never while text streams, a call is open or the turn has ended",
+        "The live line returns when the model thinks again after text, never while text streams, a call is open, the turn waits on someone or has ended",
         "A ThreadMessage inside an answer shows its actions for itself alone"
       ],
       "testFiles": ["packages/ui/registry/ui/message-parts.test.tsx"],
@@ -58060,7 +58069,8 @@
       "invariants": [
         "Keyboard lift/step/Escape reorders; removal and row deletes keep focus in the list",
         "A rejected move announces the snap-back; locked rows cannot be lifted but others move past them",
-        "Drag starts only from the handle when a row holds an input; grid and touch drops land where intended"
+        "Drag starts only from the handle when a row holds an input; grid and touch drops land where intended",
+        "A settings row drags by its opener, a link included: the link never lifts in its place"
       ],
       "testFiles": ["packages/ui/registry/ui/sortable-list.test.tsx"],
       "coverage": {
@@ -79226,7 +79236,7 @@
       ],
       "invariants": [
         "Removing a tile moves focus to the next remove button, else the one before, else the host's own control",
-        "A tile removed later never takes focus from where the person went"
+        "A tile removed later never takes focus from where the person went, another tile's remove button included"
       ],
       "testFiles": ["packages/ui/registry/ui/image-tile.test.tsx"],
       "coverage": {
@@ -79349,7 +79359,7 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "invariants": [
-        "Three named radios: none is marked while the theme is null, then one, and a click or the arrows choose"
+        "Three named radios, the group named by its Field: none is marked while the theme is null, then one, and a click or the arrows choose"
       ],
       "testFiles": ["packages/ui/registry/ui/theme-picker.test.tsx"],
       "coverage": {

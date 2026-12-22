@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import {
   SortableList,
   type SortableListItem,
@@ -441,3 +441,38 @@ test('layout="settings": a row drags by the button that opens it, and its ⋯ mo
   await screen.getByRole("menuitem", { name: "Move down" }).click();
   expect(onMove).toHaveBeenCalledWith("alpha", 1);
 });
+
+/* A link is draggable by itself, so only a real mouse drag shows which of the two lifts. */
+test.for([
+  { opener: "a link", props: { href: "#alpha" } },
+  { opener: "a link of the host's own", props: { render: <a href="#a" /> } },
+  { opener: "a button", props: { render: <button type="button" /> } },
+])(
+  'layout="settings": the mouse drags the row by $opener',
+  async ({ props }) => {
+    const onMove = vi.fn();
+    const screen = await render(
+      <Controlled
+        layout="settings"
+        onMove={onMove}
+        renderItem={(item, actions) => (
+          <SettingsRow label={item.label} {...props}>
+            {actions}
+          </SettingsRow>
+        )}
+      />,
+    );
+    const lifted: string[] = [];
+    const note = (event: DragEvent) =>
+      lifted.push((event.target as HTMLElement).tagName);
+    document.addEventListener("dragstart", note, true);
+    onTestFinished(() => document.removeEventListener("dragstart", note, true));
+    await userEvent.dragAndDrop(
+      screen.getByText("Alpha", { exact: true }),
+      screen.getByText("Gamma", { exact: true }),
+    );
+    await expect.poll(() => onMove.mock.calls.length).toBe(1);
+    expect(onMove.mock.calls[0]![0]).toBe("alpha");
+    expect(lifted).not.toContain("A");
+  },
+);

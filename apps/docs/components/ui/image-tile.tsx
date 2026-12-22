@@ -1,4 +1,4 @@
-// @vegastack image-tile@0.186.0 sha256-zzYaFsU3BFekcflpcy2U5QiKqmV4PMQEKG4FK7+W7p0=
+// @vegastack image-tile@0.186.0 sha256-TvVoBx/xlfoHQ5uko/CPLmpd70jGzNMBcm261VfY1i4=
 
 "use client";
 
@@ -59,7 +59,11 @@ export function ImageTileGroup({
   ...props
 }: ImageTileGroupProps) {
   const group = React.useRef<HTMLDivElement>(null);
-  const pressed = React.useRef<{ at: number; of: number } | null>(null);
+  const pressed = React.useRef<{
+    tile: HTMLElement | null;
+    at: number;
+    of: number;
+  } | null>(null);
   const final = React.useRef(finalFocus);
   React.useEffect(() => {
     final.current = finalFocus;
@@ -68,21 +72,21 @@ export function ImageTileGroup({
     press(tile: HTMLElement | null) {
       const buttons = buttonsOf(group.current);
       const at = buttons.findIndex((button) => tile?.contains(button));
-      pressed.current = { at, of: buttons.length };
+      pressed.current = { tile, at, of: buttons.length };
     },
     // After the commit, so a tile the host remounts under another key is counted where it landed.
     left() {
       queueMicrotask(() => {
         const from = pressed.current;
         const buttons = buttonsOf(group.current);
-        if (!from || buttons.length >= from.of) return;
+        // Another tile left, and the pressed one stayed (the host refused, or is still at it).
+        if (!from || from.tile?.isConnected || buttons.length >= from.of)
+          return;
         pressed.current = null;
+        // The pressed ✕ took focus with it to the body; anything else focused is the person's own
+        // place, another tile's ✕ included.
         const active = document.activeElement;
-        const elsewhere =
-          active &&
-          active !== document.body &&
-          !group.current?.contains(active);
-        if (elsewhere) return;
+        if (active && active !== document.body) return;
         (
           buttons[from.at] ??
           buttons[from.at - 1] ??
