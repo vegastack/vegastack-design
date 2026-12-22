@@ -2,9 +2,12 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
+// Real layout for the phone-width test: compiled classes, not jsdom-style guesses.
+import geometryCss from "../../test/geometry.css?inline";
 import { ActionBarButton } from "./action-bar";
 import { useFileDrop } from "./use-file-drop";
 import { DataList, rowActionsColumn, type DataListColumn } from "./data-list";
+import { FileChip } from "./file-chip";
 
 interface Row {
   id: string;
@@ -1585,4 +1588,78 @@ test("after a touch selection, a keyboard's Enter on a row opens it instead of t
   await new Promise((r) => setTimeout(r, 0));
   expect(checkedNames()).toEqual(["Projects"]);
   expect(onRowOpen).toHaveBeenCalledOnce();
+});
+
+/* Real layout: the compiled classes decide what a phone-width list shows. */
+test("a phone-width `line` list keeps its rows on the edge and the ⋯ in view under a long file name", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const files = [
+    { id: "a", name: "sample.png", thread: "Plan" },
+    {
+      id: "b",
+      name: "Hyatt installs and commissioning — December summary.csv",
+      thread: "How are the Hyatt installs tracking this month?",
+    },
+  ];
+  const screen = await render(
+    <div style={{ width: 358 }}>
+      <DataList
+        aria-label="Files"
+        mergedLayout="line"
+        columns={[
+          {
+            key: "file",
+            header: "File",
+            minWidth: 220,
+            mobile: "visible",
+            interactive: true,
+            render: (f) => <FileChip name={f.name} size={105_472} href="/f" />,
+          },
+          {
+            key: "thread",
+            header: "Thread",
+            minWidth: 160,
+            render: (f) => f.thread,
+          },
+          {
+            key: "when",
+            header: "Date",
+            minWidth: 140,
+            render: () => "15 Dec",
+          },
+        ]}
+        data={files}
+        getRowId={(f) => f.id}
+        getRowLabel={(f) => f.name}
+        rowActions={() => [{ label: "Download", onSelect: () => {} }]}
+      />
+    </div>,
+  );
+  const root = screen.container.querySelector('[data-slot="data-list-root"]')!;
+  const scroller = root.querySelector("table")!.parentElement!;
+  const edge = root.getBoundingClientRect();
+  // The columns fold once the list has measured itself.
+  await expect
+    .poll(() => root.querySelectorAll('[data-slot="data-list-merged"]').length)
+    .toBe(2);
+  await expect
+    .poll(() => scroller.scrollWidth - scroller.clientWidth)
+    .toBeLessThanOrEqual(0);
+  const rows = root.querySelectorAll('[data-slot="data-list-row"]');
+  expect(rows).toHaveLength(2);
+  for (const row of rows) {
+    const chip = row.querySelector('[data-slot="file-chip"]')!;
+    const menu = row.querySelector("td:last-child button")!;
+    expect(chip.getBoundingClientRect().left).toBeCloseTo(edge.left, 0);
+    expect(menu.getBoundingClientRect().right).toBeCloseTo(edge.right, 0);
+    // The name gives up the width; the size keeps its own.
+    const size = chip.lastElementChild!;
+    expect(size.textContent).toBe("103 KB");
+    expect(size.getBoundingClientRect().right).toBeLessThan(
+      chip.getBoundingClientRect().right,
+    );
+  }
 });

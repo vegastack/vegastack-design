@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.186.0 sha256-lrCC7BCNcUlrh8Y6HHohavDQfup+dYKRk8UMZf2+3ZE=
+// @vegastack file-chip@0.186.0 sha256-lQp354478JIX/VFgwXdpq2VOXyE2iE3QJVgNd7ozP9E=
 
 "use client";
 
@@ -166,7 +166,9 @@ function FileChipFile({
       <span data-slot="file-chip-glyph" className="glyph-box">
         {icon}
       </span>
-      <span className="min-w-0 truncate">{name}</span>
+      <span data-slot="file-chip-name" className="min-w-0 truncate">
+        {name}
+      </span>
       {status === "failed" ? (
         <span className="shrink-0 text-xs text-destructive-text">
           Upload failed

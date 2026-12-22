@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.186.0 sha256-CbrGf+xCPQpnNRMH5WaBZAG6AqmqDKIXNqnB+NLOYzU=
+// @vegastack data-table-parts@0.186.0 sha256-ibCR42Y7niROpD7jt2YWtLI3BTvZeytwtdj2B700PY4=
 
 "use client";
 
@@ -261,6 +261,10 @@ export interface DataTableColumnRole {
  *   inline size), so releasing it only broke its values mid-word ("Produc" / "t", "25" / "MB")
  *   inside a squeezed phone row instead of ellipsizing them.
  *
+ * One kept control still gives up width: a `FileChip`'s name stays on one line and ends in an
+ * ellipsis, but may be cut at any character, so a long file name no longer sets the table's width
+ * (a nowrap name's min-content is all of it). Its icon and size stay whole.
+ *
  * Four things look like controls but are TEXT, and stay released:
  *
  * - DataList's own row-action wrapper (`data-list-row-action`) and the sort
@@ -281,7 +285,7 @@ export interface DataTableColumnRole {
  * a literal class.
  */
 const SQUEEZE_CLASS =
-  "in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere cell-squeeze";
+  "in-data-squeezed:whitespace-normal in-data-squeezed:wrap-anywhere cell-squeeze in-data-squeezed:[&_[data-slot=file-chip-name]]:line-clamp-1 in-data-squeezed:[&_[data-slot=file-chip-name]]:break-all in-data-squeezed:[&_[data-slot=file-chip-name]]:whitespace-normal";
 
 /**
  * The LAST rung, for fit cells only: `data-strained`, which a renderer sets once the fill cell is
@@ -435,6 +439,22 @@ export const ROW_HOVER_CLASS = "row-fill";
  */
 export const ROW_FILL_INSET_CLASS =
   "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
+
+/**
+ * The same list at a phone's width, when its folded values read as one line and it has no
+ * checkboxes: the rows start on the page's edge, under the search field, and the last control (the
+ * ⋯) ends on it. The fill spans the row, since the content no longer sits 12px inside it. The last
+ * cell clips its control's touch target at that edge, which would otherwise scroll the list by it.
+ */
+export const PHONE_LINE_EDGE_CLASS =
+  "@max-[30rem]/data-list:[&_tr>:first-child]:ps-0 @max-[30rem]/data-list:[&_tr>:last-child]:overflow-x-clip @max-[30rem]/data-list:[&_tr>:last-child]:pe-0 @max-[30rem]/data-list:[&_tbody>tr>:first-child]:before:start-0 @max-[30rem]/data-list:[&_tbody>tr>:last-child]:before:end-0";
+
+/**
+ * That list's folded line: up to two lines of running text, then an ellipsis. On one line four
+ * values left each other a letter or two ("Y… · 1…"). A chip stays whole inside the text.
+ */
+export const PHONE_LINE_WRAP_CLASS =
+  "@max-[30rem]/data-list:line-clamp-2 @max-[30rem]/data-list:whitespace-normal @max-[30rem]/data-list:wrap-anywhere @max-[30rem]/data-list:[&>span]:inline @max-[30rem]/data-list:[&>span>span:not(.sr-only)]:inline @max-[30rem]/data-list:[&_*:not([data-slot=badge],.sr-only)]:whitespace-normal @max-[30rem]/data-list:[&>span>span>[data-slot=badge]]:inline-block @max-[30rem]/data-list:[&>span>span>[data-slot=badge]]:align-middle";
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries

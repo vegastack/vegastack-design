@@ -1060,7 +1060,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.186.0",
-        "integrity": "sha256-lrCC7BCNcUlrh8Y6HHohavDQfup+dYKRk8UMZf2+3ZE="
+        "integrity": "sha256-lQp354478JIX/VFgwXdpq2VOXyE2iE3QJVgNd7ozP9E="
       }
     },
     {
@@ -2532,7 +2532,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.186.0",
-        "integrity": "sha256-zGLv5mM+JBD37Fe5REquORn/Oem+UMg4h9k0Dto4BCc="
+        "integrity": "sha256-shbiqHOjQNU75bjRirI/oqt5ZiDJSMBh6xW04MEpcz0="
       }
     },
     {
@@ -3014,7 +3014,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.186.0",
-        "integrity": "sha256-CbrGf+xCPQpnNRMH5WaBZAG6AqmqDKIXNqnB+NLOYzU="
+        "integrity": "sha256-ibCR42Y7niROpD7jt2YWtLI3BTvZeytwtdj2B700PY4="
       }
     },
     {

@@ -24524,6 +24524,7 @@
         "@vegastack/design-tokens@^0.47.0"
       ],
       "invariants": [
+        "At a phone's width a `line` list starts on the edge, keeps the ⋯ in view and never scrolls sideways under a long file name",
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
         "Row activation fires exactly once and never from checkboxes, nested controls or the row menu",
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
@@ -25453,6 +25454,24 @@
         },
         {
           "name": "ROW_FILL_INSET_CLASS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PHONE_LINE_EDGE_CLASS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PHONE_LINE_WRAP_CLASS",
           "kind": "component-constant",
           "source": "packages/ui/registry/ui/data-table-parts.tsx",
           "ref": {

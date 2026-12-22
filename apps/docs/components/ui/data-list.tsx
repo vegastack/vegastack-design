@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-zGLv5mM+JBD37Fe5REquORn/Oem+UMg4h9k0Dto4BCc=
+// @vegastack data-list@0.186.0 sha256-shbiqHOjQNU75bjRirI/oqt5ZiDJSMBh6xW04MEpcz0=
 
 "use client";
 
@@ -27,6 +27,8 @@ import {
   revealColumns,
   PEEK_ACTIVE_CARD_CLASS,
   PEEK_ACTIVE_ROW_CLASS,
+  PHONE_LINE_EDGE_CLASS,
+  PHONE_LINE_WRAP_CLASS,
   SELECTED_ROW_CLASS,
   SELECTION_COLUMN_WIDTH,
   SelectAllHead,
@@ -689,7 +691,9 @@ export interface DataListProps<T> extends Omit<
    * value per line, or `line`, one compact meta line under the primary value with the values
    * joined by a dot ("Today · High · Arjun Mehta"). A `line` is one text line that truncates:
    * avatars inside it are hidden, and a value that renders nothing, `""` or `"—"` is dropped with
-   * its dot. It pairs well with `mergedRender` (return `null` to drop a value).
+   * its dot. It pairs well with `mergedRender` (return `null` to drop a value). At a phone's width a
+   * comfortable list with no checkboxes starts its rows on the page's edge and lets the line run to
+   * two before its ellipsis.
    * @default "stack"
    */
   mergedLayout?: "stack" | "line";
@@ -1895,6 +1899,9 @@ export function DataList<T>({
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
   const lineLayout = compactLine ? "line" : mergedLayout;
+  // The `line` list a phone shows edge to edge, its folded values as running text: not a compact
+  // row (one line by definition), nor a list whose checkbox column sets its own inset.
+  const phoneLine = lineLayout === "line" && !compactLine && !selectable;
   const loadingStatusId = React.useId();
   const hiddenHintId = React.useId();
   const sortHintId = React.useId();
@@ -2600,6 +2607,7 @@ export function DataList<T>({
                       // releases text — the line is kept out of that release, `SQUEEZE_CLASS`).
                       "flex-row flex-nowrap items-center gap-x-1 overflow-hidden whitespace-nowrap contain-inline-size [&_[data-slot=avatar]]:hidden"
                     : "flex-col gap-0.5",
+                  phoneLine && PHONE_LINE_WRAP_CLASS,
                 )}
               >
                 {mergedValues.map(({ merged, node }, mergedIdx) => (
@@ -2637,7 +2645,15 @@ export function DataList<T>({
                   >
                     {lineLayout === "line" && mergedIdx > 0 ? (
                       // `line`: a decorative dot before every value but the first.
-                      <span aria-hidden="true" className="me-1 shrink-0">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "me-1 shrink-0",
+                          // In running text it holds to the value before it; a line breaks after it.
+                          phoneLine &&
+                            "@max-[30rem]/data-list:me-0 @max-[30rem]/data-list:ms-1 @max-[30rem]/data-list:after:content-['_']",
+                        )}
+                      >
                         ·
                       </span>
                     ) : null}
@@ -3209,6 +3225,7 @@ export function DataList<T>({
             (singleColumn || variant === "sections") && [
               "[&_[data-slot=data-list-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
+              phoneLine && PHONE_LINE_EDGE_CLASS,
             ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
             // A long press selects: no text selection or link callout under the finger.
