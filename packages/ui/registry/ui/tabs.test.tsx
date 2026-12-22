@@ -7,7 +7,6 @@ import { expect, onTestFinished, test } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { DirectionProvider } from "./direction";
-import { RouteTabs } from "./route-tabs";
 
 /**
  * Index a collection and prove the element is there. The package runs with
@@ -321,16 +320,6 @@ test("line tabs stand at the start, as wide as their words, over a full-width ba
       <Tabs defaultValue="a" data-testid="tabs">
         <TabsList variant="line">{triggers}</TabsList>
       </Tabs>
-      <RouteTabs
-        data-testid="route"
-        label="Connections"
-        variant="line"
-        currentHref="/a"
-        tabs={[
-          { href: "/a", label: "Notes" },
-          { href: "/b", label: "Transcript" },
-        ]}
-      />
       <Tabs defaultValue="a" orientation="vertical" data-testid="vertical">
         <TabsList variant="line">{triggers}</TabsList>
       </Tabs>
@@ -347,12 +336,10 @@ test("line tabs stand at the start, as wide as their words, over a full-width ba
       ),
     };
   };
-  for (const id of ["tabs", "route"]) {
-    const { list, tabs } = boxes(id);
-    expect(list.width).toBeCloseTo(600, 0);
-    expect(tabs[0]!.left - list.left).toBeLessThan(8);
-    expect(tabs[1]!.right - list.left).toBeLessThan(220);
-  }
+  const line = boxes("tabs");
+  expect(line.list.width).toBeCloseTo(600, 0);
+  expect(line.tabs[0]!.left - line.list.left).toBeLessThan(8);
+  expect(line.tabs[1]!.right - line.list.left).toBeLessThan(220);
   // A vertical list's tabs still share its width.
   const { tabs } = boxes("vertical");
   expect(tabs[0]!.width).toBeCloseTo(tabs[1]!.width, 0);

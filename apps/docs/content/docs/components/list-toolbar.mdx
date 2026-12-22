@@ -74,7 +74,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 ```
 
 Every list, table and settings table gets the same rows under its title. **Scope tabs** (`tabs`:
-`Tabs`, `RouteTabs` or a table's `ViewTabs`) get their own row first, and fold into a dropdown on
+`Tabs`, `ScopeTabs` or a table's `ViewTabs`) get their own row first, and fold into a dropdown on
 their own when they do not fit. Then the **toolbar row**: the search at the start (left), and at the
 end, in this order, a state button (`state`, a table's "Save view"), the edit group (`edit`,
 undo/redo, then a divider) and the tool cluster — **Filter · Sort · Layout · Display · ⋯**. Display
@@ -108,7 +108,7 @@ holds a primary; a record page's or a form's main action sits in the content, be
 | -------------------------------------------------- | ------------------------------------------- |
 | Which tools a page has, their values and defaults  | Host                                        |
 | Measuring the row and the collapse order           | `ListToolbar`                               |
-| Folding scope tabs into a dropdown (own row)       | `TabsList overflow="menu"` (also RouteTabs) |
+| Folding scope tabs into a dropdown (own row)       | `ScopeTabs`                                 |
 | Sort and Layout inside Display once folded         | `ListToolbar` → `DisplayMenu` (context)     |
 | Undo/redo inside ⋯ once folded                     | `ListToolbar` → `ListToolbarMenu` (context) |
 | Filter counts                                      | `FilterRow` (or `filter.count`)             |

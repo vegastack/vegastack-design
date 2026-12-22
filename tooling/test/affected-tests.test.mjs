@@ -45,12 +45,6 @@ describe("affected component closure", () => {
       "attachment",
       // block-view draws a fence's source with the code panel (B.2).
       "block-view",
-      // chat-composer's text is a TextEdit (and composer's, its new name).
-      "chat-composer",
-      // chat-message-parts reads answers and chat-user-bubble the person's Markdown through a
-      // MarkdownView (agent chat ground up, Ph6).
-      "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       "composer",
@@ -84,13 +78,11 @@ describe("affected component closure", () => {
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
       // side-chat reads through MarkdownView and ThreadMessage (DS-7).
-      "side-chat",
       // TextEdit's read view is a MarkdownView (2026-09-27).
       "source-list",
       // source-mark's card lists sources with SourceList (DS-7).
       "source-mark",
       // svg-block draws its source with BlockView inside a ThreadBlock (DS-7).
-      "svg-block",
       "svg-image",
       "text-edit",
       // thread-message reads its text through a MarkdownView (DS-7).
@@ -101,7 +93,6 @@ describe("affected component closure", () => {
     expect(result.componentTestFiles).toEqual([
       "packages/ui/registry/ui/attachment.test.tsx",
       "packages/ui/registry/ui/block-view.test.tsx",
-      "packages/ui/registry/ui/chat-user-bubble.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
       "packages/ui/registry/ui/composer.test.tsx",
       "packages/ui/registry/ui/draft-block.test.tsx",
@@ -114,11 +105,11 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
-      "packages/ui/registry/ui/side-chat.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
       "packages/ui/registry/ui/source-mark.test.tsx",
       "packages/ui/registry/ui/svg-image.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
+      "packages/ui/registry/ui/thread-message.test.tsx",
       "packages/ui/registry/ui/update-stream.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
@@ -133,9 +124,6 @@ describe("affected component closure", () => {
       "bubble",
       // chart-card's preview shows a chart's provenance with SourceList.
       "chart-card",
-      "chat-composer",
-      "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       "composer",
@@ -181,11 +169,9 @@ describe("affected component closure", () => {
       "record-overview",
       // resource-pill's and source-list's previews read answers through a MarkdownView (Ph8).
       "resource-pill",
-      "side-chat",
       "sortable-list",
       "source-list",
       "source-mark",
-      "svg-block",
       "svg-image",
       "text-edit",
       "thread-message",
@@ -208,10 +194,6 @@ describe("affected component closure", () => {
     expect(result.affectedItems).toEqual([
       "attachment",
       "block-view",
-      "chat-composer",
-      // chat-user-bubble copies the person's message with CopyButton (Ph6).
-      "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       "composer",
@@ -252,12 +234,10 @@ describe("affected component closure", () => {
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",
-      "side-chat",
       "source-list",
       "source-mark",
       // status-pages-01's error page copies its reference with CopyButton (DS-60).
       "status-pages-01",
-      "svg-block",
       "svg-image",
       "terminal",
       // text-edit's code-block node view carries the copy affordance.
@@ -288,11 +268,6 @@ describe("affected component closure", () => {
     expect(result.affectedItems).toEqual([
       "attachment",
       "block-view",
-      "chat-composer",
-      // chat-message-parts reads answers and chat-user-bubble the person's Markdown through a
-      // MarkdownView (agent chat ground up, Ph6).
-      "chat-message-parts",
-      "chat-user-bubble",
       "code-block",
       "comments",
       "composer",
@@ -323,10 +298,8 @@ describe("affected component closure", () => {
       "record-brief",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
-      "side-chat",
       "source-list",
       "source-mark",
-      "svg-block",
       "svg-image",
       "text-edit",
       "thread-message",

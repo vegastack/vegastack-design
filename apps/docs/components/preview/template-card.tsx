@@ -9,7 +9,7 @@ import {
   MeetingScene,
   SchedulerScene,
   TrackerScene,
-} from "../../../../packages/ui/registry/blocks/make-01/components/template-scenes";
+} from "../../../../packages/ui/registry/blocks/start-page-01/components/template-scenes";
 
 /** A row of starters: one stage height and tone, scenes from real parts; point at one for its background fill. */
 export function templateCard(): ReactNode {

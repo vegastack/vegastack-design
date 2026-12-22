@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from "react";
-import Make01Page from "../../../../packages/ui/registry/blocks/make-01/page";
+import Make01Page from "../../../../packages/ui/registry/blocks/start-page-01/page";
 import { Wrapper } from "./wrapper";
 
 /** The Make start page: the hero over "Start from a template". */

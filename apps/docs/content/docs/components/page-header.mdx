@@ -180,7 +180,7 @@ The tabs and the toolbar stay on the page's edge, under the mark, in line with t
   mark={<PlaceIcon kind="space" size="lg" hue="blue" />}
   title={space.name}
   meta={<span>Private · 6 members</span>}
-  tabs={<RouteTabs label="Space sections" tabs={tabs} />}
+  tabs={<ScopeTabs label="Space sections" items={items} />}
 />
 ```
 
@@ -193,7 +193,7 @@ no `actions` either: its main button is the toolbar's `primary`. The header keep
 description, meta and ⓘ (see [Lists and tables](/docs/foundations/list-toolbar)).
 
 `tabs` is for a **record page**'s content tabs and a settings page's sub-page route tabs
-(`RouteTabs overflow="menu"`, which folds on a phone instead of clipping).
+(`ScopeTabs` with links, which folds on a phone instead of clipping).
 
 <ComponentPreview
   name="pageHeaderTabs"

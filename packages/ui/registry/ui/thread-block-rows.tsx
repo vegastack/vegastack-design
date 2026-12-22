@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.186.0 sha256-G1PAf5BRHDfDZtJy0fEiaEmovy4gRpD5XqX/0kKj4AE=
+// @vegastack thread-block@0.186.0 sha256-irGNvqLq6C4fNZpKfRvEOPhtn0v28Pk9oMDKDXOmokI=
 
 "use client";
 
@@ -1371,10 +1371,5 @@ export {
   threadStateWords,
 };
 // The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).
-/**
- * @deprecated Renamed `ThreadBlockGroup` (DS-2.9); retires in R2.
- * @example <ThreadBlockGroup summary="Worked for 41s">…</ThreadBlockGroup>
- */
-export const ChatGroup = ThreadBlockGroup;
 /** @deprecated Renamed `formatThreadDuration` (DS-2.9); retires in R2. */
 export const formatChatDuration = formatThreadDuration;

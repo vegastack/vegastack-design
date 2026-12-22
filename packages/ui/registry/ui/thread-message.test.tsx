@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { UserBubble } from "./chat-user-bubble";
 import { InlineChipProvider } from "./inline-chip";
 import { DraftBlock } from "./draft-block";
 import { DiffView } from "./diff-view";
@@ -12,70 +11,12 @@ import { MessageActivityNote } from "./message-parts";
 import { MiniThread } from "./mini-thread";
 import { MemoryGroup } from "./memory-group";
 import { RecordBrief } from "./record-brief";
-import { ChatRequestCard } from "./chat-request-card";
 import { ReviewSplit } from "../blocks/review-split-01/components/review-split";
 import {
   QuotedReplyChip,
   ThreadMessage,
   ThreadReplyActions,
 } from "./thread-message";
-
-const slot = (root: ParentNode, name: string) =>
-  root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
-
-test("Copy keeps the source; Edit and attached files call back", async () => {
-  const onEdit = vi.fn();
-  const onOpenFile = vi.fn();
-  const screen = await render(
-    <UserBubble
-      text="**hi**"
-      time="14:02"
-      onEdit={onEdit}
-      onOpenFile={onOpenFile}
-      files={[
-        {
-          url: "data:image/png;base64,iVBORw0KGgo=",
-          mediaType: "image/png",
-          filename: "shot.png",
-        },
-        {
-          url: "/api/files/2",
-          mediaType: "application/pdf",
-          providerMetadata: { vegastack: { filename: "brief.pdf" } },
-        },
-      ]}
-    />,
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Edit message" }));
-  expect(onEdit).toHaveBeenCalledOnce();
-  await userEvent.click(screen.getByRole("button", { name: "Open shot.png" }));
-  await userEvent.click(screen.getByRole("button", { name: "brief.pdf" }));
-  expect(onOpenFile).toHaveBeenCalledTimes(2);
-  await expect
-    .element(screen.getByRole("button", { name: "Copy message" }))
-    .toBeInTheDocument();
-  expect(slot(screen.container, "user-bubble-actions")!.textContent).toContain(
-    "14:02",
-  );
-});
-
-test("a link below the fold opens the message when it takes focus", async () => {
-  const text = [
-    ...Array.from({ length: 20 }, (_, i) => `Line ${i + 1}`),
-    "[the brief](https://example.com/brief)",
-  ].join("\n\n");
-  const screen = await render(<UserBubble text={text} />);
-  await expect
-    .element(screen.getByRole("button", { name: "Show more" }))
-    .toBeInTheDocument();
-  screen
-    .getByRole("link", { name: /the brief/ })
-    .element()
-    .focus();
-  await expect
-    .element(screen.getByRole("button", { name: "Show less" }))
-    .toBeInTheDocument();
-});
 
 test("a restricted mention leaves a message's Copy and a quote's text only as its kind and opaque token", async () => {
   const write = vi
@@ -90,7 +31,6 @@ test("a restricted mention leaves a message's Copy and a quote's text only as it
         state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
       }}
     >
-      <UserBubble text={text} />
       <ThreadMessage author={{ name: "Asha" }} side="own" text={text} />
       <ThreadReplyActions text={text} />
       <QuotedReplyChip
@@ -255,18 +195,6 @@ test("every part that shows a person's or an agent's Markdown as plain text show
         state="generating"
         // A link still arriving whose label holds an escaped `\[@`: nothing of it shows yet.
         text={"Then [@Secret plan \\[@pl"}
-      />
-      <ChatRequestCard
-        data={{
-          interactionId: "i1",
-          kind: "slack__send_message",
-          title: "Message #sales",
-          quote: text,
-          state: "open",
-          offer: { choices: [{ id: "once", label: "Allow once" }] },
-        }}
-        agent={{ name: "William" }}
-        onAnswer={async () => {}}
       />
       <ReviewSplit
         summary={[text]}

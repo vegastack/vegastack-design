@@ -1,4 +1,4 @@
-// @vegastack question-card@0.186.0 sha256-0bfXySnopiftGdRpbcu6MA5MO5YK3NgPDJR7zcr/g0w=
+// @vegastack question-card@0.186.0 sha256-ze0ivrMy5UiEkWtX2GOFy6bPp2bFwRxT7eeKhr5BnUI=
 
 "use client";
 
@@ -9,7 +9,7 @@ import { Check, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuestionOptionRow } from "@/components/ui/question-option-row";
 import { Textarea } from "@/components/ui/textarea";
-import { ChatGroup } from "@/components/ui/thread-block-rows";
+import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 
 /* ------------------------------------------------------------------------------------------------
  * QuestionCard — an agent asking the person to choose (decision 49): transparent with a hairline,
@@ -990,9 +990,9 @@ function QuestionLine({
       {total === 1 ? (
         line(data.questions[0]!)
       ) : (
-        <ChatGroup summary={`Answered ${total} questions`}>
+        <ThreadBlockGroup summary={`Answered ${total} questions`}>
           {data.questions.map((question) => line(question, question.prompt))}
-        </ChatGroup>
+        </ThreadBlockGroup>
       )}
     </div>
   );

@@ -9,8 +9,13 @@
 - `ListPageHeader` → `PageHeader` with `toolbar` and `tabs`.
 - `MiniFaces` → `MiniList` with `from` on each item.
 - `get-app-01` → `download-01`.
+- `RouteTabs` → `ScopeTabs` with links.
+- `ActionListEmpty` (record details) → `<Empty tier="inline">`.
+- The key names re-exported from `shortcuts` → import them from `shortcut-keys`.
+- The old names of the renamed parts, published beside the new ones until every project had moved: `chat-composer`, `chat-skeleton`, `chat-chip`, `chat-work-log`, `chat-subagents`, `chat-task-list`, `chat-message-parts`, `identity-mark`, `identity-mark-picker`, `meeting-icon`, `touchpoint-item`, `status-picker`, `svg-block`, `shell-assistant`, `record-aside`, `agent-name-lazy`, `respond`, `data-cells`, `status-icon`, `filter-bar-managed`, `basis-badge`, `cohort-grid`, `interaction-summary`, `change-line`, `context-ring`, `context-panel`, `picker-panel`, `global-bar` and `make-01`. `npx vegastack-design rename` moves a project over.
+- Replaced parts: `ask-card` and `chat-request-card` → `RequestCard`; `chat-question-card` → `QuestionCard`; `chat-plan-card` → `PlanCard`; `chat-user-bubble` → `ThreadMessage`; `request-status-chip` → `StatusChip`; `digest-group`, `tool-permission-list`, `routine-row` and `side-chat` had no user left.
 - `StatEmpty` → `<Empty tier="inline" title="No connection" />`; `EmptyHeroMark` → `Empty` with `art`.
 - `useOverflowFold` → `useOverflow({ fold: true })`; the `accent` module → `accent-scope`.
-- In `thread-block` and `thread-block-rows`: `ChatRow`, `ChatRowProps` and `ChatGroupProps` → `ThreadBlockRow`, `ThreadBlockRowProps` and `ThreadBlockGroupProps`. `chat-card`'s own parts of the same names stay.
+- In `thread-block` and `thread-block-rows`: `ChatRow`, `ChatGroup` and their props → `ThreadBlockRow` and `ThreadBlockGroup`. `chat-card`'s own parts of the same names stay.
 - `PreviewCard` no longer re-exports `MiniStages`: import it from `mini-stages`.
 - Props that drew nothing: `lift` on `Card` and `PreviewCard`, `quickActions` on `HomeFrame`, `mark` on `WorkList`, `icon` and `mark` on `InboxEmpty`, `icon` on `DataList`'s `noResults` and on a Board lane's `empty`, and `defaultOpen` on `RecentStrip`.

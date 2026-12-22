@@ -305,7 +305,6 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/text-edit.tsx",
   "ui/template-editor.tsx",
   // ChatComposer's card is a `data-field-group` framing a `framed` TextEdit, which draws no border.
-  "ui/chat-composer.tsx",
   "ui/composer.tsx",
   // The same card's surface (a lib of its own), shared by CommentComposer without ChatComposer.
   "lib/composer-surface.ts",

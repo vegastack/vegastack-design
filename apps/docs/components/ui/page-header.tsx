@@ -1,4 +1,4 @@
-// @vegastack page-header@0.186.0 sha256-EB/zkcZ24SilW4XDzv8LATzhJGl13NMUxfjFEa5TO+o=
+// @vegastack page-header@0.186.0 sha256-Ejy+eu3T47bgAJME+pWV3qf+yna41mYe0+F7MiyMKtM=
 
 "use client";
 
@@ -208,7 +208,7 @@ export interface PageHeaderProps extends Omit<
  *
  * @example
  * // A space: its mark beside the title, its tabs on the page's edge
- * <PageHeader mark={<PlaceIcon kind="space" size="lg" icon={space.icon} />} title={space.name} tabs={<RouteTabs … />} />
+ * <PageHeader mark={<PlaceIcon kind="space" size="lg" icon={space.icon} />} title={space.name} tabs={<ScopeTabs … />} />
  *
  * @example
  * // With breadcrumb, back button and actions

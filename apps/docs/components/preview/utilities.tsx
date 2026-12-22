@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { useViewTransition } from "@/components/ui/use-view-transition";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
-import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
+import { WorkLog, type ChatPart } from "@/components/ui/work-log";
 import { pageDensityProps } from "@/lib/page-layout";
 
 /* ----------------------------------------------------------------------------
@@ -31,6 +31,22 @@ const LIVE_DEMO_STATES: { id: LiveDemoState; label: string }[] = [
   { id: "done", label: "Done" },
 ];
 
+const LIVE_DEMO_PARTS = (done: boolean): ChatPart[] => [
+  {
+    type: "dynamic-tool",
+    toolName: "search",
+    toolCallId: "search",
+    state: done ? "output-available" : "input-available",
+    callProviderMetadata: {
+      vegastack: {
+        kind: "search",
+        live: "Searching the web for TM-21 data",
+        verb: "Searched the web for TM-21 data",
+      },
+    },
+  },
+];
+
 /** MOT-19: the live line's words sweep while it thinks or works and settle when it's done. */
 export function shimmerLive(): ReactNode {
   const [state, setState] = useState<LiveDemoState>("thinking");
@@ -50,20 +66,13 @@ export function shimmerLive(): ReactNode {
         ))}
       </div>
       <div className="w-full max-w-120 ps-6" data-slot="shimmer-live-demo">
-        {state === "done" ? (
-          <WorkSummary
-            summary="Worked for 41s · searched 3 times, opened 4 sites"
-            open={false}
-          />
-        ) : state === "thinking" ? (
-          <LiveLine words="Thinking" waiting agentName="Scout" />
-        ) : (
-          <LiveLine
-            words="Searching the web for TM-21 data"
-            steps={3}
-            agentName="Scout"
-          />
-        )}
+        <WorkLog
+          parts={state === "thinking" ? [] : LIVE_DEMO_PARTS(state === "done")}
+          live={state !== "done"}
+          summary="Searched 3 times, opened 4 sites"
+          open={false}
+          agentName="Scout"
+        />
       </div>
     </Wrapper>
   );
