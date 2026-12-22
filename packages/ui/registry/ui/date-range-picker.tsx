@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.186.0 sha256-WCW4oItwFLA48SRstt7Q/iAU34/u3ioQXA+RmiVpiWw=
+// @vegastack date-picker@0.188.0 sha256-gegb3mH0NOp1H7FprTVaFvEDJaErKhCRFRxpPTFEp08=
 
 "use client";
 

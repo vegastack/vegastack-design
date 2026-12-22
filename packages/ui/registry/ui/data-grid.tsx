@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.186.0 sha256-uswskDb/qUXrgk1TjOsEJ7Ww4Ln7/b10rT7+mx9bGlk=
+// @vegastack data-grid@0.188.0 sha256-jE0TSify0t8GQVh1oMDkoXPwcValZN7CS/t8SsiUbXY=
 
 "use client";
 

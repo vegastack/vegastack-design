@@ -1,4 +1,4 @@
-// @vegastack composer-surface@0.185.0 sha256-1tRiHWlH28xczy3zOQR5ReTgg24GGZ/UheXsAKOG4vE=
+// @vegastack composer-surface@0.188.0 sha256-l5JuB+mhkCYgjFvIMTWIsTewEZJJv56MITmI9UXV19I=
 
 import { cva } from "class-variance-authority";
 

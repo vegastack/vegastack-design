@@ -1,4 +1,4 @@
-// @vegastack download-01@0.186.0 sha256-+JN3t4i5Kh1GMWfOLkOJDrTb82T6I9DVmKUyqCjGO3o=
+// @vegastack download-01@0.188.0 sha256-+Dlp2qR4Uz2uPB/1daeeKfHRmG4nWPPQnblv3su8n0U=
 
 "use client";
 

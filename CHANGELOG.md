@@ -9,6 +9,168 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.188.0] — December 22, 2026
+
+<!-- assembled from 11 changesets: 9c3b1832034f -->
+
+### 🧩 New components
+
+- **One phone-width page header.** `ShellTopBar` floats at phone width: no ground, no hairline. `ShellTopBarStart` (new) is one glass circle for the menu or the way back, `ShellTopBarActions` (new) puts the slots after the title in one glass capsule, and the title is centred. `phone="root"` keeps the page's own large title; `phone="pushed"` makes the bar's title the page's, and its `PageHeader` hides its own. `ShellColumnSwitch` without children is the menu glyph. Tokens: `chrome-float` (utility), the edge, light and drop of a floating piece of phone chrome.
+
+  **The same thing looks the same everywhere**
+
+  - `module-icons` (new lib): `MODULE_ICONS` and `MODULE_TONES`, one icon and one hue per module for the rail, the column, the tab bar, the drawer and the command palette.
+  - `Logo` sits on one soft tile in light and dark, with the mark's dark-surface file in dark: no white squares.
+  - `Empty tier="compact"` is the drawn empty at a menu's size; `CommandEmpty` makes room for it.
+  - A thread's status word takes the shared status ink, so "Done" is green in its header too.
+  - Docs: list rows say when with `RelativeTime`'s one ladder; every palette row starts with a tinted tile, a logo or a face.
+
+  **Move your bar.** Wrap the slots after `ShellTopBarTitle` in `ShellTopBarActions`, and put the menu or back button in `ShellTopBarStart`.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+- **Small things the pages asked for.**
+
+  - `FormDialog`: `noValidate` leaves checking to the app.
+  - `DataList` takes `trailingHeader`, the visible heading over `trailing` ("Updated"). On a phone a section's label lines up with its rows.
+  - `VersionList layout="line"`: one line per version, for a small menu.
+  - `KpiGrid narrow="pair"`: two tiles a row on a phone, sparklines kept.
+  - `SettingsMatrix` rows take `cells`, a control beside a switch.
+  - `AvatarPicker` takes `buttonLabel` ("Edit photo") and a 96px `2xl` size; `ConnectionIcon` takes `size="lg"` (32px).
+  - `Logo`: a service known by name sits on the soft tile in dark too; only a company's own icon keeps the light ground.
+  - `Thumbnail`: an image that failed before the page was interactive shows its fallback instead of staying blank.
+  - `Illustration`: a drawing with `animate` keeps its accent colour; it was black on the status pages.
+  - `NavTree` shows its current row by moving only its own scroller, never the page around it.
+  - `ItemTitle lines={2}` clamps at two lines.
+  - `RoundAction`'s circle shows on a card, `SelectionBar`'s × holds the bar's end on a phone, a linked title in `ReviewBlock` starts where the others do, and a sortable heading sits over its column in an inset list.
+    [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+- **`RoundAction`.** One of the few things a person does most with a record, as an icon on a round ground with its word under it: Call, Message, Email and Log under a contact's name. A button, or a link with `href`.
+
+  **A drawer on a phone is the phone app's sheet.** Below 640px a `Drawer`, and so a `ResponsiveDialog` or `FormDialog`, has the short grab handle, the rounder corner, the × at the start in a 44px target, the title centred at the phone's size, and full-width capsules in the footer: Cancel in quiet grey above, the action last. A long title wraps, a header's own actions stay at its end, and at 200% text the title goes under them. Nothing to set, and nothing changes from 640px up. An `avatar` or agent face written before the `DrawerTitle` stands beside the name and the line under it, with no wrapper. A `DrawerFooter` needs no wrapper and no layout of yours: drop any `className` that forces it into a row, or the capsules stay side by side on a phone (in the web app, `connection-sheet` and `drawer-layout`'s `DRAWER_FOOTER_CLASS`).
+
+  **What the app's pages asked for**
+
+  - `CommentThread focusReply` and `CommentStream replyTo` open the reply with the caret in it, once; never on a touch screen or while the person is typing somewhere else.
+  - `RecordHeader` takes a `mark` (a company's logo, a contact's face) beside the title, and its own lines as children.
+  - `trailingColumn()` is a `DataList`'s last column with a header, a sort and `quickActions` before the ⋯. `headerHidden` keeps a list's headers for assistive technology only.
+  - `ShareDialog peopleRows` shows an open space as one row with its people's faces, and a private project's people with a tick each.
+  - `Transcript lineAside` and `lineAction` put comments beside the lines they are on, and the action that starts one.
+  - `SelectionBar count={null}` reads "All matching selected". `ReviewBlock state="discarding"`. `SpacePicker` items take a `note`. `Logo` has a 48 size.
+    [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+- **Parts and props no app uses are gone.** Each had a replacement for at least one release. Run `npx vegastack-design rename --map r1` and `--map r2` before deleting the old files.
+
+  **A part your app kept may still import one.** `rename` now rewrites those too: files under `components/ui` that `components.owned.json` doesn't list are the app's own. An app-kept `icon-picker` is one. By hand it is two changes:
+
+  - `import { PickerPanel, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-panel"` → `import { PickerRow, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-row"`, with the same props.
+  - `[data-slot="picker-panel"]` → `[data-slot="picker-row"]`, where it looks up its search field. Without it, opening the picker no longer focuses the search.
+
+  **What went, and what replaces it**
+
+  - `Sheet` → `Drawer` with `swipeDirection="right"` (`--map r2`).
+  - `ListPageHeader` → `PageHeader` with `toolbar` and `tabs`.
+  - `MiniFaces` → `MiniList` with `from` on each item.
+  - `get-app-01` → `download-01`.
+  - `RouteTabs` → `ScopeTabs` with links.
+  - `ActionListEmpty` (record details) → `<Empty tier="inline">`.
+  - The key names re-exported from `shortcuts` → import them from `shortcut-keys`.
+  - The old names of the renamed parts, published beside the new ones until every project had moved: `chat-composer`, `chat-skeleton`, `chat-chip`, `chat-work-log`, `chat-subagents`, `chat-task-list`, `chat-message-parts`, `identity-mark`, `identity-mark-picker`, `meeting-icon`, `touchpoint-item`, `status-picker`, `svg-block`, `shell-assistant`, `record-aside`, `agent-name-lazy`, `respond`, `data-cells`, `status-icon`, `filter-bar-managed`, `basis-badge`, `cohort-grid`, `interaction-summary`, `change-line`, `context-ring`, `context-panel`, `picker-panel`, `global-bar` and `make-01`. `--map r1` moves a project over.
+  - Replaced parts: `ask-card` and `chat-request-card` → `RequestCard`; `chat-question-card` → `QuestionCard`; `chat-plan-card` → `PlanCard`; `chat-user-bubble` → `ThreadMessage`; `request-status-chip` → `StatusChip`; `digest-group`, `tool-permission-list`, `routine-row` and `side-chat` had no user left.
+  - `ComposerAgent` → `ComposerMeta`'s `agent`; `MessageActions` and `ThreadReplyActions` → `ReplyRow`; `maxLines` on `ThreadMessage` → `clampLines`.
+  - `StatEmpty` → `<Empty tier="inline" title="No connection" />`; `EmptyHeroMark` → `Empty` with `art`.
+  - `useOverflowFold` → `useOverflow({ fold: true })`; the `accent` module → `accent-scope`.
+  - In `thread-block` and `thread-block-rows`: `ChatRow`, `ChatGroup` and their props → `ThreadBlockRow` and `ThreadBlockGroup`. `chat-card`'s own parts of the same names stay.
+  - `PreviewCard` no longer re-exports `MiniStages`: import it from `mini-stages`.
+  - Props that drew nothing: `lift` on `Card` and `PreviewCard`, `quickActions` on `HomeFrame`, `mark` on `WorkList`, `icon` and `mark` on `InboxEmpty`, `icon` on `DataList`'s `noResults` and on a Board lane's `empty`, and `defaultOpen` on `RecentStrip`.
+    [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+### 🔧 Changed components
+
+- **A phone menu's corner and shadow come from one place.** `--drawer-shadow` joins `--drawer-radius` (44px) and `--drawer-scale`: the `shadow-drawer` utility and Dart's `DesignShadows.drawer` both read it, and dark draws the hairline. A page that moves aside over its menu uses these instead of values of its own.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+- **A page loads only the drawing it shows.** `Illustration`, and with it `Empty` and `PageHeader art`, used to bring all 33 drawings into every page that named one. Each is now a file of its own, loaded the first time it is drawn: in the HTML when the server renders it, and with its space kept until it arrives in the browser, so nothing moves. `illustrationArt(name)` now returns a promise of the drawing.
+
+  `Empty`'s description balances its lines; the base style of a paragraph was winning.
+
+  A `Drawer` opened from another dims the one behind it, as a dialog does. A side drawer or a dialog opens on its first field also when a control before it is switched off: focus used to fall back to the page.
+
+  The `status-pages-01` block matches the app's status pages: a lost page, a closed door and a torn page, drawn on once, "Couldn’t load this page", and `report` for a way to report the error.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+- **`Skeleton` is valid inside text.** It is a `<span>` drawn as a block, not a `<div>`: inside a `<p>` the browser moved the `<div>` out of the paragraph and React failed to hydrate (error #418). Sizes and classes you pass still win; a ref typed for a `div` becomes one for a `span`.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+- **A tile's glyph keeps its size and colour wherever the tile stands.** A button, a menu row or an `ItemMedia` around an `IconTile`, `FileTile`, `PlaceIcon` or `PersonAvatar` resized the glyph and greyed it. Chinese, Japanese and Korean initials stay on one line.
+
+  `ChoiceCard`'s check stays round inside a `Field`; a link in a `PropertyValue` lines up with the text above it; `VersionList` keeps "Named only" at the end when its heading is hidden.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.48.0`** (was `0.47.1`).
+- **`@vegastack/design`** → **`0.48.0`** (was `0.47.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.187.0 → 0.188.0.
+
+### 🐛 Fixed
+
+- **`TextEdit` keeps words its host couldn't save.** `onCommit` may return the save: `false`, a rejection or a throw leaves the text uncommitted, so the next blur, hide, unmount or `flush()` hands it over again, and a new `value` waits rather than replace it. An older answer never settles newer words. Returning nothing works as before. When the app keeps or drops refused words itself, it calls `markSaved()`: do that before a Discard that remounts the editor, or closing it hands them over once more. A failed save is also reported, once (`reportError`).
+
+  **Who must pass `TextEdit recordId`.** Any host that returns its save and shows one record after another in the same editor, without a `key` per record: a side panel, a next/previous page. A new id ends the last record's edit under its own `onCommit` and starts clean, so refused words never reach another record and a save that never answers holds nobody up. Pass it too when `onCommit` carries something that changes, such as a version: without it, refused words go back to the `onCommit` that refused them. A draft that can give way to another record needs an id of its own.
+
+  **One time in list rows.** `Inbox`, `AgentPanel` and `PeopleStrip` read `RelativeTime`'s ladder (now · 5m · 3h · Yesterday · Mon · 15 Dec · 15 Dec 2025). `RelativeTime format="minimal"` now reads the same and is deprecated: drop it. For how long something has waited, use `Duration`.
+
+  **Rows alike but for their time keep the clock.** `RelativeTime clock`, and `formatRelativeLadder(at, { clock: true })`, read 14:00 · Yesterday, 14:00 · Mon, 14:00 · 15 Dec, 14:00 · 15 Dec 2025, 14:00 once an hour has passed, in the reader's own clock, and are spoken in full. `VersionList` uses it, so two versions from one day are told apart; pass it for an automation's runs too.
+
+  **What the app can delete**
+
+  - `ThreadJumpToLatest` takes `atBottom` and `scrollToBottom` straight from `useStickToBottom`: no `data-active`, `inert`, `tabIndex`, position classes, `onClick` or `MessageScrollerProvider` of your own. It stands over a `ComposerDock` at any depth in it.
+  - `ComposerDock` finds what scrolls it each time, so it needs no `key` when the thread moves between a panel and the page.
+  - `ReviewBlock layout="list"` takes `barContainer`, the page's own column: the bar stands at that column's foot, last on the page, with no layout from you. `data-slot="review-block-bar"` stays on what sticks, so a rule that lifts it over the phone's tab bar still does.
+
+  **Smaller**
+
+  - A toast never covers an open sheet's buttons, nor the discard question's: it stands above the sheet, or above its footer when there is no room, and follows when the phone's keyboard lifts it.
+  - `ThreadMessage` draws its actions with `ReplyRow`, and `ReplyRow`'s icons have tooltips. A message's copy button is named "Copy", as a reply's is. `ThreadStatusWords` stands 8px after the title in a breadcrumb.
+  - `TableOfContents`: a long heading takes two lines before it is cut.
+  - `DataList`: a phone list of files no longer scrolls sideways at 200% text, with its checkboxes shown.
+
+  **Fixes from the batch's review**
+
+  - `--shell-topbar-height` is the phone bar's 56px at phone width too, so a page sized by it no longer runs 8px long. `ShellColumnHeader` follows it. Setting the token still sets both.
+  - `FormDialog`: while `pending`, the ways out work as before (`dirty` asks first); only a second submit is blocked, so a save that never answers traps nobody.
+  - `Transcript lineAction`: once pressed, the line's button stays mounted, so a popover opened beside it keeps its place and gives the focus back.
+  - `FileChip`: a chip nobody can press copies its whole name ("report.final.pdf"), and a page search finds it.
+    [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+- **Faults from the live review, fixed at the part.**
+
+  - **Escape in a closed picker** (`ComboboxInput`, `ComboboxChipsInput`, and so `AddressInput`'s country) no longer erases the value or every chip, and it reaches the dialog around it. The × clears. Escape on an open list still closes it and drops typed, unpicked text.
+  - **A picker's list** is at least 14rem wide, so a list under a narrow field shows its labels whole; a very long country name wraps. It is never wider than the room it has: on a phone a searchable `Select` with long names widened the page to 1560px. With `wrap`, a name above a description wraps instead of being cut at one line.
+  - **`FieldAction` after the control**, straight in the `Field`, draws at the end of the label's row and follows the control in the tab order: Email, Password, then "Forgot password?". The Login block does this.
+  - **`PageHeader`** titles take up to two balanced lines (`titleLines` is `2` by default, was `1`). The new `mark` puts a space's tile beside the title while the tabs stay on the page's edge.
+  - **`RecordHeader`** titles stop at two lines, and its actions wrap instead of running off a phone at large text.
+  - **`ListToolbar`** measures at the reader's text size, and when everything is folded and the row is still too narrow the primary button takes a line of its own.
+  - **`RecordOverview`** starts on the page's edge instead of centring its column.
+  - **`SignedOutMoment`** centres its drawing on a wide window and draws it larger; a class-order fault had left it small, at the top left.
+  - **`ShellBottomBar`** items keep a longer label whole at large text, and a `MediaCard`'s meta takes up to three lines.
+  - **`DataList`** at a phone's width: rows start on the page's edge and the ⋯ ends on it, stacked or `line`, with or without checkboxes; a `line` list's meta line runs to two lines. A long `FileChip` no longer scrolls the list sideways and hides the ⋯.
+  - **`FileChip`** short of room drops its size first (it stays in the accessible name), then shortens the name before its extension: "Hyatt inst….csv".
+  - **`TextEdit`** dictation: a word typed into where two settled pieces of speech meet stays whole when ✕ takes the speech back.
+  - **`MediaDock`** is one row on a phone: play, time, waveform, length, speed. Its pins sit inside the bar instead of over the page's words, and `volume`'s slider keeps its 80px instead of pushing the waveform out.
+  - **`ChoiceCard`**: the chosen card is blue with a blue check; a disabled card no longer draws a stretched outline across itself.
+  - **`PlaceCard`** covers are a faint tint, and a space with no hue takes the blue one, never a grey.
+  - **`MilestoneList`**: the date stays at the row's end on a phone, and with a mouse the grip shows on the row under it.
+  - **`CommandDialog`** keeps a margin at every width; it touched both edges on a tablet.
+  - **`ContactValue`** breaks an email only in a property's value, so a truncated cell shows as much of it as fits.
+  - **`MetaStatus`** drops its dot with a reason that renders nothing, and a list's "Sorted by …" line shows only for a column whose header has words.
+
+  **Removed:** `SignedOutPanel greeting`. Every page outside the app has one title style; drop the prop.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
+### ⚠️ Breaking
+
+- **`Shell` no longer animates a page change.** Its `routeKey` prop is gone: delete it. The entrance faded a page that was already on screen, so every page change flashed white. A new page or its skeleton is now there at once.
+  [`0c9de9e`](https://github.com/VegaStack/vegastack-design/commit/0c9de9e)
+
 ## [0.187.0] — December 22, 2026
 
 <!-- assembled from 1 changeset: d6646919a1da -->

@@ -1,4 +1,4 @@
-// @vegastack page-editor-01@0.186.0 sha256-zWu7ZbjhZYW0VOZCfCG+R6cgrcVtQVutdJNxdpskCRk=
+// @vegastack page-editor-01@0.188.0 sha256-dAKcHGDne5obyldesajYZCUc0kYEu8K6eSpgMvWe6X8=
 
 import { PageEditor } from "./components/page-editor";
 import { ShellPage } from "@/components/ui/shell";

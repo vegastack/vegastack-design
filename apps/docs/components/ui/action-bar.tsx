@@ -1,4 +1,4 @@
-// @vegastack action-bar@0.186.0 sha256-CuS8cs1KNzdJSvGy2d5g1xWXZVVvnWI8n7GdGCKBRnw=
+// @vegastack action-bar@0.188.0 sha256-5GvxVJCqoGJMJ+NbWe9rMAAqj2XbA9jdpsBAoTl9bqQ=
 
 "use client";
 

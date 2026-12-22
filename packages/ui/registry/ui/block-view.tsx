@@ -1,4 +1,4 @@
-// @vegastack block-view@0.186.0 sha256-iaT6tbAxQiTtqfOa13OXKuYSzBCLnjdVwyrg9Zxy/lQ=
+// @vegastack block-view@0.188.0 sha256-ITTF2KyF/uKLmBFOZA8Z1Kbo/lyuZRByOuNXMPKtql8=
 
 "use client";
 

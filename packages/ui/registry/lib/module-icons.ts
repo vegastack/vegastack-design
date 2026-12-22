@@ -1,4 +1,4 @@
-// @vegastack module-icons@0.159.0 sha256-0xKdAs4lo3CA6sg84OJIMMOPhFrmEj3jqH4652RAXIw=
+// @vegastack module-icons@0.188.0 sha256-HDzmbw39gkvP89bbhj77QjmfmdH4akIW//3JHMqTbDI=
 
 import {
   Bot,

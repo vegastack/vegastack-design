@@ -1,4 +1,4 @@
-// @vegastack thread-skeleton@0.186.0 sha256-kxKPsMfQeXjX+65SDTK1B/LFfzXqIE1R4yMJgmgW560=
+// @vegastack thread-skeleton@0.188.0 sha256-Xt4Aha0Sj+08NcMJwysK4lgTzNA0taCnHYTGSIh7Li8=
 
 "use client";
 

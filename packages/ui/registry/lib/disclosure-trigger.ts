@@ -1,4 +1,4 @@
-// @vegastack disclosure-trigger@0.148.1 sha256-y8YcfWnrdu8xM+GrvPWNZzUe1exR90uLkThjDIydDwk=
+// @vegastack disclosure-trigger@0.188.0 sha256-APTQrdx9UsN+DTS0KdcCSBhHX58DV+7cjMNvDWG4+Bs=
 
 /**
  * disclosure-trigger — the ONE recipe for a ghost `Button` that expands and collapses a section in

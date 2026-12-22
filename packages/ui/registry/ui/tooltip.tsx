@@ -1,4 +1,4 @@
-// @vegastack tooltip@0.186.0 sha256-C9z2Ugt+onaC76cNwPBSkkI84pv4CkJzJMwk3qe514A=
+// @vegastack tooltip@0.188.0 sha256-NJiDZJ8FlQHB2ciqPBOJcv2Nv2Yrt0Go/FkWEWGXqng=
 
 "use client";
 
