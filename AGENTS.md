@@ -8,6 +8,8 @@ VegaStack's design system: shadcn `base-nova` (Base UI + Tailwind v4) with OKLCH
 
 Versions: ask, don't recall: `npm view @vegastack/design version` (consumers) and `node -p "require('./packages/design/package.json').version"` (this tree).
 
+For a new app or a refreshed mark, follow the [connection logo checklist](docs/connection-logos.md).
+
 ## Operator review policy
 
 <!-- operator-review-policy: codex-reviews -->
