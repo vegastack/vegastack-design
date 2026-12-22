@@ -2003,6 +2003,11 @@
       "family": "layout",
       "source": "Design refresh R2 batch 2 (sign-in, web #3469): the page lane's request of 2026-12-22",
       "rationale": "Upstream ships no frame for pages outside the app. The web's entry frame, moved here so web pages share one. No patch."
+    },
+    "signed-out-step-title": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of signed-out-frame (a step's title, which takes the focus) apart so the frame stays server-safe: the page lane's request of 2026-12-23"
     }
   }
 }
