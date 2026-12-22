@@ -1,4 +1,4 @@
-// @vegastack place-card@0.183.0 sha256-vod/8YuPe1kQ04AC1bCPw91PAx3FU28WyOKRrrVJ95w=
+// @vegastack place-card@0.183.0 sha256-VxVuEp5DIaZEIfiu2pNYNLRk5yZwBss449yUeDDn9nE=
 
 "use client";
 
@@ -20,6 +20,7 @@ import { ProjectRing } from "@/components/ui/project-ring";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { toast, UndoToast } from "@/components/ui/toast";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
  * PlaceCard — a space, as a card (decision 84): its `Cover` across the top, its
@@ -158,12 +159,16 @@ export function PlaceCard({
     onUndo,
   });
 
-  let title: React.ReactNode = <span className="min-w-0 truncate">{name}</span>;
+  let title: React.ReactNode = (
+    <TruncatedText className="min-w-0">{name}</TruncatedText>
+  );
   if (href !== undefined) {
     const linkProps = {
       href,
       "data-slot": "place-card-link",
       className: LINK_STRETCH,
+      // The link covers the card, so a pointer meets the link, never the words in it.
+      title: name,
       children: name,
     };
     title = linkRender ? (
@@ -234,6 +239,7 @@ export function PlaceCard({
       {description != null && description !== "" ? (
         <p
           data-slot="place-card-description"
+          title={typeof description === "string" ? description : undefined}
           className="mx-4 mt-1 line-clamp-2 text-small wrap-anywhere text-muted-foreground"
         >
           {description}
@@ -259,11 +265,11 @@ export function PlaceCard({
               ))}
             </span>
           ) : null}
-          <span className="min-w-0 truncate">
+          <TruncatedText className="min-w-0">
             {projectCount === 1 && projects[0]
               ? projects[0].name
               : `${projectCount} ${projectCount === 1 ? "project" : "projects"}`}
-          </span>
+          </TruncatedText>
         </div>
       ) : null}
       <div
@@ -271,7 +277,7 @@ export function PlaceCard({
         className="mt-auto flex h-12 min-w-0 items-center gap-2 px-4"
       >
         {members.length > 0 ? (
-          <span aria-hidden className="flex shrink-0 -space-x-1.5">
+          <span aria-hidden className="flex shrink-0 -space-x-1">
             {members.slice(0, 3).map((member, i) => (
               <PersonAvatar
                 key={member.id ?? i}

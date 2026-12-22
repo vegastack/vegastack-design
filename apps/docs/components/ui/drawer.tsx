@@ -1,4 +1,4 @@
-// @vegastack drawer@0.183.0 sha256-fIjujJd3X7Bv5QevpaJdcr3TtAvxBsyJt9pDH+1MysE=
+// @vegastack drawer@0.183.0 sha256-jTuzqDWuXF3HxSylLvL9742KIvLGkT/lJ0AEomydIxU=
 
 "use client";
 
@@ -11,10 +11,7 @@ import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
-import {
-  ConfirmDialog,
-  type ConfirmOptions,
-} from "@/components/ui/confirm-dialog";
+import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
 import { SectionHeader } from "@/components/ui/section-header";
 import { XIcon } from "lucide-react";
 
@@ -31,7 +28,33 @@ type DrawerContextProps = {
   phone: boolean;
   showSwipeHandle: boolean;
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
+  /** The host never said `dirty`: a pull that starts on a form's content must not close it. */
+  unguarded: boolean;
 };
+
+/**
+ * The unsaved-changes question, loaded only by a drawer with something to lose: every page has a
+ * drawer in its frame, and few ever ask. A load that fails is not kept: the next ask tries again.
+ * (A bundler that loads its own chunks fetches again; a browser keeps a failed native `import()` until
+ * the page reloads.)
+ */
+let questionLoad: Promise<
+  typeof import("@/components/ui/confirm-dialog").ConfirmDialog
+> | null = null;
+function loadQuestion() {
+  questionLoad ??= import("@/components/ui/confirm-dialog").then(
+    (module) => module.ConfirmDialog,
+    (error: unknown) => {
+      questionLoad = null;
+      throw error;
+    },
+  );
+  return questionLoad;
+}
+
+/** What a form holds an answer in: a drawer with one of these is a form. */
+const ANSWERS =
+  'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [aria-pressed]';
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -63,6 +86,8 @@ type DrawerDiscard = Partial<
  * Pass `dirty` while there are unsaved changes: Escape, a press outside, a swipe, the × and any
  * `DrawerClose` then ask "Discard changes?" first, and `onOpenChange` hears only a real close.
  * Closing it yourself (`open={false}` after a save) never asks, so make Cancel a `DrawerClose`.
+ * A form that never says `dirty` closes on a swipe only from its handle or its header: a pull that
+ * starts on its fields scrolls them, or does nothing.
  *
  * @example
  * <Drawer swipeDirection="right" open={open} onOpenChange={setOpen} dirty={dirty}>
@@ -84,7 +109,7 @@ function Drawer({
   snapPoints,
   swipeDirection = "down",
   defaultOpen = false,
-  dirty = false,
+  dirty,
   discard,
   narrow = "bottom",
   actionsRef,
@@ -97,8 +122,9 @@ function Drawer({
   showSwipeHandle?: boolean;
   /**
    * There are unsaved changes: every way of closing it from inside (Escape, outside press, swipe,
-   * the ×, a `DrawerClose`, Android's Back) asks before it closes.
-   * @default false
+   * the ×, a `DrawerClose`, Android's Back) asks before it closes. Pass `false` while there are
+   * none: a form that leaves it out can't be closed by a swipe on its content.
+   * @default undefined
    */
   dirty?: boolean;
   /**
@@ -149,8 +175,9 @@ function Drawer({
       phone,
       showSwipeHandle: handle,
       swipeDirection: direction,
+      unguarded: dirty === undefined && !hasSnapPoints,
     }),
-    [flush, hasSnapPoints, modal, panel, phone, handle, direction],
+    [flush, hasSnapPoints, modal, panel, phone, handle, direction, dirty],
   );
 
   // The dirty guard: a close asked for from inside is held while the question is open. It drops by
@@ -159,8 +186,34 @@ function Drawer({
   const actions = actionsRef ?? ownActionsRef;
   const [asking, setAsking] = React.useState(false);
   if (asking && !(open && dirty)) setAsking(false);
-  const guard = (
-    <ConfirmDialog
+  const [Question, setQuestion] = React.useState<Awaited<
+    ReturnType<typeof loadQuestion>
+  > | null>(null);
+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
+  // the drawer simply stays open, and the next close tries again.
+  const prepare = React.useCallback(() => {
+    loadQuestion().then(
+      (component) => setQuestion(() => component),
+      () => setAsking(false),
+    );
+  }, []);
+  const guarded = open && dirty === true;
+  React.useEffect(() => {
+    if (guarded) prepare();
+  }, [guarded, prepare]);
+  // Android's Back: with the question open the drawer holds no close watcher (it isn't the topmost
+  // layer) and a dialog never has one, so Back would leave the page. It answers "Keep editing".
+  React.useEffect(() => {
+    const Watcher = (
+      window as { CloseWatcher?: new () => EventTarget & { destroy(): void } }
+    ).CloseWatcher;
+    if (!asking || !Watcher || !/android/i.test(navigator.userAgent)) return;
+    const watcher = new Watcher();
+    watcher.addEventListener("close", () => setAsking(false));
+    return () => watcher.destroy();
+  }, [asking]);
+  const guard = Question ? (
+    <Question
       open={asking}
       onOpenChange={setAsking}
       verb="Discard"
@@ -171,7 +224,7 @@ function Drawer({
       destructive
       onConfirm={() => actions.current?.close()}
     />
-  );
+  ) : null;
 
   return (
     <DrawerContext.Provider value={contextValue}>
@@ -188,6 +241,7 @@ function Drawer({
             details.cancel();
             if (details.isCanceled) {
               setAsking(true);
+              if (!Question) prepare();
               return;
             }
           }
@@ -311,6 +365,7 @@ function DrawerContent({
     panel,
     showSwipeHandle,
     swipeDirection,
+    unguarded,
   } = useDrawer();
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
@@ -396,6 +451,17 @@ function DrawerContent({
             <DrawerPrimitive.Content
               data-slot="drawer-content"
               data-close-button={closeButton ? "" : undefined}
+              // Decided as the finger lands, before the drawer reads the mark.
+              onTouchStartCapture={(event) =>
+                event.currentTarget.toggleAttribute(
+                  "data-base-ui-swipe-ignore",
+                  unguarded &&
+                    !(event.target as Element).closest(
+                      '[data-slot="drawer-header"]',
+                    ) &&
+                    event.currentTarget.querySelector(ANSWERS) !== null,
+                )
+              }
               className={cn(
                 "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-state ease-standard select-text group-data-[swipe-axis=y]/drawer-popup:group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
               )}

@@ -4,7 +4,7 @@ description: What a change to many records will do, in tabs with counts, with th
 audience: public
 registry: change-review
 status: stable
-since: 0.184.0
+since: 0.185.0
 a11y: APG tabs; each row's answers are a named group
 preview: changeReview
 ---
@@ -158,7 +158,10 @@ only: rows are compared by value, so rebuilding the whole tree on every read cos
 - A row's answers are a group named by its title, a field by its own `label`; what is wrong with a
   value, its hint and why it is locked are its description.
 - An answer that moves its row to another tab says "Moved to Outdated", and focus stays in the review.
-- `held` keeps every control focusable and does nothing, so a check in flight never drops focus.
+- `held` keeps every control focusable and does nothing, so a check in flight never drops focus. A
+  value typed and left during it is sent when it ends.
+- A number field sends what was typed even when it isn't a number, and says "Enter a number": count
+  that row as missing, so Apply waits for it.
 - `ChangeReviewStatus` says each change of state aloud.
 - A record's link opens in a new tab, and its name says so, since leaving would lose the answers.
 

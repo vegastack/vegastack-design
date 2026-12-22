@@ -69,3 +69,22 @@ test("Escape closes it and focus goes back to what opened it", async () => {
     .toBeNull();
   await expect.element(opener).toHaveFocus();
 });
+
+test("Escape in the composer leaves the text, not the side thread's keyboard: the next one closes it", async () => {
+  const screen = await render(<Opener />);
+  const opener = screen.getByRole("button", { name: "Open side thread" });
+  await opener.click();
+  const panel = () =>
+    screen.container.querySelector<HTMLElement>('[data-slot="side-chat"]');
+  const editor = () =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror");
+  await vi.waitFor(() => expect(editor()).toHaveFocus());
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(editor()).not.toHaveFocus());
+  await vi.waitFor(() =>
+    expect(panel()!.contains(document.activeElement)).toBe(true),
+  );
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(panel).toBeNull();
+  await expect.element(opener).toHaveFocus();
+});

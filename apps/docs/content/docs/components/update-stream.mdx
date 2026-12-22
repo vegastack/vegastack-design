@@ -4,7 +4,7 @@ description: A project's or a space's posted updates, newest first — who, when
 audience: public
 registry: update-stream
 status: stable
-since: 0.184.0
+since: 0.185.0
 a11y: a named section of comment threads
 preview: updateStream
 ---
@@ -73,6 +73,10 @@ Without `onReply` nobody replies here.
 />
 
 ### Loading and empty
+
+The skeleton shows while there are no updates. Updates already here stay while they load again, with
+the reply being written, and a newer update never folds away one that is on screen. When
+`onLoadEarlier` rejects, a line says the earlier ones didn't load.
 
 <ComponentPreview
   name="updateStreamStates"

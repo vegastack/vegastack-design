@@ -1,4 +1,4 @@
-// @vegastack meter@0.183.0 sha256-5KXgGWUvFm5nVajfowjlS9XQ3wwlxnCECiibsayhg4A=
+// @vegastack meter@0.183.0 sha256-6x/tFPYDP+b8pqO6cFeUWviCFI/OleGGVOTB1m2S1Ck=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -18,9 +18,10 @@ import { formatPercent } from "@/lib/chart-format";
 /** A meter's tone. */
 export type MeterTone = "success" | "warning" | "danger";
 
+/** Both meters' bar, on the same track: blue while there is room, amber from 80%, red at 100%. */
 const FILL: Record<MeterTone, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
+  success: "bg-unread",
+  warning: "bg-tag-orange",
   danger: "bg-destructive",
 };
 
@@ -111,7 +112,7 @@ export function Meter({
         aria-valuemax={100}
         aria-valuenow={Math.min(100, pct)}
         aria-valuetext={valueText}
-        className="h-2 w-full overflow-hidden rounded-capsule bg-muted"
+        className="h-2 w-full overflow-hidden rounded-capsule bg-strength-track"
       >
         <div
           data-slot="meter-fill"
@@ -126,7 +127,7 @@ export function Meter({
               key={i}
               className="flex min-w-0 items-baseline justify-between gap-3"
             >
-              <dt className="min-w-0 truncate text-muted-foreground">
+              <dt className="min-w-0 wrap-anywhere text-muted-foreground">
                 {r.label}
               </dt>
               <dd className="shrink-0 tabular-nums">{r.value}</dd>
@@ -137,13 +138,6 @@ export function Meter({
     </div>
   );
 }
-
-/** The row's bar: blue while there is room, amber from 80%, red at 100%. */
-const ROW_FILL: Record<MeterTone, string> = {
-  success: "bg-unread",
-  warning: "bg-tag-orange",
-  danger: "bg-destructive",
-};
 
 /** Props for `MeterRow`. */
 export interface MeterRowProps extends Omit<
@@ -196,7 +190,7 @@ export function MeterRow({
       <div className="row-divider py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {lead}
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">
             {label}
           </span>
           <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
@@ -218,7 +212,7 @@ export function MeterRow({
         >
           <div
             data-slot="meter-fill"
-            className={cn("meter-fill rounded-capsule", ROW_FILL[shown])}
+            className={cn("meter-fill rounded-capsule", FILL[shown])}
             style={{ "--meter": Math.min(100, pct) } as React.CSSProperties}
           />
         </div>

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* The docs site has no favicon route of its own: its previews ask Google's public favicon service
  * for the product's page, so a Google product shows its own icon rather than the company's "G". */
@@ -50,12 +51,12 @@ export function connectionIconStates(): ReactNode {
             className="flex min-w-0 items-center gap-2"
           >
             <ConnectionIcon {...row} iconUrl={iconUrl} />
-            <span className="truncate">{row.name}</span>
+            <TruncatedText className="min-w-0">{row.name}</TruncatedText>
           </li>
         ))}
         <li className="flex min-w-0 items-center gap-2 text-muted-foreground">
           <ConnectionIcon connectionKey="github" iconUrl={iconUrl} disabled />
-          <span className="truncate">GitHub (off)</span>
+          <TruncatedText className="min-w-0">GitHub (off)</TruncatedText>
         </li>
       </ul>
     </Wrapper>

@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.183.0 sha256-AIGc0g9mVLaw52TA0r0Ua5M7ng84LJW5jL4AN1nukbA=
+// @vegastack brand-logo@0.183.0 sha256-hOlqLSKcCjpC/msBptpvaenOS5lg+rRJfOcl5bmdF+U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -90,10 +90,28 @@ function MissingMark({ fallback }: BrandMarkProps) {
   return fallback;
 }
 
-/** One mark's loader: its own chunk, loaded the first time the mark is drawn. */
+/** How long a failed load stands: offline, a page that re-renders often asks again this rarely. */
+const RETRY_MS = 5_000;
+
+/**
+ * One mark's loader: its own chunk, loaded the first time the mark is drawn. A load that fails
+ * draws the fallback and is not kept for the session: drawn again later, the mark loads again.
+ */
 const mark = (
   load: () => Promise<{ default: React.ComponentType<BrandMarkProps> }>,
-) => React.lazy(() => load().catch(() => ({ default: MissingMark })));
+) => {
+  const entry = { Mark: attempt(), failed: false };
+  function attempt() {
+    return React.lazy(() =>
+      load().catch(() => {
+        entry.failed = true;
+        setTimeout(() => (entry.Mark = attempt()), RETRY_MS);
+        return { default: MissingMark };
+      }),
+    );
+  }
+  return entry;
+};
 
 /**
  * The bundled marks: one module per mark. To add one, put the provider's file in
@@ -101,9 +119,7 @@ const mark = (
  * comment, run `pnpm gen` and add its line here (`tooling/gen-brand-marks.mjs` checks the two agree).
  * Only a mark whose own kit lets an app show it (ICO-11): every other brand draws its site icon.
  */
-const MARKS: Partial<
-  Record<Brand, React.LazyExoticComponent<React.ComponentType<BrandMarkProps>>>
-> = {
+const MARKS: Partial<Record<Brand, ReturnType<typeof mark>>> = {
   github: mark(() => import("@/components/ui/brand-marks/github")),
   google: mark(() => import("@/components/ui/brand-marks/google")),
   microsoft: mark(() => import("@/components/ui/brand-marks/microsoft")),
@@ -124,10 +140,11 @@ export function BrandMark({
   brand,
   ...props
 }: BrandMarkProps & { brand: Brand }) {
-  const Mark = MARKS[brand];
-  return Mark ? (
-    <React.Suspense fallback={null}>
-      <Mark {...props} />
+  const entry = MARKS[brand];
+  // Loading again after a failure keeps the fallback up, so nothing blinks while offline.
+  return entry ? (
+    <React.Suspense fallback={entry.failed ? props.fallback : null}>
+      <entry.Mark {...props} />
     </React.Suspense>
   ) : null;
 }
@@ -174,7 +191,7 @@ export const TILE_CLASS = TILE;
 const MARK_MIN_PX: Partial<Readonly<Record<Brand, number>>> = { slack: 16 };
 
 /** Marks whose kit file carries its own clear space: drawn to the tile's edge, never cropped. */
-const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github", "openai"]);
+const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github"]);
 
 /**
  * The site whose icon names a brand with no mark above, and the page that shows the product's own

@@ -9,6 +9,8 @@ import assert from "node:assert/strict";
 import {
   mkdtempSync,
   mkdirSync,
+  readFileSync,
+  readdirSync,
   writeFileSync,
   rmSync,
   symlinkSync,
@@ -20,6 +22,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = join(HERE, "..");
 const {
+  RETIRED_VOCABULARY,
   main,
   scanComposition,
   scanPageLayout,
@@ -76,6 +79,31 @@ const matches = (root, skipDirs = [], uiAlias = null) =>
 
 console.log("doctor — retired vocabulary");
 
+test("no retired rule matches a utility or token the current design-tokens define", () => {
+  // A name can come back: `text-display-*` was deleted in the reset, returned as the serif ramp
+  // (TYP-22) and stayed retired here, so using the documented ramp failed every consumer's audit.
+  const tokens = join(PKG, "../design-tokens/src");
+  const defined = readdirSync(tokens)
+    .filter((name) => name.endsWith(".css"))
+    .flatMap((name) => {
+      const css = readFileSync(join(tokens, name), "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      );
+      return [
+        ...[...css.matchAll(/@utility ([a-z][\w-]*[a-z0-9])\s*\{/g)],
+        ...[...css.matchAll(/^\s*(--[\w-]+):/gm)],
+      ].map((m) => m[1]);
+    });
+  assert.ok(defined.includes("text-display-lg"), "read the token CSS");
+  const clashes = RETIRED_VOCABULARY.flatMap(({ id, re }) =>
+    defined
+      .filter((name) => new RegExp(re.source, "g").test(name))
+      .map((name) => `${id} retires ${name}`),
+  );
+  assert.deepEqual([...new Set(clashes)], []);
+});
+
 test("every retired utility, token and component import is reported with file:line", () => {
   const root = project({
     "src/page.tsx": [
@@ -84,10 +112,10 @@ test("every retired utility, token and component import is reported with file:li
       `const Segmented = await import("@/components/ui/segmented");`,
       `<h1 className="text-h1">Title</h1>`,
       `<p className="text-label text-label-sm text-mono-label text-strong">x</p>`,
-      `<p className="md:text-display-lg">x</p>`,
+      `<p className="md:text-display-lg shadow-overlay">legal</p>`,
       `<div className="bg-destructive-subtle hover:bg-success-subtle-hover border-warning-subtle" />`,
       `<div className="bg-foreground/(--alpha-hover) opacity-(--opacity-dim) z-(--z-toast)" />`,
-      `<div className="shadow-overlay backdrop-blur-glass" />`,
+      `<div className="backdrop-blur-glass" />`,
     ].join("\n"),
     "src/app.css": `.x { box-shadow: var(--shadow-overlay); }`,
   });
@@ -101,14 +129,12 @@ test("every retired utility, token and component import is reported with file:li
     "src/page.tsx:5 text-label-sm",
     "src/page.tsx:5 text-mono-label",
     "src/page.tsx:5 text-strong",
-    "src/page.tsx:6 text-display-lg",
     "src/page.tsx:7 bg-destructive-subtle",
     "src/page.tsx:7 bg-success-subtle-hover",
     "src/page.tsx:7 border-warning-subtle",
     "src/page.tsx:8 --alpha-hover",
     "src/page.tsx:8 --opacity-dim",
     "src/page.tsx:8 --z-toast",
-    "src/page.tsx:9 shadow-overlay",
     "src/page.tsx:9 backdrop-blur-glass",
     "src/app.css:1 --shadow-overlay",
   ]) {
@@ -117,7 +143,7 @@ test("every retired utility, token and component import is reported with file:li
       `missing ${expected} in\n${found.join("\n")}`,
     );
   }
-  assert.equal(found.length, 18, found.join("\n"));
+  assert.equal(found.length, 16, found.join("\n"));
 });
 
 test("each finding carries the migration guide's replacement", () => {

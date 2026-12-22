@@ -1,4 +1,4 @@
-// @vegastack board@0.183.0 sha256-hI16Cib/1u6lWEBtpklzlrkzVCdE3nZd6hPaMwQHvp8=
+// @vegastack board@0.183.0 sha256-jktbWx5T4wg0tS859ckTaK4KOOWJHvBh2gbD9STsQLw=
 
 "use client";
 
@@ -355,7 +355,8 @@ export interface BoardProps<T> {
   addPlacement?: "footer" | "header";
   /**
    * Content before the first lane, inside the sideways scroller and as wide as a lane — a
-   * `BoardLane` of suggestions. It is never a drop target.
+   * `BoardLane` of suggestions. It is never a drop target. On a phone a `BoardLane` here gets the
+   * first tab of the lane strip, by its name.
    * @default undefined
    */
   leading?: React.ReactNode;
@@ -600,6 +601,11 @@ function LaneEmpty({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** How a `BoardLane` in the board's `leading` slot names its tab in a phone's lane strip. */
+const LeadingLaneContext = React.createContext<
+  ((lane: { name: string; count: number } | null) => void) | null
+>(null);
+
 /** Props accepted by `BoardLane`. */
 export interface BoardLaneProps extends React.ComponentProps<"section"> {
   /** The lane's name; also the region's accessible name, with its count. */
@@ -653,6 +659,11 @@ export function BoardLane({
   className,
   ...props
 }: BoardLaneProps) {
+  const reportLane = React.useContext(LeadingLaneContext);
+  React.useEffect(() => {
+    reportLane?.({ name, count });
+    return () => reportLane?.(null);
+  }, [reportLane, name, count]);
   return (
     <section
       data-slot="board-lane"
@@ -1556,8 +1567,13 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  const [activeLane, setActiveLane] = React.useState(0);
+  // The lane a phone shows, by its place among the columns: the leading lane is -1.
   const hasLeading = leading != null;
+  const [activeLane, setActiveLane] = React.useState(hasLeading ? -1 : 0);
+  const [leadingLane, setLeadingLane] = React.useState<{
+    name: string;
+    count: number;
+  } | null>(null);
   const onScrollerScroll = React.useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -1576,17 +1592,14 @@ export function Board<T>({
     observer.observe(scroller);
     return () => observer.disconnect();
   }, [onScrollerScroll, laneColumns.length]);
-  const showLane = (index: number) => {
-    const scroller = scrollerRef.current;
-    const lane =
-      scroller?.querySelectorAll<HTMLElement>("[data-board-lane]")[index];
-    if (!scroller || !lane) return;
-    lane.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-  };
+  const showLane = (selector: string, index = 0) =>
+    scrollerRef.current
+      ?.querySelectorAll<HTMLElement>(selector)
+      [index]?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "nearest",
+        inline: "start",
+      });
 
   const laneBodyRef = (id: string) => (node: HTMLElement | null) => {
     if (node) laneBodies.current.set(id, node);
@@ -1774,7 +1787,8 @@ export function Board<T>({
   // On a phone with more than one lane, the lane strip names each lane and its count, so the
   // lane's own header drops its title, icon and count (web app POL-17: "Todo 22" twice) and keeps
   // only its actions, in a slim row — gone entirely when the lane has none.
-  const laneTabsShown = isMobile && !boardLoading && laneColumns.length > 1;
+  const laneTabsShown =
+    isMobile && !boardLoading && laneColumns.length + (leadingLane ? 1 : 0) > 1;
   const renderLane = (column: BoardColumn<T>) => {
     const readOnly = isReadOnly(column);
     const receivable = canReceive(column);
@@ -2178,11 +2192,31 @@ export function Board<T>({
         className,
       )}
     >
-      {isMobile && !boardLoading && laneColumns.length > 1 ? (
+      {laneTabsShown ? (
         <div
           data-slot="board-lane-tabs"
           className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
+          {leadingLane ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="board-lane-tab-leading"
+              aria-current={activeLane < 0 ? "true" : undefined}
+              data-active={activeLane < 0 ? "" : undefined}
+              onClick={() => showLane("[data-slot=board-leading]")}
+              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
+            >
+              {leadingLane.name}
+              <span
+                aria-hidden="true"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {displayCount(leadingLane.count)}
+              </span>
+              <span className="sr-only">, {countLabel(leadingLane.count)}</span>
+            </Button>
+          ) : null}
           {laneColumns.map((column, index) => (
             <Button
               key={column.id}
@@ -2190,7 +2224,7 @@ export function Board<T>({
               size="sm"
               aria-current={activeLane === index ? "true" : undefined}
               data-active={activeLane === index ? "" : undefined}
-              onClick={() => showLane(index)}
+              onClick={() => showLane("[data-board-lane]", index)}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
               {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
@@ -2224,17 +2258,7 @@ export function Board<T>({
                 activeLane >= laneColumns.length ? "true" : undefined
               }
               data-active={activeLane >= laneColumns.length ? "" : undefined}
-              onClick={() =>
-                scrollerRef.current
-                  ?.querySelector<HTMLElement>(
-                    "[data-slot=board-hidden-columns]",
-                  )
-                  ?.scrollIntoView({
-                    behavior: reducedMotion ? "auto" : "smooth",
-                    block: "nearest",
-                    inline: "start",
-                  })
-              }
+              onClick={() => showLane("[data-slot=board-hidden-columns]")}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
               {hiddenColumnsLabel}
@@ -2277,7 +2301,9 @@ export function Board<T>({
                   : "self-start",
               )}
             >
-              {leading}
+              <LeadingLaneContext.Provider value={setLeadingLane}>
+                {leading}
+              </LeadingLaneContext.Provider>
             </div>
           ) : null}
           {boardLoading

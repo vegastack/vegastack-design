@@ -117,8 +117,9 @@ onto the drawer's widths: `sm` is `sm`, `default` is `md`, anything wider is `lg
 
 ### Form in a dialog
 
-`layout="dialog"` centres the form instead, for one or two fields and a decision. It has no guard for
-unsaved changes.
+`layout="dialog"` centres the form instead, for one or two fields and a decision. The centred dialog has
+no guard for unsaved changes; on a phone it is a drawer, where `dirty` asks as above. The same holds
+for a `ResponsiveDialog` with a form in it: pass it `dirty`.
 
 ```tsx
 <FormDialog

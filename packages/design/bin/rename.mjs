@@ -1295,11 +1295,13 @@ export function textRules(map) {
       });
   }
   for (const [from, to] of Object.entries(map.slots ?? {})) {
-    // null: the slot is gone, so the attribute goes and the element keeps its own slot
-    if (to === null) {
+    // { drop }: the slot is gone, so the attribute goes, the element keeps its own slot, and what the
+    // slot did is said at each place it stood: a removal alone would move the element in silence
+    if (typeof to !== "string") {
       rules.push({
         re: new RegExp(`\\s+data-slot=(["'])${esc(from)}\\1`, "gu"),
         to: "",
+        warn: `data-slot="${from}" is gone (${to.drop})`,
         what: `data-slot ${from}`,
       });
       continue;
@@ -1320,13 +1322,23 @@ export function textRules(map) {
 export function rewriteText(text, rules) {
   let out = text;
   const changes = [];
+  const warnings = [];
   for (const r of rules) {
     r.re.lastIndex = 0;
+    if (r.warn)
+      for (const m of out.matchAll(r.re)) {
+        // the attribute's own line: the match starts at the space before it
+        const end = m.index + m[0].length;
+        warnings.push({
+          line: out.slice(0, end).split("\n").length,
+          message: r.warn,
+        });
+      }
     const next = out.replace(r.re, r.to);
     if (next !== out) changes.push(`${r.what} → ${r.to || "removed"}`);
     out = next;
   }
-  return { text: out, changes };
+  return { text: out, changes, warnings };
 }
 
 // ── Entry ───────────────────────────────────────────────────────────────────────────────────────
@@ -1366,6 +1378,7 @@ export function run(opts) {
     const t = rewriteText(out, rules);
     out = t.text;
     changes.push(...t.changes);
+    warnings.push(...t.warnings.map((w) => `${file}:${w.line}: ${w.message}`));
     if (out !== text)
       results.push({ file, text: out, changes: [...new Set(changes)] });
   }

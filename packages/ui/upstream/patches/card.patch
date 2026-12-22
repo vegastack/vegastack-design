@@ -31,7 +31,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..6da73ff 100644
+index cf02f48..b251984 100644
 --- a/card.tsx
 +++ b/card.tsx
 @@ -1,22 +1,134 @@
@@ -56,7 +56,7 @@ index cf02f48..6da73ff 100644
 +  dots: "surface-dots",
 +  iso: "surface-iso",
 +  // Over the card's own fill, which shows through, and with it hover and focus.
-+  mesh: "surface-mesh [--wash-ground:transparent]",
++  mesh: "surface-mesh-faint [--wash-ground:transparent]",
 +};
 +
 +/** Props accepted by `Card`. */

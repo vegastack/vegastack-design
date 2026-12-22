@@ -1,4 +1,4 @@
-// @vegastack dropzone@0.183.0 sha256-LvLUn4DOUCRPBSzSXdw5cgYcW8UPbbeyKQkHiRmrqOI=
+// @vegastack dropzone@0.183.0 sha256-YP0813IJRjzh/xo8CtLaBk1W0FA7hNX2B66RbKLezY0=
 
 "use client";
 
@@ -185,6 +185,8 @@ export function Dropzone({
     ariaLabelProp ??
     (builtIn ? [label, hint].filter(Boolean).join(". ") : "Upload files");
   const errorId = React.useId();
+  // `error={touched && "…"}`: false, like an empty string, is no error.
+  const invalid = error != null && error !== false && error !== "";
   const drop = useFileDrop({ onFilesAccepted, onFilesRejected, ...options });
   const dropRef = React.useRef(drop);
   dropRef.current = drop;
@@ -219,9 +221,9 @@ export function Dropzone({
         role="button"
         aria-label={ariaLabel}
         aria-disabled={options.disabled ? true : undefined}
-        aria-describedby={error != null ? errorId : undefined}
+        aria-describedby={invalid ? errorId : undefined}
         data-slot="dropzone"
-        data-invalid={error != null ? "" : undefined}
+        data-invalid={invalid ? "" : undefined}
         data-disabled={options.disabled ? "" : undefined}
         className={cn(
           "group/dropzone relative w-full min-w-0 cursor-pointer",
@@ -256,7 +258,7 @@ export function Dropzone({
             className={cn(
               "flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-block border border-dashed px-4 text-center text-small text-muted-foreground state-layer",
               hint ? "min-h-24 py-3" : "min-h-14 py-2",
-              error != null && "border-destructive",
+              invalid && "border-destructive",
             )}
           >
             <span className="flex max-w-full min-w-0 items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
@@ -271,7 +273,7 @@ export function Dropzone({
           children
         )}
       </div>
-      {error != null ? (
+      {invalid ? (
         <p
           id={errorId}
           role="alert"

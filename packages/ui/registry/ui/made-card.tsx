@@ -1,4 +1,4 @@
-// @vegastack made-card@0.183.0 sha256-a/9A4pwBI6UDqo/58NTewWBiMbk4bxlCI6zTmH+SPa0=
+// @vegastack made-card@0.183.0 sha256-kJPK9/vzKy6a8Qemku5MUbSEtRuTk0RwwFOyNrFTMjw=
 
 import * as React from "react";
 import type { FileShownKind } from "@/lib/file-kind";
@@ -7,6 +7,7 @@ import { cn } from "@vegastack/design";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FileTile } from "@/components/ui/file-tile";
 import { AppLink } from "@/components/ui/link-provider";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
  * MadeCard — a page, a table, a deck or a file the agent made, shown in the thread as itself: a
@@ -118,19 +119,19 @@ export function MadeCard({
           aria-hidden="true"
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span
+          <TruncatedText
             data-slot="made-card-title"
-            className="min-w-0 truncate text-sm font-medium text-foreground"
+            className="min-w-0 text-sm font-medium text-foreground"
           >
             {title}
-          </span>
+          </TruncatedText>
           {meta != null ? (
-            <span
+            <TruncatedText
               data-slot="made-card-meta"
-              className="min-w-0 truncate text-small text-muted-foreground"
+              className="min-w-0 text-small text-muted-foreground"
             >
               {meta}
-            </span>
+            </TruncatedText>
           ) : null}
         </div>
         {href ? (

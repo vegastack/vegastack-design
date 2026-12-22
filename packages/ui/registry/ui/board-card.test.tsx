@@ -1,7 +1,37 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { BoardCard } from "./board-card";
+
+test("a due date rendered on the server hydrates cleanly after midnight, then reads the live clock", async () => {
+  const noon = Date.parse("2026-09-26T12:00:00Z");
+  const element = <BoardCard title="Quote" due={noon} />;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const errors: unknown[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    vi.setSystemTime(noon);
+    container.innerHTML = renderToString(element);
+    vi.setSystemTime(noon + 48 * 3_600_000);
+    await React.act(async () => {
+      root = hydrateRoot(container, element, {
+        onRecoverableError: (error) => errors.push(error),
+      });
+    });
+    expect(errors).toEqual([]);
+    expect(
+      container.querySelector("[data-slot=board-card-due]")!.textContent,
+    ).toBe("Overdue 2d");
+  } finally {
+    await React.act(async () => root?.unmount());
+    container.remove();
+    vi.useRealTimers();
+  }
+});
 
 test("the round tick toggles done and strikes the title", async () => {
   function Toggle() {

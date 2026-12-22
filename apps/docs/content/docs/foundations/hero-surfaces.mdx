@@ -17,14 +17,14 @@ takes which.
 
 ## Variants
 
-| `variant`    | What it draws                                                     | Moves                                |
-| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
-| `aurora`     | three soft fields of colour over a tinted base with a faint grain | drifts over `hero-period` (18s)      |
-| `conic`      | a ring of orange, pink, purple and blue around a calm centre      | turns over `hero-conic-period` (14s) |
-| `grain-soft` | two warm washes in opposite corners under grain                   | still                                |
-| `mesh`       | two pools of the tone in the top corners under grain              | still                                |
-| `daylight`   | one pool of light from the top edge                               | still                                |
-| `dots`       | a fine dot grid that fades out before the words                   | still                                |
+| `variant`    | What it draws                                                         | Moves                                |
+| ------------ | --------------------------------------------------------------------- | ------------------------------------ |
+| `aurora`     | a pale blue ground: three soft fields over a tinted base, faint grain | drifts over `hero-period` (18s)      |
+| `conic`      | a wash of orange, pink, purple and blue that clears to the centre     | turns over `hero-conic-period` (14s) |
+| `grain-soft` | two warm washes in opposite corners under grain                       | still                                |
+| `mesh`       | two pools of the tone in the top corners under grain                  | still                                |
+| `daylight`   | one pool of light from the top edge                                   | still                                |
+| `dots`       | a fine dot grid that fades out before the words                       | still                                |
 
 The still grounds are written from one file, `tokens/grounds.json`: the CSS, the phone's `DesignHero`
 and the contrast gate all read it.
@@ -33,12 +33,12 @@ The check-in card is `aurora`, with no edge (decision 63).
 
 ## Tones
 
-| `tone`   | Fields                                                                        |
-| -------- | ----------------------------------------------------------------------------- |
-| `accent` | `hero-a`, `hero-b`, `hero-c`: blue, purple and cyan tag tints on every accent |
-| `lilac`  | `hero-lilac-a/b/c`                                                            |
-| `warm`   | `hero-warm-a/b/c`: orange, pink and purple                                    |
-| a hue    | one tag hue in all three fields: any but lime and gray                        |
+| `tone`   | Fields                                                                    |
+| -------- | ------------------------------------------------------------------------- |
+| `accent` | `hero-a`, `hero-b`, `hero-c`: blue leads, cyan under it, a hint of purple |
+| `lilac`  | `hero-lilac-a/b/c`                                                        |
+| `warm`   | `hero-warm-a/b/c`: orange, pink and purple                                |
+| a hue    | one tag hue in all three fields: any but lime and gray                    |
 
 `conic` and `grain-soft` keep their own colours.
 

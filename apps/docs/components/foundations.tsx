@@ -517,19 +517,19 @@ export function TypeScaleSizes() {
 }
 
 /**
- * Focus-ring specimen. The system uses a single `:focus-visible` outline keyed
- * off `--ring`. Tab into the controls below to see the treatment — it appears
- * only on keyboard focus, never on mouse click.
+ * Focus specimen. The system uses a single `:focus-visible` tint (`--state-focus`), never a ring
+ * (FOC-13). Tab into the controls below to see it: it appears only on keyboard focus, never on
+ * mouse click.
  */
 export function FocusRingSpecimen() {
   return (
     <div className="not-prose my-6 space-y-3 rounded-card border border-border bg-card p-6">
       <p className="text-xs text-muted-foreground">
-        Press <Kbd>Tab</Kbd> to move focus onto these controls and reveal the{" "}
-        <span className="font-mono">--ring</span> outline.
+        Press <Kbd>Tab</Kbd> to move focus onto these controls and see the{" "}
+        <span className="font-mono">--state-focus</span> tint.
       </p>
-      {/* The real components (DC-09): the specimen demonstrates the ring `Button` gets from the
-          global `:focus-visible` rule and the border tint `Input` uses instead — not a copy of
+      {/* The real components (DC-09): the specimen demonstrates the tint `Button` gets from the
+          global `:focus-visible` rule and the darker border `Input` uses instead — not a copy of
           either. */}
       <div className="flex flex-wrap items-center gap-3">
         <Button>Focusable button</Button>

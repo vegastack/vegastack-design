@@ -443,7 +443,8 @@ Switch the formatting mode and the instant being rendered, then copy the generat
 Pass a serialized request timestamp as `TimeZoneProvider.referenceNow` to render relative text
 identically on the server and the hydration render. The shared clock then updates live labels.
 Without that reference, the server renders the clock-free absolute date and the browser
-replaces it with the relative label. `now` remains a controlled clock, and `refresh={false}`
+replaces it with the relative label. Without a provider `timeZone`, that first date is in UTC on both
+sides, then in the reader's own zone. `now` remains a controlled clock, and `refresh={false}`
 freezes at mount time, never at an older request reference.
 
 `DateTime` and `DueLabel` use the same request/live reference, so calendar words and due tones
@@ -452,6 +453,10 @@ reference; `absolute`, `relativeDay` and other formatting choices retain their m
 Without a request reference, they render the clock-free absolute date (a time of day and an
 `absolute` date are exact on the server). These components do not suppress hydration mismatches; absolute tooltip labels retain their full date,
 time and zone.
+
+For your own due chip, `useDueLabel(date, options)` returns the same `{ label, tone, days }` that
+`DueLabel` and `BoardCard` draw. Don't call `formatDueLabel` with the render's own clock in a client
+component: the server and the browser can disagree on the day.
 
 ## Accessibility
 

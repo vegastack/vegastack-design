@@ -95,6 +95,8 @@ describe("affected component closure", () => {
       "text-edit",
       // thread-message reads its text through a MarkdownView (DS-7).
       "thread-message",
+      // update-stream's updates are CommentThreads with their own replies (DS-3.2).
+      "update-stream",
     ]);
     expect(result.componentTestFiles).toEqual([
       "packages/ui/registry/ui/attachment.test.tsx",
@@ -117,6 +119,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/source-mark.test.tsx",
       "packages/ui/registry/ui/svg-image.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
+      "packages/ui/registry/ui/update-stream.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
     // text-edit's preview renders a MarkdownView beside the editor (the Markdown guide's parity demo).
@@ -186,6 +189,7 @@ describe("affected component closure", () => {
       "svg-image",
       "text-edit",
       "thread-message",
+      "update-stream",
       // version-compare's preview reads the selected version through a MarkdownView.
       "version-compare",
     ]);
@@ -259,6 +263,8 @@ describe("affected component closure", () => {
       // text-edit's code-block node view carries the copy affordance.
       "text-edit",
       "thread-message",
+      // update-stream's updates are CommentThreads with their own replies (DS-3.2).
+      "update-stream",
     ]);
     expect(result.affectedItems).not.toContain("provider");
   });
@@ -324,6 +330,8 @@ describe("affected component closure", () => {
       "svg-image",
       "text-edit",
       "thread-message",
+      // update-stream's updates are CommentThreads with their own replies (DS-3.2).
+      "update-stream",
     ]);
   });
 

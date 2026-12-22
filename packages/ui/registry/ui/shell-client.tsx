@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-ObojPgmpdHR0O64Bnb7U7NK92YYMC4t7Xw/kqfEO1Q8=
+// @vegastack shell@0.184.1 sha256-YeBjvleDbC0FGWEi9LcghCaSomNCLbFKx+68udBm+/I=
 
 "use client";
 
@@ -170,8 +170,12 @@ export function ShellController({ routeKey }: { routeKey?: string }) {
   // frame, covered open overlays and ran for every refresh and reveal (0.45.2).
   const shownRoute = React.useRef(routeKey);
   React.useLayoutEffect(() => {
-    if (shownRoute.current === routeKey) return;
+    // Unknown is not a route: an app that learns its pathname a commit after the first paint (a
+    // prerendered frame) has shown this page already, and one that loses it for a commit never left.
+    if (routeKey === undefined || shownRoute.current === routeKey) return;
+    const first = shownRoute.current === undefined;
     shownRoute.current = routeKey;
+    if (first) return;
     const root = ref.current?.parentElement;
     const page = [
       ...(root?.querySelectorAll<HTMLElement>('[data-slot="shell-content"]') ??

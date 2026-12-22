@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.174.0 sha256-WOzNed3NvCvZYdPM6c9Y6/OEhoQEZ3I1E+ZXDSN4lO0=
+// @vegastack use-drag-reorder@0.174.0 sha256-xGt+HGvs47nY79SvVVgy/l9AyD5YpnjZmvPFNke3J1g=
 
 "use client";
 
@@ -1140,15 +1140,21 @@ export function usePointerDrag({
           end("cancel");
         }
       };
-      // A live touch drag owns the finger: the page must not scroll under it.
+      // A live touch drag owns the finger: the page must not scroll under it, and a drawer around
+      // the list must not follow it (it reads the move on the document, so this runs before it).
       const onTouchMove = (touch: TouchEvent) => {
-        if (session.current?.active) touch.preventDefault();
+        if (!session.current?.active) return;
+        touch.preventDefault();
+        touch.stopPropagation();
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onPointerCancel);
       window.addEventListener("keydown", onKey);
-      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchmove", onTouchMove, {
+        passive: false,
+        capture: true,
+      });
       session.current = {
         id,
         element,
@@ -1165,7 +1171,9 @@ export function usePointerDrag({
           window.removeEventListener("pointerup", onUp);
           window.removeEventListener("pointercancel", onPointerCancel);
           window.removeEventListener("keydown", onKey);
-          window.removeEventListener("touchmove", onTouchMove);
+          window.removeEventListener("touchmove", onTouchMove, {
+            capture: true,
+          });
         },
       };
     },

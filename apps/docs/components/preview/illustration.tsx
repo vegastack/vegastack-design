@@ -37,7 +37,7 @@ const SKETCHES = [
 /** The sketches: an empty, waiting or finished moment each, in its own tone. */
 export function illustration(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-5 gap-6">
+    <Wrapper className="grid grid-cols-3 gap-6 md:grid-cols-5">
       {SKETCHES.map((name) => (
         <figure key={name} className="flex flex-col items-center gap-1">
           <Illustration name={name} size={120} />

@@ -205,6 +205,7 @@ function FormInput({
  */
 export function responsiveDialogForm(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
   const domains = useRepeating<string>(
     [
       { id: "d1", primary: true, value: "abcinfra.com" },
@@ -228,6 +229,11 @@ export function responsiveDialogForm(): ReactNode {
       <FormDialog
         open={open}
         onOpenChange={setOpen}
+        dirty={
+          name !== "" ||
+          domains.items.some((item) => item.value !== "") ||
+          phones.items.some((item) => item.value.text !== "")
+        }
         title="New company"
         trigger={<Button />}
         triggerChildren={
@@ -243,6 +249,8 @@ export function responsiveDialogForm(): ReactNode {
           <FormInput
             label="Name"
             placeholder="Acme Corp"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             required
             className="sm:col-span-2"
           />
@@ -304,6 +312,7 @@ export function responsiveDialogForm(): ReactNode {
 /** One field and a decision, centred: `layout="dialog"`. */
 export function responsiveDialogFormCentred(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("Q3 plan");
   return (
     <Wrapper>
       <FormDialog
@@ -311,13 +320,18 @@ export function responsiveDialogFormCentred(): ReactNode {
         size="sm"
         open={open}
         onOpenChange={setOpen}
+        dirty={name !== "Q3 plan"}
         title="Rename page"
         trigger={<Button variant="outline" />}
         triggerChildren="Rename page"
         submitLabel="Rename"
         onSubmit={() => setOpen(false)}
       >
-        <FormInput label="Name" defaultValue="Q3 plan" />
+        <FormInput
+          label="Name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
       </FormDialog>
     </Wrapper>
   );
@@ -329,6 +343,7 @@ export function responsiveDialogFormCentred(): ReactNode {
  */
 export function responsiveDialogFinalFocus(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
   const newButton = React.useRef<HTMLButtonElement>(null);
   return (
     <Wrapper>
@@ -340,13 +355,19 @@ export function responsiveDialogFinalFocus(): ReactNode {
         open={open}
         onOpenChange={setOpen}
         finalFocus={newButton}
+        dirty={name !== ""}
         title="New contact"
         size="sm"
         onSubmit={() => setOpen(false)}
       >
         <Field>
           <FieldLabel htmlFor="final-focus-name">Name</FieldLabel>
-          <Input id="final-focus-name" placeholder="Asha Rao" />
+          <Input
+            id="final-focus-name"
+            placeholder="Asha Rao"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
         </Field>
       </FormDialog>
     </Wrapper>

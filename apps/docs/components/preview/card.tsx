@@ -179,6 +179,8 @@ export function cardSpacing(): ReactNode {
         </CardHeader>
         <CardContent className="-mb-(--card-spacing)">
           <div
+            role="region"
+            aria-label="Terms"
             tabIndex={0}
             className="relative -mx-(--card-spacing) max-h-40 scroll-fade-y space-y-4 overflow-y-auto border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed"
           >

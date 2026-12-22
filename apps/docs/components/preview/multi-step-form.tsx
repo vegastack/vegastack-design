@@ -32,13 +32,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { ShellPage } from "@/components/ui/shell";
 import { PageHeader } from "@/components/ui/page-header";
@@ -330,7 +330,12 @@ export function multiStepFormOptional(): ReactNode {
 }
 
 export function multiStepFormDialog(): ReactNode {
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const close = () => {
+    setOpen(false);
+    setName("");
+  };
   const steps: MultiStepFormStepSpec[] = [
     { id: "who", label: "People", description: "Who is joining" },
     { id: "role", label: "Role", description: "What they can do" },
@@ -338,62 +343,71 @@ export function multiStepFormDialog(): ReactNode {
   ];
   return (
     <Wrapper>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>
+      <Drawer
+        swipeDirection="right"
+        open={open}
+        dirty={name.trim().length > 0}
+        onOpenChange={(next) => (next ? setOpen(true) : close())}
+      >
+        <DrawerTrigger render={<Button variant="outline" />}>
           Invite your team
-        </DialogTrigger>
-        <DialogContent className="flex max-h-[32rem] flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>Invite your team</DialogTitle>
-            <DialogDescription>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Invite your team</DrawerTitle>
+            <DrawerDescription>
               The rail and the buttons hold their place; only the middle
               scrolls.
-            </DialogDescription>
-          </DialogHeader>
-          <MultiStepForm
-            steps={steps}
-            layout="panel"
-            dirty={name.trim().length > 0}
-            submitLabel="Send invites"
-          >
-            <MultiStepFormNav aria-label="Invite" />
-            <MultiStepFormStep id="who">
-              <Field>
-                <FieldLabel htmlFor="msf-emails">Email addresses</FieldLabel>
-                <Input
-                  id="msf-emails"
-                  value={name}
-                  placeholder="ravi@vegastack.com, sana@vegastack.com"
-                  onChange={(event) => setName(event.target.value)}
-                />
-                <FieldDescription>
-                  Type something, then press Cancel to see the exit guard.
-                </FieldDescription>
-              </Field>
-              {Array.from({ length: 6 }, (_, i) => (
-                <Field key={i}>
-                  <FieldLabel htmlFor={`msf-extra-${i}`}>
-                    Optional note {i + 1}
-                  </FieldLabel>
-                  <Input id={`msf-extra-${i}`} />
+            </DrawerDescription>
+          </DrawerHeader>
+          <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+            <MultiStepForm
+              steps={steps}
+              layout="panel"
+              dirty={name.trim().length > 0}
+              submitLabel="Send invites"
+              onExit={close}
+              onComplete={close}
+            >
+              <MultiStepFormNav aria-label="Invite" />
+              <MultiStepFormStep id="who">
+                <Field>
+                  <FieldLabel htmlFor="msf-emails">Email addresses</FieldLabel>
+                  <Input
+                    id="msf-emails"
+                    value={name}
+                    placeholder="ravi@vegastack.com, sana@vegastack.com"
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                  <FieldDescription>
+                    Type something, then press Cancel to see the exit guard.
+                  </FieldDescription>
                 </Field>
-              ))}
-            </MultiStepFormStep>
-            <MultiStepFormStep id="role">
-              <Field>
-                <FieldLabel htmlFor="msf-role">Role</FieldLabel>
-                <Input id="msf-role" defaultValue="Member" />
-              </Field>
-            </MultiStepFormStep>
-            <MultiStepFormStep id="review">
-              <p className="text-sm text-muted-foreground">
-                {name.trim() || "Nobody yet"} will be invited as a Member.
-              </p>
-            </MultiStepFormStep>
-            <MultiStepFormActions start={<MultiStepFormExit />} />
-          </MultiStepForm>
-        </DialogContent>
-      </Dialog>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <Field key={i}>
+                    <FieldLabel htmlFor={`msf-extra-${i}`}>
+                      Optional note {i + 1}
+                    </FieldLabel>
+                    <Input id={`msf-extra-${i}`} />
+                  </Field>
+                ))}
+              </MultiStepFormStep>
+              <MultiStepFormStep id="role">
+                <Field>
+                  <FieldLabel htmlFor="msf-role">Role</FieldLabel>
+                  <Input id="msf-role" defaultValue="Member" />
+                </Field>
+              </MultiStepFormStep>
+              <MultiStepFormStep id="review">
+                <p className="text-sm text-muted-foreground">
+                  {name.trim() || "Nobody yet"} will be invited as a Member.
+                </p>
+              </MultiStepFormStep>
+              <MultiStepFormActions start={<MultiStepFormExit />} />
+            </MultiStepForm>
+          </div>
+        </DrawerContent>
+      </Drawer>
     </Wrapper>
   );
 }

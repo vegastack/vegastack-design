@@ -146,3 +146,34 @@ test("without a routeKey nothing animates", async () => {
   expect(started).toEqual([]);
   expect(transitions).toBe(0);
 });
+
+test("the first known route never animates: an app may learn it a commit after hydrating", async () => {
+  let setRoute!: (route: string | undefined) => void;
+  function Frame() {
+    const [route, set] = React.useState<string | undefined>(undefined);
+    setRoute = (next) => React.startTransition(() => set(next));
+    return (
+      <Shell rail={<nav>Rail</nav>} fill="parent" routeKey={route}>
+        <ShellMain>
+          <h1>Page {route ?? "unknown"}</h1>
+        </ShellMain>
+      </Shell>
+    );
+  }
+  const screen = await render(<Frame />);
+  const go = async (route: string | undefined) => {
+    setRoute(route);
+    await expect
+      .element(screen.getByText(`Page ${route ?? "unknown"}`))
+      .toBeVisible();
+    await idle();
+  };
+  await go("/a");
+  expect(started).toEqual([]);
+  // Not known for a moment is not a route change either.
+  await go(undefined);
+  await go("/a");
+  expect(started).toEqual([]);
+  await go("/b");
+  expect(started).toEqual(["shell-content"]);
+});

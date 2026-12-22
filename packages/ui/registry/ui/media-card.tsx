@@ -1,4 +1,4 @@
-// @vegastack media-card@0.183.0 sha256-mhQiNveP2c+mEI1Hgac4834spmkdkM/Yu85AqxsOEFg=
+// @vegastack media-card@0.184.1 sha256-5zdukQeLZ1yTDJyRgwODRXMkgy3A+hg6ULXcV5OG7nk=
 
 "use client";
 
@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Cover } from "@/components/ui/cover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /** Props accepted by `MediaCard`. */
 export interface MediaCardProps extends Omit<
@@ -157,10 +158,12 @@ export const RECORD_CARD_SURFACE_CLASS =
 function CardLink({
   href,
   render,
+  lines = 1,
   children,
 }: {
   href: string;
   render?: React.ReactElement;
+  lines?: 1 | 2;
   children: React.ReactNode;
 }) {
   const props = {
@@ -169,8 +172,12 @@ function CardLink({
     // `min-w-6`: a title longer than its line truncates, but the link keeps a 24px pointer target.
     className: cn(
       RECORD_TITLE_CLASS,
-      "block min-h-6 min-w-6 truncate text-sm leading-6 text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
+      "min-h-6 min-w-6 text-sm leading-6",
+      lines === 2 ? "line-clamp-2 wrap-anywhere" : "block truncate",
+      "text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
     ),
+    // The link covers the card, so a pointer meets the link, never the words in it.
+    title: typeof children === "string" ? children : undefined,
     children,
   };
   if (render)
@@ -327,6 +334,7 @@ function ThumbnailCard({
           <Button
             variant="ghost"
             data-slot="media-card-link"
+            title={typeof title === "string" ? title : undefined}
             onClick={onOpen}
             className={cn(
               RECORD_TITLE_CLASS,
@@ -337,15 +345,12 @@ function ThumbnailCard({
             <span className="min-w-0 truncate">{title}</span>
           </Button>
         ) : (
-          <span
+          <TruncatedText
             data-slot="media-card-title"
-            className={cn(
-              "min-w-0 truncate text-sm leading-6",
-              RECORD_TITLE_CLASS,
-            )}
+            className={cn("min-w-0 text-sm leading-6", RECORD_TITLE_CLASS)}
           >
             {title}
-          </span>
+          </TruncatedText>
         )}
         {meta != null || hasTime || actions != null ? (
           <div
@@ -445,6 +450,9 @@ export function MediaCardSkeleton({
   );
 }
 
+const NARROW_ACTIONS =
+  "@max-[11rem]/media-card:absolute @max-[11rem]/media-card:end-2 @max-[11rem]/media-card:top-2 @max-[11rem]/media-card:m-0 @max-[11rem]/media-card:rounded-control @max-[11rem]/media-card:bg-surface";
+
 /** The record tile (`variant="card"`). */
 function RecordCard({
   title,
@@ -469,16 +477,22 @@ function RecordCard({
   const lg = size === "lg";
   const hasMedia = image !== undefined || fallback !== undefined;
   const heading = href ? (
-    <CardLink href={href} render={linkRender}>
+    // A tile in a grid is narrow, and its ⋯ takes part of the line: its title gets a second one.
+    <CardLink href={href} render={linkRender} lines={lg ? 2 : 1}>
       {title}
     </CardLink>
   ) : (
-    <span
+    <TruncatedText
       data-slot="media-card-title"
-      className={cn("min-w-0 truncate text-sm", RECORD_TITLE_CLASS)}
+      lines={lg ? 2 : 1}
+      className={cn(
+        "min-w-0 text-sm",
+        lg && "wrap-anywhere",
+        RECORD_TITLE_CLASS,
+      )}
     >
       {title}
-    </span>
+    </TruncatedText>
   );
   const titleLine =
     badge != null ? (
@@ -544,7 +558,9 @@ function RecordCard({
             RECORD_CARD_SURFACE_CLASS,
             "has-[[data-slot=media-card-link]:focus-visible]:layer-focus",
           ),
-        lg ? "flex-col overflow-hidden" : "flex-row items-center gap-3",
+        lg
+          ? "@container/media-card w-full flex-col overflow-hidden"
+          : "flex-row items-center gap-3",
         surface && !lg && (hasMedia ? "p-2 pe-3" : "px-3 py-2.5"),
         className,
       )}
@@ -582,7 +598,12 @@ function RecordCard({
                 // Centred on the title's first line. Its place is always kept, so showing it (hover,
                 // keyboard focus, its menu open) never moves the title (MOT-20); on touch it is
                 // always there.
-                className="relative z-10 -my-1.5 ms-2 shrink-0 opacity-0 transition-opacity group-hover/media-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
+                className={cn(
+                  "relative z-10 -my-1.5 ms-2 shrink-0 opacity-0 transition-opacity group-hover/media-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
+                  // Two tiles across a phone: the title needs the whole line, so the ⋯ moves onto
+                  // the thumbnail's corner.
+                  lg && hasMedia && NARROW_ACTIONS,
+                )}
               >
                 {actions}
               </div>

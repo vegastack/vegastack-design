@@ -1224,7 +1224,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "The action toolbar is one tab stop with arrow-key roving and Shift+Tab leaves it",
@@ -1301,7 +1302,7 @@
       "title": "Selection Bar",
       "summary": "The floating bar of a list selection: the count, Select all matching, the host’s actions and × to clear; a recipe over ActionBar.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "feedback",
       "wave": "Overlays",
       "sourceFiles": ["packages/ui/registry/ui/selection-bar.tsx"],
@@ -1422,7 +1423,7 @@
       "title": "Change Review",
       "summary": "What a change to many records will do, in tabs with counts, with the decisions it needs: an answer, a value, or a value per version, for each row. Drawn from data; the host keeps the answers and owns the buttons, beside ChangeReviewStatus.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "feedback",
       "wave": "Overlays",
       "sourceFiles": ["packages/ui/registry/ui/change-review.tsx"],
@@ -1636,9 +1637,10 @@
       ],
       "invariants": [
         "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
-        "A typed value commits once, on blur or Enter, and never when it is not a number",
+        "A typed value commits once, on blur or Enter; one typed before a hold is sent when it ends, and one that is not a number is sent and says so",
         "It opens on the first tab with rows, and an answer that moves its row keeps focus in the review",
-        "Hundreds of rows mount a page at a time, and an answer re-renders its own row only"
+        "Hundreds of rows mount a page at a time, and an answer re-renders its own row only",
+        "Answering in a tab keeps it while rows land in an earlier one"
       ],
       "testFiles": ["packages/ui/registry/ui/change-review.test.tsx"],
       "coverage": {
@@ -1699,7 +1701,7 @@
       "title": "Reference Chip",
       "summary": "A record's system reference, shown short and copied whole on a click, with a toast.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "actions",
       "wave": "Core controls",
       "sourceFiles": ["packages/ui/registry/ui/reference-chip.tsx"],
@@ -5662,7 +5664,7 @@
       "title": "Media Dock",
       "summary": "The one player: an inline bar at the foot of a column (chapters, comment and reaction pins, skipped stretches, a stretch to comment on, a video frame at 16:9 above it, or the bar alone for a video playing in its own frame), the floating capsule of the global recording on AudioPlayerProvider, and MediaDockTimeline, the clip editor's timeline in its own file (range, trim, splits, speeds, words, filmstrip, zoom); skips 10 seconds, J/K/L and Space.",
       "status": "preview",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "media",
       "wave": "Content/marketing",
       "sourceFiles": [
@@ -7101,7 +7103,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0"
       ],
       "coverage": {
         "source": "required",
@@ -7582,7 +7585,8 @@
         "Keyboard moves: Space lifts, arrows move, Space drops with one onMove; Escape puts the card back",
         "Moves are optimistic; a rejection snaps the card and counts back and announces it",
         "Permissions hold: readOnly and canMoveItem block moves, a revoked lift cancels, a pointer drop rechecks",
-        "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard"
+        "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard",
+        "On a phone one lane tab is always current, the leading lane’s own included"
       ],
       "testFiles": ["packages/ui/registry/ui/board.test.tsx"],
       "coverage": {
@@ -7716,6 +7720,7 @@
                 "board-hidden-columns",
                 "board-lane-tab-hidden",
                 "board-lane-tab-icon",
+                "board-lane-tab-leading",
                 "board-lane-tabs",
                 "board-leading",
                 "board-scroller",
@@ -16827,7 +16832,7 @@
       ],
       "invariants": [
         "Add to thread calls back with the right message id; close reports false",
-        "Escape closes the side thread and returns focus to its opener"
+        "Escape closes the side thread and returns focus to its opener; in the composer it leaves the text first and focus stays in the side thread"
       ],
       "testFiles": ["packages/ui/registry/ui/side-chat.test.tsx"],
       "coverage": {
@@ -19426,7 +19431,8 @@
       "registryDependencies": ["@vegastack/field", "@vegastack/radio-group"],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Choice cards act as radios: a click anywhere chooses, arrows move, the right value is reported"
@@ -19473,7 +19479,7 @@
     {
       "phone": "AppChoiceCarousel",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -20051,7 +20057,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0"
       ],
       "invariants": [
         "Controlled open drives the panel and every toggle is reported; a pinned open can't be toggled",
@@ -21971,7 +21978,8 @@
         "Posting and uploads hold Send and Cmd/Ctrl+Enter; maxLength refuses over-limit text",
         "Edit state round-trips via editingId, editDefaultValue and onEditValueChange; read-only closes editors",
         "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site",
-        "A guest’s Send posts exactly once while onRequestName is pending"
+        "A guest’s Send posts exactly once while onRequestName is pending",
+        "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded"
       ],
       "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
       "coverage": {
@@ -24389,7 +24397,8 @@
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
         "@vegastack/design@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
@@ -24644,7 +24653,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Next, previous and page numbers request the right page; the current or an edge page requests nothing",
@@ -26066,7 +26076,7 @@
     {
       "phone": "AppDayToggleGroup",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -28931,9 +28941,15 @@
         "A close the host makes never asks",
         "Resizing across 640px while open keeps the drawer open and what was typed",
         "A controlled snap point is respected and closing reports the reset through onSnapPointChange",
-        "A modal drawer makes the background inert and restores it; non-modal modes never do"
+        "A modal drawer makes the background inert and restores it; non-modal modes never do",
+        "A form that never says dirty closes by a swipe from its header only, and a row dragged inside never moves the drawer",
+        "Android’s Back on the discard question keeps the form",
+        "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text"
       ],
-      "testFiles": ["packages/ui/registry/ui/drawer.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/drawer.test.tsx",
+        "packages/ui/registry/ui/drawer-question.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -31774,7 +31790,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Editors commit on Enter/Tab, cancel on Escape, never commit during IME, and move as a spreadsheet does",
@@ -35448,6 +35465,10 @@
               "values": []
             },
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -35893,7 +35914,7 @@
     },
     {
       "name": "meter",
-      "phone": "n/a",
+      "phone": "AppMeterRow",
       "copy": {
         "overTheLimit": "Over the limit"
       },
@@ -39529,7 +39550,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "coverage": {
         "source": "required",
@@ -40611,7 +40633,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -41226,7 +41249,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "/ focuses the search and F opens the filter row",
@@ -42759,7 +42783,8 @@
         "@vegastack/cover",
         "@vegastack/file-kind",
         "@vegastack/skeleton",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -46826,7 +46851,8 @@
       ],
       "invariants": [
         "Keyboard reorder reports the new neighbours; done toggles and Add report the right values",
-        "An editable row never drops a typed name: Enter and leaving the row, its date included, both save it"
+        "An editable row never drops a typed name: Enter and leaving the row, its date included, both save it",
+        "A rename the server refuses keeps the typed name and focus; an editable row shows its weight, tasks and warning; one editable row never drags"
       ],
       "testFiles": ["packages/ui/registry/ui/milestone-list.test.tsx"],
       "coverage": {
@@ -56107,7 +56133,8 @@
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "The panel toggle and Cmd+. hide and show the panel and report each choice",
@@ -57297,6 +57324,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useDueLabel",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -58105,7 +58141,8 @@
         "lucide-react@^1.47.0"
       ],
       "invariants": [
-        "Crossing the 640px breakpoint keeps the dialog open with its typed text"
+        "Crossing the 640px breakpoint keeps the dialog open with its typed text",
+        "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -58311,7 +58348,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "A click marks the tab pending at once; modified clicks and the current tab start nothing",
@@ -60349,7 +60387,7 @@
     {
       "phone": "AppSettingsSection",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -60448,7 +60486,7 @@
     {
       "phone": "AppSettingsAccountCard",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -62210,7 +62248,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0"
       ],
       "invariants": [
         "Invite adds people at the chosen level; only the switch publishes, and stop is confirmed",
@@ -63090,7 +63129,7 @@
         "F6 cycles the bar, rail, column, top bar and page",
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
-        "The page animates on a route change and on nothing else: not a refresh, a revalidation or a Suspense reveal"
+        "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns"
       ],
       "testFiles": [
         "packages/ui/registry/ui/shell-page-transition.test.tsx",
@@ -66559,7 +66598,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "Only revisitable steps become buttons when navigable, and they work from the keyboard",
@@ -67557,7 +67597,8 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Arrow keys follow orientation and reading direction; disabled tabs cannot be activated",
@@ -69360,7 +69401,8 @@
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
-        "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save"
+        "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
+        "Text typed on the read view is committed when the reader moves on before the editor comes in"
       ],
       "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
       "coverage": {
@@ -69867,7 +69909,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "Controlled value and onChange work through Field.Control",
@@ -70785,7 +70828,8 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "close, update and promise drive the same toast through its states",
@@ -71935,7 +71979,7 @@
     },
     {
       "name": "truncated-text",
-      "phone": "n/a",
+      "phone": "AppTruncatedText",
       "registryType": "registry:ui",
       "title": "Truncated Text",
       "summary": "Truncate text to one line or N lines with an ellipsis, revealing the full text in a tooltip only when it overflows — with per-region control over the tab stop.",
@@ -78066,7 +78110,8 @@
         "@vegastack/badge",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -80592,7 +80637,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
-        "@vegastack/tile-overlay"
+        "@vegastack/tile-overlay",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -80757,7 +80803,8 @@
         "@vegastack/button",
         "@vegastack/file-tile",
         "@vegastack/link-provider",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -81513,7 +81560,7 @@
     {
       "phone": "n/a",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -82023,7 +82070,8 @@
       "registryDependencies": ["@vegastack/badge", "@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -86531,7 +86579,7 @@
       "title": "Place Card",
       "summary": "A space as a card: a wash of its hue, its mark and name, two lines about it, its active projects, its people and when it last moved, with ⋯ or Join in the time's place.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "data",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/place-card.tsx"],
@@ -86664,7 +86712,8 @@
         "@vegastack/project-ring",
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -86738,7 +86787,7 @@
       "title": "Health Picker",
       "summary": "On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "form",
       "wave": "Forms/editing",
       "sourceFiles": ["packages/ui/registry/ui/health-picker.tsx"],
@@ -86862,7 +86911,7 @@
       "title": "Update Stream",
       "summary": "A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "data",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/update-stream.tsx"],
@@ -86995,7 +87044,9 @@
       ],
       "invariants": [
         "A link to a reply under an earlier update opens the folds it is in",
-        "A reply that fails keeps its text"
+        "A reply that fails keeps its text",
+        "A newer update, a refetch or an empty moment never takes the reply being written",
+        "Earlier updates that do not load say so"
       ],
       "testFiles": ["packages/ui/registry/ui/update-stream.test.tsx"],
       "coverage": {
@@ -87045,7 +87096,7 @@
       "title": "Hero Band",
       "summary": "How a module's home opens: a soft moving ground, one line, one field that finds or makes, and the kinds of thing it holds peeking over the bottom edge. Its height never changes while someone searches.",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "family": "layout",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/hero-band.tsx"],
@@ -87230,7 +87281,7 @@
     {
       "phone": "AppMarquee",
       "status": "stable",
-      "since": "0.184.0",
+      "since": "0.185.0",
       "registryType": "registry:ui",
       "engines": [],
       "coverage": {
@@ -95411,7 +95462,8 @@
         "@vegastack/button",
         "@vegastack/hero-surface",
         "@vegastack/kbd",
-        "@vegastack/qr-code"
+        "@vegastack/qr-code",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -100188,7 +100240,7 @@
         "risks": [],
         "rationale": "No DOM of its own; consumers own layout."
       },
-      "npmDependencies": [],
+      "npmDependencies": ["class-variance-authority@^0.7.1"],
       "coverage": {
         "source": "required",
         "test": "none",

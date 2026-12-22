@@ -7570,3 +7570,43 @@ test("sectionHints: text typed under a heading stays in its section, never in th
   expect(heading("Now")).toBeDefined();
   expect(heading("Role")).toBeDefined();
 });
+
+test("text typed on the read view is saved when the reader moves on before the editor comes in", async () => {
+  const onCommit = vi.fn();
+  const screen = await render(
+    <div>
+      <TextEdit
+        format="markdown"
+        aria-label="Message"
+        defaultValue="Ship it"
+        citation={cite}
+        onCommit={onCommit}
+      />
+      <button type="button">Close</button>
+    </div>,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  const view = readView(screen)!;
+  const close = screen
+    .getByRole("button", { name: "Close" })
+    .element() as HTMLElement;
+  // One task, so the editor cannot swap in between: focus, a key, and on to the button.
+  view.focus();
+  view.dispatchEvent(
+    new InputEvent("beforeinput", {
+      inputType: "insertText",
+      data: "x",
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  close.focus();
+  await vi.waitFor(() => expect(onCommit).toHaveBeenCalledOnce());
+  expect(onCommit.mock.calls[0]![0]).toContain("x");
+  expect(document.activeElement).toBe(close);
+  // Its edit is over: the read view is back, with the text.
+  await vi.waitFor(() => expect(readView(screen)).not.toBeNull());
+  expect(readView(screen)!.textContent).toContain("x");
+});

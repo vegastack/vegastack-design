@@ -1,10 +1,11 @@
-// @vegastack download-01@0.183.0 sha256-SBXFBmrvwDW2h53K9PNNGgTrYpy6dyk//UslX/cZMsw=
+// @vegastack download-01@0.183.0 sha256-yEEwv2eOlICA4dltSN0nxmKdaUV1hXxWToYMw++E7Tw=
 
 "use client";
 
 import * as React from "react";
 import { Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /** Props accepted by `EmailLink`. */
 export interface EmailLinkProps {
@@ -33,8 +34,13 @@ export function EmailLink({
 }: EmailLinkProps) {
   const sent = state === "sent";
   return (
-    <div data-slot="email-link" data-state={state}>
-      <div className="flex min-h-8 min-w-0 items-center gap-2.5 text-sm">
+    <div
+      data-slot="email-link"
+      data-state={state}
+      className="@container w-full"
+    >
+      {/* Narrow, the button drops under the address, so the address keeps the line. */}
+      <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 text-sm">
         {sent ? (
           <span className="flex size-6 shrink-0 motion-pop-in items-center justify-center rounded-capsule bg-success text-success-foreground">
             <Check aria-hidden className="size-3.5" strokeWidth={3} />
@@ -42,14 +48,22 @@ export function EmailLink({
         ) : (
           <Mail aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         )}
-        <span className="min-w-0 flex-1 wrap-anywhere" role="status">
+        <span
+          className="flex min-w-0 flex-1 basis-[calc(100%-2.125rem)] flex-wrap items-baseline gap-x-1 @sm:basis-0"
+          role="status"
+        >
           {sent ? (
             <>
-              Sent to <span className="font-medium">{email}</span>
-              <span className="text-muted-foreground"> · {hint}</span>
+              <span className="flex max-w-full min-w-0 items-baseline gap-1">
+                <span className="shrink-0">Sent to</span>
+                <TruncatedText className="min-w-0 font-medium">
+                  {email}
+                </TruncatedText>
+              </span>
+              <span className="text-muted-foreground">· {hint}</span>
             </>
           ) : (
-            email
+            <TruncatedText className="min-w-0">{email}</TruncatedText>
           )}
         </span>
         <Button

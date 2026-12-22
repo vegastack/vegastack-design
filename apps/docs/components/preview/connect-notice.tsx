@@ -26,7 +26,12 @@ export function connectNotice(): ReactNode {
         titleAs="h2"
         to={CLAUDE}
         title="Allow Claude to use VegaStack?"
-        description="Signed in as mk@aster.in in Aster."
+        description={
+          <>
+            Signed in as mk@aster.in in Aster.{" "}
+            <a href="#switch-account">Not you?</a>
+          </>
+        }
         primary={<Button size="lg">Allow</Button>}
         secondary={
           <Button size="lg" variant="ghost">

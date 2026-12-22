@@ -449,3 +449,20 @@ test("the built-in target is named by its words, and its error is said and descr
     .toHaveAccessibleDescription("Add at least one image");
   await expect.element(screen.getByRole("alert")).toBeInTheDocument();
 });
+
+test("no error is no error: false and an empty string never mark it invalid", async () => {
+  const view = (error: React.ReactNode) => (
+    <Dropzone onFilesAccepted={() => {}} error={error}>
+      <p>Drop here</p>
+    </Dropzone>
+  );
+  const screen = await render(view(false));
+  for (const none of [false, "", null]) {
+    await screen.rerender(view(none));
+    expect(surface().hasAttribute("data-invalid")).toBe(false);
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+  }
+  await screen.rerender(view("Too large"));
+  await expect.element(screen.getByText("Too large")).toBeInTheDocument();
+  expect(surface().hasAttribute("data-invalid")).toBe(true);
+});

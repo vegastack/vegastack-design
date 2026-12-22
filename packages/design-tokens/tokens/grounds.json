@@ -1,8 +1,8 @@
 {
-  "$description": "The still grounds (page character, R2). One source for four readers: build-tokens writes the `surface-*` utilities between the @generated grounds markers in src/utilities.css and `DesignHero.stillGrounds` for the phone; tooling/contrast-check.mjs stacks every layer at full strength and holds hero-ink and hero-ink-muted to 4.5:1 on the result. A wash is a radial field: centre (x, y) and radii (w, h) in percent of the box, clear at `clear` percent; `field` is the tone's a, b or c; `mix` is how much of it is laid. `base` tints the surface.",
+  "$description": "The still grounds (page character, R2). One source for four readers: build-tokens writes the `surface-*` utilities between the @generated grounds markers in src/utilities.css and `DesignHero.stillGrounds` for the phone; tooling/contrast-check.mjs stacks every layer at full strength and holds the inks `text` names to 4.5:1 on the result (`hero`: hero-ink and hero-ink-muted; `card`: a card's muted words and links, at rest and hovered). A wash is a radial field: centre (x, y) and radii (w, h) in percent of the box, clear at `clear` percent; `field` is the tone's a, b or c; `mix` is how much of it is laid. `base` tints the surface.",
   "mesh": {
     "use": "Two pools of the tone in the top corners, under grain. For a module with a colour of its own.",
-    "text": true,
+    "text": "hero",
     "washes": [
       {
         "field": "a",
@@ -26,9 +26,35 @@
     "base": { "field": "b", "light": 7, "dark": 6 },
     "clear": 70
   },
+  "mesh-faint": {
+    "use": "The mesh under a card's own words and links: `Card pattern=\"mesh\"`.",
+    "text": "card",
+    "washes": [
+      {
+        "field": "a",
+        "x": 8,
+        "y": 0,
+        "w": 90,
+        "h": 140,
+        "light": 11,
+        "dark": 22
+      },
+      {
+        "field": "b",
+        "x": 96,
+        "y": 10,
+        "w": 70,
+        "h": 120,
+        "light": 10,
+        "dark": 20
+      }
+    ],
+    "base": { "field": "b", "light": 0, "dark": 0 },
+    "clear": 70
+  },
   "daylight": {
     "use": "One soft pool of light from the top edge, falling where the drawing stands. The quietest ground.",
-    "text": true,
+    "text": "hero",
     "washes": [
       {
         "field": "a",
@@ -45,7 +71,7 @@
   },
   "dots-soft": {
     "use": "A fine dot grid that fades out before the words. For pages about structure: projects, products, files.",
-    "text": true,
+    "text": "hero",
     "washes": [
       {
         "field": "a",

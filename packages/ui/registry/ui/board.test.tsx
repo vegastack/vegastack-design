@@ -682,3 +682,25 @@ test("a leading lane is never a place a card can move to", async () => {
   expect(onMove.mock.calls.every(([, lane]) => lane === "lead")).toBe(true);
   expect(laneCards("lead")).toContain("d1");
 });
+
+test("a phone's lane strip names the leading lane, and one tab is always the current one", async () => {
+  await render(
+    <Controlled
+      leading={
+        <BoardLane name="Suggested" count={1} quiet>
+          <BoardCard title="From a site walk" />
+        </BoardLane>
+      }
+    />,
+  );
+  const tabs = () =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-slot="board-lane-tabs"] button',
+      ),
+    );
+  const current = () =>
+    tabs().filter((tab) => tab.hasAttribute("aria-current"));
+  await vi.waitFor(() => expect(tabs()[0]!.textContent).toContain("Suggested"));
+  expect(current()).toEqual([tabs()[0]]);
+});

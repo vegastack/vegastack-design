@@ -1,4 +1,4 @@
-// @vegastack connect-notice@0.183.0 sha256-xnqsYbizzr9YMWMAoQxknFDvyl9uTTXKA8r7swepZWU=
+// @vegastack connect-notice@0.183.0 sha256-+xzJkiEBJ+dZ322tK7Z0T8bjG7N+CpE7I0YgIkSEz7g=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -105,7 +105,9 @@ export function ConnectNotice({
           </>
         )}
       </div>
-      <Title className="mt-6 font-serif text-3xl text-balance">{title}</Title>
+      <Title className="mt-6 max-w-full font-serif text-3xl text-balance wrap-anywhere">
+        {title}
+      </Title>
       {description != null ? (
         <p className="mt-2 text-base text-balance text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-foreground">
           {description}

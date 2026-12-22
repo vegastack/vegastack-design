@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102067
-      sha256: "fd4dbc67a6e4521e93945de783c9e4595d34ff9d3453855197ecd0745856d14d"
+      bytes: 102126
+      sha256: "691c9d2d2f6f8b99d3f6d859a5b6d3ff2de078b7cc236f828ca300af4c94f07d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44865
-      sha256: "cf0fddc5baf31fa1b844085a9dca8f8f8cc22e766d8d8c8f2c662f25f205fd60"
+      sha256: "20a7bb1a92cc227e7e10c0c6e7c902e1945b9b020a88decbbca5da349dfdceb1"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -807,15 +807,15 @@ themes:
     hero-a:
       type: "color"
       value: "oklch(0.6 0.16 256)"
-      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55% (38% in dark)."
+      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 42% (34% in dark), and it tints the base."
     hero-b:
       type: "color"
       value: "oklch(0.6 0.16 295)"
-      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45% (28% in dark), and it tints the base."
+      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 16% (14% in dark), a hint of lilac."
     hero-c:
       type: "color"
       value: "oklch(0.6 0.11 226)"
-      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40% (28% in dark)."
+      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 26% (24% in dark)."
     hero-conic-period:
       type: "duration"
       value: "14000ms"
@@ -830,14 +830,14 @@ themes:
       description: "DS-2.5: secondary text on a hero ground (= glass-ink-muted), gated 4.5:1 on every composed stop (contrast-check)."
     hero-lilac-a:
       type: "color"
-      value: "oklch(0.96 0.022 297.4)"
-      description: "DS-2.5: the lilac hero (`tone=lilac`)."
+      value: "oklch(0.843 0.084 295.2)"
+      description: "DS-2.5: the lilac hero (`tone=lilac`), its deepest stop on the field that leads."
     hero-lilac-b:
       type: "color"
       value: "oklch(0.906 0.049 295.6)"
     hero-lilac-c:
       type: "color"
-      value: "oklch(0.843 0.084 295.2)"
+      value: "oklch(0.96 0.022 297.4)"
     hero-period:
       type: "duration"
       value: "18000ms"
@@ -2277,13 +2277,13 @@ themes:
       value: "oklch(0.922 0 0)"
     hero-lilac-a:
       type: "color"
-      value: "oklch(0.252 0.05 292.6)"
+      value: "oklch(0.376 0.126 290.2)"
     hero-lilac-b:
       type: "color"
       value: "oklch(0.314 0.088 291.4)"
     hero-lilac-c:
       type: "color"
-      value: "oklch(0.376 0.126 290.2)"
+      value: "oklch(0.252 0.05 292.6)"
     hero-period:
       type: "duration"
       value: "18000ms"

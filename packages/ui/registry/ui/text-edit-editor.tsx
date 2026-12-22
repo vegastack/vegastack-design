@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.183.0 sha256-UWSadJGHFs3DpiaGnphzmYEuvk7h6va0oMkBKo0s1UM=
+// @vegastack text-edit@0.183.0 sha256-WQvA4h82Xp9IXHwLTI+OYVP3ZniF/0MhNnLmUQORO8M=
 
 "use client";
 
@@ -12452,8 +12452,12 @@ export interface TextEditEditorProps extends Omit<
    * @default false
    */
   hidden?: boolean;
-  /** Called once the editor's document is in the DOM, so the shell can swap it in. */
-  onReady: (editor: Editor) => void;
+  /**
+   * Called once the editor's document is in the DOM, so the shell can swap it in. `settle` commits
+   * what the shell replayed for a reader who has already moved on, then hands the read view back:
+   * an editor that never had focus has no session to end.
+   */
+  onReady: (editor: Editor, settle: () => void) => void;
   /**
    * Called with the serialized document once the edit session has ended for good — focus left the
    * editor and every floating part, the window still has focus, and no upload is in flight — so
@@ -14605,9 +14609,13 @@ export function TextEditEditor({
 
   // The document is in the DOM once `EditorContent` has mounted it (a child's layout effect), so
   // the shell swaps the read view out before the browser paints.
+  const settle = React.useCallback(() => {
+    commitNow();
+    leaveViewRef.current?.();
+  }, [commitNow]);
   React.useLayoutEffect(() => {
-    if (editor) onReady(editor);
-  }, [editor, onReady]);
+    if (editor) onReady(editor, settle);
+  }, [editor, onReady, settle]);
 
   React.useEffect(() => {
     if (editor && editor.isEditable !== editable) editor.setEditable(editable);

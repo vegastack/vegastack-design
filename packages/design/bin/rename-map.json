@@ -487,7 +487,9 @@
         "sheet-title": "drawer-title",
         "sheet-description": "drawer-description",
         "sheet-section": "drawer-section",
-        "sheet-cancel": null
+        "sheet-cancel": {
+          "drop": "the Drawer footer keeps no place for it: add className=\"me-auto\" to hold this button at the start"
+        }
       }
     }
   }
