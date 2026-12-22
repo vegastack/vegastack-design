@@ -106,6 +106,47 @@ test("moves imports and references of renamed parts, and leaves look-alikes alon
   }
 });
 
+test("a copy the app keeps under components/ui moves too; the registry's own copies never do", () => {
+  const picker = [
+    'import { PickerPanel, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-panel";',
+    "export const focusSearch = (el) =>",
+    '  el.querySelector(\'[data-slot="picker-panel"] input[type="search"]\');',
+    "export const IconPicker = () => <PickerPanel groups={EMOJI_CATEGORY_ICONS} />;",
+    "",
+  ].join("\n");
+  const files = {
+    "src/components/ui/icon-picker.tsx": picker,
+    "src/components/ui/emoji-picker.tsx": picker,
+  };
+  const record = JSON.stringify({
+    items: [
+      {
+        name: "emoji-picker",
+        files: ["src/components/ui/emoji-picker.tsx"],
+      },
+    ],
+  });
+  const root = project({ ...files, "components.owned.json": record });
+  try {
+    const report = run({ root, map: "r1" });
+    const read = (p) => readFileSync(join(root, p), "utf8");
+    const kept = read("src/components/ui/icon-picker.tsx");
+    assert.match(
+      kept,
+      /import \{ PickerRow, EMOJI_CATEGORY_ICONS \} from "@\/components\/ui\/picker-row";/,
+    );
+    assert.match(kept, /<PickerRow groups=/);
+    assert.match(kept, /\[data-slot="picker-row"\] input/);
+    assert.equal(read("src/components/ui/emoji-picker.tsx"), picker);
+    assert.deepEqual(
+      report.results.map((r) => r.file),
+      [join(root, "src/components/ui/icon-picker.tsx")],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("--dry-run writes nothing", () => {
   const source =
     'import { StatusIcon } from "@/components/ui/status-icon";\nexport const X = StatusIcon;\n';
