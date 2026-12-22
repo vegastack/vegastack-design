@@ -73501,7 +73501,8 @@
       ],
       "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.46.0"],
       "invariants": [
-        "A custom connection's site is normalised before the favicon route; an unusable site never loads"
+        "A custom connection's site is normalised before the favicon route; an unusable site never loads",
+        "A connected Google or Microsoft service shows its own logo or nothing: never a letter, a plug or a blank plate"
       ],
       "testFiles": ["packages/ui/registry/ui/connection-icon.test.tsx"],
       "coverage": {
@@ -84436,7 +84437,7 @@
       "phone": "AppLogo",
       "registryType": "registry:ui",
       "title": "Logo",
-      "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
+      "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -84510,7 +84511,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["mark", "image", "monogram", "circle"],
+          "values": ["mark", "image", "monogram", "empty", "circle"],
           "evidence": "packages/ui/registry/ui/logo.tsx"
         }
       },
@@ -84564,7 +84565,7 @@
             },
             {
               "name": "data-state",
-              "values": ["image", "mark", "monogram"]
+              "values": ["empty", "image", "mark", "monogram"]
             }
           ],
           "cssVariables": []

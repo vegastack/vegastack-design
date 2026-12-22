@@ -965,7 +965,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.185.0",
-        "integrity": "sha256-mSxZwzrmsa8+iOJUqILKH9B0djFksSZ7mac4bpMWz1I="
+        "integrity": "sha256-aoBzWIDoBTaTKBkpuCIPewV1bjzJsyN4TCvoO+l7cO8="
       }
     },
     {
@@ -997,7 +997,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.185.0",
-        "integrity": "sha256-0fKScd/LqkeoHq32vb5lm53PwMDBWpzHd+yYU3dOMRY="
+        "integrity": "sha256-DvtrMG2WkoK3OvBCCUdW6nY6lIkuuhcO8Rm29oxx7yQ="
       }
     },
     {
@@ -30380,7 +30380,7 @@
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
-      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
+      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
       "categories": [
         "data"
       ],
@@ -30403,7 +30403,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.185.0",
-        "integrity": "sha256-+bNVv5hVmKNMRaj6X7nVefwaWjXnyGyhk7FV9NuHjKI="
+        "integrity": "sha256-ZPcaaYpGoR03CiHdQb0YMAS3xoLV1C6nDMqPMydAf7g="
       }
     },
     {

@@ -5,10 +5,7 @@ import { Wrapper } from "./wrapper";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
-/* The docs site has no favicon route of its own: its previews ask Google's public favicon service
- * for the product's page, so a Google product shows its own icon rather than the company's "G". */
-const iconUrl = (_site: string, page: string) =>
-  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
+import { productIconUrl as iconUrl } from "@/lib/product-icon-url";
 
 const ROWS: {
   connectionKey: string;
@@ -18,12 +15,14 @@ const ROWS: {
 }[] = [
   { connectionKey: "github", name: "GitHub" },
   { connectionKey: "slack", name: "Slack" },
-  { connectionKey: "microsoft", name: "Microsoft 365" },
+  { connectionKey: "google_workspace", name: "Google Workspace" },
   { connectionKey: "gmail", name: "Gmail" },
   { connectionKey: "google_drive", name: "Google Drive" },
   { connectionKey: "google_calendar", name: "Google Calendar" },
-  { connectionKey: "google_sheets", name: "Google Sheets" },
-  { connectionKey: "outlook_mail", name: "Outlook" },
+  { connectionKey: "google_contacts", name: "Google Contacts" },
+  { connectionKey: "microsoft_365", name: "Microsoft 365" },
+  { connectionKey: "outlook", name: "Outlook" },
+  { connectionKey: "onedrive", name: "OneDrive" },
   { connectionKey: "outside:linear", name: "Linear", site: "linear.app" },
   { connectionKey: "outside:internal", name: "Internal tools (MCP)" },
   { connectionKey: "outside:webhook", name: "Webhook", mcp: false },

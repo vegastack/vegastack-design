@@ -35,6 +35,11 @@ transparent icon reads on any surface; in dark the plate is dimmed a little and 
 Until the image has loaded, and when there is none or it fails, the name's monogram shows: its first
 letter on a tag hue that stays the same for the name. There is never a grey box.
 
+The Google and Microsoft services people connect (`google`, `gmail`, `google-calendar`,
+`google-contacts`, `google-drive`, `microsoft`, `outlook`, `onedrive`) are only ever their own logo.
+While it loads, and if it fails, nothing is drawn: no letter and no blank plate. The space keeps its
+size and its accessible name.
+
 <ComponentPreview name="logo" file="components/preview/logo.tsx" />
 
 ## Examples
@@ -42,6 +47,13 @@ letter on a tag hue that stays the same for the name. There is never a grey box.
 ### Monogram
 
 <ComponentPreview name="logoMonogram" file="components/preview/logo.tsx" />
+
+### Connected services
+
+Beside a suite's full name ("Google Workspace", "Microsoft 365"), use the company's mark: `google` or
+`microsoft`.
+
+<ComponentPreview name="logoServices" file="components/preview/logo.tsx" />
 
 ### Sizes
 
