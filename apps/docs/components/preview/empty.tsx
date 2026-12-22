@@ -401,6 +401,12 @@ export function emptyTiers(): ReactNode {
       />
       <Empty tier="section" art="sketch-tasks" title="No tasks here" />
       <Empty
+        tier="compact"
+        preset="no-results"
+        title="Nothing matches “kestrel”."
+        description="Try fewer words, or ask your Assistant."
+      />
+      <Empty
         tier="inline"
         title="No files yet"
         description="Drop a file on the task to attach it."

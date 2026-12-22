@@ -1,4 +1,4 @@
-// @vegastack logo@0.186.0 sha256-RzwI5IXi2OJSNhsCuqOG0NeZRQ1tCNGHNlzJ2HulBbw=
+// @vegastack logo@0.186.0 sha256-YPvy5LdDs3pU28tzY75/I0hIBWzCr1TOpR4bURHmOxU=
 
 "use client";
 
@@ -15,8 +15,10 @@ import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 /* ---
 `Logo` is a company's or a provider's logo on a logo plate (ICO-11): a provider's official mark
 where its kit allows (`provider`), else a site's own icon (`src`, else the host app's favicon route
-for `domain` or the provider's site), on a white plate with a hairline inset ring, dimmed a little
-with a light ring in dark. Until the image has loaded, and when there is none or it fails, the
+for `domain` or the provider's site), on one soft tile in both themes (P9): the tile's own neutral
+ground, never a white square. A mark swaps to its kit's dark-surface file with the theme, and the services in
+`OWN_LOGO_ONLY` are in full colour; any other site's icon, whose ink nobody knows, keeps a light
+ground in dark, dimmed. Until the image has loaded, and when there is none or it fails, the
 name's monogram shows in a tag hue: a letter first, never a grey box. A Google or Microsoft service
 people connect (`OWN_LOGO_ONLY`) is only ever its own logo: until that is there, nothing shows, plate
 included, in the space it will take.
@@ -97,13 +99,19 @@ const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
   "onedrive",
 ]);
 
-/** The white logo plate and its hairline ring. */
+/** The soft logo tile: `IconTile`'s neutral ground with a hairline edge. */
 const PLATE =
-  "bg-white shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90";
+  "bg-state-tile shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
+
+/** A site's icon in dark: a transparent black one would vanish on the soft tile. */
+const PLATE_WITH_SITE_ICON = cn(
+  PLATE,
+  "dark:bg-[color-mix(in_oklch,var(--foreground)_80%,var(--background))]",
+);
 
 /** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
 const PLATE_WITH_MARK =
-  "has-[>img]:bg-white has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:has-[>img]:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90";
+  "has-[>img]:bg-state-tile has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
 
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
@@ -196,7 +204,7 @@ export function Logo({
     ? ownLogoOnly
       ? PLATE_WITH_MARK
       : PLATE
-    : imageSrc && loaded && PLATE;
+    : imageSrc && loaded && (ownLogoOnly ? PLATE : PLATE_WITH_SITE_ICON);
   const monogram = ownLogoOnly ? null : (
     <IconTile
       aria-hidden
@@ -239,7 +247,6 @@ export function Logo({
       {showMark ? (
         <BrandMark
           brand={provider!}
-          surface="light"
           fallback={monogram}
           className={brand!.ownClearSpace ? "size-full" : "size-[68%]"}
         />
@@ -255,7 +262,6 @@ export function Logo({
               referrerPolicy="no-referrer"
               className={cn(
                 "relative size-[68%] object-contain",
-                // Not `opacity-0`: the plate's dark dimming would win over it.
                 !loaded && "invisible",
               )}
               // An image that loaded or failed before hydration fires no event for React.

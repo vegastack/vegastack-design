@@ -3,26 +3,26 @@
 import type { ReactNode } from "react";
 import {
   Bell,
-  Bot,
-  CircleCheck,
+  ChevronLeft,
   CircleHelp,
-  House,
   Lock,
+  Menu,
   MoreHorizontal,
   PanelRight,
+  Search,
   Star,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import Shell01Page from "../../../../packages/ui/registry/blocks/shell-01/page";
 // Copied INTO apps/docs via `shadcn add @vegastack/shell` (dogfoods the registry) → auto-scanned.
-import { BreadcrumbTrail } from "@/components/ui/breadcrumb-cascade";
 import { Button } from "@/components/ui/button";
-import { PersonAvatar } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import {
   ShellBottomBar,
   ShellBottomBarItem,
   ShellTopBar,
+  ShellTopBarActions,
+  ShellTopBarStart,
   ShellTopBarAccount,
   ShellTopBarFavorite,
   ShellTopBarLabel,
@@ -33,6 +33,7 @@ import {
   ShellTopBarTitle,
   ShellTopBarWatch,
 } from "@/components/ui/shell";
+import { MODULE_ICONS } from "@/lib/module-icons";
 
 /** The whole frame, in a preview box: global bar, rail, column, top bar and page; a task opens in a peek. */
 export function shell(): ReactNode {
@@ -46,7 +47,7 @@ export function shell(): ReactNode {
   );
 }
 
-/** The same frame at a phone's 390px: the places button, Help and the avatar in the top bar. */
+/** The same frame at a phone's 390px: the menu's circle, the page's large title, the actions' capsule. */
 export function shellPhone(): ReactNode {
   return (
     <Wrapper className="justify-center p-0">
@@ -70,24 +71,24 @@ export function shellBottomBar(): ReactNode {
       >
         <ShellBottomBar label="Example" className="absolute">
           <ShellBottomBarItem
-            icon={<House />}
+            icon={<MODULE_ICONS.home />}
             label="Home"
             href="#home"
             active
           />
           <ShellBottomBarItem
-            icon={<Bell />}
+            icon={<MODULE_ICONS.inbox />}
             label="Inbox"
             href="#inbox"
             badge={4}
           />
           <ShellBottomBarItem
-            icon={<CircleCheck />}
+            icon={<MODULE_ICONS.tasks />}
             label="Tasks"
             href="#tasks"
           />
           <ShellBottomBarItem
-            icon={<Bot />}
+            icon={<MODULE_ICONS.agents />}
             label="Agents"
             href="#agents"
             dot
@@ -200,73 +201,106 @@ export function shellTopBarDivider(): ReactNode {
   );
 }
 
-/** One phone record bar: `‹ <parent>`, Watch, ⋯, ▥, Help and the avatar. */
-function PhoneRecordBar({ parent, width }: { parent: string; width: string }) {
+/** One phone bar in the shell's own container, over rows that pass under its glass. */
+function PhoneBar({ children }: { children: ReactNode }) {
   return (
-    // The shell's own container, so the bar takes its phone shape at this width.
     <div
-      className={width}
+      className="h-60 w-full max-w-97.5 overflow-y-auto overscroll-contain rounded-card border border-border bg-background no-scrollbar"
       style={{ containerName: "shell", containerType: "inline-size" }}
     >
-      <ShellTopBar className="rounded-block border border-border">
-        <div className="order-1 flex min-w-0 flex-1 items-center">
-          {/* The way back takes its natural width, with no cap of its own: it shrinks only when
-              the bar is full, and then shows ‹ alone. */}
-          <BreadcrumbTrail
-            compact
-            steps={[
-              { label: parent, href: "#parent" },
-              { label: "Phoenix Marketcity façade upgrade" },
-            ]}
-          />
-        </div>
-        <ShellTopBarWatch>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Watch"
-            aria-pressed={false}
-          >
-            <Bell />
-          </Button>
-        </ShellTopBarWatch>
-        <ShellTopBarMore>
-          <Button variant="ghost" size="icon-sm" aria-label="More actions">
-            <MoreHorizontal />
-          </Button>
-        </ShellTopBarMore>
-        <ShellTopBarPanel>
-          <Button variant="ghost" size="icon-sm" aria-label="Show details">
-            <PanelRight />
-          </Button>
-        </ShellTopBarPanel>
-        <ShellTopBarAccount>
-          <Button variant="ghost" size="icon" aria-label="Help">
-            <CircleHelp />
-          </Button>
-          <PersonAvatar
-            person={{ name: "Wren Okafor", hue: "blue" }}
-            size="default"
-            aria-hidden
-          />
-        </ShellTopBarAccount>
-      </ShellTopBar>
+      {children}
+      <div className="flex flex-col gap-3 px-4 py-3 text-sm">
+        {Array.from({ length: 12 }, (_, i) => (
+          <p key={i}>Phoenix Marketcity façade upgrade, step {i + 1}</p>
+        ))}
+      </div>
     </div>
   );
 }
 
+const barMore = (
+  <ShellTopBarMore>
+    <Button variant="ghost" size="icon-sm" aria-label="More actions">
+      <MoreHorizontal />
+    </Button>
+  </ShellTopBarMore>
+);
+
 /**
- * A phone's record bar with ▥: at 390px the way back keeps its whole name ("‹ Projects",
- * "‹ Companies", "‹ Assistant"), the bar draws no divider before ▥, and in a 240px bar the
- * link drops to ‹ alone, still named "Back to …", never a name cut mid-word.
+ * The bar at phone width, in its two forms: a root page's (the menu's glass circle, the actions'
+ * capsule, the page's own large title under them) and a pushed page's (the way back, the title
+ * centred). A long title is cut short between the two; the glass blurs what scrolls under it.
  */
-export function shellPhoneRecordBar(): ReactNode {
+export function shellPhoneBar(): ReactNode {
   return (
-    <Wrapper className="flex-col items-center gap-3">
-      <PhoneRecordBar parent="Projects" width="w-full max-w-97.5" />
-      <PhoneRecordBar parent="Companies" width="w-full max-w-97.5" />
-      <PhoneRecordBar parent="Assistant" width="w-full max-w-97.5" />
-      <PhoneRecordBar parent="Purchase orders" width="w-full max-w-60" />
+    <Wrapper className="flex-col items-center gap-4">
+      <PhoneBar>
+        <ShellTopBar className="sticky top-0 z-10">
+          <ShellTopBarStart>
+            <Button variant="ghost" size="icon-lg" aria-label="Open menu">
+              <Menu />
+            </Button>
+          </ShellTopBarStart>
+          <ShellTopBarTitle headingShown>Agents</ShellTopBarTitle>
+          <ShellTopBarActions>
+            <ShellTopBarMore>
+              <Button variant="ghost" size="icon-sm" aria-label="Search">
+                <Search />
+              </Button>
+            </ShellTopBarMore>
+            <ShellTopBarAccount>
+              <Button variant="ghost" size="icon" aria-label="Help">
+                <CircleHelp />
+              </Button>
+            </ShellTopBarAccount>
+          </ShellTopBarActions>
+        </ShellTopBar>
+        <h2 className="px-4 pt-3 text-[1.875rem]/9 font-bold tracking-tight">
+          Agents
+        </h2>
+      </PhoneBar>
+      <PhoneBar>
+        <ShellTopBar phone="pushed" className="sticky top-0 z-10">
+          <ShellTopBarStart>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Back to Settings"
+            >
+              <ChevronLeft />
+            </Button>
+          </ShellTopBarStart>
+          <ShellTopBarTitle>Models and keys</ShellTopBarTitle>
+          <ShellTopBarActions>{barMore}</ShellTopBarActions>
+        </ShellTopBar>
+      </PhoneBar>
+      <PhoneBar>
+        <ShellTopBar phone="pushed" className="sticky top-0 z-10">
+          <ShellTopBarStart>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Back to Projects"
+            >
+              <ChevronLeft />
+            </Button>
+          </ShellTopBarStart>
+          <ShellTopBarTitle>Phoenix Marketcity façade upgrade</ShellTopBarTitle>
+          <ShellTopBarActions>
+            <ShellTopBarWatch>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Watch"
+                aria-pressed={false}
+              >
+                <Bell />
+              </Button>
+            </ShellTopBarWatch>
+            {barMore}
+          </ShellTopBarActions>
+        </ShellTopBar>
+      </PhoneBar>
     </Wrapper>
   );
 }

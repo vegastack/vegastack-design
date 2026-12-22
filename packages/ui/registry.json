@@ -3358,6 +3358,27 @@
       }
     },
     {
+      "name": "module-icons",
+      "type": "registry:lib",
+      "title": "Module Icons",
+      "description": "The one map from a module to its icon and its records' tile hue, shared by the rail, the column, the phone's tab bar and drawer, and the command palette.",
+      "categories": ["navigation"],
+      "dependencies": ["lucide-react@^1.47.0"],
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/module-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/module-icons.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Drawing a module anywhere it is named: rail, column, tab bar, drawer, command palette.",
+        "whenNotToUse": "A file's kind (file-kind), a record's own mark (FileTile, Logo, PersonAvatar).",
+        "version": "0.159.0"
+      }
+    },
+    {
       "name": "resource-kind",
       "type": "registry:lib",
       "title": "Resource Kind",
@@ -19577,7 +19598,8 @@
         "@vegastack/status-glyph",
         "@vegastack/agent-activity",
         "@vegastack/agent-face",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/meta-line"
       ],
       "files": [
         {
@@ -20769,7 +20791,9 @@
         "@vegastack/rail",
         "@vegastack/shell",
         "@vegastack/members-stack",
-        "@vegastack/assistant-panel"
+        "@vegastack/assistant-panel",
+        "@vegastack/page-header",
+        "@vegastack/module-icons"
       ],
       "files": [
         {

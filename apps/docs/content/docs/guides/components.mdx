@@ -87,6 +87,9 @@ Three libs are worth importing directly, not only as a dependency:
   name, never an address, so a favicon route (`/api/favicon?site=`) can only ever fetch an icon.
   [`ConnectionIcon`](/docs/components/connection-icon) and
   [`LinkChip`](/docs/components/link-chip) read it; the app's route checks the same host with it.
+- **`@vegastack/module-icons`** — `MODULE_ICONS` and `MODULE_TONES`: each module's icon and the tile
+  hue of its records, so the rail, the column, the phone's tab bar and drawer and the
+  [command palette](/docs/components/command-search) draw a module alike.
 - **`@vegastack/resource-kind`** — `driveKindOf(mimeType)`: a Google Drive file's kind (a Doc, a
   Sheet, a Slides deck, a folder), with its icon and word in `DRIVE_KIND`.
   [`ResourcePill`](/docs/components/resource-pill) and [`FileChip`](/docs/components/file-chip)

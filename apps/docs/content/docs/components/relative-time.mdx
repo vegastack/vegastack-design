@@ -283,6 +283,11 @@ same ladder as a string.
   file="components/preview/relative-time.tsx"
 />
 
+**List rows.** A row in any list, table or panel says when it last changed with the ladder and
+nothing else: `<RelativeTime date={at} />`, or `formatRelativeLadder` where a string is needed. Never
+write "Last Sun", mix a clock time with weekdays, or use `format` there: `2d` in a panel and `Sat` in
+the list beside it are the same moment said twice. The phone app follows the same rule.
+
 #### The ago form
 
 `mode="ago"` is the duration form for a sentence ("Edited 3h ago"): `now` under a minute, then
@@ -292,7 +297,7 @@ carries a period.
 #### Format variants
 
 `format` picks the form of the `ago` label (and selects `mode="ago"` on its own): `suffix`
-(`19m ago`), `minimal` for dense tables and chips (`19m`), and `long` for sentences
+(`19m ago`), `minimal` for a running count such as "waiting 12m" (`19m`), and `long` for sentences
 (`19 minutes ago`).
 
 <ComponentPreview

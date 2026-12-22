@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 1003,
+    "totalRegistryItems": 1004,
     "components": 389,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
-    "libs": 42,
+    "libs": 43,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -14110,7 +14110,8 @@
         "@vegastack/status-glyph",
         "@vegastack/agent-activity",
         "@vegastack/agent-face",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/meta-line"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -62691,7 +62692,8 @@
         "resizeTheColumn": "Resize the column",
         "skipToContent": "Skip to content",
         "showOrHideTheColumn": "Show or hide the column",
-        "main": "Main"
+        "main": "Main",
+        "openMenu": "Open menu"
       },
       "registryType": "registry:ui",
       "title": "Shell",
@@ -63146,6 +63148,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ShellTopBarStart",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShellTopBarActions",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShellTopBarActionsProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/shell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShellTopBarStartProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/shell.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63257,7 +63295,8 @@
         "F6 cycles the bar, rail, column, top bar and page",
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
-        "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns"
+        "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns",
+        "At phone width the top bar has no ground: a start circle, the title centred and one actions capsule in glass; a pushed page's own title is hidden"
       ],
       "testFiles": [
         "packages/ui/registry/ui/shell-page-transition.test.tsx",
@@ -63346,6 +63385,10 @@
         "ShellTopBar": {
           "attributes": [
             {
+              "name": "data-phone",
+              "values": []
+            },
+            {
               "name": "data-shell-region",
               "values": ["topbar"]
             },
@@ -63356,8 +63399,30 @@
           ],
           "cssVariables": []
         },
+        "ShellTopBarStart": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shell-topbar-start"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ShellTopBarActions": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shell-topbar-actions"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ShellTopBarTitle": {
           "attributes": [
+            {
+              "name": "data-heading-shown",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["shell-topbar-heading", "shell-topbar-title"]
@@ -64440,7 +64505,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -64474,7 +64539,11 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "testFiles": ["packages/ui/registry/ui/skeleton.test.tsx"],
+      "invariants": [
+        "A Skeleton is a block span, so inside a paragraph it keeps its place after the browser parses the HTML"
+      ]
     },
     {
       "name": "slider",
@@ -92603,7 +92672,9 @@
         "@vegastack/shell",
         "@vegastack/members-stack",
         "@vegastack/top-bar",
-        "@vegastack/assistant-panel"
+        "@vegastack/assistant-panel",
+        "@vegastack/page-header",
+        "@vegastack/module-icons"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -102628,6 +102699,96 @@
       "coverage": {
         "source": "required",
         "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "module-icons",
+      "registryType": "registry:lib",
+      "title": "Module Icons",
+      "summary": "MODULE_ICONS and MODULE_TONES: the one map from a module to its icon and its records' tile hue, for the rail, the column, the phone's tab bar and drawer, and the command palette.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/module-icons.ts"],
+      "publicSymbols": [
+        {
+          "name": "ModuleKey",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/module-icons.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MODULE_ICONS",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/module-icons.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MODULE_TONES",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/module-icons.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "packages/ui/registry/lib/module-icons.ts"
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": ["lucide-react@^1.47.0"],
+      "coverage": {
+        "source": "required",
+        "test": "none",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",

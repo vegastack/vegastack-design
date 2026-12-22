@@ -12,30 +12,35 @@
 #     reduced motion.
 #   API-36: `SkeletonText` — placeholder lines (`text` · `rows`) built from `Skeleton`, so an app
 #     never sizes bars by hand.
+#   element: the root is a `<span>` with `block`, so a placeholder is valid inside a `<p>` (a `<div>` there is
+#     moved out by the HTML parser and hydration fails).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..5bc3c68 100644
+index b7f61b3..6fad2d7 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
-@@ -1,13 +1,86 @@
+@@ -1,13 +1,88 @@
 -import { cn } from "cn"
 +import { cn } from "@vegastack/design";
  
- function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
++// A `<span>`, drawn as a block: a placeholder often stands in for words inside a `<p>`, where the
++// browser moves a `<div>` out of the paragraph and hydration fails (React #418).
++function Skeleton({ className, ...props }: React.ComponentProps<"span">) {
    return (
-     <div
+-    <div
++    <span
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("skeleton-sweep rounded-inline", className)}
++      className={cn("block skeleton-sweep rounded-inline", className)}
        {...props}
      />
 -  )
 +  );
- }
- 
--export { Skeleton }
++}
++
 +/** Line widths for `SkeletonText`'s `text` variant, cycled: a paragraph never reads as a block. */
 +const TEXT_WIDTHS = ["w-48", "w-full", "w-3/4"];
 +
@@ -107,6 +112,7 @@ index b7f61b3..5bc3c68 100644
 +      ))}
 +    </div>
 +  );
-+}
-+
+ }
+ 
+-export { Skeleton }
 +export { Skeleton, SkeletonText };

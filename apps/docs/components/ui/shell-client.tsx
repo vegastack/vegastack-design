@@ -1,10 +1,10 @@
-// @vegastack shell@0.186.0 sha256-tfhh12/LGzZUc1gKdyDyLo3li/FEqKXfxiZXbqMwwpc=
+// @vegastack shell@0.186.0 sha256-tdPG4b+cZs4oyps9irTTlFPrWt6k0UAnYcYApR60rgM=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronDown, PanelLeft } from "lucide-react";
+import { ChevronDown, Menu, PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isEditableTarget } from "@/components/ui/use-platform";
 import { layoutTierOf, type LayoutTier } from "@/lib/page-layout";
@@ -806,8 +806,13 @@ export interface ShellColumnSwitchProps extends Omit<
 > {
   /** The workspace's mark before the module's name: a 28px logo tile. @default undefined */
   media?: React.ReactNode;
-  /** The module's name. */
-  children: React.ReactNode;
+  /**
+   * The module's name. Without it the button is the menu glyph alone, for `ShellTopBarStart`'s glass
+   * circle on a page whose large title already names the module. @default undefined
+   */
+  children?: React.ReactNode;
+  /** The menu glyph's accessible name, when there are no words. @default 'Open menu' */
+  label?: string;
 }
 
 /**
@@ -818,14 +823,19 @@ export interface ShellColumnSwitchProps extends Omit<
  *
  * @example
  * <ShellColumnSwitch media={<WorkspaceLogo />}>Tasks</ShellColumnSwitch>
+ *
+ * @example
+ * <ShellTopBarStart><ShellColumnSwitch /></ShellTopBarStart>
  */
 export function ShellColumnSwitch({
   media,
   children,
+  label = "Open menu",
   className,
   onClick,
   ...props
 }: ShellColumnSwitchProps) {
+  const named = children != null;
   const ref = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
@@ -845,12 +855,15 @@ export function ShellColumnSwitch({
       ref={ref}
       data-slot="shell-column-switch"
       variant="ghost"
-      size="lg"
+      size={named ? "lg" : "icon-lg"}
+      aria-label={named ? undefined : label}
       aria-haspopup="dialog"
       aria-expanded={open}
       // Hidden but on a phone with a column: the shell's stylesheet shows it there.
       className={cn(
-        "hidden max-w-full min-w-0 shrink justify-start gap-2 ps-1 pe-1.5 text-base font-semibold text-foreground [&>svg]:transition-transform [&>svg]:duration-quick aria-expanded:[&>svg]:rotate-180",
+        "hidden",
+        named &&
+          "max-w-full min-w-0 shrink justify-start gap-2 ps-1 pe-1.5 text-base font-semibold text-foreground [&>svg]:transition-transform [&>svg]:duration-quick aria-expanded:[&>svg]:rotate-180",
         className,
       )}
       onClick={(event) => {
@@ -872,8 +885,14 @@ export function ShellColumnSwitch({
           {media}
         </span>
       ) : null}
-      <span className="min-w-0 truncate">{children}</span>
-      <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+      {named ? (
+        <>
+          <span className="min-w-0 truncate">{children}</span>
+          <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+        </>
+      ) : (
+        <Menu aria-hidden="true" />
+      )}
     </Button>
   );
 }

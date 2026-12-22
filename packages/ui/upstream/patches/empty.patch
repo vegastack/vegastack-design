@@ -30,10 +30,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/empty.tsx b/empty.tsx
-index e11ce34..a0e849f 100644
+index e11ce34..f728d4b 100644
 --- a/empty.tsx
 +++ b/empty.tsx
-@@ -1,17 +1,191 @@
+@@ -1,17 +1,199 @@
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
 +"use client";
@@ -50,7 +50,7 @@ index e11ce34..a0e849f 100644
 +} from "@/components/ui/illustration";
 +
 +/** How much room the empty state takes, from a whole view down to one line in a card. */
-+type EmptyTier = "hero" | "page" | "section" | "inline";
++type EmptyTier = "hero" | "page" | "section" | "compact" | "inline";
 +
 +const EMPTY_TIER: Record<
 +  EmptyTier,
@@ -73,6 +73,13 @@ index e11ce34..a0e849f 100644
 +    art: 120,
 +    title: "mt-4 text-base font-semibold",
 +    description: "mt-1 text-sm/6",
++  },
++  // A menu or the ⌘K palette with nothing to list: the same drawing, small.
++  compact: {
++    root: "px-4 py-6",
++    art: 72,
++    title: "mt-2 text-sm font-medium",
++    description: "mt-0.5 text-small",
 +  },
 +  // One muted line where the list would be, read from the start like the rows it stands in
 +  // for (the design's "No related tasks"): no box, no art.
@@ -100,7 +107,8 @@ index e11ce34..a0e849f 100644
 +interface EmptyStateProps {
 +  /**
 +   * `hero` a whole view with nothing yet, `page` a page's list, `section` a section or panel,
-+   * `inline` one line in a card (no art). @default "section"
++   * `compact` a menu or the ⌘K palette (inside `CommandEmpty`), `inline` one line in a card (no
++   * art). @default "section"
 +   */
 +  tier?: EmptyTier;
 +  /** A drawing of the set by name, or your own node. Not drawn at `inline`. @default the preset's */
@@ -232,7 +240,7 @@ index e11ce34..a0e849f 100644
  }
  
  function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -21,7 +195,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -21,7 +203,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex max-w-sm flex-col items-center gap-2", className)}
        {...props}
      />
@@ -241,7 +249,7 @@ index e11ce34..a0e849f 100644
  }
  
  const emptyMediaVariants = cva(
-@@ -30,14 +204,18 @@ const emptyMediaVariants = cva(
+@@ -30,14 +212,18 @@ const emptyMediaVariants = cva(
      variants: {
        variant: {
          default: "bg-transparent",
@@ -263,7 +271,7 @@ index e11ce34..a0e849f 100644
  
  function EmptyMedia({
    className,
-@@ -51,20 +229,30 @@ function EmptyMedia({
+@@ -51,20 +237,30 @@ function EmptyMedia({
        className={cn(emptyMediaVariants({ variant, className }))}
        {...props}
      />
@@ -306,7 +314,7 @@ index e11ce34..a0e849f 100644
  }
  
  function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-@@ -72,12 +260,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+@@ -72,12 +268,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
      <div
        data-slot="empty-description"
        className={cn(
@@ -322,7 +330,7 @@ index e11ce34..a0e849f 100644
  }
  
  function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -86,13 +274,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -86,13 +282,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="empty-content"
        className={cn(
          "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
@@ -340,7 +348,7 @@ index e11ce34..a0e849f 100644
  export {
    Empty,
    EmptyHeader,
-@@ -100,4 +290,4 @@ export {
+@@ -100,4 +298,4 @@ export {
    EmptyDescription,
    EmptyContent,
    EmptyMedia,

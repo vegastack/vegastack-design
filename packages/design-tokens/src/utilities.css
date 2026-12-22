@@ -2645,6 +2645,16 @@
   }
 }
 
+/* What lifts a floating piece of phone chrome off the page (S6): the hairline edge, the light on its
+ * top edge and one soft drop. Beside `surface-chrome` on a circle or a capsule, never on a bar that
+ * meets the screen's edge (that takes `border-glass-edge` on one side). */
+@utility chrome-float {
+  box-shadow:
+    0 0 0 var(--glass-edge-width) var(--glass-edge),
+    inset 0 var(--glass-edge-width) 0 var(--glass-highlight),
+    0 8px 24px -8px var(--glass-shadow);
+}
+
 /* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *

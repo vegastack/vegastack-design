@@ -1,6 +1,6 @@
 ---
 title: Skeleton
-description: A pulsing placeholder that holds the shape of content while it loads — one div, sized and shaped by utility classes.
+description: A pulsing placeholder that holds the shape of content while it loads — one block, sized and shaped by utility classes.
 audience: public
 registry: skeleton
 status: stable
@@ -131,8 +131,10 @@ put `aria-busy` on the region that owns them.
 
 Upstream's file plus `packages/ui/upstream/patches/skeleton.patch`. Every hunk:
 
-- **DOC-2** — `cn` is imported from `@vegastack/design`. The element and the `data-slot` are
-  upstream's.
+- **DOC-2** — `cn` is imported from `@vegastack/design`. The `data-slot` is upstream's.
+- **The element** — a `<span>` drawn as a block, where upstream's is a `<div>`: a placeholder often
+  stands in for words inside a `<p>`, and the browser moves a `<div>` out of a paragraph, which fails
+  hydration.
 - **MOT-19** — upstream's `animate-pulse` becomes `skeleton-sweep`, a low-contrast band moved
   by `transform` only (still under reduced motion).
 - **COL-24** — the fill is `skeleton`, not upstream's `bg-muted`: opaque `muted` melts into the

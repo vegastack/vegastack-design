@@ -2,15 +2,7 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import {
-  Building2,
-  CircleCheck,
-  Ellipsis,
-  House,
-  IdCard,
-  Inbox,
-  ShoppingBag,
-} from "lucide-react";
+import { Building2, Ellipsis, IdCard, ShoppingBag } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
@@ -53,6 +45,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { MODULE_ICONS } from "@/lib/module-icons";
 
 /*
  * Every fixture renders CLOSED. A drawer covers the viewport, so a fixture that mounted open would
@@ -702,14 +695,18 @@ export function drawerNarrowSide(): ReactNode {
               <NavTree size="drawer">
                 <NavTreeSection>
                   <NavTreeItem
-                    icon={<House />}
+                    icon={<MODULE_ICONS.home />}
                     label="Home"
                     href="#home"
                     active
                   />
-                  <NavTreeItem icon={<Inbox />} label="Inbox" href="#inbox" />
                   <NavTreeItem
-                    icon={<CircleCheck />}
+                    icon={<MODULE_ICONS.inbox />}
+                    label="Inbox"
+                    href="#inbox"
+                  />
+                  <NavTreeItem
+                    icon={<MODULE_ICONS.tasks />}
                     label="Tasks"
                     href="#tasks"
                   />
