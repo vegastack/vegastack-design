@@ -22,7 +22,7 @@ A stat card names its basis ("Written by the agent") only when it differs from t
 
 A drawer with no footer leaves room under its last field.
 
-**On a phone, nothing is cut.** `MediaDock` gives its rail the row beside play and puts the time, the length and the buttons under it, and the floating player does the same. `ReviewBlock layout="list"` wraps its titles, shows each row's due date under the title (`narrowTrailing` is `"below"` unless you say `"hidden"`), and its bar never runs past the edge. `PeopleRow` names wrap instead of running out of the page, an `AgentCard` row puts its status under a whole name, and a stat's label takes a second line.
+**On a phone, nothing is cut.** `MediaDock` gives its rail the row beside play and puts the time, the length and the buttons under it, and the floating player does the same. `ReviewBlock layout="list"` wraps its titles, shows each row's due date under the title (`narrowTrailing` is `"below"` unless you say `"hidden"`), and its bar never runs past the edge. `PeopleRow` names wrap instead of running out of the page, an `AgentCard` row puts its status under a whole name, and a stat's label takes a second line. `SignedOutFrame`'s line keeps to two rows, and its band grows with a large text size.
 
 Icons over a video are white in the light theme too, at rest, hovered and open. `FrameStrip`'s expand button is white over its still. On a small player the centre play button is smaller and stays clear of the pins and the bar.
 
