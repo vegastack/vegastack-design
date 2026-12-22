@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.188.0 sha256-1UdC87FeP7r8lCiDV+ZeBycS1+BVh5p/rfHQqzfcYsc=
+// @vegastack multi-step-form@0.188.0 sha256-JdWxGuAe8ryndF3gIe7bpFKh9Tr2jP6Wp1zL7NJpGqU=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useOnePress } from "@/components/ui/use-one-press";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -291,9 +292,6 @@ function readHash(): string | null {
     ? decodeURIComponent(hash.slice(HASH_PREFIX.length))
     : null;
 }
-
-/** How long after a move or a finish another one is taken for the same press, in ms. */
-const SAME_PRESS_MS = 500;
 
 /** Browser storage can throw outright (private mode, blocked site data), so never assume. */
 function readStored(key: string): string | null {
@@ -718,58 +716,20 @@ export function MultiStepForm({
 
   /* ---------------------------------------------------------------- moves */
 
-  // One press, one move. A double press meets the next step's control, or the finish button, in the
-  // same place, so for a moment after a move or a finish the flow takes no other: timed from the
-  // commit, since a slow render can hold the second press back, and kept here, so every control that
-  // moves the flow gets it. The buttons don't grey for it.
-  const movedAt = React.useRef(-Infinity);
+  // One press, one move: asked here rather than in each button, so every control that moves the flow
+  // gets it. `checking` holds a second call back before `pending` has rendered.
+  const press = useOnePress(current?.id);
   const checking = React.useRef(false);
-  const keyHeld = React.useRef(false);
-  const samePress = React.useCallback(
-    () =>
-      checking.current ||
-      keyHeld.current ||
-      performance.now() - movedAt.current < SAME_PRESS_MS,
-    [],
-  );
-  const stampMove = React.useCallback(() => {
-    movedAt.current = performance.now();
-  }, []);
-  const committed = React.useRef(current?.id);
-  React.useLayoutEffect(() => {
-    if (committed.current === current?.id) return;
-    committed.current = current?.id;
-    stampMove();
-  }, [current?.id, stampMove]);
-  // A key held down presses its button again and again, for longer than that moment.
-  React.useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      keyHeld.current = event.type === "keydown" && event.repeat;
-    };
-    const release = () => {
-      keyHeld.current = false;
-    };
-    window.addEventListener("keydown", onKey, true);
-    window.addEventListener("keyup", onKey, true);
-    window.addEventListener("pointerdown", release, true);
-    window.addEventListener("blur", release);
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("keyup", onKey, true);
-      window.removeEventListener("pointerdown", release, true);
-      window.removeEventListener("blur", release);
-    };
-  }, []);
 
   const complete = React.useCallback(() => {
-    if (samePress()) return;
-    stampMove();
+    if (checking.current || press.repeated()) return;
+    press.commit();
     onComplete?.();
-  }, [onComplete, samePress, stampMove]);
+  }, [onComplete, press]);
 
   const move = React.useCallback(
     async (direction: "next" | "back") => {
-      if (!current || pending || samePress()) return;
+      if (!current || pending || checking.current || press.repeated()) return;
       // A disabled Button here keeps pointer events and focus (aria-disabled, not the native
       // attribute), which is deliberate — so the refusal has to live in the move, not only in
       // the control's appearance.
@@ -800,7 +760,7 @@ export function MultiStepForm({
       }
 
       const commit = () => {
-        stampMove();
+        press.commit();
         setRefusal(null);
         if (direction === "back") {
           setCurrent(visible[currentIndex - 1]!.id);
@@ -868,10 +828,9 @@ export function MultiStepForm({
       onComplete,
       onTransportError,
       pending,
-      samePress,
+      press,
       sealedIndex,
       setCurrent,
-      stampMove,
       visible,
     ],
   );
@@ -880,22 +839,14 @@ export function MultiStepForm({
   const goBack = React.useCallback(() => void move("back"), [move]);
 
   const skip = React.useCallback(() => {
-    if (!current || pending || isLast || samePress()) return;
-    stampMove();
+    if (!current || pending || isLast || checking.current || press.repeated())
+      return;
+    press.commit();
     setRefusal(null);
     setSkipped((done) => new Set(done).add(current.id));
     setPassed((done) => new Set(done).add(current.id));
     setCurrent(visible[currentIndex + 1]!.id);
-  }, [
-    current,
-    currentIndex,
-    isLast,
-    pending,
-    samePress,
-    setCurrent,
-    stampMove,
-    visible,
-  ]);
+  }, [current, currentIndex, isLast, pending, press, setCurrent, visible]);
 
   const requestExit = React.useCallback(() => {
     // Nothing to lose means no interstitial — a confirmation nobody needs is the fastest way

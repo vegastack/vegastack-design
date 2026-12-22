@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-one-press",
+  "title": "useOnePress",
+  "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/use-one-press.ts",
+      "content": "// @vegastack use-one-press@0.189.0 sha256-dT/IlmvYn6DRTt0n3lTiM3H4N3zDAkfFC+fxL1/ZOCQ=\n\n\"use client\";\n\nimport * as React from \"react\";\n\n/* ---\n`use-one-press.ts` — one press, one move. In a stepped flow the second half of a double press meets\nthe next step's control, or the finish button, in the same place. So for a moment after a move or a\nfinish the flow takes no other, and a held key counts once.\n--- */\n\n/** How long after a move or a finish another one is taken for the same press, in ms. */\nconst SAME_PRESS_MS = 500;\n\n/** What {@link useOnePress} returns; the same object on every render. */\nexport interface OnePress {\n  /** Whether a press right now still belongs to the last move: ignore it. */\n  repeated: () => boolean;\n  /** A move or a finish went through: the moment starts. */\n  commit: () => void;\n}\n\n/**\n * Tells a second press from the tail of the first. Ask `repeated()` where the flow moves or finishes,\n * not in each button, and call `commit()` when it does. Don't grey the buttons for it. With `step`,\n * the moment also starts when React has put a new step on the page, so a slow render can't let the\n * second press through.\n *\n * @example\n * const press = useOnePress(step);\n * const next = () => {\n *   if (press.repeated()) return;\n *   press.commit();\n *   setStep(step + 1);\n * };\n */\nexport function useOnePress(step?: string | number | null): OnePress {\n  const at = React.useRef(-Infinity);\n  const keyHeld = React.useRef(false);\n  const shown = React.useRef(step);\n  React.useLayoutEffect(() => {\n    if (shown.current === step) return;\n    shown.current = step;\n    at.current = performance.now();\n  }, [step]);\n  // A held key presses its button again and again, for longer than that moment.\n  React.useEffect(() => {\n    const onKey = (event: KeyboardEvent) => {\n      keyHeld.current = event.type === \"keydown\" && event.repeat;\n    };\n    const release = () => {\n      keyHeld.current = false;\n    };\n    window.addEventListener(\"keydown\", onKey, true);\n    window.addEventListener(\"keyup\", onKey, true);\n    window.addEventListener(\"pointerdown\", release, true);\n    window.addEventListener(\"blur\", release);\n    return () => {\n      window.removeEventListener(\"keydown\", onKey, true);\n      window.removeEventListener(\"keyup\", onKey, true);\n      window.removeEventListener(\"pointerdown\", release, true);\n      window.removeEventListener(\"blur\", release);\n    };\n  }, []);\n  const [press] = React.useState<OnePress>(() => ({\n    repeated: () =>\n      keyHeld.current || performance.now() - at.current < SAME_PRESS_MS,\n    commit: () => {\n      at.current = performance.now();\n    },\n  }));\n  return press;\n}\n",
+      "type": "registry:hook",
+      "target": "@ui/use-one-press.ts"
+    }
+  ],
+  "meta": {
+    "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
+    "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
+    "version": "0.189.0",
+    "integrity": "sha256-dT/IlmvYn6DRTt0n3lTiM3H4N3zDAkfFC+fxL1/ZOCQ="
+  },
+  "categories": [
+    "hook"
+  ],
+  "type": "registry:hook"
+}

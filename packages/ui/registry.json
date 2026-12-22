@@ -15559,7 +15559,7 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/use-one-press"],
       "files": [
         {
           "path": "packages/ui/registry/ui/questionnaire.tsx",
@@ -17628,7 +17628,8 @@
         "@vegastack/button",
         "@vegastack/stepper",
         "@vegastack/use-media-query",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -22386,6 +22387,27 @@
       }
     },
     {
+      "name": "use-one-press",
+      "type": "registry:hook",
+      "title": "useOnePress",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+      "categories": ["hook"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-one-press.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-one-press.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
+        "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
+        "version": "0.189.0"
+      }
+    },
+    {
       "name": "use-delayed-pending",
       "type": "registry:hook",
       "title": "useDelayedPending",
@@ -22527,7 +22549,8 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/questionnaire",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {

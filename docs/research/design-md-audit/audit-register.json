@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "98115d70a9355842e296aceafc25a56341cc5f0c2824f84211830d3dfd8340ea",
+  "contractSha256": "dab03d170b988c593612ef1bdc0b63845057b5c72107f61b7490d11ab8a35f7b",
   "expectedCounts": {
     "totalRegistryItems": 959,
     "components": 347,
@@ -9203,6 +9203,17 @@
       "family": "hook",
       "sourceFiles": [
         "packages/ui/registry/ui/use-view-transition.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "use-one-press",
+      "inventoryClass": "hook",
+      "wave": "Hooks",
+      "family": "hook",
+      "sourceFiles": [
+        "packages/ui/registry/ui/use-one-press.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

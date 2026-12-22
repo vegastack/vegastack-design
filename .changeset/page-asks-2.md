@@ -12,7 +12,7 @@
 
 **Decisions open their own picker.** `DecisionLine onAccept` and the new `DecisionsSent onSelect` are called with the decision's `id` and the pressed phrase, so a picker can open under it. The app can delete the click capture around `DecisionLine` and the link `Button` it puts in each `DecisionsSent` sentence. `underlineValueClass` dots the value inside a phrase of your own.
 
-**`MultiStepForm` takes one press as one move.** A double click on Next, a second Enter or a held key could pass the next step, or press the finish button that took the arrow's place. For half a second after a move or a finish the form now ignores another, from any control that moves it, and a held key counts once. The keyboard's focus stays as the arrow becomes the finish button. An app test that presses Next twice in a row waits for that moment first.
+**`MultiStepForm` takes one press as one move.** A double click on Next, a second Enter or a held key could pass the next step, or press the finish button that took the arrow's place. For half a second after a move or a finish the form now ignores another, from any control that moves it, and a held key counts once. The keyboard's focus stays as the arrow becomes the finish button. An app test that presses Next twice in a row waits for that moment first. `Questionnaire` and `AgentQuestionForm` do the same: a double click on Next or Review no longer submits or sends, and Submit, Send all or a compact form's option pressed twice sends once. A flow of your own can take the rule from the new `use-one-press` (`useOnePress`).
 
 **Two drawings:** `sketch-space-home` for a space's empty page and `sketch-trash` for an empty Trash, on the web and in the phone's assets.
 

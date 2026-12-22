@@ -31,6 +31,9 @@ const inputs = (root: Element) => [
 const next = (root: Element) =>
   root.querySelector<HTMLButtonElement>('[data-slot="questionnaire-next"]')!;
 
+/** Longer than the moment after a move or a send in which the form takes no other. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 550));
+
 const one: AgentQuestionFormQuestion[] = [
   {
     header: "Colour",
@@ -212,6 +215,7 @@ test("multi-select, notes and the review: the payload has one answer per questio
   const textareas = activeItem(screen.container).querySelectorAll("textarea");
   await userEvent.fill(textareas[1]!, "Only this week");
   expect(next(screen.container).textContent).toBe("Review");
+  await settle();
   await userEvent.click(next(screen.container));
 
   // Review lists every answer, then Send all sends them.
@@ -224,6 +228,7 @@ test("multi-select, notes and the review: the payload has one answer per questio
   expect(review.textContent).toContain("Only this week");
   const submit = slot(screen.container, "agent-question-form-submit")!;
   expect(submit.textContent).toBe("Send all");
+  await settle();
   await userEvent.click(submit);
   expect(onSubmit).toHaveBeenCalledWith([
     { selected: ["Tabs"] },
@@ -247,6 +252,7 @@ test("full form: an error keeps it editable; disabled locks everything", async (
   );
   await userEvent.click(inputs(screen.container)[0]!);
   await userEvent.click(next(screen.container));
+  await settle();
   await userEvent.click(slot(screen.container, "agent-question-form-submit")!);
   await expect
     .poll(
@@ -270,4 +276,49 @@ test("full form: an error keeps it editable; disabled locks everything", async (
     />,
   );
   expect(inputs(locked.container).every((input) => input.disabled)).toBe(true);
+});
+
+test("one press is one move: a double click on Review never sends, and Send all twice sends once", async () => {
+  // It fails at once, so nothing but the press itself holds the second one back.
+  const onSubmit = vi.fn(async () => "The agent stopped.");
+  const { container } = await render(
+    <>
+      {/* Steps of one height: Send all lies exactly where Review was. */}
+      <style>{`[data-slot="questionnaire-item"]:not([hidden]) { height: 320px }`}</style>
+      <AgentQuestionForm questions={[batch[1]!]} onSubmit={onSubmit} />
+    </>,
+  );
+  await userEvent.click(inputs(container)[0]!);
+  await userEvent.dblClick(next(container));
+  expect(activeItem(container).textContent).toContain("Review your answers");
+  expect(onSubmit).not.toHaveBeenCalled();
+
+  await settle();
+  const send = slot(container, "agent-question-form-submit")!;
+  await userEvent.dblClick(send);
+  await expect
+    .poll(() => slot(container, "agent-question-form-error")?.textContent)
+    .toBe("The agent stopped.");
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  await settle();
+  await userEvent.click(send);
+  await expect.poll(() => onSubmit.mock.calls.length).toBe(2);
+});
+
+test("compact: a double click on an option sends once, even when the send fails at once", async () => {
+  const onSubmit = vi.fn(async () => "The agent stopped.");
+  const { container } = await render(
+    <AgentQuestionForm questions={one} onSubmit={onSubmit} />,
+  );
+  const option = [...container.querySelectorAll("button")].find((button) =>
+    button.textContent?.includes("4000 K"),
+  )!;
+  await userEvent.dblClick(option);
+  await expect
+    .poll(() => slot(container, "agent-question-form-error")?.textContent)
+    .toBe("The agent stopped.");
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  await settle();
+  await userEvent.click(option);
+  await expect.poll(() => onSubmit.mock.calls.length).toBe(2);
 });

@@ -679,6 +679,11 @@
       "family": "hook",
       "source": "registry:hook — not a component, so extras.md does not list it"
     },
+    "use-one-press": {
+      "disposition": "keep",
+      "family": "hook",
+      "source": "registry:hook — not a component, so extras.md does not list it"
+    },
     "use-delayed-pending": {
       "disposition": "keep",
       "family": "hook",

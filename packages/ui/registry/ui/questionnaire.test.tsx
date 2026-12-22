@@ -13,7 +13,7 @@
 import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -51,6 +51,9 @@ const activeItem = (root: Element) =>
   root.querySelector<HTMLElement>(
     '[data-slot="questionnaire-item"]:not([hidden])',
   )!;
+
+/** Longer than the moment after a move in which the form takes no other: a second, separate press. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 550));
 
 const TWO_ITEMS = [
   { name: "task", required: true },
@@ -219,6 +222,7 @@ test("Freeform Answer: typing into the input clears the fixed choice, and submit
 
   await userEvent.click(slot(screen.container, "questionnaire-next"));
   await screen.getByRole("radio", { name: "Tests" }).click();
+  await settle();
   await userEvent.click(slot(screen.container, "questionnaire-submit"));
   await expect.poll(() => answer).toBe("Documentation only");
 });
@@ -422,4 +426,60 @@ test("Conditional Items: a disabled item is stepped over and stops counting towa
         slot(activeItem(screen.container), "questionnaire-title").textContent,
     )
     .toBe("When to ask for approval?");
+});
+
+test("One press is one move: a second one never lands on Submit, and Submit twice submits once", async () => {
+  const onSubmit = vi.fn();
+  const items = ["one", "two", "three"];
+  const { container } = await render(
+    <Questionnaire
+      items={items.map((name) => ({ name }))}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      {items.map((name) => (
+        // Steps of one height: Submit lies exactly where Next was.
+        <QuestionnaireItem key={name} name={name} style={{ height: 160 }}>
+          <QuestionnaireTitle>{name}</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="yes" defaultChecked>
+              Yes
+            </QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+      ))}
+      <QuestionnaireActions>
+        <QuestionnairePrevious />
+        <QuestionnaireNext />
+        <QuestionnaireSubmit />
+      </QuestionnaireActions>
+    </Questionnaire>,
+  );
+  const at = () =>
+    slot(activeItem(container), "questionnaire-title").textContent;
+
+  await userEvent.dblClick(slot(container, "questionnaire-next"));
+  expect(at()).toBe("two");
+  await settle();
+  await userEvent.dblClick(slot(container, "questionnaire-next"));
+  expect(at()).toBe("three");
+  expect(onSubmit).not.toHaveBeenCalled();
+  await settle();
+  await userEvent.dblClick(slot(container, "questionnaire-previous"));
+  expect(at()).toBe("two");
+  await settle();
+  // The keyboard's own way forward works from anywhere in the form, so a second press would submit.
+  await userEvent.keyboard("{Control>}{Enter}{Enter}{/Control}");
+  expect(at()).toBe("three");
+  expect(onSubmit).not.toHaveBeenCalled();
+
+  await settle();
+  await userEvent.dblClick(slot(container, "questionnaire-submit"));
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  // The host's save failed: the person can press again.
+  await settle();
+  await userEvent.click(slot(container, "questionnaire-submit"));
+  expect(onSubmit).toHaveBeenCalledTimes(2);
 });

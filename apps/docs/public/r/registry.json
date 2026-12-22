@@ -19028,7 +19028,8 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -19041,7 +19042,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.188.0",
-        "integrity": "sha256-s2jJTgDQT+eew3I/Fl3NPo5FMiGuqlmuI+t/zSDh+4o="
+        "integrity": "sha256-fteTmNVAIvCFtQH8YWcGnBpRVTc7nYgu5WOg09FV16I="
       }
     },
     {
@@ -21358,7 +21359,8 @@
         "@vegastack/button",
         "@vegastack/stepper",
         "@vegastack/use-media-query",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -21371,7 +21373,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.188.0",
-        "integrity": "sha256-1UdC87FeP7r8lCiDV+ZeBycS1+BVh5p/rfHQqzfcYsc="
+        "integrity": "sha256-JdWxGuAe8ryndF3gIe7bpFKh9Tr2jP6Wp1zL7NJpGqU="
       }
     },
     {
@@ -27001,6 +27003,30 @@
       }
     },
     {
+      "name": "use-one-press",
+      "type": "registry:hook",
+      "title": "useOnePress",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-one-press.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-one-press.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
+        "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
+        "version": "0.189.0",
+        "integrity": "sha256-dT/IlmvYn6DRTt0n3lTiM3H4N3zDAkfFC+fxL1/ZOCQ="
+      }
+    },
+    {
       "name": "use-delayed-pending",
       "type": "registry:hook",
       "title": "useDelayedPending",
@@ -27156,7 +27182,8 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/questionnaire",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -27169,7 +27196,7 @@
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
         "whenNotToUse": "An agent asking to perform one action (RequestCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.188.0",
-        "integrity": "sha256-E2f+/WbjnbFC2VxljY6MDa6kv2hWDFil71EMmPLeOIc="
+        "integrity": "sha256-TaUSRK3z7R2US5kcADsPvbtQqvzs9LzGBfl0KYc88so="
       }
     },
     {
