@@ -1,4 +1,4 @@
-// @vegastack round-action@0.186.0 sha256-kJybh5xJU4UOgFnL/ayjv8gmqYSDyBWTR6VCsRQmws4=
+// @vegastack round-action@0.186.0 sha256-zRhXtmNGZxZXOVplTQb6hWZDq8yGlvyj+/tRD+bu2fs=
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -56,16 +56,14 @@ export function RoundAction({
         // The fill is translucent, so the circle shows on a card as it does on the page. The target
         // is the whole column, the word included.
         className={cn(
-          "peer bg-state-tile after:absolute after:-inset-x-3.5 after:top-0 after:-bottom-5.5 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:top-0 pointer-coarse:after:-bottom-5.5 [&_svg:not([class*='size-'])]:size-4.5",
+          "bg-state-tile after:absolute after:-inset-x-3.5 after:top-0 after:-bottom-5.5 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:top-0 pointer-coarse:after:-bottom-5.5 [&_svg:not([class*='size-'])]:size-4.5",
           className,
         )}
       >
         {icon}
       </Button>
-      <span
-        aria-hidden
-        className="max-w-full truncate leading-4 peer-data-disabled:opacity-50"
-      >
+      {/* The circle alone dims when it is disabled: the word stays readable (4.5:1). */}
+      <span aria-hidden className="max-w-full truncate leading-4">
         {label}
       </span>
     </span>
