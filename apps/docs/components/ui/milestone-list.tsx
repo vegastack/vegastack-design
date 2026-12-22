@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.186.0 sha256-3K2KGPR9iUHs4b1SxDzt8g9sInv7s42EtufU1F075OY=
+// @vegastack milestone-list@0.186.0 sha256-eMFS7S/bsmLsdgXmqlWoGqvGuuvdWYYOxUXm5oPNB5k=
 
 "use client";
 
@@ -296,8 +296,9 @@ function defaultFormatDate(iso: string): string {
   });
 }
 
-/* In a list under 384px (a phone, a side panel) a row takes two lines: the glyph and the name, then
-   what it says about it, in line with the name. The name is never cut to make room for facts. */
+/* In a list under 384px (a phone, a side panel) a row takes two lines: the glyph, the name and the
+   date at the row's end, then what else it says, in line with the name. A row edited in place keeps
+   the whole first line for its name's field. */
 const NARROW_ROW =
   "@max-sm/milestone-list:flex-wrap @max-sm/milestone-list:gap-y-0";
 const NARROW_NAME = "@max-sm/milestone-list:basis-[calc(100%-2.5rem)]";
@@ -395,12 +396,11 @@ function MilestoneRow({
       {onDoneChange ? (
         <span className="sr-only">{labels.state[item.state]}</span>
       ) : null}
-      <TruncatedText className={cn("min-w-0 flex-1", NARROW_NAME)}>
-        {item.name}
-      </TruncatedText>
+      <TruncatedText className="min-w-0 flex-1">{item.name}</TruncatedText>
       <span
         data-slot="milestone-list-meta"
         className={cn(
+          "@max-sm/milestone-list:order-1",
           "ms-auto flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden",
           NARROW_FACTS,
           onDoneChange
@@ -409,12 +409,15 @@ function MilestoneRow({
         )}
       >
         <MilestoneFacts item={item} labels={labels} />
-        {item.date ? (
-          <span data-slot="milestone-list-date" className="tabular-nums">
-            {formatDate(item.date)}
-          </span>
-        ) : null}
       </span>
+      {item.date ? (
+        <span
+          data-slot="milestone-list-date"
+          className="shrink-0 text-muted-foreground tabular-nums"
+        >
+          {formatDate(item.date)}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -808,6 +811,8 @@ export function MilestoneList({
       data-editable={editable ? "" : undefined}
       className={cn(
         "@container/milestone-list flex w-full min-w-0 flex-col",
+        // With a mouse the grip shows on the row under it, on focus and while it moves.
+        "pointer-fine:[&_[data-slot=sortable-list-handle]]:transition-opacity pointer-fine:[&_[data-slot=sortable-list-item]:not(:hover)_[data-slot=sortable-list-handle]:not(:focus-visible,[aria-pressed=true])]:opacity-0",
         className,
       )}
     >

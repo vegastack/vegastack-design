@@ -31,10 +31,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..b251984 100644
+index cf02f48..e2718cb 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,134 @@
+@@ -1,22 +1,125 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -83,13 +83,6 @@ index cf02f48..b251984 100644
 +  linkRender?: React.ReactElement<Record<string, unknown>>;
 +  /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
 +  press?: boolean;
-+  /**
-+   * The lift it named is gone: every card answers hover, or keyboard focus inside it, with a
-+   * background fill only (MOT-20). Still accepted, for a card whose link sits inside it.
-+   * @default false
-+   * @deprecated Leave it out; it goes in R3.
-+   */
-+  lift?: boolean;
 +};
  
  function Card({
@@ -102,7 +95,6 @@ index cf02f48..b251984 100644
 +  href,
 +  linkRender,
 +  press,
-+  lift = false,
 +  children,
 +  ref,
 +  render,
@@ -141,7 +133,6 @@ index cf02f48..b251984 100644
 +        "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
 +      // MOT-20: hover and keyboard focus change the background fill, and nothing else.
 +      linked && "state-layer focus-visible:layer-focus",
-+      lift && "state-layer has-focus-visible:layer-focus",
 +      pressed && "press",
 +      className,
 +    ),
@@ -183,7 +174,7 @@ index cf02f48..b251984 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +136,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,25 +127,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -233,7 +224,7 @@ index cf02f48..b251984 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +174,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+@@ -52,7 +165,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -242,7 +233,7 @@ index cf02f48..b251984 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,21 +183,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -61,21 +174,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="card-action"
        className={cn(
          "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
@@ -293,7 +284,7 @@ index cf02f48..b251984 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,14 +229,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +220,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -360,7 +351,7 @@ index cf02f48..b251984 100644
  export {
    Card,
    CardHeader,
-@@ -99,4 +294,5 @@ export {
+@@ -99,4 +285,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,

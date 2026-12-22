@@ -1,16 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  BarChart3,
-  Boxes,
-  Hexagon,
-  Home,
-  Inbox,
-  Plus,
-  Settings2,
-  Sparkles,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/rail` (dogfoods the registry) → auto-scanned.
 import {
@@ -20,6 +11,7 @@ import {
   RailTile,
   RailTop,
 } from "@/components/ui/rail";
+import { MODULE_ICONS } from "@/lib/module-icons";
 
 /** The seven modules, with counts on Inbox (past 99) and Agents, and Settings at the foot. */
 export function rail(): ReactNode {
@@ -27,24 +19,46 @@ export function rail(): ReactNode {
     <Wrapper className="p-0">
       <div className="flex h-120 w-16 border-e border-sidebar-border bg-sidebar text-sidebar-foreground">
         <Rail>
-          <RailItem icon={<Home />} label="Home" href="#home" active />
-          <RailItem icon={<Inbox />} label="Inbox" href="#inbox" badge={120} />
-          <RailItem icon={<Hexagon />} label="Spaces" href="#spaces" />
           <RailItem
-            icon={<Sparkles />}
+            icon={<MODULE_ICONS.home />}
+            label="Home"
+            href="#home"
+            active
+          />
+          <RailItem
+            icon={<MODULE_ICONS.inbox />}
+            label="Inbox"
+            href="#inbox"
+            badge={120}
+          />
+          <RailItem
+            icon={<MODULE_ICONS.spaces />}
+            label="Spaces"
+            href="#spaces"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.agents />}
             label="Agents"
             href="#agents"
             badge={7}
           />
-          <RailItem icon={<Boxes />} label="Products" href="#products" />
           <RailItem
-            icon={<BarChart3 />}
+            icon={<MODULE_ICONS.products />}
+            label="Products"
+            href="#products"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.sales />}
             label="Sales"
             href="#sales"
             dot="new leads"
           />
           <RailBottom>
-            <RailItem icon={<Settings2 />} label="Settings" href="#settings" />
+            <RailItem
+              icon={<MODULE_ICONS.settings />}
+              label="Settings"
+              href="#settings"
+            />
           </RailBottom>
         </Rail>
       </div>
@@ -72,12 +86,34 @@ export function railCreate(): ReactNode {
           >
             <RailTile label="Workspace: Halo">H</RailTile>
           </RailTop>
-          <RailItem icon={<Home />} label="Home" href="#home" active />
-          <RailItem icon={<Inbox />} label="Inbox" href="#inbox" dot="unread" />
-          <RailItem icon={<Hexagon />} label="Spaces" href="#spaces" />
-          <RailItem icon={<Sparkles />} label="Agents" href="#agents" />
+          <RailItem
+            icon={<MODULE_ICONS.home />}
+            label="Home"
+            href="#home"
+            active
+          />
+          <RailItem
+            icon={<MODULE_ICONS.inbox />}
+            label="Inbox"
+            href="#inbox"
+            dot="unread"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.spaces />}
+            label="Spaces"
+            href="#spaces"
+          />
+          <RailItem
+            icon={<MODULE_ICONS.agents />}
+            label="Agents"
+            href="#agents"
+          />
           <RailBottom>
-            <RailItem icon={<Settings2 />} label="Settings" href="#settings" />
+            <RailItem
+              icon={<MODULE_ICONS.settings />}
+              label="Settings"
+              href="#settings"
+            />
           </RailBottom>
         </Rail>
       </div>

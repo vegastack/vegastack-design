@@ -30,11 +30,7 @@ export function signedOutFrame(): ReactNode {
         />
       }
     >
-      <SignedOutPanel
-        greeting
-        title="Welcome back"
-        description="Use your work email."
-      >
+      <SignedOutPanel title="Welcome back" description="Use your work email.">
         <FieldGroup>
           <Field>
             <FieldLabel>Email</FieldLabel>

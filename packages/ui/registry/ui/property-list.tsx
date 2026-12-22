@@ -1,4 +1,4 @@
-// @vegastack property-list@0.186.0 sha256-Ra1INsuJq35lICIyuj/siQe4Vg+BP5Xq+aETZo5xwwQ=
+// @vegastack property-list@0.186.0 sha256-D4SsoruYMAg3noR/XutgznxbkrItcPRltx2bMTKxwtc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -21,7 +21,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
   /**
    * `stacked` — the label column beside the value, stacking when the pane is narrow. `inline` —
-   * the record-aside row for a narrow rail card. `panel` — the record side panel's row
+   * the record-details row for a narrow rail card. `panel` — the record side panel's row
    * (`RecordPanelSection`): the key at the value's size, in the muted ink, rows at least 30px
    * tall. Both share one key column down the whole list (a CSS subgrid): it is as wide as the
    * longest key, from 80px up to 128px, so every value starts at the same x as in Linear or
@@ -272,9 +272,9 @@ export function PropertyValue({
         "[&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-ms-[calc(var(--spacing)*2.5+1px)]",
         // Inline: a quiet picker's ghost padding hangs past the column's start so its text lines
         // up with plain values.
-        "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]]:-ms-2",
+        "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]:not([data-variant=link],[data-variant=inline])]:-ms-2",
         // Panel: a quiet picker hangs into the gutter as inline. A value never truncates.
-        "group-data-[variant=panel]/property-list:[&>[data-slot=button]]:-ms-2",
+        "group-data-[variant=panel]/property-list:[&>[data-slot=button]:not([data-variant=link],[data-variant=inline])]:-ms-2",
         // An editable value with nothing in it is the one ghost inline-edit affordance every row
         // uses (RecordChip ghost's): the muted prompt ("Add …", "Required") in the value's own
         // box, the hover tint around it — never a pill, a dashed border or a dropdown.

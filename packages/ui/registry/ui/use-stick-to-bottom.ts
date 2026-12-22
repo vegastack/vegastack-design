@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.187.0 sha256-r9RDLEWSmbF/8ch/IS5pkUcBZx03uLDvYLGEUYbYTPg=
+// @vegastack use-stick-to-bottom@0.187.0 sha256-3EzkNcZSEI2zSMNjSXVBMaBz4qEtUq4QIOFxSeG2spE=
 
 "use client";
 
@@ -162,7 +162,7 @@ export function isAtScrollBottom(
  *       <ArrowDownIcon />
  *     </Button>
  *   )}
- *   <ChatComposer />
+ *   <Composer />
  * </div>
  */
 export function useStickToBottom<

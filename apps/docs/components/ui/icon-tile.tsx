@@ -1,4 +1,4 @@
-// @vegastack icon-tile@0.186.0 sha256-n28c5NGv9Rexi/UYbm/wisGX2OGmeuBHnkvOoeSE2qs=
+// @vegastack icon-tile@0.186.0 sha256-Um2fcEhrLXtJOgIaNhehv+2w+8GChfoc09ec9HNRrzw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -128,8 +128,11 @@ export function IconTile({
         ? { role: "img", "aria-label": label }
         : { "aria-hidden": true })}
       {...props}
+      data-icon-tone=""
       className={cn(
-        "inline-grid shrink-0 place-items-center overflow-hidden rounded-tile leading-none font-semibold select-none [&_svg]:pointer-events-none [&_svg]:size-1/2 [&_svg]:shrink-0",
+        // `&&&`: a button, a menu row and an `ItemMedia` size and grey the icons in them, and a
+        // tile's glyph is the tile's.
+        "inline-grid shrink-0 place-items-center overflow-hidden rounded-tile leading-none font-semibold select-none [&_svg]:pointer-events-none [&&&_svg]:size-1/2 [&_svg]:shrink-0 [&&&_svg:not([data-icon-tone],[class*='text-'])]:text-inherit",
         TONE[tone],
         SIZE[size],
         className,

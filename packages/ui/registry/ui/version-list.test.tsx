@@ -5,6 +5,7 @@ import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 // Real Tailwind + tokens for the hidden header's geometry.
 import { expectNoA11yViolations } from "../../test/a11y";
+import { TimeZoneProvider } from "./relative-time";
 import { VersionList, type VersionItem } from "./version-list";
 
 const asha = { name: "Asha Rao" };
@@ -194,4 +195,48 @@ test("Tab leaves the list straight for Restore, without previewing another versi
   await userEvent.tab();
   expect(document.activeElement?.textContent).toBe("Restore this version");
   expect(onSelect).not.toHaveBeenCalled();
+});
+
+test("two versions from the same earlier day never read the same, named or not", async () => {
+  const rows: VersionItem[] = [
+    { id: "a", author: asha, at: "2026-09-28T14:00:00Z", kind: "auto" },
+    { id: "b", author: asha, at: "2026-09-28T09:30:00Z", kind: "auto" },
+    {
+      id: "c",
+      author: asha,
+      at: "2026-09-28T08:00:00Z",
+      kind: "named",
+      name: "Before review",
+    },
+    {
+      id: "d",
+      author: asha,
+      at: "2026-09-28T07:15:00Z",
+      kind: "named",
+      name: "Before review",
+    },
+  ];
+  const screen = await render(
+    <TimeZoneProvider
+      timeZone="UTC"
+      dateFormat={{ dateStyle: "dmy", hourCycle: "h23" }}
+    >
+      <VersionList versions={rows} now={Date.parse("2026-09-29T12:00:00Z")} />
+    </TimeZoneProvider>,
+  );
+  const times = [
+    ...screen.container.querySelectorAll("[data-slot=relative-time]"),
+  ];
+  expect(
+    times.map((time) => time.querySelector("[aria-hidden]")?.textContent),
+  ).toEqual([
+    "Yesterday, 14:00",
+    "Yesterday, 09:30",
+    "Yesterday, 08:00",
+    "Yesterday, 07:15",
+  ]);
+  // Spoken in full.
+  await expect
+    .element(screen.getByRole("option", { name: /28 Sep 2026 · 09:30/ }))
+    .toBeVisible();
 });

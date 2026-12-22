@@ -4,7 +4,7 @@ import * as React from "react";
 import { expect, test, vi } from "vitest";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
-import { Sheet, SheetContent, SheetTitle } from "./sheet";
+import { Drawer, DrawerContent, DrawerTitle } from "./drawer";
 import { ShortcutKeys, shortcutTokens, useShortcutList } from "./shortcut-keys";
 import { ShortcutLayer, ShortcutProvider, useShortcut } from "./shortcuts";
 
@@ -126,10 +126,10 @@ test("sequences and display tokens", async () => {
 });
 
 // Invariant: a page's bindings stand down behind any open modal, with no ShortcutLayer — Dialog,
-// Sheet and a ConfirmDialog nested over them.
-test("root bindings stand down behind an open Dialog, Sheet or nested ConfirmDialog", async () => {
+// Drawer and a ConfirmDialog nested over them.
+test("root bindings stand down behind an open Dialog, Drawer or nested ConfirmDialog", async () => {
   const page = vi.fn();
-  function Page({ modal }: { modal: "none" | "dialog" | "sheet" | "nested" }) {
+  function Page({ modal }: { modal: "none" | "dialog" | "drawer" | "nested" }) {
     return (
       <ShortcutProvider>
         <Binding keys="e" label="Edit" handler={page} />
@@ -138,11 +138,11 @@ test("root bindings stand down behind an open Dialog, Sheet or nested ConfirmDia
             <DialogTitle>Details</DialogTitle>
           </DialogContent>
         </Dialog>
-        <Sheet open={modal === "sheet"}>
-          <SheetContent>
-            <SheetTitle>Panel</SheetTitle>
-          </SheetContent>
-        </Sheet>
+        <Drawer open={modal === "drawer"} swipeDirection="right">
+          <DrawerContent>
+            <DrawerTitle>Panel</DrawerTitle>
+          </DrawerContent>
+        </Drawer>
         <ConfirmDialog open={modal === "nested"} verb="Delete" name="Plan" />
       </ShortcutProvider>
     );
@@ -150,7 +150,7 @@ test("root bindings stand down behind an open Dialog, Sheet or nested ConfirmDia
   const screen = await render(<Page modal="none" />);
   await userEvent.keyboard("e");
   expect(page).toHaveBeenCalledTimes(1);
-  for (const modal of ["dialog", "sheet", "nested"] as const) {
+  for (const modal of ["dialog", "drawer", "nested"] as const) {
     await screen.rerender(<Page modal={modal} />);
     await expect
       .poll(() => document.querySelector('[aria-modal="true"]'))

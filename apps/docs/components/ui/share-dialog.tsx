@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.186.0 sha256-PjBMrKdUwHkAUm7A6cL2n6AjEEcriMzf6eyegjV1nxo=
+// @vegastack share-dialog@0.186.0 sha256-yXhNbC3N5zmMMGeoRxKi/JdpstkBy8WsdWYhJC5wBjI=
 
 "use client";
 
@@ -25,7 +25,9 @@ import {
 import {
   MemberList,
   MemberListAdd,
+  type MemberListLabels,
   type MemberListMember,
+  type MemberListRow,
 } from "@/components/ui/member-list";
 import {
   PeoplePicker,
@@ -193,6 +195,13 @@ export interface ShareDialogLabels {
   levelFor: (name: string, level: string) => string;
   generalHeading: string;
   everyoneIn: (space: string) => string;
+  /** With `peopleRows`: the list's own words ("Also on this project"). @default `MemberList`'s */
+  peopleGroups?: Partial<
+    Pick<
+      MemberListLabels,
+      "everyoneIn" | "membersGroup" | "alsoGroup" | "addedGroup" | "ticked"
+    >
+  >;
   onlyInvited: string;
   generalHint: (mode: "space" | "invited", space: string) => string;
   publicHint: string;
@@ -372,6 +381,19 @@ export interface ShareDialogProps {
   levels: readonly PermissionMenuOption[];
   /** The rows of "People with access". */
   people: readonly ShareEntry[];
+  /**
+   * For an item that lives in a space, the rows in place of `people` (`MemberList`'s `rows`): the
+   * space as one row with its people's faces, then who was added by name. With `selectable` it is
+   * a private item's list: each person has a tick, and the ticked ones are on it.
+   * @default undefined
+   */
+  peopleRows?: readonly MemberListRow[];
+  /** With `peopleRows`: each person has a checkbox. @default false */
+  selectable?: boolean;
+  /** With `selectable`: the ticked people's ids. @default undefined */
+  selected?: readonly string[];
+  /** Called with the ticked ids after a change. @default undefined */
+  onSelectedChange?: (selected: string[]) => void;
   /**
    * The viewer may change access: invite, change levels and general access — and, unless
    * `canPublish` says otherwise, the public link. @default true
@@ -612,6 +634,10 @@ export function ShareDialog({
   trigger,
   levels,
   people,
+  peopleRows,
+  selectable = false,
+  selected,
+  onSelectedChange,
   canManage = true,
   canPublish = canManage,
   loading = false,
@@ -929,7 +955,9 @@ export function ShareDialog({
         {labels.peopleHeading}
       </SectionHeading>
       <MemberList
-        members={members}
+        {...(peopleRows
+          ? { rows: peopleRows, selectable, selected, onSelectedChange }
+          : { members })}
         roles={levels}
         canManage={canManage}
         loading={loading}
@@ -944,6 +972,7 @@ export function ShareDialog({
           more: labels.moreFor ?? defaultLabels.moreFor!,
           remove: labels.removeAccess ?? defaultLabels.removeAccess!,
           leave: labels.leave ?? defaultLabels.leave!,
+          ...labels.peopleGroups,
         }}
       />
     </section>

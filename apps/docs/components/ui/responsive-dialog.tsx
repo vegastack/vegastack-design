@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.186.0 sha256-vSRIz+0dfWnDJAeElCDjduRYatI/UifGhtDLusMMhD0=
+// @vegastack responsive-dialog@0.186.0 sha256-nOhdIHY8cABfH/pAttPTLGJasIrJ5YiXPK5NcLE39tw=
 
 "use client";
 
@@ -325,9 +325,8 @@ const DIALOG_BODY_GAP = {
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the drawer's bottom and clears
- * the home indicator, in the drawer's one phone anatomy (L14): the close a quiet text action
- * ("Cancel", "Not now") on top, whatever variant it was given for the dialog, and the primary a
- * full-width pill last (OVL-31). The field above sits one header-step (12px) away.
+ * the home indicator, in the drawer's one phone anatomy (L14), full-width capsules: the close
+ * ("Cancel", "Not now") on top in quiet grey, and the primary last (OVL-31). The field above sits one header-step (12px) away.
  *
  * @example
  * <ResponsiveDialogFooter><Button>Add</Button></ResponsiveDialogFooter>
@@ -384,8 +383,8 @@ export interface FormDialogProps extends Omit<
    */
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   /**
-   * While saving: the primary spins in place and takes no press, and closing the drawer asks first, so a save
-   * that then fails has lost nothing. @default false
+   * While saving: the primary spins in place, and neither it nor Enter submits again. The ways out
+   * work as ever (`dirty` asks first), so a save that never answers traps nobody. @default false
    */
   pending?: boolean;
   /**
@@ -395,6 +394,8 @@ export interface FormDialogProps extends Omit<
   error?: React.ReactNode;
   /** The primary can't submit yet (a required field is empty). @default false */
   submitDisabled?: boolean;
+  /** Leaves checking to the host: the browser shows no messages of its own. @default false */
+  noValidate?: boolean;
   /** Something at the footer's start, such as "Open full form". @default undefined */
   footerStart?: React.ReactNode;
   /**
@@ -447,6 +448,7 @@ export function FormDialog({
   pending = false,
   error,
   submitDisabled = false,
+  noValidate = false,
   footerStart,
   size = "lg",
   layout = "drawer",
@@ -456,8 +458,6 @@ export function FormDialog({
   children,
   ...props
 }: FormDialogProps) {
-  // Undefined while the host says nothing, which the drawer reads as "a form with no guard".
-  const guard = pending || dirty;
   const form = (
     parts: Pick<
       typeof DIALOG_PARTS,
@@ -470,6 +470,7 @@ export function FormDialog({
       // body scrolls between a fixed header and footer.
       className="contents"
       aria-busy={pending || undefined}
+      noValidate={noValidate}
       onSubmit={(event) => {
         event.preventDefault();
         // React's events cross portals: a form opened from inside another submits only itself.
@@ -529,7 +530,7 @@ export function FormDialog({
         // Both roots are Base UI's dialog root; only the change reasons are typed apart.
         {...(props as React.ComponentProps<typeof Drawer>)}
         swipeDirection="right"
-        dirty={guard}
+        dirty={dirty}
         discard={discard}
       >
         {trigger ? (
@@ -547,7 +548,7 @@ export function FormDialog({
   }
 
   return (
-    <ResponsiveDialog {...props} dirty={guard} discard={discard}>
+    <ResponsiveDialog {...props} dirty={dirty} discard={discard}>
       {trigger ? (
         <ResponsiveDialogTrigger render={trigger}>
           {triggerChildren}

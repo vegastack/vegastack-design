@@ -20,7 +20,6 @@
     "status-pages-01",
     "start-page-01",
     "feature-intro-01",
-    "get-app-01",
     "download-01",
     "---Email---",
     "email-kit",
@@ -32,7 +31,6 @@
     "charts-radar",
     "charts-radial",
     "charts-tooltip",
-    "---Renamed (retire in R2)---",
-    "make-01"
+    "---Renamed (retire in R2)---"
   ]
 }

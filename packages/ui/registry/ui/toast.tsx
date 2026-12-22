@@ -1,11 +1,11 @@
-// @vegastack toast@0.186.0 sha256-WVRtrQhI2hrsRmXlyviaRHi+Ycnd4l2MR663ORJTmdE=
+// @vegastack toast@0.186.0 sha256-Oow1+LPa2kBelAamUa1Mt6vrkf4LG/2COAcKukIkoHI=
 
 "use client";
 
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn, FLOATING } from "@vegastack/design";
+import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
 import { Button } from "@/components/ui/button";
@@ -63,13 +63,14 @@ type ToastPosition =
  * OVL-15: a bottom stack rises by `--upload-panel-inset`, which `UploadPanel` publishes on the
  * document root while it is on screen, so a toast never covers the upload panel (`0px` without one).
  * It also rises by `--toaster-offset-bottom` (default `0px`): an app with a sticky footer sets it
- * on `:root` (e.g. `--toaster-offset-bottom: 4.5rem`) while the footer is mounted.
+ * on `:root` (e.g. `--toaster-offset-bottom: 4.5rem`) while the footer is mounted. And by
+ * `--toast-clear`, which `useClearOfSheet` measures, over an open sheet's buttons.
  *
  * OVL-15: `z-60` puts the stack one band above the single `z-50` overlay band, so a toast fired
  * while a Dialog is open is visible instead of behind its scrim. Nothing else leaves `z-50`.
  */
 const toastViewportVariants = cva(
-  "pointer-events-none fixed inset-x-4 z-60 mx-auto w-auto max-w-sm outline-none sm:mx-0 sm:w-full",
+  "pointer-events-none fixed inset-x-4 z-60 mx-auto w-auto max-w-sm transition-none outline-none sm:mx-0 sm:w-full",
   {
     variants: {
       position: {
@@ -77,11 +78,11 @@ const toastViewportVariants = cva(
         "top-center": "top-4 [--toast-dir:1] sm:inset-x-0 sm:mx-auto",
         "top-end": "top-4 [--toast-dir:1] sm:end-4 sm:start-auto",
         "bottom-start":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
+          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:start-4 sm:end-auto",
         "bottom-center":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
+          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:inset-x-0 sm:mx-auto",
         "bottom-end":
-          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
+          "bottom-[calc(var(--spacing)*4+var(--upload-panel-inset,0px)+var(--toaster-offset-bottom,0px)+var(--toast-clear,0px))] [--toast-dir:-1] sm:end-4 sm:start-auto",
       },
     },
     defaultVariants: { position: "bottom-end" },
@@ -208,13 +209,142 @@ function ToastPortal({ children, ...props }: ToastPrimitive.Portal.Props) {
   );
 }
 
+/** A sheet, a dialog, a confirmation: what holds buttons over the page. A popover's come and go. */
+const SHEET =
+  '[role="dialog"]:not([data-slot="popover-content"]),[role="alertdialog"]:not([data-slot="toast"])';
+const SHEET_FOOTER = '[data-slot="drawer-footer"],[data-slot$="dialog-footer"]';
+
+/**
+ * OVL-15: a bottom stack never covers an open sheet's buttons. Where the front toast would land on
+ * the sheet on top it stands 8px above that sheet, or, with no room there, 8px above its footer.
+ * Measured while a toast is up, again as sheets come, go and change size.
+ */
+function useClearOfSheet(showing: boolean) {
+  const viewportRef = React.useRef<HTMLDivElement | null>(null);
+  React.useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!showing || !viewport || viewport.dataset.position?.startsWith("top"))
+      return;
+    const gap = 8;
+    let frame = 0;
+    let gone = false;
+    let clear = 0;
+    const lift = (to: number) => {
+      if (to === clear) return;
+      clear = to;
+      if (to) viewport.style.setProperty("--toast-clear", `${to}px`);
+      else viewport.style.removeProperty("--toast-clear");
+    };
+    const place = () => {
+      if (gone) return;
+      const toasts = viewport.querySelectorAll<HTMLElement>(
+        '[data-slot="toast"]',
+      );
+      const sheet = [...document.querySelectorAll<HTMLElement>(SHEET)]
+        .filter(
+          (el) =>
+            el.offsetHeight > 0 &&
+            !viewport.contains(el) &&
+            !el.hasAttribute("data-ending-style"),
+        )
+        .at(-1);
+      if (!toasts[0] || !sheet) return lift(0);
+      sizes.observe(sheet);
+      // Where `VirtualKeyboardProvider` writes how far the phone's keyboard lifts the drawer.
+      const drawer = sheet.closest<HTMLElement>(
+        '[data-slot="drawer-viewport"]',
+      );
+      const keys =
+        parseFloat(
+          drawer?.style.getPropertyValue("--drawer-keyboard-inset") ?? "",
+        ) || 0;
+      if (drawer) keyboard.observe(drawer, { attributeFilter: ["style"] });
+      const stand = viewport.getBoundingClientRect();
+      // Where the stack ends with nothing in its way.
+      const floor = stand.bottom + clear;
+      const box = sheet.getBoundingClientRect();
+      // A sheet on its way in from the bottom is measured where it comes to rest (`offsetTop` knows no
+      // transform), and any sheet again once it has.
+      const moves = sheet
+        .getAnimations()
+        .filter((motion) => motion.playState === "running");
+      if (moves.length)
+        Promise.allSettled(moves.map((motion) => motion.finished)).then(soon);
+      const arriving =
+        moves.length || sheet.hasAttribute("data-starting-style");
+      const foot = window.innerHeight - sheet.offsetTop - sheet.offsetHeight;
+      const slide = arriving && foot < 32 ? box.top - sheet.offsetTop : 0;
+      const top = box.top - slide;
+      // The front toast, and the edges of the ones peeking out behind it.
+      const height = toasts[0].offsetHeight + (toasts.length > 1 ? 24 : 0);
+      if (
+        box.right <= stand.left ||
+        box.left >= stand.right ||
+        top >= floor ||
+        // Over the keyboard there is no room under the sheet.
+        box.bottom + keys - slide <= floor - height
+      )
+        return lift(0);
+      const footer = [...sheet.querySelectorAll(SHEET_FOOTER)].at(-1);
+      const edge =
+        top - gap - height >= gap
+          ? top
+          : footer && footer.getBoundingClientRect().top - slide;
+      lift(edge ? Math.max(0, Math.round(floor - edge + gap)) : 0);
+    };
+    const soon = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    // The stack's own motion moves no sheet.
+    const onSettle = (event: Event) => {
+      if (!viewport.contains(event.target as Node)) soon();
+    };
+    const sizes = new ResizeObserver(soon);
+    const sheets = new MutationObserver(soon);
+    const keyboard = new MutationObserver(soon);
+    sheets.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: [
+        "data-open",
+        "data-starting-style",
+        "data-ending-style",
+        "hidden",
+      ],
+    });
+    document.addEventListener("transitionend", onSettle);
+    window.addEventListener("resize", soon);
+    place();
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      sheets.disconnect();
+      keyboard.disconnect();
+      document.removeEventListener("transitionend", onSettle);
+      window.removeEventListener("resize", soon);
+      viewport.style.removeProperty("--toast-clear");
+    };
+  }, [showing]);
+  return viewportRef;
+}
+
 function ToastViewport({
   className,
   position,
+  ref,
   ...props
 }: ToastPrimitive.Viewport.Props & VariantProps<typeof toastViewportVariants>) {
+  const { toasts } = ToastPrimitive.useToastManager();
+  const clearRef = useClearOfSheet(toasts.length > 0);
+  const viewportRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(clearRef, ref),
+    [clearRef, ref],
+  );
   return (
     <ToastPrimitive.Viewport
+      ref={viewportRef}
       data-slot="toast-viewport"
       data-position={position ?? "bottom-end"}
       className={cn(toastViewportVariants({ position }), className)}

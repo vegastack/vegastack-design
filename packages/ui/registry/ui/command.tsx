@@ -1,4 +1,4 @@
-// @vegastack command@0.186.0 sha256-UfGsqOGV5A2ZZ1lWPvfSbrmx7F0IUZHogNR8gOHJZ3w=
+// @vegastack command@0.186.0 sha256-8AEfvlZwuaE44Tl7BT7I2ka+nz/VpCtm4B0ltcFo3Ao=
 
 "use client";
 
@@ -294,7 +294,7 @@ function CommandDialog({
         className={cn(
           // A flex column with no gap: the list ends flush above the footer, with no empty
           // grid row (and its gap) left under it.
-          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[51.25rem]",
+          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[min(51.25rem,calc(100%-2rem))]",
           className,
         )}
         showCloseButton={showCloseButton}
@@ -458,7 +458,10 @@ function CommandEmpty({
       data-slot="command-empty"
       cmdk-empty=""
       role="presentation"
-      className={cn("py-6 text-center text-sm", className)}
+      className={cn(
+        "py-6 text-center text-sm has-data-[slot=empty]:py-0",
+        className,
+      )}
       {...props}
     >
       {/* A11Y-3: cmdk hard-codes `role="presentation"` on the empty slot too, so the polite role
@@ -466,7 +469,8 @@ function CommandEmpty({
           `role="listbox"` removed (A11Y-7), so a status is never nested inside a listbox. */}
       {/* With footer actions the list stays a listbox, and a status may not sit in one: the
           message is plain text there, and the result announcer (A11Y-3) speaks the empty count. */}
-      <span role={actions > 0 ? undefined : "status"}>{children}</span>
+      {/* A block, so it can hold a compact `Empty` (X1) as well as a line of text. */}
+      <div role={actions > 0 ? undefined : "status"}>{children}</div>
     </div>
   );
 }

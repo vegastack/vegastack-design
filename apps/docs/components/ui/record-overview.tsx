@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.186.0 sha256-+oeH2nw3NZE9VU+/IaWXLbXIcgcXR6d8f002C+HgDos=
+// @vegastack record-overview@0.186.0 sha256-iwb9VRDX8TDxQVoepjtXxOOUM7OTugzwYcUG4hwBQHM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -47,7 +47,8 @@ export function RecordOverview({
       data-slot="record-overview"
       data-settle={settle ? "" : undefined}
       className={cn(
-        "mx-auto flex w-full max-w-reading min-w-0 flex-col gap-10",
+        // On the page's start edge, under the title and tabs: a wide or narrowed page never insets it.
+        "flex w-full max-w-reading min-w-0 flex-col gap-10",
         // At most five settle; the stagger's tail shares the fifth's delay.
         settle && "motion-stagger",
         // Empty sections in a row read as one short list of starters, 16px apart, not 40.

@@ -33,8 +33,8 @@ Every block in a reply — a draft, a review, a file, a plan, a request — sits
 the app's icon, the title, an outline badge naming its kind, "Made by" the agent, the body, and the
 actions in a row at the right (`actionsAlign="start"` keeps the plan card's and file preview's
 row at the left). Once it is done with, `state="settled"` folds it into one muted line with ✓ or
-✗ and the server's words. `ChatRow` is one line of work (verb, subject, meta, duration, and an
-optional icon before the verb); `ChatGroup` folds a run of them behind one summary line.
+✗ and the server's words. `ThreadBlockRow` is one line of work (verb, subject, meta, duration, and an
+optional icon before the verb); `ThreadBlockGroup` folds a run of them behind one summary line.
 
 <ComponentPreview
   name="threadBlock"
@@ -67,7 +67,7 @@ block over a busy ground, such as a picture or a pattern.
 
 ### Thread lines
 
-`ThreadLine` is `ChatRow`'s thread variant: a thread the agent started from a conversation, on the
+`ThreadLine` is `ThreadBlockRow`'s thread variant: a thread the agent started from a conversation, on the
 surface tone under the reply. The mark sits in the glyph column, then the title and its time, then
 **one** line — the state line while it works, waits, failed or was stopped, else the summary and
 what it produced. `ThreadStateLine` and `ThreadMark` are the same pieces `ThreadRow` draws, read
@@ -143,7 +143,7 @@ status line is `ThreadStatusWords`, which the compact `ThreadRow` draws too.
 
 <ApiTable
   path="../../packages/ui/registry/ui/thread-block.tsx"
-  name="ChatRowProps"
+  name="ThreadBlockRowProps"
 />
 
 <ApiTable

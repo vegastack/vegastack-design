@@ -1,4 +1,4 @@
-// @vegastack view-tabs@0.186.0 sha256-IJE0nDbPKbs7z+54u8ykItph+EPn5aC1n04OZWS9jbE=
+// @vegastack view-tabs@0.186.0 sha256-kcUP3035RybnZRxzPX12FVrr26lLtIJKzfGJacswNRI=
 
 "use client";
 
@@ -30,7 +30,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useOverflow } from "@/components/ui/use-overflow";
-import { useOverflowFold } from "@/components/ui/use-overflow-fold";
 
 /* ---
 `ViewTabs` is the row of saved views over a table: the shared views first, a divider, then the
@@ -336,8 +335,9 @@ export function ViewTabs({
 
   // Tabs while they fit, else one select: the tab row's own width (it stays mounted, out of flow
   // and inert while collapsed, so it can still be measured) plus the trailing buttons, against the
-  // root's width — the shared `useOverflowFold`, as scope tabs and route tabs fold.
-  const fold = useOverflowFold<HTMLDivElement, HTMLDivElement>({
+  // root's width — the shared `useOverflow`, as scope tabs and route tabs fold.
+  const fold = useOverflow<HTMLDivElement, HTMLDivElement>({
+    fold: true,
     hysteresis: 0,
     reserve: (root) => {
       let trailing = 0;

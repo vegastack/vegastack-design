@@ -62,7 +62,7 @@ export function connectionIconStates(): ReactNode {
   );
 }
 
-/** `sm` (16px) in rows and pickers; `default` (20px) in a list's name cell. */
+/** `sm` (16px) in rows and pickers; `default` (20px) in a list's name cell; `lg` (32px) in settings. */
 export function connectionIconSizes(): ReactNode {
   return (
     <Wrapper>
@@ -72,6 +72,14 @@ export function connectionIconSizes(): ReactNode {
           connectionKey="gmail"
           iconUrl={iconUrl}
           size="default"
+        />
+        <ConnectionIcon connectionKey="gmail" iconUrl={iconUrl} size="lg" />
+        <ConnectionIcon connectionKey="github" iconUrl={iconUrl} size="lg" />
+        <ConnectionIcon
+          connectionKey="outside:tally"
+          mcp={false}
+          iconUrl={iconUrl}
+          size="lg"
         />
       </span>
     </Wrapper>

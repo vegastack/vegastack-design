@@ -108,7 +108,7 @@ Use `side` to place the panel relative to the trigger, and `triggerLabel` /
 
 `className` is forwarded to the popover panel, so you can override its width (or other layout)
 without touching the trigger. The default panel is sized to its grid (`w-79`, `w-62.5` when
-small, the same widths as `IdentityMarkPicker`); here it is widened to `w-96`.
+small, the same widths as `PlaceIconPicker`); here it is widened to `w-96`.
 
 ```tsx
 <EmojiPicker className="w-96" onValueChange={insert} />
@@ -218,5 +218,5 @@ One emoji in the `emoji-data` set — the character, its accessible name and sea
 
 <DoDont
   do="Use it where emoji are content — reactions, comments, a status, text. Keep ownership of the value in the parent via onValueChange."
-  dont="Use it to pick an identity: a space, project or group takes an icon and a hue (IdentityMarkPicker). Nor rely on it as a complete Unicode browser — it ships a curated subset."
+  dont="Use it to pick an identity: a space, project or group takes an icon and a hue (PlaceIconPicker). Nor rely on it as a complete Unicode browser — it ships a curated subset."
 />

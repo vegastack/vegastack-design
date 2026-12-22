@@ -1,4 +1,4 @@
-// @vegastack composer@0.187.0 sha256-5/Nvl8Udi5eqz3/WwsLqyMkKVDpTgJhvDcc33vtRTN8=
+// @vegastack composer@0.187.0 sha256-nwTR28gxqSknsZCbRq1xKUwAL6nv/k5g2pZ4/4bRywU=
 
 "use client";
 
@@ -496,7 +496,6 @@ export interface ComposerProps extends Omit<
  *   <ComposerActions>
  *     <ComposerActionsStart>
  *       <ComposerAddButton menu={add} />
- *       <ComposerAgent media={<AgentFace name="William" size={20} label="" />} description="Chief of staff">William</ComposerAgent>
  *     </ComposerActionsStart>
  *     <ComposerActionsEnd>
  *       <ModelEffortMenu {...model} />
@@ -1203,13 +1202,17 @@ export function ComposerDock({
     const el = dock.current;
     const room = el?.parentElement;
     if (!el || !room) return;
-    let scroller: HTMLElement | null = room;
-    while (
-      scroller &&
-      !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
-    )
-      scroller = scroller.parentElement;
-    const page = scroller ?? document.documentElement;
+    // Looked up when it is needed, never kept: a thread that goes from a panel to the page, or over
+    // a breakpoint, is scrolled by something else from then on.
+    const scrollerOf = () => {
+      let scroller: HTMLElement | null = room;
+      while (
+        scroller &&
+        !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+      )
+        scroller = scroller.parentElement;
+      return scroller;
+    };
     let height = el.offsetHeight;
     const stand = () => {
       room.style.setProperty(
@@ -1223,9 +1226,10 @@ export function ComposerDock({
         : 0;
       el.style.marginTop = free >= height ? `${-height}px` : "";
     };
-    const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
     // `grown` is what the dock has just added below the end the reader knew.
     const grow = (grown: number) => {
+      const page = scrollerOf() ?? document.documentElement;
+      const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
       const atEnd = left() - grown <= AT_END;
       // The scroller holds a message at the top with its spacer: the end is not what is read.
       const anchored = room.querySelector(
@@ -1252,10 +1256,14 @@ export function ComposerDock({
       const { top, bottom } = target.getBoundingClientRect();
       const hidden = bottom + AT_END - el.getBoundingClientRect().top;
       // Something taller than the room shows its start.
+      const scroller = scrollerOf();
       const above =
         top - Math.max(0, scroller?.getBoundingClientRect().top ?? 0);
       if (hidden > 0 && above > 0)
-        page.scrollBy({ top: Math.min(hidden, above), behavior: "instant" });
+        (scroller ?? document.documentElement).scrollBy({
+          top: Math.min(hidden, above),
+          behavior: "instant",
+        });
     };
     room.addEventListener("focusin", onFocusIn);
     return () => {
@@ -1271,7 +1279,8 @@ export function ComposerDock({
       className={cn(
         "@container/composer-root sticky bottom-0 isolate z-10 transition-none px-2 pb-[calc(var(--spacing)*2+env(safe-area-inset-bottom))]",
         // The button is drawn first, so it slides behind the composer as it leaves.
-        "*:data-[slot=message-scroller-button]:data-[direction=end]:bottom-full *:data-[slot=message-scroller-button]:data-[direction=end]:mb-2",
+        // Any depth: a thread may draw it here through a portal.
+        "**:data-[slot=message-scroller-button]:data-[direction=end]:bottom-full **:data-[slot=message-scroller-button]:data-[direction=end]:mb-2",
         className,
       )}
       style={
@@ -1404,97 +1413,6 @@ export function ComposerNotice({
         </span>
       ) : null}
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------
- * Agent — who the message goes to
- * ----------------------------------------------------------------------------------------------*/
-
-/** Props accepted by `ComposerAgent`. */
-export interface ComposerAgentProps extends Omit<
-  React.ComponentProps<typeof Button>,
-  "size" | "variant" | "children"
-> {
-  /** The agent's name: "William". Long names truncate; the full name stays in its label and on hover. */
-  children: string;
-  /** Leads the name: an `Avatar` (size 20) or an icon. At rest it is all that shows. */
-  media: React.ReactNode;
-  /** Its role, read after the name and shown on hover: "Chief of staff". @default undefined */
-  description?: string;
-  /** Draw the ▾ that says it opens a list. Off when it only names the agent. @default true */
-  chevron?: boolean;
-}
-
-/**
- * @deprecated The card carries no agent tag any more (DS-2.41): pass the thread's agent as
- * `target` and name it in `ComposerMeta`. Kept until R2 as a picker's trigger and menu item.
- *
- * `ComposerAgent` — who the message goes to, first in `ComposerActionsStart` after +: the
- * agent's avatar, its name and ▾, as one round ghost button. A long name truncates (the whole name
- * stays in its accessible name and its hover title). A resting card hides it with the other
- * pickers; focus reveals it (polish L15). It spreads every prop onto its button, so a picker can render it
- * (`<PopoverTrigger render={<ComposerAgent …/>} />`).
- *
- * @example
- * <ComposerActionsStart>
- *   <ComposerAddButton menu={add} />
- *   <DropdownMenu density="compact">
- *     <DropdownMenuTrigger render={<ComposerAgent media={<AgentFace face={face} size={20} label="" />} description="Chief of staff">William</ComposerAgent>} />
- *     <DropdownMenuContent side="top">{agents}</DropdownMenuContent>
- *   </DropdownMenu>
- * </ComposerActionsStart>
- */
-export function ComposerAgent({
-  children,
-  media,
-  description,
-  chevron = true,
-  disabled,
-  className,
-  "aria-label": ariaLabel,
-  ...props
-}: ComposerAgentProps) {
-  const composer = useComposer("ComposerAgent");
-  const label =
-    ariaLabel ??
-    `Talking to ${children}${description ? `, ${description}` : ""}`;
-  return (
-    <Button
-      variant="ghost"
-      aria-label={label}
-      title={label}
-      data-slot="composer-agent"
-      disabled={disabled || composer.disabled}
-      className={cn(
-        "h-8 min-w-0 shrink justify-start gap-1.5 ps-1.5 pe-2.5 text-xs font-medium text-foreground",
-        className,
-      )}
-      {...props}
-    >
-      <span
-        aria-hidden
-        data-slot="composer-agent-media"
-        className="inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full [&_svg:not([class*='size-'])]:size-4"
-      >
-        {media}
-      </span>
-      {/* The face and the name together say who the message goes to, on a phone too; a long
-          name truncates, never below a few letters, and the whole name stays in the label. */}
-      <span
-        data-slot="composer-agent-name"
-        className="max-w-40 min-w-12 truncate @max-sm/composer:max-w-16"
-      >
-        {children}
-      </span>
-      {/* On a phone the face and name are the button: the ▾ gives its 18px to the name. */}
-      {chevron ? (
-        <ChevronDown
-          aria-hidden
-          className="-ms-0.5 size-3.5 shrink-0 text-muted-foreground @max-sm/composer:hidden"
-        />
-      ) : null}
-    </Button>
   );
 }
 

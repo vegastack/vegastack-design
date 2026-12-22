@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { itemHash } from "../../../tooling/registry-hash.mjs";
 import {
   internalArtifactPaths,
@@ -56,7 +57,11 @@ async function requestUntil(
         signal: AbortSignal.timeout(20_000),
       });
       lastResponse = response;
-      if (accept(response) || failFast(response) || attempt === MAX_ATTEMPTS)
+      if (
+        (await accept(response)) ||
+        failFast(response) ||
+        attempt === MAX_ATTEMPTS
+      )
         return response;
       lastError = new Error(
         `${pathname} has not reached its expected state (HTTP ${response.status})`,
@@ -79,6 +84,21 @@ async function requestUntil(
         new Error(`last HTTP response: ${lastResponse?.status ?? "none"}`),
     },
   );
+}
+
+/**
+ * Accepts a 200 whose JSON `matches`: just after a deploy the edge can still serve the old copy, so
+ * the caller asks again until it is this deployment's (its own assertions then say what differs).
+ */
+function acceptJson(matches) {
+  return async (candidate) =>
+    candidate.status === 200 &&
+    matches(
+      await candidate
+        .clone()
+        .json()
+        .catch(() => undefined),
+    );
 }
 
 function contentType(response) {
@@ -550,13 +570,19 @@ console.log(
   `✓ /r/registry.json accepts the service token (${registry.items.length} items)`,
 );
 
+const expectedManifest = JSON.parse(
+  readFileSync(
+    new URL("../public/r/integrity-manifest.json", import.meta.url),
+    "utf8",
+  ),
+);
 const manifestResponse = await requestUntil(
   "/r/integrity-manifest.json",
   {
     headers: serviceHeaders,
   },
   {
-    accept: (candidate) => candidate.status === 200,
+    accept: acceptJson((body) => isDeepStrictEqual(body, expectedManifest)),
   },
 );
 assert.equal(
@@ -576,12 +602,7 @@ const manifest = JSON.parse(manifestText);
 // checking one item alone could pass against a stale deployment.
 assert.deepEqual(
   manifest,
-  JSON.parse(
-    readFileSync(
-      new URL("../public/r/integrity-manifest.json", import.meta.url),
-      "utf8",
-    ),
-  ),
+  expectedManifest,
   "live integrity manifest differs from the one this commit built (stale or partial deployment)",
 );
 
@@ -589,7 +610,9 @@ const itemResponse = await requestUntil(
   "/r/stepper.json",
   { headers: serviceHeaders },
   {
-    accept: (candidate) => candidate.status === 200,
+    accept: acceptJson(
+      (body) => body?.meta?.version === expectedStepperVersion,
+    ),
   },
 );
 assert.equal(

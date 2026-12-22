@@ -236,7 +236,7 @@
     "TYP-19": ["dialog"],
     "API-35": ["select"],
     "API-36": ["attachment", "badge", "drawer", "popover", "skeleton"],
-    "OVL-23": ["alert-dialog", "dialog"],
+    "OVL-23": ["alert-dialog", "dialog", "drawer"],
     "API-39": ["toggle", "toggle-group"],
     "API-40": ["textarea"],
     "API-41": ["progress"],
@@ -422,7 +422,7 @@
     "LAY-29": ["table"],
     "LAY-30": ["slider"],
     "OVL-32": ["select"],
-    "OVL-33": ["drawer", "sheet"]
+    "OVL-33": ["drawer"]
   },
   "advisory": {
     "A11Y-2": [

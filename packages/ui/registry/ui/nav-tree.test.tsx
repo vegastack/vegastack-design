@@ -141,3 +141,33 @@ test("a visible list holds its order while hovered, adds new rows at the end, th
   await userEvent.hover(screen.getByText("Elsewhere"));
   await expect.poll(order).toEqual(["Gamma", "Delta", "Alpha", "Beta"]);
 });
+
+test("showing the current row moves only the tree's own scroller, never a box around it", async () => {
+  const rows = Array.from({ length: 30 }, (_, index) => (
+    <NavTreeItem
+      key={index}
+      icon={<ListChecks />}
+      label={`Row ${index}`}
+      href={`#row-${index}`}
+      active={index === 29}
+    />
+  ));
+  const { container } = await render(
+    <div data-testid="page" style={{ height: 200, overflow: "hidden" }}>
+      <div style={{ height: 300 }} />
+      <nav
+        aria-label="Places"
+        data-testid="scroller"
+        style={{ height: 160, overflowY: "auto" }}
+      >
+        <NavTree>
+          <NavTreeSection>{rows}</NavTreeSection>
+        </NavTree>
+      </nav>
+    </div>,
+  );
+  const at = (id: string) =>
+    container.querySelector(`[data-testid=${id}]`)!.scrollTop;
+  expect(at("scroller")).toBeGreaterThan(0);
+  expect(at("page")).toBe(0);
+});

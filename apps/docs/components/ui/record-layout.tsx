@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.186.0 sha256-pU645BZcR2EFSfqydcRWkLtLJ/tBb2Xnbi+Q5azxFZc=
+// @vegastack record-layout@0.186.0 sha256-ZXxkDnvsw8GuvVieFZryxpVHTQhklge6Z3y2BF2aA5w=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -61,7 +61,7 @@ export {
  * `measure="prose"`, 720px; `DocumentLayout` for a page read as a document). A docked panel narrows
  * the main column, so the content slides to stay centred in what remains, animated with the
  * panel's width on a person's click. Server-safe; the panel's parts are client leaves in
- * `record-layout-side`.
+ * `record-panel`.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Native container props for `RecordLayout`. */

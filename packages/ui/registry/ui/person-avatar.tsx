@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.186.0 sha256-QIXCjTvtaGiYq7VPDuWe8cE/VDCcBAD9wJXsjz1t8Gk=
+// @vegastack person-avatar@0.186.0 sha256-DeVOdQS4zr5S0QFYbJf/isEspH9vYnrzPYyva4kGJ0g=
 
 "use client";
 
@@ -13,7 +13,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
 /* ------------------------------------------------------------------------------------------------
  * PersonAvatar — the ONE way a person is drawn as an avatar: their photo, else their initials on
  * their own colour (`hue`, API-32), else initials on the muted fallback. Every people surface
- * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, RecordAside, SearchableSelect's person
+ * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, record details, SearchableSelect's person
  * rows, AvatarPicker) composes it, so a person reads the same everywhere. Initials follow the one
  * rule in `personInitials`, exported here for anything else that shows a person's initials.
  * A group (`kind: "team"`) is drawn as a rounded-square tile with the group icon on its hue — never
@@ -23,7 +23,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the group's
  * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
  * Both tiles are `IdentityTile`, exported here: the one icon-on-hue tile (L33), which
- * `IdentityMark` also draws for a space's or project's own mark.
+ * `PlaceIcon` also draws for a space's or project's own mark.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -39,7 +39,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * avatar the next one overlaps also centres its initials on the part still showing.
  */
 export const PERSON_AVATAR_STACK_RING =
-  "ring-2 ring-background in-data-[slot=dialog-content]:ring-popover in-data-[slot=sheet-content]:ring-popover in-data-[slot=drawer-popup]:ring-popover in-data-[slot=popover-content]:ring-popover in-data-[slot=hover-card-content]:ring-popover in-data-[slot=card]:ring-card not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
+  "ring-2 ring-background in-data-[slot=dialog-content]:ring-popover in-data-[slot=drawer-popup]:ring-popover in-data-[slot=popover-content]:ring-popover in-data-[slot=hover-card-content]:ring-popover in-data-[slot=card]:ring-card not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
 
 /**
  * For a stack item that wraps its avatar (a hover-card trigger): every item the next one overlaps
@@ -58,7 +58,7 @@ function PersonInitials({ value }: { value: string }) {
   return (
     <span
       data-slot="person-avatar-initials"
-      className="inline-block in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
+      className="inline-block whitespace-nowrap in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
     >
       {value}
     </span>
@@ -203,49 +203,49 @@ const STEP: Record<
 > = {
   "2xs": {
     box: "size-4",
-    icon: "[&_svg]:size-2.5",
+    icon: "[&&&_svg]:size-2.5",
     initials: "",
     indicator: "size-1.5",
     square: "rounded-tile after:rounded-tile",
   },
   xs: {
     box: "size-5",
-    icon: "[&_svg]:size-3",
+    icon: "[&&&_svg]:size-3",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   sm: {
     box: "",
-    icon: "[&_svg]:size-3.5",
+    icon: "[&&&_svg]:size-3.5",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   md: {
     box: "size-7",
-    icon: "[&_svg]:size-4",
+    icon: "[&&&_svg]:size-4",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   default: {
     box: "",
-    icon: "[&_svg]:size-4.5",
+    icon: "[&&&_svg]:size-4.5",
     initials: "",
     indicator: "size-2.5",
     square: "rounded-tile after:rounded-tile",
   },
   lg: {
     box: "",
-    icon: "[&_svg]:size-6",
+    icon: "[&&&_svg]:size-6",
     initials: "",
     indicator: "size-3",
     square: "rounded-tile after:rounded-tile",
   },
   xl: {
     box: "size-16",
-    icon: "[&_svg]:size-9",
+    icon: "[&&&_svg]:size-9",
     initials: "text-lg",
     indicator: "size-4",
     square: "rounded-tile after:rounded-tile",
@@ -309,7 +309,7 @@ export function AgentFaceStateProvider({
  */
 const AGENT_ROOT = cn(
   "relative inline-flex shrink-0 items-center justify-center",
-  "in-data-[slot=avatar-group]:[--person-avatar-halo:var(--background)] in-data-[slot=avatar-group]:in-data-[slot=card]:[--person-avatar-halo:var(--card)] in-data-[slot=avatar-group]:in-data-[slot=popover-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=hover-card-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=dialog-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=sheet-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=drawer-popup]:[--person-avatar-halo:var(--popover)]",
+  "in-data-[slot=avatar-group]:[--person-avatar-halo:var(--background)] in-data-[slot=avatar-group]:in-data-[slot=card]:[--person-avatar-halo:var(--card)] in-data-[slot=avatar-group]:in-data-[slot=popover-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=hover-card-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=dialog-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=drawer-popup]:[--person-avatar-halo:var(--popover)]",
 );
 
 /**
@@ -615,7 +615,7 @@ export interface IdentityTileProps extends Omit<
 /**
  * `IdentityTile` — THE identity tile (L33): an icon on a tonal rounded-square tile in the item's
  * hue, at the avatar steps. A team, a project, a space all draw it — `PersonAvatar` for a team or
- * a project shared with as a group, `IdentityMark` for a space or a project's own mark — so a
+ * a project shared with as a group, `PlaceIcon` for a space or a project's own mark — so a
  * group never reads as a person and every tile matches. Children (a corner indicator) sit over it.
  *
  * @example <IdentityTile hue="green" step="default" icon={<UsersRound />} />

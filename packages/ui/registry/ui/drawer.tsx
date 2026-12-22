@@ -1,4 +1,4 @@
-// @vegastack drawer@0.186.0 sha256-wL9RDXkzp2Kb9y0Ucv+20j9GSYvAPtYCc4TXydnyXeE=
+// @vegastack drawer@0.186.0 sha256-vSO2qeajafADcljeKAhx+DEvneHq0MDFhH0x18RF3co=
 
 "use client";
 
@@ -6,7 +6,10 @@ import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-import { useModalInert } from "@/components/ui/use-modal-inert";
+import {
+  firstFocusTarget,
+  useModalInert,
+} from "@/components/ui/use-modal-inert";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useScrollTabStop } from "@/components/ui/use-overflow";
 
@@ -22,8 +25,9 @@ type DrawerContextProps = {
   /** A side drawer (`left`/`right`), in either form: the side layout of OVL-33. */
   panel: boolean;
   /**
-   * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself: the grab
-   * handle, the header at the start and the stacked footer (OVL-33).
+   * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself. It is the phone
+   * app's sheet: a short grab handle, × at the start, the title centred, a footer of stacked
+   * capsules (OVL-33).
    */
   phone: boolean;
   showSwipeHandle: boolean;
@@ -55,6 +59,17 @@ function loadQuestion() {
 /** What a form holds an answer in: a drawer with one of these is a form. */
 const ANSWERS =
   'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [aria-pressed]';
+
+/** On a phone: a footer button is a full-width capsule, 52px high, less than doubling with the text. */
+const PHONE_ACTION =
+  "[&>:is(button,a)]:h-auto [&>:is(button,a)]:min-h-[calc(2rem+20px)] [&>:is(button,a)]:rounded-capsule [&>:is(button,a)]:px-4 [&>:is(button,a)]:py-1.5 [&>:is(button,a)]:text-base [&>:is(button,a)]:font-semibold [&>:is(button,a)]:whitespace-normal";
+/** …and the way out sits in quiet grey, whatever quiet variant it was given for the desktop row. */
+const PHONE_WAY_OUT =
+  "*:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:border-transparent *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:bg-secondary *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:text-secondary-foreground *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:shadow-none";
+
+/** …and a face written before the title stands beside it and its line, the pair centred as one. */
+const PHONE_FACE =
+  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -311,6 +326,8 @@ function DrawerOverlay({
 }: DrawerPrimitive.Backdrop.Props) {
   return (
     <DrawerPrimitive.Backdrop
+      // OVL-23: a drawer opened from another dims the one behind it (Base UI skips it otherwise).
+      forceRender
       data-slot="drawer-overlay"
       data-reduced-motion="fade"
       className={cn(
@@ -326,31 +343,20 @@ function DrawerSwipeHandle({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const phone = React.useContext(DrawerContext)?.phone;
   return (
     <div
       data-slot="drawer-swipe-handle"
       aria-hidden="true"
       className={cn(
         "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-state ease-standard group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-drawer-handle group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing",
+        phone &&
+          "group-data-[swipe-axis=y]/drawer-popup:after:h-1.25 group-data-[swipe-axis=y]/drawer-popup:after:w-9",
         className,
       )}
       {...props}
     />
   );
-}
-
-/**
- * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
- * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
- */
-function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-  if (!popup) return true;
-  const first = Array.from(
-    popup.querySelectorAll<HTMLElement>(
-      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-    ),
-  ).find((el) => !el.closest('[data-slot="drawer-dismiss"]'));
-  return first ?? popup;
 }
 
 function DrawerContent({
@@ -370,8 +376,8 @@ function DrawerContent({
    */
   size?: "sm" | "md" | "lg" | "xl";
   /**
-   * The close × at the header's end. On by default for a side drawer (and its phone form), off for
-   * a top or bottom drawer.
+   * The close ×, at the header's end; on a phone at its start. On by default for a side drawer (and
+   * its phone form), off for a top or bottom drawer.
    */
   showCloseButton?: boolean;
   /** The close ×'s accessible name. @default "Close" */
@@ -382,6 +388,7 @@ function DrawerContent({
     hasSnapPoints,
     modal,
     panel,
+    phone,
     showSwipeHandle,
     swipeDirection,
     unguarded,
@@ -412,9 +419,14 @@ function DrawerContent({
         >
           <DrawerPrimitive.Popup
             ref={mergedRef}
+            // The first field or control, never the × (FOC-13), so opening it never lights that up.
             initialFocus={
               closeButton || panel
-                ? () => initialFocusTarget(nodeRef.current)
+                ? () =>
+                    firstFocusTarget(
+                      nodeRef.current,
+                      '[data-slot="drawer-dismiss"]',
+                    )
                 : undefined
             }
             data-slot="drawer-popup"
@@ -431,8 +443,10 @@ function DrawerContent({
               flush
                 ? "data-[swipe-direction=down]:rounded-t-overlay data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-overlay data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-overlay data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-overlay data-[swipe-direction=up]:border-b"
                 : "rounded-overlay border border-popover-border shadow-lg [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] data-[swipe-axis=x]:[--drawer-inset:--spacing(3)]",
+              // The phone app's sheet corner, round enough to sit in a phone's own.
+              phone && !flush && "[--corner-overlay:2.125rem]",
               // Nested.
-              "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
+              "data-nested-drawer-open:overflow-hidden",
               // Bleed.
               "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:end-full data-[swipe-direction=right]:after:start-full data-[swipe-direction=up]:after:bottom-full",
               // Sizing.
@@ -483,6 +497,9 @@ function DrawerContent({
               }
               className={cn(
                 "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-state ease-standard select-text group-data-[swipe-axis=y]/drawer-popup:group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
+                // `drawer` is as wide as the reader's text makes it: see `DrawerHeader`.
+                phone && "@container/drawer",
+                phone && !hasSnapPoints && "relative overflow-y-auto",
               )}
             >
               {children}
@@ -493,11 +510,19 @@ function DrawerContent({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      className="absolute top-3 end-3 active:not-aria-[haspopup]:translate-y-0"
+                      className={cn(
+                        "absolute active:not-aria-[haspopup]:translate-y-0",
+                        // A 44px target whose glyph starts on the 16px edge, on the title's first line.
+                        phone
+                          ? "start-1 top-1 size-11 rounded-full"
+                          : "end-3 top-3",
+                      )}
                     />
                   }
                 >
-                  <XIcon />
+                  <XIcon
+                    className={phone ? "size-5 text-foreground" : undefined}
+                  />
                   <span className="sr-only">{closeLabel}</span>
                 </DrawerPrimitive.Close>
               )}
@@ -515,12 +540,25 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
-        // OVL-33: a side drawer's header, and any bottom drawer's on a phone, starts at the edge
-        // and sits 12px over its body.
-        context?.panel || context?.phone
-          ? "pb-3 text-start"
-          : "group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
+        context?.phone
+          ? cn(
+              // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
+              // over only for an action too wide for its side, and wrapping when it is long.
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
+              // Large text leaves no room beside the × or the action: the title goes under them.
+              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
+              "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
+              PHONE_FACE,
+              // A line under it makes the title a step smaller.
+              "has-data-[slot=drawer-description]:**:data-[slot=drawer-title]:text-lg",
+            )
+          : cn(
+              "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
+              // OVL-33: a side drawer's header starts at the edge and sits 12px over its body.
+              context?.panel
+                ? "pb-3 text-start"
+                : "group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
+            ),
         className,
       )}
       {...props}
@@ -539,11 +577,15 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
  * </DrawerHeader>
  */
 function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
+  const phone = React.useContext(DrawerContext)?.phone;
   return (
     <div
       data-slot="drawer-action"
       className={cn(
-        "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
+        phone
+          ? // Beside the title's first line, across from the ×.
+            "col-start-3 row-span-2 row-start-1 -my-3 flex h-13 items-center gap-1 self-start justify-self-end ps-2 pe-2.5 @max-[17rem]/drawer:absolute @max-[17rem]/drawer:col-auto @max-[17rem]/drawer:row-auto @max-[17rem]/drawer:end-0 @max-[17rem]/drawer:top-0 @max-[17rem]/drawer:my-0"
+          : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
         className,
       )}
       {...props}
@@ -581,6 +623,7 @@ function DrawerBody({
 }) {
   const [node, setNode] = React.useState<HTMLDivElement | null>(null);
   const tabStop = useScrollTabStop(node);
+  const phone = React.useContext(DrawerContext)?.phone;
   const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
   return (
     <div
@@ -591,6 +634,9 @@ function DrawerBody({
         "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
         // With no footer under it, the last field stands clear of the panel's edge and, on a phone,
         // of the home indicator.
+        // At a phone's largest text the header and footer leave it no room: the whole drawer scrolls.
+        phone &&
+          "@max-[13rem]/drawer:shrink-0 @max-[13rem]/drawer:overflow-visible",
         "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
         BODY_GAP[gap],
         className,
@@ -608,11 +654,15 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
         // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-        // (OVL-31). On a phone every bottom drawer's is the same (L14), stacked in source order:
-        // Cancel a quiet line on top, the action a full-width button last, clear of the home
+        // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
+        // order: Cancel in quiet grey, the action last, both full-width capsules clear of the home
         // indicator.
         context?.phone
-          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
+          ? cn(
+              "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
+              PHONE_ACTION,
+              PHONE_WAY_OUT,
+            )
           : context?.panel &&
               "flex-row flex-wrap items-center justify-end pt-3",
         className,
@@ -623,11 +673,14 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+  const phone = React.useContext(DrawerContext)?.phone;
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
       className={cn(
         "font-heading text-base font-medium text-foreground",
+        // `justify-center`: a title with an icon beside its words is a flex row.
+        phone && "justify-center text-xl font-semibold text-balance",
         className,
       )}
       {...props}

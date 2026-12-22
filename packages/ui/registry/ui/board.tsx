@@ -1,4 +1,4 @@
-// @vegastack board@0.186.0 sha256-/vPbRj/IpcOSuV18eLQiH9iLyaSJH/8M4fp2NVGp/FY=
+// @vegastack board@0.186.0 sha256-nBiiMFcY1WbD2GX+VdC0v5jHdcbl7nqxMkuoEJ9kyvY=
 
 "use client";
 
@@ -92,12 +92,6 @@ Deliberately NOT done here:
 
 /** The copy of an empty lane: a title alone is a plain box; a description or action adds an `Empty`. */
 export interface BoardEmpty {
-  /**
-   * The icon.
-   * @deprecated Not drawn: an empty state carries an illustration or nothing (DS-2.24).
-   * @default undefined
-   */
-  icon?: React.ReactNode;
   /**
    * The title.
    * @default "Nothing here"

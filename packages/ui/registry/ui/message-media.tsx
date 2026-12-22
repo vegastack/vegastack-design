@@ -1,4 +1,4 @@
-// @vegastack message-media@0.186.0 sha256-uACdCxoB3iOpMAg/Hvj498OJn8F5HOjKCcq3bHvqIBw=
+// @vegastack message-media@0.186.0 sha256-JFED6QMOYW+VupGb4p0qAX/ZQsQ9iUts6VoDySCE08k=
 
 "use client";
 

@@ -9,7 +9,7 @@
 import "../../test/geometry.css";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import {
   Transcript,
   TranscriptList,
@@ -779,4 +779,101 @@ test("words that don't match the text leave it unmarked rather than rewritten", 
     .poll(() => rowOf(screen.container, "m0").textContent)
     .toContain("Thanks everyone.");
   expect(currentWord(screen.container)).toBeNull();
+});
+
+test("a line's action can be reached from the keyboard and answers for its own line", async () => {
+  const onSelect = vi.fn();
+  for (const seek of [undefined, vi.fn()]) {
+    onSelect.mockClear();
+    const screen = await render(
+      <Harness
+        onSeek={seek}
+        lineAction={{ label: "Comment on this line", icon: "+", onSelect }}
+      />,
+    );
+    const action = () =>
+      rowOf(screen.container, "s0").querySelector<HTMLElement>(
+        '[data-slot="transcript-line-action"]',
+      );
+    viewportOf(screen.container).focus();
+    for (let i = 0; i < 4 && document.activeElement !== action(); i++)
+      await userEvent.keyboard("{Tab}");
+    expect(action()).toBeTruthy();
+    expect(document.activeElement).toBe(action());
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0]![0]).toMatchObject({ id: "s0" });
+    await screen.unmount();
+  }
+});
+
+/** The pointer over nothing of the list. */
+const leaveList = async () => {
+  const away = document.createElement("textarea");
+  away.style.cssText = "position:fixed;right:0;bottom:0;width:40px;height:40px";
+  document.body.append(away);
+  onTestFinished(() => away.remove());
+  await userEvent.click(away);
+  return away;
+};
+
+test("a line's action stays while what it opened is in use, and takes the focus back", async () => {
+  const onSelect = vi.fn();
+  const screen = await render(
+    <Harness
+      onSeek={vi.fn()}
+      lineAction={{ label: "Comment on this line", icon: "+", onSelect }}
+    />,
+  );
+  const row = (id: string) => rowOf(screen.container, id);
+  await userEvent.hover(row("s0"));
+  await screen.getByRole("button", { name: "Comment on this line" }).click();
+  const anchor = onSelect.mock.calls[0]![1] as HTMLElement;
+
+  // The words are typed somewhere else, and the pointer crosses the line on its way there.
+  const field = await leaveList();
+  await userEvent.hover(row("s0"));
+  await userEvent.hover(field);
+  await expect.poll(() => document.activeElement).toBe(field);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(anchor.isConnected).toBe(true);
+  anchor.focus();
+  expect(document.activeElement).toBe(anchor);
+  // Only the pressed line keeps one.
+  await userEvent.click(field);
+  expect(
+    screen.container.querySelectorAll('[data-slot="transcript-line-action"]'),
+  ).toHaveLength(1);
+});
+
+test("what stands beside a line is beside it, under it where the list is narrow, and nowhere else", async () => {
+  for (const [className, beside] of [
+    ["h-96 w-160", true],
+    ["h-96 w-80", false],
+  ] as const) {
+    const screen = await render(
+      <Harness
+        className={className}
+        lineAside={(segment) =>
+          segment.id === "s1" ? <p>Two comments</p> : null
+        }
+      />,
+    );
+    const asides = screen.container.querySelectorAll(
+      '[data-slot="transcript-line-aside"]',
+    );
+    expect(asides).toHaveLength(1);
+    const row = rowOf(screen.container, "s1");
+    expect(row.contains(asides[0]!)).toBe(true);
+    const aside = asides[0]!.getBoundingClientRect();
+    const words = row
+      .querySelector('[data-slot="transcript-text"]')!
+      .getBoundingClientRect();
+    if (beside) expect(aside.left).toBeGreaterThanOrEqual(words.right);
+    else {
+      expect(aside.top).toBeGreaterThanOrEqual(words.bottom);
+      expect(aside.left).toBeCloseTo(words.left, 0);
+    }
+    await screen.unmount();
+  }
 });

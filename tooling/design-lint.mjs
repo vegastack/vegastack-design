@@ -305,7 +305,6 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/text-edit.tsx",
   "ui/template-editor.tsx",
   // ChatComposer's card is a `data-field-group` framing a `framed` TextEdit, which draws no border.
-  "ui/chat-composer.tsx",
   "ui/composer.tsx",
   // The same card's surface (a lib of its own), shared by CommentComposer without ChatComposer.
   "lib/composer-surface.ts",
@@ -485,7 +484,7 @@ function importantModifierTokens(lit) {
 // filter, generated from registry/illustrations/*.svg, which no icon could stand in for.
 // `media-dock-timeline` draws the recording's waveform as one path: a data graphic, not an icon.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
+  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
@@ -786,7 +785,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // cards and blocks, and the agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|ask-card|tool-permission-list|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|workflow-icon|status-glyph|text-spinner|upload-panel|context-ring|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block|svg-image)\.tsx$/;
+  /^(?:message-[\w-]+|run-timeline|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|workflow-icon|status-glyph|text-spinner|upload-panel|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|draft-block|review-block|svg-image)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so
@@ -2268,8 +2267,6 @@ for (const root of tokenCssRoots) {
         //                        ConfirmDialog is a hand-made confirm.
         //   polish-share-fork  — API-50: a dialog with a people picker and an access level or
         //                        member list, outside the ShareDialog family, is a share fork.
-        //   polish-sheet       — OVL-33: `Sheet` is a deprecated layer over `Drawer`; only its own
-        //                        file renders it.
         {
           const polishTag = (node) =>
             (ts.isJsxElement(node)
@@ -2329,10 +2326,6 @@ for (const root of tokenCssRoots) {
           if (tags.has("AvatarGroup") && !POLISH_AVATAR_GROUP_HOME.has(tail))
             polish(
               `${file}:${lineOf(tags.get("AvatarGroup"))} [polish-avatar-group] AvatarGroup outside the avatar and MembersStack (M1, API-50): a stack of faces is the one MembersStack`,
-            );
-          if (tags.has("Sheet") && tail !== "ui/sheet.tsx")
-            polish(
-              `${file}:${lineOf(tags.get("Sheet"))} [polish-sheet] Sheet is Drawer's old name (OVL-33, P43): a form, a record editor or a side panel is a Drawer with swipeDirection="right"`,
             );
           if (tags.has("AlertDialog") && !POLISH_CONFIRM_HOME.has(tail))
             polish(

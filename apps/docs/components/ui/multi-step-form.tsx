@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.186.0 sha256-7SOTmfmjPibuPKjIQec0Ys5Y7Kam4DgbkR4Z/uLuzUs=
+// @vegastack multi-step-form@0.186.0 sha256-82FgQ4DIeWU8z6m2tFfLwjugZfnejKjlcuvHNMl7Spk=
 
 "use client";
 
@@ -1732,9 +1732,9 @@ export function MultiStepFormActions({
   // generates every one.
   const stickyClasses =
     sticky === true
-      ? "sticky bottom-0 z-10 -mt-3 bg-background pt-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] [container-type:scroll-state] in-data-[slot=card]:bg-card not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
+      ? "sticky bottom-0 z-10 -mt-3 bg-background pt-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] [container-type:scroll-state] in-data-[slot=card]:bg-card not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover"
       : sticky === "narrow"
-        ? "@max-md/multi-step-form:sticky @max-md/multi-step-form:bottom-0 @max-md/multi-step-form:z-10 @max-md/multi-step-form:-mt-3 @max-md/multi-step-form:pt-3 @max-md/multi-step-form:bg-background @max-md/multi-step-form:[container-type:scroll-state] @max-md/multi-step-form:pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] @max-md/multi-step-form:in-data-[slot=card]:bg-card @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
+        ? "@max-md/multi-step-form:sticky @max-md/multi-step-form:bottom-0 @max-md/multi-step-form:z-10 @max-md/multi-step-form:-mt-3 @max-md/multi-step-form:pt-3 @max-md/multi-step-form:bg-background @max-md/multi-step-form:[container-type:scroll-state] @max-md/multi-step-form:pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] @max-md/multi-step-form:in-data-[slot=card]:bg-card @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover"
         : undefined;
   if (overview) {
     // The section list IS the screen for a record being edited, so it carries the one action

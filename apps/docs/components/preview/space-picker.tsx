@@ -20,7 +20,11 @@ import {
 } from "@/components/ui/space-picker";
 
 const SPACES: SpacePickerItem[] = [
-  { id: "mine", space: { name: "My space", access: "personal" } },
+  {
+    id: "mine",
+    space: { name: "My space", access: "personal" },
+    note: "Your default",
+  },
   {
     id: "general",
     space: {

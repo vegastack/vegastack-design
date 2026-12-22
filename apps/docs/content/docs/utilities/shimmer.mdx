@@ -38,7 +38,7 @@ get `shimmer` (and [`scroll-fade`](/docs/utilities/scroll-fade)) automatically.
 <div className="skeleton-sweep h-4 w-48 rounded-inline" />
 ```
 
-Most hosts never write either class: `LiveLine`, `AgentActivity`, `SubagentsBlock`,
+Most hosts never write either class: `WorkLog`, `AgentActivity`, `HelpersBlock`,
 `MessageStatus`, `AgentPanel`, `RecordBrief`, the composer's progress notice and `Skeleton` apply
 them for you. Hand-write `shimmer-live` only on the words of a state you own, on their own span, and
 only while that state is live.
@@ -49,9 +49,9 @@ only while that state is live.
 
 | Place                                                | Words that sweep                    |
 | ---------------------------------------------------- | ----------------------------------- |
-| A turn's live line (`LiveLine`)                      | "Thinking", then each step's verb   |
+| A turn's live line (`WorkLog`)                       | "Thinking", then each step's verb   |
 | A chat row's step (`ThreadRow`, via `AgentActivity`) | "Reading 3 files"                   |
-| A running Subagent's row (`SubagentsBlock`)          | its verb ("Researching")            |
+| A running Subagent's row (`HelpersBlock`)            | its verb ("Researching")            |
 | A grouped step summary while it runs                 | the summary                         |
 | The Assistant's status line (`MessageStatus`)        | "Reading 2 meeting notes…"          |
 | A run on a record (`AgentPanel`, `RecordBrief`)      | the live step, "Reading the record" |
@@ -168,7 +168,7 @@ The sweep follows reading direction automatically in `dir="rtl"`.
 
 ## Accessibility
 
-- The sweep never carries meaning on its own: the words, a live region (`LiveLine` announces its
+- The sweep never carries meaning on its own: the words, a live region (`WorkLog` announces its
   step) or `aria-busy` on the loading region say what is happening.
 - Under `prefers-reduced-motion: reduce` the loader tokens are 0ms and the band is dropped: the words
   are plain muted ink and the skeletons are still. Forced colours drop the band too, so the text

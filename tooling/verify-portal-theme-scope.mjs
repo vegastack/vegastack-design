@@ -93,6 +93,10 @@ const EXPECTED_HOSTS = new Map([
   // `<body>`) to keep that much room under the page's end. It stays inside the theme subtree and
   // paints nothing, so it carries no scope of its own.
   ["packages/ui/registry/ui/document-layout-tools.tsx", ["createPortal"]],
+  // ReviewBlock's list bar with `barContainer`: it portals into the page column the host names (never
+  // `<body>`), so the bar stands at that column's foot after whatever the page holds. The host picks
+  // the element, so the bar carries `useInternalThemeScope()` on its own root.
+  ["packages/ui/registry/ui/review-block.tsx", ["createPortal"]],
   // MarkdownView's selection Comment button (Regent Pages #469): like TextEdit's bubble it must
   // leave the reader's selection where it is, so no Base UI popup fits — a `position: fixed`
   // toolbar portaled to `<body>`, carrying `useInternalThemeScope()` on its own root.

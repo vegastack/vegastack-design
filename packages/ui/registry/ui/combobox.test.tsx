@@ -15,6 +15,7 @@ import {
   ComboboxStatus,
   ComboboxValue,
 } from "./combobox";
+import { Dialog, DialogContent, DialogTitle } from "./dialog";
 
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
 
@@ -288,4 +289,87 @@ test("API-34: the single-value clear is a keyboard stop while closed", async () 
   expect(clear.tabIndex).toBe(0);
   await userEvent.click(screen.getByRole("combobox", { name: "Framework" }));
   await expect.poll(() => clear.tabIndex).toBe(-1);
+});
+
+/* API-34 — Escape never clears: with the list closed it belongs to the dialog around the field */
+
+function InDialog({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent>
+        <DialogTitle>New company</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const dialog = () => document.querySelector('[role="dialog"]');
+const list = () => document.querySelector('[data-slot="combobox-content"]');
+
+test("API-34: Escape closes the list, then the dialog, and the value stays", async () => {
+  const values: unknown[] = [];
+  await render(
+    <InDialog>
+      <Combobox
+        items={frameworks}
+        defaultValue="Astro"
+        onValueChange={(value) => values.push(value)}
+      >
+        <ComboboxInput aria-label="Framework" />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </InDialog>,
+  );
+  const control = document.querySelector(
+    '[data-slot="input-group-control"]',
+  ) as HTMLInputElement;
+  control.select();
+  // Typed, unpicked text goes first; the chosen value comes back.
+  await userEvent.keyboard("Rem");
+  await expect.poll(list).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(list).toBeNull();
+  await expect.poll(() => control.value).toBe("Astro");
+  expect(dialog()).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(dialog).toBeNull();
+  expect(values).toEqual([]);
+});
+
+test("API-34: Escape keeps the chips of a closed multiple field and closes the dialog", async () => {
+  const values: unknown[] = [];
+  await render(
+    <InDialog>
+      <Combobox
+        multiple
+        items={frameworks}
+        defaultValue={["Astro", "Remix"]}
+        onValueChange={(value) => values.push(value)}
+      >
+        <ComboboxChips>
+          <ComboboxChip>Astro</ComboboxChip>
+          <ComboboxChip>Remix</ComboboxChip>
+          <ComboboxChipsInput aria-label="Add framework" />
+        </ComboboxChips>
+      </Combobox>
+    </InDialog>,
+  );
+  (
+    document.querySelector(
+      '[data-slot="combobox-chip-input"]',
+    ) as HTMLInputElement
+  ).focus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(dialog).toBeNull();
+  expect(values).toEqual([]);
 });

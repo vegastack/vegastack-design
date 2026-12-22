@@ -1,4 +1,4 @@
-// @vegastack destination-picker@0.186.0 sha256-O5oNGBCyEt02rgN0CKjGwPreEpeupUp6Mrorxp7Xt60=
+// @vegastack destination-picker@0.186.0 sha256-mtQKYzoOtFoTyhwW1jSC1Jxonm48Pz8LDNLdHIhveVQ=
 
 "use client";
 
@@ -33,7 +33,7 @@ export interface DestinationSpace {
   id: string;
   /** Its name. */
   label: string;
-  /** Its mark (an `IdentityMark` at `2xs`). @default undefined */
+  /** Its mark (an `PlaceIcon` at `2xs`). @default undefined */
   icon?: React.ReactNode;
 }
 

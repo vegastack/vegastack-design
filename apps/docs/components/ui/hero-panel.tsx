@@ -1,4 +1,4 @@
-// @vegastack hero-panel@0.186.0 sha256-GqJchTqAvLzXgzFi5TddoLInF62jN8PBf0ciqTFKo/c=
+// @vegastack hero-panel@0.186.0 sha256-DB1sxjcsyBMeRBZ966rbhpDM4D/sKYK41wTeQlYRfYQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -33,7 +33,7 @@ export interface HeroPanelProps extends Omit<
 > {
   /** The headline ("Make something that works for you"). */
   title: React.ReactNode;
-  /** The prompt under the headline: a pill `InputGroup` or a `ChatComposer`. @default undefined */
+  /** The prompt under the headline: a pill `InputGroup` or a `Composer`. @default undefined */
   children?: React.ReactNode;
   /**
    * Up to five `HeroArtifact`s, left to right. The middle one sits highest and on top; under 1024px

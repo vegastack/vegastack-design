@@ -335,7 +335,11 @@ Upstream's file plus `packages/ui/upstream/patches/combobox.patch`. Every hunk:
   the end of the chips field ([Clear all](#clear-all)). `ComboboxClear` takes an `aria-label`
   override, paints its × muted until hovered, and is a keyboard stop while the list is closed —
   Base UI ships it at `tabIndex={-1}` — dropping out of the tab order while the list is open, when
-  Base UI hides the addon from assistive technology (A11Y-9).
+  Base UI hides the addon from assistive technology (A11Y-9). The × is the way to clear: Escape
+  closes an open list and drops typed, unpicked text; on a closed list it leaves the value and the
+  chips alone and reaches the dialog around the field, where Base UI would erase them and stop the key.
+- **OVL-19** — `ComboboxContent` is at least 14rem wide, so a list under a narrow field shows its
+  labels whole, and never wider than the room it has, whatever its options hold.
 - **A11Y-9** — the toggle inside `ComboboxInput` takes `tabIndex={-1}`. Base UI marks the whole
   trailing addon `aria-hidden="true"` while the popup is open, and nothing tabbable may sit inside
   an `aria-hidden` subtree (axe `aria-hidden-focus`, serious). The attribute is set at that one

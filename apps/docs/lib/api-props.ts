@@ -65,7 +65,6 @@ import type {
   MenubarSubTrigger,
 } from "@/components/ui/menubar";
 import type { PopoverContent } from "@/components/ui/popover";
-import type { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { Toast, ToastAction, ToastViewport } from "@/components/ui/toast";
 import type {
   Avatar,
@@ -342,9 +341,6 @@ export type AlertDialogContentProps = React.ComponentProps<
 export type AlertDialogCancelProps = React.ComponentProps<
   typeof AlertDialogCancel
 >;
-
-export type SheetProps = React.ComponentProps<typeof Sheet>;
-export type SheetContentProps = React.ComponentProps<typeof SheetContent>;
 
 export type DrawerProps = React.ComponentProps<typeof Drawer>;
 export type DrawerContentProps = React.ComponentProps<typeof DrawerContent>;

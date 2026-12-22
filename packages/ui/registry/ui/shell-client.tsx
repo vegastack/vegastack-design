@@ -1,10 +1,10 @@
-// @vegastack shell@0.186.0 sha256-tfhh12/LGzZUc1gKdyDyLo3li/FEqKXfxiZXbqMwwpc=
+// @vegastack shell@0.186.0 sha256-yyMz3gv0QmrJwdr2xI32Wxyuc0Eym+Pjrr21Q9zxJPE=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronDown, PanelLeft } from "lucide-react";
+import { ChevronDown, Menu, PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isEditableTarget } from "@/components/ui/use-platform";
 import { layoutTierOf, type LayoutTier } from "@/lib/page-layout";
@@ -132,57 +132,14 @@ function visible(el: Element): boolean {
   return box.offsetParent !== null;
 }
 
-/** A page's entrance (`duration-page`, `page-lift`). */
-function enterPage(page: HTMLElement) {
-  const style = getComputedStyle(page);
-  const time = style.getPropertyValue("--duration-page").trim();
-  const duration = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000) || 0;
-  // A page that scrolls the document (a phone) only fades: moving it would re-anchor whatever it
-  // fixes to the window. Reduced motion sets the lift to 0.
-  const lift = /auto|scroll/.test(style.overflowY)
-    ? style.getPropertyValue("--page-lift").trim() || "0px"
-    : "0px";
-  page.animate?.(
-    [
-      parseFloat(lift)
-        ? { opacity: 0, translate: `0 ${lift}` }
-        : { opacity: 0 },
-      parseFloat(lift) ? { opacity: 1, translate: "0 0" } : { opacity: 1 },
-    ],
-    {
-      duration,
-      easing: style.getPropertyValue("--motion-ease-standard").trim() || "ease",
-    },
-  );
-}
-
 /**
  * The shell's behaviour, mounted by `Shell` itself. It renders nothing visible.
  *
  * @example
  * <ShellController /> // rendered by Shell itself
  */
-export function ShellController({ routeKey }: { routeKey?: string }) {
+export function ShellController() {
   const ref = React.useRef<HTMLSpanElement>(null);
-
-  // DS-2.15: a route change brings the page in. It animates the page's own element, in the commit
-  // that changed `routeKey`: a view transition snapshots the whole window, so it also moved the
-  // frame, covered open overlays and ran for every refresh and reveal (0.45.2).
-  const shownRoute = React.useRef(routeKey);
-  React.useLayoutEffect(() => {
-    // Unknown is not a route: an app that learns its pathname a commit after the first paint (a
-    // prerendered frame) has shown this page already, and one that loses it for a commit never left.
-    if (routeKey === undefined || shownRoute.current === routeKey) return;
-    const first = shownRoute.current === undefined;
-    shownRoute.current = routeKey;
-    if (first) return;
-    const root = ref.current?.parentElement;
-    const page = [
-      ...(root?.querySelectorAll<HTMLElement>('[data-slot="shell-content"]') ??
-        []),
-    ].find((node) => node.closest('[data-slot="shell"]') === root);
-    if (page) enterPage(page);
-  }, [routeKey]);
 
   React.useEffect(() => {
     const root = ref.current?.parentElement;
@@ -769,7 +726,7 @@ export type ShellColumnToggleProps = Omit<
  * column, where the column cannot take room (a tablet) it slides the column over the page.
  *
  * @example
- * <GlobalBarLeading><ShellColumnToggle /></GlobalBarLeading>
+ * <TopBarLeading><ShellColumnToggle /></TopBarLeading>
  */
 export function ShellColumnToggle({
   className,
@@ -806,8 +763,13 @@ export interface ShellColumnSwitchProps extends Omit<
 > {
   /** The workspace's mark before the module's name: a 28px logo tile. @default undefined */
   media?: React.ReactNode;
-  /** The module's name. */
-  children: React.ReactNode;
+  /**
+   * The module's name. Without it the button is the menu glyph alone, for `ShellTopBarStart`'s glass
+   * circle on a page whose large title already names the module. @default undefined
+   */
+  children?: React.ReactNode;
+  /** The menu glyph's accessible name, when there are no words. @default 'Open menu' */
+  label?: string;
 }
 
 /**
@@ -818,14 +780,19 @@ export interface ShellColumnSwitchProps extends Omit<
  *
  * @example
  * <ShellColumnSwitch media={<WorkspaceLogo />}>Tasks</ShellColumnSwitch>
+ *
+ * @example
+ * <ShellTopBarStart><ShellColumnSwitch /></ShellTopBarStart>
  */
 export function ShellColumnSwitch({
   media,
   children,
+  label = "Open menu",
   className,
   onClick,
   ...props
 }: ShellColumnSwitchProps) {
+  const named = children != null;
   const ref = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
@@ -845,12 +812,15 @@ export function ShellColumnSwitch({
       ref={ref}
       data-slot="shell-column-switch"
       variant="ghost"
-      size="lg"
+      size={named ? "lg" : "icon-lg"}
+      aria-label={named ? undefined : label}
       aria-haspopup="dialog"
       aria-expanded={open}
       // Hidden but on a phone with a column: the shell's stylesheet shows it there.
       className={cn(
-        "hidden max-w-full min-w-0 shrink justify-start gap-2 ps-1 pe-1.5 text-base font-semibold text-foreground [&>svg]:transition-transform [&>svg]:duration-quick aria-expanded:[&>svg]:rotate-180",
+        "hidden",
+        named &&
+          "max-w-full min-w-0 shrink justify-start gap-2 ps-1 pe-1.5 text-base font-semibold text-foreground [&>svg]:transition-transform [&>svg]:duration-quick aria-expanded:[&>svg]:rotate-180",
         className,
       )}
       onClick={(event) => {
@@ -872,8 +842,14 @@ export function ShellColumnSwitch({
           {media}
         </span>
       ) : null}
-      <span className="min-w-0 truncate">{children}</span>
-      <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+      {named ? (
+        <>
+          <span className="min-w-0 truncate">{children}</span>
+          <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+        </>
+      ) : (
+        <Menu aria-hidden="true" />
+      )}
     </Button>
   );
 }
@@ -971,7 +947,7 @@ export function ShellBottomBar({
       data-slot="shell-bottombar"
       aria-label={label}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom))] items-start justify-around surface-chrome border-t border-glass-edge px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] transition-transform duration-layout ease-standard data-hidden:translate-y-full in-data-[fill=parent]:absolute",
+        "@container/bottombar fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom))] items-start justify-around surface-chrome border-t border-glass-edge px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] transition-transform duration-layout ease-standard data-hidden:translate-y-full in-data-[fill=parent]:absolute",
         className,
       )}
       {...props}

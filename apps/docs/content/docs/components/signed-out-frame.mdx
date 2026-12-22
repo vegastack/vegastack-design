@@ -28,11 +28,7 @@ import {
     <SignedOutMoment art="sketch-door" line="Where people and agents work" />
   }
 >
-  <SignedOutPanel
-    greeting
-    title="Welcome back"
-    description="Use your work email."
-  >
+  <SignedOutPanel title="Welcome back" description="Use your work email.">
     <SignInForm />
   </SignedOutPanel>
 </SignedOutFrame>;
@@ -40,7 +36,7 @@ import {
 
 Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.
 Put the frame in the layout those routes share and change only the moment and the panel: the ground
-stays, and every title and first field sits at the same height. The [Login block](/docs/blocks/login-01)
+stays, and every title is one style, a welcome included, at the same height as the first field below it. The [Login block](/docs/blocks/login-01)
 is a whole page.
 
 <ComponentPreview

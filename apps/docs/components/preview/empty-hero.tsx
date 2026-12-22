@@ -3,11 +3,7 @@
 import type { ReactNode } from "react";
 import { CalendarDays, Sparkles } from "lucide-react";
 import { Wrapper } from "./wrapper";
-import {
-  EmptyHero,
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
+import { EmptyHero, type EmptyHeroMarkName } from "@/components/ui/empty-hero";
 import { NewButton } from "@/components/ui/new-button";
 
 /** Tier 1: grain canvas, a dot-matrix mark, a serif headline, one sentence, one action, starters. */
@@ -48,32 +44,6 @@ export function emptyHeroPlain(): ReactNode {
         description="Ask an agent anything about your work. Your chats stay here."
         action={<NewButton thing="chat" onClick={() => {}} />}
       />
-    </Wrapper>
-  );
-}
-
-const MARKS: EmptyHeroMarkName[] = [
-  "tasks",
-  "chats",
-  "pages",
-  "files",
-  "agents",
-  "people",
-  "search",
-];
-
-/** The built-in marks. */
-export function emptyHeroMarks(): ReactNode {
-  return (
-    <Wrapper className="gap-8">
-      {MARKS.map((mark) => (
-        <figure key={mark} className="flex flex-col items-center gap-2">
-          <EmptyHeroMark mark={mark} />
-          <figcaption className="text-xs text-muted-foreground">
-            {mark}
-          </figcaption>
-        </figure>
-      ))}
     </Wrapper>
   );
 }

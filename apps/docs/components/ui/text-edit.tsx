@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-WswS3EzI6LUgAKrB9bpuQAifG+m2kFKNgHJIDc1PF5M=
+// @vegastack text-edit@0.187.0 sha256-OcuIMPQ0qXYA9rHmsL0mPFKMImtCA2Ch5RQ6iClZN5Q=
 
 "use client";
 
@@ -629,7 +629,8 @@ export interface TextEditHandle {
   pulseAnnotation: (id: string) => void;
   /**
    * The host has saved the current document: advance the baseline Escape reverts to (and a commit
-   * compares against) to it, so a later `escapeBehavior="revert"` never restores older text.
+   * compares against) to it, so a later `escapeBehavior="revert"` never restores older text. It
+   * also settles words a commit was refused: call it when the host keeps or drops them itself.
    */
   markSaved: () => void;
   /**
@@ -1533,10 +1534,21 @@ export interface TextEditProps {
   format?: "html" | "markdown";
   /**
    * Controlled value. Synced into the editor when it changes externally and the editor is not
-   * focused — a change that arrives while focused is applied on blur, so the caret never jumps.
+   * focused — a change that arrives while focused is applied on blur, so the caret never jumps, and
+   * one that arrives over words `onCommit` has not taken waits until it has (or `markSaved()`).
    * @default undefined
    */
   value?: string;
+  /**
+   * Which record the text belongs to. Pass it (or a `key` per record) wherever one editor shows
+   * record after record, as a side panel does: a new id ends the last record's edit under its own
+   * `onCommit`, then starts clean on the new `value`, whatever became of the last save. With it,
+   * words handed over again go to the newest `onCommit`; without it, to the one that refused them.
+   * An id that arrives where there was none keeps the editor, for a new record's first save; a draft
+   * that can give way to another record needs an id of its own.
+   * @default undefined
+   */
+  recordId?: string;
   /**
    * Uncontrolled initial content, used only on first render. Ignored when `value` is provided.
    * @default ''
@@ -1676,9 +1688,15 @@ export interface TextEditProps {
    * Called with the serialized document when an edit is committed: focus leaves the editor with a
    * document that differs from the one focus arrived with, the page is hidden, the editor
    * unmounts mid-edit, or `autosave` fires. One commit path — a value is never committed twice.
+   *
+   * Return the save (a promise) and the words count as saved only once it is: `false`, a rejection
+   * or a throw leaves them uncommitted, so the next blur, hide, unmount or `flush()` hands them over
+   * again, and a new `value` waits rather than replace them. Only the newest text's answer counts,
+   * and a failed save is reported (`reportError`). Returning nothing counts as saved. An editor that
+   * goes from one record to another also needs `recordId` or a `key`.
    * @default undefined
    */
-  onCommit?: (value: string) => void;
+  onCommit?: (value: string) => void | boolean | Promise<void | boolean>;
   /**
    * Called after Escape reverts the document to what it was when focus arrived and blurs the
    * editor (`escapeBehavior="revert"`). Nothing is committed.
@@ -1775,7 +1793,7 @@ export interface TextEditProps {
   variant?: "document" | "boxed" | "composer";
   /**
    * `variant="document"` inside a bordered frame an ancestor draws (a `data-field-group`, such as
-   * `ChatComposer`'s card): the surface declares that frame's border as its focus cue
+   * `Composer`'s card): the surface declares that frame's border as its focus cue
    * (`data-focus-cue="border"`) instead of the caret, and the frame darkens its border while the
    * text has focus (FOC-14's text-entry cue). The editor itself still draws no border or fill.
    * @default false
@@ -2204,7 +2222,7 @@ export interface TextEditProps {
  */
 const GRIP_CLEARANCE = 6 + 16 + 4;
 const GRIP_FRAME =
-  '[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
+  '[data-slot="dialog-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
 
 function useHandleGutter(
   rootRef: React.RefObject<HTMLDivElement | null>,
@@ -2262,7 +2280,7 @@ function useHandleGutter(
  *   `---`, `**`, `*`, `_`, `~~`, `` ` ``), ⌘B / ⌘I / ⌘E / ⇧⌘X / ⌘K / ⌘⇧7·8·9, markdown and URL
  *   paste, sanitized HTML paste, and a lossless round-trip with `format="markdown"`.
  * - **Commit** — `onCommit(value)` when focus leaves with a change (and on hide, unmount and
- *   `autosave`); Escape reverts and calls `onRevert`; Cmd/Ctrl+Enter calls `onSubmit`, and so does
+ *   `autosave`); return the save's promise and a refused text is handed over again; Escape reverts and calls `onRevert`; Cmd/Ctrl+Enter calls `onSubmit`, and so does
  *   Enter with `submitOnEnter`.
  * - **Comments** — `annotations` draw highlights (and, with `annotationCounts`, a count pill after
  *   each). Read-only, each highlight is a tab stop that Enter opens; while editing, Alt+Enter with
@@ -2272,6 +2290,19 @@ function useHandleGutter(
  * <TextEdit format="markdown" defaultValue={md} onCommit={save} placeholder="Add a description…" aria-label="Description" />
  */
 export function TextEdit(props: TextEditProps) {
+  const { recordId } = props;
+  // One editor per record: the last one unmounts with its own props, so its words reach its own
+  // `onCommit`, and nothing it still waits for is the next one's.
+  const [record, setRecord] = React.useState({ id: recordId, turn: 0 });
+  if (record.id !== recordId)
+    setRecord({
+      id: recordId,
+      turn: record.id === undefined ? record.turn : record.turn + 1,
+    });
+  return <TextEditRecord key={record.turn} {...props} />;
+}
+
+function TextEditRecord(props: TextEditProps) {
   const {
     format = "html",
     value,
@@ -2394,6 +2425,11 @@ export function TextEdit(props: TextEditProps) {
       setLeftDoc({ doc, forValue: value });
       setEngaged(false);
     },
+    [value],
+  );
+  // The read view already standing in keeps showing the editor's document, whatever `value` says.
+  const onReadDoc = React.useCallback(
+    (doc: string) => setLeftDoc((left) => left && { doc, forValue: value }),
     [value],
   );
   // A press outside the read view (the box's padding, the blank content area) is cancelled so the
@@ -2958,6 +2994,7 @@ export function TextEdit(props: TextEditProps) {
             hidden={!ready}
             onReady={onReady}
             onLeaveView={readFirst ? onLeaveView : undefined}
+            onReadDoc={readFirst ? onReadDoc : undefined}
             editorHandle={editorHandle}
             onOpenImage={imageViewer.open}
             onOpenFile={(href: string, name: string) =>

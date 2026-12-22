@@ -1,4 +1,4 @@
-// @vegastack address-input@0.186.0 sha256-eiP30Faa8XjNpwsqWZHXpoojK2V83Z3BqdCU6vTGky8=
+// @vegastack address-input@0.186.0 sha256-/JNK4iBmWZw5cvqWPGfzq4soCkf6Tn662pYOY8PLjNw=
 
 "use client";
 
@@ -216,7 +216,9 @@ export function AddressInput({
                 {(item: Country) => (
                   <ComboboxItem key={item.code} value={item}>
                     <CountryFlag country={item.code} />
-                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                    <span className="min-w-0 flex-1 wrap-break-word">
+                      {item.name}
+                    </span>
                   </ComboboxItem>
                 )}
               </ComboboxList>

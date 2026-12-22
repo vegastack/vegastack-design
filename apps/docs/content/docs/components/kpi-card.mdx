@@ -51,7 +51,7 @@ tooltip; the unit always stays on the value's line.
 
 ## Scope
 
-`KpiCard` composes `Card`, `Stat`, `StatDelta`, `StatEmpty`, `StatSkeleton`, `InfoHint` and
+`KpiCard` composes `Card`, `Stat`, `StatDelta`, `StatSkeleton`, `InfoHint` and
 `Skeleton`. Reach for `StatGroup` instead for a compact strip of counts — one hairline row, one
 value per cell, no card chrome — and for `Chart` when the trend itself is the point.
 
@@ -74,6 +74,14 @@ lines, so a tall tile in one row never stretches the next.
 `density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): 8.5rem
 tiles, from 17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
 fills every row fits, and tiles with no sparkline, 10px above and below and a 20px value.
+
+### Two a row on a phone
+
+A grid too narrow for two 13.75rem tiles gives each tile the row. With `narrow="pair"` it keeps two
+a row from 19rem, sparklines included, with a 24px value and 12px of padding: for short values (a
+count, a percentage), so four tiles take two rows of a phone, not four.
+
+<ComponentPreview name="kpiCardPair" file="components/preview/kpi-card.tsx" />
 
 ### Change, notice and basis
 

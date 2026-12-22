@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..49d4d3f 100644
+index edb2ea3..839162f 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -378,7 +378,7 @@ index edb2ea3..49d4d3f 100644
 +        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
 +        text
 +          ? lines === 2
-+            ? "line-clamp-2 block wrap-anywhere"
++            ? "line-clamp-2 wrap-anywhere"
 +            : "block truncate"
 +          : "overflow-hidden",
 +        className,

@@ -1,9 +1,11 @@
-// @vegastack review-block@0.186.0 sha256-jAv+eHhBMF4KauHK+w/CzSSvg2wPfxjXpR1Hmh1muqA=
+// @vegastack review-block@0.186.0 sha256-OKhtcSxbJOhh4bmFjWjjQCcRDB52TbPT3/+w+pQM3X4=
 
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@vegastack/design";
+import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 
 import type { Agent } from "@/components/ui/person-hover-card";
@@ -87,8 +89,12 @@ export interface ReviewBlockProps extends Omit<
   title?: React.ReactNode;
   /** The agent that proposed them. @default undefined */
   madeBy?: Agent | null;
-  /** `applying` holds the buttons (`aria-busy`); `settled` shows how each went, or one line. @default "open" */
-  state?: "open" | "applying" | "settled";
+  /**
+   * `applying` and `discarding` hold the buttons (`aria-busy`), with the spinner on the one that
+   * was pressed; `settled` shows how each went, or one line.
+   * @default "open"
+   */
+  state?: "open" | "applying" | "discarding" | "settled";
   /** Applies the changes (the selected ones, in a list the person picks from). */
   onApply: () => void;
   /** Opens the caller's review sheet. @default undefined */
@@ -124,6 +130,13 @@ export interface ReviewBlockProps extends Omit<
   narrowTrailing?: "hidden" | "below";
   /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
   barStart?: React.ReactNode;
+  /**
+   * The page's own column (`RecordLayoutMain`'s element, from a ref callback into state): a list's bar
+   * then stands at that column's foot, after everything else on the page, instead of right under a
+   * short list. It brings its own room and sticks there.
+   * @default undefined
+   */
+  barContainer?: HTMLElement | null;
   /**
    * Whether this person may apply (confirm) the changes. `false` — someone who may read the
    * suggestions but not act on them — shows the rows with no picks, no Select all and no
@@ -234,6 +247,7 @@ function ReviewBlock({
   onRetry,
   layout = "card",
   barStart,
+  barContainer,
   canApply = true,
   narrowTrailing,
   className,
@@ -254,6 +268,7 @@ function ReviewBlock({
         results={results}
         onRetry={onRetry}
         barStart={barStart}
+        barContainer={barContainer}
         canApply={canApply}
         narrowTrailing={narrowTrailing}
         className={className}
@@ -271,6 +286,8 @@ function ReviewBlock({
     );
   }
   const applying = state === "applying";
+  const discarding = state === "discarding";
+  const busy = applying || discarding;
   const settled = state === "settled";
   const picked = new Set(selected ?? []);
   const resultOf = (index: number) =>
@@ -287,7 +304,7 @@ function ReviewBlock({
       kindLabel="Change"
       meta={settled ? settledLine : undefined}
       madeBy={madeBy}
-      aria-busy={applying || undefined}
+      aria-busy={busy || undefined}
       data-review-state={state}
       className={className}
       actions={
@@ -296,7 +313,7 @@ function ReviewBlock({
             <Button
               data-action="apply"
               loading={applying}
-              disabled={applying || (selectable && picked.size === 0)}
+              disabled={busy || (selectable && picked.size === 0)}
               onClick={onApply}
             >
               {applyLabel}
@@ -305,7 +322,7 @@ function ReviewBlock({
               <Button
                 data-action="edit"
                 variant="outline"
-                disabled={applying}
+                disabled={busy}
                 onClick={onEdit}
               >
                 Edit
@@ -314,7 +331,8 @@ function ReviewBlock({
             <Button
               data-action="discard"
               variant="ghost"
-              disabled={applying}
+              loading={discarding}
+              disabled={busy}
               onClick={onDiscard}
             >
               Discard
@@ -344,7 +362,7 @@ function ReviewBlock({
                   id={checkboxId}
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
-                  disabled={applying}
+                  disabled={busy}
                   onCheckedChange={(on) => toggle(index, on === true)}
                   className="mt-0.5"
                 />
@@ -363,7 +381,8 @@ function ReviewBlock({
                     value={item.title}
                     href={item.href}
                     variant="ghost"
-                    className="max-w-full self-start"
+                    // Hung outside the row, so a linked title starts where a new one does.
+                    className="-my-0.5 -ms-1.5 max-w-[calc(100%+var(--spacing)*1.5)] self-start **:data-[slot=record-chip-trigger]:font-medium"
                   />
                 ) : (
                   <span className="min-w-0 font-medium wrap-break-word text-foreground">
@@ -441,6 +460,7 @@ function ReviewList({
   results,
   onRetry,
   barStart,
+  barContainer,
   canApply = true,
   narrowTrailing = "below",
   className,
@@ -451,6 +471,8 @@ function ReviewList({
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const applyRef = React.useRef<HTMLButtonElement>(null);
   const applying = state === "applying";
+  const discarding = state === "discarding";
+  const busy = applying || discarding;
   const settled = state === "settled";
   const acting = canApply && !settled;
   // A locked row is never picked, whatever `selected` holds.
@@ -475,6 +497,65 @@ function ReviewList({
     else next.delete(index);
     set(next);
   };
+  const themeScope = useInternalThemeScope();
+  const bar = (
+    <div
+      // The slot is on whatever sticks, so an app's own `bottom` for it (over a tab bar) holds.
+      data-slot={barContainer ? "review-block-bar-surface" : "review-block-bar"}
+      // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
+      // no second row, so there the bar takes the card's corner.
+      className={cn(
+        "flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0",
+        !barContainer && "sticky bottom-3 z-10 mt-4",
+      )}
+    >
+      {barStart != null ? (
+        <div className="me-auto flex min-w-0 items-center gap-3">
+          {barStart}
+        </div>
+      ) : null}
+      {/* The header counts too, so a narrow bar leaves it out. */}
+      <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
+        {picked.size} selected
+      </span>
+      <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
+        <Button
+          data-action="discard"
+          variant="ghost"
+          size="sm"
+          loading={discarding}
+          disabled={busy}
+          onClick={onDiscard}
+        >
+          Discard
+        </Button>
+        <Button
+          ref={applyRef}
+          data-action="apply"
+          size="sm"
+          loading={applying}
+          disabled={busy || picked.size === 0}
+          onClick={onApply}
+        >
+          {applyLabel}
+        </Button>
+      </div>
+    </div>
+  );
+  // At the page's foot: last whatever the page adds later, down at the end of a short column.
+  const foot = (
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      data-slot="review-block-bar"
+      className={cn(
+        "@container/review sticky bottom-3 z-10 order-last mt-auto w-full",
+        themeScope,
+      )}
+    >
+      {bar}
+    </div>
+  );
   return (
     <section
       ref={sectionRef}
@@ -482,7 +563,7 @@ function ReviewList({
       data-layout="list"
       data-review-state={state}
       aria-labelledby={headingId}
-      aria-busy={applying || undefined}
+      aria-busy={busy || undefined}
       className={cn("@container/review flex min-w-0 flex-col", className)}
       {...props}
     >
@@ -513,7 +594,7 @@ function ReviewList({
           <Button
             variant="inline"
             data-action="select-all"
-            disabled={applying}
+            disabled={busy}
             onClick={() => {
               set(new Set(open));
               // Select all leaves with everything picked: focus moves on to Confirm.
@@ -548,7 +629,7 @@ function ReviewList({
                 <Checkbox
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
-                  disabled={applying}
+                  disabled={busy}
                   onCheckedChange={(on) => toggle(index, on === true)}
                 />
               )}
@@ -612,45 +693,7 @@ function ReviewList({
             ? `${picked.size} of ${open.length} selected`
             : null}
       </span>
-      {!acting ? null : (
-        <div
-          data-slot="review-block-bar"
-          // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
-          // no second row, so there the bar takes the card's corner.
-          className="sticky bottom-3 z-10 mt-4 flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0"
-        >
-          {barStart != null ? (
-            <div className="me-auto flex min-w-0 items-center gap-3">
-              {barStart}
-            </div>
-          ) : null}
-          {/* The header counts too, so a narrow bar leaves it out. */}
-          <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
-            {picked.size} selected
-          </span>
-          <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
-            <Button
-              data-action="discard"
-              variant="ghost"
-              size="sm"
-              disabled={applying}
-              onClick={onDiscard}
-            >
-              Discard
-            </Button>
-            <Button
-              ref={applyRef}
-              data-action="apply"
-              size="sm"
-              loading={applying}
-              disabled={applying || picked.size === 0}
-              onClick={onApply}
-            >
-              {applyLabel}
-            </Button>
-          </div>
-        </div>
-      )}
+      {!acting ? null : barContainer ? createPortal(foot, barContainer) : bar}
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/chat-subagents` (dogfoods the registry).
+// Copied INTO apps/docs via `shadcn add @vegastack/helpers` (dogfoods the registry).
 import { BackgroundWork, HelpersBlock } from "@/components/ui/helpers";
 import type { ChatToolPart } from "@/components/ui/work-log";
 

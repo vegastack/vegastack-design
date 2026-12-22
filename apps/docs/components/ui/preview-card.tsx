@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.186.0 sha256-nhVJTNzDcSLyvWRXhgHtEGhZhrd3P3TPHijewYAwJcM=
+// @vegastack preview-card@0.186.0 sha256-N0mDrOYgcNmgFvrR90SVBF48FYQICgUtjAxAGZlQnIk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,17 +6,10 @@ import { cn } from "@vegastack/design";
 import { AgentActivity } from "@/components/ui/agent-activity";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/**
- * `MiniStages` is its own item since DS-2.27; `PreviewCard` still installs it until R2, so a card's
- * `inline` stage track keeps working. Import it from `@/components/ui/mini-stages`.
- * @deprecated Kept until R2.
- */
-export { MiniStages } from "@/components/ui/mini-stages";
-
 /* ------------------------------------------------------------------------------------------------
  * PreviewCard — a designed card (L12, API-50): a title, one line, a small living preview of the
  * thing drawn with real data by a mini preview (`MiniCalendar`, `MiniList`, `MiniChart`, `MiniDoc`,
- * `MiniThread`, `MiniRoute`, `MiniFaces`), and one action. It introduces, summarises or launches
+ * `MiniThread`, `MiniRoute`), and one action. It introduces, summarises or launches
  * something: Home, spaces, the agent directory, templates and starters, empty states, Connections
  * and the settings overview. Never a list of fields.
  *
@@ -99,12 +92,6 @@ export interface PreviewCardProps extends Omit<
    * Use `preview` or `inline`, not both. @default undefined
    */
   inline?: React.ReactNode;
-  /**
-   * Does nothing now: a linked card answers hover with a background fill only (MOT-20).
-   * @default false
-   * @deprecated Leave it out; it goes in R3.
-   */
-  lift?: boolean;
 }
 
 const LINK_STRETCH =
@@ -142,7 +129,6 @@ export function PreviewCard({
   titleAs: TitleTag = "h3",
   meta,
   inline,
-  lift: _lift,
   className,
   ref,
   ...props

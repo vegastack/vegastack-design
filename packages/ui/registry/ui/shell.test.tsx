@@ -10,12 +10,15 @@ import { Rail, RailItem } from "./rail";
 import {
   Shell,
   ShellColumn,
+  ShellColumnHeader,
   ShellColumnSwitch,
   ShellColumnToggle,
   ShellMain,
   ShellPage,
   ShellTopBar,
   ShellTopBarAccount,
+  ShellTopBarActions,
+  ShellTopBarStart,
   ShellTopBarTitle,
 } from "./shell";
 import { ShellStateScript } from "./shell-scripts";
@@ -292,4 +295,90 @@ test("picking a place in a column that slid over closes it; folding a parent doe
   expect(shell().dataset.column).toBe("over");
   await userEvent.click(row("Board"));
   await expect.poll(() => shell().dataset.column).toBe("folded");
+});
+
+test("the bar's height is `--shell-topbar-height` at every width, the column's first row too", async () => {
+  for (const [width, height] of [
+    [390, 56],
+    [900, 48],
+  ] as const) {
+    const screen = await render(
+      <div style={{ width, height: 600 }}>
+        <Shell
+          fill="parent"
+          rail={null}
+          column={
+            <ShellColumn label="Tasks">
+              <ShellColumnHeader title="Tasks" />
+            </ShellColumn>
+          }
+        >
+          <ShellTopBar>
+            <ShellTopBarTitle>My tasks</ShellTopBarTitle>
+          </ShellTopBar>
+          <ShellMain>
+            <div
+              data-testid="under"
+              style={{ height: "calc(600px - var(--shell-topbar-height))" }}
+            />
+          </ShellMain>
+        </Shell>
+      </div>,
+    );
+    await settled();
+    const heightOf = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)!.offsetHeight;
+    expect(heightOf('[data-slot="shell-topbar"]')).toBe(height);
+    expect(heightOf('[data-slot="shell-column-header"]')).toBe(height);
+    // On a phone, where the page has no card around it, what it sizes by the token fills the rest.
+    if (width < 640) {
+      expect(heightOf('[data-testid="under"]')).toBe(600 - height);
+      const content = document.querySelector('[data-slot="shell-content"]')!;
+      expect(content.scrollHeight).toBe(content.clientHeight);
+    }
+    await screen.unmount();
+  }
+});
+
+test("on a phone the top bar's way back and actions stand at its ends in glass, with the title centred between them", async () => {
+  await render(
+    <div style={{ width: 390, height: 600 }}>
+      <Shell fill="parent" rail={null}>
+        <ShellTopBar phone="pushed">
+          <ShellTopBarStart>
+            <Button variant="ghost" size="icon" aria-label="Back to Tasks">
+              <Home />
+            </Button>
+          </ShellTopBarStart>
+          <ShellTopBarTitle>Samples</ShellTopBarTitle>
+          <ShellTopBarActions>
+            <Button variant="ghost" size="icon-sm" aria-label="Share">
+              <ListChecks />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="More">
+              <CircleHelp />
+            </Button>
+          </ShellTopBarActions>
+        </ShellTopBar>
+        <ShellMain>
+          <h1 data-slot="page-header-title">Samples</h1>
+        </ShellMain>
+      </Shell>
+    </div>,
+  );
+  await settled();
+  const box = (slot: string) =>
+    document.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect();
+  const bar = box("shell-topbar");
+  const start = box("shell-topbar-start");
+  const actions = box("shell-topbar-actions");
+  const title = document
+    .querySelector('[data-slot="shell-topbar-title"] h1')!
+    .getBoundingClientRect();
+  expect([start.width, start.height, actions.height]).toEqual([44, 44, 44]);
+  expect(start.left - bar.left).toBe(16);
+  expect(bar.right - actions.right).toBe(16);
+  expect(title.left + title.width / 2).toBeCloseTo(bar.left + bar.width / 2, 0);
+  // The page's name is said once: the bar has it.
+  expect(box("page-header-title").height).toBe(0);
 });

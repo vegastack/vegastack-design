@@ -1,8 +1,8 @@
-// @vegastack disclosure-trigger@0.148.1 sha256-Whv9JbM1WI6pvp052fl5l6i6YKDcJyaAK4PgFX9+SKE=
+// @vegastack disclosure-trigger@0.148.1 sha256-y8YcfWnrdu8xM+GrvPWNZzUe1exR90uLkThjDIydDwk=
 
 /**
  * disclosure-trigger — the ONE recipe for a ghost `Button` that expands and collapses a section in
- * place (a collapsible header, a table group toggle), shared by `RecordAsideSection`,
+ * place (a collapsible header, a table group toggle), shared by `RecordDetailsSection`,
  * `SectionToggle`, `AgentPanel`'s header, `ShareDialog`'s audience toggle and the chat folds.
  *
  * Upstream's ghost Button paints `aria-expanded:bg-state-selected` because, on a menu or popover trigger,

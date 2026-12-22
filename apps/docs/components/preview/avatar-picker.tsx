@@ -78,7 +78,7 @@ export function avatarPickerError(): ReactNode {
 export function avatarPickerSizes(): ReactNode {
   return (
     <Wrapper>
-      {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+      {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
         <AvatarPicker
           key={size}
           size={size}
@@ -86,6 +86,21 @@ export function avatarPickerSizes(): ReactNode {
           onUpload={() => wait(500)}
         />
       ))}
+    </Wrapper>
+  );
+}
+
+/** The profile page's own photo: a visible button under the circle opens the same dialog. */
+export function avatarPickerButton(): ReactNode {
+  return (
+    <Wrapper>
+      <AvatarPicker
+        size="2xl"
+        buttonLabel="Edit photo"
+        person={{ name: "Asha Rao", hue: "blue" }}
+        maxSize={10 * MB}
+        onUpload={() => wait(500)}
+      />
     </Wrapper>
   );
 }

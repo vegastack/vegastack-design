@@ -20,6 +20,7 @@ import {
   type ShareEntry,
   type ShareGeneralAccess,
 } from "@/components/ui/share-dialog";
+import type { MemberListRow } from "@/components/ui/member-list";
 import { Wrapper } from "./wrapper";
 
 const LEVELS = [
@@ -312,6 +313,80 @@ export function shareDialogAssist(): ReactNode {
           </p>
         }
         onInvite={() => true}
+      />
+    </Wrapper>
+  );
+}
+
+const SALES = [
+  { id: "u1", name: "Manoj Kumar", hue: "blue" },
+  { id: "u4", name: "Anand Iyer", hue: "purple" },
+  { id: "u7", name: "Priya Shah", hue: "orange" },
+  { id: "u8", name: "Ravi Menon", hue: "green" },
+] as const;
+
+const ADDED: MemberListRow = {
+  type: "person",
+  group: "also",
+  id: "u9",
+  person: { name: "Meera Nair", hue: "pink" },
+  meta: "Design",
+};
+
+/** An open project: its space is one row with its people's faces, then who was added by name. */
+export function shareDialogSpaceRow(): ReactNode {
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">People on an open project</Button>}
+        levels={LEVELS}
+        people={[]}
+        peopleRows={[
+          {
+            type: "space",
+            space: { name: "Sales", hue: "green", access: "open" },
+            memberCount: SALES.length,
+            faces: SALES,
+          },
+          ADDED,
+        ]}
+        onRemove={() => {}}
+        search={() => Promise.resolve({ items: [] })}
+        publicLinkAvailable={false}
+        labels={{ title: "People on Halo Pune rollout" }}
+      />
+    </Wrapper>
+  );
+}
+
+/** A private project: the space's people start ticked; untick anyone or add someone. */
+export function shareDialogTicks(): ReactNode {
+  const [selected, setSelected] = React.useState(["u1", "u4", "u7", "u9"]);
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">People on a private project</Button>}
+        levels={LEVELS}
+        people={[]}
+        peopleRows={[
+          ...SALES.map((person, i): MemberListRow => ({
+            type: "person",
+            group: "members",
+            id: person.id,
+            person,
+            ...(i === 0 && { description: "Owner", locked: true, you: true }),
+          })),
+          ADDED,
+        ]}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        search={() => Promise.resolve({ items: [] })}
+        publicLinkAvailable={false}
+        labels={{
+          title: "People on Price list v7",
+          peopleGroups: { membersGroup: "Everyone in Sales" },
+        }}
       />
     </Wrapper>
   );

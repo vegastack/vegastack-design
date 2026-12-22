@@ -1,12 +1,14 @@
-// @vegastack skeleton@0.186.0 sha256-0XttqL93JmxHftMwuzKORYgEs4rf9IlBj7q6N1Mw+B4=
+// @vegastack skeleton@0.186.0 sha256-K5XEGsaDxu9LMklPU0aDoB1Ry4nttXL0nUmK+Jo63bY=
 
 import { cn } from "@vegastack/design";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+// A `<span>`, drawn as a block: a placeholder often stands in for words inside a `<p>`, where the
+// browser moves a `<div>` out of the paragraph and hydration fails (React #418).
+function Skeleton({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <div
+    <span
       data-slot="skeleton"
-      className={cn("skeleton-sweep rounded-inline", className)}
+      className={cn("block skeleton-sweep rounded-inline", className)}
       {...props}
     />
   );

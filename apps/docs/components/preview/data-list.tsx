@@ -13,6 +13,7 @@ import {
   FolderInput,
   Lamp,
   ListChecks,
+  NotebookPen,
   Search,
   Trash2,
   TriangleAlert,
@@ -23,6 +24,7 @@ import {
   DataList,
   DataListSecondary,
   rowActionsColumn,
+  trailingColumn,
   type DataListActions,
   type DataListColumn,
   type DataListSection,
@@ -1917,10 +1919,13 @@ export function dataListTrailing(): ReactNode {
   return (
     <Wrapper className="block">
       <DataList
-        columns={columns.slice(0, 3)}
+        columns={columns
+          .slice(0, 3)
+          .map((column) => ({ ...column, sortable: false }))}
         data={people}
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
+        selectable
         variant="sections"
         sections={[
           { id: "active", label: "Active" },
@@ -1929,10 +1934,65 @@ export function dataListTrailing(): ReactNode {
         ]}
         getRowSection={(p) => p.status}
         trailing={(p) => `${p.id} Dec`}
+        trailingHeader="Updated"
         rowActions={() => [
           { label: "Edit", onSelect: () => {} },
           { label: "Remove", onSelect: () => {}, destructive: true },
         ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** The last column with a header and a sort, its ⋯ and a quick action in the fact's place on hover. */
+export function dataListTrailingColumn(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <DataList
+        sortMode="client"
+        columns={[
+          ...columns.slice(0, 2),
+          trailingColumn<Person>({
+            key: "id",
+            header: "Last touch",
+            sortable: true,
+            sortFirst: "desc",
+            trailing: (p) => `${p.id} Dec`,
+            getRowLabel: (p) => p.name,
+            quickActions: (p) => (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Log activity with ${p.name}`}
+              >
+                <NotebookPen aria-hidden />
+              </Button>
+            ),
+            actions: () => [
+              { label: "Edit", onSelect: () => {} },
+              { label: "Remove", onSelect: () => {}, destructive: true },
+            ],
+          }),
+        ]}
+        data={people}
+        getRowId={(p) => p.id}
+        getRowLabel={(p) => p.name}
+      />
+    </Wrapper>
+  );
+}
+
+/** Columns that say what they are: the headers are read by assistive technology only. */
+export function dataListHeaderHidden(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <DataList
+        headerHidden
+        variant="sections"
+        aria-label="People"
+        columns={columns.slice(0, 3)}
+        data={people}
+        getRowId={(p) => p.id}
       />
     </Wrapper>
   );

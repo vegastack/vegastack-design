@@ -1,4 +1,4 @@
-// @vegastack comments@0.186.0 sha256-6hl+qMtkAl2VVxKhHpwcNk7iu8oiomT6Je81xgfXpSE=
+// @vegastack comments@0.186.0 sha256-tMbRJYvv6q+Aee8wWeko/uRVYbR1Mwvnq3sf8AM6l2U=
 
 "use client";
 
@@ -1089,6 +1089,12 @@ function focusEditor(root: HTMLElement | null, tries = 10) {
     requestAnimationFrame(() => focusEditor(root, tries - 1));
 }
 
+/** The caret is in a field: whoever is typing keeps it. */
+const typingElsewhere = () =>
+  !!document.activeElement?.matches(
+    "input, textarea, select, [contenteditable=true]",
+  );
+
 /** The dragged items carry files (not text or a link). */
 const carriesFiles = (event: React.DragEvent) =>
   Array.from(event.dataTransfer?.types ?? []).includes("Files");
@@ -1384,7 +1390,7 @@ function CommentBox({
           variant="boxed"
           className={cn(
             size === "sm" ? "px-3 pt-2 pb-1.5" : "px-4 pt-3 pb-2",
-            // The one composer surface (`ChatComposer`'s): `surface` at rest, `raised` with the
+            // The one composer surface (`Composer`'s): `surface` at rest, `raised` with the
             // grain and the presence glow while focused.
             composerSurfaceVariants(),
           )}
@@ -2403,6 +2409,13 @@ export interface CommentThreadProps {
   editDefaultValue?: (commentId: string) => string | undefined;
   /** The comment to tint (from `#comment-<id>`). @default undefined */
   highlightedId?: string;
+  /**
+   * Someone came to answer (a mention opened from the Inbox): the reply opens with the caret in
+   * it, once each time this turns true. Never on a touch screen, where the keyboard would cover
+   * the comment, nor while the person is typing somewhere else.
+   * @default false
+   */
+  focusReply?: boolean;
   /** A comment's files, under its body. @default undefined */
   renderAttachments?: (comment: CommentData) => React.ReactNode;
   /** A file chip's content type by href (see `MarkdownView`'s `fileContentType`). @default undefined */
@@ -2510,6 +2523,7 @@ export function CommentThread({
   onEditingIdChange,
   editDefaultValue,
   highlightedId,
+  focusReply = false,
   renderAttachments,
   fileContentType,
   agentMarkdown,
@@ -2680,6 +2694,17 @@ export function CommentThread({
       focusEditor(replyBox.current);
     });
   };
+
+  // `focusReply`: once per turn to true, also when the page is hidden and shown again.
+  const replyFocused = React.useRef(false);
+  const openReply = React.useEffectEvent(startReply);
+  React.useEffect(() => {
+    if (!focusReply) replyFocused.current = false;
+    if (!focusReply || !canReply || replyFocused.current) return;
+    replyFocused.current = true;
+    if (!window.matchMedia("(pointer: coarse)").matches && !typingElsewhere())
+      openReply();
+  }, [focusReply, canReply]);
 
   const item = (comment: CommentData, isRoot: boolean, inset = false) => (
     <CommentItem
@@ -3600,6 +3625,7 @@ export interface CommentStreamProps extends Omit<
   | "onShowReplies"
   | "onHideReplies"
   | "composer"
+  | "focusReply"
 > {
   /** The threads and changes, oldest first. */
   entries: readonly CommentStreamEntry[];
@@ -3613,6 +3639,12 @@ export interface CommentStreamProps extends Omit<
   onResolve?: (threadId: string) => void | Promise<unknown>;
   /** Reopen a resolved thread. @default undefined */
   onReopen?: (threadId: string) => void | Promise<unknown>;
+  /**
+   * The comment someone came to answer, by id: its thread opens its reply with the caret in it
+   * (`CommentThread`'s `focusReply`).
+   * @default undefined
+   */
+  replyTo?: string;
   /**
    * The reply box's options, for every thread, or per thread (a restored draft).
    * @default undefined
@@ -3641,6 +3673,11 @@ export interface CommentStreamProps extends Omit<
   /** Classes for the stream. @default undefined */
   className?: string;
 }
+
+/** The thread holds this comment: its first one or a reply. */
+const holdsComment = (thread: CommentThreadData, id: string | undefined) =>
+  id !== undefined &&
+  (thread.root.id === id || thread.replies.some((reply) => reply.id === id));
 
 const STREAM_FILTERS: readonly [CommentStreamFilter, string][] = [
   ["all", "All"],
@@ -3674,6 +3711,7 @@ export function CommentStream({
   onReply,
   onResolve,
   onReopen,
+  replyTo,
   replyComposer,
   composer,
   loading = false,
@@ -3819,6 +3857,7 @@ export function CommentStream({
                     time="clock"
                     now={now}
                     highlightedId={highlightedId}
+                    focusReply={holdsComment(entry.thread, replyTo)}
                     working={entry.working}
                     onReply={onReply ? (body) => onReply(id, body) : undefined}
                     onResolve={onResolve ? () => onResolve(id) : undefined}

@@ -12,7 +12,6 @@ import {
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { MiniChart } from "@/components/ui/mini-chart";
 import { MiniDoc } from "@/components/ui/mini-doc";
-import { MiniFaces } from "@/components/ui/mini-faces";
 import { MiniList } from "@/components/ui/mini-list";
 import { MiniRoute } from "@/components/ui/mini-route";
 import { MiniThread } from "@/components/ui/mini-thread";
@@ -194,16 +193,22 @@ export function previewCard(): ReactNode {
           description="5 people and 2 agents"
           href="#bay-3"
           preview={
-            <MiniFaces
-              caption="Scout is working"
-              people={[
-                { name: "Scout", kind: "agent", state: "working" },
-                { name: "Asha Rao", hue: "green" },
-                { name: "Priya Shah", hue: "purple" },
-                { name: "Ledger", kind: "agent" },
-                { name: "Manoj K", hue: "blue" },
-                { name: "Ravi T", hue: "orange" },
-                { name: "Meera S", hue: "pink" },
+            <MiniList
+              items={[
+                {
+                  title: "Asha Rao",
+                  meta: "Lead",
+                  from: { name: "Asha Rao", hue: "green" },
+                },
+                {
+                  title: "Priya Shah",
+                  from: { name: "Priya Shah", hue: "purple" },
+                },
+                {
+                  title: "Scout",
+                  meta: "Agent",
+                  from: { name: "Scout", kind: "agent" },
+                },
               ]}
             />
           }
@@ -287,11 +292,23 @@ export function previewCardAccents(): ReactNode {
           description="Ledger, Scout and Pixel"
           href="#agents"
           preview={
-            <MiniFaces
-              people={[
-                { name: "Ledger", kind: "agent", state: "working" },
-                { name: "Scout", kind: "agent", state: "thinking" },
-                { name: "Pixel", kind: "agent", state: "writing" },
+            <MiniList
+              items={[
+                {
+                  title: "Ledger",
+                  meta: "Working",
+                  from: { name: "Ledger", kind: "agent" },
+                },
+                {
+                  title: "Scout",
+                  meta: "Thinking",
+                  from: { name: "Scout", kind: "agent" },
+                },
+                {
+                  title: "Pixel",
+                  meta: "Writing",
+                  from: { name: "Pixel", kind: "agent" },
+                },
               ]}
             />
           }
