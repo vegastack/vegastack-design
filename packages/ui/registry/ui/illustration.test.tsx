@@ -44,6 +44,12 @@ test("erase after a finished draw reports its end once, stays decorative and kee
   );
   await arrived(container);
   const still = svgOf(container).getBoundingClientRect();
+  const accent = () =>
+    getComputedStyle(svgOf(container)).getPropertyValue(
+      "--illustration-accent",
+    );
+  const own = accent();
+  expect(own).not.toBe("");
   await rerender(
     <Illustration
       name="sketch-connect"
@@ -57,6 +63,7 @@ test("erase after a finished draw reports its end once, stays decorative and kee
   });
   const drawn = svgOf(container).getBoundingClientRect();
   expect([drawn.width, drawn.height]).toEqual([still.width, still.height]);
+  expect(accent()).toBe(own);
   await rerender(
     <Illustration
       name="sketch-connect"

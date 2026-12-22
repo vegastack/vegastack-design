@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.186.0 sha256-dlB6V+lUHNfp/R7pqBecvxJ/X2xpSDxgMQ0K6O4WB+o=
+// @vegastack nav-tree@0.186.0 sha256-nn+R4s9k2Kjf8j4Z9p72Vr08QYQpOayx01mgFUMXV80=
 
 "use client";
 
@@ -497,19 +497,22 @@ export function NavTreeItem({
     onOpenChange?.(next);
   };
   const rows = useStableOrder(children, held);
-  // The current row is always in view: the nearest edge, instantly (never smooth on load).
+  // The current row is always in view in the tree's own scroller: the nearest edge, instantly. Only
+  // that box moves, never the page around it (`scrollIntoView` moves every box up to the page).
   React.useEffect(() => {
     // A quiet row is the same place listed again (Recent): the main row is the one to show.
     if (!active || quiet) return;
-    // A tree in a picture of the app (`AccentPreview`) is inert: showing its row would scroll the page.
-    if (liRef.current?.closest("[inert]")) return;
-    liRef.current
-      ?.querySelector<HTMLElement>(`:scope > div > ${ROW}`)
-      ?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-        behavior: "instant",
-      });
+    const row = liRef.current?.querySelector<HTMLElement>(
+      `:scope > div > ${ROW}`,
+    );
+    let box = row?.parentElement;
+    while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY))
+      box = box.parentElement;
+    if (!row || !box || box === document.scrollingElement) return;
+    const at = row.getBoundingClientRect();
+    const view = box.getBoundingClientRect();
+    if (at.top < view.top) box.scrollTop -= view.top - at.top;
+    else if (at.bottom > view.bottom) box.scrollTop += at.bottom - view.bottom;
   }, [active, quiet]);
   const own = (render?.props ?? {}) as ElementProps;
   // A parent that goes nowhere folds on a click.

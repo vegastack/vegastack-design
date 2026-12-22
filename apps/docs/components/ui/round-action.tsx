@@ -1,4 +1,4 @@
-// @vegastack round-action@0.186.0 sha256-WJ3hpfCQvAdU1sbU3fOGX4Agdp3HmYYZVI6CNkUU7CU=
+// @vegastack round-action@0.186.0 sha256-kJybh5xJU4UOgFnL/ayjv8gmqYSDyBWTR6VCsRQmws4=
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -53,9 +53,10 @@ export function RoundAction({
           ? { nativeButton: false, render: <AppLink href={href} /> }
           : {})}
         {...props}
-        // The target is the whole column, the word included.
+        // The fill is translucent, so the circle shows on a card as it does on the page. The target
+        // is the whole column, the word included.
         className={cn(
-          "peer after:absolute after:-inset-x-3.5 after:top-0 after:-bottom-5.5 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:top-0 pointer-coarse:after:-bottom-5.5 [&_svg:not([class*='size-'])]:size-4.5",
+          "peer bg-state-tile after:absolute after:-inset-x-3.5 after:top-0 after:-bottom-5.5 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:top-0 pointer-coarse:after:-bottom-5.5 [&_svg:not([class*='size-'])]:size-4.5",
           className,
         )}
       >

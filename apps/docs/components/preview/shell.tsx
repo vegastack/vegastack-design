@@ -255,9 +255,7 @@ export function shellPhoneBar(): ReactNode {
             </ShellTopBarAccount>
           </ShellTopBarActions>
         </ShellTopBar>
-        <h2 className="px-4 pt-3 text-[1.875rem]/9 font-bold tracking-tight">
-          Agents
-        </h2>
+        <h2 className="px-4 pt-3 text-3xl font-bold">Agents</h2>
       </PhoneBar>
       <PhoneBar>
         <ShellTopBar phone="pushed" className="sticky top-0 z-10">

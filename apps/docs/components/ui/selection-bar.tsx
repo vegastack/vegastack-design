@@ -1,4 +1,4 @@
-// @vegastack selection-bar@0.186.0 sha256-6Ux5i6yHu6jD/3GQjn8ruh/7ag7oW+jeBe/gnFsaQso=
+// @vegastack selection-bar@0.186.0 sha256-+BeCP0tQ44m8O3PO9yOYh4fsShyfq0frINtQ9s4/JdQ=
 
 "use client";
 
@@ -152,6 +152,8 @@ export function SelectionBar({
           data-slot="selection-bar-close"
           aria-label={closeLabel}
           onClick={onClose}
+          // The bar spans the screen on a phone: × holds its end.
+          className="ms-auto"
           render={<Button variant="ghost" size="icon-sm" />}
         >
           <XIcon aria-hidden />

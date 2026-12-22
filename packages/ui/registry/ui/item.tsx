@@ -1,4 +1,4 @@
-// @vegastack item@0.186.0 sha256-pVDkE5JQ7A19hW+QngfSGytrJ2GvCXV1gsO+XaWiTps=
+// @vegastack item@0.186.0 sha256-tRjly0wzfvv1wm7qVbMGdhbUeDJRof90C9seNIIvdc0=
 
 "use client";
 
@@ -285,7 +285,7 @@ function ItemTitle({
         "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
         text
           ? lines === 2
-            ? "line-clamp-2 block wrap-anywhere"
+            ? "line-clamp-2 wrap-anywhere"
             : "block truncate"
           : "overflow-hidden",
         className,

@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.186.0 sha256-CbrGf+xCPQpnNRMH5WaBZAG6AqmqDKIXNqnB+NLOYzU=
+// @vegastack data-table-parts@0.186.0 sha256-GZsp0T1o2v4OtGRZCf+kd/Gp70zf6dei89arjHq7M2k=
 
 "use client";
 
@@ -430,11 +430,11 @@ export const ROW_HOVER_CLASS = "row-fill";
  * column) insets the same fill by `--row-inset` on both sides and rounds it with the item corner,
  * as menus and nav trees do (BRD-12's divider-less case; the design's Tasks list, DS-2.33). The
  * first and last cells' `row-fill` slices move in, and their content keeps 12px inside the fill (the
- * row's start and end padding, the header's too); a bordered table keeps the square band. Worn by
- * the table (it reaches every body row).
+ * row's start and end padding, the header's too; a sort control brings 6px of its own); a bordered table keeps the square band. Worn
+ * by the table (it reaches every body row).
  */
 export const ROW_FILL_INSET_CLASS =
-  "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
+  "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_th:first-child:has(>[data-slot=data-table-sort])]:ps-3.5 [&_th:last-child:has(>[data-slot=data-table-sort])]:pe-3.5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries

@@ -62,7 +62,7 @@
         "whenToUse": "A floating bar of contextual actions tied to transient state — N selected, unsaved changes, a batch operation in flight. The host owns the state; the bar shows status and actions.",
         "whenNotToUse": "Transient outcome notifications (toast), page-level primary actions (PageHeader), or owning selection — the host's list keeps selectedIds.",
         "version": "0.186.0",
-        "integrity": "sha256-b3H0g66HgsiMl0QWaJow4vqsGLMRqeYxZTSpPPHKV+M="
+        "integrity": "sha256-CuS8cs1KNzdJSvGy2d5g1xWXZVVvnWI8n7GdGCKBRnw="
       }
     },
     {
@@ -93,7 +93,7 @@
         "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
         "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
         "version": "0.186.0",
-        "integrity": "sha256-6Ux5i6yHu6jD/3GQjn8ruh/7ag7oW+jeBe/gnFsaQso="
+        "integrity": "sha256-+BeCP0tQ44m8O3PO9yOYh4fsShyfq0frINtQ9s4/JdQ="
       }
     },
     {
@@ -329,7 +329,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.186.0",
-        "integrity": "sha256-dlB6V+lUHNfp/R7pqBecvxJ/X2xpSDxgMQ0K6O4WB+o="
+        "integrity": "sha256-nn+R4s9k2Kjf8j4Z9p72Vr08QYQpOayx01mgFUMXV80="
       }
     },
     {
@@ -1622,7 +1622,7 @@
         "whenToUse": "Two to four everyday actions under a record's name: Call, Message, Email and Log on a contact.",
         "whenNotToUse": "A page's one primary action or a toolbar (Button), Home's personal shortcuts (QuickActions), or a menu of ways to reach someone (ContactMenu).",
         "version": "0.186.0",
-        "integrity": "sha256-WJ3hpfCQvAdU1sbU3fOGX4Agdp3HmYYZVI6CNkUU7CU="
+        "integrity": "sha256-kJybh5xJU4UOgFnL/ayjv8gmqYSDyBWTR6VCsRQmws4="
       }
     },
     {
@@ -2694,7 +2694,7 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.186.0",
-        "integrity": "sha256-i3M169KdE1GrJLh+qwYkFqcptWOXxJjoTkcqcGm4rUw="
+        "integrity": "sha256-QMsz3jUG7ABdScskt+UC6y8t8B3I2CRH3zrrandFTos="
       }
     },
     {
@@ -2989,7 +2989,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.186.0",
-        "integrity": "sha256-CbrGf+xCPQpnNRMH5WaBZAG6AqmqDKIXNqnB+NLOYzU="
+        "integrity": "sha256-GZsp0T1o2v4OtGRZCf+kd/Gp70zf6dei89arjHq7M2k="
       }
     },
     {
@@ -18034,7 +18034,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.186.0",
-        "integrity": "sha256-pVDkE5JQ7A19hW+QngfSGytrJ2GvCXV1gsO+XaWiTps="
+        "integrity": "sha256-tRjly0wzfvv1wm7qVbMGdhbUeDJRof90C9seNIIvdc0="
       }
     },
     {
@@ -23862,7 +23862,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-hsXBKt80OsK6L21XqRmu2Vatr1gSbS7zOCvjrbNESS4="
+        "integrity": "sha256-FMdqHYkmrY6/arvDbpul1DKqYfOpY6KLQekZ7I/LydM="
       }
     },
     {
@@ -30436,7 +30436,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.186.0",
-        "integrity": "sha256-X6DETLhYBjvgeVnHjho5a2mGY3IZwyOchxu8XINH+vM="
+        "integrity": "sha256-PS5h2Sf01rZqImo4S0rf3nR3cwwwnPUrZB4eLwMPaR0="
       }
     },
     {

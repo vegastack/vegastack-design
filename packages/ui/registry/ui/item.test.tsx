@@ -9,6 +9,7 @@ import {
 } from "./dropdown-menu";
 import { WorkRow } from "./home";
 import { Item, ItemContent, ItemTitle, ItemTrailing } from "./item";
+import "../../test/geometry.css";
 
 /** A touch held on `target` for `ms`, ending in the mouse events a release may send. */
 async function longPress(target: Element, ms = 600) {
@@ -100,4 +101,16 @@ test("on touch, a long press on a work row opens its ⋯ menu, though its trigge
     .element(screen.getByRole("menuitem", { name: "Snooze" }))
     .toBeVisible();
   expect(opened).not.toHaveBeenCalled();
+});
+
+test("a two-line title clamps at two lines", async () => {
+  const { container } = await render(
+    <div style={{ width: 160 }}>
+      <ItemTitle lines={2}>{"A long title that wraps ".repeat(8)}</ItemTitle>
+    </div>,
+  );
+  const title = container.querySelector<HTMLElement>("[data-slot=item-title]")!;
+  const line = parseFloat(getComputedStyle(title).lineHeight);
+  expect(title.clientHeight).toBeLessThanOrEqual(Math.ceil(line * 2));
+  expect(title.scrollHeight).toBeGreaterThan(title.clientHeight);
 });

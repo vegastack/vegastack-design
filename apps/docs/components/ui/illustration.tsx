@@ -1,4 +1,4 @@
-// @vegastack illustration@0.186.0 sha256-X6DETLhYBjvgeVnHjho5a2mGY3IZwyOchxu8XINH+vM=
+// @vegastack illustration@0.186.0 sha256-PS5h2Sf01rZqImo4S0rf3nR3cwwwnPUrZB4eLwMPaR0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -138,9 +138,11 @@ function Box({
   size,
   animate,
   className,
+  accentClass,
   children,
   ...props
 }: Omit<LoadedProps, "art" | "accent" | "onAnimateEnd"> & {
+  accentClass?: string;
   children?: React.ReactNode;
 }) {
   const [w, h] = VIEW[family];
@@ -158,6 +160,7 @@ function Box({
       className={cn(
         "shrink-0 **:[vector-effect:non-scaling-stroke]",
         family === "thread" ? "text-foreground/80" : "text-foreground",
+        accentClass,
         // An animated drawing is placed and sized by the box that uncovers it.
         animate ? "h-auto w-full" : className,
       )}
@@ -194,14 +197,13 @@ function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
   const drawing = (
     <Box
       {...box}
-      className={cn(
+      accentClass={
         thread
           ? tone
             ? STROKE_ACCENT[tone]
             : "[--illustration-accent:var(--agent,var(--unread))]"
-          : tone && FILL_ACCENT[tone],
-        className,
-      )}
+          : tone && FILL_ACCENT[tone]
+      }
     >
       {thread ? ink : null}
       <g

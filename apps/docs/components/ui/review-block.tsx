@@ -1,4 +1,4 @@
-// @vegastack review-block@0.186.0 sha256-hsXBKt80OsK6L21XqRmu2Vatr1gSbS7zOCvjrbNESS4=
+// @vegastack review-block@0.186.0 sha256-FMdqHYkmrY6/arvDbpul1DKqYfOpY6KLQekZ7I/LydM=
 
 "use client";
 
@@ -370,7 +370,8 @@ function ReviewBlock({
                     value={item.title}
                     href={item.href}
                     variant="ghost"
-                    className="max-w-full self-start"
+                    // Hung outside the row, so a linked title starts where a new one does.
+                    className="-my-0.5 -ms-1.5 max-w-[calc(100%+var(--spacing)*1.5)] self-start **:data-[slot=record-chip-trigger]:font-medium"
                   />
                 ) : (
                   <span className="min-w-0 font-medium wrap-break-word text-foreground">
