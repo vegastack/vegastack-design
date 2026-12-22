@@ -1,4 +1,4 @@
-// @vegastack drawer@0.186.0 sha256-/7O0E4kKFqO2tRQgnmEBH0gh7gyVdujYxnvsHpZ6dYg=
+// @vegastack drawer@0.186.0 sha256-vSO2qeajafADcljeKAhx+DEvneHq0MDFhH0x18RF3co=
 
 "use client";
 
@@ -66,6 +66,10 @@ const PHONE_ACTION =
 /** …and the way out sits in quiet grey, whatever quiet variant it was given for the desktop row. */
 const PHONE_WAY_OUT =
   "*:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:border-transparent *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:bg-secondary *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:text-secondary-foreground *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:shadow-none";
+
+/** …and a face written before the title stands beside it and its line, the pair centred as one. */
+const PHONE_FACE =
+  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -540,10 +544,11 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
           ? cn(
               // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
               // over only for an action too wide for its side, and wrapping when it is long.
-              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_minmax(0,auto)_minmax(var(--end),1fr)] gap-y-0.5 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
+              "relative grid shrink-0 grid-cols-[minmax(var(--start),1fr)_var(--title)_minmax(var(--end),1fr)] gap-y-0.5 py-3 text-center [--end:var(--start)] [--start:--spacing(4)] [--name:minmax(0,auto)] [--title:var(--name)] has-data-[slot=drawer-action]:[--end:max-content] in-data-close-button:[--start:3.25rem]",
               // Large text leaves no room beside the × or the action: the title goes under them.
-              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_minmax(0,1fr)_--spacing(4)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_minmax(0,1fr)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
+              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
+              PHONE_FACE,
               // A line under it makes the title a step smaller.
               "has-data-[slot=drawer-description]:**:data-[slot=drawer-title]:text-lg",
             )

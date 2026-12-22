@@ -301,7 +301,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-orNLmftzehCgZ45NbTzZWxqnDcH/sUfIzxMWiO/UlvU="
+        "integrity": "sha256-CZ5sVGEDzeNm7C54p/x462MygNK0OKxqhetThSdYnjw="
       }
     },
     {
@@ -1017,7 +1017,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.186.0",
-        "integrity": "sha256-t2qVHVnfrgq83YjkaXdlyw/Lv45b2uOHici7+lo7Mzg="
+        "integrity": "sha256-mSBo8lL0A0Ob/aXHGJXfguM/4N2XEQnC+bC3GHjckuo="
       }
     },
     {
@@ -4029,7 +4029,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.186.0",
-        "integrity": "sha256-/7O0E4kKFqO2tRQgnmEBH0gh7gyVdujYxnvsHpZ6dYg="
+        "integrity": "sha256-vSO2qeajafADcljeKAhx+DEvneHq0MDFhH0x18RF3co="
       }
     },
     {
@@ -18319,7 +18319,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.186.0",
-        "integrity": "sha256-5rHZa/q1fjNfPUgar/yX1HcdWCyA18EGoiOzqnPRnNw="
+        "integrity": "sha256-1CXEtM/g7jX+gKOD+5jA0mQygQKTYxr/hHwO+61JqZM="
       }
     },
     {
@@ -19331,7 +19331,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.186.0",
-        "integrity": "sha256-IvXdp0fkeajuWYNKqV57nuOo1nAwhofsYK+kRk9+H60="
+        "integrity": "sha256-nOhdIHY8cABfH/pAttPTLGJasIrJ5YiXPK5NcLE39tw="
       }
     },
     {

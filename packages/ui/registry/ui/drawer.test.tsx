@@ -1,9 +1,10 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 // The real compiled CSS: a swipe hit-tests the popup, which without it sits under Base UI's backdrop.
 import "../../test/stacking.css";
+import { Button } from "./button";
 import {
   Drawer,
   DrawerBody,
@@ -21,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { PersonAvatar } from "./person-avatar";
 import { SortableList } from "./sortable-list";
 
 /** Snap points: a compact peek, a half sheet, and the full-height point (`1`). */
@@ -582,5 +584,96 @@ test("Android's Back on the discard question keeps the form", async () => {
   } finally {
     agent.mockRestore();
     vi.unstubAllGlobals();
+  }
+});
+
+const boxOf = (selector: string) =>
+  document.querySelector(selector)!.getBoundingClientRect();
+const middle = (box: DOMRect) => box.left + box.width / 2;
+
+test("OVL-33: on a phone the × starts the header, the title is centred on the sheet and the action is last", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <Drawer swipeDirection="right">
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>New task</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <input aria-label="Title" />
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="secondary" />}>
+            Cancel
+          </DrawerClose>
+          <Button data-testid="save">Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await openDrawer(screen);
+  await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+  const sheet = boxOf('[data-slot="drawer-popup"]');
+  const close = boxOf('[data-slot="drawer-dismiss"]');
+  const title = boxOf('[data-slot="drawer-title"]');
+  expect([close.width, close.height]).toEqual([44, 44]);
+  expect(close.right).toBeLessThanOrEqual(title.left);
+  expect(middle(title)).toBeCloseTo(middle(sheet), 0);
+  expect(close.top).toBeLessThan(title.bottom);
+  expect(close.bottom).toBeGreaterThan(title.top);
+  // Cancel over the action, both as wide as the footer.
+  const cancel = boxOf('[data-slot="drawer-close"]');
+  const save = boxOf('[data-testid="save"]');
+  expect(cancel.bottom).toBeLessThanOrEqual(save.top);
+  expect(save.width).toBe(cancel.width);
+  expect(save.width).toBeGreaterThan(sheet.width - 40);
+  expect(save.bottom).toBeLessThanOrEqual(sheet.bottom);
+});
+
+test("OVL-33: on a phone an avatar in the header stands beside the name, not over it", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const person = { id: "u1", name: "Priya Raman", image: null };
+  for (const parts of [
+    // As the app writes it, and with the two lines on their own.
+    <div key="a" className="grid min-w-0 flex-1 text-start">
+      <DrawerTitle className="truncate">Priya Raman</DrawerTitle>
+      <DrawerDescription className="truncate">
+        priya.raman@northwind-lighting.example
+      </DrawerDescription>
+    </div>,
+    <React.Fragment key="b">
+      <DrawerTitle>Priya Raman</DrawerTitle>
+      <DrawerDescription>priya@example.com</DrawerDescription>
+    </React.Fragment>,
+  ]) {
+    const screen = await render(
+      <Drawer swipeDirection="right">
+        <DrawerTrigger>Open Drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader className="flex-row items-center gap-3">
+            <PersonAvatar person={person} />
+            {parts}
+          </DrawerHeader>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await openDrawer(screen);
+    await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+    const sheet = boxOf('[data-slot="drawer-popup"]');
+    const face = boxOf('[data-slot="drawer-header"] [data-slot="avatar"]');
+    const name = boxOf('[data-slot="drawer-title"]');
+    const line = boxOf('[data-slot="drawer-description"]');
+    const close = boxOf('[data-slot="drawer-dismiss"]');
+    expect(face.right).toBeLessThan(name.left);
+    expect(face.left).toBeGreaterThanOrEqual(close.right);
+    expect(name.top).toBeLessThan(face.bottom);
+    expect(line.bottom).toBeGreaterThan(face.top);
+    expect(line.top).toBeGreaterThanOrEqual(name.bottom);
+    expect(line.left).toBeCloseTo(name.left, 0);
+    expect(line.right).toBeLessThanOrEqual(sheet.right - 16);
+    await screen.unmount();
   }
 });

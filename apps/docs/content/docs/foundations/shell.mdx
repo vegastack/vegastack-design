@@ -34,7 +34,8 @@ regions**, each owned by one part, and **one rule** decides where they go at eve
 Every size is a token, never a literal: `--shell-globalbar-height`, `--shell-rail-width`,
 `--shell-column-width` (`-min`, `-max`), `--shell-topbar-height`, `--shell-bottombar-height`, and
 the desktop title row's `--shell-titlebar-mac-inset` and `--shell-titlebar-win-inset`. The top
-bar's height is the height of every page-level title row: the column's title row, a peek's head
+bar's token is 48px, and 56px at phone width, so a page that fills the rest can subtract it. It is
+the height of every page-level title row: the column's title row, a peek's head
 and a record panel's head. The global bar is the desktop app's window row.
 
 There is no right panel in the frame. A record opens in [`Peek`](/docs/components/peek) over the

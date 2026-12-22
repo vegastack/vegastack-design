@@ -25331,7 +25331,8 @@
         "A form that never says dirty closes by a swipe from its header only, and a row dragged inside never moves the drawer",
         "Android’s Back on the discard question keeps the form",
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
-        "a side drawer opens on its first field, past controls that are off"
+        "a side drawer opens on its first field, past controls that are off",
+        "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last"
       ],
       "testFiles": [
         "packages/ui/registry/ui/drawer.test.tsx",
@@ -52239,7 +52240,8 @@
       ],
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
-        "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer"
+        "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer",
+        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -56598,7 +56600,8 @@
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
         "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns",
-        "At phone width the top bar has no ground: a start circle, the title centred and one actions capsule in glass; a pushed page's own title is hidden"
+        "At phone width the top bar has no ground: a start circle, the title centred and one actions capsule in glass; a pushed page's own title is hidden",
+        "--shell-topbar-height is the top bar’s and the column header’s height at every width"
       ],
       "testFiles": [
         "packages/ui/registry/ui/shell-page-transition.test.tsx",
@@ -64800,7 +64803,9 @@
         "Seek fires with the segment start; the active row and Now playing move once per segment",
         "Follow scrolls to the active row, pauses on reader scroll or search and resumes on request",
         "Search marks and steps through matches exactly, speech only, and keeps the reader's place",
-        "Word highlighting never rewrites the line's text; long speaker names are never cut"
+        "Word highlighting never rewrites the line's text; long speaker names are never cut",
+        "A pressed line action stays mounted while what it opened is in use",
+        "What stands beside a line is beside it, and under it where the list is narrow"
       ],
       "testFiles": ["packages/ui/registry/ui/transcript.test.tsx"],
       "coverage": {
@@ -66624,7 +66629,8 @@
       ],
       "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.47.0"],
       "invariants": [
-        "A file chip opens on click; an uploading chip does not open"
+        "A file chip opens on click; an uploading chip does not open",
+        "A static file chip’s name copies and searches whole"
       ],
       "testFiles": ["packages/ui/registry/ui/file-chip.test.tsx"],
       "coverage": {

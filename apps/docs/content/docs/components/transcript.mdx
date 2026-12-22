@@ -185,7 +185,8 @@ segments the list shows its empty state, notes or not.
 `lineAside(segment)` returns what stands beside a line, such as its comments, and `null` for a line
 with none; where the list is narrow it goes under the line. `lineAction` is one action on a line, at
 the end of its first row: it shows on the line the pointer or the focus is on, and `onSelect` gets
-the line and the button, to open something beside it.
+the line and the button, to open something beside it. A pressed button stays mounted, so a popover
+beside it keeps its place and can give the focus back.
 
 <ComponentPreview
   name="transcriptComments"

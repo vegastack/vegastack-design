@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-orNLmftzehCgZ45NbTzZWxqnDcH/sUfIzxMWiO/UlvU=
+// @vegastack shell@0.186.0 sha256-CZ5sVGEDzeNm7C54p/x462MygNK0OKxqhetThSdYnjw=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -78,6 +78,9 @@ ${S} {
   color: var(--foreground);
   --shell-column-current-width: var(--shell-column-saved, var(--shell-column-width));
   --shell-globalbar-room: 0px;
+  /* The phone's bar is 56px to the 48 everywhere else, as a share of the token so a host that
+     sets the token (0px with no bar) sets both. */
+  --shell-topbar-height-phone: calc(var(--shell-topbar-height) * 7 / 6);
 }
 ${S}[data-fill="parent"] { height: 100%; }
 ${S}[data-has-global-bar] { --shell-globalbar-room: var(--shell-globalbar-height); }
@@ -158,6 +161,8 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 /* Phone (under 40rem): no rail, no column in the flow, the page scrolls the document so the
    browser's own toolbars can compact, the bar sits at the bottom. */
 @container shell (width < 40rem) {
+  /* The one place it is set: the bar, the column's first row and a page that fills the rest read it. */
+  [data-slot="shell-room"] { --shell-topbar-height: var(--shell-topbar-height-phone); }
   [data-slot="shell-topbar"] { position: sticky; top: 0; z-index: 10; }
   /* The page's title is said once (S6): a root page's is large and scrolls with the page; a pushed
      page's is the bar's own, so its header keeps only what follows the title. */
@@ -540,7 +545,7 @@ export interface ShellColumnHeaderProps extends Omit<
 
 /**
  * `ShellColumnHeader` — the column's first row, on every module (D4): the module's name and one or
- * two actions, 48px and level with the page's top bar. It stays put while the column scrolls.
+ * two actions, as tall as the page's top bar and level with it. It stays put while the column scrolls.
  *
  * @example
  * <ShellColumnHeader title="Agents" actions={<Button size="icon-sm" variant="ghost" aria-label="New conversation"><SquarePen /></Button>} />
@@ -607,12 +612,12 @@ export function ShellColumnSearch({
 }
 
 /*
- * At phone width (S6): 56px with no ground and no hairline. A wash of the page's colour keeps the
+ * At phone width (S6): 56px (`--shell-topbar-height` there) with no ground and no hairline. A wash of the page's colour keeps the
  * bar's room calm while rows pass under the glass, and the three columns keep the title in the
  * middle whatever stands on either side.
  */
 const PHONE_BAR =
-  "@max-[40rem]/shell:h-14 @max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-40% @max-[40rem]/shell:before:to-transparent";
+  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-40% @max-[40rem]/shell:before:to-transparent";
 
 /** Props accepted by `ShellTopBar`. */
 export interface ShellTopBarProps extends React.ComponentProps<"header"> {

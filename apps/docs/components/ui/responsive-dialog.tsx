@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.186.0 sha256-IvXdp0fkeajuWYNKqV57nuOo1nAwhofsYK+kRk9+H60=
+// @vegastack responsive-dialog@0.186.0 sha256-nOhdIHY8cABfH/pAttPTLGJasIrJ5YiXPK5NcLE39tw=
 
 "use client";
 
@@ -383,9 +383,8 @@ export interface FormDialogProps extends Omit<
    */
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   /**
-   * While saving: the primary spins in place and takes no press, and Escape, a press outside, the ×
-   * and Cancel do nothing: the save is on its way whatever anyone answers, and one that fails has
-   * lost nothing. The host still closes it. @default false
+   * While saving: the primary spins in place, and neither it nor Enter submits again. The ways out
+   * work as ever (`dirty` asks first), so a save that never answers traps nobody. @default false
    */
   pending?: boolean;
   /**
@@ -456,19 +455,9 @@ export function FormDialog({
   dirty,
   discard,
   finalFocus,
-  onOpenChange,
   children,
   ...props
 }: FormDialogProps) {
-  // Undefined while the host says nothing, which the drawer reads as "a form with no guard".
-  // Nothing to ask while the save is on its way.
-  const guard = pending ? undefined : dirty;
-  const change: FormDialogProps["onOpenChange"] = (next, details) => {
-    // `imperative-action` is the host's own close.
-    if (pending && !next && details.reason !== "imperative-action")
-      return details.cancel();
-    onOpenChange?.(next, details);
-  };
   const form = (
     parts: Pick<
       typeof DIALOG_PARTS,
@@ -540,11 +529,8 @@ export function FormDialog({
       <Drawer
         // Both roots are Base UI's dialog root; only the change reasons are typed apart.
         {...(props as React.ComponentProps<typeof Drawer>)}
-        onOpenChange={
-          change as React.ComponentProps<typeof Drawer>["onOpenChange"]
-        }
         swipeDirection="right"
-        dirty={guard}
+        dirty={dirty}
         discard={discard}
       >
         {trigger ? (
@@ -562,12 +548,7 @@ export function FormDialog({
   }
 
   return (
-    <ResponsiveDialog
-      {...props}
-      onOpenChange={change}
-      dirty={guard}
-      discard={discard}
-    >
+    <ResponsiveDialog {...props} dirty={dirty} discard={discard}>
       {trigger ? (
         <ResponsiveDialogTrigger render={trigger}>
           {triggerChildren}

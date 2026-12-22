@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.186.0 sha256-t2qVHVnfrgq83YjkaXdlyw/Lv45b2uOHici7+lo7Mzg=
+// @vegastack file-chip@0.186.0 sha256-mSBo8lL0A0Ob/aXHGJXfguM/4N2XEQnC+bC3GHjckuo=
 
 "use client";
 
@@ -176,14 +176,25 @@ function FileChipFile({
           <span data-slot="file-chip-glyph" className="glyph-box">
             {icon}
           </span>
-          <span data-slot="file-chip-name" className="flex min-w-0">
-            <span
-              data-slot="file-chip-stem"
-              className="min-w-0 truncate whitespace-pre"
-            >
-              {stem}
+          {/* The words are the whole name, one text to copy, search and read out; the shortened look
+              over them is drawn from attributes, which are none of these. */}
+          <span data-slot="file-chip-name" className="relative flex min-w-0">
+            <span className="absolute inset-0 truncate whitespace-pre text-transparent forced-color-adjust-none">
+              {name}
             </span>
-            {extension ? <span className="shrink-0">{extension}</span> : null}
+            <span
+              aria-hidden="true"
+              data-slot="file-chip-stem"
+              data-text={stem}
+              className="min-w-0 truncate whitespace-pre before:content-[attr(data-text)]"
+            />
+            {extension ? (
+              <span
+                aria-hidden="true"
+                data-text={extension}
+                className="shrink-0 before:content-[attr(data-text)]"
+              />
+            ) : null}
           </span>
         </span>
         {bytes && status !== "failed" ? (
@@ -205,7 +216,7 @@ function FileChipFile({
       ) : null}
     </>
   );
-  // A control is named whole: the split name would read as two words.
+  // A control is named in one phrase, the name first.
   const label = [
     name,
     status === "failed" ? "Upload failed" : bytes,

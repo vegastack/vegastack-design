@@ -69,3 +69,26 @@ test("a resource the reader may not open is the restricted chip: no title, URL, 
     /Board pay review|docs\.google|Edited today/,
   );
 });
+
+test("a chip nobody can press copies its whole name, and a page search finds it", async () => {
+  for (const name of [
+    "report.final.pdf",
+    "Hyatt installs and commissioning — December summary.csv",
+  ]) {
+    const screen = await render(
+      <div style={{ width: 200 }}>
+        <FileChip name={name} size={4000} />
+      </div>,
+    );
+    const chip = chipOf(screen.container);
+    getSelection()!.selectAllChildren(chip);
+    expect(getSelection()!.toString().split("\n")[0]).toBe(name);
+    expect(chip.innerText.split("\n")[0]).toBe(name);
+    getSelection()!.removeAllRanges();
+    expect(
+      (window as unknown as { find(text: string): boolean }).find(name),
+    ).toBe(true);
+    expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth);
+    await screen.unmount();
+  }
+});

@@ -62,7 +62,8 @@ its old name. It floats 12px off the frame with every corner rounded, on the rai
 overlay shadow and edge, and lays itself out:
 
 - **Header** — `DrawerHeader` with `DrawerTitle`, an optional `DrawerDescription` and an optional
-  `DrawerAction` (a ⋯ menu) beside the close ×. It never scrolls away.
+  `DrawerAction` (a ⋯ menu) beside the close ×. It never scrolls away. On a phone, a `PersonAvatar`
+  or `AgentFace` written before the title stands beside it.
 - **Body** — `DrawerBody` is the one scroller, a column 16px apart (`gap` picks another step). The
   page behind never scrolls. Each edge fades while there is more past it.
 - **Footer** — `DrawerFooter` is a right-aligned row: Cancel first, the action last (OVL-31). It

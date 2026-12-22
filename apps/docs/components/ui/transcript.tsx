@@ -1,4 +1,4 @@
-// @vegastack transcript@0.186.0 sha256-5rHZa/q1fjNfPUgar/yX1HcdWCyA18EGoiOzqnPRnNw=
+// @vegastack transcript@0.186.0 sha256-1CXEtM/g7jX+gKOD+5jA0mQygQKTYxr/hHwO+61JqZM=
 
 "use client";
 
@@ -269,7 +269,8 @@ export interface TranscriptProps extends Omit<
   lineAside?: (segment: TranscriptSegment) => React.ReactNode;
   /**
    * One action on a line ("Comment on this line"), at the end of its first row: it shows on the
-   * line the pointer or the focus is on. `anchor` is the button, to open something beside it.
+   * line the pointer or the focus is on. `anchor` is the button, to open something beside it: once
+   * pressed it stays, out of sight, so what it opened keeps its place and can give the focus back.
    * @default undefined
    */
   lineAction?: {
@@ -1058,7 +1059,15 @@ function LineAside({ segment }: { segment: TranscriptSegment }) {
   );
 }
 
-function LineAction({ segment }: { segment: TranscriptSegment }) {
+function LineAction({
+  segment,
+  shown,
+  onUsed,
+}: {
+  segment: TranscriptSegment;
+  shown: boolean;
+  onUsed: () => void;
+}) {
   const action = React.useContext(LineActionContext);
   if (!action) return null;
   return (
@@ -1067,8 +1076,11 @@ function LineAction({ segment }: { segment: TranscriptSegment }) {
       variant="ghost"
       size="icon-xs"
       aria-label={action.label}
-      className="ms-auto text-muted-foreground"
-      onClick={(event) => action.onSelect(segment, event.currentTarget)}
+      className={cn("ms-auto text-muted-foreground", !shown && "opacity-0")}
+      onClick={(event) => {
+        onUsed();
+        action.onSelect(segment, event.currentTarget);
+      }}
     >
       {action.icon}
     </Button>
@@ -1126,6 +1138,8 @@ const TranscriptRow = React.memo(function TranscriptRow({
   // a line with nothing else to focus keeps it, or the keyboard could never reach it.
   const [pointed, setPointed] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
+  // Once pressed it stays mounted: something may be open beside it, and gives the focus back to it.
+  const [used, setUsed] = React.useState(false);
   const always = React.useContext(LineActionAlways) || (!seek && !onRename);
   return (
     <Item
@@ -1204,8 +1218,12 @@ const TranscriptRow = React.memo(function TranscriptRow({
               <span className="truncate">{speaker}</span>
             )}
           </ItemTitle>
-          {pointed || focused || always ? (
-            <LineAction segment={segment} />
+          {pointed || focused || always || used ? (
+            <LineAction
+              segment={segment}
+              shown={pointed || focused || always}
+              onUsed={() => setUsed(true)}
+            />
           ) : null}
         </div>
         <p data-slot="transcript-text" className="text-sm text-foreground">

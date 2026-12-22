@@ -4,7 +4,7 @@
 
 🧩 **Small things the pages asked for.**
 
-- `FormDialog`: while `pending`, Escape, a press outside, the × and Cancel do nothing, instead of asking to discard what is already on its way. `noValidate` leaves checking to the app.
+- `FormDialog`: `noValidate` leaves checking to the app.
 - `DataList` takes `trailingHeader`, the visible heading over `trailing` ("Updated"). On a phone a section's label lines up with its rows.
 - `VersionList layout="line"`: one line per version, for a small menu.
 - `KpiGrid narrow="pair"`: two tiles a row on a phone, sparklines kept.
