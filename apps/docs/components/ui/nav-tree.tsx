@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.185.0 sha256-1ZE0ZaoVHkI8W8eWvnmgTWjgIXFjqaM00mOmW8wuDxM=
+// @vegastack nav-tree@0.185.0 sha256-s7Zs0838wftMRfnmIJdsXQRdEblBeyLD3Ixr1v/sBfQ=
 
 "use client";
 
@@ -501,6 +501,8 @@ export function NavTreeItem({
   React.useEffect(() => {
     // A quiet row is the same place listed again (Recent): the main row is the one to show.
     if (!active || quiet) return;
+    // A tree in a picture of the app (`AccentPreview`) is inert: showing its row would scroll the page.
+    if (liRef.current?.closest("[inert]")) return;
     liRef.current
       ?.querySelector<HTMLElement>(`:scope > div > ${ROW}`)
       ?.scrollIntoView({

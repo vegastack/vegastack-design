@@ -33,3 +33,5 @@ Keyboard focus reads as focus: a focused primary button turns blue (it was a gre
 Dates written on the server never differ from the browser's: with no `referenceNow`, `ThreadRow`, `DayLine` and `ThreadDayDivider` show the plain date until the browser's clock is known, so "Today" no longer breaks hydration.
 
 In `ChangeReview`, a question that has its answer goes quiet, so the ones still to decide stand out.
+
+A `NavTree` inside something inert no longer scrolls the page to its current row, so a page with an `AccentPreview` opens at its top.

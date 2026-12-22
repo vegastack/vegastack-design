@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.185.0 sha256-aoBzWIDoBTaTKBkpuCIPewV1bjzJsyN4TCvoO+l7cO8=
+// @vegastack brand-logo@0.185.1 sha256-KaTqEyN+v0lQrO+rJURe2SSSZhR+PqvR7RTC3nEJDFM=
 
 import {
   BrandMarkImage,

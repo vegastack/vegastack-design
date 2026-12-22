@@ -501,6 +501,8 @@ export function NavTreeItem({
   React.useEffect(() => {
     // A quiet row is the same place listed again (Recent): the main row is the one to show.
     if (!active || quiet) return;
+    // A tree in a picture of the app (`AccentPreview`) is inert: showing its row would scroll the page.
+    if (liRef.current?.closest("[inert]")) return;
     liRef.current
       ?.querySelector<HTMLElement>(`:scope > div > ${ROW}`)
       ?.scrollIntoView({
