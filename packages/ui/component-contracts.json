@@ -78854,7 +78854,7 @@
       "wave": "Navigation/layout",
       "sourceFiles": [
         "packages/ui/registry/ui/signed-out-frame.tsx",
-        "packages/ui/registry/ui/signed-out-frame-client.tsx"
+        "packages/ui/registry/ui/signed-out-step-title.tsx"
       ],
       "publicSymbols": [
         {

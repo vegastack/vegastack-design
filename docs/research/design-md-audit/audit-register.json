@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "44150f9eef516d059fc01fba38af797c5e0afe1424daad0d31786fe4249e9868",
+  "contractSha256": "328840c8f6596d1510430169bf9334154467399abe8f667dcfae453aaad47d41",
   "expectedCounts": {
     "totalRegistryItems": 959,
     "components": 347,
@@ -3911,7 +3911,7 @@
       "family": "layout",
       "sourceFiles": [
         "packages/ui/registry/ui/signed-out-frame.tsx",
-        "packages/ui/registry/ui/signed-out-frame-client.tsx"
+        "packages/ui/registry/ui/signed-out-step-title.tsx"
       ],
       "docsSlug": "/docs/components/signed-out-frame",
       "contractStatus": "reconciled"

@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.188.0 sha256-19roNQ4HuVzGWh2AAdoQSyBaxnGZlXPZRedttJ6Bqn4=
+// @vegastack signed-out-frame@0.188.0 sha256-7a0lx+Y7r3MUwP5EmOycmubTmwK+LvJEo0MJgCdneTM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,7 +11,7 @@ import {
   type IllustrationName,
 } from "@/components/ui/illustration";
 import { Input } from "@/components/ui/input";
-import { SignedOutStepTitle } from "@/components/ui/signed-out-frame-client";
+import { SignedOutStepTitle } from "@/components/ui/signed-out-step-title";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { VegaStackMark } from "@/components/ui/vegastack-mark";
 

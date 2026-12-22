@@ -23579,9 +23579,9 @@
           "target": "@ui/signed-out-frame.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/signed-out-frame-client.tsx",
+          "path": "packages/ui/registry/ui/signed-out-step-title.tsx",
           "type": "registry:ui",
-          "target": "@ui/signed-out-frame-client.tsx"
+          "target": "@ui/signed-out-step-title.tsx"
         }
       ],
       "meta": {
