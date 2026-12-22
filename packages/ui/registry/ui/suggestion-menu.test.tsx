@@ -7,10 +7,11 @@ import "../../test/geometry.css"; // compiled Tailwind + @vegastack token theme
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { Plus } from "lucide-react";
 import {
   SuggestionMenu,
+  suggestionMenuControls,
   suggestionMenuKeyDown,
   suggestionMenuOptionId,
   type SuggestionMenuOption,
@@ -275,4 +276,168 @@ test("the sheet announces inside itself (the page behind it is inert), and an IM
   } finally {
     restoreAgain.mockRestore();
   }
+});
+
+// ---- Submenus: a list the keyboard can enter must always let it back out ----------------------
+
+const NESTED: SuggestionMenuOption[] = [
+  { key: "recent", label: "Quote check" },
+  {
+    key: "people",
+    label: "People",
+    options: [
+      { key: "asha", label: "Asha Rao", disabled: true },
+      { key: "priya", label: "Priya Nair" },
+      { key: "rohit", label: "Rohit Shah" },
+    ],
+  },
+  { key: "pages", label: "Pages", options: [{ key: "p1", label: "Lobby" }] },
+];
+
+/** An editor with the menu: it keeps focus and points at the active row, as TextEdit does. */
+function Nested({
+  onSelect,
+  onClose,
+}: {
+  onSelect?: (index: number, subIndex?: number) => void;
+  onClose?: () => void;
+}) {
+  const [at, setAt] = React.useState<{ index: number; sub: number | null }>({
+    index: 0,
+    sub: null,
+  });
+  const menu = {
+    options: NESTED,
+    activeIndex: at.index,
+    onActiveIndexChange: (index: number) => setAt((was) => ({ ...was, index })),
+    activeSubIndex: at.sub,
+    onActiveSubIndexChange: (sub: number | null) =>
+      setAt((was) => ({ ...was, sub })),
+    onSelect: (index: number, sub?: number) => onSelect?.(index, sub),
+  };
+  return (
+    <>
+      <input
+        aria-label="Editor"
+        aria-controls={suggestionMenuControls("menu", at.index, at.sub)}
+        aria-activedescendant={suggestionMenuOptionId("menu", at.index, at.sub)}
+        onKeyDown={(event) => {
+          if (
+            suggestionMenuKeyDown(event.nativeEvent, {
+              ...menu,
+              count: NESTED.length,
+              onClose: () => onClose?.(),
+            })
+          )
+            event.preventDefault();
+        }}
+      />
+      <SuggestionMenu
+        id="menu"
+        aria-label="Mention"
+        anchor={anchor()}
+        {...menu}
+      />
+    </>
+  );
+}
+
+const sub = () =>
+  document.querySelector<HTMLElement>('[data-slot="suggestion-menu-sub"]');
+
+test("a submenu by keyboard: opens, moves, goes back one level at a time, and picks; focus never leaves the editor", async () => {
+  const onSelect = vi.fn();
+  const onClose = vi.fn();
+  await render(<Nested onSelect={onSelect} onClose={onClose} />);
+  const editor = document.querySelector<HTMLInputElement>("input")!;
+  editor.focus();
+  /** The row the editor points at, which must exist in a list it controls. */
+  const active = () => {
+    const row = document.getElementById(
+      editor.getAttribute("aria-activedescendant")!,
+    );
+    const lists = editor.getAttribute("aria-controls")!.split(" ");
+    expect(lists).toContain(row?.closest('[role="listbox"]')?.id);
+    return row?.textContent;
+  };
+  await userEvent.keyboard("{ArrowDown}");
+  await vi.waitFor(() => expect(active()).toBe("People"));
+  expect(rows()[1]!.getAttribute("aria-haspopup")).toBe("listbox");
+  await userEvent.keyboard("{ArrowRight}");
+  // It starts at the first row that can be picked, and carries its row's name.
+  await vi.waitFor(() => expect(active()).toBe("Priya Nair"));
+  const name = document.getElementById(sub()!.getAttribute("aria-labelledby")!);
+  expect(name?.textContent).toBe("People");
+  await userEvent.keyboard("{ArrowDown}");
+  await vi.waitFor(() => expect(active()).toBe("Rohit Shah"));
+  // Back by ←, in by Enter, back by Escape: the menu stays until the next Escape.
+  await userEvent.keyboard("{ArrowLeft}");
+  await vi.waitFor(() => expect(sub()).toBeNull());
+  expect(active()).toBe("People");
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(active()).toBe("Priya Nair"));
+  expect(onSelect).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(sub()).toBeNull());
+  expect(onClose).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(active()).toBe("Priya Nair"));
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect.mock.calls).toEqual([[1, 1]]);
+  await userEvent.keyboard("{Escape}{Escape}");
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(editor);
+});
+
+test("a submenu by pointer: a rest opens it, its rows pick, another row closes it", async () => {
+  const onSelect = vi.fn();
+  await render(<Nested onSelect={onSelect} />);
+  const editor = document.querySelector<HTMLInputElement>("input")!;
+  editor.focus();
+  await userEvent.hover(rows()[1]!);
+  await vi.waitFor(() => expect(sub()).not.toBeNull());
+  // Open with nothing chosen: the editor still points at the row.
+  expect(editor.getAttribute("aria-activedescendant")).toBe(rows()[1]!.id);
+  await userEvent.hover(sub()!.querySelectorAll('[role="option"]')[1]!);
+  await userEvent.click(sub()!.querySelectorAll('[role="option"]')[1]!);
+  expect(onSelect).toHaveBeenLastCalledWith(1, 1);
+  expect(document.activeElement).toBe(editor);
+  await userEvent.hover(rows()[0]!);
+  await vi.waitFor(() => expect(sub()).toBeNull());
+});
+
+test("on a phone the submenu takes the list's place, with a row that goes back", async () => {
+  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        matches: query.includes("max-width: 639px"),
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+      }) as unknown as MediaQueryList,
+  );
+  onTestFinished(() => spy.mockRestore());
+  const onSelect = vi.fn();
+  await render(<Nested onSelect={onSelect} />);
+  await userEvent.click(rows()[1]!);
+  const back = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(
+      '[data-slot="suggestion-menu-back"]',
+    );
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  expect(sub()).toBeNull();
+  expect(back.textContent).toBe("Back from People");
+  expect(rows().map((row) => row.textContent)).toEqual([
+    "Asha Rao",
+    "Priya Nair",
+    "Rohit Shah",
+  ]);
+  await userEvent.click(back);
+  await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("People"));
+  await userEvent.click(rows()[1]!);
+  await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("Priya Nair"));
+  await userEvent.click(rows()[1]!);
+  expect(onSelect.mock.calls).toEqual([[1, 1]]);
 });

@@ -3835,7 +3835,8 @@
       "categories": ["overlay"],
       "dependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",

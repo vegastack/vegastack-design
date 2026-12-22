@@ -421,7 +421,14 @@ our token chrome and nothing more.
 ### Jump Button Variants
 
 `MessageScrollerButton` forwards `variant` and `size` to [`Button`](/docs/components/button) and
-accepts custom `children` in place of the default arrow. It defaults to `secondary` / `icon-sm`.
+accepts custom `children` in place of the default arrow. It defaults to `ghost` / `icon-sm` on the
+glass of `surface-chrome`, so it reads over any message in both themes; a `variant` with a fill of its
+own replaces the glass. With Reduce Transparency or Increase Contrast on, it is solid.
+
+It stands centred, 8px over the frame's end. When the page itself scrolls and the composer is sticky
+inside the viewport, put the button in the composer's wrapper with
+`data-[direction=end]:bottom-full data-[direction=end]:mb-2`, so it stays 8px over the composer
+however tall that grows. It goes once the list is at its end, so it never covers the last line.
 
 <ComponentPreview
   name="messageScrollerButtonVariants"
@@ -535,7 +542,7 @@ accepts custom `children` in place of the default arrow. It defaults to `seconda
     },
     variant: {
       type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
-      default: '"secondary"',
+      default: '"ghost"',
       description: "Forwarded to the Button this control renders.",
     },
     size: {
@@ -584,9 +591,10 @@ the underlying `<div>` accepts, and the content additionally takes `aria-busy` a
 
 Upstream's file plus `packages/ui/upstream/patches/message-scroller.patch`. Every hunk:
 
-- **BRD-1** — `MessageScrollerButton` is a floating bar: the raised `surface-popup` fill with its
-  `border-popover-border` edge and `shadow-md`, so it reads as a layer; the end button sits
-  `bottom-2`, in the bottom fade just above the composer, not over the last line of text.
+- **BRD-1** — `MessageScrollerButton` is a floating bar, so it reads as a layer: the glass of
+  `surface-chrome` over what scrolls under it, a `border-glass-edge` hairline and `shadow-floating`
+  (operator, chat polish, 22-12-2026), which needs the `ghost` variant's bare fill; the end button
+  sits `bottom-2`, in the bottom fade just above the composer, not over the last line of text.
 - **FOC-9** — `MessageScrollerViewport` gains `focus-visible:-outline-offset-2`. The viewport is a
   tab stop and `MessageScroller` above it clips with `overflow-hidden`, so `base.css`'s outward
   `outline-offset: 1px` is drawn and then cut away by the ancestor. This is the one permitted local

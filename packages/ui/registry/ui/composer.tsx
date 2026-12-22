@@ -55,11 +55,12 @@ import {
  * bottom:
  *
  *   ╭──────────────────────────────────────────────────────╮
+ *   │ ┃ The margin on Q-212 stays at 21% after…          × │  ComposerQuote
  *   │ [▣][▣][▤]                                            │  ComposerAttachments (56px tiles)
  *   │ Ask Quote check anything…                            │  ComposerInput
  *   │ (+) [Plan]                                   (🎙) (↑) │  ComposerActions
  *   ╰──────────────────────────────────────────────────────╯
- *                                Quote check ▾ · Sonnet 5.5   ComposerMeta (under the card)
+ *     AI can make mistakes                      Sonnet 5.5 ▾    ComposerMeta (under the card)
  *
  *   ╭──────────────────────────────────────────────────────╮
  *   │ (+)  Reply to Quote check                    (🎙) (↑) │  the same card at rest (`rest`)
@@ -75,8 +76,9 @@ import {
  * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
  * capsule: 1px border + 7px + a 32px control + 7px + 1px, so the 24px corner makes a capsule and the
  * circles inside sit 8px in, concentric (24 − 8 = 16). +, the mic and `ComposerSubmit` stay; the
- * text shows one line. Focus, a click or a key grows it back into the card (MOT-13: its height eases
- * on `duration-layout ease-enter`).
+ * text shows one line. Focus, a click or a key grows it back into the card (MOT-13): its height
+ * eases on `duration-quick ease-enter`, the +, the mic and Send stay where they are at its foot, and
+ * the text glides from beside the + to its own line on the same motion, so nothing jumps.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -125,7 +127,7 @@ export interface ComposerHandle {
    * the box mounted. Focuses the box unless `focus` is false.
    */
   setValue: (value: string, options?: { focus?: boolean }) => void;
-  /** Open the `@` list at the caret, as typing `@` would. */
+  /** Open the `@` list at the caret, as typing `@` would; close it when it is open. Never a second `@`. */
   openMentionMenu: () => void;
   /**
    * Dictation: show words not yet settled at the caret, muted italic, never part of the text and
@@ -170,6 +172,10 @@ export interface ComposerLabels {
   removeAttachment?: (name: string) => string;
   /** Uploads a failed attachment again. @default (name) => `Try ${name} again` */
   retryAttachment?: (name: string) => string;
+  /** What a screen reader calls `ComposerQuote`. @default (author) => author ? `Quote from ${author}` : "Quote" */
+  quote?: (author?: string) => string;
+  /** Takes the quote off. @default "Remove quote" */
+  removeQuote?: string;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -235,15 +241,15 @@ function takesDrag(
 
 /**
  * Something in the card that keeps it open at rest: a menu opened from one of its controls (focus
- * is in the menu's portal, its trigger says it is open), a notice, files or chips, or the host's
+ * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips, or the host's
  * own `data-composer-hold` (a mode that is on).
  */
 const HOLDS_OPEN =
-  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-attachments"],[data-composer-hold]';
+  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"],[data-composer-hold]';
 
 /**
  * The same holds, read from the parts as given (before anything renders), through every level of
- * plain children: a `ComposerNotice`, a `ComposerAttachments` with chips in it, or an element
+ * plain children: a `ComposerNotice`, a `ComposerQuote`, a `ComposerAttachments` with chips in it, or an element
  * whose `data-composer-hold` is set. Your own component that renders a notice is opaque here: pass
  * `holdOpen` with it, or a server-rendered card starts at rest until it hydrates.
  */
@@ -255,12 +261,33 @@ function holdsOpen(node: React.ReactNode): boolean {
       "data-composer-hold"?: unknown;
     };
     const hold = props["data-composer-hold"];
-    if (child.type === ComposerNotice) return true;
+    if (child.type === ComposerNotice || child.type === ComposerQuote)
+      return true;
     if (hold !== undefined && hold !== null && hold !== false) return true;
     if (child.type === ComposerAttachments)
       return React.Children.toArray(props.children).length > 0;
     return props.children != null && holdsOpen(props.children);
   });
+}
+
+/** Where the text stands in the card, from the card's top left corner. */
+function textOffset(card: HTMLElement): { x: number; y: number } | null {
+  const text = card.querySelector("[data-slot=composer-input] [role=textbox]");
+  if (!text) return null;
+  const from = card.getBoundingClientRect();
+  const at = text.getBoundingClientRect();
+  return { x: at.left - from.left, y: at.top - from.top };
+}
+
+/** The card's growth as an animation's options: `duration-quick ease-enter`, read from the tokens. */
+function growth(node: HTMLElement): KeyframeAnimationOptions {
+  const style = getComputedStyle(node);
+  const time = style.getPropertyValue("--duration-quick").trim();
+  return {
+    // A minified stylesheet may write 180ms as .18s.
+    duration: (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1),
+    easing: style.getPropertyValue("--motion-ease-enter").trim() || "ease",
+  };
 }
 
 /** A press on the card's own chrome (not a control, not the text) puts the caret in the text. */
@@ -303,7 +330,7 @@ export interface ComposerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "onSubmit" | "defaultValue"
 > {
-  /** The card's parts: `ComposerNotice`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
+  /** The card's parts: `ComposerNotice`, `ComposerQuote`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
   children?: React.ReactNode;
   /**
    * Send the message, as Markdown. The box clears at once, so the person can start the next one. A
@@ -374,8 +401,8 @@ export interface ComposerProps extends Omit<
    * nothing in it has focus and it holds nothing to keep in view (files, a notice, steers, an
    * error, an open menu, `holdOpen`). Focus, a click on it or a key the host sends to the box opens
    * it and reveals the pickers (polish L15) without moving focus; it rests again on blur only when
-   * empty, so a draft stays open. Its height eases on `duration-layout ease-enter` (CSS
-   * `interpolate-size`; browsers without it switch at once). The `hero` composer never rests.
+   * empty, so a draft stays open. Its height eases on `duration-quick ease-enter` (CSS
+   * `interpolate-size`, set by `base.css`; browsers without it switch at once). The `hero` composer never rests.
    * @default true (false for `variant="hero"`)
    */
   rest?: boolean;
@@ -586,6 +613,26 @@ export function Composer({
   React.useEffect(() => {
     wasResting.current = resting;
   }, [resting]);
+  // At rest the text sits beside the +; in the open card it has its own line from the card's inset.
+  // It glides between the two as the card's height eases, instead of jumping a button's width.
+  const reducedMotion = usePrefersReducedMotion();
+  const textWas = React.useRef<{ x: number; y: number } | null>(null);
+  React.useLayoutEffect(() => {
+    const from = textWas.current;
+    textWas.current = null;
+    const el = card.current;
+    const text = el?.querySelector<HTMLElement>("[data-slot=composer-input]");
+    const to = from && el ? textOffset(el) : null;
+    if (!from || !to || !text || reducedMotion) return;
+    if (typeof text.animate !== "function") return;
+    text.animate(
+      [
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
+        { transform: "none" },
+      ],
+      growth(text),
+    );
+  }, [resting]); // eslint-disable-line react-hooks/exhaustive-deps -- only a change of shape moves the text
   const evaluate = () => {
     const el = card.current;
     if (!el) return;
@@ -601,7 +648,11 @@ export function Composer({
         active.closest("[data-rest-keep]") &&
         !active.matches(":focus-visible")
       );
-    setResting(mayRest && !reached && !el.querySelector(HOLDS_OPEN));
+    const next = mayRest && !reached && !el.querySelector(HOLDS_OPEN);
+    // Where the text stood before the shape changes; asked again before it does, the first answer.
+    textWas.current =
+      next === wasResting.current ? null : (textWas.current ?? textOffset(el));
+    setResting(next);
   };
   // The observers and handlers call the latest `evaluate` (what may rest changes with the props).
   const evaluateLatest = React.useRef(evaluate);
@@ -714,11 +765,12 @@ export function Composer({
             // focus tone and glow above still take over while anything in it has focus.
             "bg-background shadow-composer",
             // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
-            // ease the card's height between 48px and its natural height on the layout motion —
+            // ease the card's height between 48px and its natural height on the quick motion —
             // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.
+            // Its controls keep to the card's foot and its text to the top while the height moves.
             rest &&
-              "transition-[border-color,background-color,box-shadow,height] duration-layout ease-enter",
-            "data-rest:h-12 data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
+              "transition-[border-color,background-color,box-shadow,height] duration-quick ease-enter",
+            "data-rest:h-12 data-rest:flex-row data-rest:items-end data-rest:p-[calc(0.5rem-1px)]",
             disabled && "bg-muted/40 focus-within:bg-muted/40",
           )}
           onFocus={rest ? () => evaluateLatest.current() : undefined}
@@ -1287,6 +1339,111 @@ function AttachmentItem({
   );
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Quote
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `ComposerQuote`. */
+export interface ComposerQuoteProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** The quoted words, as Markdown: shown as plain text, each mention as this reader may see it. */
+  text: string;
+  /** Who wrote them, for a screen reader ("Quote from Sales"). @default undefined */
+  author?: string;
+  /** Takes the quote off; the typed text stays. Without it there is no ✕. @default undefined */
+  onRemove?: () => void;
+}
+
+/**
+ * `ComposerQuote` — the words being replied to, inside the card above the text: a 2px rule, the
+ * quote wrapped at the card's width and cut at three lines with a fade (a screen reader gets all of
+ * it), and ✕ level with its first line on hover and keyboard focus (always on a touch screen). It keeps a resting card open.
+ * Give it first, before `ComposerAttachments`; sending the quote with the message is the host's job.
+ *
+ * @example
+ * <Composer onSubmit={send}>
+ *   {quote ? <ComposerQuote author={quote.author} text={quote.text} onRemove={unquote} /> : null}
+ *   <ComposerInput placeholder="Reply to Sales…" />
+ * </Composer>
+ */
+export function ComposerQuote({
+  text,
+  author,
+  onRemove,
+  className,
+  ...props
+}: ComposerQuoteProps) {
+  const { box, disabled, labels } = useComposer("ComposerQuote");
+  const shown = useShownText()(text)
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\s*\n\s*/g, "\n")
+    .trim();
+  const words = React.useRef<HTMLQuoteElement>(null);
+  const [clipped, setClipped] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = words.current;
+    if (!el) return;
+    const measure = () => setClipped(el.scrollHeight - el.clientHeight > 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shown]);
+  return (
+    <div
+      data-slot="composer-quote"
+      role="group"
+      aria-label={
+        labels?.quote?.(author) ?? (author ? `Quote from ${author}` : "Quote")
+      }
+      className={cn(
+        // It opens the card by its own height, on the card's own motion.
+        "group/composer-quote h-auto shrink-0 overflow-hidden transition-[height,opacity] duration-quick ease-enter starting:h-0 starting:opacity-0",
+        className,
+      )}
+      {...props}
+    >
+      {/* The rule stands on the text's own inset. */}
+      <div className="px-3.5 pt-3 pb-0.5">
+        <div className="flex min-w-0 items-start gap-1 border-s-2 border-input ps-3">
+          <blockquote
+            ref={words}
+            data-clipped={clipped ? "" : undefined}
+            className="max-h-[3lh] min-w-0 flex-1 overflow-hidden text-sm wrap-anywhere whitespace-pre-line text-muted-foreground data-clipped:mask-b-from-[calc(100%-1.25lh)] data-clipped:mask-b-to-100%"
+          >
+            {shown}
+          </blockquote>
+          {onRemove ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={labels?.removeQuote ?? "Remove quote"}
+              data-slot="composer-quote-remove"
+              disabled={disabled}
+              // A press leaves the caret where it is; from the keyboard, focus goes on to the text
+              // rather than away with the button.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                const held =
+                  event.currentTarget.ownerDocument.activeElement ===
+                  event.currentTarget;
+                onRemove();
+                if (held) box.current?.focus("end");
+              }}
+              className="-my-0.5 -me-1.5 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/composer-quote:opacity-100 group-hover/composer-quote:opacity-100 pointer-coarse:opacity-100"
+            >
+              <X aria-hidden />
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Props accepted by `ComposerAttachments`. */
 export interface ComposerAttachmentsProps extends Omit<
   React.ComponentPropsWithRef<"ul">,
@@ -1601,7 +1758,7 @@ export function ComposerInput({
       className={cn(
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty).
-        "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
+        "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:self-start group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
       )}
     >
       <div className="relative min-w-0 group-data-rest/composer:flex-1">
@@ -1680,7 +1837,8 @@ export function ComposerActions({ className, ...props }: ComposerActionsProps) {
     <div
       data-slot="composer-actions"
       className={cn(
-        "flex min-w-0 items-center gap-1 p-1.5",
+        // Held to the card's foot, so + and Send stay in view while the card's height grows.
+        "sticky bottom-0 flex min-w-0 items-center gap-1 p-1.5",
         // At rest its two groups join the text's row: the start before it, the end after it.
         "group-data-rest/composer:contents",
         className,
@@ -1767,8 +1925,15 @@ export interface ComposerMetaProps extends Omit<
   "children"
 > {
   /**
+   * A quiet note at the row's start, on the card's text inset ("AI can make mistakes"). It wraps,
+   * and the rest of the row moves under it when both don't fit.
+   * @default undefined
+   */
+  note?: React.ReactNode;
+  /**
    * Who the message goes to: a picker's trigger (`ComposerMetaButton`) that opens the agents with
-   * the current one checked. @default the root's `target` name, as text
+   * the current one checked. `null` leaves it out (the agent is chosen with `@`).
+   * @default the root's `target` name, as text
    */
   agent?: React.ReactNode;
   /** The model and effort: a `ModelEffortMenu` (`className="h-6 px-1.5"`) or its words. @default undefined */
@@ -1778,11 +1943,18 @@ export interface ComposerMetaProps extends Omit<
 }
 
 /**
- * `ComposerMeta` — agent, model and scope in a quiet 24px row under the card, at its end, apart by
- * a middle dot (the card itself carries no agent tag). Give it as a direct part of `Composer` (not
- * inside your own component, which the root can't see into); the root draws it under the card, at
- * rest too. Show it only to people who can change the agent or
- * the model; leave it out otherwise.
+ * `ComposerMeta` — one quiet row 6px under the card, 12px muted: the note at its start, on the
+ * card's text inset, and agent, model and scope at its end, apart by a middle dot (the card itself
+ * carries no agent tag). Give it as a direct part of `Composer` (not inside your own component,
+ * which the root can't see into); the root draws it under the card, at rest too. Give the agent or
+ * the model only to people who can change them.
+ *
+ * @example
+ * <ComposerMeta
+ *   note="AI can make mistakes"
+ *   agent={null}
+ *   model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
+ * />
  *
  * @example
  * <Composer target={agent}>
@@ -1795,6 +1967,7 @@ export interface ComposerMetaProps extends Omit<
  * </Composer>
  */
 export function ComposerMeta({
+  note,
   agent,
   model,
   scope,
@@ -1802,29 +1975,50 @@ export function ComposerMeta({
   ...props
 }: ComposerMetaProps) {
   const { target } = useComposer("ComposerMeta");
-  const parts = [scope, agent ?? target?.name, model].filter(
-    (part) => part !== undefined && part !== null && part !== false,
-  );
-  if (!parts.length) return null;
+  const parts = [
+    scope,
+    agent === undefined ? target?.name : agent,
+    model,
+  ].filter((part) => part !== undefined && part !== null && part !== false);
+  const said = note !== undefined && note !== null && note !== false;
+  if (!parts.length && !said) return null;
   return (
     <div
       data-slot="composer-meta"
       className={cn(
-        "flex h-6 min-w-0 items-center justify-end gap-1.5 px-3 text-xs text-muted-foreground",
+        // The card's own border, unseen, plus its 14px: both ends stand on the text's inset.
+        "mt-0.5 flex min-h-6 min-w-0 flex-wrap items-start gap-x-3 border-x border-transparent px-3.5 text-xs text-muted-foreground",
         className,
       )}
       {...props}
     >
-      {parts.map((part, index) => (
-        <React.Fragment key={index}>
-          {index ? <span aria-hidden>·</span> : null}
-          {typeof part === "string" ? (
-            <span className="min-w-0 truncate">{part}</span>
-          ) : (
-            part
-          )}
-        </React.Fragment>
-      ))}
+      {said ? (
+        // It takes the row's room, down to 10rem; then what follows goes under it.
+        <div
+          data-slot="composer-meta-note"
+          className="min-w-0 flex-[1_1_10rem] py-1 text-pretty"
+        >
+          {note}
+        </div>
+      ) : null}
+      {parts.length ? (
+        <div
+          data-slot="composer-meta-parts"
+          // A trigger's own 6px goes past the inset, so its words end on it.
+          className="ms-auto -me-1.5 flex min-h-6 max-w-full min-w-0 items-center gap-1.5"
+        >
+          {parts.map((part, index) => (
+            <React.Fragment key={index}>
+              {index ? <span aria-hidden>·</span> : null}
+              {typeof part === "string" ? (
+                <span className="min-w-0 truncate last:pe-1.5">{part}</span>
+              ) : (
+                part
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1990,7 +2184,7 @@ export interface ComposerMentionButtonProps extends Omit<
 
 /**
  * `ComposerMentionButton` — @ in the actions row: opens the input's `@` list at the caret, as
- * typing `@` would, then calls `onClick`. Needs `mentions` on `ComposerInput`.
+ * typing `@` would (pressed again, it closes it), then calls `onClick`. Needs `mentions` on `ComposerInput`.
  *
  * @example
  * <ComposerMentionButton />
@@ -2007,6 +2201,8 @@ export function ComposerMentionButton({
       aria-label={label}
       tooltip={label}
       data-slot="composer-mention"
+      // The caret stays in the text, so a list that is open is still open when the press lands.
+      onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => {
         box.current?.openMentionMenu();
         onClick?.(event);

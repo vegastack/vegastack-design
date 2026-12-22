@@ -254,6 +254,7 @@ import {
 } from "@/components/ui/inline-chip";
 import {
   SuggestionMenu,
+  suggestionMenuControls,
   suggestionMenuKeyDown,
   suggestionMenuOptionId,
   useSuggestionMenuSheet,
@@ -337,6 +338,7 @@ import type {
   MentionKindConfig,
   MentionOption,
   MentionSection,
+  TextEditMentionSubmenu,
   TextEditMentionStatus,
   TextEditAnchor,
   TextEditCollaboration,
@@ -3527,12 +3529,62 @@ interface MentionMenuState {
   results: MentionOption[] | null;
   loading: boolean;
   error: boolean;
+  /** The active row of `mentionRows`. */
   index: number;
+  /** The active row of the submenu that row opened: `null` closed, `-1` open with none active. */
+  sub: number | null;
   rect: DOMRect | null;
   command: (option: MentionOption) => void;
 }
 
 const flatOptions = (results: MentionOption[] | null) => results ?? [];
+
+/** A row of the mention menu: something to mention, or a submenu of them. */
+type MentionRow =
+  | { option: MentionOption; submenu?: undefined }
+  | { submenu: TextEditMentionSubmenu; options: MentionOption[] };
+
+/**
+ * The menu's rows. A bare `@` with `submenus` shows the options with a group of their own, then the
+ * kinds no submenu holds, then a row per submenu; anything typed, or a kind filter, is one flat list.
+ */
+function mentionRows(
+  state: MentionMenuState,
+  submenus: readonly TextEditMentionSubmenu[] | undefined,
+): MentionRow[] {
+  const results = flatOptions(state.results);
+  if (!submenus?.length || state.only || state.query.trim())
+    return results.map((option) => ({ option }));
+  const held = new Set(submenus.flatMap((submenu) => submenu.kinds));
+  return [
+    ...results
+      .filter((option) => option.group || !held.has(option.kind))
+      .map((option) => ({ option })),
+    ...submenus
+      .map((submenu) => ({
+        submenu,
+        options: submenu.kinds.flatMap((kind) =>
+          results.filter((option) => !option.group && option.kind === kind),
+        ),
+      }))
+      .filter((row) => row.options.length > 0),
+  ];
+}
+
+/** What the row at `index` (or row `sub` of its submenu) mentions. */
+function mentionAt(
+  rows: readonly MentionRow[],
+  index: number,
+  sub?: number,
+): MentionOption | undefined {
+  const row = rows[index];
+  if (!row) return undefined;
+  return row.submenu
+    ? sub === undefined
+      ? undefined
+      : row.options[sub]
+    : row.option;
+}
 
 /**
  * How well a label matches the query, lower first: the whole label (0), its start (1), a word's
@@ -3568,7 +3620,7 @@ function groupResults(
   kinds: readonly MentionKindConfig[],
   query = "",
   sections?: readonly MentionSection[],
-  perKind = MENTION_PER_KIND,
+  perKind: (kind: MentionKind) => number = () => MENTION_PER_KIND,
   order: "kinds" | "answer" = "kinds",
 ): MentionOption[] {
   const enabled = new Set(kinds.map((kind) => kind.id));
@@ -3587,7 +3639,7 @@ function groupResults(
         ? `group:${option.group}`
         : `kind:${option.kind}`;
       const run = runs.get(key) ?? [];
-      if (option.group || run.length < perKind) run.push(option);
+      if (option.group || run.length < perKind(option.kind)) run.push(option);
       runs.set(key, run);
     }
     return [...runs.values()].flat();
@@ -3600,7 +3652,7 @@ function groupResults(
   const groups = orderedKinds(kinds).map((kind) =>
     offered
       .filter((option) => !option.group && option.kind === kind.id)
-      .slice(0, perKind),
+      .slice(0, perKind(kind.id)),
   );
   const best = (group: MentionOption[]) =>
     Math.min(...group.map((option) => mentionMatchRank(option.label, query)));
@@ -3636,7 +3688,7 @@ function mentionSection(kind: MentionKind): MentionSection {
 
 /** How long a keystroke waits for the next before the mention search asks. */
 const MENTION_DEBOUNCE_MS = 120;
-/** Rows per kind the menu shows; with a kind filter, that kind shows up to `MENTION_ONLY_ROWS`. */
+/** Rows per kind the menu shows; under a kind filter or in a submenu, up to `MENTION_ONLY_ROWS`. */
 const MENTION_PER_KIND = 5;
 const MENTION_ONLY_ROWS = 20;
 
@@ -3716,12 +3768,14 @@ function MentionFilterHeader({
 
 /**
  * The mention menu's rows: under their own group or their kind's `plural`, each with its kind's
- * icon (as its chip shows it) or its own.
+ * icon (as its chip shows it) or its own; a submenu's rows under it, with headings only when it
+ * holds more than one kind.
  */
 function mentionOptions(
   state: MentionMenuState,
   kinds: readonly MentionKindConfig[],
   sections?: readonly MentionSection[],
+  submenus?: readonly TextEditMentionSubmenu[],
 ): SuggestionMenuOption[] {
   const byId = new Map(kinds.map((kind) => [kind.id, kind]));
   const results = flatOptions(state.results);
@@ -3732,7 +3786,7 @@ function mentionOptions(
       names.set(option.label, (names.get(option.label) ?? 0) + 1);
   // Suggestions are the host's search results, and the host searches only what this person can
   // see: their labels are theirs to read, so no restriction applies here.
-  return results.map((option) => {
+  const drawn = (option: MentionOption): SuggestionMenuOption => {
     const config = byId.get(option.kind);
     const person =
       sections !== undefined &&
@@ -3772,6 +3826,27 @@ function mentionOptions(
             ))}
         </span>
       ),
+    };
+  };
+  return mentionRows(state, submenus).map((row) => {
+    if (!row.submenu) return drawn(row.option);
+    const { label, icon, kinds: held } = row.submenu;
+    const first = held[0]!;
+    return {
+      key: `submenu:${label}`,
+      label,
+      icon: (
+        <span
+          aria-hidden
+          className="flex size-5 shrink-0 items-center justify-center"
+        >
+          {icon ?? mentionKindIcon(byId.get(first), first)}
+        </span>
+      ),
+      options: row.options.map((option) => ({
+        ...drawn(option),
+        ...(held.length > 1 ? {} : { group: undefined }),
+      })),
     };
   });
 }
@@ -4394,6 +4469,8 @@ interface EditorRuntime {
     get: () => MentionMenuState | null;
     set: (next: MentionMenuState | null) => void;
     query: (query: string) => void;
+    /** The open menu's rows now. */
+    rows: () => MentionRow[];
     /** <kbd>Tab</kbd> (`1`) or <kbd>Shift+Tab</kbd> (`-1`): the next kind filter; false when there is none. */
     cycle: (step: 1 | -1) => boolean;
     /** Ask the open menu's query again (after a failed search). */
@@ -4648,6 +4725,7 @@ function mentionBehaviour(runtime: EditorRuntime) {
                 loading: previous ? previous.loading : true,
                 error: previous?.error ?? false,
                 index: previous?.index ?? 0,
+                sub: previous?.query === query ? previous.sub : null,
                 rect: props.clientRect?.() ?? null,
                 command: props.command,
               });
@@ -4661,11 +4739,12 @@ function mentionBehaviour(runtime: EditorRuntime) {
               onKeyDown: ({ event }) => {
                 const state = runtime.mention.get();
                 if (!state) return false;
-                const options = flatOptions(state.results);
+                const rows = runtime.mention.rows();
                 if (event.isComposing || event.keyCode === 229) return false;
-                // Tab steps through the kinds (`@task `), Shift+Tab back.
+                // Tab steps through the kinds (`@task `), Shift+Tab back; in a submenu it picks.
                 if (
                   event.key === "Tab" &&
+                  state.sub === null &&
                   runtime.mention.cycle(event.shiftKey ? -1 : 1)
                 )
                   return true;
@@ -4677,13 +4756,29 @@ function mentionBehaviour(runtime: EditorRuntime) {
                 // While a search is in flight the menu holds ↑ ↓ and Enter: the caret stays put
                 // and Enter never breaks the line.
                 return suggestionMenuKeyDown(event, {
-                  count: options.length,
+                  count: rows.length,
                   activeIndex: state.index,
                   onActiveIndexChange: (index) =>
-                    runtime.mention.set({ ...state, index }),
-                  onSelect: (index) => state.command(options[index]!),
+                    runtime.mention.set({ ...state, index, sub: null }),
+                  onSelect: (index, sub) => {
+                    const option = mentionAt(rows, index, sub);
+                    if (option) state.command(option);
+                  },
                   onClose: () => exitSuggestion(editor.view, MENTION_KEY),
                   holdWhenEmpty: true,
+                  options: rows.map((row, at) => ({
+                    key: String(at),
+                    label: null,
+                    options: row.submenu
+                      ? row.options.map((each) => ({
+                          key: each.id,
+                          label: each.label,
+                        }))
+                      : undefined,
+                  })),
+                  activeSubIndex: state.sub,
+                  onActiveSubIndexChange: (sub) =>
+                    runtime.mention.set({ ...state, sub }),
                 });
               },
             };
@@ -13165,7 +13260,11 @@ export function TextEditEditor({
       askedRef.current = true;
       const { only: filter, query } = mentionFilter(typed, source.kinds);
       const only = filter ?? undefined;
-      const perKind = only ? MENTION_ONLY_ROWS : MENTION_PER_KIND;
+      const held = query.trim()
+        ? undefined
+        : source.submenus?.flatMap((submenu) => submenu.kinds);
+      const perKind = (kind: MentionKind) =>
+        only || held?.includes(kind) ? MENTION_ONLY_ROWS : MENTION_PER_KIND;
       const ofKind = (options: readonly MentionOption[]) =>
         only ? options.filter((option) => option.kind === only) : options;
       const grouped = (options: readonly MentionOption[]) =>
@@ -13199,14 +13298,28 @@ export function TextEditEditor({
           /\s$/.test(typed)
         )
           return true;
-        setMention({
+        const next: MentionMenuState = {
           ...state,
           only: filter,
           results: grouped(options),
           loading,
           error: false,
           index: 0,
-        });
+          sub: null,
+        };
+        // A fresh answer for the same query never closes the submenu someone is in.
+        const was = mentionRows(state, source.submenus)[state.index];
+        const now = mentionRows(next, source.submenus)[state.index];
+        if (
+          state.sub !== null &&
+          was?.submenu &&
+          now?.submenu &&
+          now.submenu.label === was.submenu.label
+        ) {
+          next.index = state.index;
+          next.sub = Math.min(state.sub, now.options.length - 1);
+        }
+        setMention(next);
         return false;
       };
       const hit = mentionAnswers.peek(source, query, only);
@@ -13236,6 +13349,7 @@ export function TextEditEditor({
           loading: true,
           error: false,
           index: 0,
+          sub: null,
         });
       }
       const controller = new AbortController();
@@ -13288,7 +13402,7 @@ export function TextEditEditor({
       if (menuSheetRef.current) {
         // A sheet's search field is the query: the hidden text keeps its `@` as typed.
         setSheetQuery(typed);
-        setMention({ ...state, query: typed, index: 0 });
+        setMention({ ...state, query: typed, index: 0, sub: null });
         runSearch(typed, true);
         return true;
       }
@@ -13388,6 +13502,13 @@ export function TextEditEditor({
             setMention(next);
           },
           query: runSearch,
+          rows: () =>
+            mentionStateRef.current
+              ? mentionRows(
+                  mentionStateRef.current,
+                  callbacks.current.mentions?.submenus,
+                )
+              : [],
           cycle: (step) => setMentionFilter(step),
           retry: () => retryMention(),
           sheet: () => menuSheetRef.current,
@@ -13556,26 +13677,35 @@ export function TextEditEditor({
     !editable || disabled
       ? null
       : slash
-        ? { id: slashListId, count: slash.items.length, index: slash.index }
+        ? {
+            id: slashListId,
+            count: slash.items.length,
+            index: slash.index,
+            sub: null,
+          }
         : mentionMenu
           ? {
               id: mentionListId,
               count: mentionStatus(mentionMenu)
                 ? 0
-                : flatOptions(mentionMenu.results).length,
+                : mentionRows(mentionMenu, mentions?.submenus).length,
               index: mentionMenu.index,
+              sub: mentionMenu.sub,
             }
           : emojiMenu
             ? {
                 id: emojiListId,
                 count: emojiMenu.items.length,
                 index: emojiMenu.index,
+                sub: null,
               }
             : null;
-  const menuControls = openMenu?.id;
+  const menuControls = openMenu
+    ? suggestionMenuControls(openMenu.id, openMenu.index, openMenu.sub)
+    : undefined;
   const menuActive =
     openMenu && openMenu.count > 0
-      ? suggestionMenuOptionId(openMenu.id, openMenu.index)
+      ? suggestionMenuOptionId(openMenu.id, openMenu.index, openMenu.sub)
       : undefined;
   const editorAttributes = React.useMemo(
     () => ({
@@ -14222,7 +14352,14 @@ export function TextEditEditor({
       }
       // The slash and mention menus own Enter, arrows and Escape while open.
       if (SLASH_KEY.getState(view.state)?.active) return false;
-      if (MENTION_KEY.getState(view.state)?.active) return false;
+      if (MENTION_KEY.getState(view.state)?.active) {
+        // The suggestion plugin closes on any Escape: from a submenu, go back to the list first.
+        const menu = mentionStateRef.current;
+        if (event.key !== "Escape" || !menu || menu.sub === null) return false;
+        event.stopPropagation();
+        setMention({ ...menu, sub: null });
+        return true;
+      }
       if (EMOJI_KEY.getState(view.state)?.active) return false;
       const mod = event.metaKey || event.ctrlKey;
       // In a code block (a diagram's source too), ⌘Enter leaves it — a diagram for its preview —
@@ -15134,7 +15271,22 @@ export function TextEditEditor({
           Math.max(0, $from.parentOffset - 1),
           $from.parentOffset,
         );
-        const text = !before || /[\s([{]/.test(before) ? "@" : " @";
+        // Pressed again, it closes the menu it opened.
+        if (MENTION_KEY.getState(ed.state)?.active) {
+          exitSuggestion(ed.view, MENTION_KEY);
+          ed.commands.focus();
+          return;
+        }
+        // An "@" standing alone at the caret (its menu was closed) opens again instead of a second
+        // one: taken out first, since a closed menu stays closed for the "@" it was closed on.
+        const alone = $from.parent.textBetween(
+          Math.max(0, $from.parentOffset - 2),
+          $from.parentOffset,
+        );
+        const stands = /^(?:@|[\s([{]@)$/.test(alone);
+        if (stands && ed.state.selection.empty)
+          ed.commands.deleteRange({ from: $from.pos - 1, to: $from.pos });
+        const text = stands || !before || /[\s([{]/.test(before) ? "@" : " @";
         ed.chain().focus().insertContent({ type: "text", text }).run();
       },
       pendingUploads: () => uploadsRef.current.size,
@@ -15503,7 +15655,7 @@ export function TextEditEditor({
           query={sheetQuery}
           onQueryChange={(query) => {
             setSheetQuery(query);
-            setMention({ ...mentionMenu, query, index: 0 });
+            setMention({ ...mentionMenu, query, index: 0, sub: null });
             runSearch(query, true);
           }}
           onClose={() => {
@@ -15517,6 +15669,7 @@ export function TextEditEditor({
             mentionMenu,
             mentions?.kinds ?? [],
             mentions?.sections,
+            mentions?.submenus,
           )}
           header={(() => {
             const kind = mentions?.kinds.find(
@@ -15540,10 +15693,24 @@ export function TextEditEditor({
           emptyMessage="No matches"
           loading={mentionMenu.loading}
           activeIndex={mentionMenu.index}
-          onActiveIndexChange={(index) => setMention({ ...mentionMenu, index })}
-          onSelect={(index) =>
-            mentionMenu.command(flatOptions(mentionMenu.results)[index]!)
-          }
+          // From the latest state: the pointer may close a submenu and move on in one event.
+          onActiveIndexChange={(index) => {
+            const state = mentionStateRef.current;
+            if (state) setMention({ ...state, index });
+          }}
+          activeSubIndex={mentionMenu.sub}
+          onActiveSubIndexChange={(sub) => {
+            const state = mentionStateRef.current;
+            if (state) setMention({ ...state, sub });
+          }}
+          onSelect={(index, sub) => {
+            const option = mentionAt(
+              mentionRows(mentionMenu, mentions?.submenus),
+              index,
+              sub,
+            );
+            if (option) mentionMenu.command(option);
+          }}
         />
       ) : null}
       {emojiMenu && editable ? (

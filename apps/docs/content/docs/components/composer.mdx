@@ -81,8 +81,8 @@ import {
 ```
 
 `Composer` is the card, and it owns the turn: the text, the send, Stop, the files and the drop.
-The parts only lay the card out, top to bottom: a `ComposerNotice` on the top edge, the files
-(`ComposerAttachments`), the text (`ComposerInput`) and the actions row
+The parts only lay the card out, top to bottom: a `ComposerNotice` on the top edge, what the message
+quotes (`ComposerQuote`), the files (`ComposerAttachments`), the text (`ComposerInput`) and the actions row
 (`ComposerActions`): + first, then a mode that is on (Plan), the mic and Send at the end. The card
 carries no agent tag: the thread's agent is `target`, first among the agents in the `@` list, and
 agent, model and scope sit in a quiet row under the card (`ComposerMeta`), shown only to people who
@@ -136,9 +136,10 @@ appears. Never animate bubbles loaded from history.
 
 With `rest`, a card that nothing in it has focus and that holds nothing to keep in view rests at
 one 48px capsule: +, the hint, the mic and Send. 1px border + 7px + a 32px control + 7px + 1px makes
-48, so the 24px corner draws a capsule and the circles inside sit 8px in, concentric. Focus, a click
-anywhere on it or a key the host sends to the box grows it back into the card (MOT-13): its height
-eases between the two on `duration-layout ease-enter`, at once under reduced motion. `ComposerMeta`
+48, so the 24px corner draws a capsule and the circles inside sit 8px in, concentric. Focus, a click anywhere on it or a key the host sends to the box grows it back into the card (MOT-13): its height
+eases between the two on `duration-quick ease-enter`, and the text glides on the same motion from
+beside + to the card's own inset while the buttons hold the card's foot. Under reduced motion, and in
+a browser that can't ease to `auto` (`interpolate-size`), it changes at once. `ComposerMeta`
 stays under it either way.
 
 - **Empty:** `restPlaceholder` ("Reply to William…"), else `placeholder`.
@@ -146,7 +147,7 @@ stays under it either way.
   it can go without opening the card.
 - **While the agent works:** Stop stays; say "Add to this while it works" in `restPlaceholder` and
   `workingPlaceholder`. No strip and no second Stop.
-- **It stays open** while it has files or chips, a notice, steers, an error, a menu open from one of
+- **It stays open** while it has a quote, files or chips, a notice, steers, an error, a menu open from one of
   its controls, or anything marked `data-composer-hold` (a mode that is on), and with `holdOpen`.
   The card reads these from its parts before it renders, so a server-rendered card starts in the right
   shape; a notice drawn inside your own component is hidden from it, so pass `holdOpen` with it.
@@ -161,9 +162,10 @@ caret and the draft never move.
 
 There is no agent tag in the card. Pass the thread's agent as `target`: typing `@` (or
 `ComposerMentionButton`) lists it first among the agents, whenever the query is empty or in its
-name. Agent, model and scope sit in `ComposerMeta`, a quiet 24px row of muted 12px words under the
-card at its end, apart by a middle dot: `agent` (a picker's trigger, a `ComposerMetaButton`, which
-opens the agents with the current one checked; the `target`'s name as text when none is given),
+name. Agent, model and scope sit in `ComposerMeta`, a quiet row of muted 12px words 6px under the card, 24px on
+one line. `note` stands at its start, in line with the text in the card ("AI can make mistakes"); the rest stand at its end, apart by a middle dot, and drop to a second line when
+both can't fit: `agent` (a picker's trigger, a `ComposerMetaButton`, which
+opens the agents with the current one checked; the `target`'s name as text when none is given, nothing with `agent={null}`),
 `model` (a `ModelEffortMenu` with `className="h-6 px-1.5"`) and `scope` (what the thread is about).
 Give it as a direct part of `Composer` (the root can't see into your own component); it draws under the card, at rest too. Show it only to
 people who can change the agent or the model, and leave it out otherwise.
@@ -226,6 +228,18 @@ once and the spinner is a still `…`.
   name="composerStates"
   file="components/preview/composer.tsx"
 />
+
+### A quote
+
+`ComposerQuote` is what the message quotes: a block inside the card, above the text, behind a 2px
+rule. It wraps at the card's width and shows three lines, the third fading out when there is more.
+Its ✕ is level with the first line, however many there are, and the words wrap clear
+of it; it shows on hover and focus, and always on touch. Give it as a direct part of `Composer`, before
+`ComposerAttachments`; the card stays open while it is there. A screen reader hears "Quote from Quote
+check", then the words. Removing it by keyboard puts the caret back in the text. It replaces
+`QuotedReplyChip`, which stays until your app has moved.
+
+<ComponentPreview name="composerQuote" file="components/preview/composer.tsx" />
 
 ### Files, chips and drag-over
 
@@ -549,8 +563,15 @@ hint invites adding to the work).
   name="ComposerLabels"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerQuoteProps"
+/>
+
 ## Accessibility
 
+- `ComposerQuote` is a group named "Quote from …" (`labels.quote`) around a `blockquote`; its ✕ is a
+  button named "Remove quote" (`labels.removeQuote`), in the Tab order while hidden.
 - The text is a textbox named by `labels.message`, described by the error.
 - `ComposerMeta`'s agent is a named button opening the agents; its focus cue is the system's
   background tint, never a ring (FOC-13).

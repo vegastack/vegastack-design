@@ -47,8 +47,12 @@ their own because there is nothing to choose: you get them by adding the compone
   `presentation="auto"` opens a bottom `Drawer` with its own search field (`query`,
   `onQueryChange`, `onClose`) on a coarse pointer or a window under 640px, and
   `useSuggestionMenuSheet(presentation)` tells the editor when it does; an option's
-  `descriptionShown: "active"` shows its description on the highlighted row only. It arrives with
-  either editor.
+  `descriptionShown: "active"` shows its description on the highlighted row only. A row with
+  `options` opens a submenu, one level deep: beside the list, or in its place in the sheet and in a
+  window under 640px. The editor holds the open submenu's row as `activeSubIndex` beside
+  `activeIndex`, hands both and `options` to `suggestionMenuKeyDown`, points
+  `aria-activedescendant` at `suggestionMenuOptionId(listId, index, subIndex)` and `aria-controls` at
+  `suggestionMenuControls(listId, index, subIndex)`. It arrives with either editor.
 - **`@vegastack/person-avatar`** — `PersonAvatar` and the `Person` shape: the one way a person is
   drawn — their photo, else their initials (its `personInitials` rule) on their own `hue`, else on
   the muted fallback. An agent (`kind: "agent"`) is a bot on the purple hue, and keeps a purple

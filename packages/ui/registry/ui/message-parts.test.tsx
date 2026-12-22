@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { Button } from "./button";
 import { Message, MessageContent } from "./message";
@@ -13,6 +13,7 @@ import {
   MessageStatus,
   MessageVersionSwitch,
   MessageParts,
+  ReplyRow,
   type ChatMessageLike,
 } from "./message-parts";
 import type { ChatToolPart } from "./work-log";
@@ -72,6 +73,45 @@ test("actions show on hover or focus and hold their place while hidden", async (
   (page.getByRole("button", { name: "Copy" }).element() as HTMLElement).focus();
   await vi.waitFor(() => expect(getComputedStyle(row).opacity).toBe("1"));
   expect(row.getBoundingClientRect().height).toBe(height);
+});
+
+test("an older reply's row is reached by Tab, whole and inside an item that clips, and moves nothing", async () => {
+  const screen = await render(
+    <div>
+      <button type="button">Before</button>
+      <div data-testid="item" className="-mx-1.5 -mb-8.5 overflow-clip px-1.5">
+        <Message>
+          <MessageContent>
+            <p>An older answer.</p>
+            <ReplyRow
+              reveal="hover"
+              text="An older answer."
+              onRetry={() => {}}
+              time="09:12"
+            />
+          </MessageContent>
+        </Message>
+      </div>
+      <p data-testid="next" className="mt-10">
+        The next turn.
+      </p>
+    </div>,
+  );
+  const row = slot(screen.container, "reply-row")!;
+  const next = page.getByTestId("next").element();
+  const at = next.getBoundingClientRect().top;
+  expect(getComputedStyle(row).opacity).toBe("0");
+  (
+    page.getByRole("button", { name: "Before" }).element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Copy");
+  await vi.waitFor(() => expect(getComputedStyle(row).opacity).toBe("1"));
+  const item = page.getByTestId("item").element().getBoundingClientRect();
+  const box = row.getBoundingClientRect();
+  expect(box.left).toBeGreaterThanOrEqual(item.left);
+  expect(box.bottom).toBeLessThanOrEqual(item.bottom);
+  expect(next.getBoundingClientRect().top).toBe(at);
 });
 
 test("the version switch needs two versions and stops at each end", async () => {

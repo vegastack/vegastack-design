@@ -104,7 +104,8 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
 - A picture on a space, project, collection or product is `Cover` (`shape` `tile · band`, `src`, `hue`
   - `seed`, `art`): one crop, no words on it, no hover movement.
 - Glass is only for floating chrome. Desktop windows use `surface-glass`; the phone-width
-  bottom bar and what floats beside it use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
+  bottom bar and what floats beside it, and a thread's jump button at every width, use
+  `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
   a web page never uses a `backdrop-blur-*` "glass".
 - Content under a floating header fades: `scroll-edge-t` (sideways strips: `scroll-edge-x`). Never a
   hard line under a header.

@@ -65,12 +65,19 @@ function AgentHeader({ name = "Assistant" }: { name?: string }): ReactNode {
   );
 }
 
-function Actions({ reveal }: { reveal?: "hover" | "always" }): ReactNode {
+function Actions({
+  reveal,
+  time,
+}: {
+  reveal?: "hover" | "always";
+  time?: string;
+}): ReactNode {
   // The reply's one row: Copy · Try again · 👍 · 👎 · ⋯ (Quote, React, Add to page, who answered).
   const [rating, setRating] = useState<ReplyRating>(null);
   return (
     <ReplyRow
       reveal={reveal}
+      time={time}
       text={ANSWER}
       onRetry={() => {}}
       rating={rating}
@@ -1036,28 +1043,33 @@ export function messagePartsTurnError(): ReactNode {
   );
 }
 
+/** The gap a list with 40px between turns keeps, and the room its clipped items leave (see the docs). */
+const TURNS =
+  "flex w-full max-w-170 flex-col [&>*+*]:mt-10 [&>*]:-mx-1.5 [&>*]:w-auto [&>*]:overflow-clip [&>*]:px-1.5";
+
+/**
+ * One row per reply, on its last message. An older reply's shows on hover and focus inside the gap
+ * between turns, its place kept; the latest answer's stays in view; under your own message the time
+ * comes first; a reader who may only read gets Copy alone.
+ */
 export function messagePartsReplyRow(): ReactNode {
-  // One row per reply, on its last message: the latest answer's in view; an older reply's shows on
-  // hover inside the turn gap (no row reserved); a reader who may only read gets Copy alone.
   return (
-    <Wrapper className="items-start justify-start">
-      <div className="flex w-full max-w-170 flex-col gap-10">
-        <Message>
+    <Wrapper className="items-start justify-start bg-background">
+      <div className={TURNS}>
+        <Message className="-mb-8.5">
           <MessageContent>
-            <p>An older answer: hover it for its row.</p>
-            <Actions reveal="hover" />
+            <p>An older answer: hover it, or tab to it, for its row.</p>
+            <Actions reveal="hover" time="09:12" />
           </MessageContent>
         </Message>
+        <div className="group/thread-reply flex flex-col items-end">
+          <MessageBubble>And line 7?</MessageBubble>
+          <ReplyRow align="end" time="09:20" text="And line 7?" />
+        </div>
         <Message>
           <MessageContent>
             <p>The latest answer keeps its row in view.</p>
-            <Actions />
-          </MessageContent>
-        </Message>
-        <Message>
-          <MessageContent>
-            <p>A reader who may not act sees Copy alone.</p>
-            <ReplyRow text="A reader who may not act sees Copy alone." />
+            <Actions time="09:21" />
           </MessageContent>
         </Message>
         <Message>

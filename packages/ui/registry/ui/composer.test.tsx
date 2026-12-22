@@ -14,6 +14,7 @@ import {
   ComposerInput,
   ComposerMentionButton,
   ComposerNotice,
+  ComposerQuote,
   ComposerSubmit,
   type ComposerHandle,
   type ComposerInputProps,
@@ -43,6 +44,7 @@ type FullProps = Omit<ComposerProps, "children"> &
     addMenu?: React.ReactNode;
     chips?: React.ReactNode;
     notice?: React.ReactNode;
+    quote?: React.ReactNode;
     agent?: React.ReactNode;
     mention?: boolean;
   };
@@ -58,6 +60,7 @@ function Full({
   addMenu,
   chips,
   notice,
+  quote,
   agent,
   mention = false,
   ...props
@@ -65,6 +68,7 @@ function Full({
   return (
     <Composer rest={rest} {...props}>
       {notice}
+      {quote}
       <ComposerAttachments>{chips}</ComposerAttachments>
       <ComposerInput
         placeholder={placeholder}
@@ -603,4 +607,62 @@ test("a steer shows a restricted mention only as its kind, in its text and its T
   expect(steer.outerHTML).not.toMatch(
     /Secret plan|Board plan|\bt9\b|mention:\/\//,
   );
+});
+
+test("a quote says it is one, holds a resting card open, and its ✕ takes it off and leaves the caret in the text", async () => {
+  const onSubmit = vi.fn();
+  function Quoting() {
+    const [on, setOn] = React.useState(true);
+    return (
+      <Full
+        rest
+        onSubmit={onSubmit}
+        quote={
+          on ? (
+            <ComposerQuote
+              author="Quote check"
+              text="After 12% off the margin is 21.4%, above the 18% floor."
+              onRemove={() => setOn(false)}
+            />
+          ) : null
+        }
+      />
+    );
+  }
+  await render(<Quoting />);
+  const quote = page.getByRole("group", { name: "Quote from Quote check" });
+  await expect.element(quote).toHaveTextContent("above the 18% floor.");
+  expect(
+    document
+      .querySelector("[data-slot=composer-box]")!
+      .hasAttribute("data-rest"),
+  ).toBe(false);
+  // By keyboard: the hidden ✕ is in the Tab order, and removing never drops the focus.
+  const remove = page.getByRole("button", { name: "Remove quote" });
+  (remove.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(quote).not.toBeInTheDocument();
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("the handle never types a second @: pressed again it closes the menu, and then opens the same @", async () => {
+  const handle = React.createRef<ComposerHandle>();
+  await mount({
+    handleRef: handle,
+    mentions: {
+      kinds: [{ id: "agent", noun: "Agent", plural: "Agents", order: 0 }],
+      search: async () => [{ kind: "agent", id: "a1", label: "BOQ processor" }],
+    },
+  });
+  const menu = () => document.querySelector('[data-slot="suggestion-menu"]');
+  handle.current!.openMentionMenu();
+  await vi.waitFor(() => expect(menu()).not.toBeNull());
+  handle.current!.openMentionMenu();
+  await vi.waitFor(() => expect(menu()).toBeNull());
+  handle.current!.openMentionMenu();
+  await vi.waitFor(() => expect(menu()).not.toBeNull());
+  expect(box().element().textContent).toBe("@");
 });

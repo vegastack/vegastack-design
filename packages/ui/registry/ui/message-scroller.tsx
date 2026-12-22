@@ -94,7 +94,7 @@ function MessageScrollerButton({
   className,
   children,
   render,
-  variant = "secondary",
+  variant = "ghost",
   size = "icon-sm",
   behavior = "smooth",
   ...props
@@ -105,6 +105,9 @@ function MessageScrollerButton({
   // asks for `smooth` explicitly outranks the `scroll-behavior` property — so the one place the
   // preference can be honoured is here, and it overrides whatever the consumer passed.
   const prefersReducedMotion = usePrefersReducedMotion();
+  // The one glass on a page (`surface-chrome`): it floats over running text of any colour, so it
+  // blurs what is behind it. Ghost, because a variant with a fill of its own would paint over that.
+  // At the end it is gone, so it never covers the last line.
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -114,7 +117,7 @@ function MessageScrollerButton({
       direction={direction}
       behavior={prefersReducedMotion ? "auto" : behavior}
       className={cn(
-        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border border-popover-border bg-popover text-foreground shadow-md surface-popup transition-[translate,scale,opacity] duration-state state-layer hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
+        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border border-glass-edge text-glass-ink shadow-floating surface-chrome transition-[translate,scale,opacity] duration-state hover:text-glass-ink [&_svg:not([class*='text-']):not([data-icon-tone])]:text-current data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
         className,
       )}
       render={render ?? <Button variant={variant} size={size} />}

@@ -1569,6 +1569,71 @@ test("mentions: `@task ` and Tab narrow the menu to one kind, shown as a chip; i
   expect(mentionMenu()).not.toBeNull();
 });
 
+test("mentions: `submenus` open from the bare @, Escape goes back one level at a time, and typing is one flat list", async () => {
+  clearMentionCache();
+  const search = vi.fn(async (query: string): Promise<MentionOption[]> =>
+    [
+      { kind: "agent", id: "a0", label: "Scout", group: "Recent" },
+      { kind: "user", id: "u1", label: "Asha Rao" },
+      { kind: "user", id: "u2", label: "Priya Nair" },
+      { kind: "agent", id: "a1", label: "Quote check" },
+    ].filter((option) =>
+      option.label.toLowerCase().includes(query.toLowerCase()),
+    ),
+  );
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    mentions: {
+      kinds: mentionKinds("user", "agent", "task"),
+      search,
+      submenus: [
+        { label: "Agents", kinds: ["agent"] },
+        { label: "People", kinds: ["user"] },
+        { label: "Tasks", kinds: ["task"] },
+      ],
+    },
+    onValueChange,
+  });
+  const surface = screen.getByRole("textbox", { name: "Notes" });
+  await surface.click();
+  await userEvent.keyboard("@");
+  const words = (slot: string) =>
+    [...document.querySelectorAll(`[data-slot="${slot}"]`)].flatMap((list) =>
+      [
+        ...list.querySelectorAll(
+          ':scope > * [data-slot="suggestion-menu-label"], :scope > [data-slot="suggestion-menu-option"] [data-slot="suggestion-menu-label"]',
+        ),
+      ].map((each) => each.textContent),
+    );
+  // Recent stays in the list, then a row per submenu; an empty one (Tasks) is not offered.
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu")).toEqual(["Scout", "Agents", "People"]),
+  );
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu-sub")).toEqual(["Asha Rao", "Priya Nair"]),
+  );
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="suggestion-menu-sub"]'),
+    ).toBeNull(),
+  );
+  expect(mentionMenu()).not.toBeNull();
+  await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "[@Priya Nair](mention://user/u2)",
+    ),
+  );
+  await userEvent.keyboard(" @a");
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu")).toEqual(["Asha Rao", "Priya Nair"]),
+  );
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(mentionMenu()).toBeNull());
+});
+
 test("mentions: a failed search says so with Retry; Retry (or Enter) asks again", async () => {
   clearMentionCache();
   let fail = true;

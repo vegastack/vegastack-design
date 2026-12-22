@@ -179,6 +179,16 @@ export interface MentionOption {
  */
 export type MentionSection = "people" | "agents" | "records";
 
+/** One row of the `@` menu that opens a submenu (`TextEditMentions.submenus`). */
+export interface TextEditMentionSubmenu {
+  /** Its words: "Agents", "People", "Pages and records". */
+  label: string;
+  /** The kinds it holds; more than one, and each has its own heading inside. */
+  kinds: readonly MentionKind[];
+  /** Its icon. @default undefined — its first kind's icon */
+  icon?: React.ReactNode;
+}
+
 /** What `TextEditMentions.search` is asked with besides the query. */
 export interface TextEditMentionSearchOptions {
   /** Aborts once no menu waits for this answer any more. */
@@ -266,6 +276,15 @@ export interface TextEditMentions {
    * @default "kinds"
    */
   order?: "kinds" | "answer";
+  /**
+   * Before anything is typed, the kinds that each open from one row, in this order, under the
+   * options that carry a `group` of their own ("Recent"): "Agents ›", "People ›", "Pages and
+   * records ›". A submenu shows up to twenty of a kind; one with nothing in it is not shown, and a
+   * kind in none of them stays in the list. As soon as something is typed (or a kind filter is on)
+   * the menu is one flat list under group headings.
+   * @default undefined — every kind in the list
+   */
+  submenus?: readonly TextEditMentionSubmenu[];
 }
 
 /** What an image upload resolves to: the image's final URL (and optional alt text and size). */
@@ -628,8 +647,8 @@ export interface TextEditHandle {
   pendingUploads: () => number;
   /**
    * Type `@` at the caret and focus the editor, which opens the mention menu; a space goes first
-   * when the caret follows a word, since `@` starts a mention only after a space. Needs `mentions`;
-   * mounts the editor first when it is not in yet.
+   * when the caret follows a word, since `@` starts a mention only after a space. While the menu
+   * is open it closes it, and an `@` already at the caret is used again. Needs `mentions`; mounts the editor first when it is not in yet.
    */
   openMentionMenu: () => void;
   /**

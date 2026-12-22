@@ -26,6 +26,7 @@ import {
   ComposerMeta,
   ComposerMetaButton,
   ComposerNotice,
+  ComposerQuote,
   ComposerSubmit,
   ComposerMic,
   type ComposerHandle,
@@ -315,6 +316,8 @@ function Composer({
   agentName,
   pickerOpen,
   notice,
+  quote,
+  note,
   chips,
   start,
   ring = false,
@@ -330,6 +333,10 @@ function Composer({
   agentName?: string;
   pickerOpen?: boolean;
   notice?: ReactNode;
+  /** What the message quotes, above the text. */
+  quote?: ReactNode;
+  /** At the start of the row under the card. */
+  note?: ReactNode;
   chips?: ReactNode;
   /** After + in the actions row: a mode that is on (Plan). */
   start?: ReactNode;
@@ -345,6 +352,7 @@ function Composer({
       {...props}
     >
       {notice}
+      {quote}
       <ComposerAttachments>{chips}</ComposerAttachments>
       <ComposerInput
         placeholder={placeholder}
@@ -367,7 +375,9 @@ function Composer({
       {/* A direct part of the root, so it draws under the card. */}
       {agent ? (
         <ComposerMeta
-          agent={<Agent name={agentName} open={pickerOpen} />}
+          note={note}
+          // With a note the row stays short: the note names the agent.
+          agent={note ? null : <Agent name={agentName} open={pickerOpen} />}
           model={<Model className="h-6 px-1.5" />}
         />
       ) : null}
@@ -628,6 +638,45 @@ const FILES = UPLOADING;
 
 const ATT_TEXT =
   "Compare these with the lobby concept and add anything off to the snag list";
+
+export function composerQuote(): ReactNode {
+  const [long, setLong] = useState(true);
+  const [short, setShort] = useState(true);
+  return (
+    <Wrapper className="flex-col items-center gap-8">
+      <div className="w-full max-w-xl">
+        <Composer
+          placeholder="Ask Quote check anything…"
+          note="AI can make mistakes"
+          quote={
+            long ? (
+              <ComposerQuote
+                author="Quote check"
+                text="Yes. After 12% off the margin is 21.4%, above the 18% floor, so Q-212 can go out as it is. Line 2 uses the ₹1,980 Priya agreed on the call, not the ₹2,040 in Price list v7. If Rohit asks for 15% it still clears the floor at 18.6%, but only while the Halo pendants stay at 24; below 20 they lose the volume price and the margin drops to 16.9%."
+                onRemove={() => setLong(false)}
+              />
+            ) : null
+          }
+        />
+      </div>
+      <div className="w-full max-w-xl">
+        <Composer
+          defaultValue="Which call was that?"
+          note="AI can make mistakes"
+          quote={
+            short ? (
+              <ComposerQuote
+                author="Quote check"
+                text="Line 2 uses the ₹1,980 Priya agreed on the call."
+                onRemove={() => setShort(false)}
+              />
+            ) : null
+          }
+        />
+      </div>
+    </Wrapper>
+  );
+}
 
 export function composerAttachments(): ReactNode {
   function Demo(): ReactNode {

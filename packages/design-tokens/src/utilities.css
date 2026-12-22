@@ -2622,7 +2622,8 @@
  * (tooling/contrast-check.mjs §9b), so secondary text is `text-glass-ink-muted`, never
  * `text-muted-foreground`. Its edge is `border-glass-edge` on the side that meets the page. Solid
  * under Reduce Transparency and Increase Contrast, where the browser has no blur, and in forced
- * colours. Never on a page, a card, a dialog or a menu, and never on desktop-width chrome.
+ * colours. Never on a page, a card, a dialog or a menu; at desktop width only a
+ * thread's jump button wears it (operator, chat polish, 22-12-2026).
  * ------------------------------------------------------------------------------------------- */
 @utility surface-chrome {
   background-color: var(--glass-solid);
