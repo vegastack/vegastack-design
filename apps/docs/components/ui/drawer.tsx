@@ -1,4 +1,4 @@
-// @vegastack drawer@0.185.0 sha256-JCS7xn6WVzD/FoSIr1K2lMkj+EulJ04epfmUDbw+pnQ=
+// @vegastack drawer@0.185.0 sha256-q65F06Pr61x6jC79KHj8A+R1UAJg+6f1wf8DWtbgYo0=
 
 "use client";
 
@@ -589,6 +589,9 @@ function DrawerBody({
       data-slot="drawer-body"
       className={cn(
         "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
+        // With no footer under it, the last field stands clear of the panel's edge and, on a phone,
+        // of the home indicator.
+        "[&:not(:has(~[data-slot=drawer-footer]))]:pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
         BODY_GAP[gap],
         className,
       )}

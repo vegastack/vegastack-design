@@ -4039,7 +4039,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.185.0",
-        "integrity": "sha256-JCS7xn6WVzD/FoSIr1K2lMkj+EulJ04epfmUDbw+pnQ="
+        "integrity": "sha256-q65F06Pr61x6jC79KHj8A+R1UAJg+6f1wf8DWtbgYo0="
       }
     },
     {
