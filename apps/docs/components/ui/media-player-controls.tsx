@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.185.0 sha256-qeQFc5J+qK34WVjZ1UrwnmM90TSrqmRa4sSxIIl62sc=
+// @vegastack media-player-controls@0.185.0 sha256-HZWa0kcfeoo68rQvlpLgfBPsfMIBXODm89+ZcjPqc30=
 
 "use client";
 
@@ -138,11 +138,11 @@ const MEDIA_SUBMENU_RADIO_ITEM_CLASS =
  * light-ink.
  *
  * The buttons are plain `Button variant="ghost" size="icon-*"` (rounded squares, `rounded-icon`; circles over video, `rounded-capsule`; D16 — there is
- * no `glass` variant). Their REST ink is inherited: upstream's `ghost` sets no colour of its own, so
- * it picks up the container's `text-media-foreground`. Their HOVER and PRESSED steps have to be
- * named here, because upstream's `ghost` hovers to `bg-muted`/`text-foreground` — theme tokens that
- * flip with the page and put near-black ink on a light wash over a video in light theme, which is
- * exactly the D16 / B4-01 defect `--media-*` exists to prevent.
+ * no `glass` variant). `ghost` paints its icons `muted-foreground` at rest and its label and icons
+ * `foreground` on hover and while open: page inks, near-black on the scrim in the light theme. So the
+ * two ink tokens themselves are the media ink in here, which covers every state and every part inside.
+ * The menus and tooltips the controls open are portalled out and keep the page's own. The HOVER and
+ * PRESSED fills are named, because the page's are too faint on the scrim.
  *
  * Batch 7c of the shadcn reset replaced three declarations here — `[--btn-tint]`,
  * `[--btn-soft-hover]` and `[--btn-soft-active]` — with the classes below. Those were the
@@ -151,11 +151,11 @@ const MEDIA_SUBMENU_RADIO_ITEM_CLASS =
  * hovering to page ink over video ever since.
  */
 const MEDIA_OVERLAY_CHROME_CLASS = cn(
-  "text-media-foreground",
+  "text-media-foreground [--foreground:var(--media-foreground)] [--muted-foreground:var(--media-foreground)]",
   // Pins keep their own fills (a comment pin is the accent, a reaction pin a light bubble).
-  "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10 [&_button:not([data-media-marker])]:hover:text-media-foreground",
-  "[&_button:not([data-media-marker])]:active:bg-media-foreground/15 [&_button:not([data-media-marker])]:active:text-media-foreground",
-  "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15 [&_button:not([data-media-marker])]:aria-expanded:text-media-foreground",
+  "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10",
+  "[&_button:not([data-media-marker])]:active:bg-media-foreground/15",
+  "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15",
 );
 
 /**

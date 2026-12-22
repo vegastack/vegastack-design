@@ -63,8 +63,8 @@ bar: the host's `barStart` (play and the time), "3 selected", Discard and Confir
 may read the suggestions but not confirm them: no picks, no Select all and no bar.
 
 A row the viewer can't confirm though they can confirm others is `locked`: no checkbox, and out of the
-count and of Select all; say why in its `detail`. Below 640px `trailing` is hidden, or with
-`narrowTrailing="below"` drawn under the title.
+count and of Select all; say why in its `detail`. Titles wrap, never cut. Below 640px
+`trailing` stands under the title; `narrowTrailing="hidden"` leaves it out.
 
 <ComponentPreview
   name="reviewBlockList"
@@ -73,8 +73,8 @@ count and of Select all; say why in its `detail`. Below 640px `trailing` is hidd
 
 ### Rows that can't be picked
 
-`locked` on an item keeps it in the list to be read: no tick, and Apply never counts it. With
-`narrowTrailing="below"` a row's trailing control moves under its title below 640px instead of hiding.
+`locked` on an item keeps it in the list to be read: no tick, and Apply never counts it. A
+row's trailing control moves under its title below 640px.
 
 <ComponentPreview
   name="reviewBlockLocked"

@@ -1,4 +1,4 @@
-// @vegastack review-block@0.185.0 sha256-prICqXQeHe/2haLNs1fSw8ZJ5tKr5EHJX2Qy090CDHs=
+// @vegastack review-block@0.185.0 sha256-DW5SMXCGSdxSaGzhI52PJ+S1dBjKnNCLi5k5v3j7slg=
 
 "use client";
 
@@ -119,7 +119,7 @@ export interface ReviewBlockProps extends Omit<
   layout?: "card" | "list";
   /**
    * Where a list row's `trailing` goes below 640px: `hidden`, or `below` on a line of its own under
-   * the title. @default "hidden"
+   * the title. @default "below"
    */
   narrowTrailing?: "hidden" | "below";
   /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
@@ -149,7 +149,7 @@ function WarningGlyph() {
   return (
     <TriangleAlert
       aria-hidden
-      className="size-3.5 shrink-0 text-tag-orange-text"
+      className="mt-0.75 size-3.5 shrink-0 text-tag-orange-text"
     />
   );
 }
@@ -442,7 +442,7 @@ function ReviewList({
   onRetry,
   barStart,
   canApply = true,
-  narrowTrailing = "hidden",
+  narrowTrailing = "below",
   className,
   ...props
 }: ReviewListProps) {
@@ -483,10 +483,10 @@ function ReviewList({
       data-review-state={state}
       aria-labelledby={headingId}
       aria-busy={applying || undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("@container/review flex min-w-0 flex-col", className)}
       {...props}
     >
-      <div className="mb-1 flex h-7 items-center gap-2 text-sm">
+      <div className="mb-1 flex min-h-7 items-center gap-2 text-sm">
         <h3
           id={headingId}
           ref={headingRef}
@@ -560,8 +560,9 @@ function ReviewList({
                 </span>
               ) : null}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex min-w-0 items-center gap-1.5 text-sm">
-                  <span className="truncate">{item.title}</span>
+                {/* Whole: a person reads what they confirm. */}
+                <span className="flex min-w-0 items-start gap-1.5 text-sm">
+                  <span className="min-w-0 wrap-break-word">{item.title}</span>
                   {item.warning ? <WarningGlyph /> : null}
                 </span>
                 {item.detail ? (
@@ -613,32 +614,40 @@ function ReviewList({
       {!acting ? null : (
         <div
           data-slot="review-block-bar"
-          className="sticky bottom-3 z-10 mt-4 flex h-14 items-center gap-3 rounded-capsule capsule-scope bg-background px-2 shadow-composer"
+          // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
+          // no second row, so there the bar takes the card's corner.
+          className="sticky bottom-3 z-10 mt-4 flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0"
         >
-          {barStart}
-          <span className="flex-1" />
-          <span className="text-small text-muted-foreground tabular-nums">
+          {barStart != null ? (
+            <div className="me-auto flex min-w-0 items-center gap-3">
+              {barStart}
+            </div>
+          ) : null}
+          {/* The header counts too, so a narrow bar leaves it out. */}
+          <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
             {picked.size} selected
           </span>
-          <Button
-            data-action="discard"
-            variant="ghost"
-            size="sm"
-            disabled={applying}
-            onClick={onDiscard}
-          >
-            Discard
-          </Button>
-          <Button
-            ref={applyRef}
-            data-action="apply"
-            size="sm"
-            loading={applying}
-            disabled={applying || picked.size === 0}
-            onClick={onApply}
-          >
-            {applyLabel}
-          </Button>
+          <div className="flex items-center gap-x-1 @md/review:gap-x-3">
+            <Button
+              data-action="discard"
+              variant="ghost"
+              size="sm"
+              disabled={applying}
+              onClick={onDiscard}
+            >
+              Discard
+            </Button>
+            <Button
+              ref={applyRef}
+              data-action="apply"
+              size="sm"
+              loading={applying}
+              disabled={applying || picked.size === 0}
+              onClick={onApply}
+            >
+              {applyLabel}
+            </Button>
+          </div>
         </div>
       )}
     </section>

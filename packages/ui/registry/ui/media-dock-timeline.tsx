@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-WdxK6pAvw9b2IZfVhuKKcU9Bw6cO912Tj7E5V3Ure+w=
+// @vegastack media-dock@0.185.0 sha256-oQ1pAgmbBAHFXGdWr/80PKxvmn4BuxuE8bgZiPeDr9E=
 
 "use client";
 
@@ -249,6 +249,8 @@ const FLAT_LEVEL = 0.3;
 const QUIET_LEVEL = 0.06;
 /** Space kept between a word and the next one's start, and the most words drawn at once. */
 const WORD_GAP_PX = 6;
+/** A handle is 6px wide on the kept side of its moment; a word beside one stands this far off. */
+const HANDLE_GAP_PX = 10;
 const MAX_WORDS = 400;
 
 function clamp(value: number, min: number, max: number) {
@@ -1035,6 +1037,7 @@ export function MediaDockTimeline({
                           key={`${speed.from}-${speed.to}`}
                           speed={speed}
                           x={x}
+                          room={scroll + width - x(speed.from)}
                           formatTime={formatTime}
                           onSelect={() => {
                             if (canSelect) select([speed.from, speed.to]);
@@ -1072,6 +1075,10 @@ export function MediaDockTimeline({
                   x={x}
                   from={scale ? scroll / scale : 0}
                   to={scale ? (scroll + width) / scale : 0}
+                  low={trim?.[0]}
+                  high={trim?.[1]}
+                  rangeFrom={shownRange?.[0]}
+                  rangeTo={shownRange?.[1]}
                 />
               ) : null}
               {ready ? (
@@ -1580,17 +1587,24 @@ const Cuts = React.memo(function Cuts({
   ));
 });
 
+/** Px under which a chip can't hold its rate ("1.5×") whole, so it is the colour alone. */
+const SPEED_LABEL_PX = 32;
+
 function SpeedChip({
   speed,
   x,
+  room,
   formatTime,
   onSelect,
 }: {
   speed: MediaDockSpeed;
   x: (seconds: number) => number;
+  /** Px of view from where it starts. */
+  room: number;
   formatTime: (seconds: number) => string;
   onSelect: () => void;
 }) {
+  const width = Math.max(4, x(speed.to) - x(speed.from));
   return (
     <Button
       data-slot="media-dock-speed-range"
@@ -1598,13 +1612,15 @@ function SpeedChip({
       size="xs"
       aria-label={`Speed ${rateLabel(speed.rate)}, ${formatTime(speed.from)} to ${formatTime(speed.to)}`}
       className="absolute inset-y-0 left-(--x) h-5 w-(--w) min-w-0 justify-start overflow-hidden rounded-mark bg-tag-purple-subtle px-1 text-tag-purple-text tabular-nums hover:bg-tag-purple/20"
-      style={place(x(speed.from), Math.max(4, x(speed.to) - x(speed.from)))}
+      style={place(x(speed.from), width)}
       // The press is the chip's, not a drag on the track.
       onPointerDown={(event) => event.stopPropagation()}
       onPointerUp={(event) => event.stopPropagation()}
       onClick={onSelect}
     >
-      <span className="truncate">{rateLabel(speed.rate)}</span>
+      {Math.min(width, room) >= SPEED_LABEL_PX ? (
+        <span>{rateLabel(speed.rate)}</span>
+      ) : null}
     </Button>
   );
 }
@@ -1631,8 +1647,9 @@ function useTextWidth(lane: React.RefObject<HTMLElement | null>) {
 }
 
 /**
- * The words in view. One shows only when it fits from where it starts to where the next one does,
- * so labels never touch, and zooming in brings the rest.
+ * The words in view, each whole or not at all. One shows only when it fits from where it starts to
+ * where the next one does, inside the view and clear of the handles, so none is ever cut, and
+ * zooming in brings the rest.
  */
 const Words = React.memo(function Words({
   words,
@@ -1640,12 +1657,21 @@ const Words = React.memo(function Words({
   x,
   from,
   to,
+  low,
+  high,
+  rangeFrom,
+  rangeTo,
 }: {
   words: readonly MediaDockWord[];
   removed: readonly [number, number][];
   x: (seconds: number) => number;
   from: number;
   to: number;
+  /** Where the trim's and the range's handles stand, in seconds. */
+  low?: number;
+  high?: number;
+  rangeFrom?: number;
+  rangeTo?: number;
 }) {
   const lane = React.useRef<HTMLDivElement | null>(null);
   const widthOf = useTextWidth(lane);
@@ -1663,8 +1689,25 @@ const Words = React.memo(function Words({
   ) {
     const [start, end, text] = words[index]!;
     const next = words[index + 1];
-    const room = x(next ? next[0] : end) - x(start);
-    if (widthOf(text) + WORD_GAP_PX > room) continue;
+    const limit = x(next ? next[0] : end);
+    const size = widthOf(text);
+    let left = x(start);
+    // A start handle stands on a word's first letters: the word moves off it.
+    for (const handle of [low, rangeFrom])
+      if (handle !== undefined && left >= x(handle))
+        left = Math.max(left, x(handle) + HANDLE_GAP_PX);
+    const right = left + size;
+    if (right + WORD_GAP_PX > limit || right > x(to)) continue;
+    // Any other handle inside the word would stand on it.
+    if (
+      [low, high, rangeFrom, rangeTo].some(
+        (handle) =>
+          handle !== undefined &&
+          left < x(handle) &&
+          right + HANDLE_GAP_PX > x(handle),
+      )
+    )
+      continue;
     const cut = isIn(removed, (start + end) / 2);
     shown.push(
       <span
@@ -1674,7 +1717,7 @@ const Words = React.memo(function Words({
           "absolute top-0 left-(--x) whitespace-nowrap",
           cut && "line-through",
         )}
-        style={place(x(start))}
+        style={place(left)}
       >
         {text}
       </span>,
@@ -1813,7 +1856,8 @@ function Tools({
         </Tool>
       ) : null}
       {canSelect ? (
-        <>
+        // One pair: they wrap together or not at all.
+        <div className="flex items-center gap-x-1">
           <Tool
             label="Start the selection at the playhead"
             shortcut="I"
@@ -1828,7 +1872,7 @@ function Tools({
           >
             Out
           </Tool>
-        </>
+        </div>
       ) : null}
       {children}
       <div className="ms-auto flex items-center gap-0.5">

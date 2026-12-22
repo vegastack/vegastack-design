@@ -84129,7 +84129,8 @@
         "@vegastack/button",
         "@vegastack/link-provider",
         "@vegastack/thumbnail",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/tile-overlay"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",

@@ -1,4 +1,4 @@
-// @vegastack change-review@0.185.0 sha256-HDm4XDKtowmHnkNH8La2ZbxT2T0vMXut2r49BzrBtrA=
+// @vegastack change-review@0.185.0 sha256-Y1YUrbU1vK3Bjh2h3JY4M6LjjuzPkDicZvtxE7LQOcA=
 
 "use client";
 
@@ -341,7 +341,7 @@ const ReviewRow = React.memo(
       >
         <div
           className={cn(
-            "flex min-h-10 min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-item py-1.5",
+            "flex min-h-10 min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-item py-1.5 max-sm:py-2.5",
             row.isNew && "-mx-2.5 bg-tag-orange-subtle px-2.5",
           )}
         >
@@ -516,10 +516,13 @@ function Answers({
         </SelectContent>
       </Select>
     );
+  // Answered, a row goes quiet: only its pick keeps a fill. The ones still to decide keep their
+  // edges, so they are what a long list shows.
+  const settled = row.value != null && row.value !== "";
   return (
     <ToggleGroup
       size="sm"
-      variant="outline"
+      variant={settled ? "default" : "outline"}
       spacing={1}
       wrap
       deselectable={false}
@@ -536,7 +539,11 @@ function Answers({
           key={answer.value}
           value={answer.value}
           aria-disabled={held || undefined}
-          className="h-auto min-h-7 max-w-full py-1 text-start whitespace-normal aria-disabled:opacity-50"
+          className={cn(
+            "h-auto min-h-7 max-w-full py-1 text-start whitespace-normal aria-disabled:opacity-50",
+            // The edge's room stays, so an answer never shifts the row.
+            settled && "border border-transparent",
+          )}
         >
           {answer.label}
         </ToggleGroupItem>

@@ -1,4 +1,4 @@
-// @vegastack media-card@0.185.0 sha256-Iwzf0uWsIubgY4b1SaPDttVWCbqs9k+2e+jXBte9DMY=
+// @vegastack media-card@0.185.0 sha256-83ux1zn5QOpwL8xA2iWp1gVNYnujDnCCKaE3onVrGIc=
 
 "use client";
 
@@ -174,7 +174,7 @@ function CardLink({
       RECORD_TITLE_CLASS,
       "min-h-6 min-w-6 text-sm leading-6",
       lines === 2 ? "line-clamp-2 wrap-anywhere" : "block truncate",
-      "text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:no-underline",
+      "text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:bg-none focus-visible:no-underline",
     ),
     // The link covers the card, so a pointer meets the link, never the words in it.
     title: typeof children === "string" ? children : undefined,

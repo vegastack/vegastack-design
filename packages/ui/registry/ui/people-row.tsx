@@ -1,4 +1,4 @@
-// @vegastack people-row@0.183.0 sha256-ZH2UuyJy5u1ZJ32v4lU8VSLEExqDfNr4q22uPY1IT84=
+// @vegastack people-row@0.183.0 sha256-Hq44zIBskxJ7L3fbIWdia86JKSEzPmlABIyiZR+9YlM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -85,9 +85,12 @@ export interface PeopleRowProps extends React.ComponentPropsWithRef<"div"> {
   labels?: Partial<PeopleRowLabels>;
 }
 
-/** The chip both groups draw: 32px, a faint fill, the face at its start. */
+/**
+ * The chip both groups draw: 32px, a faint fill, the face at its start. `shrink` and the wrap undo
+ * `Button`'s own: a chip never runs past the line, and its names take a second line, never a cut.
+ */
 const CHIP =
-  "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-capsule bg-foreground/4 text-small font-normal";
+  "inline-flex h-auto min-h-8 max-w-full min-w-0 shrink items-center gap-2 rounded-capsule bg-foreground/4 py-1 text-start text-small font-normal whitespace-normal";
 
 /** A person's first name; an agent keeps its whole name ("Quote check"). */
 function shortName(person: Person): string {
@@ -170,7 +173,7 @@ export function PeopleRow({
   );
 }
 
-/** A label and its chip, kept on one line together. */
+/** A label and its chip: on one line while both fit whole, else the chip under its label. */
 function Group({
   field,
   label,
@@ -184,7 +187,7 @@ function Group({
     <span
       data-slot="people-row-group"
       data-field={field}
-      className="flex max-w-full min-w-0 items-center gap-2"
+      className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
     >
       <span className="shrink-0 text-small text-muted-foreground">{label}</span>
       {children}
@@ -247,7 +250,7 @@ function Contributors({
             </span>
           ))}
         </span>
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 wrap-break-word">
           {shown.map(shortName).join(", ")}
         </span>
         {extra > 0 ? (

@@ -11,6 +11,8 @@ import {
   TimeZoneProvider,
   useDateTimeNow,
 } from "./relative-time";
+import { DayLine } from "./day-line";
+import { ThreadRow } from "./thread-row";
 
 // A fixed reference instant so every relative string is deterministic.
 const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
@@ -343,6 +345,51 @@ test("DateTime and DueLabel hydrate and update together across the effective-zon
     expect(vi.getTimerCount()).toBe(1);
   } finally {
     await React.act(async () => hydrated?.unmount());
+    container.remove();
+    vi.useRealTimers();
+  }
+});
+
+test("a thread row's times and a day line hydrate cleanly across midnight, then read the live clock", async () => {
+  const late = Date.parse("2026-10-02T23:58:00Z");
+  const next = late + 5 * 60_000;
+  const lastRunAt = new Date(late - 3_600_000).toISOString();
+  const until = new Date(next + 3_600_000).toISOString();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const element = (
+    <>
+      <ThreadRow
+        title="Digest"
+        origin={{
+          kind: "automation",
+          name: "Digest",
+          lastRunAt,
+          nextRunAt: null,
+        }}
+      />
+      <ThreadRow title="Quote" status={{ kind: "waiting", until }} />
+      <DayLine date={lastRunAt} />
+    </>
+  );
+  const errors: unknown[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    vi.setSystemTime(late);
+    container.innerHTML = renderToString(element);
+    vi.setSystemTime(next);
+    await React.act(async () => {
+      root = hydrateRoot(container, element, {
+        onRecoverableError: (error) => errors.push(error),
+      });
+    });
+    expect(errors).toEqual([]);
+    expect(
+      container.querySelector("[data-slot=day-line]")?.textContent,
+    ).toMatch(/Today|Yesterday/);
+  } finally {
+    await React.act(async () => root?.unmount());
     container.remove();
     vi.useRealTimers();
   }

@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-WdxK6pAvw9b2IZfVhuKKcU9Bw6cO912Tj7E5V3Ure+w=
+// @vegastack media-dock@0.185.0 sha256-oQ1pAgmbBAHFXGdWr/80PKxvmn4BuxuE8bgZiPeDr9E=
 
 "use client";
 
@@ -563,6 +563,21 @@ export function MediaDock(props: MediaDockProps) {
     );
   return <InlineDock {...props} />;
 }
+
+/*
+ * The bar. Wide, it is one row. A phone's width can't hold the rail and everything beside it, so there
+ * the rail takes the row beside play, and under it stand the time ("0:42 / 1:30") and the buttons.
+ */
+const BAR =
+  "min-h-14 flex-wrap gap-x-2 rounded-card bg-background p-2 shadow-composer @md/media-dock:flex-nowrap @md/media-dock:py-0";
+/** The row beside play: the bar less play's 40px and the gap. */
+const BAR_RAIL = "basis-[calc(100%-var(--spacing)*12)] @md/media-dock:basis-0";
+/** Under the rail, on its edge. */
+const BAR_TIME = "order-1 ms-12 @md/media-dock:order-none @md/media-dock:ms-0";
+const BAR_LENGTH =
+  "order-1 -ms-1 me-auto before:me-1 before:content-['/'] @md/media-dock:order-none @md/media-dock:ms-0 @md/media-dock:me-0 @md/media-dock:before:content-none";
+/** Follows the time on the second row. */
+const BAR_END = "order-1 @md/media-dock:order-none";
 
 const MEDIA_EVENTS = [
   "play",
@@ -1139,12 +1154,7 @@ function InlineDock({
       )}
       <div
         data-slot="media-dock-bar"
-        className={cn(
-          "flex min-w-0 items-center",
-          timeline
-            ? "gap-3"
-            : "h-14 gap-2 rounded-card bg-background px-2 shadow-composer",
-        )}
+        className={cn("flex min-w-0 items-center", timeline ? "gap-3" : BAR)}
       >
         {playButton}
         {timeline ? null : (
@@ -1175,8 +1185,8 @@ function InlineDock({
             </Button>
           </div>
         )}
-        {readout(shown, "media-dock-time")}
-        <div className="min-w-0 flex-1">
+        {readout(shown, "media-dock-time", timeline ? undefined : BAR_TIME)}
+        <div className={cn("min-w-0 flex-1", !timeline && BAR_RAIL)}>
           {timeline ? (
             <React.Suspense
               fallback={<div className="flex h-11 items-center">{rail}</div>}
@@ -1236,10 +1246,7 @@ function InlineDock({
         {readout(
           length,
           "media-dock-duration",
-          // Beside the chapters button a narrow bar keeps the rail; its value says the length.
-          railChapters && !timeline
-            ? "hidden @md/media-dock:inline"
-            : undefined,
+          timeline ? undefined : BAR_LENGTH,
         )}
         {railChapters && chapter && !timeline ? (
           <DropdownMenu>
@@ -1250,6 +1257,7 @@ function InlineDock({
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Chapters, now ${chapter.title}`}
+                  className={BAR_END}
                 >
                   <ListVideo />
                 </Button>
@@ -1295,6 +1303,7 @@ function InlineDock({
               aria-label={muted ? `Unmute ${name}` : `Mute ${name}`}
               aria-pressed={muted}
               aria-keyshortcuts="M"
+              className={BAR_END}
               onClick={() => {
                 const element = media.current;
                 if (element) setMediaMuted(element, !isMediaMuted(element));
@@ -1309,7 +1318,7 @@ function InlineDock({
               max={100}
               step={1}
               aria-label={`${name} volume`}
-              className="w-20 shrink-0 max-sm:hidden"
+              className={cn("w-20 shrink-0 max-sm:hidden", BAR_END)}
               onValueChange={(value) => {
                 const element = media.current;
                 if (!element) return;
@@ -1327,7 +1336,7 @@ function InlineDock({
             variant="ghost"
             size="sm"
             aria-label={`Playback speed ${formatPlaybackRate(rate)}`}
-            className="tabular-nums"
+            className={cn("tabular-nums", BAR_END)}
             onClick={nextRate}
           >
             {formatPlaybackRate(rate)}
@@ -1369,14 +1378,17 @@ export function MediaDockSkeleton({
     <div
       data-slot="media-dock-skeleton"
       aria-hidden="true"
-      className={cn(
-        "flex h-14 min-w-0 items-center gap-2 rounded-card bg-background px-2 shadow-composer",
-        className,
-      )}
+      className={cn("@container/media-dock min-w-0", className)}
       {...props}
     >
-      <span className="size-10 shrink-0 rounded-full bg-muted" />
-      <span className="h-7 min-w-0 flex-1 rounded-mark bg-muted" />
+      <div className={cn("flex min-w-0 items-center", BAR)}>
+        <span className="size-10 shrink-0 rounded-full bg-muted" />
+        <span
+          className={cn("h-7 min-w-0 flex-1 rounded-mark bg-muted", BAR_RAIL)}
+        />
+        {/* The second row's room, on a narrow bar. */}
+        <span className="order-1 ms-12 h-7 w-16 @md/media-dock:hidden" />
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.185.0 sha256-KLVQt3iWI+U39c3J11NcEW88U8CamBrC2i/Gwo/hMB0=
+// @vegastack kpi-card@0.185.0 sha256-yRRFOcO0SaYJmpgpjYgbJqLy6wymyG58Gx8sJ3kbcDo=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
@@ -513,9 +513,10 @@ export function KpiCard({
       {/* The wrappers lend their children to the tile's grid (`contents`), each on its own line. */}
       <div data-slot="kpi-card-content" className="contents">
         <Stat size="lg" className="contents">
-          {/* The label keeps one line: a long one ends in an ellipsis with the full label in a
-              tooltip, so one long label never makes its row taller. The hint follows the label's
-              last visible word, and its hit area hangs into the margins. */}
+          {/* The label takes a second line before it is cut (two tiles across a phone leave a label
+              some 80px), and a longer one still has its tooltip. The grid's rows are shared, so the
+              values of a row stay on one line. The hint follows the label, and its hit area hangs
+              into the margins. */}
           <div
             className={cn(
               "row-start-1 flex min-w-0 items-baseline text-sm contain-inline-size",
@@ -538,7 +539,7 @@ export function KpiCard({
             >
               {/* The truncation's 24px target floor hangs into the line gaps, so the line stays
                   the label's own height. */}
-              <TruncatedText className="-my-0.5">
+              <TruncatedText lines={2} className="-my-0.5">
                 {label}
                 {range ? (
                   <span

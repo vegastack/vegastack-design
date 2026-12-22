@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102126
-      sha256: "691c9d2d2f6f8b99d3f6d859a5b6d3ff2de078b7cc236f828ca300af4c94f07d"
+      bytes: 102133
+      sha256: "4ee3b3a34dfd513cae64f1fef74299169c575cac1a58e3a211e2d4b39dc13d8a"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44865
-      sha256: "20a7bb1a92cc227e7e10c0c6e7c902e1945b9b020a88decbbca5da349dfdceb1"
+      bytes: 44870
+      sha256: "95cc2f286fb26591f15fe1773c0f08b90a3b8a497b28ca17a6fbc429206de173"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -1016,8 +1016,8 @@ themes:
       value: "oklch(0.205 0 0)"
     primary-focus:
       type: "color"
-      value: "oklch(0.516 0 0)"
-      description: "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
+      value: "oklch(0.516 0.15 256)"
+      description: "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: the focus tint's blue (a grey reads as disabled). An accent: a deep shade of its own hue."
     primary-foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -2447,7 +2447,7 @@ themes:
       value: "oklch(0.922 0 0)"
     primary-focus:
       type: "color"
-      value: "oklch(0.605 0 0)"
+      value: "oklch(0.605 0.15 256)"
     primary-foreground:
       type: "color"
       value: "oklch(0.205 0 0)"

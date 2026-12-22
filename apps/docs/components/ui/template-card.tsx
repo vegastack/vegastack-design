@@ -1,4 +1,4 @@
-// @vegastack template-card@0.185.0 sha256-/VFqJEtCzNFp+hhwHL1bkFjaxamsJTxjFx4bs7JleDg=
+// @vegastack template-card@0.185.0 sha256-kF4cBdojmVzD7vluMbHs9tzEgKuWouZ1pEmYWOILdbc=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -50,7 +50,7 @@ export interface TemplateCardProps extends Omit<
 }
 
 const LINK_STRETCH =
-  "outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none";
 
 /**
  * `TemplateCard` — a scene on a toned stage, the template's name and one line; borderless, with

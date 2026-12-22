@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.185.0 sha256-K7ktEzMl8f63fTakuFChWP0/zuUq+1oYPvBOb6qdFS4=
+// @vegastack agent-card@0.185.0 sha256-YwISJxyM06LidLyZeK3An0T2nHVljjogDRoBG6UieMQ=
 
 "use client";
 
@@ -373,35 +373,38 @@ function AgentCardBody({
     variant === "row" ? (
       <>
         {face}
-        <span
-          data-slot="agent-card-name"
-          title={agent.name}
-          className="w-55 shrink-0 truncate text-sm font-medium max-md:w-auto max-md:min-w-0 max-md:flex-1"
-        >
-          {name}
-        </span>
-        <span
-          data-slot="agent-card-role"
-          className="min-w-0 flex-1 truncate text-small text-muted-foreground max-md:hidden"
-        >
-          {role}
-        </span>
-        <span className="w-70 shrink-0 max-md:w-auto max-md:max-w-1/2">
-          {status ? (
-            <StatusLine
-              needs={needs}
-              paused={paused}
-              labels={labels}
-              lines={1}
-            />
-          ) : week != null ? (
-            <span
-              data-slot="agent-card-week"
-              className="block truncate text-small text-muted-foreground"
-            >
-              {week}
-            </span>
-          ) : null}
+        {/* On a phone the status goes under the name, so neither gives its room to the other. */}
+        <span className="flex min-w-0 flex-1 gap-3 max-md:flex-col max-md:gap-0 md:items-center">
+          <span
+            data-slot="agent-card-name"
+            title={agent.name}
+            className="block w-55 shrink-0 truncate text-sm font-medium max-md:w-auto"
+          >
+            {name}
+          </span>
+          <span
+            data-slot="agent-card-role"
+            className="block min-w-0 flex-1 truncate text-small text-muted-foreground max-md:hidden"
+          >
+            {role}
+          </span>
+          <span className="block w-70 min-w-0 shrink-0 max-md:w-auto">
+            {status ? (
+              <StatusLine
+                needs={needs}
+                paused={paused}
+                labels={labels}
+                lines={1}
+              />
+            ) : week != null ? (
+              <span
+                data-slot="agent-card-week"
+                className="block truncate text-small text-muted-foreground"
+              >
+                {week}
+              </span>
+            ) : null}
+          </span>
         </span>
       </>
     ) : (

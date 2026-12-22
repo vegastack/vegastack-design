@@ -1,4 +1,4 @@
-// @vegastack day-line@0.185.0 sha256-3vSfsJXNHU3uS3mQk+mmOjvSS9oOog6s9IRLBmzq8DU=
+// @vegastack day-line@0.185.0 sha256-65eQ7iMpbPEfIdeQh8V82bVfl5c23cDPsO9TXWgIbpE=
 
 "use client";
 
@@ -20,13 +20,16 @@ import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
  * `data-turn="day"`, so the `thread-rhythm` gives them 40 above and 16 below (LAY-33).
  * ----------------------------------------------------------------------------------------------*/
 
-/** "Today", "Yesterday", else the long date, in the reader's zone. */
+/**
+ * "Today", "Yesterday", else the long date, in the reader's zone. The long date too until the
+ * browser's clock is known, so the server's day and the browser's never disagree.
+ */
 function useDayLabel(date: DateInput): string {
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
-  const options = { timeZone, dateFormat, now };
-  const delta = dayDelta(date, options);
+  const options = { timeZone, dateFormat, now: now ?? date };
+  const delta = now === undefined ? null : dayDelta(date, options);
   return delta === 0
     ? "Today"
     : delta === -1

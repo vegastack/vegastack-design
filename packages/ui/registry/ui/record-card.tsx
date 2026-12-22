@@ -1,4 +1,4 @@
-// @vegastack record-card@0.185.0 sha256-ioNDZBuxeJJXMadCPDgGBCz6kZIm97vQkEJqBzYCIsA=
+// @vegastack record-card@0.185.0 sha256-vEEZecE9/Y9v7fCvx/440CPLXF4y54yYZyCijKjXpsI=
 
 "use client";
 
@@ -241,7 +241,7 @@ export function RecordCard({
             }
           : undefined,
         className:
-          "min-h-6 min-w-0 truncate text-start leading-6 font-medium text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline",
+          "min-h-6 min-w-0 truncate text-start leading-6 font-medium text-inherit no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:no-underline focus-visible:bg-none",
         children: title,
       },
       {},
@@ -317,7 +317,7 @@ export function RecordCard({
       className={cn(
         recordCardVariants({ size, interactive: opens }),
         // The title's link is the control; its focus tints the whole card (FOC-13).
-        "has-[[data-slot=record-card-title]:focus-visible]:bg-accent/50",
+        "has-[[data-slot=record-card-title]:focus-visible]:layer-focus",
         className,
       )}
     >

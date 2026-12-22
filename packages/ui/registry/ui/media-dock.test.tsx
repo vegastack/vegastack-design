@@ -599,6 +599,18 @@ test("VideoPlayer lays MediaDockControls over its frame", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Play Site walk" }))
     .toBeInTheDocument();
+  // The scrim is dark in both themes, so every icon on it is the media ink, never the page's.
+  const overlay = screen
+    .getByRole("group", { name: "Site walk media controls" })
+    .element();
+  const probe = document.createElement("i");
+  probe.style.color = "var(--media-foreground)";
+  overlay.append(probe);
+  const ink = getComputedStyle(probe).color;
+  probe.remove();
+  const icons = [...overlay.querySelectorAll("button svg")];
+  expect(icons.length).toBeGreaterThan(3);
+  for (const icon of icons) expect(getComputedStyle(icon).color).toBe(ink);
 });
 
 test("Try again loads a lazy source anew, also when its URL is the one that failed", async () => {

@@ -14437,7 +14437,8 @@
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/link-provider",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/tile-overlay"
       ],
       "files": [
         {

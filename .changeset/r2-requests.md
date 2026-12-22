@@ -21,3 +21,15 @@ A stat card names its basis ("Written by the agent") only when it differs from t
 `TabsList variant="line"` (and `RouteTabs`) stands its tabs at the start, as wide as their words, over the full-width line: drop your own `flex-none`. A pressed patterned `Card` keeps the hover fill, so its muted words stay readable, and `HeroBandSkeleton` is as tall as the band when its title wraps. The design audit no longer reports `section-header`, which the registry ships.
 
 A drawer with no footer leaves room under its last field.
+
+**On a phone, nothing is cut.** `MediaDock` gives its rail the row beside play and puts the time, the length and the buttons under it, and the floating player does the same. `ReviewBlock layout="list"` wraps its titles, shows each row's due date under the title (`narrowTrailing` is `"below"` unless you say `"hidden"`), and its bar never runs past the edge. `PeopleRow` names wrap instead of running out of the page, an `AgentCard` row puts its status under a whole name, and a stat's label takes a second line.
+
+Icons over a video are white in the light theme too, at rest, hovered and open. `FrameStrip`'s expand button is white over its still. On a small player the centre play button is smaller and stays clear of the pins and the bar.
+
+The clip timeline shows a word whole or not at all, clear of its handles, and keeps In and Out together.
+
+Keyboard focus reads as focus: a focused primary button turns blue (it was a grey that looked disabled; `--primary-focus`), and a focused row or card tints all of itself, never only its title.
+
+Dates written on the server never differ from the browser's: with no `referenceNow`, `ThreadRow`, `DayLine` and `ThreadDayDivider` show the plain date until the browser's clock is known, so "Today" no longer breaks hydration.
+
+In `ChangeReview`, a question that has its answer goes quiet, so the ones still to decide stand out.

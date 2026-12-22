@@ -1,4 +1,4 @@
-// @vegastack place-card@0.185.0 sha256-qKGK8+w2CRN2jsEjkC9JVgiTqa6olv/zkQN2DpxeNgU=
+// @vegastack place-card@0.185.0 sha256-19UrCEDo9tjepT1FC/r1I+RCcdBnZlQ0MM2UDNh6xGU=
 
 "use client";
 
@@ -100,7 +100,7 @@ export interface PlaceCardProps extends Omit<
 }
 
 const LINK_STRETCH =
-  "min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none";
 
 /**
  * `PlaceCard` — a space's card: its cover and mark, name, two lines, its projects, its people and

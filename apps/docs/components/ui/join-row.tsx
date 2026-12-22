@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.185.0 sha256-5BwSFFwKzqKvjT2U+6vBzblo/MWhQeDTP+9uouB1q/4=
+// @vegastack overview-grid@0.185.0 sha256-eEX2VRXeIYtxPSjyaTD+fcxI2sSXGUl35rI/CxRz9ws=
 
 "use client";
 
@@ -117,7 +117,7 @@ export function JoinRow({
       href,
       "data-slot": "join-row-link",
       className:
-        "min-w-0 truncate font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']",
+        "min-w-0 truncate font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none",
       children: name,
     };
     nameNode = linkRender ? (

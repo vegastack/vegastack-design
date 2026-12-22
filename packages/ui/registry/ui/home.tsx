@@ -1,4 +1,4 @@
-// @vegastack home@0.185.0 sha256-4FTLHG0ugsf8hn42EuN2jDcy7BgIefrfx3C1K5NASeU=
+// @vegastack home@0.185.0 sha256-vh5Jx56z4ksV0OhVrP7NWU13p+I0xHFUwCdsVJ6QI/I=
 
 "use client";
 
@@ -1097,7 +1097,7 @@ export function WorkCard({
           <div
             data-slot="work-card-head"
             className={cn(
-              "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
+              "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:layer-focus",
               open && "items-start pt-4",
             )}
           >
@@ -1118,7 +1118,7 @@ export function WorkCard({
             {/* The whole head opens the card: the trigger's ::after covers it, the ⋯ sits above. */}
             <CollapsibleTrigger
               data-slot="work-card-trigger"
-              className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-['']"
+              className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-[''] focus-visible:bg-none"
             >
               {open ? (
                 <>
@@ -1419,7 +1419,7 @@ export function WorkRow({
             data-slot="work-row-trigger"
             // It covers the row, so press and hold on it is the row's: it opens `menu`.
             data-row-trigger=""
-            className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-['']"
+            className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-[''] focus-visible:bg-none"
           >
             {head}
           </CollapsibleTrigger>
@@ -1457,7 +1457,7 @@ export function WorkRow({
     // `group/item` is the row `ItemTrailing`'s swap and long press read.
     "group/item group/work-row relative flex min-w-0 gap-3 rounded-item px-3 py-2 transition-colors duration-quick hover:bg-state-hover",
     open ? "items-start bg-state-hover/60" : "items-center",
-    body && "has-[[data-slot=work-row-trigger]:focus-visible]:bg-state-hover",
+    body && "has-[[data-slot=work-row-trigger]:focus-visible]:layer-focus",
     className,
   );
   if (!body)
@@ -2235,7 +2235,7 @@ export function ForYouTodayCard({
             className={cn(
               "group/fyt relative flex gap-3 rounded-item p-2",
               href &&
-                "transition-colors duration-quick hover:bg-state-hover has-[a:focus-visible]:bg-state-hover",
+                "transition-colors duration-quick hover:bg-state-hover has-[a:focus-visible]:layer-focus",
             )}
           >
             <IconTile icon={<Icon />} tone={ROW_TONE[kind]} size={32} />
@@ -2243,7 +2243,7 @@ export function ForYouTodayCard({
               {href ? (
                 <AppLink
                   href={href}
-                  className="text-sm font-medium wrap-break-word text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-item after:content-['']"
+                  className="text-sm font-medium wrap-break-word text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-item after:content-[''] focus-visible:bg-none"
                 >
                   {title ?? heading}
                 </AppLink>

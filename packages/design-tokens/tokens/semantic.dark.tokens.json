@@ -97,7 +97,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.605, 0, 0],
+      "components": [0.605, 0.15, 256],
       "alpha": 1
     }
   },

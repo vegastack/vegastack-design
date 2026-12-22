@@ -23,6 +23,7 @@ import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
+import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { MessageSquare } from "lucide-react";
 import { ThreadRow } from "@/components/ui/thread-row";
 
@@ -324,6 +325,9 @@ export function agentActivityIdle(): ReactNode {
  * (or loops only while the state lasts), and is still under reduced motion. */
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+/** One fixed instant and zone, so the static docs page shows the same times on the server and in the browser. */
+const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
+const HOUR = 3_600_000;
 
 /** The sidebar's chats: the busy chat's 16px face breathes and carries the presence dot; the rest are plain. */
 export function characterSidebar(): ReactNode {
@@ -480,8 +484,8 @@ export function characterArrived(): ReactNode {
             origin={{
               kind: "automation",
               name: "Daily digest",
-              lastRunAt: ago(3_600_000),
-              nextRunAt: new Date(Date.now() + 20 * 3_600_000).toISOString(),
+              lastRunAt: new Date(PREVIEW_NOW - HOUR).toISOString(),
+              nextRunAt: new Date(PREVIEW_NOW + 20 * HOUR).toISOString(),
               agent: ledger,
             }}
           />
@@ -498,9 +502,11 @@ export function characterArrived(): ReactNode {
     );
   }
   return (
-    <Wrapper className="items-stretch p-2">
-      <Demo />
-    </Wrapper>
+    <TimeZoneProvider timeZone="UTC" referenceNow={PREVIEW_NOW}>
+      <Wrapper className="items-stretch p-2">
+        <Demo />
+      </Wrapper>
+    </TimeZoneProvider>
   );
 }
 

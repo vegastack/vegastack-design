@@ -26,6 +26,11 @@ takes which.
 | `daylight`   | one pool of light from the top edge                                   | still                                |
 | `dots`       | a fine dot grid that fades out before the words                       | still                                |
 
+<ComponentPreview
+  name="pageGrounds"
+  file="components/preview/hero-surface.tsx"
+/>
+
 The still grounds are written from one file, `tokens/grounds.json`: the CSS, the phone's `DesignHero`
 and the contrast gate all read it.
 
@@ -41,6 +46,18 @@ The check-in card is `aurora`, with no edge (decision 63).
 | a hue    | one tag hue in all three fields: any but lime and gray                    |
 
 `conic` and `grain-soft` keep their own colours.
+
+<ComponentPreview
+  name="heroSurfaceTones"
+  file="components/preview/hero-surface.tsx"
+/>
+
+The hues, on `mesh`:
+
+<ComponentPreview
+  name="pageGroundTones"
+  file="components/preview/hero-surface.tsx"
+/>
 
 Text on a hero is `hero-ink`, and secondary text `hero-ink-muted`; both are gated at 4.5:1 on every
 stop of every tone, light and dark.

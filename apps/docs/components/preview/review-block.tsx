@@ -192,7 +192,6 @@ export function reviewBlockLocked(): ReactNode {
       <div className="mx-auto w-full max-w-xl">
         <ReviewBlock
           layout="list"
-          narrowTrailing="below"
           items={WITH_LOCKED}
           selected={selected}
           onSelectedChange={setSelected}

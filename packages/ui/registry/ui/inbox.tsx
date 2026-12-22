@@ -1,4 +1,4 @@
-// @vegastack inbox@0.185.0 sha256-C8lnsMCKBhhk9NpM0zaY03wmF16y1fv0AB33Vigj4dQ=
+// @vegastack inbox@0.185.0 sha256-zILE/uU57JAqhfM0DnX6mPo8ZcUC/eIUUqIgSz7QNk8=
 
 "use client";
 
@@ -998,7 +998,10 @@ function OpenControl({
         event.preventDefault();
         onOpen();
       }}
-      className={cn("cursor-pointer outline-none", className)}
+      className={cn(
+        "cursor-pointer outline-none focus-visible:bg-none",
+        className,
+      )}
       {...props}
     />
   );
@@ -1438,7 +1441,7 @@ export function InboxRow({
         // LAY-20: an inset `rounded-item` surface (8px in from the pane on both sides); unread is
         // the dot and the title's weight, never a fill (COL-24).
         "group/inbox-item group/item relative flex min-h-15.5 scroll-mt-10 gap-3 rounded-item px-2.5 py-2.5 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
-        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:layer-focus",
         ROW_SWAP_CLASS,
         open && "cursor-pointer",
         menu &&
@@ -1645,7 +1648,7 @@ export function InboxUpdateGroup({
       data-unread={unread || undefined}
       className={cn(
         "group/inbox-item relative grid scroll-mt-10 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-item px-3 py-3 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
-        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:layer-focus",
         open && "cursor-pointer",
         className,
       )}

@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.185.0 sha256-tJ0Js0ZrXyC3xaI2OdQy6gPcoL+qPsAx3iVqe1lkoG0=
+// @vegastack thread-row@0.185.0 sha256-aU+1t53s+7Raq2M25zJ1OeeDh5sJ0u7mK9oVgtX3hOQ=
 
 "use client";
 
@@ -295,9 +295,17 @@ export function producedLine(produced?: {
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** A moment in the caller's zone: "Today, 2:30 PM", "Dec 4, 9:00 AM". */
-function when(at: string, options: DateTimeOptions): string {
-  return formatDateTime(at, { ...options, separator: "comma" });
+/**
+ * A moment in the caller's zone: "Today, 2:30 PM", "Dec 4, 9:00 AM". Without a `clock` yet (the
+ * server and hydration, with no `referenceNow`) it is the date alone: "Today" would be two different
+ * days to a server and a browser either side of midnight.
+ */
+function when(at: string, options: DateTimeOptions, clock: boolean): string {
+  return formatDateTime(at, {
+    ...options,
+    ...(clock ? {} : { now: at, relativeDay: false }),
+    separator: "comma",
+  });
 }
 
 /**
@@ -314,15 +322,16 @@ export function automationLine(
 function automationParts(
   origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
   options: DateTimeOptions,
+  clock = true,
 ): string[] {
   const last = origin.lastRunAt
-    ? `Last run ${when(origin.lastRunAt, options)}`
+    ? `Last run ${when(origin.lastRunAt, options, clock)}`
     : "Not run yet";
   // A paused automation says so first: on a narrow row the line drops parts from its end, and
   // the state matters more than when it last ran.
   if (origin.paused) return ["Paused", last];
   const next = origin.nextRunAt
-    ? `Next ${when(origin.nextRunAt, options)}`
+    ? `Next ${when(origin.nextRunAt, options, clock)}`
     : "Not scheduled";
   return [last, next];
 }
@@ -352,6 +361,7 @@ function StatusSlot({
   options: DateTimeOptions;
   fresh: boolean;
 }) {
+  const clock = options.now !== undefined;
   switch (status.kind) {
     case "needs-you":
     case "working":
@@ -383,15 +393,18 @@ function StatusSlot({
           {/* A phone drops the time from a later day ("Until Dec 18"); the words stay whole. */}
           <span className="max-sm:hidden">Waiting until </span>
           <span className="sm:hidden">Until </span>
-          {dayDelta(status.until, options) === 0 ? (
+          {clock && dayDelta(status.until, options) === 0 ? (
             formatTimeOfDay(status.until, options)
           ) : (
             <>
               <span className="max-sm:hidden">
-                {when(status.until, options)}
+                {when(status.until, options, clock)}
               </span>
               <span className="sm:hidden">
-                {formatDate(status.until, options)}
+                {formatDate(
+                  status.until,
+                  clock ? options : { ...options, now: status.until },
+                )}
               </span>
             </>
           )}
@@ -517,7 +530,9 @@ function ThreadRow({
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
-  const parts = automation ? automationParts(automation, options) : null;
+  const parts = automation
+    ? automationParts(automation, options, now !== undefined)
+    : null;
   const second = parts ? parts.join(" · ") : summary;
   const producedWords = automation ? null : producedLine(produced);
   const ordered = actions
@@ -668,7 +683,7 @@ function ThreadRow({
       className={cn(
         // `group/item` lets `ItemTrailing swap` read the row's hover, focus and open menu.
         "group/thread-row group/item relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer [content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]",
-        "has-[[data-slot=thread-row-link]:focus-visible]:bg-state-hover data-selected:bg-state-selected",
+        "has-[[data-slot=thread-row-link]:focus-visible]:layer-focus data-selected:bg-state-selected",
         className,
       )}
       {...props}
@@ -705,7 +720,8 @@ function ThreadRow({
               aria-current={selected ? "page" : undefined}
               className={cn(
                 titleClass,
-                "after:absolute after:inset-0 after:content-['']",
+                // The row shows the focus, whole: the link covers it all.
+                "after:absolute after:inset-0 after:content-[''] focus-visible:bg-none",
               )}
             >
               {titleWords}

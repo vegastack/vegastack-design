@@ -1,4 +1,4 @@
-// @vegastack routine-row@0.185.0 sha256-UgDKco9Gn3bY9IXbZWzAyIfznKfuOu+4TD6/a8tBH54=
+// @vegastack routine-row@0.185.0 sha256-pFZjfz4844mmLQSM6PQZoZevuV43zi0fTR/IB7jBR68=
 
 "use client";
 
@@ -183,7 +183,7 @@ export function RoutineRow({
     href,
     "data-slot": "routine-row-link",
     className:
-      "min-w-0 truncate py-0.5 font-medium text-foreground no-underline after:absolute after:inset-0 after:rounded-[inherit] after:content-['']",
+      "min-w-0 truncate py-0.5 font-medium text-foreground no-underline after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:bg-none",
     children: name,
   };
   const next = nextRuns.slice(0, 3);

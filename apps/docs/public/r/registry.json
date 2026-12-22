@@ -164,7 +164,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.185.0",
-        "integrity": "sha256-HDm4XDKtowmHnkNH8La2ZbxT2T0vMXut2r49BzrBtrA="
+        "integrity": "sha256-Y1YUrbU1vK3Bjh2h3JY4M6LjjuzPkDicZvtxE7LQOcA="
       }
     },
     {
@@ -1236,7 +1236,7 @@
         "whenToUse": "A single audio asset that needs a compact, branded transport with rewind/forward, a tappable speed control, keyboard shortcuts, and a two-line mobile layout with an optional transcript control; `docked` pins a closable player to the bottom of a scroll column, a function `src` resolves a signed URL on first play, `actionsRef` seeks it from a transcript or chapter list, and `peaks` draws a stored waveform without downloading the file.",
         "whenNotToUse": "Playlists, queue management, waveform editing, audio recording, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.185.0",
-        "integrity": "sha256-NNzVVsCTAuY95Wolqgv62sJYpylK7sZ/5VDy8Pe7jbI="
+        "integrity": "sha256-keVku96i7gqAfKvZLGoJNqhiHfMKWhCT5+VpZXhahOw="
       }
     },
     {
@@ -1285,7 +1285,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.185.0",
-        "integrity": "sha256-WdxK6pAvw9b2IZfVhuKKcU9Bw6cO912Tj7E5V3Ure+w="
+        "integrity": "sha256-oQ1pAgmbBAHFXGdWr/80PKxvmn4BuxuE8bgZiPeDr9E="
       }
     },
     {
@@ -1493,7 +1493,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.185.0",
-        "integrity": "sha256-pUDO8CRUcTGSSNmk4koOl9axRpYN+v6qLfrgPE/wuvE="
+        "integrity": "sha256-yX8dNqV6A8sHYC2mj7X3zhTcZy17HOAPApISGHzQCeQ="
       }
     },
     {
@@ -1562,7 +1562,7 @@
         "whenToUse": "The people line under a task's title: Assignee, Contributors, then Due.",
         "whenNotToUse": "A board card's or a row's faces (MembersStack variant assignee), or a place's members (MembersStack, MemberList).",
         "version": "0.183.0",
-        "integrity": "sha256-ZH2UuyJy5u1ZJ32v4lU8VSLEExqDfNr4q22uPY1IT84="
+        "integrity": "sha256-Hq44zIBskxJ7L3fbIWdia86JKSEzPmlABIyiZR+9YlM="
       }
     },
     {
@@ -2633,7 +2633,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.185.0",
-        "integrity": "sha256-Iwzf0uWsIubgY4b1SaPDttVWCbqs9k+2e+jXBte9DMY="
+        "integrity": "sha256-83ux1zn5QOpwL8xA2iWp1gVNYnujDnCCKaE3onVrGIc="
       }
     },
     {
@@ -17764,7 +17764,8 @@
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/link-provider",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/tile-overlay"
       ],
       "files": [
         {
@@ -17777,7 +17778,7 @@
         "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
         "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
         "version": "0.185.0",
-        "integrity": "sha256-kjvvq0GdQZbF/lvd22upEDxoOOLSJ7zH0kwhKVOZQh4="
+        "integrity": "sha256-dIF9mqq8Gg45HmdOP/sbP2v8PRGlQbzXSRYyUT7lKJM="
       }
     },
     {
@@ -18213,7 +18214,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.185.0",
-        "integrity": "sha256-qeQFc5J+qK34WVjZ1UrwnmM90TSrqmRa4sSxIIl62sc="
+        "integrity": "sha256-HZWa0kcfeoo68rQvlpLgfBPsfMIBXODm89+ZcjPqc30="
       }
     },
     {
@@ -18811,7 +18812,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.185.0",
-        "integrity": "sha256-C8lnsMCKBhhk9NpM0zaY03wmF16y1fv0AB33Vigj4dQ="
+        "integrity": "sha256-zILE/uU57JAqhfM0DnX6mPo8ZcUC/eIUUqIgSz7QNk8="
       }
     },
     {
@@ -20004,7 +20005,7 @@
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
         "version": "0.185.0",
-        "integrity": "sha256-ioNDZBuxeJJXMadCPDgGBCz6kZIm97vQkEJqBzYCIsA="
+        "integrity": "sha256-vEEZecE9/Y9v7fCvx/440CPLXF4y54yYZyCijKjXpsI="
       }
     },
     {
@@ -20105,7 +20106,7 @@
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (RecordCard), a link to a record in running text (RecordChip).",
         "version": "0.185.0",
-        "integrity": "sha256-Cpwv+tqsbjtRhsu4KeIVEBlg9NDTnTTebhhXkwy9yzA="
+        "integrity": "sha256-9B9vWZ9vzV/Jnot257jfHnZgKPAcpwQ4BioLapQFMKE="
       }
     },
     {
@@ -20389,7 +20390,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.185.0",
-        "integrity": "sha256-HSlu1qJh0cc2vpCstSd8NIJE1Tv/X+Xu7sqvE9cB5/I="
+        "integrity": "sha256-Yyy7h07k3Yb+GLGuy99Z+8Pgnn9sw0xpC1+6CtxUMMI="
       }
     },
     {
@@ -20520,7 +20521,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.185.0",
-        "integrity": "sha256-0l4rGhaXlOEBh/0XiqVy5NXYiX8xLY0yo06OZ5UsaYI="
+        "integrity": "sha256-4XWotIKQehpxUvQSzliaqQwvm5EUMJZLtwPQ67TaVuc="
       }
     },
     {
@@ -20977,7 +20978,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.185.0",
-        "integrity": "sha256-KLVQt3iWI+U39c3J11NcEW88U8CamBrC2i/Gwo/hMB0="
+        "integrity": "sha256-yRRFOcO0SaYJmpgpjYgbJqLy6wymyG58Gx8sJ3kbcDo="
       },
       "registryDependencies": [
         "@vegastack/number-source",
@@ -22236,7 +22237,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.185.0",
-        "integrity": "sha256-K7ktEzMl8f63fTakuFChWP0/zuUq+1oYPvBOb6qdFS4="
+        "integrity": "sha256-YwISJxyM06LidLyZeK3An0T2nHVljjogDRoBG6UieMQ="
       }
     },
     {
@@ -22271,7 +22272,7 @@
         "whenToUse": "Listing agents people can use: the agents directory, a templates list.",
         "whenNotToUse": "A person or space directory (the app's DirectoryCard), or an agent's own page header (RecordHeader).",
         "version": "0.185.0",
-        "integrity": "sha256-OhtQzgwFzlWTiNhnHyYyTm1AcpcIKZQHAU64Eai94aA="
+        "integrity": "sha256-ZO4FF22lWlBZDuX/vl3YYmeirzIlwigVktbxhy1hdQs="
       }
     },
     {
@@ -22477,7 +22478,7 @@
         "whenToUse": "A list of an agent's or a person's routines.",
         "whenNotToUse": "A one-off scheduled run (a task with a due date), or a trigger's settings (SettingsRow).",
         "version": "0.185.0",
-        "integrity": "sha256-UgDKco9Gn3bY9IXbZWzAyIfznKfuOu+4TD6/a8tBH54="
+        "integrity": "sha256-pFZjfz4844mmLQSM6PQZoZevuV43zi0fTR/IB7jBR68="
       }
     },
     {
@@ -23578,7 +23579,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.185.0",
-        "integrity": "sha256-tJ0Js0ZrXyC3xaI2OdQy6gPcoL+qPsAx3iVqe1lkoG0="
+        "integrity": "sha256-aU+1t53s+7Raq2M25zJ1OeeDh5sJ0u7mK9oVgtX3hOQ="
       }
     },
     {
@@ -23620,7 +23621,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.185.0",
-        "integrity": "sha256-MKJYe7Is6tA5XLHbwY3EaweP6mM6EdjH5A1DO7QD1Co="
+        "integrity": "sha256-if35130LW6H95cdgtOMRSbUiiO9QVvzq2FJavdSWUpQ="
       }
     },
     {
@@ -23680,7 +23681,7 @@
         "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
         "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
         "version": "0.185.0",
-        "integrity": "sha256-3vSfsJXNHU3uS3mQk+mmOjvSS9oOog6s9IRLBmzq8DU="
+        "integrity": "sha256-65eQ7iMpbPEfIdeQh8V82bVfl5c23cDPsO9TXWgIbpE="
       }
     },
     {
@@ -23863,7 +23864,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.185.0",
-        "integrity": "sha256-prICqXQeHe/2haLNs1fSw8ZJ5tKr5EHJX2Qy090CDHs="
+        "integrity": "sha256-DW5SMXCGSdxSaGzhI52PJ+S1dBjKnNCLi5k5v3j7slg="
       }
     },
     {
@@ -24836,7 +24837,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.185.0",
-        "integrity": "sha256-qc35gulOP0hr9tnVghKgqlxQ4bMqE4axp6A9SihAeXk="
+        "integrity": "sha256-u2hMYD4ZDQuxcagKlvNp5z1dKFRjc+eOR7g8QC+PpGo="
       }
     },
     {
@@ -28745,7 +28746,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.185.0",
-        "integrity": "sha256-4FTLHG0ugsf8hn42EuN2jDcy7BgIefrfx3C1K5NASeU="
+        "integrity": "sha256-vh5Jx56z4ksV0OhVrP7NWU13p+I0xHFUwCdsVJ6QI/I="
       }
     },
     {
@@ -29631,7 +29632,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.183.0",
-        "integrity": "sha256-0Ly56cqCW59ME+vKg9+JNQAu8xJwLNFR4LTuKqdjkow="
+        "integrity": "sha256-0WPhqOucdtrukvy6K6r2Wn1By7FifMiAtebYfKbgMYY="
       }
     },
     {
@@ -29803,7 +29804,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.185.0",
-        "integrity": "sha256-5BwSFFwKzqKvjT2U+6vBzblo/MWhQeDTP+9uouB1q/4="
+        "integrity": "sha256-eEX2VRXeIYtxPSjyaTD+fcxI2sSXGUl35rI/CxRz9ws="
       }
     },
     {
@@ -29976,7 +29977,7 @@
         "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
         "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
         "version": "0.185.0",
-        "integrity": "sha256-/VFqJEtCzNFp+hhwHL1bkFjaxamsJTxjFx4bs7JleDg="
+        "integrity": "sha256-kF4cBdojmVzD7vluMbHs9tzEgKuWouZ1pEmYWOILdbc="
       }
     },
     {
@@ -30090,7 +30091,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.185.0",
-        "integrity": "sha256-CBbGp4ou9dXW/sP9z7gvY+TPRVE6oABve/FDC78Vj9E="
+        "integrity": "sha256-DK8BhCK5uFyu7ASYfp3oXLA+Qe7ku1UZsD1Q+j+Jdeg="
       }
     },
     {
@@ -30863,7 +30864,7 @@
         "whenToUse": "The Spaces page and any grid of spaces to open or join.",
         "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
         "version": "0.185.0",
-        "integrity": "sha256-qKGK8+w2CRN2jsEjkC9JVgiTqa6olv/zkQN2DpxeNgU="
+        "integrity": "sha256-19UrCEDo9tjepT1FC/r1I+RCcdBnZlQ0MM2UDNh6xGU="
       }
     },
     {
