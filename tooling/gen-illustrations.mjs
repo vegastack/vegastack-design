@@ -60,6 +60,8 @@ export const ILLUSTRATION_IDS = [
   "sketch-key",
   "sketch-phone",
   "sketch-door",
+  "sketch-space-home",
+  "sketch-trash",
   "checkin-morning",
   "checkin-evening",
   "checkin-done",

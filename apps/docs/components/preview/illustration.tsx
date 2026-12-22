@@ -32,6 +32,8 @@ const SKETCHES = [
   "sketch-key",
   "sketch-phone",
   "sketch-door",
+  "sketch-space-home",
+  "sketch-trash",
 ] as const;
 
 /** The sketches: an empty, waiting or finished moment each, in its own tone. */
