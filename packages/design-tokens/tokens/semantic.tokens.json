@@ -2868,6 +2868,11 @@
     },
     "$description": "DS-2.6: the corner the pushed screen takes while a phone drawer is open (kit/phone.tsx:374)."
   },
+  "drawer-shadow": {
+    "$type": "shadow",
+    "$value": "-10px 0 40px 0 oklch(0 0 0 / 0.2)",
+    "$description": "DS-2.3: the shadow the pushed screen casts on a phone drawer beside it, web and phone (kit/phone.tsx:374). Dark draws the hairline instead (T16). `shadow-drawer` wears it; Dart `DesignShadows.drawer`."
+  },
   "stagger-max": {
     "$type": "string",
     "$value": "8",

@@ -782,11 +782,19 @@ writeFileSync(
       .join("\n") +
     `\n}\n`,
 );
+/** One layer of a CSS shadow token, `x y blur spread oklch(0 0 0 / a)`, as [x, y, blur, spread, a]. */
+const shadowOf = (token) => {
+  const m = light[token].match(
+    /^(\S+) (\S+) (\S+) (\S+) oklch\(0 0 0 \/ ([\d.]+)\)$/,
+  );
+  if (!m) throw new Error(`${token}: expected x y blur spread and a black`);
+  return m.slice(1).map(parseFloat);
+};
 const SHADOWS = {
   sm: [[0, 1, 3, 0, 0.06]],
   // The composer at rest (its 0.5 px border edge is the widget's own) and the drawer's pushed screen.
   composer: [[0, 8, 24, 0, 0.08]],
-  drawer: [[-10, 0, 40, 0, 0.2]],
+  drawer: [shadowOf("drawer-shadow")],
   field: [
     [0, 1, 2, 0, 0.04],
     [0, 4, 12, -2, 0.08],

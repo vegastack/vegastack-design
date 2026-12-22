@@ -4151,7 +4151,8 @@
   --elevation-sm: 0 0 0 1px var(--thread-hairline);
 }
 /* The composer at rest (the design's composer and smart input: a 0.5px edge and a soft 8% drop)
-   and the phone drawer's pushed screen (-10 0 40, black 20%). Dark: the hairline. */
+   and the phone drawer's pushed screen (`--drawer-shadow`; its corner is `--drawer-radius`, its scale
+   `--drawer-scale`). Dark: the hairline. */
 @utility shadow-composer {
   box-shadow:
     0 0 0 0.5px var(--border),
@@ -4161,10 +4162,7 @@
   }
 }
 @utility shadow-drawer {
-  box-shadow: -10px 0 40px oklch(0 0 0 / 0.2);
-  @variant dark {
-    box-shadow: 0 0 0 1px var(--thread-hairline);
-  }
+  box-shadow: var(--drawer-shadow);
 }
 @utility shadow-lift {
   box-shadow: 0 2px 12px oklch(0 0 0 / 0.06);

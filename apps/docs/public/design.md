@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102133
-      sha256: "4ee3b3a34dfd513cae64f1fef74299169c575cac1a58e3a211e2d4b39dc13d8a"
+      bytes: 102456
+      sha256: "024526252e094ace8fed24b5b9226d341c16d81849a15f6523e969a26db6e28d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44870
-      sha256: "95cc2f286fb26591f15fe1773c0f08b90a3b8a497b28ca17a6fbc429206de173"
+      bytes: 44968
+      sha256: "73bc3299a0fe24065ec6e9ddfb146d536e1c2c49bac827c15f6c9664c108921c"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -320,6 +320,10 @@ themes:
       type: "string"
       value: "0.92"
       description: "DS-2.6: the pushed screen's scale while a phone drawer is open."
+    drawer-shadow:
+      type: "shadow"
+      value: "-10px 0 40px 0 oklch(0 0 0 / 0.2)"
+      description: "DS-2.3: the shadow the pushed screen casts on a phone drawer beside it, web and phone (kit/phone.tsx:374). Dark draws the hairline instead (T16). `shadow-drawer` wears it; Dart `DesignShadows.drawer`."
     duration-base:
       type: "duration"
       value: "200ms"
@@ -1797,6 +1801,9 @@ themes:
       type: "string"
       value: "0.92"
       description: "DS-2.6: the pushed screen's scale while a phone drawer is open."
+    drawer-shadow:
+      type: "shadow"
+      value: "0 0 0 1px var(--thread-hairline)"
     duration-base:
       type: "duration"
       value: "200ms"
