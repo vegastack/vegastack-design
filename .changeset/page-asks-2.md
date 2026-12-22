@@ -19,3 +19,4 @@
 - `PriorityIcon`: Urgent is the solid red and High the solid orange, no longer a dark red and a brown.
 - The row open beside a `DataList` or `DataGrid` (`PEEK_ACTIVE_ROW_CLASS`) is the tint alone, with no dark bar at its start.
 - `SignedOutFrame`, its moment, panel and skeleton work in a server component; only a step's title, the ground and the form controls are client parts. Imports stay the same; the copy has a second file, `signed-out-step-title.tsx`.
+- `BrandLogo`: a site icon has no ground until it has loaded, then the soft tile `Logo` uses, so dark mode no longer shows a white block or a white plate. `BrandFavicon` takes `known` for a service named by `isServiceSite`; without it an unknown site's icon keeps a dimmed light ground in dark. Where the app draws `BrandFavicon` itself (the consent card), pass `known={isServiceSite(host)}`.
