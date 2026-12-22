@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
+// @vegastack file-viewer@0.188.0 sha256-PnJExKkZN8d1BACJPmK5d8X4iEsd0mqVkXwptiHPJoA=
 
 "use client";
 
@@ -186,7 +186,12 @@ export function useFileFind(
   };
 }
 
-/** The find bar over a stage's top end; the reader's focus goes back to the stage when it closes. */
+/**
+ * The find bar over a stage's top end; the reader's focus goes back to the stage when it closes.
+ *
+ * @example
+ * <FileViewerFindBar find={find} stage={stageRef} />
+ */
 export function FileViewerFindBar({
   find,
   stage,
@@ -239,7 +244,12 @@ export function FileViewerFindBar({
   );
 }
 
-/** The floating bar of a stage's own controls, over its bottom edge. */
+/**
+ * The floating bar of a stage's own controls, over its bottom edge.
+ *
+ * @example
+ * <StageToolbar><Button size="icon-sm" aria-label="Zoom in">…</Button></StageToolbar>
+ */
 export function StageToolbar({
   className,
   ...props

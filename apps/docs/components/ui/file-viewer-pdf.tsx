@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
+// @vegastack file-viewer@0.188.0 sha256-PnJExKkZN8d1BACJPmK5d8X4iEsd0mqVkXwptiHPJoA=
 
 "use client";
 
@@ -145,15 +145,16 @@ function pageTextOf(content: TextContent): { text: string; starts: number[] } {
 
 /**
  * What pdf.js's `TextLayer` leaves to a stylesheet: it writes each run's place, font height and
- * stretch as custom properties; these rules turn them into boxes over the drawn glyphs.
+ * stretch as custom properties on it, over the defaults here; these rules turn them into boxes over
+ * the drawn glyphs.
  */
 const TEXT_LAYER = `
-[data-slot=file-viewer-pdf-text]{--total-scale-factor:calc(var(--page-scale)*var(--user-unit,1));position:absolute;top:0;left:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;--text-scale:calc(var(--total-scale-factor)*var(--min-font-size,1))}
+[data-slot=file-viewer-pdf-text]{--min-font-size:1;--total-scale-factor:calc(var(--page-scale)*var(--user-unit,1));position:absolute;top:0;left:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;--text-scale:calc(var(--total-scale-factor)*var(--min-font-size))}
 [data-slot=file-viewer-pdf-text][data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
 [data-slot=file-viewer-pdf-text][data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
 [data-slot=file-viewer-pdf-text][data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
 [data-slot=file-viewer-pdf-text] :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;user-select:text;-webkit-user-select:text;transform-origin:0 0}
-[data-slot=file-viewer-pdf-text] span{font-size:calc(var(--text-scale)*var(--font-height,0));transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1/var(--min-font-size,1)))}
+[data-slot=file-viewer-pdf-text] span{--font-height:0;--rotate:0deg;--scale-x:1;font-size:calc(var(--text-scale)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1/var(--min-font-size)))}
 [data-slot=file-viewer-pdf-text] ::selection{color:transparent;background:color-mix(in oklab,var(--info) 35%,transparent)}
 `;
 

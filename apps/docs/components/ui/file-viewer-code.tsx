@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
+// @vegastack file-viewer@0.188.0 sha256-PnJExKkZN8d1BACJPmK5d8X4iEsd0mqVkXwptiHPJoA=
 
 "use client";
 
@@ -194,9 +194,14 @@ function useColouredLines(text: string, grammar: string) {
 export interface FileViewerCodeProps {
   /** The file's words: all of them, or as much as was read. */
   text: string;
+  /** The file's name: its extension picks the grammar. */
   name: string;
+  /** The file's type, for a name with no known extension. */
   contentType: string | null;
-  /** Only the start of the file was read. */
+  /**
+   * Only the start of the file was read.
+   * @default false
+   */
   truncated?: boolean;
   /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
   findRef: React.RefObject<(() => void) | null>;
