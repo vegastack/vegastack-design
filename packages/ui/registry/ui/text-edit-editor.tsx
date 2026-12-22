@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.186.0 sha256-z32WJWtpaGWR+90LWiYsmQ2cH3RSKrT2M07qn/YSqx0=
+// @vegastack text-edit@0.186.0 sha256-oR0QIDYg4mjkPK37udj376w+Fd8ITg4REE54wCuw2Ao=
 
 "use client";
 
@@ -3332,6 +3332,61 @@ type SaidMeta = { begin: true } | { add: { from: number; to: number } };
 
 const SAID_KEY = new PluginKey<Said>("textEditSaid");
 
+/** Where the said words are after a change; what the change put in among them was not said. */
+function saidAfter(said: Said, tr: Transaction): Said {
+  let next = said;
+  for (const map of tr.mapping.maps)
+    next = next.flatMap(({ from, to }) => {
+      const parts: { from: number; to: number }[] = [];
+      let start = from;
+      map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+        if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
+        parts.push({ from: start, to: oldStart });
+        start = oldEnd;
+      });
+      return [...parts, { from: start, to }]
+        .filter((part) => part.from < part.to)
+        .map((part) => ({
+          from: map.map(part.from, 1),
+          to: map.map(part.to, -1),
+        }))
+        .filter((part) => part.from < part.to);
+    });
+  return next;
+}
+
+/**
+ * What ✕ deletes: the said words, whole. A word someone typed into is theirs and stays, and what is
+ * left on either side keeps one space between.
+ */
+function saidToDelete(doc: PMNode, said: Said): Said {
+  const runs: { from: number; to: number }[] = [];
+  for (const { from, to } of [...said].sort((a, b) => a.from - b.from)) {
+    const last = runs.at(-1);
+    if (last && from <= last.to) last.to = Math.max(last.to, to);
+    else runs.push({ from, to });
+  }
+  return runs
+    .map(({ from, to }) => {
+      const $from = doc.resolve(from);
+      const { parent } = $from;
+      if (!parent.inlineContent || to > $from.end()) return { from, to };
+      const start = $from.start();
+      const letter = (pos: number) =>
+        pos >= start &&
+        pos < start + parent.content.size &&
+        /\S/.test(
+          parent.textBetween(pos - start, pos - start + 1, undefined, "\uFFFC"),
+        );
+      let [a, b] = [from, to];
+      if (letter(a - 1)) while (a < b && letter(a)) a += 1;
+      if (letter(b)) while (a < b && letter(b - 1)) b -= 1;
+      if (a < b && letter(a - 1) && letter(b)) b -= 1;
+      return { from: a, to: b };
+    })
+    .filter(({ from, to }) => from < to);
+}
+
 /**
  * Dictation's unsettled words (`TextEditHandle.setInterim`): a widget decoration in plugin state,
  * so they are never in the document, its Markdown, a send or the undo history. The first words pin
@@ -3342,7 +3397,7 @@ const Interim = Extension.create({
   name: "textEditInterim",
   addProseMirrorPlugins() {
     return [
-      // The settled words' places, mapped through every edit; typed text beside them stays out.
+      // The settled words' places, mapped through every edit; typed text beside or among them stays out.
       new Plugin<Said>({
         key: SAID_KEY,
         state: {
@@ -3350,14 +3405,7 @@ const Interim = Extension.create({
           apply(tr, value) {
             const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
             if (meta && "begin" in meta) return [];
-            const kept = tr.docChanged
-              ? value
-                  .map(({ from, to }) => ({
-                    from: tr.mapping.map(from, 1),
-                    to: tr.mapping.map(to, -1),
-                  }))
-                  .filter(({ from, to }) => from < to)
-              : value;
+            const kept = tr.docChanged ? saidAfter(value, tr) : value;
             return meta ? [...kept, meta.add] : kept;
           },
         },
@@ -3469,7 +3517,8 @@ function discardDictationIn(editor: Editor) {
   const tr = editor.state.tr.setMeta(INTERIM_KEY, {
     set: null,
   } satisfies InterimMeta);
-  for (const { from, to } of SAID_KEY.getState(editor.state) ?? [])
+  const said = SAID_KEY.getState(editor.state) ?? [];
+  for (const { from, to } of saidToDelete(editor.state.doc, said))
     tr.delete(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
   tr.setMeta(SAID_KEY, { begin: true } satisfies SaidMeta);
   dispatchOwnStep(editor.view, tr.scrollIntoView());
@@ -13360,17 +13409,24 @@ export function TextEditEditor({
           index: 0,
           sub: null,
         };
-        // A fresh answer for the same query never closes the submenu someone is in.
+        // A fresh answer for the same query never closes the submenu someone is in, nor moves them
+        // off the option they are on, wherever the two now stand.
         const was = mentionRows(state, source.submenus)[state.index];
-        const now = mentionRows(next, source.submenus)[state.index];
-        if (
-          state.sub !== null &&
-          was?.submenu &&
-          now?.submenu &&
-          now.submenu.label === was.submenu.label
-        ) {
-          next.index = state.index;
-          next.sub = Math.min(state.sub, now.options.length - 1);
+        if (state.sub !== null && was?.submenu) {
+          const rows = mentionRows(next, source.submenus);
+          const at = rows.findIndex(
+            (row) => row.submenu?.label === was.submenu.label,
+          );
+          const now = rows[at];
+          if (now?.submenu) {
+            const on = was.options[state.sub];
+            const still = now.options.findIndex(
+              (option) => option.kind === on?.kind && option.id === on.id,
+            );
+            next.index = at;
+            next.sub =
+              still >= 0 ? still : Math.min(state.sub, now.options.length - 1);
+          }
         }
         setMention(next);
         return false;

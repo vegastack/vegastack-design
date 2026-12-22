@@ -300,7 +300,8 @@ const NESTED: SuggestionMenuOption[] = [
 function Nested({
   onSelect,
   onClose,
-}: {
+  presentation,
+}: Pick<React.ComponentProps<typeof SuggestionMenu>, "presentation"> & {
   onSelect?: (index: number, subIndex?: number) => void;
   onClose?: () => void;
 }) {
@@ -338,6 +339,7 @@ function Nested({
         id="menu"
         aria-label="Mention"
         anchor={anchor()}
+        presentation={presentation}
         {...menu}
       />
     </>
@@ -445,4 +447,31 @@ test("in a narrow window the submenu takes the list's place, with a row that goe
   await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("Priya Nair"));
   await userEvent.click(rows()[1]!);
   expect(onSelect.mock.calls).toEqual([[1, 1]]);
+});
+
+test("Back from a submenu in the sheet, by keyboard: the search field has the keys again", async () => {
+  const restore = stubMediaQueries((query) =>
+    query.includes("pointer: coarse"),
+  );
+  onTestFinished(() => restore.mockRestore());
+  await render(<Nested presentation="auto" />);
+  const search = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(
+      '[data-slot="suggestion-menu-search"]',
+    );
+    expect(document.activeElement).toBe(found);
+    return found!;
+  });
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  const back = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(
+      '[data-slot="suggestion-menu-back"]',
+    );
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  back.focus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("People"));
+  expect(document.activeElement).toBe(search);
 });

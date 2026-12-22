@@ -962,13 +962,14 @@ const DICTATED = "Met Rao at the Pune site, he wants samples by Monday";
 
 /**
  * Dictation: the mic starts listening, words not yet settled show at the caret in muted italic,
- * then settle into the text. Send while they show sends only what is settled.
+ * then settle into the text. Send while it listens stops it, and sends once they have settled.
  */
 export function composerDictation(): ReactNode {
   function Demo(): ReactNode {
     const box = useRef<ComposerHandle>(null);
     const [state, setState] = useState<ComposerMicProps["state"]>("idle");
     const [sent, setSent] = useState<string | null>(null);
+    const heard = useRef("");
     const level = useFakeLevel(state === "listening");
     const toggle = () => {
       if (state === "idle") {
@@ -977,7 +978,9 @@ export function composerDictation(): ReactNode {
       } else if (state === "listening") {
         setState("stopping");
         setTimeout(() => {
-          box.current?.clearInterim();
+          if (heard.current) box.current?.commitInterim(heard.current);
+          heard.current = "";
+          box.current?.clearInterim({ finished: true });
           setState("idle");
         }, 600);
       }
@@ -994,21 +997,30 @@ export function composerDictation(): ReactNode {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => box.current?.setInterim(DICTATED)}
+            onClick={() => {
+              heard.current = DICTATED;
+              box.current?.setInterim(DICTATED);
+            }}
           >
             Hear a phrase
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => box.current?.commitInterim(DICTATED)}
+            onClick={() => {
+              heard.current = "";
+              box.current?.commitInterim(DICTATED);
+            }}
           >
             Finish dictation
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => box.current?.clearInterim()}
+            onClick={() => {
+              heard.current = "";
+              box.current?.clearInterim();
+            }}
           >
             Discard dictation
           </Button>
@@ -1324,6 +1336,15 @@ const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
 function usePlayedVoice(box: RefObject<ComposerHandle | null>) {
   const [state, setState] = useState<ComposerMicProps["state"]>("idle");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const partial = useRef("");
+  const hear = (text: string) => {
+    partial.current = text;
+    box.current?.setInterim(text);
+  };
+  const settle = (text: string) => {
+    partial.current = "";
+    if (text) box.current?.commitInterim(text);
+  };
   const at = (ms: number, run: () => void) =>
     timers.current.push(setTimeout(run, ms));
   const quiet = () => timers.current.splice(0).forEach(clearTimeout);
@@ -1335,19 +1356,22 @@ function usePlayedVoice(box: RefObject<ComposerHandle | null>) {
       quiet();
       if (state !== "idle") {
         setState("stopping");
-        at(500, () => setState("idle"));
+        at(500, () => {
+          settle(partial.current);
+          box.current?.clearInterim({ finished: true });
+          setState("idle");
+        });
         return;
       }
       setState("connecting");
       at(400, () => setState("listening"));
-      at(4400, () => box.current?.setInterim("Change the corridor to"));
-      at(5600, () =>
-        box.current?.commitInterim("Change the corridor to 3000 K"),
-      );
-      at(6800, () => box.current?.setInterim("and add the two"));
+      at(4400, () => hear("Change the corridor to"));
+      at(5600, () => settle("Change the corridor to 3000 K"));
+      at(6800, () => hear("and add the two"));
     },
     onCancel: () => {
       quiet();
+      partial.current = "";
       setState("idle");
     },
   };
@@ -1414,6 +1438,12 @@ export function composerThread(): ReactNode {
                           onRate={() => {}}
                           time={turn.time}
                         />
+                        {index === TALK.length - 1 ? (
+                          // In a phone's window the composer is the card alone: its note stands here.
+                          <p className="mt-2 text-xs text-muted-foreground sm:hidden">
+                            AI can make mistakes
+                          </p>
+                        ) : null}
                       </div>
                     )}
                   </MessageScrollerItem>

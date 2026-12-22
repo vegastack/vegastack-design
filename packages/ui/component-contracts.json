@@ -12275,7 +12275,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["composer-actions-start"]
+              "values": ["composer-actions-start", "composer-model"]
             }
           ],
           "cssVariables": []
@@ -12364,9 +12364,14 @@
         "Enter sends trimmed text and clears; a rejected, thrown or false send puts the text back",
         "Typed text survives a pending send; one steer at a time; a turned-off box changes nothing",
         "Shift+Enter and code-block Enter break lines; up-arrow recall only in the empty box",
-        "Paste, drop and Backspace route files and attachments to the host correctly"
+        "Paste, drop and Backspace route files and attachments to the host correctly",
+        "A Send pressed while someone speaks goes only once the host says every word is in",
+        "Words said before the editor loads go with the message"
       ],
-      "testFiles": ["packages/ui/registry/ui/composer.test.tsx"]
+      "testFiles": [
+        "packages/ui/registry/ui/composer.test.tsx",
+        "packages/ui/registry/ui/composer-loading.test.tsx"
+      ]
     },
     {
       "name": "typing-placeholder",
@@ -46063,7 +46068,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["reply-row", "reply-row-time"]
+              "values": ["reply-row", "reply-row-time", "reply-row-usage"]
             }
           ],
           "cssVariables": []

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { beforeAll, expect, test, vi } from "vitest";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { InlineChipProvider } from "./inline-chip";
 import {
@@ -11,8 +11,10 @@ import {
   ComposerAddButton,
   ComposerAttachments,
   ComposerAgent,
+  ComposerDock,
   ComposerInput,
   ComposerMentionButton,
+  ComposerMeta,
   ComposerMic,
   ComposerNotice,
   ComposerQuote,
@@ -23,6 +25,15 @@ import {
   type ComposerProps,
 } from "./composer";
 import { ComposerChip } from "./composer-chip";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "./message-scroller";
+import { ModelEffortMenu } from "./model-effort-menu";
 import { preloadTextEdit } from "./text-edit";
 import "../../test/geometry.css";
 
@@ -673,8 +684,17 @@ test("the handle never types a second @: pressed again it closes the menu, and t
   expect(box().element().textContent).toBe("@");
 });
 
-/** A host's dictation: `state` as its engine moves it, and a stop the test ends itself. */
-function Speaking({ onSubmit }: { onSubmit: (text: string) => void }) {
+/**
+ * A host's dictation: `state` as its engine moves it, and a stop the test ends itself. `bare` is a
+ * host that gives the mic nothing but its state and toggle.
+ */
+function Speaking({
+  onSubmit,
+  bare = false,
+}: {
+  onSubmit: (text: string) => void;
+  bare?: boolean;
+}) {
   const [state, setState] = React.useState<ComposerMicProps["state"]>("idle");
   const box = React.useRef<ComposerHandle>(null);
   dictation = { box, setState };
@@ -688,7 +708,7 @@ function Speaking({ onSubmit }: { onSubmit: (text: string) => void }) {
             onToggle={() =>
               setState((was) => (was === "idle" ? "listening" : "stopping"))
             }
-            onCancel={() => setState("stopping")}
+            onCancel={bare ? undefined : () => setState("stopping")}
           />
           <ComposerSubmit />
         </ComposerActionsEnd>
@@ -736,8 +756,236 @@ test("Send while speaking sends once, with the last words in", async () => {
   expect(onSubmit).not.toHaveBeenCalled();
   dictation.box.current!.commitInterim("there");
   dictation.setState("idle");
+  dictation.box.current!.clearInterim({ finished: true });
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   expect(onSubmit.mock.calls[0]![0]).toBe("Hello there");
   await expect.element(box()).toHaveTextContent("");
   expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+test("after ✕, Send waits for a mic that is still stopping, so the host can't add the words thrown away", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(<Speaking bare onSubmit={onSubmit} />);
+  await screen.getByRole("button", { name: "Speak" }).click();
+  dictation.box.current!.commitInterim("said");
+  await screen.getByRole("button", { name: "Discard what you said" }).click();
+  await typeInto("Typed");
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Enter}");
+  expect(onSubmit).not.toHaveBeenCalled();
+  dictation.box.current!.commitInterim("said late");
+  dictation.box.current!.clearInterim();
+  dictation.setState("idle");
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  expect(onSubmit.mock.calls[0]![0]).toBe("Typed");
+});
+
+test.each([
+  ["the host says nothing", () => dictation.box.current!.clearInterim()],
+  [
+    "the host says it failed",
+    () => dictation.box.current!.clearInterim({ finished: false }),
+  ],
+])(
+  "Send while speaking keeps the text when the dictation ends and %s: it may be cut off",
+  async (_case, end) => {
+    const onSubmit = vi.fn();
+    const screen = await render(<Speaking bare onSubmit={onSubmit} />);
+    await screen.getByRole("button", { name: "Speak" }).click();
+    dictation.box.current!.commitInterim("Send this to Bob");
+    await screen.getByRole("button", { name: "Send" }).click();
+    dictation.setState("idle");
+    end();
+    // The wait is over: Send is there again, for the person to press.
+    await expect.element(send()).not.toHaveAttribute("aria-disabled", "true");
+    expect(box().element().textContent).toBe("Send this to Bob");
+    expect(onSubmit).not.toHaveBeenCalled();
+    await send().click();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  },
+);
+
+test("Enter keeps the caret when speaking began at rest and the person then clicked into the text", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(<Speaking onSubmit={onSubmit} />);
+  await screen.getByRole("button", { name: "Speak" }).click();
+  dictation.box.current!.commitInterim("said");
+  await typeInto(" typed{Enter}");
+  dictation.setState("idle");
+  dictation.box.current!.clearInterim({ finished: true });
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
+});
+
+/** A thread with the composer docked over its end, in the scroller's own defaults. */
+function Docked({
+  extra = 0,
+  tall = 40,
+  className,
+}: {
+  extra?: number;
+  tall?: number;
+  className?: string;
+}) {
+  return (
+    <MessageScrollerProvider>
+      <MessageScroller className="h-96 w-80">
+        <MessageScrollerViewport>
+          <MessageScrollerContent className={className}>
+            {Array.from({ length: 30 }, (_, at) => (
+              <MessageScrollerItem key={at} messageId={`m${at}`}>
+                <a href="#here">Message {at + 1}</a>
+              </MessageScrollerItem>
+            ))}
+            <MessageScrollerItem messageId="last">
+              <div style={{ height: 40 + extra }}>Last</div>
+            </MessageScrollerItem>
+          </MessageScrollerContent>
+          <ComposerDock>
+            <MessageScrollerButton direction="end" />
+            <div style={{ height: tall }} />
+            <Composer onSubmit={() => {}}>
+              <ComposerInput />
+            </Composer>
+          </ComposerDock>
+        </MessageScrollerViewport>
+      </MessageScroller>
+    </MessageScrollerProvider>
+  );
+}
+const viewport = () =>
+  document.querySelector<HTMLElement>("[data-slot=message-scroller-viewport]")!;
+const dock = () =>
+  document.querySelector<HTMLElement>("[data-slot=composer-dock]")!;
+const belowView = () => {
+  const { scrollHeight, clientHeight, scrollTop } = viewport();
+  return scrollHeight - clientHeight - scrollTop;
+};
+/** Layout, the observers and the scroller's own frame have all had their turn. */
+const settled = async () => {
+  for (let at = 0; at < 4; at += 1)
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+test("a growing dock keeps a reader at the end there, and leaves one alone whose message grew under them", async () => {
+  const screen = await render(<Docked />);
+  await settled();
+  // Opened at the end, in the scroller's own defaults, and held there as the dock grows.
+  expect(belowView()).toBeLessThanOrEqual(8);
+  await screen.rerender(<Docked tall={120} />);
+  await settled();
+  expect(belowView()).toBeLessThanOrEqual(8);
+  // The last message opens under the reader: no scroll, so what they read stays where it is.
+  await screen.rerender(<Docked tall={120} extra={800} />);
+  await settled();
+  const reading = viewport().scrollTop;
+  expect(belowView()).toBeGreaterThan(700);
+  await screen.rerender(<Docked tall={180} extra={800} />);
+  await settled();
+  expect(viewport().scrollTop).toBe(reading);
+});
+
+test("the room under the last message survives the content's own padding", async () => {
+  await render(<Docked className="px-4 py-3" />);
+  const content = dock().previousElementSibling!;
+  expect(parseFloat(getComputedStyle(content).paddingBottom)).toBeGreaterThan(
+    dock().offsetHeight,
+  );
+});
+
+test("focus in the thread never lands behind the dock, and focus in the composer never scrolls the thread", async () => {
+  await render(<Docked />);
+  await settled();
+  viewport().scrollTop = 400;
+  await settled();
+  const covered = [...viewport().querySelectorAll("a")].find(
+    (link) =>
+      link.getBoundingClientRect().top > dock().getBoundingClientRect().top + 4,
+  )!;
+  covered.focus();
+  await settled();
+  expect(covered.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    dock().getBoundingClientRect().top,
+  );
+  const reading = viewport().scrollTop;
+  await typeInto("Hello");
+  await settled();
+  expect(viewport().scrollTop).toBe(reading);
+});
+
+test("a screen reader hears that the mic listens: the live region is never hidden", async () => {
+  const screen = await render(<Speaking onSubmit={() => {}} />);
+  await screen.getByRole("button", { name: "Speak" }).click();
+  await vi.waitFor(() => {
+    const live = [...document.querySelectorAll("[role=status]")].find(
+      (each) => each.textContent === "Listening",
+    );
+    expect(live).toBeDefined();
+    expect(getComputedStyle(live!).display).not.toBe("none");
+  });
+});
+
+test("the model given once is one control: beside + in a phone's window, where it never pushes Send out, and under the card in a wider one", async () => {
+  onTestFinished(() => page.viewport(414, 896));
+  await page.viewport(320, 640);
+  const model = {
+    id: "a",
+    label: "A model with a long name",
+    available: true,
+  };
+  await render(
+    <Composer onSubmit={() => {}} rest={false}>
+      <ComposerInput />
+      <ComposerActions>
+        <ComposerActionsStart>
+          <ComposerAddButton />
+        </ComposerActionsStart>
+        <ComposerActionsEnd>
+          <ComposerMic state="idle" onToggle={() => {}} />
+          <ComposerSubmit />
+        </ComposerActionsEnd>
+      </ComposerActions>
+      <ComposerMeta
+        note="AI can make mistakes"
+        agent={null}
+        model={
+          <ModelEffortMenu
+            models={[model]}
+            modelId="a"
+            onModel={() => {}}
+            efforts={["high"]}
+            effort="high"
+            onEffort={() => {}}
+          />
+        }
+      />
+    </Composer>,
+  );
+  const menus = () =>
+    document.querySelectorAll<HTMLElement>("[data-slot=model-effort-menu]");
+  const card = document
+    .querySelector("[data-slot=composer-box]")!
+    .getBoundingClientRect();
+  expect(menus()).toHaveLength(1);
+  expect(menus()[0]!.getBoundingClientRect().bottom).toBeLessThan(card.bottom);
+  expect(send().element().getBoundingClientRect().right).toBeLessThan(
+    card.right,
+  );
+  expect(menus()[0]!.getBoundingClientRect().right).toBeLessThan(
+    page
+      .getByRole("button", { name: "Speak" })
+      .element()
+      .getBoundingClientRect().left,
+  );
+  await page.viewport(1024, 768);
+  await vi.waitFor(() =>
+    expect(menus()[0]!.getBoundingClientRect().top).toBeGreaterThan(
+      document
+        .querySelector("[data-slot=composer-box]")!
+        .getBoundingClientRect().bottom,
+    ),
+  );
+  expect(menus()).toHaveLength(1);
 });

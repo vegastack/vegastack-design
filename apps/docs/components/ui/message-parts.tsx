@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.186.0 sha256-eS0aYu2A9ZNyemM6a+glMnb9uG/6G0c9dXoQX47l8l8=
+// @vegastack message-parts@0.186.0 sha256-V8OjUKI12UT8Q/BclEHt5Xr+Er5SsFse9nY7cyR7T6U=
 
 "use client";
 
@@ -579,6 +579,12 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
   align?: "start" | "end";
   /** When it was sent, in small muted type on the glyphs' centre line. @default undefined */
   time?: React.ReactNode;
+  /**
+   * What the answer took ("1 min · 2.4M tokens"), after `time` on the same line. Where the row has no
+   * room for all of it, it is not on the row, and ⋯ says it. With `align="start"` only.
+   * @default undefined
+   */
+  usage?: React.ReactNode;
   /** Names the group of buttons. @default "Reply actions" */
   label?: string;
   /** The reply's text, as Markdown, for Copy (chips copy as the reader sees them); none, or blank, hides Copy. @default undefined */
@@ -599,7 +605,7 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
   onReact?: (emoji: string) => void;
   /** ⋯ › Add to page: keeps the answer on a page. @default undefined */
   onAddToPage?: () => void;
-  /** ⋯'s last line, muted: who answered ("Answered by Sonnet 5.5 · Medium"). @default undefined */
+  /** ⋯'s last lines, muted: who answered ("Answered by Sonnet 5.5 · Medium"), then `usage`. @default undefined */
   model?: React.ReactNode;
   /**
    * A write is in flight (a rating saving, a retry starting): Try again, 👍 and 👎 hold disabled;
@@ -624,15 +630,15 @@ const REVEAL_ON_REPLY_HOVER =
 
 /**
  * One size for every action in the row, the host's own included (a `Button`, `CopyButton` or
- * `Toggle` of any size, bare or in a trigger): a 28px square, a 16px glyph, one stroke. A button is
+ * `Toggle` of any size, bare or in a trigger): a 28px square, a 16px glyph, stroke 1.5. A button is
  * an action here when it is named by `aria-label`; one with its words in view keeps its own size.
  */
 const ONE_ACTION =
-  "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-2";
+  "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
 
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
- * (Quote, React, Add to page, and who answered). It sits 6 under the content. The row pulls itself
+ * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
  * back by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under
  * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
@@ -649,6 +655,7 @@ export function ReplyRow({
   reveal = "always",
   align = "start",
   time,
+  usage,
   label = "Reply actions",
   text,
   onRetry,
@@ -664,7 +671,8 @@ export function ReplyRow({
   ...props
 }: ReplyRowProps) {
   const chipResolver = useInlineChipResolver();
-  const more = Boolean(onQuote || onReact || onAddToPage || model);
+  const took = align === "start" && usage ? usage : null;
+  const more = Boolean(onQuote || onReact || onAddToPage || model || took);
   const sent =
     time === undefined || time === null ? null : (
       <span
@@ -772,7 +780,7 @@ export function ReplyRow({
                 Add to page
               </DropdownMenuItem>
             ) : null}
-            {model ? (
+            {model || took ? (
               <>
                 {onQuote || onReact || onAddToPage ? (
                   <DropdownMenuSeparator />
@@ -780,6 +788,8 @@ export function ReplyRow({
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {model}
+                    {model && took ? <br /> : null}
+                    {took}
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
               </>
@@ -788,6 +798,19 @@ export function ReplyRow({
         </DropdownMenu>
       ) : null}
       {align === "end" ? null : sent}
+      {took ? (
+        // One line high: with no room for all of it after the empty first item, it wraps out of sight.
+        <span
+          data-slot="reply-row-usage"
+          className="flex h-7 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-7 whitespace-nowrap tabular-nums"
+        >
+          <span className="h-7" />
+          <span>
+            {sent ? <span aria-hidden>· </span> : null}
+            {took}
+          </span>
+        </span>
+      ) : null}
     </div>
   );
 }

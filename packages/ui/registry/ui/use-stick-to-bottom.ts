@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.133.0 sha256-1ncYXsfseQ6pr+DJ7po7EY0eTmhQ++pwyhx0XZaZP2w=
+// @vegastack use-stick-to-bottom@0.133.0 sha256-e7/PIB1HUG/5ItHK5UzIKzBYwxUTsZAUXGpLCEElTbw=
 
 "use client";
 
@@ -82,6 +82,12 @@ export interface UseStickToBottomResult<
    * not own (`scroller: "page"`); a `MessageScroller` pane's own button already knows.
    */
   atBottom: boolean;
+  /**
+   * The element that scrolls: the attached viewport, or in `scroller: "page"` the page's own scroller
+   * (the document's scrolling element when that is what scrolls, whose scroll events fire on
+   * `window`). Null until it is known, after the first commit; it can change as the window resizes.
+   */
+  scrollElement: HTMLElement | null;
 }
 
 /** How long an upward gesture that moved nothing waits before it counts as no release at all. */
@@ -329,5 +335,6 @@ export function useStickToBottom<
     attachContent: setContent,
     scrollToBottom,
     atBottom,
+    scrollElement: viewport,
   };
 }

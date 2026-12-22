@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.186.0 sha256-z32WJWtpaGWR+90LWiYsmQ2cH3RSKrT2M07qn/YSqx0=
+// @vegastack text-edit@0.186.0 sha256-oR0QIDYg4mjkPK37udj376w+Fd8ITg4REE54wCuw2Ao=
 
 "use client";
 
@@ -2446,12 +2446,12 @@ export function TextEdit(props: TextEditProps) {
       | { kind: "clear" }
     )[]
   >([]);
-  // `flush()` calls waiting for the files queued before the editor was in to be handed to it.
+  // `flush()` calls waiting for the files and words queued before the editor was in to reach it.
   const handedRef = React.useRef<(() => void)[]>([]);
   const handOver = React.useCallback(() => {
     for (const resolve of handedRef.current.splice(0)) resolve();
   }, []);
-  // Unmounted (or never able to edit) with files still queued: nothing will take them.
+  // Unmounted (or never able to edit) with files or words still queued: nothing will take them.
   React.useEffect(() => {
     if (!editable) {
       pendingFilesRef.current = [];
@@ -2493,10 +2493,14 @@ export function TextEdit(props: TextEditProps) {
           activate("end", true);
         }
       },
-      // Files queued before the editor was in are uploads in flight too: wait for the editor to
-      // take them, then for every upload to land.
+      // Files queued before the editor was in are uploads in flight too, and dictated words are
+      // text: wait for the editor to take them, then for every upload to land.
       flush: async () => {
-        if (pendingFilesRef.current.length > 0 && editableRef.current)
+        if (
+          (pendingFilesRef.current.length > 0 ||
+            pendingDictationRef.current.length > 0) &&
+          editableRef.current
+        )
           await new Promise<void>((resolve) => handedRef.current.push(resolve));
         await editorHandle.current?.flush();
       },
@@ -2568,7 +2572,8 @@ export function TextEdit(props: TextEditProps) {
       clearInterim: () => {
         if (editorHandle.current && readyRef.current)
           editorHandle.current.clearInterim();
-        else pendingDictationRef.current.push({ kind: "clear" });
+        else if (pendingDictationRef.current.length > 0)
+          pendingDictationRef.current.push({ kind: "clear" });
       },
       beginDictation: () => {
         if (editorHandle.current && readyRef.current)
@@ -2578,7 +2583,10 @@ export function TextEdit(props: TextEditProps) {
         if (editorHandle.current && readyRef.current)
           editorHandle.current.discardDictation();
         // Nothing said has reached the editor yet.
-        else pendingDictationRef.current = [];
+        else {
+          pendingDictationRef.current = [];
+          if (pendingFilesRef.current.length === 0) handOver();
+        }
       },
     }),
     // `activate` reads only refs and stable setters.
@@ -2601,7 +2609,6 @@ export function TextEdit(props: TextEditProps) {
         editorHandle.current?.uploadFiles(pendingFilesRef.current);
         pendingFilesRef.current = [];
       }
-      handOver();
       if (pendingMentionRef.current) {
         pendingMentionRef.current = false;
         editorHandle.current?.openMentionMenu();
@@ -2620,6 +2627,7 @@ export function TextEdit(props: TextEditProps) {
           editorHandle.current?.commitInterim(call.text);
         else editorHandle.current?.clearInterim();
       }
+      handOver();
     };
     if (!intent) return release();
     const movedOn = movedOnRef.current;
@@ -2629,7 +2637,8 @@ export function TextEdit(props: TextEditProps) {
       movedOn &&
       readFirst &&
       inputRef.current.length === 0 &&
-      pendingFilesRef.current.length === 0
+      pendingFilesRef.current.length === 0 &&
+      pendingDictationRef.current.length === 0
     )
       setEngaged(false);
     // Focus synchronously, and only here. Tiptap's `focus` command waits a frame: a keystroke in it

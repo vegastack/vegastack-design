@@ -98,7 +98,8 @@ through the one `useAnnouncer` region.
 ### One action row per reply: ReplyRow
 
 `ReplyRow` is a reply's one action row, on its last message, 6 under the content: Copy · Try again ·
-👍 · 👎 · ⋯ (Quote, React, Add to page, and who answered), then the `time`. The row pulls itself back
+👍 · 👎 · ⋯ (Quote, React, Add to page, who answered and what it took), then the `time` and the `usage` ("1 min ·
+2.4M tokens"), which leaves the row, never the ⋯, where it has no room. The row pulls itself back
 by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under the
 text, with no inset of your own. Every action is 28px with a 16px glyph, 4px apart, a host's own
 buttons included. The latest answer's row stays in view (`reveal="always"`, the default). An older

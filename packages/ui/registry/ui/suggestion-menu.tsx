@@ -1,4 +1,4 @@
-// @vegastack suggestion-menu@0.186.0 sha256-OFwoyQ0HTRj/d8fkBvUa+yQPXlmXPUxlS1ie80f/thE=
+// @vegastack suggestion-menu@0.186.0 sha256-5ChGe3/4zgIvmUTBMYsJdX8lO8JthKS1y9SNTMj0Qgw=
 
 "use client";
 
@@ -997,7 +997,17 @@ export function SuggestionMenu({
             data-slot="suggestion-menu-back"
             // In the popover focus stays in the editor, where ← and Escape go back.
             tabIndex={sheet ? undefined : -1}
-            onClick={() => onActiveSubIndexChange?.(null)}
+            onClick={(event) => {
+              // It goes with the submenu: the sheet's search field takes the keys back.
+              if (event.currentTarget === document.activeElement)
+                event.currentTarget
+                  .closest("[data-slot=suggestion-menu-sheet]")
+                  ?.querySelector<HTMLElement>(
+                    "[data-slot=suggestion-menu-search]",
+                  )
+                  ?.focus();
+              onActiveSubIndexChange?.(null);
+            }}
             className={cn(
               SUGGESTION_MENU_ROW,
               "h-auto w-full justify-start border-0 font-medium text-popover-foreground",

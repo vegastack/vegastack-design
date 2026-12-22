@@ -1131,7 +1131,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.186.0",
-        "integrity": "sha256-qkO+J/42GInPRXUcnufHH//rqKn0wB7UVXn2L/3L4sM="
+        "integrity": "sha256-NE8wxHiSHU88FJPiv0Mn4A4HUce7OeXsEcFVy0AWDHo="
       }
     },
     {
@@ -4348,7 +4348,7 @@
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
         "version": "0.186.0",
-        "integrity": "sha256-OFwoyQ0HTRj/d8fkBvUa+yQPXlmXPUxlS1ie80f/thE="
+        "integrity": "sha256-5ChGe3/4zgIvmUTBMYsJdX8lO8JthKS1y9SNTMj0Qgw="
       }
     },
     {
@@ -18306,7 +18306,7 @@
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
         "version": "0.186.0",
-        "integrity": "sha256-a2ifhcVhIZBquBiBPpMZptMy8b0qAHuyo8iO+1h1n2U="
+        "integrity": "sha256-LG/BFpbEfoJfzv8lAWQ0Hm4qJuu6Co5WCxkO6QlGRr0="
       }
     },
     {
@@ -18329,7 +18329,7 @@
         "whenToUse": "A MessageScroller thread whose answers stream: pass the reader's newest message id as follow, and keep the engine's autoScroll off.",
         "whenNotToUse": "A list that never grows while read, or a feed that should hold its place (a log the reader pages through).",
         "version": "0.133.0",
-        "integrity": "sha256-1ncYXsfseQ6pr+DJ7po7EY0eTmhQ++pwyhx0XZaZP2w="
+        "integrity": "sha256-e7/PIB1HUG/5ItHK5UzIKzBYwxUTsZAUXGpLCEElTbw="
       }
     },
     {
@@ -22022,7 +22022,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.186.0",
-        "integrity": "sha256-z32WJWtpaGWR+90LWiYsmQ2cH3RSKrT2M07qn/YSqx0="
+        "integrity": "sha256-oR0QIDYg4mjkPK37udj376w+Fd8ITg4REE54wCuw2Ao="
       }
     },
     {
@@ -24225,7 +24225,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-JDCz1Ic18K1L+euCbGlTmLAunGI6sSHpjk7/VZ+7j2E="
+        "integrity": "sha256-fukD2u8PdwI2FxmMNvtbUqpVcrcC7RSUxYKsFkaETBo="
       }
     },
     {
@@ -24428,7 +24428,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.186.0",
-        "integrity": "sha256-eS0aYu2A9ZNyemM6a+glMnb9uG/6G0c9dXoQX47l8l8="
+        "integrity": "sha256-V8OjUKI12UT8Q/BclEHt5Xr+Er5SsFse9nY7cyR7T6U="
       }
     },
     {

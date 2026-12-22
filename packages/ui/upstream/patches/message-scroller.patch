@@ -50,7 +50,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/message-scroller.tsx b/message-scroller.tsx
-index 0e44435..20a5f27 100644
+index 0e44435..5543c20 100644
 --- a/message-scroller.tsx
 +++ b/message-scroller.tsx
 @@ -1,21 +1,22 @@
@@ -119,15 +119,16 @@ index 0e44435..20a5f27 100644
  }
  
  function MessageScrollerContent({
-@@ -57,10 +63,15 @@ function MessageScrollerContent({
+@@ -57,10 +63,16 @@ function MessageScrollerContent({
    return (
      <MessageScrollerPrimitive.Content
        data-slot="message-scroller-content"
 -      className={cn("flex h-max min-h-full flex-col gap-6", className)}
 +      className={cn(
-+        // The height of a composer docked over the end, so the end is the last readable line. Never
-+        // eased (the reduced-motion reset eases everything): the dock reads it back at once.
-+        "flex h-max min-h-full flex-col gap-6 pb-(--composer-dock,0px) transition-none",
++        // The height of a composer docked over the end, so the end is the last readable line, whatever
++        // padding the caller gives. Never eased (the reduced-motion reset eases everything): the dock
++        // reads it back at once.
++        "flex h-max min-h-full flex-col gap-6 transition-none has-[+[data-slot=composer-dock]]:pb-(--composer-dock,0px)",
 +        className,
 +      )}
        {...props}
@@ -137,7 +138,7 @@ index 0e44435..20a5f27 100644
  }
  
  function MessageScrollerItem({
-@@ -74,11 +85,11 @@ function MessageScrollerItem({
+@@ -74,11 +86,11 @@ function MessageScrollerItem({
        scrollAnchor={scrollAnchor}
        className={cn(
          "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
@@ -151,7 +152,7 @@ index 0e44435..20a5f27 100644
  }
  
  function MessageScrollerButton({
-@@ -86,11 +97,20 @@ function MessageScrollerButton({
+@@ -86,11 +98,20 @@ function MessageScrollerButton({
    className,
    children,
    render,
@@ -173,7 +174,7 @@ index 0e44435..20a5f27 100644
    return (
      <MessageScrollerPrimitive.Button
        data-slot="message-scroller-button"
-@@ -98,24 +118,24 @@ function MessageScrollerButton({
+@@ -98,24 +119,24 @@ function MessageScrollerButton({
        data-variant={variant}
        data-size={size}
        direction={direction}
@@ -203,7 +204,7 @@ index 0e44435..20a5f27 100644
  }
  
  export {
-@@ -128,4 +148,4 @@ export {
+@@ -128,4 +149,4 @@ export {
    useMessageScroller,
    useMessageScrollerScrollable,
    useMessageScrollerVisibility,

@@ -1,4 +1,4 @@
-// @vegastack message-scroller@0.186.0 sha256-a2ifhcVhIZBquBiBPpMZptMy8b0qAHuyo8iO+1h1n2U=
+// @vegastack message-scroller@0.186.0 sha256-LG/BFpbEfoJfzv8lAWQ0Hm4qJuu6Co5WCxkO6QlGRr0=
 
 "use client";
 
@@ -66,9 +66,10 @@ function MessageScrollerContent({
     <MessageScrollerPrimitive.Content
       data-slot="message-scroller-content"
       className={cn(
-        // The height of a composer docked over the end, so the end is the last readable line. Never
-        // eased (the reduced-motion reset eases everything): the dock reads it back at once.
-        "flex h-max min-h-full flex-col gap-6 pb-(--composer-dock,0px) transition-none",
+        // The height of a composer docked over the end, so the end is the last readable line, whatever
+        // padding the caller gives. Never eased (the reduced-motion reset eases everything): the dock
+        // reads it back at once.
+        "flex h-max min-h-full flex-col gap-6 transition-none has-[+[data-slot=composer-dock]]:pb-(--composer-dock,0px)",
         className,
       )}
       {...props}

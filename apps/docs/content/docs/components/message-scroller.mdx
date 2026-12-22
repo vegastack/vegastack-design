@@ -245,7 +245,7 @@ block — the view stays where they are reading; it never jumps to the bottom be
 A chat that is the whole page scrolls with the page, like a document, not in an inset box. Pass
 `scroller: "page"` and leave `MessageScroller` out: the hook follows the nearest scrolling ancestor of
 the content (the app shell's content region), and `atBottom` drives the page's own Jump to latest
-button. Keep the header and the composer sticky so they stay put while the thread scrolls under them.
+button. `scrollElement` is what scrolls, to measure it or keep your own place in it. Keep the header and the composer sticky so they stay put while the thread scrolls under them.
 A side panel keeps its own pane and the engine.
 
 ```tsx

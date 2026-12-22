@@ -1637,6 +1637,52 @@ test("mentions: `submenus` open from the bare @, Escape goes back one level at a
   await vi.waitFor(() => expect(mentionMenu()).toBeNull());
 });
 
+test("mentions: a fresh answer with another recent leaves the open submenu on the same option", async () => {
+  await page.viewport(1024, 768);
+  onTestFinished(() => page.viewport(414, 896));
+  clearMentionCache();
+  const recent = { kind: "agent", id: "a0", label: "Scout", group: "Recent" };
+  const people = [
+    { kind: "user", id: "u1", label: "Asha Rao" },
+    { kind: "user", id: "u2", label: "Priya Nair" },
+  ];
+  let answer = (_: MentionOption[]) => {};
+  const mentions = {
+    kinds: mentionKinds("user", "agent"),
+    search: () =>
+      new Promise<MentionOption[]>((resolve) => {
+        answer = resolve;
+      }),
+    submenus: [{ label: "People", kinds: ["user" as const] }],
+  };
+  const screen = await markdownEditor({ mentions });
+  await screen.getByRole("textbox", { name: "Notes" }).click();
+  await userEvent.keyboard("@");
+  await vi.waitFor(() => answer([recent, ...people]));
+  await vi.waitFor(() => expect(mentionMenu()?.textContent).toContain("Scout"));
+  // Later, an `@` shows the answer it kept and asks again.
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3_600_000);
+  onTestFinished(() => clock.mockRestore());
+  await userEvent.keyboard("{Escape}{Backspace}@");
+  await vi.waitFor(() => expect(mentionMenu()?.textContent).toContain("Scout"));
+  await userEvent.keyboard("{ArrowDown}{ArrowRight}{ArrowDown}");
+  const active = () =>
+    document.querySelector(
+      '[data-slot="suggestion-menu-sub"] [aria-selected="true"]',
+    )?.textContent;
+  await vi.waitFor(() => expect(active()).toContain("Priya Nair"));
+  answer([
+    { ...recent, id: "a9", label: "Quote check" },
+    recent,
+    { kind: "user", id: "u3", label: "Meera Iyer" },
+    ...people,
+  ]);
+  await vi.waitFor(() =>
+    expect(mentionMenu()?.textContent).toContain("Quote check"),
+  );
+  expect(active()).toContain("Priya Nair");
+});
+
 test("mentions: a failed search says so with Retry; Retry (or Enter) asks again", async () => {
   clearMentionCache();
   let fail = true;
@@ -2977,6 +3023,43 @@ test("dictation: words not yet settled are never sent, saved or undone; settled 
   handleRef.current!.clearInterim();
   await vi.waitFor(() => expect(interim()).toBeNull());
   expect(box.element().textContent).toBe("Hello world");
+});
+
+test("dictation: ✕ takes back only what was said; words typed among them, or into one of them, stay", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await markdownEditor({ handleRef });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const text = () => box.element().textContent;
+  await box.click();
+  const say = async (words: string, caretBack: number, typed: string) => {
+    handleRef.current!.beginDictation();
+    handleRef.current!.commitInterim(words);
+    await vi.waitFor(() => expect(text()).toContain(words));
+    await userEvent.keyboard(`{ArrowLeft>${caretBack}/}${typed}`);
+  };
+  await userEvent.keyboard("Hi");
+  await say("meet Jon tomorrow", 9, " at the Pune office");
+  await vi.waitFor(() =>
+    expect(text()).toBe("Hi meet Jon at the Pune office tomorrow"),
+  );
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() => expect(text()).toBe("Hi at the Pune office"));
+  // Typed between two spoken words: the space between what is left stays one space.
+  await userEvent.keyboard(END);
+  await say("call Ana now", 3, "today ");
+  await vi.waitFor(() =>
+    expect(text()).toBe("Hi at the Pune office call Ana today now"),
+  );
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() =>
+    expect(text()?.trimEnd()).toBe("Hi at the Pune office today"),
+  );
+  // A spoken word someone typed into is theirs now, whole.
+  await userEvent.keyboard(`${END}.`);
+  await say("ask Jon first", 6, "as");
+  await vi.waitFor(() => expect(text()).toContain("ask Jonas first"));
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() => expect(text()).toMatch(/^Hi at .* Jonas$/));
 });
 
 test("pendingUploads counts uploads still landing, and onPendingUploadsChange reports each change (A7)", async () => {

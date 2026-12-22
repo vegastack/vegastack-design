@@ -68,9 +68,11 @@ function AgentHeader({ name = "Assistant" }: { name?: string }): ReactNode {
 function Actions({
   reveal,
   time,
+  usage,
 }: {
   reveal?: "hover" | "always";
   time?: string;
+  usage?: string;
 }): ReactNode {
   // The reply's one row: Copy · Try again · 👍 · 👎 · ⋯ (Quote, React, Add to page, who answered).
   const [rating, setRating] = useState<ReplyRating>(null);
@@ -78,6 +80,7 @@ function Actions({
     <ReplyRow
       reveal={reveal}
       time={time}
+      usage={usage}
       text={ANSWER}
       onRetry={() => {}}
       rating={rating}
@@ -1069,7 +1072,7 @@ export function messagePartsReplyRow(): ReactNode {
         <Message>
           <MessageContent>
             <p>The latest answer keeps its row in view.</p>
-            <Actions time="09:21" />
+            <Actions time="09:21" usage="1 min · 2.4M tokens" />
           </MessageContent>
         </Message>
         <Message>
