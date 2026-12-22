@@ -21720,7 +21720,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.186.0",
-        "integrity": "sha256-0mXb1jrLlSgyn5e0of7dhaBXbcqUEcIDDHj4yaWuiZU="
+        "integrity": "sha256-Rk5qAfRFiz9s/eskaUU94VqwtP/6LDTQT8k3Odod/Ow="
       }
     },
     {

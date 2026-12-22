@@ -1,4 +1,4 @@
-// @vegastack toast@0.186.0 sha256-0mXb1jrLlSgyn5e0of7dhaBXbcqUEcIDDHj4yaWuiZU=
+// @vegastack toast@0.186.0 sha256-Rk5qAfRFiz9s/eskaUU94VqwtP/6LDTQT8k3Odod/Ow=
 
 "use client";
 
@@ -70,7 +70,7 @@ type ToastPosition =
  * while a Dialog is open is visible instead of behind its scrim. Nothing else leaves `z-50`.
  */
 const toastViewportVariants = cva(
-  "pointer-events-none fixed inset-x-4 z-60 mx-auto w-auto max-w-sm outline-none sm:mx-0 sm:w-full",
+  "pointer-events-none fixed inset-x-4 z-60 mx-auto w-auto max-w-sm transition-none outline-none sm:mx-0 sm:w-full",
   {
     variants: {
       position: {
@@ -227,8 +227,16 @@ function useClearOfSheet(showing: boolean) {
       return;
     const gap = 8;
     let frame = 0;
+    let gone = false;
+    let clear = 0;
+    const lift = (to: number) => {
+      if (to === clear) return;
+      clear = to;
+      if (to) viewport.style.setProperty("--toast-clear", `${to}px`);
+      else viewport.style.removeProperty("--toast-clear");
+    };
     const place = () => {
-      viewport.style.removeProperty("--toast-clear");
+      if (gone) return;
       const toasts = viewport.querySelectorAll<HTMLElement>(
         '[data-slot="toast"]',
       );
@@ -240,52 +248,69 @@ function useClearOfSheet(showing: boolean) {
             !el.hasAttribute("data-ending-style"),
         )
         .at(-1);
-      if (!toasts[0] || !sheet) return;
+      if (!toasts[0] || !sheet) return lift(0);
       sizes.observe(sheet);
       const stand = viewport.getBoundingClientRect();
+      // Where the stack ends with nothing in its way.
+      const floor = stand.bottom + clear;
       const box = sheet.getBoundingClientRect();
-      // Where the sheet comes to rest, while it still slides in.
-      const slide = new DOMMatrix(getComputedStyle(sheet).transform).m42;
+      // A sheet on its way in from the bottom is measured where it comes to rest (`offsetTop` knows no
+      // transform), and any sheet again once it has.
+      const moves = sheet
+        .getAnimations()
+        .filter((motion) => motion.playState === "running");
+      if (moves.length)
+        Promise.allSettled(moves.map((motion) => motion.finished)).then(soon);
+      const arriving =
+        moves.length || sheet.hasAttribute("data-starting-style");
+      const foot = window.innerHeight - sheet.offsetTop - sheet.offsetHeight;
+      const slide = arriving && foot < 32 ? box.top - sheet.offsetTop : 0;
       const top = box.top - slide;
       // The front toast, and the edges of the ones peeking out behind it.
       const height = toasts[0].offsetHeight + (toasts.length > 1 ? 24 : 0);
       if (
         box.right <= stand.left ||
         box.left >= stand.right ||
-        top >= stand.bottom ||
-        box.bottom - slide <= stand.bottom - height
+        top >= floor ||
+        box.bottom - slide <= floor - height
       )
-        return;
+        return lift(0);
       const footer = [...sheet.querySelectorAll(SHEET_FOOTER)].at(-1);
       const edge =
         top - gap - height >= gap
           ? top
           : footer && footer.getBoundingClientRect().top - slide;
-      if (edge)
-        viewport.style.setProperty(
-          "--toast-clear",
-          `${Math.max(0, stand.bottom - edge + gap)}px`,
-        );
+      lift(edge ? Math.max(0, Math.round(floor - edge + gap)) : 0);
     };
     const soon = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(place);
+    };
+    // The stack's own motion moves no sheet.
+    const onSettle = (event: Event) => {
+      if (!viewport.contains(event.target as Node)) soon();
     };
     const sizes = new ResizeObserver(soon);
     const sheets = new MutationObserver(soon);
     sheets.observe(document.body, {
       subtree: true,
       childList: true,
-      attributeFilter: ["data-open", "data-ending-style", "hidden"],
+      attributeFilter: [
+        "data-open",
+        "data-starting-style",
+        "data-ending-style",
+        "hidden",
+      ],
     });
-    document.addEventListener("transitionend", soon);
+    document.addEventListener("transitionend", onSettle);
     window.addEventListener("resize", soon);
     place();
     return () => {
+      gone = true;
       cancelAnimationFrame(frame);
       sizes.disconnect();
       sheets.disconnect();
-      document.removeEventListener("transitionend", soon);
+      document.removeEventListener("transitionend", onSettle);
       window.removeEventListener("resize", soon);
       viewport.style.removeProperty("--toast-clear");
     };

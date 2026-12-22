@@ -12866,7 +12866,6 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
-        "@vegastack/copy-button",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
@@ -12875,7 +12874,9 @@
         "@vegastack/date-time",
         "@vegastack/inline-chip",
         "@vegastack/agent-face",
-        "@vegastack/file-tile"
+        "@vegastack/file-tile",
+        "@vegastack/message-parts",
+        "@vegastack/use-stick-to-bottom"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12935,7 +12936,6 @@
               "name": "data-slot",
               "values": [
                 "thread-message",
-                "thread-message-actions",
                 "thread-message-author",
                 "thread-message-body",
                 "thread-message-content",
@@ -21847,6 +21847,15 @@
         },
         {
           "name": "PHONE_EDGE_CLASS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PHONE_FILE_CLASS",
           "kind": "component-constant",
           "source": "packages/ui/registry/ui/data-table-parts.tsx",
           "ref": {
@@ -40751,7 +40760,8 @@
         "@vegastack/copy-button",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
-        "@vegastack/reactions"
+        "@vegastack/reactions",
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

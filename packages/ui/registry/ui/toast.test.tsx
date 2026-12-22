@@ -342,12 +342,20 @@ test("OVL-28: UndoToast lasts UNDO_MS and its Undo calls onUndo and closes it", 
 // --- Over a sheet (OVL-15) ------------------------------------------------------------------------
 
 test.for([
-  ["a short sheet", 80, false],
-  ["a tall sheet", 700, false],
-  ["the discard question", 80, true],
+  ["a short sheet", 80, false, true],
+  ["a tall sheet", 700, false, true],
+  ["the discard question", 80, true, true],
+  // `base.css` under reduced motion: every property of every element moves, for an instant.
+  ["the discard question under reduced motion", 80, true, false],
 ] as const)(
   "OVL-15: on a phone a toast never covers the buttons of %s",
-  async ([, body, dirty]) => {
+  async ([, body, dirty, motion]) => {
+    if (!motion) {
+      const still = document.createElement("style");
+      still.textContent = "* { transition-duration: 0.01ms !important }";
+      document.head.append(still);
+      onTestFinished(() => still.remove());
+    }
     await page.viewport(390, 844);
     onTestFinished(() => page.viewport(414, 896));
     const { manager, ui } = host();
@@ -394,21 +402,28 @@ test.for([
           ? '[data-slot="confirm-dialog-footer"]'
           : '[data-slot="drawer-footer"]',
       );
-    // Once the sheet has come to rest: clear of its buttons, and on the screen.
-    await expect
-      .poll(
-        () =>
-          footer()
-            ?.closest('[role="dialog"],[role="alertdialog"]')
-            ?.getAnimations().length,
-      )
-      .toBe(0);
-    await expect
-      .poll(() => footer() && rest() <= footer()!.getBoundingClientRect().top)
-      .toBe(true);
-    await expect
-      .poll(() => toast().getBoundingClientRect().top)
-      .toBeGreaterThanOrEqual(0);
+    // Once the sheet has come to rest: clear of its buttons, and on the screen, for good.
+    const moving = () =>
+      footer()?.closest('[role="dialog"],[role="alertdialog"]')?.getAnimations()
+        .length;
+    await expect.poll(moving).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(moving()).toBe(0);
+    const sheet = footer()!.closest('[role="dialog"],[role="alertdialog"]')!;
+    const room = sheet.getBoundingClientRect().top - 16;
+    const box = toast().getBoundingClientRect();
+    const over = box.height <= room ? sheet : footer()!;
+    expect(over.getBoundingClientRect().top - box.bottom).toBeCloseTo(8, 0);
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    // And it stays: moving the stack never makes it measure itself again.
+    const styles: string[] = [];
+    const watch = new MutationObserver(() =>
+      styles.push(viewport()!.style.cssText),
+    );
+    watch.observe(viewport()!, { attributeFilter: ["style"] });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    watch.disconnect();
+    expect(styles).toEqual([]);
     if (dirty) return;
     last('[data-slot="drawer-close"]')!.click();
     await expect.poll(() => last('[data-slot="drawer-popup"]')).toBeUndefined();
