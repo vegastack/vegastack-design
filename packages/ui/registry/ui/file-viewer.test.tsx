@@ -7,10 +7,12 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   FileViewer,
   parseCsv,
+  readFileHead,
   type FileViewerItem,
   type FileViewerProps,
   type FileViewerRailTab,
 } from "./file-viewer";
+import { formatJson } from "./file-viewer-code";
 import { formatBytes } from "../lib/file-kind";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
@@ -209,6 +211,44 @@ const kindShown = () =>
     .querySelector('[data-slot="file-viewer"]')
     ?.getAttribute("data-kind");
 
+describe("readFileHead", () => {
+  const read = async (bytes: number[]) => {
+    const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
+    try {
+      return (await readFileHead(url)).text;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+  const utf16 = (text: string, little: boolean) =>
+    [...text].flatMap((char) => {
+      const code = char.charCodeAt(0);
+      return little ? [code & 255, code >> 8] : [code >> 8, code & 255];
+    });
+  test("reads a file in the encoding it was saved in", async () => {
+    const text = "Größe;Café\n12;“5”";
+    expect(await read([...new TextEncoder().encode(text)])).toBe(text);
+    expect(await read([0xff, 0xfe, ...utf16(text, true)])).toBe(text);
+    expect(await read([0xfe, 0xff, ...utf16(text, false)])).toBe(text);
+    expect(await read(utf16(text, true))).toBe(text);
+    // Windows-1252: ö ß é and the curly quotes are one byte each.
+    const ansi: Record<string, number> = { "“": 0x93, "”": 0x94 };
+    expect(
+      await read([...text].map((char) => ansi[char] ?? char.charCodeAt(0))),
+    ).toBe(text);
+  });
+});
+
+test("formatting packed JSON changes white space only", () => {
+  const packed =
+    '{"id":12345678901234567890,"id":1.10,"s":"a: {b}, \\"c\\"","e":[],"n":[1,{"x":null}]}';
+  const formatted = formatJson(packed)!;
+  expect(formatted.split("\n").length).toBeGreaterThan(8);
+  expect(formatted.replace(/\n */g, "").replaceAll('": ', '":')).toBe(packed);
+  expect(formatJson('{"a":1}\n{"a":2}')).toBe('{\n  "a": 1\n}\n{\n  "a": 2\n}');
+  expect(formatJson("{// not json\n}")).toBeNull();
+});
+
 describe("parseCsv", () => {
   test("reads quotes, escaped quotes, delimiters and line breaks inside quotes", () => {
     const text =
@@ -231,6 +271,15 @@ describe("parseCsv", () => {
     expect(parseCsv("a\tb\n1\t2").rows[1]).toEqual(["1", "2"]);
     expect(parseCsv("a|b", { delimiter: "|" }).rows[0]).toEqual(["a", "b"]);
   });
+  test("takes the delimiter Excel names, and a semicolon file whose numbers have commas", () => {
+    expect(parseCsv("sep=|\r\na|b\r\n1;2|3").rows).toEqual([
+      ["a", "b"],
+      ["1;2", "3"],
+    ]);
+    expect(
+      parseCsv("Fixture;Price\nLamp, brass;1,50\nRail;2,75").rows[1],
+    ).toEqual(["Lamp, brass", "1,50"]);
+  });
   test("stops at maxRows and reports that more followed", () => {
     expect(parseCsv("h\n1\n2\n3\n", { maxRows: 2 })).toEqual({
       rows: [["h"], ["1"]],
@@ -240,8 +289,10 @@ describe("parseCsv", () => {
   });
 });
 
-test("a file that cannot be read says why, with Retry and Download, and Retry reads again", async () => {
-  const fetchSpy = vi.spyOn(window, "fetch");
+test("a file that did not load says why, and Try again reads it again", async () => {
+  const fetchSpy = vi
+    .spyOn(window, "fetch")
+    .mockImplementation(async () => new Response(null, { status: 503 }));
   onTestFinished(() => fetchSpy.mockRestore());
   const screen = await render(
     <Viewer
@@ -259,7 +310,7 @@ test("a file that cannot be read says why, with Retry and Download, and Retry re
   await expect.poll(kindShown).toBe("error");
   expect(
     document.querySelector('[data-slot="file-viewer-error"]')?.textContent,
-  ).toMatch(/Couldn.t load the preview: the file is no longer there\./);
+  ).toMatch(/This file didn.t load.*HTTP 503/);
   await expect
     .element(screen.getByRole("link", { name: "Download", exact: true }))
     .toHaveAttribute("href", "/download/gone");

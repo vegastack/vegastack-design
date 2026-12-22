@@ -14285,24 +14285,30 @@
       "name": "file-viewer",
       "type": "registry:ui",
       "title": "File Viewer",
-      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a preview that can't load says why with Retry and Download; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
+      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs page by page with selectable text, links, find, rotate and a password prompt, by a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text and code (line numbers, colours, wrap, find), CSV (a table) and Markdown, in the encoding each was saved in; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a preview that can't load says why with Retry and Download; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
       "categories": ["media"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "pdfjs-dist@^6.3.289",
         "mammoth@1.13.0",
+        "lowlight@^3.3.0",
         "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/code-block",
+        "@vegastack/code-highlight",
+        "@vegastack/copy-button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
+        "@vegastack/document-layout",
         "@vegastack/drawer",
         "@vegastack/file-kind",
         "@vegastack/image",
+        "@vegastack/input",
         "@vegastack/markdown-view",
         "@vegastack/media-dock",
         "@vegastack/spinner",
@@ -14329,6 +14335,21 @@
           "path": "packages/ui/registry/ui/file-viewer-office.ts",
           "type": "registry:ui",
           "target": "@ui/file-viewer-office.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-pdfjs.ts",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-pdfjs.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-find.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-find.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-code.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-code.tsx"
         }
       ],
       "meta": {

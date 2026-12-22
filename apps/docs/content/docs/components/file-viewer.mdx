@@ -19,6 +19,14 @@ PDF part creates it with `new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mj
 which Next.js and Vite emit as a same-origin asset. Markdown and HTML previews load
 [`MarkdownView`](/docs/components/markdown-view) the same way — lazily, the first time one shows.
 
+pdf.js also fetches files of its own when a PDF needs them: decoders for JPEG 2000 and JBIG2
+pictures (most scans), character maps for Chinese, Japanese and Korean text, the standard fonts
+and colour profiles. Serve them from your origin at `/vendor/pdfjs/<version>/`, where `<version>` is
+the installed `pdfjs-dist` version: at install, copy the `cmaps`, `standard_fonts`, `wasm` and
+`iccs` folders of `node_modules/pdfjs-dist` there. Without them those pictures and that text stay
+blank. An app that opens PDFs itself calls `openPdf` (in `file-viewer-pdfjs`), so every PDF on the
+page shares one worker and these addresses.
+
 ## Usage
 
 ```tsx
@@ -45,7 +53,7 @@ const item: FileViewerItem = {
   thumb: { src: file.url480, srcSet: file.srcset, blur: file.blur },
   src: file.url1920, // full-size image; falls back to thumb.src
   srcSet: file.srcsetFull, // falls back to thumb.srcSet
-  pdfSrc: file.inlineUrl, // PDFs: inline disposition, range requests
+  pdfSrc: file.contentUrl, // PDFs: your own origin, inline, range requests
   downloadHref: file.downloadUrl,
   refreshSrc: () => renewUrl(file.id), // video/audio: an expired signed URL
   peaks: file.peaks, // audio: a stored waveform
@@ -93,11 +101,14 @@ phone a swipe left or right pages and a swipe down closes.
 ### PDF
 
 A PDF with a `pdfSrc` renders with pdf.js, loaded the first time a PDF is shown. It loads with
-range requests (64 KB chunks, no background fetch), so a large file opens at page 1 without
+range requests (256 KB chunks, no background fetch), so a large file opens at page 1 without
 downloading the rest. Pages render into canvases at the screen's pixel ratio, fit to the width
 up to a reader's page width (920px) — on a wide screen the page sits centred on the dark stage,
 on a phone it fills the width — in a vertical scroller; only the current page and two either
-side hold a canvas. The toolbar zooms out, in and back to fit width, and shows "Page 2 of 3". While the document loads, the
+side hold a canvas. The toolbar zooms out, in and back to fit width, shows "Page 2 of 3", rotates and finds. The
+page's words select, copy and are read aloud, and its links work: one to a website opens a new tab,
+one inside the file goes to its page. <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>F</kbd> finds in every
+page. A locked PDF asks for its password in the viewer, which keeps it nowhere. While the document loads, the
 item's thumb (a PDF's preview image) or a spinner shows; if it cannot load, the file card below
 takes its place.
 
@@ -266,10 +277,16 @@ ground. An image still opens in the dark lightbox.
 
 ### When a preview can't load
 
-A file that can't be read — gone, refused, a dropped connection, a damaged PDF, an image that
-didn't load — says why instead of falling back silently: "Couldn't load the preview: the file is
-no longer there.", with Try again (it reads again) and Download. A file too large to preview is not a
-failure: it shows its card with Download.
+A file that can't be read says what happened, why, and leads with the one next step that can work:
+
+| What happened                             | Main button | Beside it |
+| ----------------------------------------- | ----------- | --------- |
+| The connection dropped, or a server error | Try again   | Download  |
+| A damaged PDF                             | Download    |           |
+| The file is gone, or closed to the reader |             |           |
+
+A locked PDF asks for its password. A file too large to preview is not a failure: it shows its card
+with Download.
 
 <ComponentPreview
   name="fileViewerError"
@@ -279,9 +296,14 @@ failure: it shows its card with Download.
 ### Text and code
 
 A text or code file with a `src` (`.txt`, `.log`, `.json`, `.yaml`, `.xml`, source files) shows
-its first megabyte, monospaced and wrapped, in a sheet you can scroll and focus. A longer file ends
-at its last whole line and says "Showing the first 1 MB. Download the file to see all of it." There
-is no syntax highlighting.
+its first megabyte in a sheet you can scroll, search and copy. Code has line numbers (never part of
+a copy) and, up to 200 KB, the design tokens' syntax colours; its lines keep their shape and scroll
+sideways, or wrap with the switch — on from the start on a phone or when a line is very long. Plain
+text wraps. JSON saved on one line opens formatted, with a switch to the original: only white space
+changes. An HTML file shows its source and never runs. A longer file ends at its last whole line and
+says "Showing the first 1 MB. Download the file to see all of it."
+
+Text is read in the encoding it was saved in: UTF-8, UTF-16 or Windows-1252.
 
 <ComponentPreview
   name="fileViewerText"
@@ -291,8 +313,8 @@ is no syntax highlighting.
 ### CSV
 
 A `.csv` or `.tsv` is a table. A small built-in parser (`parseCsv`, exported) reads quoted fields
-with commas, line breaks and `""` escapes, CRLF rows and a byte-order mark, and sniffs `,`, `;` or a
-tab. The first row is the header, which stays in view while you scroll; at most 500 rows show,
+with commas, line breaks and `""` escapes, CRLF rows and a byte-order mark. It takes the delimiter
+an Excel `sep=;` first line names, or finds which of `,`, `;`, a tab and `|` splits the rows evenly. The first row is the header, which stays in view while you scroll; at most 500 rows show,
 with "Showing first 500 rows" under the table.
 
 <ComponentPreview
