@@ -4370,7 +4370,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.188.0",
-        "integrity": "sha256-7YOh36c5FbxaoGCtFHx3a3OsdWz0qC7wraMcyyKMj3w="
+        "integrity": "sha256-ZjlRqoli76aZUo7izjsJmPOUQutrkY3g/ndpTzvc3Lw="
       }
     },
     {
@@ -20430,7 +20430,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.188.0",
-        "integrity": "sha256-v2Hi2B80jD8miPSEyWS9nc3ShnXGk8dG49SYZHTOQZU="
+        "integrity": "sha256-5s+kHjsr3tzb5Q7ou9fcHEdoUdFetK6GMbmA7y+Sq6U="
       }
     },
     {
@@ -28838,7 +28838,7 @@
         "whenToUse": "A public page to get the apps, led by the visitor's platform.",
         "whenNotToUse": "An in-app settings row for one installer (SettingsRow).",
         "version": "0.188.0",
-        "integrity": "sha256-+Dlp2qR4Uz2uPB/1daeeKfHRmG4nWPPQnblv3su8n0U="
+        "integrity": "sha256-og97Z4sigi9JNlVQTbHOV5iixfUzSw0oaxeckNgSryw="
       }
     },
     {

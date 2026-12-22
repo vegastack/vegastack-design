@@ -616,6 +616,7 @@ export function NamedByItsOwnChildren() {
     `<div className="rounded-(--cell-radius)">a radius variable</div>`,
     `<div className="data-[size=sm]:rounded-[min(var(--radius-md),10px)]">upstream's size clamp</div>`,
     `<div className="[&_img]:rounded-sm">a descendant override</div>`,
+    `<div className="flex corner-tile">a corner token's name</div>`,
     `<div className="rounded-chat-card">the retired chat-card corner</div>`,
     `<div className={cn("flex", open && "rounded-4xl")}>a conditional cn argument</div>`,
     `<div className="[border-radius:calc(var(--radius)-2px)]">an arbitrary radius property</div>`,

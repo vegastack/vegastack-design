@@ -110,7 +110,7 @@ export function agentActivity(): ReactNode {
             </li>
           ) : null}
           {run.state === "done" ? (
-            <li className="animate-in text-sm text-foreground duration-stream-word fade-in-0">
+            <li className="animate-in text-sm text-foreground duration-(--duration-stream-word) fade-in-0">
               Two lines differ from the spec: the lobby downlights are 3000K,
               not 2700K.
             </li>

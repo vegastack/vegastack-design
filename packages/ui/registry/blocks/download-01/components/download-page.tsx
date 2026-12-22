@@ -1,4 +1,4 @@
-// @vegastack download-01@0.188.0 sha256-+Dlp2qR4Uz2uPB/1daeeKfHRmG4nWPPQnblv3su8n0U=
+// @vegastack download-01@0.188.0 sha256-og97Z4sigi9JNlVQTbHOV5iixfUzSw0oaxeckNgSryw=
 
 import type * as React from "react";
 import { cn } from "@vegastack/design";
@@ -150,7 +150,7 @@ export function DownloadPage({
   return (
     <div
       data-slot="download-page"
-      className="@container/download mx-auto flex w-full max-w-page flex-col gap-6"
+      className="@container/download mx-auto flex w-full max-w-(--container-page) flex-col gap-6"
     >
       <HeroSurface
         render={<section />}

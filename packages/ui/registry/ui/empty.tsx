@@ -1,4 +1,4 @@
-// @vegastack empty@0.188.0 sha256-7YOh36c5FbxaoGCtFHx3a3OsdWz0qC7wraMcyyKMj3w=
+// @vegastack empty@0.188.0 sha256-ZjlRqoli76aZUo7izjsJmPOUQutrkY3g/ndpTzvc3Lw=
 
 "use client";
 
@@ -214,11 +214,11 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        // A 48px neutral tile (IconTile's `neutral` tone and `corner-tile`) with a 24px muted
+        // A 48px neutral tile (IconTile's `neutral` tone and `rounded-tile`) with a 24px muted
         // icon; the tile sizes ANY icon passed in, so a consumer's own `size-*` on the svg cannot
         // shrink it (the compact `sm` Empty takes 40px / 20px). Kept for the composed empty
         // until R2; the one `Empty` draws art or nothing.
-        icon: "flex size-12 shrink-0 items-center justify-center corner-tile bg-state-tile text-muted-foreground [&_svg]:size-6",
+        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-6",
       },
     },
     defaultVariants: {
