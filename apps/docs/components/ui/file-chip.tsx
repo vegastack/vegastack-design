@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.186.0 sha256-lrCC7BCNcUlrh8Y6HHohavDQfup+dYKRk8UMZf2+3ZE=
+// @vegastack file-chip@0.186.0 sha256-t2qVHVnfrgq83YjkaXdlyw/Lv45b2uOHici7+lo7Mzg=
 
 "use client";
 
@@ -159,21 +159,45 @@ function FileChipFile({
     );
 
   const bytes = size != null && size > 0 ? formatBytes(size) : null;
+  // The name shortens before its extension: "Hyatt inst….csv".
+  const [, stem, extension] = /^(.+?)(\.[A-Za-z0-9]{1,8})$/.exec(name) ?? [
+    name,
+    name,
+    "",
+  ];
   const body = (
     <>
-      {/* The one glyph box (`glyph-box`): an icon fills it, a thumbnail is a solid mark at 87.5%,
-          so a photo is never larger than a file type's icon beside it. */}
-      <span data-slot="file-chip-glyph" className="glyph-box">
-        {icon}
+      {/* One line tall and wrapping: with no room for both, the size drops to the hidden second
+          line first, and only then does the name shorten. */}
+      <span className="flex h-lh min-w-0 flex-wrap items-center gap-x-1.5 overflow-hidden">
+        <span className="flex h-lh max-w-full min-w-0 items-center gap-1.5">
+          {/* The one glyph box (`glyph-box`): an icon fills it, a thumbnail is a solid mark at
+              87.5%, so a photo is never larger than a file type's icon beside it. */}
+          <span data-slot="file-chip-glyph" className="glyph-box">
+            {icon}
+          </span>
+          <span data-slot="file-chip-name" className="flex min-w-0">
+            <span
+              data-slot="file-chip-stem"
+              className="min-w-0 truncate whitespace-pre"
+            >
+              {stem}
+            </span>
+            {extension ? <span className="shrink-0">{extension}</span> : null}
+          </span>
+        </span>
+        {bytes && status !== "failed" ? (
+          <span
+            data-slot="file-chip-size"
+            className="shrink-0 text-xs text-muted-foreground tabular-nums"
+          >
+            {bytes}
+          </span>
+        ) : null}
       </span>
-      <span className="min-w-0 truncate">{name}</span>
       {status === "failed" ? (
         <span className="shrink-0 text-xs text-destructive-text">
           Upload failed
-        </span>
-      ) : bytes ? (
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {bytes}
         </span>
       ) : null}
       {drive && drive !== "folder" ? (
@@ -181,6 +205,14 @@ function FileChipFile({
       ) : null}
     </>
   );
+  // A control is named whole: the split name would read as two words.
+  const label = [
+    name,
+    status === "failed" ? "Upload failed" : bytes,
+    drive && drive !== "folder" ? DRIVE_KIND[drive].noun : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const shared = {
     "data-slot": "file-chip",
     "data-kind": drive ?? kind,
@@ -192,6 +224,7 @@ function FileChipFile({
     return (
       <Button
         {...shared}
+        aria-label={label}
         variant="outline"
         size="sm"
         onClick={onOpen}
@@ -206,6 +239,7 @@ function FileChipFile({
     return (
       <Button
         {...shared}
+        aria-label={label}
         variant="outline"
         size="sm"
         nativeButton={false}

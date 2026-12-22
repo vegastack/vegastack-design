@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-zpr1qJtK8fwyKdDiOO+5P+78nIeTXo5lLV1XjBZptkQ=
+// @vegastack data-list@0.186.0 sha256-mmBhNAXrJ5ggwg2xonHB3G4ZmPa4bH0fFV1hmznLgms=
 
 "use client";
 
@@ -27,6 +27,8 @@ import {
   revealColumns,
   PEEK_ACTIVE_CARD_CLASS,
   PEEK_ACTIVE_ROW_CLASS,
+  PHONE_EDGE_CLASS,
+  PHONE_LINE_WRAP_CLASS,
   SELECTED_ROW_CLASS,
   SELECTION_COLUMN_WIDTH,
   SelectAllHead,
@@ -689,7 +691,8 @@ export interface DataListProps<T> extends Omit<
    * value per line, or `line`, one compact meta line under the primary value with the values
    * joined by a dot ("Today · High · Arjun Mehta"). A `line` is one text line that truncates:
    * avatars inside it are hidden, and a value that renders nothing, `""` or `"—"` is dropped with
-   * its dot. It pairs well with `mergedRender` (return `null` to drop a value).
+   * its dot. It pairs well with `mergedRender` (return `null` to drop a value). At a phone's width a
+   * comfortable list lets the line run to two before its ellipsis.
    * @default "stack"
    */
   mergedLayout?: "stack" | "line";
@@ -1512,6 +1515,9 @@ const PHONE_HEADER_CLASS =
 /** The checkboxes, likewise; a keyboard's focus on one shows its cell. */
 const PHONE_BOXES_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)]:sr-only pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child]:hidden";
+/** The hidden checkboxes' row starts at the next cell: on the page's edge, its fill rounded there. */
+const PHONE_BOXES_EDGE_CLASS =
+  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
 
 /**
  * Touch selection for a selectable list: a long press on a row selects it (the phone posture shows
@@ -1896,6 +1902,8 @@ export function DataList<T>({
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
   const lineLayout = compactLine ? "line" : mergedLayout;
+  // On a phone a `line` list's folded values are running text; a compact row is one line by definition.
+  const phoneLine = lineLayout === "line" && !compactLine;
   const loadingStatusId = React.useId();
   const hiddenHintId = React.useId();
   const sortHintId = React.useId();
@@ -2609,6 +2617,7 @@ export function DataList<T>({
                       // releases text — the line is kept out of that release, `SQUEEZE_CLASS`).
                       "flex-row flex-nowrap items-center gap-x-1 overflow-hidden whitespace-nowrap contain-inline-size [&_[data-slot=avatar]]:hidden"
                     : "flex-col gap-0.5",
+                  phoneLine && PHONE_LINE_WRAP_CLASS,
                 )}
               >
                 {mergedValues.map(({ merged, node }, mergedIdx) => (
@@ -2646,7 +2655,15 @@ export function DataList<T>({
                   >
                     {lineLayout === "line" && mergedIdx > 0 ? (
                       // `line`: a decorative dot before every value but the first.
-                      <span aria-hidden="true" className="me-1 shrink-0">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "me-1 shrink-0",
+                          // In running text it holds to the value before it; a line breaks after it.
+                          phoneLine &&
+                            "@max-[30rem]/data-list:me-0 @max-[30rem]/data-list:ms-1 @max-[30rem]/data-list:after:content-['_']",
+                        )}
+                      >
                         ·
                       </span>
                     ) : null}
@@ -3218,14 +3235,27 @@ export function DataList<T>({
             (singleColumn || variant === "sections") && [
               "[&_[data-slot=data-list-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
+              !compactLine && PHONE_EDGE_CLASS,
+              // Shown checkboxes stand 8px inside the row's fill, not on its corner.
+              !compactLine &&
+                selectable &&
+                "@max-[30rem]/data-list:[&_tr>:first-child]:ps-2",
             ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
+            // The first cell after the hidden checkbox is the row's start then.
+            selectable &&
+              selected.size === 0 &&
+              (singleColumn || variant === "sections") &&
+              !compactLine &&
+              PHONE_BOXES_EDGE_CLASS,
             // With the header and the checkboxes gone, a section's label gives up the checkbox
             // column's inset too, so it starts where its rows do.
             selectable &&
               selected.size === 0 &&
               !headerSorts &&
-              "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-2",
+              ((singleColumn || variant === "sections") && !compactLine
+                ? "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-0"
+                : "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-2"),
             // A long press selects: no text selection or link callout under the finger.
             selectable &&
               "pointer-coarse:[&_[data-slot=data-list-row]]:[-webkit-touch-callout:none] pointer-coarse:[&_[data-slot=data-list-row]]:select-none",

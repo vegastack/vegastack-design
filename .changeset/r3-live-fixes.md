@@ -13,5 +13,7 @@
 - **`RecordOverview`** starts on the page's edge instead of centring its column.
 - **`SignedOutMoment`** centres its drawing on a wide window and draws it larger; a class-order fault had left it small, at the top left.
 - **`ShellBottomBar`** items keep a longer label whole at large text, and a `MediaCard`'s meta takes up to three lines.
+- **`DataList`** at a phone's width: rows start on the page's edge and the ⋯ ends on it, stacked or `line`, with or without checkboxes; a `line` list's meta line runs to two lines. A long `FileChip` no longer scrolls the list sideways and hides the ⋯.
+- **`FileChip`** short of room drops its size first (it stays in the accessible name), then shortens the name before its extension: "Hyatt inst….csv".
 
 **Removed:** `SignedOutPanel greeting`. Every page outside the app has one title style; drop the prop.
