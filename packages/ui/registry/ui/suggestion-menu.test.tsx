@@ -6,7 +6,7 @@
 import "../../test/geometry.css"; // compiled Tailwind + @vegastack token theme
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { Plus } from "lucide-react";
 import {
@@ -236,7 +236,9 @@ test("the sheet announces inside itself (the page behind it is inert), and an IM
   );
   const onSelect = vi.fn();
   try {
-    await render(<Menu presentation="auto" options={[]} onSelect={onSelect} />);
+    const first = await render(
+      <Menu presentation="auto" options={[]} onSelect={onSelect} />,
+    );
     const sheet = await vi.waitFor(() => {
       const found = document.querySelector<HTMLElement>(
         '[data-slot="suggestion-menu-sheet"]',
@@ -249,6 +251,7 @@ test("the sheet announces inside itself (the page behind it is inert), and an IM
         "No results",
       ),
     );
+    await first.unmount();
   } finally {
     restore.mockRestore();
   }
@@ -256,7 +259,6 @@ test("the sheet announces inside itself (the page behind it is inert), and an IM
     query.includes("pointer: coarse"),
   );
   try {
-    document.body.innerHTML = "";
     await render(<Menu presentation="auto" onSelect={onSelect} />);
     const search = await vi.waitFor(() => {
       const found = document.querySelector<HTMLInputElement>(
@@ -345,9 +347,16 @@ function Nested({
 const sub = () =>
   document.querySelector<HTMLElement>('[data-slot="suggestion-menu-sub"]');
 
+/** A window with room for a list beside the list (the test page is a phone's width). */
+const wide = async () => {
+  await page.viewport(1024, 768);
+  onTestFinished(() => page.viewport(414, 896));
+};
+
 test("a submenu by keyboard: opens, moves, goes back one level at a time, and picks; focus never leaves the editor", async () => {
   const onSelect = vi.fn();
   const onClose = vi.fn();
+  await wide();
   await render(<Nested onSelect={onSelect} onClose={onClose} />);
   const editor = document.querySelector<HTMLInputElement>("input")!;
   editor.focus();
@@ -390,6 +399,7 @@ test("a submenu by keyboard: opens, moves, goes back one level at a time, and pi
 });
 
 test("a submenu by pointer: a rest opens it, its rows pick, another row closes it", async () => {
+  await wide();
   const onSelect = vi.fn();
   await render(<Nested onSelect={onSelect} />);
   const editor = document.querySelector<HTMLInputElement>("input")!;
@@ -406,17 +416,7 @@ test("a submenu by pointer: a rest opens it, its rows pick, another row closes i
   await vi.waitFor(() => expect(sub()).toBeNull());
 });
 
-test("on a phone the submenu takes the list's place, with a row that goes back", async () => {
-  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
-    (query: string) =>
-      ({
-        matches: query.includes("max-width: 639px"),
-        media: query,
-        addEventListener() {},
-        removeEventListener() {},
-      }) as unknown as MediaQueryList,
-  );
-  onTestFinished(() => spy.mockRestore());
+test("in a narrow window the submenu takes the list's place, with a row that goes back; Escape goes back too", async () => {
   const onSelect = vi.fn();
   await render(<Nested onSelect={onSelect} />);
   await userEvent.click(rows()[1]!);
@@ -435,6 +435,11 @@ test("on a phone the submenu takes the list's place, with a row that goes back",
     "Rohit Shah",
   ]);
   await userEvent.click(back);
+  await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("People"));
+  document.querySelector<HTMLInputElement>("input")!.focus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("Priya Nair"));
+  await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("People"));
   await userEvent.click(rows()[1]!);
   await vi.waitFor(() => expect(rows()[1]!.textContent).toBe("Priya Nair"));

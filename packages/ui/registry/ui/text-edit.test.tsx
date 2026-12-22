@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Editor } from "@tiptap/core";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
@@ -1570,6 +1570,9 @@ test("mentions: `@task ` and Tab narrow the menu to one kind, shown as a chip; i
 });
 
 test("mentions: `submenus` open from the bare @, Escape goes back one level at a time, and typing is one flat list", async () => {
+  // Room for a list beside the list (the test page is a phone's width).
+  await page.viewport(1024, 768);
+  onTestFinished(() => page.viewport(414, 896));
   clearMentionCache();
   const search = vi.fn(async (query: string): Promise<MentionOption[]> =>
     [

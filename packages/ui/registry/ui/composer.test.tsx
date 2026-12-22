@@ -631,7 +631,11 @@ test("a quote says it is one, holds a resting card open, and its ✕ takes it of
   }
   await render(<Quoting />);
   const quote = page.getByRole("group", { name: "Quote from Quote check" });
-  await expect.element(quote).toHaveTextContent("above the 18% floor.");
+  await expect
+    .element(quote)
+    .toHaveTextContent(
+      "After 12% off the margin is 21.4%, above the 18% floor.",
+    );
   expect(
     document
       .querySelector("[data-slot=composer-box]")!
