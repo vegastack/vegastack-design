@@ -3835,7 +3835,8 @@
       "categories": ["overlay"],
       "dependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -20185,7 +20186,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {

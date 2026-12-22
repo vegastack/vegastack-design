@@ -249,6 +249,7 @@ function PageThread({ controls }: { controls: { current: Controls | null } }) {
       </div>
       <div className="sticky bottom-0 h-12 bg-background">
         <span data-testid="at-bottom">{String(stick.atBottom)}</span>
+        <span data-testid="scrolls">{stick.scrollElement?.dataset.testid}</span>
       </div>
     </div>
   );
@@ -263,6 +264,9 @@ test("page mode: the page's own scroller follows, lets go on scroll up, and atBo
   const flag = () =>
     screen.container.querySelector('[data-testid="at-bottom"]')!.textContent;
   await expect.poll(() => isAtScrollBottom(pageEl, 4)).toBe(true);
+  expect(
+    screen.container.querySelector('[data-testid="scrolls"]')!.textContent,
+  ).toBe("page");
   await streamFor(controls.current!, 20);
   expect(isAtScrollBottom(pageEl, 4)).toBe(true);
   expect(flag()).toBe("true");

@@ -11973,6 +11973,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ComposerQuote",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerQuoteProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerDock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerDockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12087,7 +12123,8 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12139,6 +12176,19 @@
             {
               "name": "data-variant",
               "values": []
+            },
+            {
+              "name": "data-voice",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerDock": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-dock", "composer-veil"]
             }
           ],
           "cssVariables": []
@@ -12165,6 +12215,19 @@
                 "composer-agent-media",
                 "composer-agent-name"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerQuote": {
+          "attributes": [
+            {
+              "name": "data-clipped",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["composer-quote", "composer-quote-remove"]
             }
           ],
           "cssVariables": []
@@ -12198,8 +12261,12 @@
         "ComposerActions": {
           "attributes": [
             {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["composer-actions"]
+              "values": ["composer-actions", "composer-mic-cancel"]
             }
           ],
           "cssVariables": []
@@ -12208,7 +12275,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["composer-actions-start"]
+              "values": ["composer-actions-start", "composer-model"]
             }
           ],
           "cssVariables": []
@@ -12226,7 +12293,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["composer-meta"]
+              "values": [
+                "composer-meta",
+                "composer-meta-note",
+                "composer-meta-parts"
+              ]
             }
           ],
           "cssVariables": []
@@ -12286,16 +12357,21 @@
               "values": []
             }
           ],
-          "cssVariables": ["--mic-level"]
+          "cssVariables": []
         }
       },
       "invariants": [
         "Enter sends trimmed text and clears; a rejected, thrown or false send puts the text back",
         "Typed text survives a pending send; one steer at a time; a turned-off box changes nothing",
         "Shift+Enter and code-block Enter break lines; up-arrow recall only in the empty box",
-        "Paste, drop and Backspace route files and attachments to the host correctly"
+        "Paste, drop and Backspace route files and attachments to the host correctly",
+        "A Send pressed while someone speaks goes only once the host says every word is in",
+        "Words said before the editor loads go with the message"
       ],
-      "testFiles": ["packages/ui/registry/ui/composer.test.tsx"]
+      "testFiles": [
+        "packages/ui/registry/ui/composer.test.tsx",
+        "packages/ui/registry/ui/composer-loading.test.tsx"
+      ]
     },
     {
       "name": "typing-placeholder",
@@ -45983,12 +46059,16 @@
         "ReplyRow": {
           "attributes": [
             {
+              "name": "data-align",
+              "values": []
+            },
+            {
               "name": "data-reveal",
               "values": []
             },
             {
               "name": "data-slot",
-              "values": ["reply-row"]
+              "values": ["reply-row", "reply-row-time", "reply-row-usage"]
             }
           ],
           "cssVariables": []
@@ -66771,6 +66851,15 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
+        },
+        {
+          "name": "suggestionMenuControls",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/suggestion-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -66836,7 +66925,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Arrows wrap, Enter/Tab pick, Escape closes and stops; pointer moves the active row without stealing focus",
@@ -66868,6 +66958,10 @@
               "values": [""]
             },
             {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
               "name": "data-presentation",
               "values": ["popover", "sheet"]
             },
@@ -66879,6 +66973,7 @@
               "name": "data-slot",
               "values": [
                 "suggestion-menu",
+                "suggestion-menu-back",
                 "suggestion-menu-description",
                 "suggestion-menu-group",
                 "suggestion-menu-group-label",
@@ -66892,6 +66987,7 @@
                 "suggestion-menu-shortcut",
                 "suggestion-menu-status",
                 "suggestion-menu-status-action",
+                "suggestion-menu-sub",
                 "suggestion-menu-text"
               ]
             }
@@ -69261,6 +69357,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditMentionSubmenu",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

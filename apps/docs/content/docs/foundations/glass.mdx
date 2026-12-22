@@ -88,8 +88,10 @@ Apple publishes; it is checked on macOS and Windows hardware before the desktop 
 
 What floats over a phone screen shares one translucent material: the drawer, the tab bar, floating
 search, the round buttons and capsules, menus and toasts. The phone app draws it with `AppGlass`; the
-web app draws it at phone width with `surface-chrome`, on the bottom bar. Both read the same tokens
-(`DesignGlass` in Dart):
+web app draws it with `surface-chrome`: at phone width on the bottom bar and the chat composer, and at
+every width on a thread's jump button (`MessageScrollerButton`, `ThreadJumpToLatest`), which floats
+over whatever message is under it. A composer in a side panel under 24rem is glass too. Both read the
+same tokens (`DesignGlass` in Dart):
 
 | Token              | Light                      | Dark                 |
 | ------------------ | -------------------------- | -------------------- |
@@ -119,6 +121,6 @@ With **Reduce Transparency** or **Increase Contrast** on, the fill is `glass-sol
 dropped. Where iOS draws its own Liquid Glass, that stays.
 
 <DoDont
-  do="Use surface-chrome for what floats over the page at phone width, with glass-ink and glass-ink-muted."
-  dont="Put surface-chrome on a page, a card, a dialog, a menu or anything at desktop width."
+  do="Use surface-chrome for what floats over the page at phone width, and for a thread's jump button at every width, with glass-ink and glass-ink-muted."
+  dont="Put surface-chrome on a page, a card, a dialog, a menu or any other desktop chrome."
 />

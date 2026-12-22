@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.186.0 sha256-bYlYe6YTXqJQEmrWMrimLKgdSwcIfRnRNos7qjSmkpE=
+// @vegastack message-parts@0.186.0 sha256-V8OjUKI12UT8Q/BclEHt5Xr+Er5SsFse9nY7cyR7T6U=
 
 "use client";
 
@@ -563,13 +563,28 @@ export type ReplyRating = "up" | "down" | null;
 /** Props accepted by `ReplyRow`. */
 export interface ReplyRowProps extends React.ComponentProps<"div"> {
   /**
-   * `always` — the latest answer's row, in view, 6 under the content. `hover` — an older reply's:
-   * it sits in the gap under the reply (the turn gap, so no row is reserved) and shows while the
-   * pointer is over the reply or focus is inside it, always on a touch screen. The reply's root
-   * (`Message`, or any element carrying `group/thread-reply`) must be `relative`.
+   * `always` — the latest answer's row, in view. `hover` — an older reply's: the whole row shows
+   * while the pointer is over the reply (a `Message`, or any element carrying `group/thread-reply`)
+   * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 34px in
+   * all (6 under the content, then 28), so showing it moves nothing; the thread takes an older
+   * row's 34px back from the turn gap under it (`-mb-8.5` on the item).
    * @default "always"
    */
   reveal?: "hover" | "always";
+  /**
+   * The side the row's glyphs line up on: `start` with an agent's text, `end` with the right edge of
+   * your own bubble, where `time` comes first.
+   * @default "start"
+   */
+  align?: "start" | "end";
+  /** When it was sent, in small muted type on the glyphs' centre line. @default undefined */
+  time?: React.ReactNode;
+  /**
+   * What the answer took ("1 min · 2.4M tokens"), after `time` on the same line. Where the row has no
+   * room for all of it, it is not on the row, and ⋯ says it. With `align="start"` only.
+   * @default undefined
+   */
+  usage?: React.ReactNode;
   /** Names the group of buttons. @default "Reply actions" */
   label?: string;
   /** The reply's text, as Markdown, for Copy (chips copy as the reader sees them); none, or blank, hides Copy. @default undefined */
@@ -584,13 +599,13 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
    * @default undefined
    */
   onRate?: (next: ReplyRating) => void;
-  /** ⋯ › Quote: quotes the reply into the composer (`QuotedReplyChip`). @default undefined */
+  /** ⋯ › Quote: quotes the reply into the composer (`ComposerQuote`). @default undefined */
   onQuote?: () => void;
   /** ⋯ › React: reacts with the picked emoji. @default undefined */
   onReact?: (emoji: string) => void;
   /** ⋯ › Add to page: keeps the answer on a page. @default undefined */
   onAddToPage?: () => void;
-  /** ⋯'s last line, muted: who answered ("Answered by Sonnet 5.5 · Medium"). @default undefined */
+  /** ⋯'s last lines, muted: who answered ("Answered by Sonnet 5.5 · Medium"), then `usage`. @default undefined */
   model?: React.ReactNode;
   /**
    * A write is in flight (a rating saving, a retry starting): Try again, 👍 and 👎 hold disabled;
@@ -609,19 +624,26 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
 const REVEAL_ON_HOVER =
   "opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
+/** The same for a reply whose root isn't a `Message`: any element carrying `group/thread-reply`. */
+const REVEAL_ON_REPLY_HOVER =
+  "group-hover/thread-reply:opacity-100 group-focus-within/thread-reply:opacity-100";
+
 /**
- * An older reply's row: out of the flow, in the gap under the reply, so it reserves no row; shown on
- * hover or focus of the reply (a `Message` or a `group/thread-reply` root), its own open menu, and
- * always on touch.
+ * One size for every action in the row, the host's own included (a `Button`, `CopyButton` or
+ * `Toggle` of any size, bare or in a trigger): a 28px square, a 16px glyph, stroke 1.5. A button is
+ * an action here when it is named by `aria-label`; one with its words in view keeps its own size.
  */
-const REPLY_ROW_ON_HOVER =
-  "absolute start-0 top-full z-10 opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 group-hover/thread-reply:opacity-100 group-focus-within/thread-reply:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
+const ONE_ACTION =
+  "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
 
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
- * (Quote, React, Add to page, and who answered). It sits 6 under the content with the buttons' inset
- * pulled back, so the first glyph lines up with the text. The latest answer's row is in view
- * (`reveal="always"`); older replies show theirs on hover inside the turn gap (`reveal="hover"`).
+ * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
+ * back by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under
+ * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
+ * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
+ * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
+ * size a host's own button has.
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
  * holds the writes while one is in flight.
  *
@@ -631,6 +653,9 @@ const REPLY_ROW_ON_HOVER =
  */
 export function ReplyRow({
   reveal = "always",
+  align = "start",
+  time,
+  usage,
   label = "Reply actions",
   text,
   onRetry,
@@ -646,21 +671,35 @@ export function ReplyRow({
   ...props
 }: ReplyRowProps) {
   const chipResolver = useInlineChipResolver();
-  const more = Boolean(onQuote || onReact || onAddToPage || model);
+  const took = align === "start" && usage ? usage : null;
+  const more = Boolean(onQuote || onReact || onAddToPage || model || took);
+  const sent =
+    time === undefined || time === null ? null : (
+      <span
+        data-slot="reply-row-time"
+        className="mx-1 shrink-0 text-xs whitespace-nowrap tabular-nums"
+      >
+        {time}
+      </span>
+    );
   return (
     <div
       data-slot="reply-row"
       data-reveal={reveal}
+      data-align={align}
       role="group"
       aria-label={label}
       aria-busy={pending || undefined}
       className={cn(
-        "-ms-1.5 mt-1.5 flex min-w-0 items-center gap-0.5 text-muted-foreground",
-        reveal === "hover" && REPLY_ROW_ON_HOVER,
+        "mt-1.5 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1 text-muted-foreground",
+        align === "end" ? "-me-1.5 justify-end" : "-ms-1.5",
+        ONE_ACTION,
+        reveal === "hover" && [REVEAL_ON_HOVER, REVEAL_ON_REPLY_HOVER],
         className,
       )}
       {...props}
     >
+      {align === "end" ? sent : null}
       {text?.trim() ? (
         <CopyButton
           value={markdownAsShown(text, chipResolver)}
@@ -677,7 +716,7 @@ export function ReplyRow({
           disabled={pending}
           onClick={onRetry}
         >
-          <RotateCcw aria-hidden="true" strokeWidth={1.5} />
+          <RotateCcw aria-hidden="true" />
         </Button>
       ) : null}
       {onRate ? (
@@ -688,9 +727,8 @@ export function ReplyRow({
             pressed={rating === "up"}
             disabled={pending}
             onPressedChange={(on) => onRate(on ? "up" : null)}
-            className="size-7 px-0"
           >
-            <ThumbsUp aria-hidden="true" strokeWidth={1.5} className="size-4" />
+            <ThumbsUp aria-hidden="true" />
           </Toggle>
           <Toggle
             size="sm"
@@ -698,13 +736,8 @@ export function ReplyRow({
             pressed={rating === "down"}
             disabled={pending}
             onPressedChange={(on) => onRate(on ? "down" : null)}
-            className="size-7 px-0"
           >
-            <ThumbsDown
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-4"
-            />
+            <ThumbsDown aria-hidden="true" />
           </Toggle>
         </>
       ) : null}
@@ -714,19 +747,19 @@ export function ReplyRow({
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="icon-sm" aria-label="More" />}
           >
-            <Ellipsis aria-hidden="true" strokeWidth={1.5} />
+            <Ellipsis aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             {onQuote ? (
               <DropdownMenuItem onClick={onQuote}>
-                <Quote aria-hidden="true" strokeWidth={1.5} />
+                <Quote aria-hidden="true" />
                 Quote
               </DropdownMenuItem>
             ) : null}
             {onReact ? (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <SmilePlus aria-hidden="true" strokeWidth={1.5} />
+                  <SmilePlus aria-hidden="true" />
                   React
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -743,11 +776,11 @@ export function ReplyRow({
             ) : null}
             {onAddToPage ? (
               <DropdownMenuItem onClick={onAddToPage}>
-                <FilePlus2 aria-hidden="true" strokeWidth={1.5} />
+                <FilePlus2 aria-hidden="true" />
                 Add to page
               </DropdownMenuItem>
             ) : null}
-            {model ? (
+            {model || took ? (
               <>
                 {onQuote || onReact || onAddToPage ? (
                   <DropdownMenuSeparator />
@@ -755,12 +788,28 @@ export function ReplyRow({
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {model}
+                    {model && took ? <br /> : null}
+                    {took}
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
               </>
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
+      ) : null}
+      {align === "end" ? null : sent}
+      {took ? (
+        // One line high: with no room for all of it after the empty first item, it wraps out of sight.
+        <span
+          data-slot="reply-row-usage"
+          className="flex h-7 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-7 whitespace-nowrap tabular-nums"
+        >
+          <span className="h-7" />
+          <span>
+            {sent ? <span aria-hidden>· </span> : null}
+            {took}
+          </span>
+        </span>
       ) : null}
     </div>
   );
