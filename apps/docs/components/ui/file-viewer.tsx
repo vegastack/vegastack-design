@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-fkhQr0rTOPyZ5+TK+qi4CFKIcUxC/msho8eCmG6Ute4=
+// @vegastack file-viewer@0.190.0 sha256-NYBvfEwbztsY5NCXIGYXpgks2/pkzV3UDBQmf+7VqdI=
 
 "use client";
 
@@ -12,7 +12,6 @@ import {
   DownloadIcon,
   PanelRightIcon,
   PresentationIcon,
-  RotateCwIcon,
   XIcon,
 } from "lucide-react";
 
@@ -56,8 +55,8 @@ import {
 
 /* ---
 `FileViewer` is the full-screen look at a stored file: an image you can zoom and pan, a PDF you
-can scroll page by page, a video or audio file in the system's players, the first megabyte of a
-text, CSV or Markdown file, an Excel or Word file — or, for anything else, a card with its name, size, a preview picture
+can scroll page by page, select from and search, a video or audio file in the system's players, the
+first megabyte of a text, code, CSV or Markdown file, an Excel or Word file — or, for anything else, a card with its name, size, a preview picture
 when it has one, and a Download button. It is a controlled overlay over a list of files (`index`
 opens it at one, `null` closes it), so a gallery of `Attachment` tiles, a product's files or a
 message's attachments all open it the same way.
@@ -70,9 +69,10 @@ vocabulary under an opaque dark `background`. PDF rendering is the one heavy par
 A video or audio file with a `src` plays on the stage in the system's own `VideoPlayer` /
 `MediaDock`, which pause when the viewer pages away or closes; neither autoplays.
 
-A text, CSV or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request —
-and shown as text, a table (a small built-in CSV parser; the first 500 rows) or rendered
-Markdown. An Excel workbook or a Word `.docx` with a `src` (up to 20 MB) is read by
+A text, CSV or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request, in
+the encoding it was saved in (UTF-8, UTF-16 or Windows-1252) — and shown as text, a table (a small
+built-in CSV parser; the first 500 rows) or rendered Markdown. Code and text show through
+`file-viewer-code.tsx`, loaded the first time one opens: line numbers, colours, wrap and find. An Excel workbook or a Word `.docx` with a `src` (up to 20 MB) is read by
 `file-viewer-office.ts`, imported the first time one opens, which imports SheetJS or mammoth in
 turn: a workbook shows a tab per sheet over the same table (the first 500 rows of each), a
 document shows mammoth's HTML rebuilt through `MarkdownView`'s allowlist. A larger file, or one
@@ -87,8 +87,8 @@ grab handle between them or down to close; the stage still swipes sideways to pa
 and `ref` reach the popup itself, for a host's View Transition from a tile into the viewer.
 
 Deliberately NOT done here: signing URLs (the caller passes resolved `src`/`pdfSrc`/
-`downloadHref`, and `refreshSrc` renews an expired one), other Office formats, syntax
-highlighting, and wrap-around paging.
+`downloadHref`, and `refreshSrc` renews an expired one), other Office formats, and wrap-around
+paging.
 --- */
 
 /** One file the viewer can show. */
@@ -116,7 +116,11 @@ export type FileViewerItem = {
   src?: string | null;
   /** Full-size `srcset`, so the browser picks the largest variant the screen needs. Falls back to `thumb.srcSet`. */
   srcSet?: string | null;
-  /** An inline-disposition URL for a PDF, served with range requests. Without it a PDF shows the file card. */
+  /**
+   * A PDF's URL on the app's own origin, served inline with range requests: pdf.js reads it with
+   * `fetch`, so a link that redirects to another origin needs that origin's CORS. Without it a PDF
+   * shows the file card.
+   */
   pdfSrc?: string | null;
   /** The download URL (attachment disposition). */
   downloadHref: string;
@@ -139,7 +143,7 @@ export type FileViewerItem = {
 
 /**
  * Content the app parsed for a file the viewer cannot read itself — what `loadPreview` returns.
- * `text` shows monospaced; `table` rows (the first is the header) show as a table of at most 500
+ * `text` shows monospaced, coloured and numbered when the file's name says it is code; `table` rows (the first is the header) show as a table of at most 500
  * rows; `markdown` and `html` render through `MarkdownView` (HTML is rebuilt through its
  * allowlist, never injected); `card` is the file card with a picture and facts ("12 slides").
  */
@@ -457,6 +461,12 @@ export const loadPdfThumbnail = () =>
     (module) => module.renderPdfFirstPage,
   );
 
+const LazyCode = React.lazy(() =>
+  import("@/components/ui/file-viewer-code").then((module) => ({
+    default: module.FileViewerCode,
+  })),
+);
+
 const LazyPdf = React.lazy(() =>
   import("@/components/ui/file-viewer-pdf").then((module) => ({
     default: module.FileViewerPdf,
@@ -534,8 +544,9 @@ const KIND_LABEL: Record<Kind, string> = {
 
 /**
  * Parse CSV (RFC 4180) into rows of fields: quoted fields with `,`, line breaks and `""` escapes
- * inside, CRLF or LF rows, a leading byte-order mark, and the delimiter sniffed from the first
- * line (`,`, `;` or a tab) unless given. Blank lines are skipped. Stops after `maxRows` rows and
+ * inside, CRLF or LF rows, a leading byte-order mark, and the delimiter: the one given, else the one
+ * an Excel `sep=;` first line names (that line is dropped), else the one of `,`, `;`, a tab and `|`
+ * that splits the first lines most evenly. Blank lines are skipped. Stops after `maxRows` rows and
  * reports whether more followed.
  *
  * @example
@@ -549,8 +560,12 @@ export function parseCsv(
     maxRows = Number.POSITIVE_INFINITY,
   }: { delimiter?: string; maxRows?: number } = {},
 ): { rows: string[][]; truncated: boolean } {
-  const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  const separator = delimiter ?? sniffDelimiter(source);
+  let source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  const named = delimiter
+    ? null
+    : /^"?sep=([^\r\n])"?[ \t]*(?:\r\n?|\n|$)/i.exec(source);
+  if (named) source = source.slice(named[0].length);
+  const separator = delimiter ?? named?.[1] ?? sniffDelimiter(source);
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -604,30 +619,88 @@ export function parseCsv(
   return { rows, truncated: false };
 }
 
-/** The candidate delimiter that appears most often, outside quotes, on the first line. */
+/**
+ * The candidate that appears, outside quotes, the same number of times on the most of the first
+ * ten lines: "Lamp;1,50" is a `;` file whose prices have commas.
+ */
 function sniffDelimiter(source: string): string {
-  const counts = new Map<string, number>([
-    [",", 0],
-    [";", 0],
-    ["\t", 0],
-  ]);
+  const candidates = [",", ";", "\t", "|"];
+  const lines: number[][] = [];
+  let counts = candidates.map(() => 0);
   let quoted = false;
-  for (let i = 0; i < source.length && i < 64 * 1024; i++) {
+  let blank = true;
+  for (
+    let i = 0;
+    i < source.length && i < 64 * 1024 && lines.length < 10;
+    i++
+  ) {
     const char = source[i]!;
     if (char === '"') quoted = !quoted;
-    else if (!quoted && (char === "\n" || char === "\r")) break;
-    else if (!quoted && counts.has(char))
-      counts.set(char, counts.get(char)! + 1);
+    if (!quoted && (char === "\n" || char === "\r")) {
+      if (!blank) lines.push(counts);
+      counts = candidates.map(() => 0);
+      blank = true;
+      continue;
+    }
+    blank = false;
+    const at = quoted ? -1 : candidates.indexOf(char);
+    if (at >= 0) counts[at]!++;
   }
-  let best = ",";
-  for (const [candidate, count] of counts)
-    if (count > counts.get(best)!) best = candidate;
-  return best;
+  if (!blank && lines.length < 10) lines.push(counts);
+  let best = { delimiter: ",", lines: 0, count: 0 };
+  candidates.forEach((delimiter, at) => {
+    const alike = new Map<number, number>();
+    for (const line of lines)
+      if (line[at]) alike.set(line[at], (alike.get(line[at]) ?? 0) + 1);
+    for (const [count, same] of alike)
+      if (same > best.lines || (same === best.lines && count > best.count))
+        best = { delimiter, lines: same, count };
+  });
+  return best.delimiter;
 }
 
 /**
- * Read the first `bytes` of a file (1 MB by default) as UTF-8 text, asking for just that range. A
- * server that ignores the range still costs no more than that: the rest is never read. A truncated
+ * A file's bytes as text, in the encoding it was saved in: what its byte-order mark says; UTF-16
+ * without one, by the empty half of its Latin letters (Excel's "Unicode Text"); else UTF-8, or
+ * Windows-1252 when more of its accented letters are broken UTF-8 than whole (Excel's plain "CSV").
+ */
+function decodeText(bytes: Uint8Array, truncated: boolean): string {
+  const [first, second] = bytes;
+  if (first === 0xff && second === 0xfe)
+    return new TextDecoder("utf-16le").decode(bytes);
+  if (first === 0xfe && second === 0xff)
+    return new TextDecoder("utf-16be").decode(bytes);
+  const pairs = Math.min(bytes.length, 4096) >> 1;
+  let high = 0;
+  let low = 0;
+  for (let i = 0; i < pairs; i++) {
+    if (bytes[i * 2] === 0) high++;
+    if (bytes[i * 2 + 1] === 0) low++;
+  }
+  if (low > pairs * 0.4 && high < pairs * 0.05)
+    return new TextDecoder("utf-16le").decode(bytes);
+  if (high > pairs * 0.4 && low < pairs * 0.05)
+    return new TextDecoder("utf-16be").decode(bytes);
+  // `stream` leaves out a last character the cut went through.
+  const options = { stream: truncated };
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes, options);
+  } catch {
+    const text = new TextDecoder().decode(bytes, options);
+    let broken = 0;
+    let whole = 0;
+    for (const char of text)
+      if (char === "\ufffd") broken++;
+      else if (char > "\u007f") whole++;
+    return broken > whole
+      ? new TextDecoder("windows-1252").decode(bytes)
+      : text;
+  }
+}
+
+/**
+ * Read the first `bytes` of a file (1 MB by default) as text, in the encoding it was saved in
+ * (UTF-8, UTF-16 or Windows-1252), asking for just that range. A server that ignores the range still costs no more than that: the rest is never read. A truncated
  * read ends at its last complete line. A failed request throws `HTTP <status>`, which
  * `previewFailureReason` puts in words.
  *
@@ -693,8 +766,7 @@ export async function readFileHead(
     (response.status === 206 &&
       !Number.isFinite(total) &&
       bytes.length >= PREVIEW_BYTES);
-  // `TextDecoder` drops a leading byte-order mark and never throws on a split character.
-  let text = new TextDecoder().decode(bytes);
+  let text = decodeText(bytes, truncated);
   if (truncated) {
     const cut = text.lastIndexOf("\n");
     if (cut > 0) text = text.slice(0, cut);
@@ -1229,6 +1301,8 @@ function SheetStage({
   onSwipe,
   children,
   sheetClassName,
+  scrollerRef,
+  overlay,
 }: {
   item: FileViewerItem;
   slot: string;
@@ -1236,6 +1310,9 @@ function SheetStage({
   onSwipe: (direction: Swipe) => void;
   children: React.ReactNode;
   sheetClassName?: string;
+  scrollerRef?: React.Ref<HTMLDivElement>;
+  /** What floats over the sheet and stays put as it scrolls: a stage's find bar and controls. */
+  overlay?: React.ReactNode;
 }) {
   const swipe = useSwipe((direction) => {
     if (direction !== "close") onSwipe(direction);
@@ -1257,19 +1334,28 @@ function SheetStage({
       )}
     >
       <div
-        role="region"
-        aria-label={`${item.name} preview`}
-        tabIndex={0}
         className={cn(
-          "relative min-h-0 w-full max-w-5xl overflow-auto rounded-card border border-border bg-card text-card-foreground focus-visible:-outline-offset-2",
+          "relative flex min-h-0 w-full max-w-5xl flex-col",
           sheetClassName,
-          side && "max-w-none flex-1 rounded-none border-0 bg-transparent",
+          side && "max-w-none flex-1",
         )}
         style={
           swipe.offset.x ? swipeStyle({ x: swipe.offset.x, y: 0 }) : undefined
         }
       >
-        {children}
+        <div
+          ref={scrollerRef}
+          role="region"
+          aria-label={`${item.name} preview`}
+          tabIndex={0}
+          className={cn(
+            "relative min-h-0 w-full overflow-auto rounded-card border border-border bg-card text-card-foreground focus-visible:-outline-offset-2",
+            side && "flex-1 rounded-none border-0 bg-transparent",
+          )}
+        >
+          {children}
+        </div>
+        {overlay}
       </div>
       {note ? <PreviewNote>{note}</PreviewNote> : null}
     </div>
@@ -1483,6 +1569,7 @@ function PreviewStage({
   onResolve,
   onFail,
   onSlideInView,
+  findRef,
 }: {
   item: FileViewerItem;
   kind: ReadKind | "card";
@@ -1493,6 +1580,8 @@ function PreviewStage({
   onSlideInView: (index: number) => void;
   /** The built-in read failed: the viewer shows why, with Retry and Download. */
   onFail: (reason: string) => void;
+  /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
+  findRef: React.RefObject<(() => void) | null>;
 }) {
   const immediate = kind === "card" && !loadPreview;
   const [preview, setPreview] = React.useState<FileViewerPreview | null>(
@@ -1545,34 +1634,44 @@ function PreviewStage({
       );
   }, [preview]);
 
-  if (!preview)
-    return (
-      <div
-        data-slot="file-viewer-loading"
-        className="flex size-full items-center justify-center"
-      >
-        <Spinner className="size-6 text-muted-foreground" />
-      </div>
-    );
+  const loading = (
+    <div
+      data-slot="file-viewer-loading"
+      className="flex size-full items-center justify-center"
+    >
+      <Spinner className="size-6 text-muted-foreground" />
+    </div>
+  );
+  if (!preview) return loading;
   switch (preview.kind) {
     case "text":
-      return (
-        <SheetStage
-          item={item}
-          slot="file-viewer-text"
-          onSwipe={onSwipe}
-          note={preview.truncated ? FIRST_MB : null}
-        >
-          {preview.text ? (
-            <pre className="p-4 font-mono text-sm whitespace-pre-wrap wrap-anywhere">
-              {preview.text}
-            </pre>
-          ) : (
+      if (!preview.text)
+        return (
+          <SheetStage item={item} slot="file-viewer-text" onSwipe={onSwipe}>
             <p className="p-4 text-sm text-muted-foreground">
               This file is empty.
             </p>
-          )}
-        </SheetStage>
+          </SheetStage>
+        );
+      return (
+        <React.Suspense fallback={loading}>
+          <LazyCode
+            text={preview.text}
+            name={item.name}
+            contentType={item.contentType}
+            truncated={preview.truncated}
+            findRef={findRef}
+            renderSheet={(sheet) => (
+              <SheetStage
+                item={item}
+                slot="file-viewer-text"
+                onSwipe={onSwipe}
+                note={preview.truncated ? FIRST_MB : null}
+                {...sheet}
+              />
+            )}
+          />
+        </React.Suspense>
       );
     case "table":
       return <TableStage item={item} preview={preview} onSwipe={onSwipe} />;
@@ -1766,8 +1865,52 @@ function FileList({
 }
 
 /**
- * A preview that couldn't load: the file's type icon, "Couldn't load the preview: <reason>.", and
- * Retry and Download — never a silent fall back to the card.
+ * What a failed preview says and which button leads on, by its reason: a read that may work the
+ * next time leads with Try again, a file only its own app might open with Download, and one that is
+ * gone or closed to the reader with neither, since both would fail the same way.
+ */
+function failureOf(reason: string): {
+  title: string;
+  detail: string;
+  main: "retry" | "download" | null;
+} {
+  switch (reason) {
+    case "the file is no longer there":
+      return {
+        title: "This file is no longer here",
+        detail: "It may have been moved or deleted.",
+        main: null,
+      };
+    case "you don't have access to it":
+      return {
+        title: "You don’t have access to this file",
+        detail: "Ask the person who shared it.",
+        main: null,
+      };
+    case "the PDF is damaged or isn't a PDF":
+      return {
+        title: "This PDF is damaged",
+        detail: "Another app may still open it.",
+        main: "download",
+      };
+    case "the connection failed":
+      return {
+        title: "The connection dropped",
+        detail: "The file didn’t finish loading.",
+        main: "retry",
+      };
+    default:
+      return {
+        title: "This file didn’t load",
+        detail: `${reason[0]?.toUpperCase() ?? ""}${reason.slice(1)}.`,
+        main: "retry",
+      };
+  }
+}
+
+/**
+ * A preview that couldn't load: the file's type icon, one line on what happened, one on why, and
+ * one main button for the next step (`failureOf`) — never a silent fall back to the card.
  */
 function ErrorStage({
   item,
@@ -1778,45 +1921,47 @@ function ErrorStage({
   reason: string;
   onRetry: () => void;
 }) {
+  const { title, detail, main } = failureOf(reason);
   return (
     <div
       data-slot="file-viewer-error"
-      className="flex size-full items-center justify-center p-6"
+      className="relative flex size-full items-center justify-center overflow-y-auto p-6"
     >
-      <div className="flex max-w-sm min-w-0 flex-col items-center gap-3 text-center">
+      <div className="flex max-w-sm min-w-0 flex-col items-center gap-4 text-center">
         <FileTypeIcon
           contentType={item.contentType}
           name={item.name}
-          className="size-10 text-muted-foreground"
+          className="size-12"
         />
-        <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">
-            Couldn&rsquo;t load the preview:
-          </span>{" "}
-          {reason}.
-        </p>
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            onClick={onRetry}
-            data-slot="file-viewer-retry"
-            className="pointer-coarse:h-11 pointer-coarse:px-4"
-          >
-            <RotateCwIcon data-icon="inline-start" />
-            Try again
-          </Button>
-          <a
-            href={item.downloadHref}
-            download
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "pointer-coarse:h-11 pointer-coarse:px-4",
-            )}
-          >
-            <DownloadIcon data-icon="inline-start" />
-            Download
-          </a>
+        <div className="flex flex-col gap-1">
+          <p className="text-base font-medium text-balance">{title}</p>
+          <p className="text-sm text-muted-foreground">{detail}</p>
         </div>
+        {main ? (
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+            <a
+              href={item.downloadHref}
+              download
+              className={cn(
+                buttonVariants({
+                  variant: main === "download" ? "default" : "outline",
+                }),
+                "pointer-coarse:h-11 pointer-coarse:px-4",
+              )}
+            >
+              Download
+            </a>
+            {main === "retry" ? (
+              <Button
+                onClick={onRetry}
+                data-slot="file-viewer-retry"
+                className="pointer-coarse:h-11 pointer-coarse:px-4"
+              >
+                Try again
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -2064,6 +2209,7 @@ export function FileViewer({
       );
   };
   const zoomRef = React.useRef<((op: ZoomOp) => void) | null>(null);
+  const findRef = React.useRef<(() => void) | null>(null);
   // The popup itself takes focus on open (a `tabindex="-1"` region, so no tint): the default —
   // the first tabbable, the Download link — would open with it looking hovered.
   const popupNode = React.useRef<HTMLDivElement | null>(null);
@@ -2124,6 +2270,19 @@ export function FileViewer({
   }, [open, current, items]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // A stage with its own words finds in them; anywhere else the browser's find opens.
+    if (
+      findRef.current &&
+      !event.defaultPrevented &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === "f"
+    ) {
+      event.preventDefault();
+      findRef.current();
+      return;
+    }
     if (
       event.defaultPrevented ||
       event.altKey ||
@@ -2146,6 +2305,13 @@ export function FileViewer({
       event.preventDefault();
       zoomRef.current?.(op);
     };
+    // A focused sheet wider than its view scrolls sideways; the files page from anywhere else.
+    if (
+      event.key.startsWith("Arrow") &&
+      target.scrollWidth > target.clientWidth &&
+      /auto|scroll/.test(getComputedStyle(target).overflowX)
+    )
+      return;
     switch (event.key) {
       case "ArrowLeft":
         event.preventDefault();
@@ -2231,7 +2397,7 @@ export function FileViewer({
   const stageKey = `${item.id}:${attempts.get(item.id) ?? 0}`;
   const onFail = (reason: string) => {
     markFailed(item.id, reason);
-    announce(`Couldn’t load the preview: ${reason}.`);
+    announce(`${failureOf(reason).title}.`);
   };
   const onPdfError = (error: unknown) => {
     const reason = previewFailureReason(error);
@@ -2506,10 +2672,11 @@ export function FileViewer({
           ) : baseKind === "pdf" ? (
             <React.Suspense fallback={<PdfLoading item={item} />}>
               <LazyPdf
-                key={stageKey}
+                key={`${stageKey}:${item.pdfSrc}`}
                 src={item.pdfSrc ?? ""}
                 name={item.name}
                 zoomRef={zoomRef}
+                findRef={findRef}
                 onError={onPdfError}
                 loading={<PdfLoading item={item} />}
               />
@@ -2540,6 +2707,7 @@ export function FileViewer({
               onResolve={onResolve}
               onFail={onFail}
               onSlideInView={onSlideInView}
+              findRef={findRef}
             />
           )}
 

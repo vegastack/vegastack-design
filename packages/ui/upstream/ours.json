@@ -2016,6 +2016,21 @@
       "family": "form",
       "source": "Design refresh, asked for by Settings > Appearance on 2026-12-22 (design set-preferences, ThemeCard)",
       "rationale": "Upstream ships no theme picker. Base UI's Radio inside upstream radio-group, drawn with the page's own tokens; no patch."
+    },
+    "file-viewer-code": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the code, JSON and CSV stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "file-viewer-find": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the find bar its stages share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "open-pdf": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of file-viewer (the pdf.js worker and document setup its stage and an app's previews share); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
     }
   }
 }

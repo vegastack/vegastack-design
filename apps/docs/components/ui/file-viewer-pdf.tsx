@@ -1,49 +1,63 @@
-// @vegastack file-viewer@0.188.0 sha256-fkhQr0rTOPyZ5+TK+qi4CFKIcUxC/msho8eCmG6Ute4=
+// @vegastack file-viewer@0.190.0 sha256-NYBvfEwbztsY5NCXIGYXpgks2/pkzV3UDBQmf+7VqdI=
 
 "use client";
 
 import * as React from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import { ScanIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { cn } from "@vegastack/design";
+import {
+  LockIcon,
+  RotateCwIcon,
+  ScanIcon,
+  SearchIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  addMatches,
+  FileViewerFindBar,
+  StageToolbar,
+  useFileFind,
+  useFindPaint,
+  type FileMatch,
+} from "@/components/ui/file-viewer-find";
+import { loadPdfjs, openPdf } from "@/components/ui/open-pdf";
+import { Input } from "@/components/ui/input";
 
 /* ---
 The PDF half of `FileViewer`, in its own file so pdf.js loads only when a PDF is shown:
-`file-viewer.tsx` imports this module through `React.lazy`, and this module imports `pdfjs-dist`
-dynamically on mount. The worker is served from the app's own origin — the bundler emits
-`pdf.worker.min.mjs` as an asset via `new URL(…, import.meta.url)` — and is created once per page.
+`file-viewer.tsx` imports this module through `React.lazy`, and `open-pdf.ts` imports
+`pdfjs-dist` dynamically on mount and opens the document.
 
-The document loads with range requests (`rangeChunkSize` 64 KB, `disableAutoFetch`), so opening
-page 1 of a 40 MB drawing set fetches the first chunks, not the file. Pages render into canvases
-at `devicePixelRatio` in a vertical scroller, windowed: only the current page and two either side
-hold a canvas; the rest are placeholders sized from page 1, so the scrollbar is right from the
-start. Fit-width is zoom 1 — the scroller's width, capped at a reader's page width (920px) so a
-wide screen shows the page centred on the dark stage; the toolbar and +/−/0 step it from there.
+The document loads with range requests, so opening page 1 of a 40 MB drawing set fetches the first
+chunks, not the file. Pages render into canvases at `devicePixelRatio` in a vertical scroller,
+windowed: only the pages in view and one either side are drawn; the rest are placeholders sized
+from page 1 until they are read (a drawing set mixes sheet sizes), so the scrollbar is close from
+the start. Fit-width is zoom 1 — the scroller's width, capped at a reader's page width (920px) so a
+wide screen shows the page centred on the dark stage, and a sheet wider than page 1 shrinks to fit;
+the toolbar and +/−/0 step it from there.
+
+Over each canvas sits the page's own text, transparent (pdf.js's `TextLayer`), so its words select,
+copy, are read aloud and are found, and its links as real links. A locked file asks for its
+password here; it is handed to pdf.js and forgotten when the file closes.
 --- */
 
 /** Props for the lazily loaded PDF stage. Internal to `FileViewer`. */
 export interface FileViewerPdfProps {
-  /** Inline-disposition, range-capable URL of the PDF. */
+  /** Inline-disposition, range-capable URL of the PDF, on the app's own origin. */
   src: string;
-  /** File name, for the canvases' accessible labels. */
+  /** File name, for the pages' accessible labels. */
   name: string;
   /** The viewer's zoom command slot: +/−/0 on the keyboard call it. */
   zoomRef: React.RefObject<((op: "in" | "out" | "reset") => void) | null>;
+  /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
+  findRef: React.RefObject<(() => void) | null>;
   /** Called with pdf.js's error when the document cannot be loaded; the viewer says why. */
   onError: (error: unknown) => void;
   /** Shown until page 1 is ready (the preview image or a spinner). */
   loading: React.ReactNode;
-}
-
-/** pdf.js, with its worker created once per page. */
-async function loadPdfjs() {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(
-    new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
-    { type: "module" },
-  );
-  return pdfjs;
 }
 
 /**
@@ -61,14 +75,14 @@ export async function renderPdfFirstPage(
   signal: AbortSignal,
 ): Promise<{ pages: number }> {
   const aborted = () => new DOMException("Aborted", "AbortError");
-  const pdfjs = await loadPdfjs();
+  await loadPdfjs();
   // A preview that moved on while pdf.js loaded never fetches or paints.
   if (signal.aborted) throw aborted();
-  const task = pdfjs.getDocument({
-    url: src,
-    rangeChunkSize: 65536,
-    disableAutoFetch: true,
-  });
+  const task = await openPdf({ url: src });
+  if (signal.aborted) {
+    void task.destroy();
+    throw aborted();
+  }
   let render: { cancel: () => void } | undefined;
   const stop = () => {
     render?.cancel();
@@ -99,32 +113,88 @@ export async function renderPdfFirstPage(
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] as const;
 const PAGE_GAP = 16;
 const PAD = 16;
-const WINDOW = 2;
+/** Pages drawn past each end of the ones in view. */
+const OVERSCAN = 1;
 /** Fit-width stops at a reader's page width: a wide screen shows the page centred on the dark stage. */
 const MAX_FIT_WIDTH = 920;
+/** The largest canvas every browser draws (iOS Safari shows a bigger one blank): 4096 × 4096. */
+const MAX_CANVAS_PIXELS = 4096 * 4096;
+
+/** A page's size at scale 1, before the reader's own rotation. */
+type Size = { width: number; height: number };
+type PageLink = {
+  /** Its box, in percent of the page. */
+  box: { left: string; top: string; width: string; height: string };
+  url?: string;
+  dest?: unknown;
+};
+type TextContent = Awaited<
+  ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["getTextContent"]>
+>;
+/** A page's words as one string, with where each of pdf.js's text items starts in it. */
+function pageTextOf(content: TextContent): { text: string; starts: number[] } {
+  let text = "";
+  const starts: number[] = [];
+  for (const item of content.items) {
+    if (!("str" in item)) continue;
+    starts.push(text.length);
+    text += item.str + (item.hasEOL ? " " : "");
+  }
+  return { text, starts };
+}
 
 /**
- * `FileViewerPdf` — windowed canvas pages, fit-width by default, with a zoom toolbar and a
- * "Page 3 of 20" indicator. Rendered by `FileViewer`; not meant to be used on its own.
+ * What pdf.js's `TextLayer` leaves to a stylesheet: it writes each run's place, font height and
+ * stretch as custom properties on it, over the defaults here; these rules turn them into boxes over
+ * the drawn glyphs.
+ */
+const TEXT_LAYER = `
+[data-slot=file-viewer-pdf-text]{--min-font-size:1;--total-scale-factor:calc(var(--page-scale)*var(--user-unit,1));position:absolute;top:0;left:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;--text-scale:calc(var(--total-scale-factor)*var(--min-font-size))}
+[data-slot=file-viewer-pdf-text][data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+[data-slot=file-viewer-pdf-text][data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+[data-slot=file-viewer-pdf-text][data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+[data-slot=file-viewer-pdf-text] :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;user-select:text;-webkit-user-select:text;transform-origin:0 0}
+[data-slot=file-viewer-pdf-text] span{--font-height:0;--rotate:0deg;--scale-x:1;font-size:calc(var(--text-scale)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1/var(--min-font-size)))}
+[data-slot=file-viewer-pdf-text] ::selection{color:transparent;background:color-mix(in oklab,var(--info) 35%,transparent)}
+`;
+
+/**
+ * `FileViewerPdf` — windowed pages with their text and links, fit-width by default, with a toolbar
+ * (zoom, "Page 3 of 20", rotate, find). Rendered by `FileViewer`; not meant to be used on its own.
  *
  * @example
- * <FileViewerPdf src={file.pdfSrc} name={file.name} zoomRef={zoomRef} onError={fallBack} loading={<Spinner />} />
+ * <FileViewerPdf src={file.pdfSrc} name={file.name} zoomRef={zoomRef} findRef={findRef} onError={fallBack} loading={<Spinner />} />
  */
 export function FileViewerPdf({
   src,
   name,
   zoomRef,
+  findRef,
   onError,
   loading,
 }: FileViewerPdfProps) {
   const [doc, setDoc] = React.useState<{
     pdf: PDFDocumentProxy;
-    width: number;
-    height: number;
+    first: Size;
   } | null>(null);
+  const [lock, setLock] = React.useState<{
+    wrong: boolean;
+    submit: (password: string) => void;
+  } | null>(null);
+  // Pages that aren't page 1's size, by number, once each is read.
+  const [sizes, setSizes] = React.useState<ReadonlyMap<number, Size>>(
+    () => new Map(),
+  );
   const [zoom, setZoom] = React.useState(1);
+  const [turn, setTurn] = React.useState(0);
   const [page, setPage] = React.useState(1);
+  /** The pages in view, first and last. */
+  const [view, setView] = React.useState({ first: 1, last: 1 });
+  /** Counts the times the reader asked for a page again: each opens the file anew. */
+  const [opened, setOpened] = React.useState(0);
+  const passwordRef = React.useRef<string | null>(null);
   const [width, setWidth] = React.useState(0);
+  const [height, setHeight] = React.useState(0);
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
   const ratio = React.useRef(0);
   const onErrorRef = React.useRef(onError);
@@ -137,18 +207,35 @@ export function FileViewerPdf({
     let destroy: (() => Promise<void>) | undefined;
     (async () => {
       try {
-        const pdfjs = await loadPdfjs();
-        const task = pdfjs.getDocument({
-          url: src,
-          rangeChunkSize: 65536,
-          disableAutoFetch: true,
-        });
+        const task = await openPdf({ url: src });
         destroy = () => task.destroy();
+        if (cancelled) return void destroy();
+        // Called again after a wrong password (reason 2, `PasswordResponses.INCORRECT_PASSWORD`).
+        task.onPassword = (
+          submit: (password: string) => void,
+          reason: number,
+        ) => {
+          if (cancelled) return;
+          const wrong = reason === 2;
+          if (!wrong && passwordRef.current !== null) {
+            submit(passwordRef.current);
+            return;
+          }
+          setLock({
+            wrong,
+            submit: (password) => {
+              passwordRef.current = password;
+              submit(password);
+            },
+          });
+        };
         const pdf = await task.promise;
-        const first = await pdf.getPage(1);
-        const viewport = first.getViewport({ scale: 1 });
-        if (!cancelled)
-          setDoc({ pdf, width: viewport.width, height: viewport.height });
+        const { width, height } = (await pdf.getPage(1)).getViewport({
+          scale: 1,
+        });
+        if (cancelled) return;
+        setLock(null);
+        setDoc({ pdf, first: { width, height } });
       } catch (error) {
         if (!cancelled) onErrorRef.current(error);
       }
@@ -157,13 +244,16 @@ export function FileViewerPdf({
       cancelled = true;
       void destroy?.();
     };
-  }, [src]);
+  }, [src, opened]);
 
-  // Track the scroller's width so fit-width follows a resize or a rotation.
+  // Track the scroller's size: fit-width follows its width, the pages in view its height.
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    const observer = new ResizeObserver(() => {
+      setWidth(el.clientWidth);
+      setHeight(el.clientHeight);
+    });
     observer.observe(el);
     setWidth(el.clientWidth);
     return () => observer.disconnect();
@@ -184,38 +274,203 @@ export function FileViewerPdf({
     };
   }, [zoomRef, step]);
 
+  const count = doc?.pdf.numPages ?? 0;
+  const turned = turn % 180 !== 0;
+  /** A page's width as shown at scale 1, with the reader's rotation. */
+  const across = (size: Size) => (turned ? size.height : size.width);
+  const room = width - PAD * 2;
   const fit =
     doc && width
-      ? Math.max(0.1, Math.min(width - PAD * 2, MAX_FIT_WIDTH) / doc.width)
+      ? Math.max(0.1, Math.min(room, MAX_FIT_WIDTH) / across(doc.first))
       : 0;
-  const scale = fit * zoom;
-  const pageWidth = doc ? doc.width * scale : 0;
-  const pageHeight = doc ? doc.height * scale : 0;
-  const count = doc?.pdf.numPages ?? 0;
 
-  // Keep the reading position when the zoom changes.
+  const lookAtPages = React.useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el || !count) return;
+    /** The last page that starts at or above `y`. */
+    const pageAt = (y: number) => {
+      let low = 1;
+      let high = count;
+      while (low < high) {
+        const mid = (low + high + 1) >> 1;
+        const frame = el.querySelector<HTMLElement>(
+          `[data-page-number="${mid}"]`,
+        );
+        if ((frame?.offsetTop ?? 0) <= y) low = mid;
+        else high = mid - 1;
+      }
+      return low;
+    };
+    const first = pageAt(el.scrollTop);
+    const last = pageAt(el.scrollTop + el.clientHeight);
+    setPage(pageAt(el.scrollTop + el.clientHeight / 2));
+    setView((known) =>
+      known.first === first && known.last === last ? known : { first, last },
+    );
+  }, [count]);
+
+  // Keep the reading position when the zoom or the rotation changes.
   React.useLayoutEffect(() => {
     const el = scrollerRef.current;
-    if (el && scale) el.scrollTop = ratio.current * el.scrollHeight;
-  }, [scale]);
+    if (el && fit) el.scrollTop = ratio.current * el.scrollHeight;
+  }, [fit, zoom, turn]);
+  // Then what is in view, which a page's real size or the window's changes too.
+  React.useLayoutEffect(() => {
+    if (fit) lookAtPages();
+  }, [fit, zoom, turn, height, sizes, lookAtPages]);
 
   const onScroll = () => {
     const el = scrollerRef.current;
-    if (!el || !pageHeight) return;
+    if (!el) return;
     ratio.current = el.scrollTop / Math.max(1, el.scrollHeight);
-    const mid = el.scrollTop + el.clientHeight / 2 - PAD;
-    setPage(
-      Math.min(
-        count,
-        Math.max(1, Math.floor(mid / (pageHeight + PAGE_GAP)) + 1),
-      ),
-    );
+    lookAtPages();
   };
+
+  // pdf.js never asks again for a part of the file that failed to arrive, so a page can only be
+  // tried again on the file opened anew. The pages, and the reader's place in them, stay up.
+  const reopen = React.useCallback(() => setOpened((times) => times + 1), []);
+
+  const onSize = React.useCallback(
+    (number: number, size: Size) =>
+      setSizes((known) => {
+        const had = known.get(number);
+        return had?.width === size.width && had.height === size.height
+          ? known
+          : new Map(known).set(number, size);
+      }),
+    [],
+  );
+
+  const goTo = React.useCallback(
+    async (dest: unknown) => {
+      if (!doc) return;
+      try {
+        const place = (
+          typeof dest === "string" ? await doc.pdf.getDestination(dest) : dest
+        ) as [unknown] | null;
+        const target = Array.isArray(place) ? place[0] : null;
+        if (target === null || target === undefined) return;
+        const index =
+          typeof target === "number"
+            ? target
+            : await doc.pdf.getPageIndex(
+                target as Parameters<PDFDocumentProxy["getPageIndex"]>[0],
+              );
+        scrollerRef.current
+          ?.querySelector(`[data-page-number="${index + 1}"]`)
+          ?.scrollIntoView({ block: "start" });
+      } catch {
+        // A link to a place the file doesn't have goes nowhere.
+      }
+    },
+    [doc],
+  );
+
+  // Each page's words, read once for find. Only the words: where they sit is read again by the page
+  // that draws them, so a long file's find doesn't keep every page.
+  const texts = React.useRef(new Map<number, Promise<string>>());
+  const readText = React.useCallback(
+    (number: number) => {
+      const known = texts.current.get(number);
+      if (known) return known;
+      const read = doc!.pdf
+        .getPage(number)
+        .then((p) => p.getTextContent())
+        .then((content) => pageTextOf(content).text);
+      read.catch(() => texts.current.delete(number));
+      texts.current.set(number, read);
+      return read;
+    },
+    [doc],
+  );
+  React.useEffect(() => {
+    const cache = texts.current;
+    return () => cache.clear();
+  }, [doc]);
+
+  const search = React.useCallback(
+    (
+      query: string,
+      report: (matches: FileMatch[], done: boolean) => void,
+      signal: AbortSignal,
+    ) => {
+      void (async () => {
+        const matches: FileMatch[] = [];
+        for (let at = 0; at < count && !signal.aborted; at++) {
+          const before = matches.length;
+          // A page that can't be read has nothing to find; the rest still do.
+          const read = await readText(at + 1).catch(() => null);
+          if (read && !addMatches(read, query, at, matches)) break;
+          if (matches.length > before) report(matches, false);
+        }
+        report(matches, true);
+      })();
+    },
+    [count, readText],
+  );
+  const near = (number: number) =>
+    number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
+  const find = useFileFind(search, () => page - 1);
+  const { show } = find;
+  React.useEffect(() => {
+    if (!doc) return;
+    findRef.current = show;
+    return () => {
+      findRef.current = null;
+    };
+  }, [findRef, show, doc]);
+
+  // The find's match: its page scrolls near first, then the page brings the words into view.
+  const match = find.open ? (find.matches[find.current] ?? null) : null;
+  const shown = React.useRef<FileMatch | null>(null);
+  const matchFar = match !== null && !near(match.at + 1);
+  React.useEffect(() => {
+    if (!match) shown.current = null;
+    else if (shown.current !== match && matchFar)
+      scrollerRef.current
+        ?.querySelector(`[data-page-number="${match.at + 1}"]`)
+        ?.scrollIntoView({ block: "start" });
+  }, [match, matchFar]);
+  const onMatchPlaced = React.useCallback((placed: FileMatch, range: Range) => {
+    const el = scrollerRef.current;
+    if (!el || shown.current === placed) return;
+    shown.current = placed;
+    const box = range.getBoundingClientRect();
+    const view = el.getBoundingClientRect();
+    const margin = Math.min(120, view.height / 4);
+    if (box.top < view.top + margin || box.bottom > view.bottom - margin)
+      el.scrollTop += box.top - view.top - view.height / 3;
+    if (box.left < view.left || box.right > view.right)
+      el.scrollLeft += box.left - view.left - view.width / 3;
+  }, []);
+  const byPage = React.useMemo(() => {
+    const pages = new Map<number, FileMatch[]>();
+    if (find.open)
+      for (const each of find.matches) {
+        const list = pages.get(each.at + 1);
+        if (list) list.push(each);
+        else pages.set(each.at + 1, [each]);
+      }
+    return pages;
+  }, [find.open, find.matches]);
 
   return (
     <div data-slot="file-viewer-pdf" className="relative size-full">
-      {!doc ? <div className="absolute inset-0">{loading}</div> : null}
-      {/* A11Y-6: the pages are canvases with nothing focusable, so once the document is in, the
+      <style href="file-viewer-pdf-text" precedence="default">
+        {TEXT_LAYER}
+      </style>
+      {lock ? (
+        <PasswordForm
+          wrong={lock.wrong}
+          onSubmit={lock.submit}
+          onEdit={() =>
+            setLock((current) => current && { ...current, wrong: false })
+          }
+        />
+      ) : !doc ? (
+        <div className="absolute inset-0">{loading}</div>
+      ) : null}
+      {/* A11Y-6: the pages hold nothing focusable but links, so once the document is in, the
           scroller is the tab stop a keyboard scrolls it from (a named group, as TerminalBody). */}
       <div
         ref={scrollerRef}
@@ -223,100 +478,206 @@ export function FileViewerPdf({
         role="group"
         aria-label={name}
         tabIndex={doc ? 0 : undefined}
-        className="relative size-full overflow-auto overscroll-contain focus-visible:-outline-offset-2"
+        className={cn(
+          "relative size-full overflow-auto overscroll-contain focus-visible:-outline-offset-2",
+          !doc && "pointer-events-none",
+        )}
       >
-        {doc && scale ? (
+        {doc && fit ? (
           <div
             className="mx-auto flex w-max min-w-full flex-col items-center"
             style={{ gap: PAGE_GAP, padding: PAD }}
           >
-            {Array.from({ length: count }, (_, i) => (
-              <PdfPage
-                key={i}
-                pdf={doc.pdf}
-                number={i + 1}
-                scale={scale}
-                width={pageWidth}
-                height={pageHeight}
-                near={Math.abs(i + 1 - page) <= WINDOW}
-                label={`${name}, page ${i + 1}`}
-              />
-            ))}
+            {Array.from({ length: count }, (_, i) => {
+              const size = sizes.get(i + 1) ?? doc.first;
+              return (
+                <PdfPage
+                  key={i}
+                  pdf={doc.pdf}
+                  number={i + 1}
+                  scale={Math.min(fit, room / across(size)) * zoom}
+                  turn={turn}
+                  size={size}
+                  near={near(i + 1)}
+                  label={`${name}, page ${i + 1}`}
+                  onSize={onSize}
+                  onReopen={reopen}
+                  onGoTo={goTo}
+                  matches={byPage.get(i + 1)}
+                  match={match?.at === i ? match : null}
+                  onMatchPlaced={onMatchPlaced}
+                />
+              );
+            })}
           </div>
         ) : null}
       </div>
+      <FileViewerFindBar find={find} stage={scrollerRef} />
       {doc ? (
-        <div
-          data-slot="file-viewer-pdf-toolbar"
-          className="absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] flex justify-center"
-        >
-          <div className="flex items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Zoom out"
-              disabled={zoom <= ZOOM_STEPS[0]}
-              onClick={() => step("out")}
-              className="pointer-coarse:size-11"
-            >
-              <ZoomOutIcon />
-            </Button>
-            <span
-              data-slot="file-viewer-pdf-page"
-              className="px-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-            >
-              Page {page} of {count}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Zoom in"
-              disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]!}
-              onClick={() => step("in")}
-              className="pointer-coarse:size-11"
-            >
-              <ZoomInIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Fit to width"
-              aria-pressed={zoom === 1}
-              onClick={() => step("reset")}
-              className="pointer-coarse:size-11"
-            >
-              <ScanIcon />
-            </Button>
-          </div>
-        </div>
+        <StageToolbar data-slot="file-viewer-pdf-toolbar">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom out"
+            disabled={zoom <= ZOOM_STEPS[0]}
+            onClick={() => step("out")}
+            className="pointer-coarse:size-11"
+          >
+            <ZoomOutIcon />
+          </Button>
+          <span
+            data-slot="file-viewer-pdf-page"
+            className="px-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+          >
+            Page {page} of {count}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom in"
+            disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]!}
+            onClick={() => step("in")}
+            className="pointer-coarse:size-11"
+          >
+            <ZoomInIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Fit to width"
+            aria-pressed={zoom === 1}
+            onClick={() => step("reset")}
+            className="max-sm:hidden pointer-coarse:size-11"
+          >
+            <ScanIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Rotate"
+            onClick={() => setTurn((current) => (current + 90) % 360)}
+            className="pointer-coarse:size-11"
+          >
+            <RotateCwIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Find"
+            aria-pressed={find.open}
+            onClick={find.open ? find.close : find.show}
+            className="pointer-coarse:size-11"
+          >
+            <SearchIcon />
+          </Button>
+        </StageToolbar>
       ) : null}
     </div>
   );
 }
 
-/** One page: a canvas while it is near the viewport, a sized placeholder otherwise. */
-function PdfPage({
+/** A locked PDF's own password, asked in the stage. */
+function PasswordForm({
+  wrong,
+  onSubmit,
+  onEdit,
+}: {
+  wrong: boolean;
+  onSubmit: (password: string) => void;
+  onEdit: () => void;
+}) {
+  const [password, setPassword] = React.useState("");
+  const errorId = React.useId();
+  return (
+    <form
+      data-slot="file-viewer-pdf-password"
+      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 overflow-y-auto p-6 text-center"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (password) onSubmit(password);
+      }}
+    >
+      <LockIcon aria-hidden className="size-8 text-muted-foreground" />
+      <p className="text-base font-medium text-balance">
+        Enter the password to open this PDF
+      </p>
+      <div className="flex w-full max-w-xs items-start gap-2">
+        <Input
+          type="password"
+          // The file's password, not the person's: nothing to save or fill in.
+          autoComplete="off"
+          aria-label="Password"
+          aria-invalid={wrong || undefined}
+          aria-describedby={wrong ? errorId : undefined}
+          autoFocus
+          value={password}
+          onChange={(event) => {
+            setPassword(event.currentTarget.value);
+            if (wrong) onEdit();
+          }}
+        />
+        <Button type="submit" disabled={!password}>
+          Open
+        </Button>
+      </div>
+      <p
+        id={errorId}
+        role="status"
+        className="min-h-5 text-sm text-destructive-text"
+      >
+        {wrong ? "Wrong password. Try again." : ""}
+      </p>
+    </form>
+  );
+}
+
+/** One page: its picture, words and links while it is near the view, a sized placeholder otherwise. */
+const PdfPage = React.memo(function PdfPage({
   pdf,
   number,
   scale,
-  width,
-  height,
+  turn,
+  size,
   near,
   label,
+  onSize,
+  onReopen,
+  onGoTo,
+  matches,
+  match,
+  onMatchPlaced,
 }: {
   pdf: PDFDocumentProxy;
   number: number;
   scale: number;
-  width: number;
-  height: number;
+  /** The reader's own rotation, over the page's. */
+  turn: number;
+  size: Size;
   near: boolean;
   label: string;
+  onSize: (number: number, size: Size) => void;
+  /** The page didn't arrive and the reader asked for it again. */
+  onReopen: () => void;
+  onGoTo: (dest: unknown) => void;
+  /** The find's matches on this page. */
+  matches: readonly FileMatch[] | undefined;
+  /** The match the find is on, when it is on this page. */
+  match: FileMatch | null;
+  onMatchPlaced: (match: FileMatch, range: Range) => void;
 }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const [size, setSize] = React.useState<{ w: number; h: number } | null>(null);
+  const textRef = React.useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const [links, setLinks] = React.useState<readonly PageLink[]>([]);
+  /** The page's text runs on screen, beside where each starts in the page's words. */
+  const [runs, setRuns] = React.useState<{
+    divs: readonly HTMLElement[];
+    starts: readonly number[];
+  } | null>(null);
 
   React.useEffect(() => {
+    setFailed(false);
     if (!near) {
       setReady(false);
       return;
@@ -327,44 +688,238 @@ function PdfPage({
       try {
         const p = await pdf.getPage(number);
         if (cancelled) return;
-        const dpr = window.devicePixelRatio || 1;
-        const css = p.getViewport({ scale });
-        const viewport = p.getViewport({ scale: scale * dpr });
+        const { width, height } = p.getViewport({ scale: 1 });
+        onSize(number, { width, height });
+        const rotation = (p.rotate + turn) % 360;
+        const css = p.getViewport({ scale, rotation });
+        const sharp = Math.min(
+          window.devicePixelRatio || 1,
+          Math.sqrt(MAX_CANVAS_PIXELS / (css.width * css.height)),
+        );
+        const viewport = p.getViewport({ scale: scale * sharp, rotation });
         const canvas = canvasRef.current;
         if (!canvas) return;
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
-        setSize({ w: css.width, h: css.height });
         task = p.render({ canvas, viewport });
         await task.promise;
         if (!cancelled) setReady(true);
       } catch {
-        // A cancelled render rejects; the next pass re-renders the page.
+        // A cancelled render rejects too; the next pass draws the page.
+        if (!cancelled) setFailed(true);
       }
     })();
     return () => {
       cancelled = true;
       task?.cancel();
     };
-  }, [pdf, number, scale, near]);
+  }, [pdf, number, scale, turn, near, onSize]);
 
-  const w = size?.w ?? width;
-  const h = size?.h ?? height;
+  // A page out of view gives back its pictures and drawing steps, once nothing is still using them.
+  React.useEffect(() => {
+    if (!near) return;
+    return () => {
+      void pdf.getPage(number).then(
+        (p) => p.cleanup(),
+        () => {},
+      );
+    };
+  }, [pdf, number, near]);
+
+  // The words and links: laid out once per rotation, in units the zoom scales by CSS alone.
+  React.useEffect(() => {
+    const container = textRef.current;
+    if (!near || !container) return;
+    let cancelled = false;
+    let layer: { cancel: () => void } | undefined;
+    (async () => {
+      try {
+        const [pdfjs, p] = await Promise.all([
+          loadPdfjs(),
+          pdf.getPage(number),
+        ]);
+        if (cancelled) return;
+        const content = await p.getTextContent();
+        if (cancelled) return;
+        // A page may count in larger units than a point; its picture's size already does.
+        container.style.setProperty("--user-unit", String(p.userUnit));
+        const viewport = p.getViewport({
+          scale: 1,
+          rotation: (p.rotate + turn) % 360,
+        });
+        const drawn = new pdfjs.TextLayer({
+          textContentSource: content,
+          container,
+          viewport,
+        });
+        layer = drawn;
+        await drawn.render();
+        if (cancelled) return;
+        setRuns({ divs: drawn.textDivs, starts: pageTextOf(content).starts });
+        const annotations = (await p.getAnnotations({
+          intent: "display",
+        })) as {
+          subtype?: string;
+          url?: string;
+          dest?: unknown;
+          rect: number[];
+        }[];
+        if (cancelled) return;
+        const percent = (part: number, whole: number) =>
+          `${(part / whole) * 100}%`;
+        setLinks(
+          annotations.flatMap(({ subtype, url, dest, rect }) => {
+            if (subtype !== "Link" || (!url && !dest)) return [];
+            const [x1, y1] = viewport.convertToViewportPoint(
+              rect[0]!,
+              rect[1]!,
+            ) as [number, number];
+            const [x2, y2] = viewport.convertToViewportPoint(
+              rect[2]!,
+              rect[3]!,
+            ) as [number, number];
+            return {
+              box: {
+                left: percent(Math.min(x1, x2), viewport.width),
+                top: percent(Math.min(y1, y2), viewport.height),
+                width: percent(Math.abs(x2 - x1), viewport.width),
+                height: percent(Math.abs(y2 - y1), viewport.height),
+              },
+              url,
+              dest,
+            };
+          }),
+        );
+      } catch {
+        // A page whose words can't be read still shows its picture.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      layer?.cancel();
+      container.replaceChildren();
+      setRuns(null);
+      setLinks([]);
+    };
+  }, [pdf, number, turn, near]);
+
+  const paint = useFindPaint();
+  React.useEffect(() => {
+    if (!runs || !matches) {
+      paint([], []);
+      return;
+    }
+    const current = match ? rangesOf(match, runs) : [];
+    paint(
+      matches.flatMap((each) => rangesOf(each, runs)),
+      current,
+    );
+    if (match && current[0]) onMatchPlaced(match, current[0]);
+  }, [runs, matches, match, paint, onMatchPlaced]);
+
+  const turned = turn % 180 !== 0;
   return (
     <div
       data-slot="file-viewer-pdf-page-frame"
+      data-page-number={number}
       data-ready={ready ? "" : undefined}
       className="relative shrink-0 bg-white shadow-md"
-      style={{ width: w, height: h }}
+      style={
+        {
+          width: (turned ? size.height : size.width) * scale,
+          height: (turned ? size.width : size.height) * scale,
+          "--page-scale": scale,
+          "--scale-round-x": "1px",
+          "--scale-round-y": "1px",
+        } as React.CSSProperties
+      }
     >
       {near ? (
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label={label}
-          className="block size-full"
-        />
+        <>
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={label}
+            className="block size-full"
+          />
+          <div ref={textRef} data-slot="file-viewer-pdf-text" />
+          {links.map(({ box, url, dest }, index) =>
+            url ? (
+              <a
+                key={index}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={url}
+                title={url}
+                style={box}
+                className="absolute hover:bg-info/15 focus-visible:bg-info/25"
+              />
+            ) : (
+              <a
+                key={index}
+                href="#"
+                aria-label="Go to the linked page"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onGoTo(dest);
+                }}
+                style={box}
+                className="absolute hover:bg-info/15 focus-visible:bg-info/25"
+              />
+            ),
+          )}
+          {failed ? (
+            <div
+              data-slot="file-viewer-pdf-page-error"
+              className="absolute inset-0 bg-card text-card-foreground"
+            >
+              {/* In the middle of the view while the page fills it. */}
+              <div className="sticky top-2/5 flex flex-col items-center gap-3 p-4 text-center">
+                <p className="text-sm font-medium">This page didn’t load</p>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setFailed(false);
+                    onReopen();
+                  }}
+                  className="pointer-coarse:h-11"
+                >
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </>
       ) : null}
     </div>
   );
+});
+
+/** A match as DOM ranges, one per text run it crosses. */
+function rangesOf(
+  { start, end }: FileMatch,
+  { divs, starts }: { divs: readonly HTMLElement[]; starts: readonly number[] },
+): Range[] {
+  const ranges: Range[] = [];
+  // The last run that starts at or before the match.
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (starts[mid]! <= start) low = mid;
+    else high = mid - 1;
+  }
+  for (let run = low; run < starts.length && starts[run]! < end; run++) {
+    const node = divs[run]?.firstChild;
+    if (!(node instanceof Text)) continue;
+    const from = Math.max(0, start - starts[run]!);
+    const to = Math.min(node.length, end - starts[run]!);
+    if (from >= to) continue;
+    const range = document.createRange();
+    range.setStart(node, from);
+    range.setEnd(node, to);
+    ranges.push(range);
+  }
+  return ranges;
 }

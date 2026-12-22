@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "bd760179cdd14eefe0fee617574f7ecf254ed39d849e400619d3baa2d2852b0c",
+  "contractSha256": "d21a586f4fcd881b8c68fc4c05ccfd1d5a73658baf165dbf45cadce58c9acf5a",
   "expectedCounts": {
     "totalRegistryItems": 962,
     "components": 350,
@@ -1287,7 +1287,10 @@
       "sourceFiles": [
         "packages/ui/registry/ui/file-viewer-office.ts",
         "packages/ui/registry/ui/file-viewer-pdf.tsx",
-        "packages/ui/registry/ui/file-viewer.tsx"
+        "packages/ui/registry/ui/file-viewer.tsx",
+        "packages/ui/registry/ui/open-pdf.ts",
+        "packages/ui/registry/ui/file-viewer-find.tsx",
+        "packages/ui/registry/ui/file-viewer-code.tsx"
       ],
       "docsSlug": "/docs/components/file-viewer",
       "contractStatus": "reconciled"
