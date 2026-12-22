@@ -7,7 +7,14 @@ import geometryCss from "../../test/geometry.css?inline";
 import { ActionBarButton } from "./action-bar";
 import { useFileDrop } from "./use-file-drop";
 import { DataList, rowActionsColumn, type DataListColumn } from "./data-list";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { FileChip } from "./file-chip";
+import { PersonAvatar } from "./person-avatar";
 
 interface Row {
   id: string;
@@ -1865,3 +1872,141 @@ test.for(["merge", "hidden"] as const)(
     }
   },
 );
+
+/* A folded value moves to a cell of its own by being mounted again, and loses what it holds. So only
+   a narrower value may move it, and never while someone is in the table. */
+const PHOTO =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='8' height='8'/></svg>";
+
+interface Fold {
+  id: string;
+  name: string;
+}
+
+/** A 420px list whose last column, 80px by its budget, folds because `cell` is wide. */
+async function foldedList(cell: (row: Fold, words: string) => React.ReactNode) {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const people = () => [
+    { id: "a", name: "Ada" },
+    { id: "b", name: "Bea" },
+  ];
+  const same = people();
+  const Host = ({ words, fresh }: { words: string; fresh?: boolean }) => (
+    <div style={{ width: 420 }}>
+      <DataList<Fold>
+        columns={[
+          { key: "name", header: "Name", minWidth: 200 },
+          {
+            key: "more",
+            header: "More",
+            minWidth: 80,
+            render: (row) => cell(row, words),
+          },
+        ]}
+        data={fresh ? people() : same}
+        getRowId={(row) => row.id}
+      />
+    </div>
+  );
+  const LONG = "Orchid Hotels lobby downlights, second floor";
+  const screen = await render(<Host words={LONG} />);
+  const heads = () =>
+    screen.container.querySelectorAll('[data-slot="data-list-head"]').length;
+  await expect.poll(heads).toBe(1);
+  return {
+    heads,
+    long: LONG,
+    set: (words: string, fresh?: boolean) =>
+      screen.rerender(<Host words={words} fresh={fresh} />),
+    find: <E extends Element>(selector: string) =>
+      screen.container.querySelector<E>(selector)!,
+  };
+}
+
+test("a field in a folded cell keeps its half-typed words, whatever the host renders, until it is left", async () => {
+  const list = await foldedList((row, words) => (
+    <span>
+      {row.id === "b" ? words : "Ok"}{" "}
+      {row.id === "a" ? <input aria-label="Reply" size={4} /> : null}
+    </span>
+  ));
+  const field = list.find<HTMLInputElement>("input");
+  await userEvent.click(field);
+  await userEvent.keyboard("half");
+  await list.set(`${list.long} and the stairs`);
+  await list.set(`${list.long} again`, true);
+  // Short enough for a column of its own again, but not under the person typing.
+  await list.set("Ok");
+  await userEvent.keyboard(" typed");
+  expect(list.find("input")).toBe(field);
+  expect(field.value).toBe("half typed");
+  expect(document.activeElement).toBe(field);
+  expect(list.heads()).toBe(1);
+  field.blur();
+  await expect.poll(list.heads).toBe(2);
+});
+
+test("a field in a cell of its own is not folded away while its row grows", async () => {
+  const list = await foldedList((row, words) => (
+    <span>
+      {words} {row.id === "a" ? <input aria-label="Reply" size={4} /> : null}
+    </span>
+  ));
+  await list.set("Ok");
+  await expect.poll(list.heads).toBe(2);
+  const field = list.find<HTMLInputElement>("input");
+  await userEvent.click(field);
+  await userEvent.keyboard("half");
+  await list.set(list.long);
+  expect(list.find("input")).toBe(field);
+  expect(field.value).toBe("half");
+  field.blur();
+  await expect.poll(list.heads).toBe(1);
+});
+
+test("a photo in a folded cell is mounted once, however often the host renders", async () => {
+  const list = await foldedList((row, words) => (
+    <span className="flex items-center gap-2">
+      <PersonAvatar person={{ name: row.name, hue: "blue", image: PHOTO }} />
+      {words}
+    </span>
+  ));
+  const avatar = list.find('[data-slot="data-list-merged"] img');
+  await expect
+    .poll(() => (avatar as HTMLImageElement).naturalWidth)
+    .toBeGreaterThan(0);
+  for (let i = 0; i < 10; i++) await list.set(list.long, i % 2 === 1);
+  expect(list.find('[data-slot="data-list-merged"] img')).toBe(avatar);
+});
+
+test("a menu open in a folded cell stays open while another row's words change", async () => {
+  const list = await foldedList((row, words) =>
+    row.id === "a" ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger>Assign</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Priya</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : (
+      words
+    ),
+  );
+  const trigger = list.find<HTMLElement>('[data-slot="dropdown-menu-trigger"]');
+  await userEvent.click(trigger);
+  const item = () => document.querySelector('[role="menuitem"]');
+  await expect.poll(item).not.toBeNull();
+  await list.set(`${list.long} and the stairs`);
+  await list.set("Ok");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(item()).not.toBeNull();
+  expect(trigger.isConnected).toBe(true);
+  expect(list.heads()).toBe(1);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(item).toBeNull();
+  (document.activeElement as HTMLElement).blur();
+  await expect.poll(list.heads).toBe(2);
+});

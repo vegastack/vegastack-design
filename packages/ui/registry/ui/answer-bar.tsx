@@ -1,4 +1,4 @@
-// @vegastack answer-bar@0.188.0 sha256-fElNHjRz5VEfQTaeYMwQC7QBG3HbQRKczDFatcw7unY=
+// @vegastack answer-bar@0.188.0 sha256-lXL+H6v4qZQX6EzzcJyWwOpXw8tTMZg1WBIgoI60PYs=
 
 "use client";
 
@@ -41,8 +41,8 @@ export interface AnswerBarProps extends Omit<
   /** Called with the answer chosen. */
   onAnswer: (id: string) => void;
   /**
-   * `top`: at the top of the record, every answer as a pill, wrapping under the status when they
-   * don't fit. `floating`: over the foot of a page, glass, the first two answers then ⋯.
+   * `top`: at the top of the record, the status whole, every answer as a pill, wrapping under the
+   * status when they don't fit. `floating`: over the foot of a page, glass, the first two answers then ⋯.
    * @default "top"
    */
   placement?: "top" | "floating";
@@ -115,8 +115,10 @@ export function AnswerBar({
         <MetaStatus
           {...status}
           data-slot="answer-bar-status"
-          // At the top the status keeps its whole width and the answers wrap under it when both
-          // don't fit; floating, the status gives way (truncates) to the answers.
+          // At the top the status is read whole: the answers wrap under it when both don't fit, and
+          // its own words wrap when the bar is narrower than they are. Floating, it is one line that
+          // gives way (truncates) to the answers.
+          wrap={!floating}
           className={cn(
             "min-w-0 text-small",
             floating ? "flex-1" : "flex-auto",

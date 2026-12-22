@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-hQ7zsA+y04Cf7WEvlTxoOqNP+UkjL1TKGBeGC9bJvYU=
+// @vegastack data-list@0.188.0 sha256-5aOEI9L4RQUxu9+I/9rESRXe76kzduezvMlpILp+XzY=
 
 "use client";
 
@@ -1383,12 +1383,14 @@ export interface DataListSection {
 
 const EMPTY_GROUP_STATE: GroupState = {};
 
-/** What the measured column fit depends on: a change to any of them measures it afresh. */
+/**
+ * What the column fit starts again from nothing for. The rows are not here: new words in a cell are
+ * measured where they stand ({@link measureFolds}), so no cell is mounted again over them.
+ */
 interface FitInputs {
   containerWidth: number | null;
   /** The density, the merged values' layout and every column's {@link columnLayoutKey}. */
   layout: string;
-  rows: readonly unknown[];
   loading: boolean;
   selectable: boolean;
 }
@@ -1407,30 +1409,150 @@ function nodeWords(node: unknown): string {
   return "";
 }
 
-/** What a folded table's cells held when its fit settled. */
-interface FitContent {
-  words: string;
-  /** Each fit column's width: narrower with the same words is a smaller control or a late font. */
-  widths: readonly number[];
+/** A column the measured fit folded away: what it took as a column, and what it has held since. */
+interface FoldedColumn {
+  /**
+   * Its width as a column, of which `inset` is cell padding and `head` the least its header takes:
+   * no end of it where the header is out of sight anyway, for that list folds whatever it holds.
+   */
+  width: number;
+  inset: number;
+  head: number;
+  /**
+   * Its widest folded value when the fit settled; null until it has. A hidden column's is its
+   * longest value's length: nothing of it is drawn.
+   */
+  held: number | null;
+  /** The width the fill column could have given up then. */
+  room: number;
+  /** The rows then. */
+  rows: readonly unknown[];
 }
 
-function readFitContent(
-  table: HTMLTableElement,
-  fillIndex: number,
-  hiddenWords: string,
-): FitContent {
-  const folded = table.querySelectorAll('[data-slot="data-list-merged"] *');
-  return {
-    // Digits are one width, near enough, so a running time ("12s") isn't new content.
-    words: `${table.textContent}|${folded.length}|${hiddenWords}`.replace(
-      /\d/g,
-      "0",
-    ),
-    widths: Array.from(table.tHead?.rows[0]?.cells ?? [])
-      .slice(fillIndex + 1)
-      .map((cell) => cell.getBoundingClientRect().width),
-  };
+/** What the folded values and the table need, measured where they stand. */
+interface FoldMeasure {
+  /** The widest value of each folded column. */
+  held: Map<string, number>;
+  /** The least width the table can take without them, when asked for. */
+  least: number;
 }
+
+/**
+ * Measures the folded values without moving them: for one layout, before paint, each takes its
+ * natural width out of the flow, and with `least` the table its least width. The merged blocks keep
+ * their height, so the page never gets shorter and no scroller moves.
+ */
+function measureFolds(
+  table: HTMLTableElement,
+  folds: ReadonlyMap<string, FoldedColumn>,
+  least = false,
+): FoldMeasure {
+  const blocks = Array.from(
+    table.querySelectorAll<HTMLElement>('[data-slot="data-list-merged"]'),
+  ).filter((block) => block.closest("table") === table);
+  const values = blocks.flatMap((block) =>
+    Array.from(block.children as HTMLCollectionOf<HTMLElement>).filter(
+      (value) => folds.has(value.dataset.column ?? ""),
+    ),
+  );
+  const heights = blocks.map((block) => getComputedStyle(block).height);
+  const touched = [...blocks, ...values];
+  if (least) touched.push(table);
+  const before = touched.map((element) => element.getAttribute("style"));
+  const widthBefore = table.style.width;
+  const squeezed = table.hasAttribute("data-squeezed");
+  blocks.forEach((block, index) => {
+    block.style.height = heights[index]!;
+  });
+  for (const value of values)
+    Object.assign(value.style, {
+      position: "absolute",
+      width: "max-content",
+      maxWidth: "none",
+    });
+  if (least) {
+    // Asked for a pixel, a table takes the least its cells can. Without a transition: reduced
+    // motion gives every property one, and a width in transition still reads as the old one.
+    Object.assign(table.style, {
+      transitionProperty: "none",
+      width: "1px",
+      minWidth: "0",
+    });
+    table.toggleAttribute("data-squeezed", true);
+  }
+  const held = new Map<string, number>();
+  for (const value of values) {
+    const key = value.dataset.column!;
+    held.set(
+      key,
+      Math.max(held.get(key) ?? 0, value.getBoundingClientRect().width),
+    );
+  }
+  const width = table.getBoundingClientRect().width;
+  if (least) {
+    // The table is back at its own width before its transitions are, so none starts.
+    table.toggleAttribute("data-squeezed", squeezed);
+    table.style.width = widthBefore;
+    table.getBoundingClientRect();
+  }
+  touched.forEach((element, index) => {
+    const style = before[index];
+    if (style == null) element.removeAttribute("style");
+    else element.setAttribute("style", style);
+  });
+  return { held, least: width };
+}
+
+/**
+ * Whether a folded column may have come to fit: it holds less than when the fit settled, or there
+ * is more room. What did not fit then would not fit now, and trying it would mount its values again
+ * for nothing.
+ */
+function hasLoosened(
+  key: string,
+  fold: FoldedColumn,
+  held: ReadonlyMap<string, number>,
+  room: number,
+  hidden: ReadonlyMap<string, number>,
+  rows: readonly unknown[],
+): boolean {
+  if (room > fold.room + 1) return true;
+  const now = held.get(key) ?? 0;
+  const was = fold.held ?? 0;
+  // A hidden column has nothing mounted to lose, and its words may not say it all (a `person`
+  // prop): new rows are reason enough to try it.
+  return hidden.has(key)
+    ? now < was || !sameRows(rows, fold.rows)
+    : now < was - 1;
+}
+
+/** How many folded columns fit in `room` again, the leftmost first: no later one shows without it. */
+function foldsThatFit(
+  folds: ReadonlyMap<string, FoldedColumn>,
+  held: ReadonlyMap<string, number>,
+  room: number,
+  hidden: ReadonlyMap<string, number>,
+  rows: readonly unknown[],
+): number {
+  let needed = 0;
+  let fitting = 0;
+  let loosened = false;
+  for (const [key, fold] of Array.from(folds).reverse()) {
+    const content = fold.width - fold.inset;
+    const share = fold.held ? (held.get(key) ?? 0) / fold.held : 1;
+    needed +=
+      hidden.has(key) && !sameRows(rows, fold.rows)
+        ? fold.head
+        : Math.max(fold.head, fold.inset + content * share);
+    if (needed > room + 1) break;
+    fitting++;
+    loosened ||= hasLoosened(key, fold, held, room, hidden, rows);
+  }
+  return loosened ? fitting : 0;
+}
+
+/** What marks the control of an open menu, picker or popover. */
+const OPEN_POPUP = '[data-popup-open],[aria-haspopup][aria-expanded="true"]';
 
 /**
  * What a column's width comes from, as one string. Never the column object or its functions: hosts
@@ -1454,16 +1576,20 @@ function columnLayoutKey<T>(column: DataListColumn<T>): string {
   ].join(",");
 }
 
-/** `rows` compares row by row, so `rows.filter(…)` written inline is the same list. */
 function sameFitInputs(a: FitInputs, b: FitInputs): boolean {
   return (
     a.containerWidth === b.containerWidth &&
     a.layout === b.layout &&
     a.loading === b.loading &&
-    a.selectable === b.selectable &&
-    (a.rows === b.rows ||
-      (a.rows.length === b.rows.length &&
-        a.rows.every((row, index) => row === b.rows[index])))
+    a.selectable === b.selectable
+  );
+}
+
+/** Row by row, so `rows.filter(…)` written inline is the same list. */
+function sameRows(a: readonly unknown[], b: readonly unknown[]): boolean {
+  return (
+    a === b ||
+    (a.length === b.length && a.every((row, index) => row === b[index]))
   );
 }
 
@@ -2058,13 +2184,14 @@ export function DataList<T>({
   //     or only the primary and `visible` columns are left.
   //  3. STRAIN — still overflowing with nothing left to merge (several `visible` columns of
   //     unbreakable content): the fit cells release too, and headers wrap between words.
-  // The verdict is keyed to what the layout reads (`sameFitInputs`) and only ever advances for one
-  // key and one content, so it cannot oscillate at a boundary width, and a host that writes its
-  // columns inline keeps it across renders. Every render still measures, so a value that grows past
-  // its column advances it at once. Going back needs no word from the host: a folded table
-  // remembers what its cells held when it settled (`readFitContent`), and a render that changes
-  // them (a shorter value from the host's own state, a section or a parent folded away) fits once
-  // from the start, before paint.
+  // The verdict starts from nothing only when the width, the columns, the density or loading change
+  // (`sameFitInputs`), so a host that writes its columns inline keeps it across renders. Every render
+  // still measures, so a value that grows past its column advances it at once.
+  // Going back needs no word from the host. A folded value moves to a cell of its own by being
+  // mounted again, which costs it what it holds (a half-typed field, an open menu, a loaded photo),
+  // so it moves only when it fits: once the folded values, measured where they stand, are narrower
+  // than when the fit settled, or there is more room (`foldsThatFit`). And never under someone: while
+  // focus or an open popup is in the table the move waits until it leaves (`waitUntilUnused`).
   const [groups, commitGroups] = useControlledState<GroupState>(
     groupState,
     defaultGroupState ?? EMPTY_GROUP_STATE,
@@ -2073,7 +2200,6 @@ export function DataList<T>({
   const fitKey: FitInputs = {
     containerWidth,
     layout: [density, lineLayout, ...allColumns.map(columnLayoutKey)].join("|"),
-    rows: rawData,
     loading,
     selectable,
   };
@@ -2088,9 +2214,21 @@ export function DataList<T>({
       ? fitState
       : { key: fitKey, squeezed: false, extra: 0, strained: false };
   const { squeezed, strained } = fit;
-  const settledFit = React.useRef<
-    (FitContent & { fit: typeof fitState }) | null
-  >(null);
+  const settledFit = React.useRef<{
+    key: FitInputs;
+    fit: typeof fitState;
+    /** What the cells said, for a table that is folded or squeezed. */
+    said: string;
+    rows: readonly unknown[];
+  } | null>(null);
+  // Each measured fold by column key, the rightmost first.
+  const folds = React.useRef(new Map<string, FoldedColumn>());
+  const headerShown = React.useRef(true);
+  // The last element focused in the table's React tree, a popup's included.
+  const focused = React.useRef<Element | null>(null);
+  const stopWaiting = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => () => stopWaiting.current?.(), []);
+  const [, refit] = React.useReducer((count: number) => count + 1, 0);
   const { visibleColumns, mergedColumns, hiddenColumns } = React.useMemo(
     () =>
       revealColumns(
@@ -2106,32 +2244,8 @@ export function DataList<T>({
     const table = tableNode.current;
     const container = table?.parentElement;
     if (!table || !container) return;
-    const content =
-      fit === fitState
-        ? readFitContent(
-            table,
-            selectable ? 1 : 0,
-            hiddenColumns
-              .map((col) =>
-                rawData
-                  .map((row, i) =>
-                    nodeWords(renderCell(col, row, i, getRowId(row, i), false)),
-                  )
-                  .join(" "),
-              )
-              .join("|"),
-          )
-        : null;
-    const settled = settledFit.current;
-    if (
-      content &&
-      settled?.fit === fit &&
-      (content.words !== settled.words ||
-        content.widths.some((width, i) => width + 1 < settled.widths[i]!))
-    ) {
-      setFitState(null);
-      return;
-    }
+    // An empty list hides its header and has no cells: nothing to fit until rows come.
+    if (!loading && rawData.length === 0) return;
     const overflowing = container.scrollWidth > container.clientWidth + 1;
     // The fill column's header cell: after the selection head when there is one.
     const fillHead = table.tHead?.rows[0]?.cells[selectable ? 1 : 0];
@@ -2139,6 +2253,7 @@ export function DataList<T>({
       allColumns[0]?.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH,
       containerWidth - (selectable ? SELECTION_COLUMN_WIDTH : 0),
     );
+    const fillWidth = fillHead?.getBoundingClientRect().width ?? 0;
     // Starved: the table already spans its container and the fit columns still leave the fill
     // column less than its budget. A table narrower than its container is never starved — its
     // fill value is simply short.
@@ -2146,9 +2261,154 @@ export function DataList<T>({
       fillHead != null &&
       visibleColumns.length > 1 &&
       table.getBoundingClientRect().width + 1 >= container.clientWidth &&
-      fillHead.getBoundingClientRect().width + 1 < fillBudget;
+      fillWidth + 1 < fillBudget;
+    if (fit.extra === 0) {
+      folds.current.clear();
+      headerShown.current =
+        table.tHead != null &&
+        getComputedStyle(table.tHead).position !== "absolute";
+    }
+    const settledHere =
+      settledFit.current != null &&
+      sameFitInputs(settledFit.current.key, fit.key);
+
+    // The columns' widths come from a row: the header is out of sight in a list of one column.
+    const cells =
+      table.querySelector<HTMLTableRowElement>('[data-slot="data-list-row"]')
+        ?.cells ?? table.tHead?.rows[0]?.cells;
+    const widthOf = (index: number) =>
+      cells?.[index + (selectable ? 1 : 0)]?.getBoundingClientRect().width ?? 0;
+
+    /** Whether someone is in the table: focus or an open popup, in the columns at `from` and on. */
+    const inUse = (from = 0): boolean => {
+      const active = table.ownerDocument.activeElement;
+      const parts = Array.from(table.querySelectorAll(OPEN_POPUP));
+      if (active && table.contains(active)) parts.push(active);
+      // Focus in a popup drawn elsewhere: whose it is can't be told, so it counts for every column.
+      else if (active && active === focused.current) return true;
+      return parts.some((part) => {
+        const cell = part.closest<HTMLTableCellElement>("td, th");
+        return !cell || cell.cellIndex >= from;
+      });
+    };
+    /** Measures again once nobody is in the table. */
+    const waitUntilUnused = () => {
+      if (stopWaiting.current) return;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const look = () => {
+        clearTimeout(timer);
+        // After the event: focus is nowhere between leaving one control and reaching the next.
+        timer = setTimeout(() => {
+          if (table.isConnected && inUse()) return;
+          stopWaiting.current?.();
+          refit();
+        });
+      };
+      const page = table.ownerDocument;
+      const popups = new MutationObserver(look);
+      popups.observe(table, {
+        subtree: true,
+        attributeFilter: ["data-popup-open", "aria-expanded"],
+      });
+      page.addEventListener("focusout", look);
+      page.addEventListener("focusin", look);
+      stopWaiting.current = () => {
+        clearTimeout(timer);
+        popups.disconnect();
+        page.removeEventListener("focusout", look);
+        page.removeEventListener("focusin", look);
+        stopWaiting.current = null;
+      };
+    };
+    /** The table stands as it is, unless its cells now hold less than when it last did. */
+    const settle = () => {
+      const last = settledFit.current;
+      const hidden = new Map(
+        hiddenColumns
+          .filter((column) => folds.current.has(column.key))
+          .map((column) => [
+            column.key,
+            Math.max(
+              ...rawData.map(
+                (row, index) =>
+                  nodeWords(
+                    renderCell(column, row, index, getRowId(row, index), false),
+                  ).length,
+              ),
+            ),
+          ]),
+      );
+      // Digits are one width, near enough, so a running time ("12s") says nothing new.
+      const said =
+        folds.current.size > 0 || fit.squeezed || fit.strained
+          ? `${table.textContent.replace(/\d/g, "0")}|${table.getElementsByTagName("*").length}|${Math.round(widthOf(0))}|${Array.from(hidden.values()).join()}`
+          : "";
+      const changed = last?.fit !== fit || last.said !== said;
+      // The squeeze and the strain only restyle: nothing is mounted again by trying without them.
+      if (
+        changed &&
+        last?.fit === fit &&
+        (fit.strained || (fit.squeezed && fit.extra === 0))
+      ) {
+        setFitState({ ...fit, squeezed: false, strained: false });
+        return;
+      }
+      if (
+        folds.current.size > 0 &&
+        (changed || !sameRows(last.rows, rawData))
+      ) {
+        const fresh = Array.from(folds.current.values()).some(
+          (fold) => fold.held == null,
+        );
+        // What the fill column can give up: all above its budget, or above what its own cells need.
+        const spare =
+          container.clientWidth -
+          (table.getBoundingClientRect().width - widthOf(0)) -
+          fillBudget;
+        let measured = measureFolds(table, folds.current, fresh);
+        for (const [key, length] of hidden) measured.held.set(key, length);
+        const { held } = measured;
+        const loosened =
+          fresh ||
+          Array.from(folds.current).some(
+            ([key, fold]) =>
+              hasLoosened(key, fold, held, fold.room, hidden, rawData) ||
+              spare > fold.room + 1,
+          );
+        // The table's least width takes two layouts of every row, so only once something loosened.
+        if (loosened && !fresh)
+          measured = measureFolds(table, folds.current, true);
+        const room = Math.min(spare, container.clientWidth - measured.least);
+        if (fresh) {
+          for (const [key, fold] of folds.current) {
+            fold.held ??= held.get(key) ?? 0;
+            fold.room = room;
+            fold.rows = rawData;
+          }
+        } else if (loosened) {
+          const back = foldsThatFit(folds.current, held, room, hidden, rawData);
+          if (back > 0 && inUse()) {
+            waitUntilUnused();
+            return;
+          }
+          if (back > 0) {
+            for (const key of Array.from(folds.current.keys()).slice(-back))
+              folds.current.delete(key);
+            setFitState({
+              key: fit.key,
+              squeezed: false,
+              strained: false,
+              extra: fit.extra - back,
+            });
+            return;
+          }
+        }
+      }
+      settledFit.current = { key: fit.key, fit, said, rows: rawData };
+    };
+
     if (!overflowing && !starved) {
-      if (content) settledFit.current = { ...content, fit };
+      settle();
       return;
     }
     if (overflowing && !fit.squeezed) {
@@ -2162,23 +2422,48 @@ export function DataList<T>({
     );
     const deficit = Math.max(
       container.scrollWidth - container.clientWidth,
-      starved && fillHead
-        ? fillBudget - fillHead.getBoundingClientRect().width
-        : 0,
+      starved && fillHead ? fillBudget - fillWidth : 0,
     );
-    let take = 0;
+    const taken: number[] = [];
     let freed = 0;
     for (let index = visibleColumns.length - 1; index > 0; index--) {
       if (visibleColumns[index]!.mobile === "visible") continue;
-      take++;
+      taken.push(index);
       freed += heads[index]?.getBoundingClientRect().width ?? 0;
       if (freed >= deficit) break;
     }
-    if (take > 0) setFitState({ ...fit, extra: fit.extra + take });
+    if (taken.length > 0) {
+      // A value that grew in a table already standing: folding it now would take the field being
+      // typed in with it. A new width or new columns can't wait.
+      if (settledHere && inUse(taken.at(-1)! + (selectable ? 1 : 0))) {
+        waitUntilUnused();
+        return;
+      }
+      for (const index of taken) {
+        const head = heads[index];
+        if (!head) continue;
+        const style = getComputedStyle(head);
+        const inset =
+          parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const words = table.ownerDocument.createRange();
+        words.selectNodeContents(head);
+        folds.current.set(visibleColumns[index]!.key, {
+          width: widthOf(index),
+          inset,
+          head: headerShown.current
+            ? inset + words.getBoundingClientRect().width
+            : Infinity,
+          held: null,
+          room: 0,
+          rows: rawData,
+        });
+      }
+      setFitState({ ...fit, extra: fit.extra + taken.length });
+    }
     // 3. STRAIN — nothing is left to merge and it still overflows: the fit cells release too.
     else if (overflowing && !fit.strained)
       setFitState({ ...fit, strained: true });
-    else if (content) settledFit.current = { ...content, fit };
+    else settle();
   });
 
   // Sort state — controlled when `sort` is provided (even as null), else internal.
@@ -2748,6 +3033,7 @@ export function DataList<T>({
                   // `nowrap`/mono posture is (`mergedValueClass`); stacked, it wraps.
                   <span
                     key={merged.key}
+                    data-column={merged.key}
                     data-sorted={
                       activeSort?.key === merged.key
                         ? activeSort.direction
@@ -3392,6 +3678,10 @@ export function DataList<T>({
           data-strained={strained ? "" : undefined}
           data-density={density}
           {...tableProps}
+          onFocusCapture={(event) => {
+            focused.current = event.target;
+            tableProps.onFocusCapture?.(event);
+          }}
         >
           {/* An empty list keeps its toolbar but drops the column header over nothing. */}
           <TableHeader hidden={(!loading && data.length === 0) || undefined}>

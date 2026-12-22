@@ -2489,7 +2489,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-hQ7zsA+y04Cf7WEvlTxoOqNP+UkjL1TKGBeGC9bJvYU="
+        "integrity": "sha256-5aOEI9L4RQUxu9+I/9rESRXe76kzduezvMlpILp+XzY="
       }
     },
     {
@@ -18348,7 +18348,7 @@
         "whenToUse": "The facts line under a record's title — type, date and time, duration, who recorded it.",
         "whenNotToUse": "Labelled key/value details (PropertyList) or status (Badge, StatusLine).",
         "version": "0.188.0",
-        "integrity": "sha256-ZaXFpEGyTEwIB9++lVqXkzYKYVBAGI+ITdvG3QXpoXI="
+        "integrity": "sha256-ud4uucqrSdEfKH/6CgoSUAynN+vX/9pz27W7djqZ4Ho="
       }
     },
     {
@@ -18796,7 +18796,7 @@
         "whenToUse": "A record opened from For you that needs an answer: a reminder's Done · Still on it, a recording's Confirm, an access request's Approve.",
         "whenNotToUse": "An answer on the Inbox row itself (InboxRow actions), a question in a thread (QuestionCard), a permission request in a thread (RequestCard).",
         "version": "0.188.0",
-        "integrity": "sha256-fElNHjRz5VEfQTaeYMwQC7QBG3HbQRKczDFatcw7unY="
+        "integrity": "sha256-lXL+H6v4qZQX6EzzcJyWwOpXw8tTMZg1WBIgoI60PYs="
       }
     },
     {

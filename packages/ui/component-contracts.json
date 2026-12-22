@@ -20874,7 +20874,7 @@
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
         "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
         "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown",
-        "The column fit is kept while the host re-renders with the same content, and unfolds by itself when the cells get short again"
+        "The column fit is kept while the host re-renders and unfolds by itself when the cells get narrower; new words never mount a folded cell again, and nothing refits under focus or an open menu"
       ],
       "testFiles": ["packages/ui/registry/ui/data-list.test.tsx"],
       "coverage": {
@@ -20905,6 +20905,10 @@
             {
               "name": "data-collapsed",
               "values": [""]
+            },
+            {
+              "name": "data-column",
+              "values": []
             },
             {
               "name": "data-density",
@@ -41347,6 +41351,15 @@
         {
           "name": "metaStatusInk",
           "kind": "function",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MetaStatusProps",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/meta-line.tsx",
           "ref": {
             "status": "not-applicable",

@@ -894,10 +894,15 @@ cells and headers are never squeezed. If it **still** overflows, or the fit colu
 column narrower than its own `minWidth`, one more column merges into the primary cell, from the
 right, until it fits. Only when nothing is left to merge — the primary and `"visible"` columns —
 and it still overflows is it **strained** (`data-strained`): the fit cells release as well, and a
-header wraps between its words, never inside one. The checks run before paint, and are taken
-again from the start only when the width, the columns, the rows or what the cells hold changes.
-Columns written inline cost nothing, and a cell drawn from your own state (an editor open in one row,
-a unit switched) folds and unfolds the list by itself.
+header wraps between its words, never inside one. The checks run before paint, and start again from
+nothing only when the width or the columns change. Columns written inline cost nothing, and a cell
+drawn from your own state (an editor open in one row, a unit switched) folds and unfolds the list by
+itself.
+
+A value that moves between its own cell and the primary one is mounted again, so new words alone
+never move it: a folded column comes back once its values are narrower than when it folded and there
+is room for it. Neither way moves a value under someone: while focus or an open menu is in the table,
+the list waits until it leaves.
 
 The squeeze reaches inside a custom `render` too: the text in the fill cell wraps, whatever it says for
 itself, so a `whitespace-nowrap` row breaks across lines (an auto-layout table cannot truncate a
