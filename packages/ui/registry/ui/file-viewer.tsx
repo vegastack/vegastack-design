@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-NYBvfEwbztsY5NCXIGYXpgks2/pkzV3UDBQmf+7VqdI=
+// @vegastack file-viewer@0.190.0 sha256-aJVcR21xVehiLwL3e+nT2/bT3zZZf6vrEBoeuPo4qFY=
 
 "use client";
 
@@ -38,7 +38,7 @@ import {
   type FileCopyShape,
 } from "@/components/ui/file-viewer-copy";
 import type { GridTables } from "@/components/ui/file-viewer-grid";
-import { StageActionsContext } from "@/components/ui/file-viewer-stage";
+import { FileViewerStageSlots } from "@/components/ui/file-viewer-stage";
 import { Image } from "@/components/ui/image";
 import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
@@ -2919,9 +2919,9 @@ export function FileViewer({
 
   const framed = (
     <ViewerModeContext.Provider value={mode}>
-      <StageActionsContext.Provider value={slots}>
+      <FileViewerStageSlots.Provider value={slots}>
         {frame}
-      </StageActionsContext.Provider>
+      </FileViewerStageSlots.Provider>
     </ViewerModeContext.Provider>
   );
 

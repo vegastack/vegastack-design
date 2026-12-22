@@ -28872,7 +28872,11 @@
         "packages/ui/registry/ui/file-viewer.tsx",
         "packages/ui/registry/ui/open-pdf.ts",
         "packages/ui/registry/ui/file-viewer-find.tsx",
-        "packages/ui/registry/ui/file-viewer-code.tsx"
+        "packages/ui/registry/ui/file-viewer-code.tsx",
+        "packages/ui/registry/ui/file-viewer-stage.tsx",
+        "packages/ui/registry/ui/file-viewer-copy.tsx",
+        "packages/ui/registry/ui/file-viewer-slides.tsx",
+        "packages/ui/registry/ui/file-viewer-grid.tsx"
       ],
       "publicSymbols": [
         {
@@ -29216,6 +29220,321 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "bringIntoView",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCopyInfo",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCopyShape",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCopy",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCopyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerSlides",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerSlidesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FindAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridBlock",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridCell",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridCopy",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridSheet",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridSheetInfo",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridStyle",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridTables",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MAX_MATCHES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NoCopy",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenedPdf",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfPage",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "pdfPageOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfPages",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfTextStyle",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageActions",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageCount",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageDivider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageZoom",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "usePdf",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "usePdfFind",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useStageZoom",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ZOOM_STEPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerStageSlots",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -29320,13 +29639,14 @@
         "@vegastack/markdown-view",
         "@vegastack/media-dock",
         "@vegastack/spinner",
-        "@vegastack/table",
         "@vegastack/tabs",
         "@vegastack/thumbnail",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
-        "@vegastack/video-player"
+        "@vegastack/video-player",
+        "@vegastack/file-tile",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -29359,15 +29679,11 @@
       },
       "previewModule": "file-viewer",
       "dataAttributes": {
-        "FileViewerPdf": {
+        "PdfPages": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": [
-                "file-viewer-pdf",
-                "file-viewer-pdf-page",
-                "file-viewer-pdf-toolbar"
-              ]
+              "values": ["file-viewer-pdf", "file-viewer-pdf-toolbar"]
             }
           ],
           "cssVariables": []
@@ -29409,9 +29725,11 @@
                 "file-viewer-controls",
                 "file-viewer-count",
                 "file-viewer-download",
+                "file-viewer-full-screen",
                 "file-viewer-header",
                 "file-viewer-header-slots",
                 "file-viewer-menu",
+                "file-viewer-meta",
                 "file-viewer-paging",
                 "file-viewer-present",
                 "file-viewer-rail",
@@ -29421,6 +29739,8 @@
                 "file-viewer-rail-tabs",
                 "file-viewer-rail-toggle",
                 "file-viewer-stage",
+                "file-viewer-stage-actions",
+                "file-viewer-stage-main",
                 "file-viewer-title"
               ]
             }
@@ -29440,13 +29760,31 @@
             {
               "name": "data-line",
               "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["file-viewer-code-toolbar"]
             }
           ],
           "cssVariables": ["--digits"]
+        },
+        "StageCount": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["file-viewer-count-at"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FileViewerGrid": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "file-viewer-grid",
+                "file-viewer-note",
+                "file-viewer-sheets"
+              ]
+            }
+          ],
+          "cssVariables": []
         }
       }
     },
@@ -75424,12 +75762,17 @@
         "DeckPresenter": {
           "attributes": [
             {
+              "name": "data-resting",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "deck-presenter",
                 "deck-presenter-bar",
                 "deck-presenter-count",
-                "deck-presenter-end"
+                "deck-presenter-end",
+                "deck-presenter-stage"
               ]
             }
           ],

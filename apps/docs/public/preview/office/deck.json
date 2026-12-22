@@ -1,0 +1,17 @@
+{
+  "state": "ready",
+  "stem": "../deck",
+  "info": {
+    "v": 1,
+    "kind": "slides",
+    "pages": 4,
+    "hidden": 0,
+    "titles": ["", "", "", ""],
+    "notes": [
+      "Open with the night view, then the numbers.",
+      "The desk keeps its light level.",
+      "Reception is most of the saving.",
+      "Ask for the go-ahead on the sample room."
+    ]
+  }
+}

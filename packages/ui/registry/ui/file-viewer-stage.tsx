@@ -1,3 +1,5 @@
+// @vegastack file-viewer@0.190.0 sha256-aJVcR21xVehiLwL3e+nT2/bT3zZZf6vrEBoeuPo4qFY=
+
 "use client";
 
 import * as React from "react";
@@ -13,7 +15,7 @@ controls (Find, Wrap, Copy, Present), the floating bar over a stage's bottom edg
 --- */
 
 /** Where in the viewer's header a stage's own controls go; null until it is there. */
-export const StageActionsContext = React.createContext<{
+export const FileViewerStageSlots = React.createContext<{
   /** Before Full screen and Download: Find, Wrap, Copy. */
   tools: HTMLElement | null;
   /** The far end: the one main button, Present. */
@@ -37,7 +39,7 @@ export function StageActions({
   at?: "tools" | "main";
   children: React.ReactNode;
 }) {
-  const slot = React.useContext(StageActionsContext)[at];
+  const slot = React.useContext(FileViewerStageSlots)[at];
   return slot
     ? createPortal(
         // React events bubble through a portal: a press here is not a swipe on the stage.

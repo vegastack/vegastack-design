@@ -1,0 +1,12 @@
+{
+  "widths": [[2, 64]],
+  "heights": [[6, 20]],
+  "merges": [],
+  "freeze": [0, 0],
+  "gridlines": true,
+  "rtl": false,
+  "styles": [{ "ink": "#000000", "font": "Calibri", "size": 11.0 }],
+  "pictures": [
+    { "file": "s2-p1.png", "x": 193, "y": 20, "w": 567, "h": 283, "alt": "" }
+  ]
+}
