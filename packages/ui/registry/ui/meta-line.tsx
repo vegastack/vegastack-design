@@ -1,4 +1,4 @@
-// @vegastack meta-line@0.185.0 sha256-3powQaoMRNVBKbXxch0pwd2l21824DvPNXlGMm0gJbk=
+// @vegastack meta-line@0.186.0 sha256-oiZV0Mh09XTN40I0MhSFpIms87gWiqXuJL0AooZg+jc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

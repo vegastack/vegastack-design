@@ -1,4 +1,4 @@
-// @vegastack record-changes@0.185.0 sha256-9B9vWZ9vzV/Jnot257jfHnZgKPAcpwQ4BioLapQFMKE=
+// @vegastack record-changes@0.186.0 sha256-pUu5W3yrZ0WEbQ7WNwbu0LSR04AIhYakr78H3Q/KWss=
 
 import * as React from "react";
 import { ChevronRight, Redo2, Undo2 } from "lucide-react";

@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.185.0 sha256-TRDqF4QibNAWKsTiACPILXLWRnNUjF+r0u3ORnxR0CE=
+// @vegastack status-pages-01@0.186.0 sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk=
 
 "use client";
 

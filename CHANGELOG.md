@@ -9,6 +9,90 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.186.0] — December 22, 2026
+
+<!-- assembled from 6 changesets: afe7e4959415 -->
+
+### 🧩 New components
+
+- `MediaDock` does everything a recording's page needs: `chapters`, comment and reaction pins (`markers`, `onMarkerSelect`), stretches it jumps over (`skipRanges`), a stretch to comment on (`range`, `onRangeChange`), `onCommentAt`, the listener's speed (`defaultPlaybackRate`, `onPlaybackRateChange`) and `actionsRef`. It renews an expired address and carries on from the same second, and `source={{ mediaRef }}` makes it the bar of a video that plays in its own frame.
+
+  `MediaDockTimeline` (`media-dock-timeline`) is the clip editor's timeline in its own file, loaded only where an editor uses it: a waveform, filmstrip and words, a range by drag or I and O, trim handles that step a frame, splits, speeds, cuts, zoom, a right-click menu, and read-only.
+  [`8beb0df`](https://github.com/VegaStack/vegastack-design/commit/8beb0df)
+
+- **The pages outside the app, and drawings at any size.**
+
+  - `SignedOutFrame` is new: the one frame for signing in, a new password, a second step, a connection or an unsubscribe. `SignedOutMoment` is its drawing and line, `SignedOutPanel` the title and form, `SignedOutPanelSkeleton` the wait. The Login block uses it.
+  - `OneTimeCodeInput` is new: a six-digit code in one field. A code pastes with the words and spaces around it, a phone offers it from the message, and the `Field`'s label and error reach it.
+  - `Illustration` draws crisp at any size: the hand wobble is in the paths, not a filter that tore lines when they grew, and the line keeps its weight past a drawing's use size. New sketches: key, phone and door. An animated drawing now takes a width from CSS.
+  - `HeroBand` is a preset of `HeroPanel` (its `children` goes; use `HeroPanel`). `HeroPanel titleAs` also takes `h3` and `p`.
+  - `PlaceCard`'s wash is its `Cover`; give a place its `id` so its cover is the same on every screen. A `MediaCard variant="thumbnail"` with no `kind` is a `Cover` too, with a `seed`. A `Cover` whose picture fails shows its `art`.
+  - `surface-mesh-wash` is gone: `surface-mesh-faint` is the mesh under a card's own words (`Card pattern="mesh"`), and any still ground lies over a fill of your own with `--wash-ground: transparent`.
+    [`8beb0df`](https://github.com/VegaStack/vegastack-design/commit/8beb0df)
+
+- **Page character: a look of its own for each main page, from one family.**
+
+  - `PageHeader` takes a `ground`, a `tone` and one `art`: the title, facts and actions sit on a still ground with a drawing at its end, at every width. Without `ground` nothing changes. `PageHeaderSkeleton ground` holds its height.
+  - `HeroSurface` has three new still grounds, `mesh`, `daylight` and `dots`, and `tone` takes a tag hue (any but lime and gray). Every ground in every tone keeps both hero inks at 4.5:1. The grounds are written from one file, `tokens/grounds.json`, for CSS, Dart and the contrast gate.
+  - `Cover` is new: one picture for a space, a project, a collection or a product (an image, a drawing, or a ground of its hue), as a 4:3 tile or a band across a card. `AgentCard`'s band is now a `Cover`.
+  - `HeroPanel` takes `art` (a strip along the bottom edge) and `searching` (the strip fades and the ground holds still).
+  - Nine sketches: projects, products, lost, closed, broken, offline, invite, morning and done.
+  - The phone chrome has one token set: `glass-blur`, `glass-saturate`, `glass-edge-width` and `glass-solid` join the `glass-*` colours, in CSS (`surface-chrome`, worn by the shell's phone bottom bar) and in Dart (`DesignGlass`). The dark fill goes from 60% to 72%, so secondary text reads over white content; a gate now proves both inks over white, black, photo colours and every tag hue.
+  - `surface-mesh` is drawn by the new ground and now sets `hero-ink`.
+  - `ListPageHeader` is deprecated: `PageHeader` with `tabs` and `toolbar` draws the same head.
+
+  The page table is in Foundations › Page character and in the `vegastack-pages` skill.
+  [`8beb0df`](https://github.com/VegaStack/vegastack-design/commit/8beb0df)
+
+- Work parts (R2 slice 6, DS-3.1): Tasks, Threads, Home and Inbox. New **Suggested**: `SuggestedCard` (a dashed card with who proposed it, why, its place, Start and Dismiss), `SuggestedRail` (the folded lane with its count; focus moves between the rail and the fold button) and `NeedsChip`. New **PeopleRow**: a task's Assignee and Contributors on one line, each a chip your picker opens through `renderField`; agents wear their state ring. New **RepeatChip**: a task's repeat in words (doesn't repeat, the sentence, stopped, ended), the trigger of `RecurrencePicker` or of the repeat's settings. **AgentActivity** draws the agent itself beside a title: `size="mark"` is its face in a state ring, `inline` with an `agent` leads with it (`showName` puts its name first), and `queued` is a new state. **ThreadActionsMenu** gains `extra`, `onMarkUnread`, `onStop` and `resolved` with `onResolvedChange`. **Home**: `HomeOpening greeting`, `HomeFrame narrowFirst="work"` and `ask`, `WorkRow menu` (the ⋯ takes the time's place on hover, and press and hold opens it on touch; any control that covers a row can opt in with `data-row-trigger`), `CheckInCard startLabel`, `line` and `footer`, `TodayList thing` (one quiet "Couldn’t load your day" line), `note` and a row's `logo`, 44px rows on touch, `EndQuote`'s ⋯ always drawn on touch, and `ForYouTodayCard variant="row"`. **AgentCard** takes `name` and `action` (one control beside the card's link). **SectionHeader** takes `description` and `tone="muted"`; **InputGroupTextarea** takes `typePlaceholder`; **ShellBottomBarItem** takes `dot`; **Drawer** takes `narrow="side"` for a phone's navigation drawer; **NavTree** takes `size="drawer"` (52px rows with 16px text, 44px nested). **ThreadRow**'s ⋯ follows the design's order with icons (Open in new tab, Add to favourites, Rename, Share, Mark as unread, Stop, Resolve, Delete or Leave): new action ids `open` and `leave`, and "Pin" now reads "Add to favourites". **ReviewBlock** `layout="list"` takes `locked` rows (no checkbox, out of the count and of Select all) and `narrowTrailing="below"` (a row's columns under its title on a phone). **ConfirmDialog** takes `disabled` to hold its confirm button. **DropdownMenuShortcut** keeps plain words as text and draws "Esc" as one cap. The Composer rests on the page background with its shadow, as the contract says; the Request card's and Draft block's pills are padded as drawn; the Inbox ends on "Nothing needs you right now."; an archived agent's hover card says "Retired". Deprecated: `ContributorRow`, `ContributorSummary` (use `PeopleRow` or `MembersStack`) and `AgentStateBadge` (use `AgentActivity`).
+  [`8beb0df`](https://github.com/VegaStack/vegastack-design/commit/8beb0df)
+
+### 🔧 Changed components
+
+- `FormDialog` takes `error`: why a save failed, one line above the buttons, in view however far the form is scrolled. Its submit button spins in place while `pending`, and a form opened from inside another form submits only itself.
+
+  **Email kit:** a white card with the app's type and spacing, long names and addresses that break instead of widening the mail, and `art`, one drawing above the heading.
+
+  A focused `InputGroup` draws one shadow. The field inside it used to draw a second one across the group's border.
+
+  A drawer with unsaved changes can still be closed with no connection: if its question can't load, the browser asks instead. `ChangeReview` sends text that isn't a number once, not after every check. On a phone, a cut title in an `ActivityItem` that opens is no longer a button inside the row's button.
+
+  A stat card names its basis ("Written by the agent") only when it differs from the chart's, which stands by the title. In a chart's table, long words wrap, so the numbers beside them stay in view on a phone.
+
+  **The clip timeline holds still:** ⌘ or Ctrl scroll zooms around the pointer wherever the playhead is, a dragged edge stays within the recording and never lands on the other one, Escape ends a drag that is scrolling, and a key steps the range that shows, also after the page has set another.
+
+  `OneTimeCodeInput` calls `onComplete` for a corrected code pasted or autofilled over a full one, once each time it is filled in. A pasted whole code replaces what was there. `MediaDock`'s "Try again" loads a lazy source again when its URL is the same. `login-01` submits with `method="post"`, so a password never lands in the address before the page is ready.
+
+  `TabsList variant="line"` (and `RouteTabs`) stands its tabs at the start, as wide as their words, over the full-width line: drop your own `flex-none`. A pressed patterned `Card` keeps the hover fill, so its muted words stay readable, and `HeroBandSkeleton` is as tall as the band when its title wraps. The design audit no longer reports `section-header`, which the registry ships.
+
+  A drawer with no footer leaves room under its last field.
+
+  **On a phone, nothing is cut.** `MediaDock` gives its rail the row beside play and puts the time, the length and the buttons under it, and the floating player does the same. `ReviewBlock layout="list"` wraps its titles, shows each row's due date under the title (`narrowTrailing` is `"below"` unless you say `"hidden"`), and its bar never runs past the edge. `PeopleRow` names wrap instead of running out of the page, an `AgentCard` row puts its status under a whole name, and a stat's label takes a second line. `SignedOutFrame`'s line keeps to two rows, and its band grows with a large text size.
+
+  Icons over a video are white in the light theme too, at rest, hovered and open. `FrameStrip`'s expand button is white over its still. On a small player the centre play button is smaller and stays clear of the pins and the bar.
+
+  The clip timeline shows a word whole or not at all, clear of its handles, and keeps In and Out together.
+
+  Keyboard focus reads as focus: a focused primary button turns blue (it was a grey that looked disabled; `--primary-focus`), and a focused row or card tints all of itself, never only its title.
+
+  Dates written on the server never differ from the browser's: with no `referenceNow`, `ThreadRow`, `DayLine` and `ThreadDayDivider` show the plain date until the browser's clock is known, so "Today" no longer breaks hydration.
+
+  In `ChangeReview`, a question that has its answer goes quiet, so the ones still to decide stand out.
+
+  A `NavTree` inside something inert no longer scrolls the page to its current row, so a page with an `AccentPreview` opens at its top.
+  [`8beb0df`](https://github.com/VegaStack/vegastack-design/commit/8beb0df)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.47.0`** (was `0.46.1`).
+- **`@vegastack/design`** → **`0.47.0`** (was `0.46.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.185.1 → 0.186.0.
+
+### 📚 Docs
+
+- Document how to choose and verify current connection logos on web and mobile.
+  [`b6703f3`](https://github.com/VegaStack/vegastack-design/commit/b6703f3)
+
 ## [0.185.1] — December 22, 2026
 
 <!-- assembled from 1 changeset: c7ede803ae8a -->

@@ -1,4 +1,4 @@
-// @vegastack attachment@0.185.0 sha256-UlgQYKikMGY3Eu4X3nIGB27iGsyr4l8sSc/eKZuVK5w=
+// @vegastack attachment@0.186.0 sha256-FExwh2O/T72nlkgFKA4vLXbaoyvXV+YgzdgGul193U8=
 
 "use client";
 

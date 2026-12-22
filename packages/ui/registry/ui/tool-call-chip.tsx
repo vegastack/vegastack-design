@@ -1,4 +1,4 @@
-// @vegastack tool-call-chip@0.185.0 sha256-03oUHvedIDtpD+gUX1fqaBE3ZCzLUPh1n/s6uiIdCWQ=
+// @vegastack tool-call-chip@0.186.0 sha256-FrqGOQV72kCFkiA0fKlQTWLlYbQHSspJ8hP/o1xxUjE=
 
 "use client";
 

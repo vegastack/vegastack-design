@@ -1,4 +1,4 @@
-// @vegastack chart-radar-label-custom@0.185.0 sha256-M4fQPEvo5Z9ibbmjzyRfp8oA7K7L72ZfwjkM5GXcE6k=
+// @vegastack chart-radar-label-custom@0.186.0 sha256-WrKlSDDtawMvZKN5xb7ZAJ+xoWJeVJq5Elx3xO8ajik=
 
 "use client";
 

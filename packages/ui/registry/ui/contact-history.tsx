@@ -1,4 +1,4 @@
-// @vegastack contact-history@0.185.0 sha256-GAkNmWGSPHK0B/aAJw3T9iLewU+ldjpbw32ZiDNmntM=
+// @vegastack contact-history@0.186.0 sha256-JkLFd5U8z5B/QyypJDOdKStrYNGgLylprY//+kkjSIg=
 
 "use client";
 

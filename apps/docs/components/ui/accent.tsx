@@ -1,4 +1,4 @@
-// @vegastack accent@0.185.0 sha256-niAp4wTqupnsjVnlhVGbFx41Q6vIDoXYuSoEVaM4eSQ=
+// @vegastack accent@0.186.0 sha256-Lr5kQ0CFQv4AdKkXRzChoXBaiaZVNaRqbfrITgZehVs=
 
 /* ---
 `accent` is now `accent-scope` (DS-2.30). This module re-exports it rather than keeping a copy: the

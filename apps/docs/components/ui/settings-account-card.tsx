@@ -1,4 +1,4 @@
-// @vegastack settings-account-card@0.185.0 sha256-r18pe37l+hX8A9+Y3E1LLwTKtx11b5l4WIahlzwh/IE=
+// @vegastack settings-account-card@0.186.0 sha256-G3ZY3lxmB1hTVjx2Ui2bfQW+IqBAG3BIjzQVDh05Qac=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

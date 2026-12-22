@@ -1,4 +1,4 @@
-// @vegastack routine-row@0.185.0 sha256-pFZjfz4844mmLQSM6PQZoZevuV43zi0fTR/IB7jBR68=
+// @vegastack routine-row@0.186.0 sha256-5pBlMCyZV4b1QmT7zHx53IWOLaFjgz3okhrc6A6JWLc=
 
 "use client";
 

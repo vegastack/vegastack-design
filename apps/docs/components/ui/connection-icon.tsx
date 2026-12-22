@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.185.1 sha256-U3ElioBcoBaj9rFXPArTEkvs2Enxx+ttg8FTktqGwn4=
+// @vegastack connection-icon@0.186.0 sha256-8lj6Vlmz52BFHI3lkpRHGPTSnRc26iGSIIzyYLhpzFU=
 
 import * as React from "react";
 import { Plug } from "lucide-react";

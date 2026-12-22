@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.185.0 sha256-8rJ+v/tpqeUZRT9qXoX88nCMJDFQbWvp1X7cc5o5UTc=
+// @vegastack option-list-editor@0.186.0 sha256-v3MFSo5KkfhaKfE+wJk7ycW5nXUi8m8gEr81oODSZ94=
 
 "use client";
 

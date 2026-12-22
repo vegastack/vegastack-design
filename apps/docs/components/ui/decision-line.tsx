@@ -1,4 +1,4 @@
-// @vegastack decision-line@0.185.0 sha256-TdSFFOJZzZY4+VL6ge3RbKnGbNLKkokgbKgrqmvDhOA=
+// @vegastack decision-line@0.186.0 sha256-nvbO49dYiWSRPsikiISnHWJ+xhqfFPYZq+7/Jczzq94=
 
 "use client";
 

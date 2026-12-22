@@ -1,4 +1,4 @@
-// @vegastack value-change@0.185.0 sha256-AzkacBr4VscD6J6+uG122YOYeWt1oThvoD8G3jusW0g=
+// @vegastack value-change@0.186.0 sha256-tfQrso3FobKehulkSAjoMDS1ieOWmkkQfESrULIQ384=
 
 import * as React from "react";
 import { ArrowRight } from "lucide-react";

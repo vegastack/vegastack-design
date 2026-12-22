@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.185.0 sha256-Vx+dAEuh41FHJJV1RBnp4XF8Xsf4NjxiM2lpYZS5BV0=
+// @vegastack side-chat@0.186.0 sha256-18dY+I/ZaPb9ZbYyYaj6o7px5ymh68Bn7ClTyhcxyZc=
 
 "use client";
 

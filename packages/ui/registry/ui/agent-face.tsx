@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.185.0 sha256-dfbwAsg1byD7MhXki6mXEh8SGcvm3IHiPu7hAPDOKKI=
+// @vegastack agent-face@0.186.0 sha256-HFJzbSe7DdQj1al5drF49y4JZtQIuIe/bD/sU37n1Dk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

@@ -1,4 +1,4 @@
-// @vegastack progress@0.185.0 sha256-xrbkJtnPKzgpjq6HQ2L7YQMHh6zGNICYa8RtCZpbATg=
+// @vegastack progress@0.186.0 sha256-mv6sk7xZN2sqEUEWII6K65mS/lr9J0+R4VsNy9wtHRo=
 
 "use client";
 
