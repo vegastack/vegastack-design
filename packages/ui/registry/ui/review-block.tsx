@@ -1,4 +1,4 @@
-// @vegastack review-block@0.185.0 sha256-eZnzoYR3hBsoFv6ugY+EgPOzC2MBFY4aUhVTKO9MzjQ=
+// @vegastack review-block@0.185.0 sha256-aofSVb6klbg/ZrOFZPyq5GLHGwEjP0QcWBW0Tmj/goo=
 
 "use client";
 
@@ -486,7 +486,7 @@ function ReviewList({
       className={cn("@container/review flex min-w-0 flex-col", className)}
       {...props}
     >
-      <div className="mb-1 flex min-h-7 items-center gap-2 text-sm">
+      <div className="mb-1 flex min-h-7 flex-wrap items-center gap-x-2 text-sm">
         <h3
           id={headingId}
           ref={headingRef}
@@ -505,7 +505,7 @@ function ReviewList({
             className="text-muted-foreground tabular-nums"
           >
             · {picked.size} of {open.length}
-            <span className="@max-2xs/review:sr-only"> selected</span>
+            <span className="@max-3xs/review:sr-only"> selected</span>
           </span>
         )}
         <span className="flex-1" />

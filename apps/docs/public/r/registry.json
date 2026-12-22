@@ -23864,7 +23864,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.185.0",
-        "integrity": "sha256-eZnzoYR3hBsoFv6ugY+EgPOzC2MBFY4aUhVTKO9MzjQ="
+        "integrity": "sha256-aofSVb6klbg/ZrOFZPyq5GLHGwEjP0QcWBW0Tmj/goo="
       }
     },
     {
@@ -30091,7 +30091,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.185.0",
-        "integrity": "sha256-+D2/zqF2+HrHyS/sNzhvLMVVbTj3m2QHlwvnnFGOIpQ="
+        "integrity": "sha256-XEvkKPS978oHUmQJESBdT3t3juX/oCtc2AkZn06aUf0="
       }
     },
     {
@@ -30145,7 +30145,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.185.0",
-        "integrity": "sha256-DFN8TBBqjlWczpUwv0gJq6NsZJ25vuuIoJZcRRiYQkg="
+        "integrity": "sha256-WHqBvlDcVR0edL4xiZBRZiCS8PhKKTmTGYo8I+/nleY="
       }
     },
     {

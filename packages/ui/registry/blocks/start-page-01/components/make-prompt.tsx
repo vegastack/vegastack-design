@@ -1,4 +1,4 @@
-// @vegastack start-page-01@0.185.0 sha256-DFN8TBBqjlWczpUwv0gJq6NsZJ25vuuIoJZcRRiYQkg=
+// @vegastack start-page-01@0.185.0 sha256-WHqBvlDcVR0edL4xiZBRZiCS8PhKKTmTGYo8I+/nleY=
 
 "use client";
 
@@ -36,7 +36,9 @@ export function MakePrompt() {
       ) : null}
       <InputGroupInput
         aria-label="Describe what to make"
-        placeholder="Describe what to make…"
+        placeholder="Describe it"
+        // Beside the chip a very narrow field would cut the words: it says nothing there.
+        className="@max-[13rem]/hero:placeholder:text-transparent"
       />
       <InputGroupAddon align="inline-end">
         <InputGroupButton variant="default" size="icon-sm" aria-label="Make it">

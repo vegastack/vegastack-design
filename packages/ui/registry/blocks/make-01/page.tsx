@@ -1,4 +1,4 @@
-// @vegastack make-01@0.185.0 sha256-+D2/zqF2+HrHyS/sNzhvLMVVbTj3m2QHlwvnnFGOIpQ=
+// @vegastack make-01@0.185.0 sha256-XEvkKPS978oHUmQJESBdT3t3juX/oCtc2AkZn06aUf0=
 
 import { HeroPanel } from "@/components/ui/hero-panel";
 import { TemplateCard } from "@/components/ui/template-card";
