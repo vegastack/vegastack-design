@@ -390,6 +390,7 @@
     "marquee",
     "suggested",
     "people-row",
-    "repeat-chip"
+    "repeat-chip",
+    "round-action"
   ]
 }

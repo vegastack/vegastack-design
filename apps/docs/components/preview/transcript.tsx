@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { AudioPlayer } from "@/components/ui/audio-player";
+import { MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 // Copied INTO apps/docs via `shadcn add @vegastack/transcript` → auto-scanned.
 import {
   Transcript,
@@ -301,6 +303,48 @@ export function transcriptCurrentWord(): ReactNode {
   return (
     <Wrapper>
       <TranscriptCurrentWordDemo />
+    </Wrapper>
+  );
+}
+
+/** Comments beside the lines they are on, and the action that starts one. */
+export function transcriptComments(): ReactNode {
+  const [comments, setComments] = useState<Record<string, string>>({
+    "line-2": "Which two? Let's list them in the brief.",
+  });
+  return (
+    <Wrapper className="block">
+      <Transcript
+        aria-label="Budget review transcript"
+        segments={SEGMENTS}
+        speakerName={speakerName}
+        currentTime={16}
+        onSeek={() => {}}
+        lineAction={{
+          label: "Comment on this line",
+          icon: <MessageSquarePlus aria-hidden />,
+          onSelect: (line) =>
+            setComments((prev) => ({ ...prev, [line.id]: "New comment" })),
+        }}
+        lineAside={(line) =>
+          comments[line.id] ? (
+            <div className="flex flex-col gap-1 rounded-block border border-border px-3 py-2 text-small">
+              <span className="flex items-center gap-1.5 font-medium">
+                <PersonAvatar
+                  person={{ name: "Mei Chen", hue: "green" }}
+                  size="xs"
+                  aria-hidden
+                />
+                Mei Chen
+              </span>
+              {comments[line.id]}
+            </div>
+          ) : null
+        }
+        className="mx-auto h-80 w-full max-w-2xl rounded-card border border-border"
+      >
+        <TranscriptList />
+      </Transcript>
     </Wrapper>
   );
 }

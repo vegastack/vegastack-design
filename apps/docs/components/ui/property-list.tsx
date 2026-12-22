@@ -1,4 +1,4 @@
-// @vegastack property-list@0.186.0 sha256-Ra1INsuJq35lICIyuj/siQe4Vg+BP5Xq+aETZo5xwwQ=
+// @vegastack property-list@0.186.0 sha256-Od1qlvpFeQv15Kg6XpE17UN8kPuSJyUWCjPTZcEGP3Y=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -272,9 +272,9 @@ export function PropertyValue({
         "[&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-ms-[calc(var(--spacing)*2.5+1px)]",
         // Inline: a quiet picker's ghost padding hangs past the column's start so its text lines
         // up with plain values.
-        "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]]:-ms-2",
+        "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]:not([data-variant=link],[data-variant=inline])]:-ms-2",
         // Panel: a quiet picker hangs into the gutter as inline. A value never truncates.
-        "group-data-[variant=panel]/property-list:[&>[data-slot=button]]:-ms-2",
+        "group-data-[variant=panel]/property-list:[&>[data-slot=button]:not([data-variant=link],[data-variant=inline])]:-ms-2",
         // An editable value with nothing in it is the one ghost inline-edit affordance every row
         // uses (RecordChip ghost's): the muted prompt ("Add …", "Required") in the value's own
         // box, the hover tint around it — never a pill, a dashed border or a dropdown.

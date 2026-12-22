@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 1002,
-    "components": 388,
+    "totalRegistryItems": 1003,
+    "components": 389,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -25,7 +25,7 @@
     "Forms/editing": 69,
     "Navigation/layout": 33,
     "Overlays": 34,
-    "Data display": 111,
+    "Data display": 112,
     "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
@@ -317,7 +317,8 @@
       "hero-band",
       "suggested",
       "people-row",
-      "repeat-chip"
+      "repeat-chip",
+      "round-action"
     ],
     "Content/marketing": [
       "alert",
@@ -1377,7 +1378,8 @@
       "invariants": [
         "Select all offers the matching rows until every one is selected, then says so",
         "× clears, and with nothing selected the bar is inert",
-        "Select all matching is held while a bulk action is pending"
+        "Select all matching is held while a bulk action is pending",
+        "every matching row, uncounted, reads All matching selected with no number"
       ],
       "testFiles": ["packages/ui/registry/ui/selection-bar.test.tsx"],
       "coverage": {
@@ -8491,6 +8493,105 @@
             {
               "name": "data-slot",
               "values": ["repeat-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "round-action",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Round Action",
+      "summary": "One of the few things a person does most with a record: an icon on a round ground with its word under it, a button or a link.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "action",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/round-action.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RoundAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/round-action.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A ref reaches the Button through its props; the part forwards none itself."
+          }
+        },
+        {
+          "name": "RoundActionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/round-action.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["button", "link", "disabled"],
+          "evidence": "packages/ui/registry/ui/round-action.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-button", "named-link"],
+          "evidence": "packages/ui/registry/ui/round-action.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "disabled"],
+          "evidence": "packages/ui/registry/ui/round-action.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "A fixed 64px column; its word truncates."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "Button's own press and hover."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/round-action",
+      "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
+      "npmDependencies": [
+        "@vegastack/design@^0.47.0",
+        "@vegastack/design-tokens@^0.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "round-action",
+      "dataAttributes": {
+        "RoundAction": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["round-action"]
             }
           ],
           "cssVariables": []
@@ -16074,7 +16175,8 @@
         "Apply waits for a pick; while applying the buttons are held",
         "A failed row says why and retries on its own",
         "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row",
-        "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading"
+        "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading",
+        "while discarding, Discard spins and nothing else can be pressed"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -21979,7 +22081,8 @@
         "Edit state round-trips via editingId, editDefaultValue and onEditValueChange; read-only closes editors",
         "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site",
         "A guest’s Send posts exactly once while onRequestName is pending",
-        "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded"
+        "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded",
+        "focusReply opens the reply with the caret in it once, and never takes it from a field in use"
       ],
       "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
       "coverage": {
@@ -24282,6 +24385,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "trailingColumn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/data-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TrailingColumnOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/data-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -28944,7 +29065,8 @@
         "A modal drawer makes the background inert and restores it; non-modal modes never do",
         "A form that never says dirty closes by a swipe from its header only, and a row dragged inside never moves the drawer",
         "Android’s Back on the discard question keeps the form",
-        "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text"
+        "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
+        "a side drawer opens on its first field, past controls that are off"
       ],
       "testFiles": [
         "packages/ui/registry/ui/drawer.test.tsx",
@@ -55582,6 +55704,7 @@
                 "record-header-key",
                 "record-header-leading",
                 "record-header-location",
+                "record-header-mark",
                 "record-header-primary",
                 "record-header-tabs",
                 "record-header-title",
@@ -84273,6 +84396,10 @@
         "IconTile": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -84437,7 +84564,7 @@
       "phone": "AppLogo",
       "registryType": "registry:ui",
       "title": "Logo",
-      "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
+      "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at eleven sizes as a tile or a circle.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -84770,7 +84897,8 @@
       "dataAttributes": {},
       "invariants": [
         "A still drawing passes no event handler, so a server component can render it",
-        "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw"
+        "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw",
+        "a drawing on its way holds the space it takes, so nothing under it moves"
       ],
       "testFiles": ["packages/ui/registry/ui/illustration.test.tsx"]
     },

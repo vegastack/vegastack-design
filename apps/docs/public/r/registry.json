@@ -93,7 +93,7 @@
         "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
         "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
         "version": "0.186.0",
-        "integrity": "sha256-69o+B9ATfSIfHmWzGt0Vpc0Lp8jIDgdNZDLPVuc64LM="
+        "integrity": "sha256-6Ux5i6yHu6jD/3GQjn8ruh/7ag7oW+jeBe/gnFsaQso="
       }
     },
     {
@@ -636,7 +636,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.186.0",
-        "integrity": "sha256-6hl+qMtkAl2VVxKhHpwcNk7iu8oiomT6Je81xgfXpSE="
+        "integrity": "sha256-s8TCt8Fxe/+CXfcBnVhNIgs7A7rHStUX7a2g5KCI6y8="
       }
     },
     {
@@ -736,7 +736,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.186.0",
-        "integrity": "sha256-mPhrXCcFDraC9bIDhuhRT8k9j2tWtwHcf809VIEMT5M="
+        "integrity": "sha256-EMJyJUupLriHETSZfnBwcUKnjithu7EWZqgGHJ3rIDM="
       }
     },
     {
@@ -1593,6 +1593,36 @@
         "whenNotToUse": "Choosing the rule itself (RecurrencePicker), or an automation's schedule.",
         "version": "0.186.0",
         "integrity": "sha256-/kGI4tVdjqof2bZwGuUyYwJeKxSydyNzvEmK9JcAcgQ="
+      }
+    },
+    {
+      "name": "round-action",
+      "type": "registry:ui",
+      "title": "Round Action",
+      "description": "One of the few things a person does most with a record: an icon on a round ground with its word under it, a button or a link.",
+      "categories": [
+        "action"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.47.0",
+        "@vegastack/design-tokens@^0.47.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/round-action.tsx",
+          "type": "registry:ui",
+          "target": "@ui/round-action.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Two to four everyday actions under a record's name: Call, Message, Email and Log on a contact.",
+        "whenNotToUse": "A page's one primary action or a toolbar (Button), Home's personal shortcuts (QuickActions), or a menu of ways to reach someone (ContactMenu).",
+        "version": "0.186.0",
+        "integrity": "sha256-WJ3hpfCQvAdU1sbU3fOGX4Agdp3HmYYZVI6CNkUU7CU="
       }
     },
     {
@@ -2502,7 +2532,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.186.0",
-        "integrity": "sha256-Vln8wR8TAUAMmrpRgOjbFDXPdeZxI1bUP9KLbr3jRxQ="
+        "integrity": "sha256-zGLv5mM+JBD37Fe5REquORn/Oem+UMg4h9k0Dto4BCc="
       }
     },
     {
@@ -18367,7 +18397,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.186.0",
-        "integrity": "sha256-Yj+MGBJbGEQ/2GZ/tIPywY5V79K+tv0KcjyI+oelehw="
+        "integrity": "sha256-5rHZa/q1fjNfPUgar/yX1HcdWCyA18EGoiOzqnPRnNw="
       }
     },
     {
@@ -19115,7 +19145,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.186.0",
-        "integrity": "sha256-Ra1INsuJq35lICIyuj/siQe4Vg+BP5Xq+aETZo5xwwQ="
+        "integrity": "sha256-Od1qlvpFeQv15Kg6XpE17UN8kPuSJyUWCjPTZcEGP3Y="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -19443,7 +19473,7 @@
         "whenToUse": "Choosing or showing which space a record lives in, in a create dialog title or a property row.",
         "whenNotToUse": "Choosing anything that is not a space (SearchableSelect, Combobox).",
         "version": "0.186.0",
-        "integrity": "sha256-z1puTg/RHNKKr2wF80rmHqbXK/g4klTnHgHscCBtREo="
+        "integrity": "sha256-0JtjPpQ2kuRA74Gs+yxTEl3d2MmdguYlEA/douvpCjQ="
       }
     },
     {
@@ -19505,7 +19535,7 @@
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-G6XPRG/DFJRC9OovL+ujc4XUx/KC0sqmQIi0nskhWiA="
+        "integrity": "sha256-JxBRp7i4SC/CbTQ2md1mSSxXDg937U/QlJoDt0L9XnM="
       }
     },
     {
@@ -19646,7 +19676,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.186.0",
-        "integrity": "sha256-QIXCjTvtaGiYq7VPDuWe8cE/VDCcBAD9wJXsjz1t8Gk="
+        "integrity": "sha256-sMze81N065nIRvSPZxUGSqpAMIM5kNglTOigtOiEJTo="
       }
     },
     {
@@ -19753,7 +19783,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.186.0",
-        "integrity": "sha256-giGVBFPvq41pDUcnPK+W+7gS/sRmlnTqdvX3HnNDHtk="
+        "integrity": "sha256-ZGH7io/coshNj5OTi0fwXWvD2Qa+y0KMOUvMBAH3UvA="
       }
     },
     {
@@ -23864,7 +23894,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-jAv+eHhBMF4KauHK+w/CzSSvg2wPfxjXpR1Hmh1muqA="
+        "integrity": "sha256-hsXBKt80OsK6L21XqRmu2Vatr1gSbS7zOCvjrbNESS4="
       }
     },
     {
@@ -25115,7 +25145,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.186.0",
-        "integrity": "sha256-PjBMrKdUwHkAUm7A6cL2n6AjEEcriMzf6eyegjV1nxo="
+        "integrity": "sha256-yXhNbC3N5zmMMGeoRxKi/JdpstkBy8WsdWYhJC5wBjI="
       }
     },
     {
@@ -29875,7 +29905,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.186.0",
-        "integrity": "sha256-O5XMm6/VLFMU04HcMe/5lfYnbt1wJB4A4Tu2hk/0NI8="
+        "integrity": "sha256-7Fa9NmFdW5jqSm61++oHi3rIAxoplzl4xQS7R7Hntd0="
       }
     },
     {
@@ -30313,7 +30343,7 @@
         "whenToUse": "Any tinted square glyph: a record type, a file kind, a setting's mark, a monogram.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a company's logo (Logo).",
         "version": "0.186.0",
-        "integrity": "sha256-n28c5NGv9Rexi/UYbm/wisGX2OGmeuBHnkvOoeSE2qs="
+        "integrity": "sha256-Um2fcEhrLXtJOgIaNhehv+2w+8GChfoc09ec9HNRrzw="
       }
     },
     {
@@ -30344,7 +30374,7 @@
         "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
         "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
         "version": "0.186.0",
-        "integrity": "sha256-aguq0VCgds6YHwnjYPLO6/4FuFVcB0z8byILkrZxqS0="
+        "integrity": "sha256-ipf5pT1pIvaW4Vpsx23ssE55FafNsmxgh228eLCQLw8="
       }
     },
     {
@@ -30550,7 +30580,7 @@
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
-      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
+      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at eleven sizes as a tile or a circle.",
       "categories": [
         "data"
       ],
@@ -30573,7 +30603,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.186.0",
-        "integrity": "sha256-oP4MOOCMrbKEx72JCTThaQHIRw6Txm59hR4ruKZ8P80="
+        "integrity": "sha256-RzwI5IXi2OJSNhsCuqOG0NeZRQ1tCNGHNlzJ2HulBbw="
       }
     },
     {

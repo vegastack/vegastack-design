@@ -1,4 +1,4 @@
-// @vegastack review-block@0.186.0 sha256-jAv+eHhBMF4KauHK+w/CzSSvg2wPfxjXpR1Hmh1muqA=
+// @vegastack review-block@0.186.0 sha256-hsXBKt80OsK6L21XqRmu2Vatr1gSbS7zOCvjrbNESS4=
 
 "use client";
 
@@ -87,8 +87,12 @@ export interface ReviewBlockProps extends Omit<
   title?: React.ReactNode;
   /** The agent that proposed them. @default undefined */
   madeBy?: Agent | null;
-  /** `applying` holds the buttons (`aria-busy`); `settled` shows how each went, or one line. @default "open" */
-  state?: "open" | "applying" | "settled";
+  /**
+   * `applying` and `discarding` hold the buttons (`aria-busy`), with the spinner on the one that
+   * was pressed; `settled` shows how each went, or one line.
+   * @default "open"
+   */
+  state?: "open" | "applying" | "discarding" | "settled";
   /** Applies the changes (the selected ones, in a list the person picks from). */
   onApply: () => void;
   /** Opens the caller's review sheet. @default undefined */
@@ -271,6 +275,8 @@ function ReviewBlock({
     );
   }
   const applying = state === "applying";
+  const discarding = state === "discarding";
+  const busy = applying || discarding;
   const settled = state === "settled";
   const picked = new Set(selected ?? []);
   const resultOf = (index: number) =>
@@ -287,7 +293,7 @@ function ReviewBlock({
       kindLabel="Change"
       meta={settled ? settledLine : undefined}
       madeBy={madeBy}
-      aria-busy={applying || undefined}
+      aria-busy={busy || undefined}
       data-review-state={state}
       className={className}
       actions={
@@ -296,7 +302,7 @@ function ReviewBlock({
             <Button
               data-action="apply"
               loading={applying}
-              disabled={applying || (selectable && picked.size === 0)}
+              disabled={busy || (selectable && picked.size === 0)}
               onClick={onApply}
             >
               {applyLabel}
@@ -305,7 +311,7 @@ function ReviewBlock({
               <Button
                 data-action="edit"
                 variant="outline"
-                disabled={applying}
+                disabled={busy}
                 onClick={onEdit}
               >
                 Edit
@@ -314,7 +320,8 @@ function ReviewBlock({
             <Button
               data-action="discard"
               variant="ghost"
-              disabled={applying}
+              loading={discarding}
+              disabled={busy}
               onClick={onDiscard}
             >
               Discard
@@ -344,7 +351,7 @@ function ReviewBlock({
                   id={checkboxId}
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
-                  disabled={applying}
+                  disabled={busy}
                   onCheckedChange={(on) => toggle(index, on === true)}
                   className="mt-0.5"
                 />
@@ -451,6 +458,8 @@ function ReviewList({
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const applyRef = React.useRef<HTMLButtonElement>(null);
   const applying = state === "applying";
+  const discarding = state === "discarding";
+  const busy = applying || discarding;
   const settled = state === "settled";
   const acting = canApply && !settled;
   // A locked row is never picked, whatever `selected` holds.
@@ -482,7 +491,7 @@ function ReviewList({
       data-layout="list"
       data-review-state={state}
       aria-labelledby={headingId}
-      aria-busy={applying || undefined}
+      aria-busy={busy || undefined}
       className={cn("@container/review flex min-w-0 flex-col", className)}
       {...props}
     >
@@ -513,7 +522,7 @@ function ReviewList({
           <Button
             variant="inline"
             data-action="select-all"
-            disabled={applying}
+            disabled={busy}
             onClick={() => {
               set(new Set(open));
               // Select all leaves with everything picked: focus moves on to Confirm.
@@ -548,7 +557,7 @@ function ReviewList({
                 <Checkbox
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
-                  disabled={applying}
+                  disabled={busy}
                   onCheckedChange={(on) => toggle(index, on === true)}
                 />
               )}
@@ -633,7 +642,8 @@ function ReviewList({
               data-action="discard"
               variant="ghost"
               size="sm"
-              disabled={applying}
+              loading={discarding}
+              disabled={busy}
               onClick={onDiscard}
             >
               Discard
@@ -643,7 +653,7 @@ function ReviewList({
               data-action="apply"
               size="sm"
               loading={applying}
-              disabled={applying || picked.size === 0}
+              disabled={busy || picked.size === 0}
               onClick={onApply}
             >
               {applyLabel}

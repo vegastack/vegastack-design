@@ -3,7 +3,7 @@
 <!-- GENERATED — do not hand-edit. Regenerated from the design system's component contract,
      which is the authority for membership and counts. -->
 
-**388 components**, plus 467 animated-icon items, 17 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-overflow-fold`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 20 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `make-01`, `start-page-01`, `feature-intro-01`, `get-app-01`, `download-01`), 68 chart blocks across 7 families, and 42 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 1002 registry items in total.
+**389 components**, plus 467 animated-icon items, 17 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-overflow-fold`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 20 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `make-01`, `start-page-01`, `feature-intro-01`, `get-app-01`, `download-01`), 68 chart blocks across 7 families, and 42 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 1003 registry items in total.
 
 Install any of them with `shadcn add @vegastack/<name>`. Animated icons install as
 `@vegastack/icon-<name>`; the bare name is reserved for components, so a component whose name
@@ -26,8 +26,8 @@ starts with `icon-` is a component and never an icon.
 - [Communication](#communication)
 - [Marketing](#marketing)
 - [forms](#forms)
-- [ai](#ai)
 - [action](#action)
+- [ai](#ai)
 
 ## Actions
 
@@ -130,7 +130,7 @@ starts with `icon-` is a component and never an icon.
 - **`kpi-card`** — A dashboard KPI tile — a large Stat in Card chrome with an optional hint, delta line, sparkline and whole-tile link — plus KpiGrid, the grid of tiles sized by its container width.
 - **`leave-empty`** — A picker's None fits row: leaves the field empty, because an empty field beats a wrong guess.
 - **`link-chip`** — An outside web page in running text: an InlineChip with the site's icon (SiteIcon through the host's favicon route, a globe when it fails) and the page's title or the site, opening in a new tab; the hover card shows the full address.
-- **`logo`** — A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.
+- **`logo`** — A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at eleven sizes as a tile or a circle.
 - **`member-list`** — The people in a team, a space or a share list — an add row (picker · optional role · Add) and 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯ with Remove) that scroll after eight.
 - **`mermaid-block`** — A mermaid diagram drawn in the browser with the engine loaded lazily and its configuration pinned (strict security, SVG labels, dagre), in token colours for light and dark, keeping the last diagram that worked on an error — plus renderMermaid, useMermaidSvg and the ready blockViews entry for TextEdit and MarkdownView.
 - **`meta-line`** — An icon + text meta line under a record title: wrapping facts such as type, date and time, duration and owner, in the muted ink.
@@ -460,10 +460,11 @@ starts with `icon-` is a component and never an icon.
 - **`suggestion-chip`** — A value the app proposes: a dashed SplitChip reading "Suggested: {label}" with a sparkle, a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.
 - **`upload-panel`** — The uploads card pinned bottom-end: a header naming the batch with time left, file and folder rows with progress rings, failures with Retry, interrupted rows with Choose file and destination links, a done card that dismisses itself, a confirm before cancelling, and a bottom sheet on phones. Controlled; the host engine uploads.
 
-## ai
-
-- **`record-brief`** — A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo, led by a 2px rule with no box.
-
 ## action
 
 - **`new-button`** — The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.
+- **`round-action`** — One of the few things a person does most with a record: an icon on a round ground with its word under it, a button or a link.
+
+## ai
+
+- **`record-brief`** — A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo, led by a 2px rule with no box.

@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-Vln8wR8TAUAMmrpRgOjbFDXPdeZxI1bUP9KLbr3jRxQ=
+// @vegastack data-list@0.186.0 sha256-zGLv5mM+JBD37Fe5REquORn/Oem+UMg4h9k0Dto4BCc=
 
 "use client";
 
@@ -751,6 +751,12 @@ export interface DataListProps<T> extends Omit<
    */
   trailing?: (row: T) => React.ReactNode;
   /**
+   * The column headers are read by assistive technology only: a list whose columns say what they
+   * are. They show again while focus is in them, and a list sorted from its headers keeps them.
+   * @default false
+   */
+  headerHidden?: boolean;
+  /**
    * `sections`: a sectioned list whose section rows are plain text rows with their count, no
    * fill (Tasks' due groups). `default` keeps the section row's band.
    * @default "default"
@@ -1181,56 +1187,119 @@ export function rowActionsColumn<T>({
   };
 }
 
+/** Options for `trailingColumn`: every `DataListColumn` option but its cell, and the row's fact and actions. */
+export interface TrailingColumnOptions<T> extends Partial<DataListColumn<T>> {
+  /** Not taken: `trailing` and the actions draw the cell. */
+  render?: never;
+  /** The row's fact at rest: a time, an owner, a count. */
+  trailing: (row: T) => React.ReactNode;
+  /** The row's name, for the ⋯ ("Actions for Halo Hotels"). */
+  getRowLabel: (row: T) => string;
+  /** The ⋯ menu's actions; none, no ⋯. @default undefined */
+  actions?: (row: T) => RowAction[];
+  /**
+   * One or two everyday actions before the ⋯, on a computer: ghost icon `Button`s, each with its
+   * `aria-label`. On touch they are left to the ⋯, so put them in `actions` too.
+   * @default undefined
+   */
+  quickActions?: (row: T) => React.ReactNode;
+  /**
+   * The ⋯ trigger's accessible name, from the row's label.
+   * @default (label) => `Actions for ${label}`
+   */
+  actionsLabel?: (label: string) => string;
+}
+
 /**
- * The trailing cell (API-66): the row's fact, and with actions its ⋯ in the same box, shown in
- * the fact's place on hover, focus within the row or an open menu (always on touch).
+ * The last column of a list (API-66): the row's fact, with its actions in the same box, shown in
+ * the fact's place on hover, focus within the row or an open menu, so nothing is reserved for
+ * them. It takes a header, a sort and a place in Display › Columns as any column does. Without a
+ * `header` the ⋯ takes the fact's place on touch too; with one the fact stays beside it.
+ *
+ * `trailing` and `rowActions` on `DataList` draw this column with no header.
+ *
+ * @example
+ * columns={[
+ *   ...columns,
+ *   trailingColumn({
+ *     key: "last_touch",
+ *     header: "Last touch",
+ *     sortable: true,
+ *     sortFirst: "desc",
+ *     trailing: (c) => <RelativeTime date={c.lastTouch} />,
+ *     getRowLabel: (c) => c.name,
+ *     actions: companyMenu,
+ *   }),
+ * ]}
  */
-function trailingColumn<T>({
+export function trailingColumn<T>({
   trailing,
   getRowLabel,
   actions,
+  quickActions,
   actionsLabel,
-}: {
-  trailing: (row: T) => React.ReactNode;
-  getRowLabel: (row: T) => string;
-  actions?: (row: T) => RowAction[];
-  actionsLabel?: (label: string) => string;
-}): DataListColumn<T> {
+  header,
+  ...column
+}: TrailingColumnOptions<T>): DataListColumn<T> {
+  const headed = header != null;
   return {
     key: "__row-trailing",
-    header: <span className="sr-only">{actions ? "Actions" : "Details"}</span>,
     align: "end",
     mobile: "visible",
-    interactive: Boolean(actions),
+    ...column,
+    header: headed ? (
+      header
+    ) : (
+      <span className="sr-only">{actions ? "Actions" : "Details"}</span>
+    ),
+    interactive: Boolean(actions ?? quickActions),
     render: (row) => {
       const menu = actions ? actions(row) : [];
+      const quick = quickActions?.(row);
+      const acts = menu.length > 0 || quick != null;
       const fact = (
         <span
           data-slot="data-list-trailing-fact"
           className={cn(
             "text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant",
-            menu.length > 0 &&
-              "pointer-coarse:invisible pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+            acts &&
+              "pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+            menu.length > 0 && !headed && "pointer-coarse:invisible",
           )}
         >
           {trailing(row)}
         </span>
       );
-      if (menu.length === 0) return fact;
+      if (!acts) return fact;
       return (
         <span
           data-slot="data-list-trailing"
           // The ⋯ floats over the fact, so it never makes the row taller than its line (the
           // Tasks list keeps 40px rows).
-          className="relative flex min-h-5 items-center justify-end"
+          className={cn(
+            "relative flex min-h-5 items-center justify-end",
+            // As wide as the actions, so they never cover the column before.
+            quick != null && "pointer-fine:min-w-26",
+          )}
         >
           {fact}
-          <span className="absolute end-0 top-1/2 flex -translate-y-1/2 opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
-            <RowActionsMenu
-              label={getRowLabel(row)}
-              actions={menu}
-              actionsLabel={actionsLabel}
-            />
+          <span
+            className={cn(
+              "absolute end-0 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100",
+              headed &&
+                "pointer-coarse:static pointer-coarse:-my-2 pointer-coarse:translate-y-0",
+            )}
+          >
+            {quick != null ? (
+              <span className="flex pointer-coarse:hidden">{quick}</span>
+            ) : null}
+            {menu.length > 0 ? (
+              <RowActionsMenu
+                label={getRowLabel(row)}
+                actions={menu}
+                actionsLabel={actionsLabel}
+              />
+            ) : null}
           </span>
         </span>
       );
@@ -1788,6 +1857,7 @@ export function DataList<T>({
   rowActions,
   rowActionsLabel,
   trailing,
+  headerHidden = false,
   variant = "default",
   view,
   density = "comfortable",
@@ -3124,7 +3194,7 @@ export function DataList<T>({
               PHONE_HEADER_CLASS,
             !(selectable && selected.size > 0) &&
               !headerSorts &&
-              singleColumn &&
+              (singleColumn || headerHidden) &&
               "[&>thead:not(:focus-within)]:sr-only",
             // A row of several lines (a secondary line, folded values) holds every cell on its
             // first line: a chevron or a count aligns with the title, never centres on the block

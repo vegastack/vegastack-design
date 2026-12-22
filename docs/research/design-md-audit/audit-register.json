@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "ac1e6d622ba5349ffab1a5ed45e0da3ac14a3310fcdea03a46c7c0bf890806b0",
+  "contractSha256": "05207923c31a0739c2256dff58e0ae1f47a55c277479124f433fa9a375e2f0f7",
   "expectedCounts": {
-    "totalRegistryItems": 1002,
-    "components": 388,
+    "totalRegistryItems": 1003,
+    "components": 389,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -402,6 +402,17 @@
         "packages/ui/registry/ui/repeat-chip.tsx"
       ],
       "docsSlug": "/docs/components/repeat-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "round-action",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "action",
+      "sourceFiles": [
+        "packages/ui/registry/ui/round-action.tsx"
+      ],
+      "docsSlug": "/docs/components/round-action",
       "contractStatus": "reconciled"
     },
     {

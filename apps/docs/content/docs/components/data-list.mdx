@@ -1030,6 +1030,22 @@ grouping, inline editing, multi-key sort, column management, virtualization — 
   file="components/preview/data-list.tsx"
 />
 
+When the fact is a column of its own, with a header, a sort and a place in Display › Columns, end `columns` with `trailingColumn(options)` in place of `trailing` and `rowActions`. `quickActions` puts one or two ghost icon buttons before the ⋯ on a computer; touch leaves them to the ⋯, so list them in `actions` too.
+
+<ComponentPreview
+  name="dataListTrailingColumn"
+  file="components/preview/data-list.tsx"
+/>
+
+### No header in sight
+
+`headerHidden` keeps the column headers for assistive technology only, for a list whose columns say what they are. A header that is focused shows, and so does the header of a list sorted from it.
+
+<ComponentPreview
+  name="dataListHeaderHidden"
+  file="components/preview/data-list.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -1147,6 +1163,13 @@ renders, and `RowAction` is one entry of either.
 <ApiTable
   path="../../packages/ui/registry/ui/data-list.tsx"
   name="RowActionsColumnOptions"
+/>
+
+`trailingColumn(options)` returns the last column, its fact and actions in one cell.
+
+<ApiTable
+  path="../../packages/ui/registry/ui/data-list.tsx"
+  name="TrailingColumnOptions"
 />
 
 <ApiTable

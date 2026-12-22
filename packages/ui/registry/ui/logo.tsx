@@ -1,4 +1,4 @@
-// @vegastack logo@0.186.0 sha256-oP4MOOCMrbKEx72JCTThaQHIRw6Txm59hR4ruKZ8P80=
+// @vegastack logo@0.186.0 sha256-RzwI5IXi2OJSNhsCuqOG0NeZRQ1tCNGHNlzJ2HulBbw=
 
 "use client";
 
@@ -23,7 +23,8 @@ included, in the space it will take.
 --- */
 
 /** The logo sizes, in px. */
-export type LogoSize = 12 | 14 | 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 56;
+export type LogoSize =
+  12 | 14 | 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 56;
 
 const SIZE: Record<LogoSize, string> = {
   12: "size-3",
@@ -36,6 +37,7 @@ const SIZE: Record<LogoSize, string> = {
   32: "size-8",
   36: "size-9",
   40: "size-10",
+  48: "size-12",
   56: "size-14",
 };
 
@@ -51,6 +53,7 @@ const LETTER: Record<LogoSize, string> = {
   32: "text-sm",
   36: "text-sm",
   40: "text-base",
+  48: "text-lg",
   56: "text-xl",
 };
 

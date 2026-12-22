@@ -1,4 +1,4 @@
-// @vegastack version-list@0.186.0 sha256-mPhrXCcFDraC9bIDhuhRT8k9j2tWtwHcf809VIEMT5M=
+// @vegastack version-list@0.186.0 sha256-EMJyJUupLriHETSZfnBwcUKnjithu7EWZqgGHJ3rIDM=
 
 "use client";
 
@@ -374,7 +374,7 @@ export function VersionList({
         {onNamedOnlyChange ? (
           <label
             htmlFor={switchId}
-            className="flex items-center gap-2 text-sm text-muted-foreground"
+            className="ms-auto flex items-center gap-2 text-sm text-muted-foreground"
           >
             <Switch
               id={switchId}

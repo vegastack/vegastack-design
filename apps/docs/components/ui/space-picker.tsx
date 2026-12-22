@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.186.0 sha256-z1puTg/RHNKKr2wF80rmHqbXK/g4klTnHgHscCBtREo=
+// @vegastack space-picker@0.186.0 sha256-0JtjPpQ2kuRA74Gs+yxTEl3d2MmdguYlEA/douvpCjQ=
 
 "use client";
 
@@ -282,6 +282,8 @@ export interface SpacePickerItem {
    * @default false
    */
   disabled?: boolean | string;
+  /** A few muted words at the row's end: "Your default". A `disabled` reason shows instead. @default undefined */
+  note?: string;
 }
 
 /** Props for `SpacePicker`. */
@@ -353,7 +355,7 @@ export function SpacePicker({
   const shared = spaces.filter((item) => item.space.access !== "personal");
 
   const row = (item: SpacePickerItem) => {
-    const reason = typeof item.disabled === "string" ? item.disabled : null;
+    const note = typeof item.disabled === "string" ? item.disabled : item.note;
     return (
       <CommandItem
         key={item.id}
@@ -374,12 +376,12 @@ export function SpacePicker({
           size="2xs"
         />
         <span className="min-w-0 flex-1 truncate">{item.space.name}</span>
-        {reason ? (
+        {note ? (
           <span
-            title={reason}
+            title={note}
             className="max-w-1/2 shrink-0 truncate text-xs text-muted-foreground"
           >
-            {reason}
+            {note}
           </span>
         ) : null}
       </CommandItem>

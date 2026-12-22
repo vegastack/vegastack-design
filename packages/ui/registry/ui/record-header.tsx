@@ -1,4 +1,4 @@
-// @vegastack record-header@0.186.0 sha256-giGVBFPvq41pDUcnPK+W+7gS/sRmlnTqdvX3HnNDHtk=
+// @vegastack record-header@0.186.0 sha256-ZGH7io/coshNj5OTi0fwXWvD2Qa+y0KMOUvMBAH3UvA=
 
 "use client";
 
@@ -109,12 +109,24 @@ export interface RecordHeaderProps extends Omit<
   description?: React.ReactNode;
   /** The record's view tabs under the description: one `ScopeTabs`. @default undefined */
   tabs?: React.ReactNode;
+  /**
+   * The record's mark beside its title and lines, over them on a narrow header: a company's `Logo`
+   * at 48 or 56, a contact's `PersonAvatar size="xl"`.
+   * @default undefined
+   */
+  mark?: React.ReactNode;
+  /**
+   * The record's own lines under the title and description, beside the `mark`: a contact's role, a
+   * company's city and site, `RoundAction`s. Never what the side panel says.
+   * @default undefined
+   */
+  children?: React.ReactNode;
 }
 
 /**
  * `RecordHeader` — a record's title block: where it lives and its id chip, an optional `leading`
  * control and `icon`, the title (renamed in place with `onRename`), one `description` line and
- * the `tabs`. Every slot but the title is optional, and an empty slot leaves no gap. Facts go in
+ * the `tabs`; a big `mark` (a logo, a face) stands beside them. Every slot but the title is optional, and an empty slot leaves no gap. Facts go in
  * the side panel, actions in the page bar (R5).
  *
  * @example
@@ -135,6 +147,10 @@ export interface RecordHeaderProps extends Omit<
  *   actions={<ContactMenu phones={company.phones} emails={company.emails} />}
  *   primary={<Button><Plus />Log activity</Button>}
  * />
+ * @example
+ * <RecordHeader mark={<Logo name={company.name} size={56} aria-hidden />} title={company.name}>
+ *   <p className="text-sm text-muted-foreground">Bengaluru · halohotels.in</p>
+ * </RecordHeader>
  */
 export function RecordHeader({
   title,
@@ -153,6 +169,8 @@ export function RecordHeader({
   eyebrow,
   description,
   tabs,
+  mark,
+  children,
   className,
   ...props
 }: RecordHeaderProps) {
@@ -160,17 +178,8 @@ export function RecordHeader({
   const reading = variant === "reading";
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
   const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
-  return (
-    <header
-      data-slot="record-header"
-      data-level={level}
-      data-variant={variant}
-      className={cn(
-        "@container/record-header flex min-w-0 flex-col gap-2",
-        className,
-      )}
-      {...props}
-    >
+  const titleBlock = (
+    <>
       {eyebrow || keyBadge ? (
         <div
           data-slot="record-header-eyebrow"
@@ -283,6 +292,30 @@ export function RecordHeader({
           </p>
         ) : null}
       </div>
+      {children}
+    </>
+  );
+  return (
+    <header
+      data-slot="record-header"
+      data-level={level}
+      data-variant={variant}
+      className={cn(
+        "@container/record-header flex min-w-0 flex-col gap-2",
+        className,
+      )}
+      {...props}
+    >
+      {mark ? (
+        <div className="flex min-w-0 flex-col gap-3 @md/record-header:flex-row @md/record-header:gap-4">
+          <div data-slot="record-header-mark" className="flex shrink-0">
+            {mark}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">{titleBlock}</div>
+        </div>
+      ) : (
+        titleBlock
+      )}
 
       {tabs ? (
         <div data-slot="record-header-tabs" className="min-w-0 pt-2">

@@ -1434,6 +1434,30 @@
       }
     },
     {
+      "name": "round-action",
+      "type": "registry:ui",
+      "title": "Round Action",
+      "description": "One of the few things a person does most with a record: an icon on a round ground with its word under it, a button or a link.",
+      "categories": ["action"],
+      "dependencies": [
+        "@vegastack/design@^0.47.0",
+        "@vegastack/design-tokens@^0.47.0"
+      ],
+      "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/round-action.tsx",
+          "type": "registry:ui",
+          "target": "@ui/round-action.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Two to four everyday actions under a record's name: Call, Message, Email and Log on a contact.",
+        "whenNotToUse": "A page's one primary action or a toolbar (Button), Home's personal shortcuts (QuickActions), or a menu of ways to reach someone (ContactMenu).",
+        "version": "0.186.0"
+      }
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -25581,7 +25605,7 @@
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
-      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at ten sizes as a tile or a circle.",
+      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram (never a monogram or a blank plate for Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and OneDrive), at eleven sizes as a tile or a circle.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.47.0",

@@ -81,6 +81,33 @@ test("while applying the block holds its buttons", async () => {
   );
 });
 
+test("while discarding, Discard spins and nothing else can be pressed", async () => {
+  for (const layout of ["card", "list"] as const) {
+    const screen = await render(
+      <ReviewBlock
+        layout={layout}
+        items={items}
+        selected={[0, 1]}
+        state="discarding"
+        onApply={noop}
+        onDiscard={noop}
+      />,
+    );
+    const button = (action: string) =>
+      screen.container.querySelector<HTMLButtonElement>(
+        `[data-action="${action}"]`,
+      )!;
+    expect(button("discard").hasAttribute("data-loading")).toBe(true);
+    expect(button("apply").querySelector("[data-slot=spinner]")).toBeNull();
+    for (const action of ["apply", "discard"])
+      expect(
+        button(action).disabled ||
+          button(action).getAttribute("aria-disabled") === "true",
+      ).toBe(true);
+    await screen.unmount();
+  }
+});
+
 test("as the To-confirm list, Confirm waits for a pick and a row's warning sits on that row", async () => {
   const onSelectedChange = vi.fn();
   const listItems: ReviewItem[] = [

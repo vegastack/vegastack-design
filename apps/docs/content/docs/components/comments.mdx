@@ -299,6 +299,13 @@ the reply posts or is left empty (Escape returns focus to Reply). A restored dra
   file="components/preview/comments.tsx"
 />
 
+#### Opened to reply
+
+`focusReply` on a `CommentThread` opens its reply row with the caret in it, once each time it turns
+`true`: a page opened from "Reply" in an inbox or an email. `CommentStream` takes the comment's id as
+`replyTo`. On a touch screen, and while the person is typing somewhere else, the caret stays where it
+is.
+
 ### Mentions, uploads and attachments
 
 `CommentComposer` passes `mentions`, `mentionHref`, `onImageUpload`, `onFileUpload` and

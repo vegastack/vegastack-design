@@ -1,4 +1,4 @@
-// @vegastack choice-card@0.186.0 sha256-G6XPRG/DFJRC9OovL+ujc4XUx/KC0sqmQIi0nskhWiA=
+// @vegastack choice-card@0.186.0 sha256-JxBRp7i4SC/CbTQ2md1mSSxXDg937U/QlJoDt0L9XnM=
 
 "use client";
 
@@ -125,7 +125,8 @@ export function ChoiceCard({
         <span
           aria-hidden
           data-slot="choice-card-check"
-          className="absolute end-3 top-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-opacity duration-instant group-has-data-checked/field-label:opacity-100"
+          // `max-w-5`: a `Field` stretches its children to its width.
+          className="absolute end-3 top-3 grid size-5 max-w-5 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-opacity duration-instant group-has-data-checked/field-label:opacity-100"
         >
           <Check className="size-3" strokeWidth={3} />
         </span>

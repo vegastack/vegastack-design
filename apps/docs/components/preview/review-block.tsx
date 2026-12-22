@@ -203,3 +203,19 @@ export function reviewBlockLocked(): ReactNode {
     </Wrapper>
   );
 }
+
+/** While a discard is on its way, Discard spins and the rest waits. */
+export function reviewBlockDiscarding(): ReactNode {
+  return (
+    <Wrapper className="items-start">
+      <ReviewBlock
+        className="w-full max-w-160"
+        items={ITEMS}
+        state="discarding"
+        onApply={noop}
+        onEdit={noop}
+        onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}

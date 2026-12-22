@@ -780,3 +780,29 @@ test("words that don't match the text leave it unmarked rather than rewritten", 
     .toContain("Thanks everyone.");
   expect(currentWord(screen.container)).toBeNull();
 });
+
+test("a line's action can be reached from the keyboard and answers for its own line", async () => {
+  const onSelect = vi.fn();
+  for (const seek of [undefined, vi.fn()]) {
+    onSelect.mockClear();
+    const screen = await render(
+      <Harness
+        onSeek={seek}
+        lineAction={{ label: "Comment on this line", icon: "+", onSelect }}
+      />,
+    );
+    const action = () =>
+      rowOf(screen.container, "s0").querySelector<HTMLElement>(
+        '[data-slot="transcript-line-action"]',
+      );
+    viewportOf(screen.container).focus();
+    for (let i = 0; i < 4 && document.activeElement !== action(); i++)
+      await userEvent.keyboard("{Tab}");
+    expect(action()).toBeTruthy();
+    expect(document.activeElement).toBe(action());
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0]![0]).toMatchObject({ id: "s0" });
+    await screen.unmount();
+  }
+});

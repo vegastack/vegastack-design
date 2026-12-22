@@ -1,4 +1,4 @@
-// @vegastack selection-bar@0.186.0 sha256-69o+B9ATfSIfHmWzGt0Vpc0Lp8jIDgdNZDLPVuc64LM=
+// @vegastack selection-bar@0.186.0 sha256-6Ux5i6yHu6jD/3GQjn8ruh/7ag7oW+jeBe/gnFsaQso=
 
 "use client";
 
@@ -30,8 +30,11 @@ export interface SelectionBarProps extends Omit<
   ActionBarProps,
   "status" | "children" | "open" | "end" | "secondaryActions"
 > {
-  /** How many rows are selected. The bar shows while it is above 0. */
-  count: number;
+  /**
+   * How many rows are selected. The bar shows while it is above 0. `null` — every matching row is
+   * selected and nobody has counted them: it reads "All matching selected", with no number.
+   */
+  count: number | null;
   /**
    * How many rows "all" would select: the eligible rows only (those the person may change), across
    * pages. With `onSelectAllMatching`, "Select all {n}" shows while not every one is selected.
@@ -94,21 +97,26 @@ export function SelectionBar({
 }: SelectionBarProps) {
   // "All 124 selected" for a whole unfiltered list; a filtered one says which rows "all" are.
   const everyRow = allMatching && !filtered;
-  const counted = `${everyRow ? "All " : ""}${count.toLocaleString("en")} selected`;
+  const counted =
+    count === null
+      ? "All matching selected"
+      : `${everyRow ? "All " : ""}${count.toLocaleString("en")} selected`;
+  const saysMatching = allMatching && filtered && count !== null;
   const offer =
-    onSelectAllMatching && !allMatching && (matchingCount ?? Infinity) > count
+    onSelectAllMatching &&
+    !allMatching &&
+    count !== null &&
+    (matchingCount ?? Infinity) > count
       ? filtered || matchingCount == null
         ? "Select all matching"
         : `Select all ${matchingCount.toLocaleString("en")}`
       : null;
   return (
     <ActionBar
-      open={count > 0}
+      open={count === null || count > 0}
       pending={pending}
       aria-label={ariaLabel}
-      announcement={
-        allMatching && filtered ? `${counted}, all matching` : counted
-      }
+      announcement={saysMatching ? `${counted}, all matching` : counted}
       status={
         <span
           data-slot="selection-bar-status"
@@ -120,7 +128,7 @@ export function SelectionBar({
           >
             {counted}
           </span>
-          {allMatching && filtered ? (
+          {saysMatching ? (
             <span className="text-small text-muted-foreground">
               All matching selected
             </span>

@@ -136,3 +136,26 @@ export function selectionBarOneAction(): ReactNode {
     </Wrapper>
   );
 }
+
+/** Every matching row across pages, not counted: the bar says so with no number. */
+export function selectionBarAllMatching(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="relative mx-auto flex w-full max-w-md flex-col gap-2 pb-20">
+        <Rows selected={new Set(ROWS)} toggle={() => {}} />
+        <SelectionBar
+          className="absolute"
+          count={null}
+          allMatching
+          onClose={() => {}}
+          actions={
+            <ActionBarButton>
+              <FolderInputIcon aria-hidden />
+              Move to…
+            </ActionBarButton>
+          }
+        />
+      </div>
+    </Wrapper>
+  );
+}

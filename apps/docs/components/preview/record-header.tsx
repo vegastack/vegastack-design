@@ -1,7 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Circle, CircleCheck, Plus } from "lucide-react";
+import {
+  Circle,
+  CircleCheck,
+  Mail,
+  MessageCircle,
+  NotebookPen,
+  Pencil,
+  Phone,
+  Plus,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   RecordHeader,
@@ -10,6 +19,9 @@ import {
 } from "@/components/ui/record-header";
 import { Button } from "@/components/ui/button";
 import { ContactMenu } from "@/components/ui/contact-menu";
+import { Logo } from "@/components/ui/logo";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { RoundAction } from "@/components/ui/round-action";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusPicker, type StatusOption } from "@/components/ui/status-chip";
 import { stageColor, type StageInput } from "@/lib/stage-color";
@@ -203,6 +215,86 @@ export function recordHeaderSkeleton(): ReactNode {
       <div className="mx-auto w-full max-w-md">
         <RecordHeaderSkeleton tabs />
       </div>
+    </Wrapper>
+  );
+}
+
+/** A company's logo beside its title and lines; over them on a narrow header. */
+export function recordHeaderMark(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        mark={<Logo name="Halo Hotels" size={56} aria-hidden />}
+        title="Halo Hotels"
+        actions={
+          <ContactMenu
+            phones={[{ e164: "+919822004410", label: "Reception" }]}
+            emails={[{ address: "projects@halohotels.in" }]}
+          />
+        }
+        primary={
+          <Button>
+            <NotebookPen aria-hidden />
+            Log activity
+          </Button>
+        }
+        tabs={<Views />}
+      >
+        <p className="text-sm text-muted-foreground">
+          Customer · Pune · halohotels.in
+        </p>
+      </RecordHeader>
+    </Wrapper>
+  );
+}
+
+/** A contact's card: the header on a surface, a face for its mark and round actions under it. */
+export function recordHeaderCard(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        className="surface-grain rounded-card bg-surface p-5 sm:p-6"
+        mark={
+          <PersonAvatar
+            person={{ name: "Rohit Jain", hue: "orange" }}
+            size="xl"
+            aria-hidden
+          />
+        }
+        title="Rohit Jain"
+        actions={
+          <Button variant="ghost" size="sm">
+            <Pencil aria-hidden />
+            Edit
+          </Button>
+        }
+      >
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          Head of Projects at
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <Logo name="Halo Hotels" size={18} aria-hidden />
+            Halo Hotels
+          </span>
+        </p>
+        <div className="mt-3 -ms-3.5 flex gap-1">
+          <RoundAction
+            icon={<Phone aria-hidden />}
+            label="Call"
+            href="tel:+919822004410"
+          />
+          <RoundAction
+            icon={<MessageCircle aria-hidden />}
+            label="Message"
+            href="https://wa.me/919822004410"
+          />
+          <RoundAction
+            icon={<Mail aria-hidden />}
+            label="Email"
+            href="mailto:rohit@halohotels.in"
+          />
+          <RoundAction icon={<NotebookPen aria-hidden />} label="Log" />
+        </div>
+      </RecordHeader>
     </Wrapper>
   );
 }

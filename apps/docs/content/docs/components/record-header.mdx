@@ -80,6 +80,25 @@ narrow header they wrap under the title, start-aligned, and keep their order.
   file="components/preview/record-header.tsx"
 />
 
+### A logo or a face beside the title
+
+`mark` puts a company's `Logo` (48 or 56) or a contact's `PersonAvatar` beside the title and its
+lines, and over them where the header is narrow. What you pass as children are the record's own
+lines under the title.
+
+<ComponentPreview
+  name="recordHeaderMark"
+  file="components/preview/record-header.tsx"
+/>
+
+On a surface it is a contact's card, with [Round Action](/docs/components/round-action)s under the
+name.
+
+<ComponentPreview
+  name="recordHeaderCard"
+  file="components/preview/record-header.tsx"
+/>
+
 ### A deal
 
 A deal's stage sits on the title row as the `StatusPicker` chip, its glyph in the stage's one colour

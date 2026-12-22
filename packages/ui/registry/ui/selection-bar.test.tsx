@@ -69,3 +69,22 @@ test("Select all matching is held while a bulk action is pending", async () => {
     .element(screen.getByRole("button", { name: "Select all 5" }))
     .toBeDisabled();
 });
+
+test("every matching row, uncounted: the bar says so with no number", async () => {
+  const screen = await render(
+    <SelectionBar
+      count={null}
+      allMatching
+      onSelectAllMatching={() => {}}
+      onClose={() => {}}
+      actions={actions}
+    />,
+  );
+  expect(
+    screen.container.querySelector("[data-slot='selection-bar-count']")
+      ?.textContent,
+  ).toBe("All matching selected");
+  expect(
+    screen.container.querySelector("[data-slot='selection-bar-select-all']"),
+  ).toBeNull();
+});

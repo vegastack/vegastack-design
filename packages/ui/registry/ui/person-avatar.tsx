@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.186.0 sha256-QIXCjTvtaGiYq7VPDuWe8cE/VDCcBAD9wJXsjz1t8Gk=
+// @vegastack person-avatar@0.186.0 sha256-sMze81N065nIRvSPZxUGSqpAMIM5kNglTOigtOiEJTo=
 
 "use client";
 
@@ -58,7 +58,7 @@ function PersonInitials({ value }: { value: string }) {
   return (
     <span
       data-slot="person-avatar-initials"
-      className="inline-block in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
+      className="inline-block whitespace-nowrap in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
     >
       {value}
     </span>
@@ -203,49 +203,49 @@ const STEP: Record<
 > = {
   "2xs": {
     box: "size-4",
-    icon: "[&_svg]:size-2.5",
+    icon: "[&&&_svg]:size-2.5",
     initials: "",
     indicator: "size-1.5",
     square: "rounded-tile after:rounded-tile",
   },
   xs: {
     box: "size-5",
-    icon: "[&_svg]:size-3",
+    icon: "[&&&_svg]:size-3",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   sm: {
     box: "",
-    icon: "[&_svg]:size-3.5",
+    icon: "[&&&_svg]:size-3.5",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   md: {
     box: "size-7",
-    icon: "[&_svg]:size-4",
+    icon: "[&&&_svg]:size-4",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   default: {
     box: "",
-    icon: "[&_svg]:size-4.5",
+    icon: "[&&&_svg]:size-4.5",
     initials: "",
     indicator: "size-2.5",
     square: "rounded-tile after:rounded-tile",
   },
   lg: {
     box: "",
-    icon: "[&_svg]:size-6",
+    icon: "[&&&_svg]:size-6",
     initials: "",
     indicator: "size-3",
     square: "rounded-tile after:rounded-tile",
   },
   xl: {
     box: "size-16",
-    icon: "[&_svg]:size-9",
+    icon: "[&&&_svg]:size-9",
     initials: "text-lg",
     indicator: "size-4",
     square: "rounded-tile after:rounded-tile",

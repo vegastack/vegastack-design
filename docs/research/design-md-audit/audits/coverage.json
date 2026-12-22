@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "ac1e6d622ba5349ffab1a5ed45e0da3ac14a3310fcdea03a46c7c0bf890806b0",
+  "contractSha256": "05207923c31a0739c2256dff58e0ae1f47a55c277479124f433fa9a375e2f0f7",
   "inventory": {
-    "expected": 1002,
-    "actual": 1002,
-    "unique": 1002
+    "expected": 1003,
+    "actual": 1003,
+    "unique": 1003
   },
   "classes": {
-    "components": 388,
+    "components": 389,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -205,8 +205,8 @@
       ]
     },
     "Data display": {
-      "expected": 111,
-      "actual": 111,
+      "expected": 112,
+      "actual": 112,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -300,6 +300,7 @@
         "recording-icon",
         "repeat-chip",
         "retention-table",
+        "round-action",
         "scan-review",
         "section-header",
         "sort-menu",
@@ -1043,7 +1044,7 @@
       ]
     }
   },
-  "componentRoutes": 379,
+  "componentRoutes": 380,
   "blockRoutes": 27,
   "modeledExemptions": 3
 }
