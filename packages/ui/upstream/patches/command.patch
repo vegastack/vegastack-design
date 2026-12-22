@@ -97,7 +97,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..a7e3044 100644
+index 5cb64c9..bdb5213 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -421,7 +421,7 @@ index 5cb64c9..a7e3044 100644
 -          className
 +          // A flex column with no gap: the list ends flush above the footer, with no empty
 +          // grid row (and its gap) left under it.
-+          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[51.25rem]",
++          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[min(51.25rem,calc(100%-2rem))]",
 +          className,
          )}
          showCloseButton={showCloseButton}

@@ -16,5 +16,12 @@
 - **`DataList`** at a phone's width: rows start on the page's edge and the ⋯ ends on it, stacked or `line`, with or without checkboxes; a `line` list's meta line runs to two lines. A long `FileChip` no longer scrolls the list sideways and hides the ⋯.
 - **`FileChip`** short of room drops its size first (it stays in the accessible name), then shortens the name before its extension: "Hyatt inst….csv".
 - **`TextEdit`** dictation: a word typed into where two settled pieces of speech meet stays whole when ✕ takes the speech back.
+- **`MediaDock`** is one row on a phone: play, time, waveform, length, speed. Its pins sit inside the bar instead of over the page's words, and `volume`'s slider keeps its 80px instead of pushing the waveform out.
+- **`ChoiceCard`**: the chosen card is blue with a blue check; a disabled card no longer draws a stretched outline across itself.
+- **`PlaceCard`** covers are a faint tint, and a space with no hue takes the blue one, never a grey.
+- **`MilestoneList`**: the date stays at the row's end on a phone, and with a mouse the grip shows on the row under it.
+- **`CommandDialog`** keeps a margin at every width; it touched both edges on a tablet.
+- **`ContactValue`** breaks an email only in a property's value, so a truncated cell shows as much of it as fits.
+- **`MetaStatus`** drops its dot with a reason that renders nothing, and a list's "Sorted by …" line shows only for a column whose header has words.
 
 **Removed:** `SignedOutPanel greeting`. Every page outside the app has one title style; drop the prop.

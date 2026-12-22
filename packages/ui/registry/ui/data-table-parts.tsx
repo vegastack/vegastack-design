@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.186.0 sha256-aQn0Op/zsjj5JejaICmXqlKI93H/yMN0kLM91Tzx8mw=
+// @vegastack data-table-parts@0.186.0 sha256-CnWaDA3/ngSFA8ZMMZgv/H3pXm2WASR6MfdIQHkrqsU=
 
 "use client";
 
@@ -838,9 +838,11 @@ export function offscreenSortSummary(
   // secondary key only means something after its primary.
   if (sort.every((entry) => shown.has(entry.key))) return null;
   const label = (key: string) => {
-    const column = columns.find((candidate) => candidate.key === key);
-    return typeof column?.header === "string" ? column.header : key;
+    const header = columns.find((candidate) => candidate.key === key)?.header;
+    return typeof header === "string" && header ? header : null;
   };
+  // An order by something the table never names (its own default) says nothing a reader can use.
+  if (sort.some((entry) => label(entry.key) === null)) return null;
   return `Sorted by ${sort
     .map(
       (entry) =>

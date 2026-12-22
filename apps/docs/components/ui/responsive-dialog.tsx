@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.186.0 sha256-A8tTfihsMgt5KkWvjxvPaPTKLpk2Uj3oxQ7O+aOuIMY=
+// @vegastack responsive-dialog@0.186.0 sha256-IvXdp0fkeajuWYNKqV57nuOo1nAwhofsYK+kRk9+H60=
 
 "use client";
 
@@ -325,9 +325,8 @@ const DIALOG_BODY_GAP = {
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the drawer's bottom and clears
- * the home indicator, in the drawer's one phone anatomy (L14): the close a quiet text action
- * ("Cancel", "Not now") on top, whatever variant it was given for the dialog, and the primary a
- * full-width pill last (OVL-31). The field above sits one header-step (12px) away.
+ * the home indicator, in the drawer's one phone anatomy (L14), full-width capsules: the close
+ * ("Cancel", "Not now") on top in quiet grey, and the primary last (OVL-31). The field above sits one header-step (12px) away.
  *
  * @example
  * <ResponsiveDialogFooter><Button>Add</Button></ResponsiveDialogFooter>

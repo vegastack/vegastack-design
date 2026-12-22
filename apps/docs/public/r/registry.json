@@ -1242,7 +1242,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.186.0",
-        "integrity": "sha256-8dD9/nuWXMG4LOoCPg5in0VqjEzdesSCifToodDYskA="
+        "integrity": "sha256-SY0bZhd4aoN540dRHKPO8Wh+r5IVFvOkITZChfW2Ni8="
       }
     },
     {
@@ -2154,7 +2154,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.186.0",
-        "integrity": "sha256-scTFg8I3ZYjhd0r//YpwE0XUXBzxYfnWKZDdupsXLHo="
+        "integrity": "sha256-8AEfvlZwuaE44Tl7BT7I2ka+nz/VpCtm4B0ltcFo3Ao="
       }
     },
     {
@@ -2946,7 +2946,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.186.0",
-        "integrity": "sha256-aQn0Op/zsjj5JejaICmXqlKI93H/yMN0kLM91Tzx8mw="
+        "integrity": "sha256-CnWaDA3/ngSFA8ZMMZgv/H3pXm2WASR6MfdIQHkrqsU="
       }
     },
     {
@@ -4029,7 +4029,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.186.0",
-        "integrity": "sha256-f/IqtNsHICh/R2BoqzsgJe+vM4g6vlign7GaWECazPo="
+        "integrity": "sha256-CRb2IjHrowNhHxXLt4mINOV9+A2M8lbA+0nFb+1S+CQ="
       }
     },
     {
@@ -18166,7 +18166,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.186.0",
-        "integrity": "sha256-mmgjB7miQBS4ONDD/uAkLjkugeCuq4ucmF4q6hD/CAY="
+        "integrity": "sha256-LHgGgy1k6AoQhrmHmMeLyo8M0awle0UGOmcJkVVPUYM="
       }
     },
     {
@@ -18348,7 +18348,7 @@
         "whenToUse": "The facts line under a record's title — type, date and time, duration, who recorded it.",
         "whenNotToUse": "Labelled key/value details (PropertyList) or status (Badge, StatusLine).",
         "version": "0.186.0",
-        "integrity": "sha256-oiZV0Mh09XTN40I0MhSFpIms87gWiqXuJL0AooZg+jc="
+        "integrity": "sha256-Upk3HPCSOKxXIeWAwhlc7Vp2setPvovWIuWdTjxWOWU="
       }
     },
     {
@@ -19331,7 +19331,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.186.0",
-        "integrity": "sha256-A8tTfihsMgt5KkWvjxvPaPTKLpk2Uj3oxQ7O+aOuIMY="
+        "integrity": "sha256-IvXdp0fkeajuWYNKqV57nuOo1nAwhofsYK+kRk9+H60="
       }
     },
     {
@@ -19428,7 +19428,7 @@
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-JxBRp7i4SC/CbTQ2md1mSSxXDg937U/QlJoDt0L9XnM="
+        "integrity": "sha256-ZSKd8ijNvScI6TB0oklGQbN289u3NeRmFMVMXRNvfFE="
       }
     },
     {
@@ -22077,7 +22077,7 @@
         "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.186.0",
-        "integrity": "sha256-3K2KGPR9iUHs4b1SxDzt8g9sInv7s42EtufU1F075OY="
+        "integrity": "sha256-eMFS7S/bsmLsdgXmqlWoGqvGuuvdWYYOxUXm5oPNB5k="
       }
     },
     {
@@ -27926,7 +27926,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.186.0",
-        "integrity": "sha256-jnaEbfX4xS60du1+1++nGIf+B6W6M1frO/UK1LBycYk="
+        "integrity": "sha256-rAlaWCL+YZiTxw1xN1frje96OcBTU/MbrBt9GJSNsfY="
       }
     },
     {
@@ -29554,7 +29554,7 @@
         "whenToUse": "The Spaces page and any grid of spaces to open or join.",
         "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
         "version": "0.186.0",
-        "integrity": "sha256-tUOpRr1prJkEkgAYOtMbtFNLdwOUqMge/I+EL8SQxQg="
+        "integrity": "sha256-h8pLXxnmiRtYGTuB4HMo0Rn42TIighLEww7fE4vggPs="
       }
     },
     {

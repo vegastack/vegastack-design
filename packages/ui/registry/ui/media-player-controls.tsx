@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.186.0 sha256-mmgjB7miQBS4ONDD/uAkLjkugeCuq4ucmF4q6hD/CAY=
+// @vegastack media-player-controls@0.186.0 sha256-LHgGgy1k6AoQhrmHmMeLyo8M0awle0UGOmcJkVVPUYM=
 
 "use client";
 
@@ -1619,7 +1619,8 @@ function MediaMarkerPins({
         "pointer-events-none absolute inset-x-0 h-5 [&_[data-media-marker]]:pointer-events-auto",
         surface === "page" ? "top-0" : "bottom-full",
         surface === "overlay" && "mb-1.5",
-        surface === "dock" && "mb-1",
+        // Inside the bar, over the waveform's top: the page's words are right above it.
+        surface === "dock" && "-mb-2",
       )}
     >
       <span
@@ -2014,8 +2015,12 @@ export function MediaSeekRail({
             // phone-sized frame, which has no room above the rail for it.
             "[--media-tile-scale:0.6] @md/media-controls:[--media-tile-scale:1]",
             "[&_[data-slot=media-player-seek-thumbnail]]:hidden @xs/media-controls:[&_[data-slot=media-player-seek-thumbnail]]:block",
-            // Clear of the pins that float above the rail (over video, and on the dock's edge).
-            surface !== "page" && shownMarkers?.length ? "mb-8" : "mb-2",
+            // Clear of the pins over the rail.
+            shownMarkers?.length && surface !== "page"
+              ? surface === "dock"
+                ? "mb-4"
+                : "mb-8"
+              : "mb-2",
             surface === "overlay"
               ? "bg-media-scrim-strong text-media-foreground"
               : "border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",

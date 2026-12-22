@@ -4,6 +4,8 @@
 
 🧩 **`RoundAction`.** One of the few things a person does most with a record, as an icon on a round ground with its word under it: Call, Message, Email and Log under a contact's name. A button, or a link with `href`.
 
+**A drawer on a phone is the phone app's sheet.** Below 640px a `Drawer`, and so a `ResponsiveDialog` or `FormDialog`, has the short grab handle, the rounder corner, the × at the start in a 44px target, the title centred at the phone's size, and full-width capsules in the footer: Cancel in quiet grey above, the action last. A long title wraps, a header's own actions stay at its end, and at 200% text the title goes under them. Nothing to set, and nothing changes from 640px up. Drop any `className` that lays out a `DrawerFooter` or `DrawerHeader` as a row at phone width.
+
 **What the app's pages asked for**
 
 - `CommentThread focusReply` and `CommentStream replyTo` open the reply with the caret in it, once; never on a touch screen or while the person is typing somewhere else.

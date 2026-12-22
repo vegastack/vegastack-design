@@ -1,4 +1,4 @@
-// @vegastack command@0.186.0 sha256-scTFg8I3ZYjhd0r//YpwE0XUXBzxYfnWKZDdupsXLHo=
+// @vegastack command@0.186.0 sha256-8AEfvlZwuaE44Tl7BT7I2ka+nz/VpCtm4B0ltcFo3Ao=
 
 "use client";
 
@@ -294,7 +294,7 @@ function CommandDialog({
         className={cn(
           // A flex column with no gap: the list ends flush above the footer, with no empty
           // grid row (and its gap) left under it.
-          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[51.25rem]",
+          "flex max-h-[calc(100dvh-var(--spacing)*8)] flex-col gap-0 overflow-hidden rounded-bubble! p-0 data-[size=default]:sm:max-w-[min(51.25rem,calc(100%-2rem))]",
           className,
         )}
         showCloseButton={showCloseButton}

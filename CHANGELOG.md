@@ -780,13 +780,13 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 ### 🔧 Changed components
 
-- [ChatComposer](/docs/components/chat-composer) at phone width keeps the agent's face and name whole:
+- ChatComposer at phone width keeps the agent's face and name whole:
   the model menu shows only its ▾ there (its accessible name still says the model), one tap from the
   choice. `ModelEffortMenu`'s model name gains `data-slot="model-effort-menu-model"`.
   [`0243aa1`](https://github.com/VegaStack/vegastack-design/commit/0243aa1)
 - The main chat's words: a side chat is a **side thread**, and a chat is a **conversation**.
 
-  - [SideChat](/docs/components/side-chat) reads "Side thread" in its header, its closed line ("Side
+  - SideChat reads "Side thread" in its header, its closed line ("Side
     thread · 3 messages"), the composer button and Start side thread; its screen-reader names follow.
     The file and export names stay.
   - [PlanCard](/docs/components/plan-card)'s default labels read "Accept and allow these in this
@@ -836,7 +836,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 ### 🗑 Removed / renamed
 
 - `ForYouCard` is removed, with its page, preview and registry item. Nothing uses it: For you is an
-  [Inbox](/docs/components/inbox) row with an [AskCard](/docs/components/ask-card) inline. There is no
+  [Inbox](/docs/components/inbox) row with an AskCard inline. There is no
   alias; remove any copy with `shadcn` and use the Inbox row.
   [`0243aa1`](https://github.com/VegaStack/vegastack-design/commit/0243aa1)
 - **`IconPicker` becomes `IdentityMarkPicker`, icons only** (L33, operator 15-12-2026: "Map to icons"). The one identity picker now picks an icon and a hue, never an emoji: a `kind` prop (space, project, group) sets the default mark, `name` labels a live preview of the resulting `IdentityMark` at 40, 24 and 16px, and a stored emoji shows as its mapped icon. Removed, with no aliases: the `icon-picker` registry item and its `IconPicker`/`IconPickerProps` exports (install `identity-mark-picker`), the `IconPickerMode` type, the `modes` prop and the Emoji tab, and emoji values from `onValueChange` (it emits `{ kind: "icon", name }` only); the colour group is named "Colour". `PickerPanel` gains type-ahead: a printable key in the grid types into the search. `EmojiPicker` stays for emoji as content (reactions, text). Suggested marks (R13): `suggestion` (`{ icon, hue, source: "ai" | "name" }`) shows a proposed mark in a quiet "Suggested" state while nothing is chosen, with Accept and Pick another; the picker never calls a model. `suggestMark(name, kind)` in `identity-mark` is the deterministic fallback: a keyword map from name words to icons, a hue from the name and a `confidence`.
@@ -946,7 +946,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
     label) is refused and never reaches the favicon route.
   - **BrandLogo**: Cursor's kit states no clause that permits an app's use, so `cursor` now draws its
     site icon, like the other brands whose terms don't clearly permit the mark.
-  - [Chat Composer](/docs/components/chat-composer): a queued steer shows its mentions as shown — a restricted one
+  - Chat Composer: a queued steer shows its mentions as shown — a restricted one
     as its kind — in its text and its Take back name.
   - [Draft Block](/docs/components/draft-block) and [Diff View](/docs/components/diff-view): a read-only body or
     message, and both sides of a diff, show their mentions as shown — a restricted one as its kind.
@@ -2069,7 +2069,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 ### 🧩 New components
 
-- **Inbox, Respond, Snooze, Undo and list errors**: the parts of the new Inbox ([Inbox](/docs/components/inbox), [Respond](/docs/components/respond), [Snooze Menu](/docs/components/snooze-menu), [List Error](/docs/components/list-error)).
+- **Inbox, Respond, Snooze, Undo and list errors**: the parts of the new Inbox ([Inbox](/docs/components/inbox), Respond, [Snooze Menu](/docs/components/snooze-menu), [List Error](/docs/components/list-error)).
 
   - `InboxRow`: the calm Inbox row — a 28px tile (an agent's face, an actor's avatar or one of the eight labels' icons in `INBOX_LABEL_ICONS`), the served `kindLine` with the due text, the connected app's logo and the unread dot, the title and one `why` line; no button at rest, Unsnooze on a snoozed row, the result and who settled it on a Done row.
   - `InboxUpdateGroup` and `InboxUpdateLine`: the Updates tab's row per record ("3 more", Undo) and the lines of an opened group, Undo on a line that can be undone.
@@ -3804,7 +3804,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 ### 🧩 New components
 
-- **Layout v2's frame parts** (Regent Layout v2, D1, D2, D9): [`GlobalBar`](/docs/components/global-bar), the 44px bar across the top of every page (column toggle, back and forward, workspace · search with ⌘K · Ask with ⌘J, Help, account), which is also the desktop app's draggable title row and is hidden on phones; [`Rail`](/docs/components/rail), the module rail with a bottom group and `RailBadge`, a compact 14px count of 10px tabular numerals that bites only the icon's corner (TYP-18's one exception, operator 17-11-2026); and [`NavTree`](/docs/components/nav-tree), a column's navigation with titled sections, items level with their title, children one 12px step in and threaded to their parent like the Inbox's events, counts, a fold control at a parent's end, arrow keys and a 44px touch size. New token `--shell-globalbar-height` (2.75rem).
+- **Layout v2's frame parts** (Regent Layout v2, D1, D2, D9): `GlobalBar`, the 44px bar across the top of every page (column toggle, back and forward, workspace · search with ⌘K · Ask with ⌘J, Help, account), which is also the desktop app's draggable title row and is hidden on phones; [`Rail`](/docs/components/rail), the module rail with a bottom group and `RailBadge`, a compact 14px count of 10px tabular numerals that bites only the icon's corner (TYP-18's one exception, operator 17-11-2026); and [`NavTree`](/docs/components/nav-tree), a column's navigation with titled sections, items level with their title, children one 12px step in and threaded to their parent like the Inbox's events, counts, a fold control at a parent's end, arrow keys and a 44px touch size. New token `--shell-globalbar-height` (2.75rem).
   [`84f44f4`](https://github.com/VegaStack/vegastack-design/commit/84f44f4)
 
 ### 🗑 Removed / renamed
@@ -4755,7 +4755,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 ### 🔧 Changed components
 
 - **RouteTabs** takes `variant="line"`: underlined tabs on a transparent strip, for a page's sub-pages under its own pill tabs, so two strips never read as one row repeated.
-  [docs](https://design.vegastack.com/docs/components/route-tabs) ·
+  docs ·
   [`9c9220d`](https://github.com/VegaStack/vegastack-design/commit/9c9220d)
 
 ### 📦 npm
@@ -6224,7 +6224,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 - **FieldCellEditor**: a choice cell's list puts focus in its search field as soon as the list is there, so the first keys typed after opening the editor search and choose instead of landing nowhere. [docs](https://design.vegastack.com/docs/components/field-cell) ·
   [`0d6a462`](https://github.com/VegaStack/vegastack-design/commit/0d6a462)
-- **FilterBuilder**, **GroupByPicker**: "Add group" no longer means two things. `FilterBuilder`'s nested-condition button reads "Add condition group" (new `labels.addGroup`), and `GroupByPicker`'s add button reads "Group by" while no level is set and "Add level" once one is (new `labels` prop, `GroupByPickerLabels`: `groupBy`, `addLevel`). [docs](https://design.vegastack.com/docs/components/filter-bar-managed) ·
+- **FilterBuilder**, **GroupByPicker**: "Add group" no longer means two things. `FilterBuilder`'s nested-condition button reads "Add condition group" (new `labels.addGroup`), and `GroupByPicker`'s add button reads "Group by" while no level is set and "Add level" once one is (new `labels` prop, `GroupByPickerLabels`: `groupBy`, `addLevel`). docs ·
   [`0d6a462`](https://github.com/VegaStack/vegastack-design/commit/0d6a462)
 - Enter that confirms an input-method (IME) candidate no longer submits or commits early. The Enter that ends an IME composition can arrive with `isComposing` already false and `keyCode` 229, and Enter-to-submit only checked `isComposing`. It now checks both, in **Textarea** `submitOnEnter`, **ChipInput**, **PickerPanel** search, **TaskInline**, **EditableCell**, `useInlineEdit`, **SearchInput** `onValueCommitted`, **DocumentLayout** find, **Transcript** search and speaker rename, the **AgentPanel** reply and instructions and the **DelegatePopover** ⌘Enter send, **TextEdit** (⌘Enter submit, block exits, the bookmark field, find and replace), the editor suggestion menus (`suggestionMenuKeyDown`, used by TextEdit and TemplateEditor), **BlockView**'s ⌘Enter, and the search-palette block's ⌘Enter. DataGrid, FieldCell and InlineChip already checked both.
   [`4f4da52`](https://github.com/VegaStack/vegastack-design/commit/4f4da52)
@@ -6300,7 +6300,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   [`bd32fd1`](https://github.com/VegaStack/vegastack-design/commit/bd32fd1)
 - **SuggestionMenu** and **TextEdit**: roomy slash and `@` menus, and phone sheets. `SuggestionMenu` gains `size` (`"default" | "lg"` — `lg` is 320px wide, up to `min(60vh, 440px)` tall, with the description as a second line under the label and a 28px icon box) and `presentation` (`"popover" | "auto"` — `auto` opens a bottom `Sheet` with its own search field on a coarse pointer or a window under 640px, driven by `query`, `onQueryChange`, `onClose` and `searchPlaceholder`); `useSuggestionMenuSheet(presentation)` says when it does, and an option's `descriptionShown: "active"` shows its description on the highlighted row only. `TextEdit` gains `menuSize` and `menuPresentation` for its slash and mention menus: on `lg` each built-in block says what it is ("Big section heading") and the full slash menu is grouped Basic · the host's items · Media · Advanced, with `TextEditSlashAction.group` naming a host item's heading ("Insert" by default). `TextEditMentions.sections` (`MentionSection[]` — `"people" | "agents" | "records"`) fixes the `@` menu's order: People, Agents (with the agent avatar), then each record kind, the nearest match first; a person's email shows only on the highlighted row unless two people share the name (`MentionOption.descriptionShown` overrides it). Every new prop is opt-in: without them the menus are unchanged. [docs](https://design.vegastack.com/docs/components/text-edit) ·
   [`bd32fd1`](https://github.com/VegaStack/vegastack-design/commit/bd32fd1)
-- **RouteTabs** (new): tabs whose panels are pages — a named `nav` (`label`) of links drawn as the pill tabs, one URL per tab, the current one from `currentHref` (or a tab's `also` paths) with `aria-current="page"`, counts, and `overflow="scroll"` keeping the current tab in view. A clicked tab is current at once with a pending bar until `currentHref` moves (or drive it with `pendingHref` / `onPendingHrefChange`); links render through `linkRender`. **RouteTabsPanel** dims and is `aria-busy` while a page loads (`pending`, or from a **RouteTabsProvider** shared with the tabs). [docs](https://design.vegastack.com/docs/components/route-tabs) ·
+- **RouteTabs** (new): tabs whose panels are pages — a named `nav` (`label`) of links drawn as the pill tabs, one URL per tab, the current one from `currentHref` (or a tab's `also` paths) with `aria-current="page"`, counts, and `overflow="scroll"` keeping the current tab in view. A clicked tab is current at once with a pending bar until `currentHref` moves (or drive it with `pendingHref` / `onPendingHrefChange`); links render through `linkRender`. **RouteTabsPanel** dims and is `aria-busy` while a page loads (`pending`, or from a **RouteTabsProvider** shared with the tabs). docs ·
   [`bd32fd1`](https://github.com/VegaStack/vegastack-design/commit/bd32fd1)
 - **ShortcutOverlay** takes page-scoped `groups={[{ id, label, active, items }]}` as an alternative to `shortcuts`: groups with `active: true` (this page) come first, groups without `active` (General, Go to) follow, and `active: false` groups (other pages) appear only with the new **All shortcuts** switch (`allShortcutsLabel`), which resets at every opening. A filter query searches every group. The line under the title is now `description` (default unchanged). `shortcuts` is optional; existing callers are unchanged. [docs](https://design.vegastack.com/docs/components/shortcut-overlay) ·
   [`bd32fd1`](https://github.com/VegaStack/vegastack-design/commit/bd32fd1)
@@ -7715,7 +7715,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 ### 🔧 Changed components
 
 - **StatusIcon** keeps Linear's shapes but now colours each status with the system's standard semantic tokens instead of Linear's palette: `todo` → `foreground`, `progress` → `warning-text`, `review` → `info-text`, `done` → `success-text` (was purple); `backlog`, `canceled` and `duplicate` stay `muted-foreground`, `triage` stays `tag-orange-text`.
-  [docs](https://design.vegastack.com/docs/components/status-icon) ·
+  docs ·
   [`c751e87`](https://github.com/VegaStack/vegastack-design/commit/c751e87)
 
 ### 📦 npm
@@ -7729,7 +7729,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 ### 🔧 Changed components
 
 - **StatusIcon** — Linear's workflow status set, drawn as 16-unit glyphs instead of lucide icons: `backlog` (dashed ring), `todo` (ring), `progress` (half pie, yellow), `review` (three-quarter pie, green), `done` (filled check, purple), `canceled` (filled cross, grey), `duplicate` (ring with diagonal strokes, grey) and `triage` (filled left-right arrow, orange). `blocked` and `cancelled` keep working as deprecated aliases; the default `todo` label reads "Todo".
-  [docs](https://design.vegastack.com/docs/components/status-icon) ·
+  docs ·
   [`478de35`](https://github.com/VegaStack/vegastack-design/commit/478de35)
 
 ### 📦 npm
@@ -9858,7 +9858,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
 - **FilterBar is a two-row table toolbar** — search, `scope`, `view` and `actions` on the first row; facets, "More" and `onClear`'s "Clear" on the second, folding into a "Filters (n)" sheet on a narrow bar. An unset facet reads just its label and a set one is a filled pill with a "Clear Status" ×; `searchPlacement` and `anyLabel` are deprecated and ignored.
   [`a3ddf24`](https://github.com/VegaStack/vegastack-design/commit/a3ddf24)
-- **Overlay footers are as plain as their headers** — `DialogFooter` and `AlertDialogFooter` drop the muted, top-bordered band and sit in the popup's own padding. `SheetFooter` right-aligns its actions at every width instead of stacking them full width; give a Cancel `data-slot="sheet-cancel"` to seat it at the start edge. Secondary actions use `variant="secondary"`: `AlertDialogCancel`, `DialogFooter showCloseButton`, and `MultiStepForm`'s Back, Skip and Exit now default to it, and the `MultiStepFormActions` row is right-aligned with no divider. See [Sheet](/docs/components/sheet) and [Dialog](/docs/components/dialog).
+- **Overlay footers are as plain as their headers** — `DialogFooter` and `AlertDialogFooter` drop the muted, top-bordered band and sit in the popup's own padding. `SheetFooter` right-aligns its actions at every width instead of stacking them full width; give a Cancel `data-slot="sheet-cancel"` to seat it at the start edge. Secondary actions use `variant="secondary"`: `AlertDialogCancel`, `DialogFooter showCloseButton`, and `MultiStepForm`'s Back, Skip and Exit now default to it, and the `MultiStepFormActions` row is right-aligned with no divider. See Sheet and [Dialog](/docs/components/dialog).
   [`f22ce1f`](https://github.com/VegaStack/vegastack-design/commit/f22ce1f)
 
 ### 📦 npm
@@ -9985,7 +9985,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   - **SortableList and Board**: a row or card action that removes its row moves focus to the row that took its place (its handle, or its menu when the row is locked). SortableList takes the accessor as `getItemActions`, Board's name; `menuItems` is deprecated. Board takes `actionsLabel`, a lane's `loadMore` takes the footer's labels, and a read-only lane keeps a card's own actions (only the Move items go). [docs](https://design.vegastack.com/docs/components/sortable-list)
   - **RowActionsMenu**: a disabled single icon action is described by its `disabledReason`, not only in its tooltip.
   - **FilterBar**: facets have their own seat (`facets`), after the search and before the chips; an "Add filter" option with an `editor` opens it on the new chip; `FilterChip` takes `defaultEditorOpen`. **FilterBarFacet**: the pinned "Selected" group comes first and is taken when the list opens, so toggling a row no longer moves it; the facet is the bar's height (`h-8`); `removeLabel`, `selectedGroupLabel` and `moreGroupLabel` override its strings. [docs](https://design.vegastack.com/docs/components/filter-row)
-  - **FilterBuilder** (`filter-bar-managed`): `fieldPicker="searchable"` (with `fieldPickerProps`) searches the fields, an option value with more than seven options is a search picker and a several-values editor is `SearchableSelect multiple`, and a row error is tied to the field picker whenever the operator takes no value. [docs](https://design.vegastack.com/docs/components/filter-bar-managed)
+  - **FilterBuilder** (`filter-bar-managed`): `fieldPicker="searchable"` (with `fieldPickerProps`) searches the fields, an option value with more than seven options is a search picker and a several-values editor is `SearchableSelect multiple`, and a row error is tied to the field picker whenever the operator takes no value. docs
   - **SearchInput**: a value reset from outside (a host's "Clear filters") drops the typed value's pending `onValueCommitted`.
   - **SearchableSelect**: a server search with no rows yet shows its loading line; `groupOrder` puts named groups first; its fallback name no longer overrides a `<label for>`; it takes `aria-invalid` and `aria-describedby`.
   - **TextEdit**: a disabled Base UI `Field` disables the editor.
@@ -10046,7 +10046,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   [docs](https://design.vegastack.com/docs/components/search-input) · [docs](https://design.vegastack.com/docs/components/filter-row) ·
   [`ce43c9b`](https://github.com/VegaStack/vegastack-design/commit/ce43c9b)
 - **FilterBuilder** edits flat condition rules: `allowGroups={false}`, a `prefix` that names the rule ("Required when"), `labels` for its own words, `conditionError` for a row's own message, and `summary="sentence"` for a read-only sentence. `describeFilter` and `formatRange` print a tree or a range as text, fields take `options` and a `unit`, and five value editors ship with it — `TextValueEditor`, `NumberValueEditor`, `NumberRangeEditor`, `OptionValueEditor`, `OptionsValueEditor` — picked by default from the operator's `valueShape`.
-  [docs](https://design.vegastack.com/docs/components/filter-bar-managed) ·
+  docs ·
   [`ce43c9b`](https://github.com/VegaStack/vegastack-design/commit/ce43c9b)
 - **DataList** gains collapsible `sections` (with `getRowSection` and `groupState`/`defaultGroupState`/`onGroupStateChange`) and a `rowActionsColumn` helper: one ⋯ menu per row, named `Actions for {row}`, with link actions, destructive ink, disabled actions that stay reachable and read their reason, and a single-icon shortcut. The parts behind them — `SectionRow`, `SectionToggle`, `GroupState`, `RowAction`, `RowActionsMenu`, `RowActionMenuItems` — are exported from `data-table-parts`. **DataGrid**'s group header now uses the same toggle: its count reads in muted tabular numerals without parentheses ("Open 2", heard as "Open, 2 rows").
   [docs](https://design.vegastack.com/docs/components/data-list) · [docs](https://design.vegastack.com/docs/components/data-grid) ·
@@ -10145,7 +10145,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   - **ChipInput**: inside a `Field` the label, description and error reach the input; `name` posts every chip, and `max`/`maxLabel` cap the entries. [docs](https://design.vegastack.com/docs/components/chip-input)
   - **EditableCell**: `renderValue` shows a label for an id in display mode. [docs](https://design.vegastack.com/docs/components/editable-cell)
   - **MultiStepForm**: `MultiStepFormActions sticky` (or `"narrow"`) keeps the action row in view on a long step and reports `data-stuck`. [docs](https://design.vegastack.com/docs/components/multi-step-form)
-  - **FilterBuilder**: `maxDepth={1}` shows no group control, operators declare a `valueShape` and a shape change clears the value, "Value required" waits for a touch or a submit, and the cap copy is singular for one. [docs](https://design.vegastack.com/docs/components/filter-bar-managed)
+  - **FilterBuilder**: `maxDepth={1}` shows no group control, operators declare a `valueShape` and a shape change clears the value, "Value required" waits for a touch or a submit, and the cap copy is singular for one. docs
   - **Toast** and **VegaStackProvider**: the provider carries the module `toast` manager and a `Toaster` below it reuses that provider, so `toast()` and `useToastManager()` feed one queue with one viewport (OVL-17). [docs](https://design.vegastack.com/docs/components/toast)
   - **AnimatedNumber**: the default face is the regular font with tabular digits, not mono.
   - Migration: a test pinning `font-mono` on AnimatedNumber, the PageHeader title classes, a "Value required" message on an untouched FilterBuilder row, or a 24px box around a RelativeTime with `title={false}` sees the new output.
@@ -10187,7 +10187,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   - **Select**, **Combobox**, **DropdownMenu**, **ContextMenu** and **Menubar**: a two-line row (`ItemTitle` + `ItemDescription`) reads its second line as the row's description, which is where a disabled row gives its reason. [docs](https://design.vegastack.com/docs/components/dropdown-menu)
   - **Checkbox**: the mixed state shows a minus. **Checkbox** and **RadioGroup** dim when disabled outside a `Field` too. [docs](https://design.vegastack.com/docs/components/checkbox)
   - **Tabs**: `orientation="vertical"` now reaches the primitive, so arrow keys and `aria-orientation` follow it. A line tab list scrolls inside itself. `tabsTriggerVariants` is exported for route tabs. [docs](https://design.vegastack.com/docs/components/tabs)
-  - **Sheet** and **Dialog**: side sheets take `size` (`sm`, `default`, `lg`, `xl`). New `SheetBody` and `DialogBody` scroll between a fixed header and footer, new `SheetAction` sits beside the close button, and `closeLabel` renames the close control. [docs](https://design.vegastack.com/docs/components/sheet)
+  - **Sheet** and **Dialog**: side sheets take `size` (`sm`, `default`, `lg`, `xl`). New `SheetBody` and `DialogBody` scroll between a fixed header and footer, new `SheetAction` sits beside the close button, and `closeLabel` renames the close control. docs
   - **CardTitle** and **EmptyTitle** take `render`, so a title can be a real heading. [docs](https://design.vegastack.com/docs/components/card)
   - **Alert**: the role is `status` unless `live` is set on a destructive or warning alert. Pass `live` for an alert that appears after a user action. `AlertAction` now takes its own column beside the text and drops below it on a narrow alert, so a long label never overlaps the title. [docs](https://design.vegastack.com/docs/components/alert)
   - **ToggleGroup**: takes `deselectable={false}` to always keep one item pressed, and `wrap`. [docs](https://design.vegastack.com/docs/components/toggle-group)
@@ -10548,7 +10548,7 @@ file** by `tooling/sync-changelog.mjs` — edit here, never there.
   - **One predicate decides four behaviours.** Mark a step `satisfied` when its data already exists, and reachability follows: which steps a `#step=…` deep link may open, whether the rail starts complete, whether jumping is offered, and which layout a phone gets. There is no `mode="create" | "edit"` to keep in sync.
   - **`lock` seals what has been committed.** Once a locking step is passed, Back is disabled for good and neither a jump nor a forged hash can reopen what came before it.
   - **Optional steps, resume and deep links.** `optional` adds the affix and a Skip that records `skipped` rather than complete. `urlSync` writes a namespaced `#step=<id>` so the browser's Back moves a step, and no router adapter is needed. `persistKey` restores the position and the steps passed for the life of the tab — opt-in, `sessionStorage`, and never for payment data.
-  - **`layout="panel"` is the shape for a dialog.** Inside a [Dialog](/docs/components/dialog), [Sheet](/docs/components/sheet) or [Drawer](/docs/components/drawer) the nav and the action row hold their place while the step body becomes the one scrolling region, so the frame cannot grow past the viewport and take its own footer with it.
+  - **`layout="panel"` is the shape for a dialog.** Inside a [Dialog](/docs/components/dialog), Sheet or [Drawer](/docs/components/drawer) the nav and the action row hold their place while the step body becomes the one scrolling region, so the frame cannot grow past the viewport and take its own footer with it.
   - **`MultiStepFormExit` guards unsaved work.** `dirty` is yours to define; while it is true, leaving raises an [AlertDialog](/docs/components/alert-dialog) first and the browser warns on a refresh or a closed tab — the half no component can fake. With nothing dirty it simply calls `onExit`, because a confirmation nobody needs is the fastest way to teach people to dismiss confirmations unread.
   - **Phones get the layout their flow can honour.** Reachable steps become a tappable section list that drills into a step; a strictly linear flow keeps the rail, which collapses itself to a line and a bar, because rows would promise navigation the flow does not offer.
   - The multi-step form guide is rewritten from a recipe you assemble into a map of which component to reach for, and [Stepper](/docs/components/stepper)'s page now leads with the case that needs no buttons at all.
@@ -10732,7 +10732,7 @@ beside it>`, which is the form `version-sync` writes. The gate keeps failing on 
 
 - The indeterminate loading mark is now lucide `Loader` everywhere, in place of `LoaderCircle`.
 
-  - [Spinner](/docs/components/spinner), [Toast](/docs/components/toast)'s loading icon and `Sonner`'s loading icon move from `Loader2Icon` — an alias of lucide's `LoaderCircle` — to `LoaderIcon`, so they match [StatusIcon](/docs/components/status-icon)'s `progress` and upstream's own `dashboard-01` block. One loader shape across the system.
+  - [Spinner](/docs/components/spinner), [Toast](/docs/components/toast)'s loading icon and `Sonner`'s loading icon move from `Loader2Icon` — an alias of lucide's `LoaderCircle` — to `LoaderIcon`, so they match StatusIcon's `progress` and upstream's own `dashboard-01` block. One loader shape across the system.
   - Every component that composes `Spinner` inherits the new mark, including [Button](/docs/components/button) and [Toggle](/docs/components/toggle) in their `loading` state.
   - Recorded as decision ICO-8 and enforced by design-lint's new `loader-mark` rule, so the upstream mark cannot return one file at a time.
     [`38ad929`](https://github.com/VegaStack/vegastack-design/commit/38ad929)
@@ -12626,7 +12626,7 @@ add` removes a JS/TS file's entire leading comment prologue as it writes it, for
   `--panel-width-*` vocabulary replaces `className` width overrides, and one tier means a width on a
   `left`/`right` sheet and a height on a `top`/`bottom` one. Swipe is always an addition: `Esc`, the
   close button and a backdrop press still close the panel.
-  [docs](https://design.vegastack.com/docs/components/sheet) ·
+  docs ·
   [`7915a71`](https://github.com/VegaStack/vegastack-design/commit/7915a71)
 - **Toasts run on Base UI, and the `toast()` API changed with them.** `sonner` is removed from the
   system and the registry item is renamed `sonner` → `toast`. `toast()` now takes a title plus Base

@@ -70,8 +70,11 @@ overlay shadow and edge, and lays itself out:
 - **Size** — `size` on `DrawerContent`: `sm` 24rem for one short task, `md` 32rem (the default) for a
   form, `lg` 40rem for a long form or reading, `xl` 64rem for two columns (a comparison, a history);
   never wider than the window less its inset.
-- **Phone** — below 640px the same drawer opens as a bottom drawer with a grab handle and a stacked
-  footer: Cancel a quiet line on top, the action full width last, clear of the home indicator. With
+- **Phone** — below 640px the same drawer opens as a bottom drawer that looks like the phone app's sheet:
+  a short grab handle, the × at the start in a 44px target, the title centred (two lines when it is
+  long, with `DrawerAction` at the end), and a footer of full-width capsules, Cancel in quiet grey
+  above and the action last, clear of the home indicator. There is nothing to set. At a large text
+  size the title goes under the × and the action, and at the largest the whole drawer scrolls. With
   the keyboard up it sits on the keyboard and scrolls the field being typed in into view. The form is
   chosen when it opens and held until it closes, so resizing never loses what was typed. A drawer
   that is a phone's navigation keeps its edge instead: `narrow="side"`.
@@ -384,8 +387,9 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
 - **OVL-33** — the side drawer (L26, Regent operator 15-12-2026): a `left` or `right` drawer is
   inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`/`xl`, shows a close ×
   and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
-  right-aligned row; below 640px it opens as a bottom drawer with the handle and the phone sheet's
-  footer (Cancel above, the action last), the form held while open. The handle reads
+  right-aligned row; below 640px it opens as a bottom drawer with the phone app's sheet
+  handle, corner, header and footer (× first, title centred; Cancel above, the action last, 52px
+  capsules), the form held while open. The handle reads
   `bg-drawer-handle`, gated at 1.5:1 on the drawer surface. Amended 22-12-2026 (Regent operator,
   "Forms and record editing open in a Drawer … replacing sheets"): `dirty` and `discard` ask before
   unsaved changes are lost, any bottom drawer on a phone has the handle, header and footer of the

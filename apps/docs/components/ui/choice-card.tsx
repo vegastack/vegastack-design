@@ -1,4 +1,4 @@
-// @vegastack choice-card@0.186.0 sha256-JxBRp7i4SC/CbTQ2md1mSSxXDg937U/QlJoDt0L9XnM=
+// @vegastack choice-card@0.186.0 sha256-ZSKd8ijNvScI6TB0oklGQbN289u3NeRmFMVMXRNvfFE=
 
 "use client";
 
@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 /* ------------------------------------------------------------------------------------------------
  * ChoiceCard — a radio option drawn as a card: an icon on top, a title and a line or two about it.
- * The chosen card is filled in the accent's tint with a check in its corner; the others rest on
+ * The chosen card is filled in blue with a check in its corner; the others rest on
  * `surface`. The radio itself is there for the keyboard and assistive technology and is not drawn,
  * since the fill and the check say it. A wrapper over the Field choice-card pattern (`FieldLabel`
  * around a `Field`), so the press, the hover and the disabled state are Field's and RadioGroup's
@@ -97,7 +97,7 @@ export function ChoiceCard({
       data-surface=""
       data-slot="choice-card"
       className={cn(
-        "relative rounded-card bg-surface has-data-checked:border-transparent has-data-checked:bg-primary/10 has-[>[data-slot=field]]:not-has-data-checked:border-transparent dark:has-data-checked:border-transparent",
+        "relative rounded-card bg-surface has-data-checked:border-transparent has-data-checked:bg-tag-blue-subtle dark:has-data-checked:bg-tag-blue-subtle has-[>[data-slot=field]]:not-has-data-checked:border-transparent dark:has-data-checked:border-transparent",
         className,
       )}
     >
@@ -109,7 +109,7 @@ export function ChoiceCard({
           <span
             aria-hidden
             data-slot="choice-card-icon"
-            className="flex shrink-0 text-foreground group-has-data-checked/field-label:text-primary-text [&_svg]:size-5"
+            className="flex shrink-0 text-foreground group-has-data-checked/field-label:text-tag-blue-text [&_svg]:size-5"
           >
             {icon}
           </span>
@@ -126,7 +126,7 @@ export function ChoiceCard({
           aria-hidden
           data-slot="choice-card-check"
           // `max-w-5`: a `Field` stretches its children to its width.
-          className="absolute end-3 top-3 grid size-5 max-w-5 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-opacity duration-instant group-has-data-checked/field-label:opacity-100"
+          className="absolute end-3 top-3 grid size-5 max-w-5 place-items-center rounded-full bg-tag-blue-text text-background opacity-0 transition-opacity duration-instant group-has-data-checked/field-label:opacity-100"
         >
           <Check className="size-3" strokeWidth={3} />
         </span>
@@ -135,7 +135,7 @@ export function ChoiceCard({
           value={value}
           id={id}
           disabled={disabled}
-          className="absolute end-3 top-3 size-5 opacity-0"
+          className="sr-only"
         />
       </Field>
     </FieldLabel>

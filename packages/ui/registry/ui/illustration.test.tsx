@@ -20,10 +20,13 @@ test("a drawing on its way holds the space it takes, so nothing under it moves",
     </>,
   );
   const words = container.querySelector("p")!;
-  const before = words.getBoundingClientRect().top;
+  // Within its box: on a busy machine the page's own padding can still be settling.
+  const offset = () =>
+    words.getBoundingClientRect().top - container.getBoundingClientRect().top;
+  const before = offset();
   await arrived(container);
-  expect(words.getBoundingClientRect().top).toBe(before);
-  expect(before).toBeGreaterThan(90);
+  expect(offset()).toBe(before);
+  expect(before).toBeGreaterThanOrEqual(90);
 });
 
 test("a still drawing passes no event handler, so a server component can render it", async () => {

@@ -1,4 +1,4 @@
-// @vegastack meta-line@0.186.0 sha256-oiZV0Mh09XTN40I0MhSFpIms87gWiqXuJL0AooZg+jc=
+// @vegastack meta-line@0.186.0 sha256-Upk3HPCSOKxXIeWAwhlc7Vp2setPvovWIuWdTjxWOWU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -93,7 +93,11 @@ export function MetaStatus({
           {word}
         </span>
         {reason ? (
-          <span className="text-muted-foreground"> · {reason}</span>
+          // The dot leaves with a reason that draws nothing.
+          <span className="text-muted-foreground has-[>[data-slot=meta-status-reason]:empty]:hidden">
+            {" · "}
+            <span data-slot="meta-status-reason">{reason}</span>
+          </span>
         ) : null}
       </span>
     </span>

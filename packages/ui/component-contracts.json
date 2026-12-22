@@ -41414,7 +41414,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["meta-status"]
+              "values": ["meta-status", "meta-status-reason"]
             },
             {
               "name": "data-state",
