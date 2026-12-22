@@ -10,6 +10,22 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.189.0] — December 22, 2026
+
+### 🔧 Changed components
+
+- **Share dialog says which tab shows:** `ShareDialog` takes an optional `onTabChange`, called with `"share"` or `"publish"` when the dialog opens and each time the shown tab changes.
+  [`d7dc82d`](https://github.com/VegaStack/vegastack-design/commit/d7dc82d)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.188.0 → 0.189.0.
+
+### 🐛 Fixed
+
+- **Notify people** in `ShareDialog` is locked while an invite is sending, so a change made then is no longer lost.
+  [`d7dc82d`](https://github.com/VegaStack/vegastack-design/commit/d7dc82d)
+
 ## [0.188.0] — December 22, 2026
 
 ### 🧩 New components

@@ -365,3 +365,63 @@ test("share-dialog messageMaxLength: nothing is cut; past the limit the host's m
     .click({ force: true });
   expect(onInvite).not.toHaveBeenCalled();
 });
+
+test("share-dialog: Notify is locked while an invite sends, and open again after a failed one", async () => {
+  await page.viewport(1280, 900);
+  let finish: (saved: boolean) => void = () => {};
+  const onInvite = vi.fn(
+    () => new Promise<boolean>((resolve) => (finish = resolve)),
+  );
+  const screen = await render(
+    <ShareDialog
+      defaultOpen
+      levels={LEVELS}
+      people={[]}
+      search={() => Promise.resolve({ items: [] })}
+      defaultInvitees={[LENA]}
+      onInvite={onInvite}
+    />,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Share" });
+  const notify = dialog.getByRole("checkbox", { name: "Notify people" });
+  await dialog
+    .getByRole("button", { name: "Give access", exact: true })
+    .click();
+  await expect.element(notify).toBeDisabled();
+  await notify.click({ force: true });
+  await expect.element(notify).toBeChecked();
+  finish(false);
+  await expect.element(notify).toBeEnabled();
+  await expect.element(notify).toBeChecked();
+});
+
+test("share-dialog onTabChange: the shown tab on opening and on each switch, never while closed", async () => {
+  await page.viewport(1280, 900);
+  const seen: string[] = [];
+  const dialogWith = (props: {
+    open: boolean;
+    publicLinkAvailable?: boolean;
+  }) => (
+    <ShareDialog
+      {...props}
+      defaultTab="publish"
+      levels={LEVELS}
+      people={[]}
+      onTabChange={(tab) => seen.push(tab)}
+    />
+  );
+  const screen = await render(dialogWith({ open: false }));
+  expect(seen).toEqual([]);
+  await screen.rerender(dialogWith({ open: true }));
+  await vi.waitFor(() => expect(seen).toEqual(["publish"]));
+  const dialog = screen.getByRole("dialog", { name: "Share" });
+  await dialog.getByRole("tab", { name: "Share" }).click();
+  await vi.waitFor(() => expect(seen).toEqual(["publish", "share"]));
+  await dialog.getByRole("tab", { name: "Publish" }).click();
+  await vi.waitFor(() => expect(seen).toEqual(["publish", "share", "publish"]));
+  // Public links go away: Share takes over, and the host hears it.
+  await screen.rerender(dialogWith({ open: true, publicLinkAvailable: false }));
+  await vi.waitFor(() =>
+    expect(seen).toEqual(["publish", "share", "publish", "share"]),
+  );
+});

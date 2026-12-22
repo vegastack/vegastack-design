@@ -1,5 +1,15 @@
 # @vegastack/ui
 
+## 0.189.0
+
+### Minor Changes
+
+- [#1266](https://github.com/vegastack/vegastack-design/pull/1266) [`d7dc82d`](https://github.com/vegastack/vegastack-design/commit/d7dc82d1c0ac8be7eb53972efa0117aec51f884f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Share dialog says which tab shows:** `ShareDialog` takes an optional `onTabChange`, called with `"share"` or `"publish"` when the dialog opens and each time the shown tab changes.
+
+### Patch Changes
+
+- [#1266](https://github.com/vegastack/vegastack-design/pull/1266) [`d7dc82d`](https://github.com/vegastack/vegastack-design/commit/d7dc82d1c0ac8be7eb53972efa0117aec51f884f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Notify people** in `ShareDialog` is locked while an invite is sending, so a change made then is no longer lost.
+
 ## 0.188.0
 
 ### Minor Changes
