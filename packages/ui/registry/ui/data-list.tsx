@@ -28,6 +28,7 @@ import {
   PEEK_ACTIVE_CARD_CLASS,
   PEEK_ACTIVE_ROW_CLASS,
   PHONE_EDGE_CLASS,
+  PHONE_FILE_CLASS,
   PHONE_LINE_WRAP_CLASS,
   SELECTED_ROW_CLASS,
   SELECTION_COLUMN_WIDTH,
@@ -3236,6 +3237,7 @@ export function DataList<T>({
               "[&_[data-slot=data-list-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
               !compactLine && PHONE_EDGE_CLASS,
+              singleColumn && PHONE_FILE_CLASS,
               // Shown checkboxes stand 8px inside the row's fill, not on its corner.
               !compactLine &&
                 selectable &&

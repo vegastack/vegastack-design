@@ -1676,3 +1676,67 @@ test("a phone-width `line` list keeps its rows on the edge and the ⋯ in view u
     expect(chip.getAttribute("aria-label")).toContain("103 KB");
   }
 });
+
+test("at 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = `${geometryCss}\nhtml{font-size:32px}`;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const files = [
+    { id: "a", name: "sample.png" },
+    { id: "b", name: "Hyatt installs and commissioning summary.pptx" },
+  ];
+  for (const width of [326, 312]) {
+    const screen = await render(
+      <div style={{ width }}>
+        <DataList
+          aria-label="Files"
+          mergedLayout="line"
+          selectable
+          selectedIds={new Set(["b"])}
+          onSelectionChange={() => {}}
+          columns={[
+            {
+              key: "file",
+              header: "File",
+              minWidth: 220,
+              mobile: "visible",
+              interactive: true,
+              render: (f) => (
+                <FileChip name={f.name} size={105_472} href="/f" />
+              ),
+            },
+            {
+              key: "when",
+              header: "Date",
+              minWidth: 140,
+              render: () => "15 Dec",
+            },
+          ]}
+          data={files}
+          getRowId={(f) => f.id}
+          getRowLabel={(f) => f.name}
+          rowActions={() => [{ label: "Download", onSelect: () => {} }]}
+        />
+      </div>,
+    );
+    const root = screen.container.querySelector(
+      '[data-slot="data-list-root"]',
+    )!;
+    const scroller = root.querySelector("table")!.parentElement!;
+    await expect
+      .poll(
+        () => root.querySelectorAll('[data-slot="data-list-merged"]').length,
+      )
+      .toBe(2);
+    await expect
+      .poll(() => scroller.scrollWidth - scroller.clientWidth)
+      .toBe(0);
+    // The file still says what it is, and stays inside its cell.
+    const cell = root.querySelector('[data-slot="file-chip"]')!;
+    expect(cell.getBoundingClientRect().right).toBeLessThanOrEqual(
+      cell.closest("td")!.getBoundingClientRect().right,
+    );
+    await screen.unmount();
+  }
+});

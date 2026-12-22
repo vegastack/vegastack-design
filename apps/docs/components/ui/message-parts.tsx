@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.187.0 sha256-FVJNRM7WFPsjMBYWzNIZOmimmJRCM415jGZLnYOJ0vU=
+// @vegastack message-parts@0.187.0 sha256-GNfaDOuEdk0JLvnNcXIacsDCTVhj2qWrb4FVho6Mnc4=
 
 "use client";
 
@@ -61,6 +61,11 @@ import { QUICK_REACTIONS } from "@/components/ui/reactions";
 import { SiteIcon } from "@/components/ui/source-list";
 import { Spinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
@@ -636,6 +641,22 @@ const REVEAL_ON_REPLY_HOVER =
 const ONE_ACTION =
   "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
 
+/** An icon-only action's word, on hover and focus. */
+function RowTip({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
  * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
@@ -643,7 +664,7 @@ const ONE_ACTION =
  * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
  * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
- * size a host's own button has.
+ * size a host's own button has, and its word is in its tooltip.
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
  * holds the writes while one is in flight.
  *
@@ -701,54 +722,66 @@ export function ReplyRow({
     >
       {align === "end" ? sent : null}
       {text?.trim() ? (
-        <CopyButton
-          value={markdownAsShown(text, chipResolver)}
-          variant="ghost"
-          size="icon-sm"
-          copyLabel="Copy"
-        />
+        <RowTip label="Copy">
+          <CopyButton
+            value={markdownAsShown(text, chipResolver)}
+            variant="ghost"
+            size="icon-sm"
+            copyLabel="Copy"
+          />
+        </RowTip>
       ) : null}
       {onRetry ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Try again"
-          disabled={pending}
-          onClick={onRetry}
-        >
-          <RotateCcw aria-hidden="true" />
-        </Button>
+        <RowTip label="Try again">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Try again"
+            disabled={pending}
+            onClick={onRetry}
+          >
+            <RotateCcw aria-hidden="true" />
+          </Button>
+        </RowTip>
       ) : null}
       {onRate ? (
         <>
-          <Toggle
-            size="sm"
-            aria-label="Helpful"
-            pressed={rating === "up"}
-            disabled={pending}
-            onPressedChange={(on) => onRate(on ? "up" : null)}
-          >
-            <ThumbsUp aria-hidden="true" />
-          </Toggle>
-          <Toggle
-            size="sm"
-            aria-label="Not helpful"
-            pressed={rating === "down"}
-            disabled={pending}
-            onPressedChange={(on) => onRate(on ? "down" : null)}
-          >
-            <ThumbsDown aria-hidden="true" />
-          </Toggle>
+          <RowTip label="Helpful">
+            <Toggle
+              size="sm"
+              aria-label="Helpful"
+              pressed={rating === "up"}
+              disabled={pending}
+              onPressedChange={(on) => onRate(on ? "up" : null)}
+            >
+              <ThumbsUp aria-hidden="true" />
+            </Toggle>
+          </RowTip>
+          <RowTip label="Not helpful">
+            <Toggle
+              size="sm"
+              aria-label="Not helpful"
+              pressed={rating === "down"}
+              disabled={pending}
+              onPressedChange={(on) => onRate(on ? "down" : null)}
+            >
+              <ThumbsDown aria-hidden="true" />
+            </Toggle>
+          </RowTip>
         </>
       ) : null}
       {children}
       {more ? (
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label="More" />}
-          >
-            <Ellipsis aria-hidden="true" />
-          </DropdownMenuTrigger>
+          <RowTip label="More">
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon-sm" aria-label="More" />
+              }
+            >
+              <Ellipsis aria-hidden="true" />
+            </DropdownMenuTrigger>
+          </RowTip>
           <DropdownMenuContent align="start" className="w-56">
             {onQuote ? (
               <DropdownMenuItem onClick={onQuote}>

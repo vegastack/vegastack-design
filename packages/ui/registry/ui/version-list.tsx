@@ -261,8 +261,7 @@ export function VersionList({
     ) : (
       <RelativeTime
         date={version.at}
-        mode={line ? "auto" : "day"}
-        withTime={!line}
+        // Alone on its line it starts it: "Now".
         capitalize={!line || !lead}
         now={now}
         // An option holds no tab stop of its own: the list is one (its roving focus).
@@ -373,8 +372,6 @@ export function VersionList({
                       {version.author ? <span aria-hidden>·</span> : null}
                       <RelativeTime
                         date={version.at}
-                        mode="day"
-                        withTime
                         // Alone on its line (no author before it): it starts the line.
                         capitalize={!version.author}
                         now={now}

@@ -871,6 +871,37 @@ test("the room under the last message survives the content's own padding", async
   );
 });
 
+test("the dock follows its scroller when it changes: a thread that goes from the page to a panel", async () => {
+  const thread = (panel: boolean, tall: number) => (
+    <div style={{ height: 300, overflowY: panel ? "hidden" : "auto" }}>
+      <div
+        data-testid="panel"
+        style={panel ? { height: 300, overflowY: "auto" } : {}}
+      >
+        <div style={{ height: 900, paddingBottom: "var(--composer-dock)" }}>
+          <a href="#line" style={{ display: "block", marginTop: 760 }}>
+            A line
+          </a>
+        </div>
+        <ComposerDock>
+          <div style={{ height: tall }} />
+        </ComposerDock>
+      </div>
+    </div>
+  );
+  const screen = await render(thread(false, 40));
+  await screen.rerender(thread(true, 40));
+  await settled();
+  const panel = screen.getByTestId("panel").element() as HTMLElement;
+  const left = () => panel.scrollHeight - panel.clientHeight - panel.scrollTop;
+  panel.scrollTop = panel.scrollHeight;
+  await settled();
+  expect(left()).toBeLessThanOrEqual(1);
+  await screen.rerender(thread(true, 160));
+  await settled();
+  expect(left()).toBeLessThanOrEqual(1);
+});
+
 test("focus in the thread never lands behind the dock, and focus in the composer never scrolls the thread", async () => {
   await render(<Docked />);
   await settled();

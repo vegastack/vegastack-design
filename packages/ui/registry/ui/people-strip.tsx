@@ -166,7 +166,6 @@ export function PeopleStrip({
                       <span className="sr-only">{lastTouchLabel} </span>
                       <RelativeTime
                         date={entry.lastTouch}
-                        mode="ago"
                         now={now}
                         focusable={false}
                       />

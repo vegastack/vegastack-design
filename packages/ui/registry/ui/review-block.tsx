@@ -3,6 +3,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@vegastack/design";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 
@@ -129,6 +130,13 @@ export interface ReviewBlockProps extends Omit<
   /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
   barStart?: React.ReactNode;
   /**
+   * The page's own column (`RecordLayoutMain`'s element, from a ref callback into state): a list's bar
+   * then stands at that column's foot, after everything else on the page, instead of right under a
+   * short list. It brings its own room and sticks there.
+   * @default undefined
+   */
+  barContainer?: HTMLElement | null;
+  /**
    * Whether this person may apply (confirm) the changes. `false` — someone who may read the
    * suggestions but not act on them — shows the rows with no picks, no Select all and no
    * Apply, Confirm, Edit or Discard.
@@ -238,6 +246,7 @@ function ReviewBlock({
   onRetry,
   layout = "card",
   barStart,
+  barContainer,
   canApply = true,
   narrowTrailing,
   className,
@@ -258,6 +267,7 @@ function ReviewBlock({
         results={results}
         onRetry={onRetry}
         barStart={barStart}
+        barContainer={barContainer}
         canApply={canApply}
         narrowTrailing={narrowTrailing}
         className={className}
@@ -449,6 +459,7 @@ function ReviewList({
   results,
   onRetry,
   barStart,
+  barContainer,
   canApply = true,
   narrowTrailing = "below",
   className,
@@ -485,6 +496,60 @@ function ReviewList({
     else next.delete(index);
     set(next);
   };
+  const bar = (
+    <div
+      data-slot="review-block-bar"
+      // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
+      // no second row, so there the bar takes the card's corner.
+      className={cn(
+        "flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0",
+        !barContainer && "sticky bottom-3 z-10 mt-4",
+      )}
+    >
+      {barStart != null ? (
+        <div className="me-auto flex min-w-0 items-center gap-3">
+          {barStart}
+        </div>
+      ) : null}
+      {/* The header counts too, so a narrow bar leaves it out. */}
+      <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
+        {picked.size} selected
+      </span>
+      <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
+        <Button
+          data-action="discard"
+          variant="ghost"
+          size="sm"
+          loading={discarding}
+          disabled={busy}
+          onClick={onDiscard}
+        >
+          Discard
+        </Button>
+        <Button
+          ref={applyRef}
+          data-action="apply"
+          size="sm"
+          loading={applying}
+          disabled={busy || picked.size === 0}
+          onClick={onApply}
+        >
+          {applyLabel}
+        </Button>
+      </div>
+    </div>
+  );
+  // At the page's foot: last whatever the page adds later, down at the end of a short column.
+  const foot = (
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      data-slot="review-block-foot"
+      className="@container/review sticky bottom-3 z-10 order-last mt-auto w-full"
+    >
+      {bar}
+    </div>
+  );
   return (
     <section
       ref={sectionRef}
@@ -622,46 +687,7 @@ function ReviewList({
             ? `${picked.size} of ${open.length} selected`
             : null}
       </span>
-      {!acting ? null : (
-        <div
-          data-slot="review-block-bar"
-          // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
-          // no second row, so there the bar takes the card's corner.
-          className="sticky bottom-3 z-10 mt-4 flex min-h-14 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-card capsule-scope bg-background p-2 shadow-composer @md/review:flex-nowrap @md/review:rounded-capsule @md/review:py-0"
-        >
-          {barStart != null ? (
-            <div className="me-auto flex min-w-0 items-center gap-3">
-              {barStart}
-            </div>
-          ) : null}
-          {/* The header counts too, so a narrow bar leaves it out. */}
-          <span className="hidden text-small text-muted-foreground tabular-nums @md/review:inline">
-            {picked.size} selected
-          </span>
-          <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2 @md/review:gap-x-3">
-            <Button
-              data-action="discard"
-              variant="ghost"
-              size="sm"
-              loading={discarding}
-              disabled={busy}
-              onClick={onDiscard}
-            >
-              Discard
-            </Button>
-            <Button
-              ref={applyRef}
-              data-action="apply"
-              size="sm"
-              loading={applying}
-              disabled={busy || picked.size === 0}
-              onClick={onApply}
-            >
-              {applyLabel}
-            </Button>
-          </div>
-        </div>
-      )}
+      {!acting ? null : barContainer ? createPortal(foot, barContainer) : bar}
     </section>
   );
 }

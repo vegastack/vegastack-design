@@ -1,3 +1,4 @@
+import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import "../../test/geometry.css";
@@ -205,4 +206,55 @@ test("the list announces its count, and settling moves focus to its heading", as
     .poll(() => document.activeElement?.textContent)
     .toBe("To confirm");
   expect(status()?.textContent).toBe("All set: 2 created");
+});
+
+test("with barContainer the list's bar is last on the page, at its foot, and still confirms", async () => {
+  const onApply = vi.fn();
+  function Page() {
+    const [column, setColumn] = React.useState<HTMLElement | null>(null);
+    return (
+      <div
+        ref={setColumn}
+        data-testid="column"
+        style={{
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          height: 600,
+          width: 358,
+          overflowY: "auto",
+        }}
+      >
+        <ReviewBlock
+          layout="list"
+          title="Suggested"
+          items={[{ id: "1", title: "Send samples", fields: [] }]}
+          selected={[0]}
+          onSelectedChange={() => {}}
+          applyLabel="Confirm 1"
+          onApply={onApply}
+          onDiscard={() => {}}
+          barContainer={column}
+        />
+        <p data-testid="after">From this recording</p>
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const confirm = screen.getByRole("button", { name: "Confirm 1" });
+  await expect.element(confirm).toBeVisible();
+  const box = (el: Element) => el.getBoundingClientRect();
+  const bar = box(document.querySelector('[data-slot="review-block-bar"]')!);
+  expect(bar.top).toBeGreaterThanOrEqual(
+    box(screen.getByTestId("after").element()).bottom,
+  );
+  expect(
+    box(screen.getByTestId("column").element()).bottom - bar.bottom,
+  ).toBeLessThanOrEqual(12);
+  // Its group is named by the list it answers for, wherever it stands.
+  await expect
+    .element(screen.getByRole("group", { name: "Suggested" }))
+    .toBeInTheDocument();
+  await confirm.click();
+  expect(onApply).toHaveBeenCalledOnce();
 });

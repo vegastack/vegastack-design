@@ -456,7 +456,7 @@ export interface RelativeTimeProps extends Omit<
    *   `"2d ago"`, `"3w ago"`, `"5mo ago"`, `"1y ago"`, `"in 2d"` — for a sentence ("Edited 3h
    *   ago").
    * - `day`: calendar-relative — `"today"`, `"yesterday"`, else an absolute date.
-   * @default 'auto' — 'ago' when `format` is set
+   * @default 'auto' — 'ago' when `format` is `suffix` or `long`
    */
   mode?: "auto" | "ago" | "day";
   /**
@@ -533,9 +533,10 @@ export interface RelativeTimeProps extends Omit<
    */
   focusable?: boolean;
   /**
-   * The `ago` label's form, from `formatRelative`: `suffix` ("19m ago", the house default),
-   * `minimal` ("19m", for dense tables and chips) or `long` ("19 minutes ago", for sentences).
-   * Every form reads "now" under a minute and carries no periods. Ignored in `mode="day"`.
+   * The `ago` label's form, from `formatRelative`: `suffix` ("19m ago", the house default) or
+   * `long` ("19 minutes ago", for sentences). Every form reads "now" under a minute and carries no
+   * periods. Ignored in `mode="day"`. `minimal` is deprecated: it reads the ladder, as no `format`
+   * does, so drop it.
    * @default 'suffix'
    */
   format?: FormatRelativeOptions["style"];
@@ -561,7 +562,6 @@ export interface RelativeTimeProps extends Omit<
  * @example
  * <RelativeTime date={comment.createdAt} />            // "2h", "Yesterday", "Mon", "15 Dec"
  * <RelativeTime date={edit.at} mode="ago" />            // "2h ago"
- * <RelativeTime date={row.updatedAt} format="minimal" /> // "2h"
  * <RelativeTime date={dueDate} mode="day" />            // "tomorrow" / "March 15"
  * <RelativeTime date={ts} now={FIXED} refresh={false} /> // deterministic
  * <RelativeTime date={due} mode="day" capitalize timeZone="Asia/Kolkata" withTime />
@@ -591,8 +591,12 @@ export function RelativeTime({
   ref,
   ...props
 }: RelativeTimeProps) {
-  // A caller that picked an `ago` form keeps it; everyone else reads the ladder.
-  const mode = modeProp ?? (format ? "ago" : "auto");
+  // A caller that picked an `ago` form keeps it; everyone else reads the ladder, `minimal` too:
+  // its bare "3d" was a second way to say a list row's time.
+  const mode =
+    format === "minimal" && modeProp !== "day"
+      ? "auto"
+      : (modeProp ?? (format ? "ago" : "auto"));
   const isFocusable = useTruncationFocusable(focusable);
   const contextZone = useTimeZone();
   const timeZone = timeZoneProp ?? contextZone;

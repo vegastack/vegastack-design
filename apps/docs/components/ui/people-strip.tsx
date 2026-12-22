@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.186.0 sha256-oHlRIgjQOxoZb1c5dpc6MDc6f08pfCGyaAKImrAsmzk=
+// @vegastack record-overview@0.186.0 sha256-iwb9VRDX8TDxQVoepjtXxOOUM7OTugzwYcUG4hwBQHM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -166,7 +166,6 @@ export function PeopleStrip({
                       <span className="sr-only">{lastTouchLabel} </span>
                       <RelativeTime
                         date={entry.lastTouch}
-                        mode="ago"
                         now={now}
                         focusable={false}
                       />

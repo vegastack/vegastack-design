@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.186.0 sha256-fhU0HUZFyw4EjlfuRg7CAhnT+ShVcIhagUW4qi89oQg=
+// @vegastack agent-panel@0.186.0 sha256-jaaKILL+5rme96Twp9K32DrHb+OImtTRo8Kp3LGNkbw=
 
 "use client";
 
@@ -811,6 +811,7 @@ function StateFacts({ p }: { p: ResolvedProps }) {
   if (state === "done" || needKind(p) === "stopped") {
     if (p.finishedAt != null)
       parts.push(
+        // The day, not the ladder: "3h" beside the run's own "3 min" would read as two lengths.
         <DateTime
           date={p.finishedAt}
           focusable={false}
@@ -1486,7 +1487,7 @@ function ReplyBox({
   );
 }
 
-/** Same-day runs read the time ("10:42"), older ones the date ("Oct 14"). */
+/** When a run was, as every list row says it: "3h", "Yesterday", "Oct 14". */
 function RunTime({
   at,
   nowMs,
@@ -1494,17 +1495,13 @@ function RunTime({
   at: Date | string | number;
   nowMs: number | undefined;
 }) {
-  const sameDay =
-    nowMs !== undefined &&
-    new Date(toMs(at)).toDateString() === new Date(nowMs).toDateString();
   return (
-    <DateTime
+    <RelativeTime
       date={at}
-      variant={sameDay ? "time" : "date"}
+      now={nowMs}
       focusable={false}
       // Its 24px tooltip box overhangs the 16px line instead of opening it (and being clipped).
       className="-my-1"
-      options={nowMs !== undefined ? { now: nowMs } : undefined}
     />
   );
 }
@@ -1562,7 +1559,7 @@ function RunFacts({
   );
 }
 
-/** One run: "3 changes · Status, Lines · 10:42", View, Undo (disabled with its reason when it can't). */
+/** One run: "3 changes · Status, Lines · 3h", View, Undo (disabled with its reason when it can't). */
 function RunRow({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   const { labels } = p;
   const reasonId = React.useId();

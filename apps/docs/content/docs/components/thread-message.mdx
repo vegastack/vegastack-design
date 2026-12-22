@@ -43,11 +43,12 @@ time, on the muted ground. Messages read at the chat size (`typeScale="chat"`, 1
 is padded 16 × 10 with 20 px corners and at most 82% wide. A long message clamps at nine lines
 (`clampLines`) with a fade in its own tint, and Show more opens it in place. A message sent while
 the agent works is a transparent bubble with a hairline and "Read at its next step · Take back".
-Your own show the time, Copy and Edit 6 under the bubble on hover, the last glyph flush with its edge, inside
-the turn gap; others' show Copy. Put the thread's items in a `thread-rhythm` list: each says what
+The actions are the replies' own [`ReplyRow`](/docs/components/message-parts): your own show the time,
+Copy and Edit 6 under the bubble on hover, the last glyph flush with its edge, inside the turn gap;
+others' show Copy. Put the thread's items in a `thread-rhythm` list: each says what
 it is (`data-turn`) and the list spaces the turns (40 between turns, 8 between your messages, 14
 between the agent's, 16 under a `DayLine`). An agent's reply is plain full-width text with
-one [`ReplyRow`](/docs/components/message-parts) under its last message: Copy · Try again · 👍 · 👎
+one `ReplyRow` under its last message: Copy · Try again · 👍 · 👎
 · ⋯, in view on the latest answer and on hover on older ones.
 Quoting a reply puts it in the composer as a
 [`ComposerQuote`](/docs/components/composer#a-quote); `QuotedReplyChip` is deprecated and stays until
@@ -57,7 +58,24 @@ Stuck, its band paints the surface the thread scrolls over and fades it out belo
 pass cleanly under the day: pass `surface` when that is not the page (`"var(--card)"` on a card),
 and pad the scroller's content rather than its viewport, so the band sticks at the very top.
 `ThreadJumpToLatest` is the scroller's end button on glass, 8px above the composer: "↓ 3 new" with a
-`count`, the arrow alone when nothing is new, and gone at the end of the thread.
+`count`, the arrow alone when nothing is new, and gone at the end of the thread. Where the page or a
+plain box scrolls the thread, give it what `useStickToBottom` returns; it needs no `MessageScroller`,
+and nothing else from you:
+
+```tsx
+const { attachContent, atBottom, scrollToBottom } = useStickToBottom({
+  scroller: "page",
+});
+
+<ComposerDock>
+  <ThreadJumpToLatest
+    count={unseen}
+    atBottom={atBottom}
+    scrollToBottom={scrollToBottom}
+  />
+  <Composer onSubmit={send} />
+</ComposerDock>;
+```
 
 <ComponentPreview
   name="threadMessage"

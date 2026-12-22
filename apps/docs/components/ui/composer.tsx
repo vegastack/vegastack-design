@@ -1,4 +1,4 @@
-// @vegastack composer@0.187.0 sha256-3jU7pEuz6uWi9s/Yu3tWvpA+klyQrc/lvqRcZMhLahw=
+// @vegastack composer@0.187.0 sha256-nwTR28gxqSknsZCbRq1xKUwAL6nv/k5g2pZ4/4bRywU=
 
 "use client";
 
@@ -1202,13 +1202,17 @@ export function ComposerDock({
     const el = dock.current;
     const room = el?.parentElement;
     if (!el || !room) return;
-    let scroller: HTMLElement | null = room;
-    while (
-      scroller &&
-      !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
-    )
-      scroller = scroller.parentElement;
-    const page = scroller ?? document.documentElement;
+    // Looked up when it is needed, never kept: a thread that goes from a panel to the page, or over
+    // a breakpoint, is scrolled by something else from then on.
+    const scrollerOf = () => {
+      let scroller: HTMLElement | null = room;
+      while (
+        scroller &&
+        !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+      )
+        scroller = scroller.parentElement;
+      return scroller;
+    };
     let height = el.offsetHeight;
     const stand = () => {
       room.style.setProperty(
@@ -1222,9 +1226,10 @@ export function ComposerDock({
         : 0;
       el.style.marginTop = free >= height ? `${-height}px` : "";
     };
-    const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
     // `grown` is what the dock has just added below the end the reader knew.
     const grow = (grown: number) => {
+      const page = scrollerOf() ?? document.documentElement;
+      const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
       const atEnd = left() - grown <= AT_END;
       // The scroller holds a message at the top with its spacer: the end is not what is read.
       const anchored = room.querySelector(
@@ -1251,10 +1256,14 @@ export function ComposerDock({
       const { top, bottom } = target.getBoundingClientRect();
       const hidden = bottom + AT_END - el.getBoundingClientRect().top;
       // Something taller than the room shows its start.
+      const scroller = scrollerOf();
       const above =
         top - Math.max(0, scroller?.getBoundingClientRect().top ?? 0);
       if (hidden > 0 && above > 0)
-        page.scrollBy({ top: Math.min(hidden, above), behavior: "instant" });
+        (scroller ?? document.documentElement).scrollBy({
+          top: Math.min(hidden, above),
+          behavior: "instant",
+        });
     };
     room.addEventListener("focusin", onFocusIn);
     return () => {
@@ -1270,7 +1279,8 @@ export function ComposerDock({
       className={cn(
         "@container/composer-root sticky bottom-0 isolate z-10 transition-none px-2 pb-[calc(var(--spacing)*2+env(safe-area-inset-bottom))]",
         // The button is drawn first, so it slides behind the composer as it leaves.
-        "*:data-[slot=message-scroller-button]:data-[direction=end]:bottom-full *:data-[slot=message-scroller-button]:data-[direction=end]:mb-2",
+        // Any depth: a thread may draw it here through a portal.
+        "**:data-[slot=message-scroller-button]:data-[direction=end]:bottom-full **:data-[slot=message-scroller-button]:data-[direction=end]:mb-2",
         className,
       )}
       style={

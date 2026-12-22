@@ -1,4 +1,4 @@
-// @vegastack version-list@0.186.0 sha256-okjw2AEyI4/Bxy01K30QAHcW/eUnr9Ma8DS4CJ6hvl8=
+// @vegastack version-list@0.186.0 sha256-ZsQMMfkN3ABFsPTWQtuIhCj0LA2o8OWJcDcpIaFCZlI=
 
 "use client";
 
@@ -261,8 +261,7 @@ export function VersionList({
     ) : (
       <RelativeTime
         date={version.at}
-        mode={line ? "auto" : "day"}
-        withTime={!line}
+        // Alone on its line it starts it: "Now".
         capitalize={!line || !lead}
         now={now}
         // An option holds no tab stop of its own: the list is one (its roving focus).
@@ -373,8 +372,6 @@ export function VersionList({
                       {version.author ? <span aria-hidden>·</span> : null}
                       <RelativeTime
                         date={version.at}
-                        mode="day"
-                        withTime
                         // Alone on its line (no author before it): it starts the line.
                         capitalize={!version.author}
                         now={now}

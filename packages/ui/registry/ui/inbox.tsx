@@ -1304,9 +1304,9 @@ function InboxRowOpen({
 }
 
 /**
- * A row's time: the list's short form ("2d") on screen, with its full date and time read out in
- * its place, since a row's own roving focus keeps the hover tooltip out of keyboard reach and a
- * row with a menu covers the time while the menu shows.
+ * A row's time, as every list row says it (`RelativeTime`: "3h", "Yesterday", "Mon"). It is read
+ * out with its full date and time after it, since a row's own roving focus keeps the hover tooltip
+ * out of keyboard reach and a row with a menu covers the time while the menu shows.
  */
 const subscribeNothing = () => () => {};
 
@@ -1342,20 +1342,14 @@ function RowTime({
   const spoken = useSpokenTime(at);
   const date = new Date(at);
   return (
-    <>
-      <RelativeTime
-        date={at}
-        focusable={false}
-        format="minimal"
-        aria-hidden={spoken || undefined}
-        className={className}
-      />
+    <span id={id} className={cn("inline-flex", className)}>
+      <RelativeTime date={at} focusable={false} />
       {spoken ? (
-        <span id={id} className="sr-only">
-          {formatTooltip(date, { timeZone, dateFormat })}
+        <span className="sr-only">
+          , {formatTooltip(date, { timeZone, dateFormat })}
         </span>
       ) : null}
-    </>
+    </span>
   );
 }
 

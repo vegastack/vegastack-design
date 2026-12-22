@@ -1,4 +1,4 @@
-// @vegastack data-list@0.186.0 sha256-mmBhNAXrJ5ggwg2xonHB3G4ZmPa4bH0fFV1hmznLgms=
+// @vegastack data-list@0.186.0 sha256-5Ocpjwasu6AizgyseWJ41IO+Zeh2FayeCw+At1Nfdu8=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
   PEEK_ACTIVE_CARD_CLASS,
   PEEK_ACTIVE_ROW_CLASS,
   PHONE_EDGE_CLASS,
+  PHONE_FILE_CLASS,
   PHONE_LINE_WRAP_CLASS,
   SELECTED_ROW_CLASS,
   SELECTION_COLUMN_WIDTH,
@@ -3236,6 +3237,7 @@ export function DataList<T>({
               "[&_[data-slot=data-list-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
               !compactLine && PHONE_EDGE_CLASS,
+              singleColumn && PHONE_FILE_CLASS,
               // Shown checkboxes stand 8px inside the row's fill, not on its corner.
               !compactLine &&
                 selectable &&

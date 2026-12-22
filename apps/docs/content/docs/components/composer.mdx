@@ -126,7 +126,8 @@ which `CommentComposer` uses too.
 behind it, with the scroller's ↓ button 8px above it: the button moves with the card as it grows, and a reader at the end stays there; one who opened something in the last message stays where they
 are. `MessageScrollerContent` leaves its height and 24px free at its end, in place of any bottom
 padding of its own. Keyboard focus in the thread is scrolled clear of the dock, and keys typed in
-the composer never count as scrolling the thread. Put it straight after the messages, inside what scrolls, and give the gap around the card as its padding, so
+the composer never count as scrolling the thread. It finds what scrolls it each time, so a thread that
+goes from a panel to the page keeps all of this with no `key`. Put it straight after the messages, inside what scrolls, and give the gap around the card as its padding, so
 nothing shows beside or under it. `ground` is the colour the thread scrolls on, when that is not the
 page's.
 

@@ -14,14 +14,14 @@ import {
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
 import { FileTile } from "@/components/ui/file-tile";
-import { CopyButton } from "@/components/ui/copy-button";
-import {
-  markdownAsShown,
-  useInlineChipResolver,
-  useShownText,
-} from "@/components/ui/inline-chip";
+import { useShownText } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
-import { MessageScrollerButton } from "@/components/ui/message-scroller";
+import {
+  MessageScrollerButton,
+  MessageScrollerProvider,
+} from "@/components/ui/message-scroller";
+import { ReplyRow } from "@/components/ui/message-parts";
+import type { UseStickToBottomResult } from "@/components/ui/use-stick-to-bottom";
 import type { Person } from "@/components/ui/person-avatar";
 import {
   useDateFormat,
@@ -187,7 +187,6 @@ function ThreadMessage({
   const [open, setOpen] = React.useState(false);
   const [fullHeight, setFullHeight] = React.useState<number | null>(null);
   const bodyId = React.useId();
-  const chipResolver = useInlineChipResolver();
   const own = side === "own";
   const chat = typeScale === "chat";
 
@@ -217,7 +216,7 @@ function ThreadMessage({
       data-turn={own ? "you" : undefined}
       data-queued={queued ? "" : undefined}
       className={cn(
-        "group/thread-message relative flex min-w-0 flex-col",
+        "group/thread-reply relative flex min-w-0 flex-col",
         own ? "items-end" : "items-start",
         className,
       )}
@@ -381,39 +380,36 @@ function ThreadMessage({
             </>
           ) : null}
         </p>
-      ) : (
-        // Under the bubble, 6 below it, the glyphs flush with its edge; shown on hover or focus
-        // inside the turn gap, so it never reserves a row.
-        <div
-          data-slot="thread-message-actions"
-          className={cn(
-            "absolute top-full flex items-center gap-0.5 pt-1.5 text-xs text-muted-foreground opacity-0 transition-opacity duration-instant group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
-            own ? "end-0 -me-1.5" : "start-0 -ms-1.5",
-          )}
+      ) : text.trim() || (own && (onEdit || time != null)) ? (
+        // The replies' own row: 6 under the bubble, its glyphs flush with its edge. It shows in the
+        // turn gap and gives its 34px back, so it never reserves a row.
+        <ReplyRow
+          reveal="hover"
+          align={own ? "end" : "start"}
+          label="Message actions"
+          time={own ? time : undefined}
+          text={text}
+          className="-mb-8.5"
         >
-          {own && time != null ? (
-            <span className="me-1 tabular-nums">{time}</span>
-          ) : null}
-          {text.trim() ? (
-            <CopyButton
-              value={markdownAsShown(text, chipResolver)}
-              variant="ghost"
-              size="icon-sm"
-              copyLabel="Copy message"
-            />
-          ) : null}
           {own && onEdit ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Edit message"
-              onClick={onEdit}
-            >
-              <Pencil aria-hidden="true" strokeWidth={1.5} />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Edit message"
+                    onClick={onEdit}
+                  />
+                }
+              >
+                <Pencil aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>Edit</TooltipContent>
+            </Tooltip>
           ) : null}
-        </div>
-      )}
+        </ReplyRow>
+      ) : null}
     </div>
   );
 }
@@ -609,33 +605,76 @@ export type ThreadJumpToLatestProps = Omit<
 > & {
   /** Messages that arrived below the reader's place since they scrolled up. @default 0 */
   count?: number;
+  /**
+   * `useStickToBottom`'s own answer, where the page or a plain box scrolls the thread: the button
+   * then shows by it, and needs no `MessageScroller` around it.
+   * @default undefined
+   */
+  atBottom?: boolean;
+  /** `useStickToBottom`'s own, with `atBottom`: goes to the end, smoothly. @default undefined */
+  scrollToBottom?: UseStickToBottomResult<
+    HTMLElement,
+    HTMLElement
+  >["scrollToBottom"];
 };
 
 /**
  * Jump to latest: the message scroller's end button as a glass pill, "↓ 3 new" (the arrow alone with
  * none new), centred 8px above the scroller's foot, where the composer starts. It is named "Jump to
  * latest, 3 new", shows while the reader is away from the end and goes at it. Put it inside
- * `MessageScroller`.
+ * `MessageScroller`, or give it what `useStickToBottom` returns where something else scrolls; in a
+ * `ComposerDock`, at any depth, it stands 8px over the composer.
  *
  * @example
  * <MessageScroller>
  *   <MessageScrollerViewport>…</MessageScrollerViewport>
  *   <ThreadJumpToLatest count={unseen} />
  * </MessageScroller>
+ *
+ * @example
+ * const { attachContent, atBottom, scrollToBottom } = useStickToBottom({ scroller: "page" });
+ * <ComposerDock>
+ *   <ThreadJumpToLatest count={unseen} atBottom={atBottom} scrollToBottom={scrollToBottom} />
+ *   <Composer />
+ * </ComposerDock>
  */
 function ThreadJumpToLatest({
   count = 0,
+  atBottom,
+  scrollToBottom,
   className,
+  onClick,
   ...props
 }: ThreadJumpToLatestProps) {
-  const label = count > 0 ? `Jump to latest, ${count} new` : "Jump to latest";
-  return (
+  const own = atBottom !== undefined;
+  const button = (
     <MessageScrollerButton
-      direction="end"
+      aria-label={count > 0 ? `Jump to latest, ${count} new` : "Jump to latest"}
       size={count > 0 ? "sm" : "icon-sm"}
-      aria-label={label}
       data-count={count > 0 ? count : undefined}
       className={cn("gap-1", className)}
+      {...(own
+        ? {
+            "data-active": !atBottom,
+            inert: atBottom,
+            tabIndex: atBottom ? -1 : 0,
+            // On the button itself: the scroller's part hears a press only while its own engine
+            // has somewhere to go, and here there is none.
+            render: (
+              <Button
+                variant="ghost"
+                size={count > 0 ? "sm" : "icon-sm"}
+                onClick={(event) => {
+                  onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+                  if (event.defaultPrevented) return;
+                  // Focus is not left on a button that goes.
+                  event.currentTarget.blur();
+                  scrollToBottom?.({ behavior: "smooth" });
+                }}
+              />
+            ),
+          }
+        : { onClick })}
       {...props}
     >
       <ArrowDown aria-hidden="true" />
@@ -645,6 +684,12 @@ function ThreadJumpToLatest({
         </span>
       ) : null}
     </MessageScrollerButton>
+  );
+  // The part reads a scroller's engine; an empty one of its own says nothing.
+  return own ? (
+    <MessageScrollerProvider>{button}</MessageScrollerProvider>
+  ) : (
+    button
   );
 }
 

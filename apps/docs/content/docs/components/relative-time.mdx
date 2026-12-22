@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/relative-time";
 import { formatDate, formatRelative, groupByDay } from "@/lib/date-time";
 
-<RelativeTime date={row.updatedAt} format="minimal" />; // "2m"
+<RelativeTime date={row.updatedAt} />; // "2m"
 <DateTime date={task.createdAt} />; // "Sep 25"
 <DueLabel date={task.dueAt} />; // "Overdue 2d"
 formatRelative(row.updatedAt, { timeZone }); // plain string, server or client
@@ -58,7 +58,7 @@ add the absolute time in a hover tooltip ("Sep 25, 2026 · 2:30 PM IST").
 | Surface                                  | Use                                                         | Reads                                               |
 | ---------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
 | Lists, cards, headers (when it happened) | `<RelativeTime>` (the ladder) / `formatRelativeLadder`      | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
-| Table columns (updated, last activity)   | `formatRelative` / `<RelativeTime format="minimal">`        | now · 2m · 3h · 5d                                  |
+| Table columns (updated, last activity)   | `<RelativeTime>` (the ladder)                               | now · 5m · 3h · Yesterday · Mon · 15 Dec            |
 | Table columns (created, due, start date) | `formatDate` / `<DateTime>`                                 | Today · Mon · Sep 25                                |
 | Detail pages, audit rows                 | `formatDateTime` / `<DateTime variant="datetime">`          | Sep 25 · 2:30 PM                                    |
 | Hover tooltips                           | `formatTooltip` (built into every component)                | Sep 25, 2026 · 2:30 PM IST                          |
@@ -297,8 +297,8 @@ carries a period.
 #### Format variants
 
 `format` picks the form of the `ago` label (and selects `mode="ago"` on its own): `suffix`
-(`19m ago`), `minimal` for a running count such as "waiting 12m" (`19m`), and `long` for sentences
-(`19 minutes ago`).
+(`19m ago`) and `long` for sentences (`19 minutes ago`). `minimal` is deprecated and reads the
+ladder: drop it. For a running count such as "waiting 12m", use `<Duration>`.
 
 <ComponentPreview
   name="relativeTimeFormatVariants"

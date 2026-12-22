@@ -18828,7 +18828,6 @@
         "@vegastack/person-hover-card",
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/copy-button",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
@@ -18836,7 +18835,9 @@
         "@vegastack/tooltip",
         "@vegastack/date-time",
         "@vegastack/inline-chip",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/message-parts",
+        "@vegastack/use-stick-to-bottom"
       ],
       "files": [
         {
@@ -19438,7 +19439,8 @@
         "@vegastack/copy-button",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
-        "@vegastack/reactions"
+        "@vegastack/reactions",
+        "@vegastack/tooltip"
       ],
       "files": [
         {

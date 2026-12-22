@@ -612,7 +612,8 @@ function TableOfContentsNav({
             >
               <span
                 data-slot="table-of-contents-label"
-                className="min-w-0 truncate"
+                // Two lines before it is cut: most headings then say what they say.
+                className="line-clamp-2 min-w-0 wrap-break-word"
               >
                 {item.text}
               </span>

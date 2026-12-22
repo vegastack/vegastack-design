@@ -142,11 +142,11 @@ export function relativeTimeLocale(): ReactNode {
   );
 }
 
-/** `format`: the default `suffix` ("19m ago"), `minimal` ("19m") and `long` ("19 minutes ago"). */
+/** `format`: the default `suffix` ("19m ago") and `long` ("19 minutes ago"). */
 export function relativeTimeFormatVariants(): ReactNode {
   return (
     <Wrapper className="gap-6 text-sm">
-      {(["suffix", "minimal", "long"] as const).map((format) => (
+      {(["suffix", "long"] as const).map((format) => (
         <div key={format} className="flex items-center gap-2">
           <span className="text-muted-foreground">{format}</span>
           <RelativeTime
@@ -463,7 +463,7 @@ export function dateTimeComponents(): ReactNode {
   const now = useDemoNow();
   return (
     <Wrapper className="flex-wrap gap-6 text-sm">
-      <RelativeTime date={new Date(now - 2 * MIN)} format="minimal" />
+      <RelativeTime date={new Date(now - 2 * MIN)} />
       <DateTime date={new Date(now - 3 * DAY)} />
       <DateTime date={new Date(now)} variant="datetime" />
       <Duration value={4500} />

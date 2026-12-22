@@ -244,8 +244,9 @@ block — the view stays where they are reading; it never jumps to the bottom be
 
 A chat that is the whole page scrolls with the page, like a document, not in an inset box. Pass
 `scroller: "page"` and leave `MessageScroller` out: the hook follows the nearest scrolling ancestor of
-the content (the app shell's content region), and `atBottom` drives the page's own Jump to latest
-button. `scrollElement` is what scrolls, to measure it or keep your own place in it. Keep the header and the composer sticky so they stay put while the thread scrolls under them.
+the content (the app shell's content region), and `atBottom` and `scrollToBottom` drive
+[`ThreadJumpToLatest`](/docs/components/thread-message), which stands over the composer in a
+`ComposerDock`. `scrollElement` is what scrolls, to measure it or keep your own place in it. Keep the header sticky so it stays put while the thread scrolls under it.
 A side panel keeps its own pane and the engine.
 
 ```tsx
@@ -257,15 +258,10 @@ const { attachContent, scrollToBottom, atBottom } = useStickToBottom({
 <div ref={attachContent} role="log" aria-label="Messages">
   {/* messages */}
 </div>
-<div className="sticky bottom-0 bg-background">
-  {atBottom ? null : (
-    <Button variant="secondary" size="icon-sm" onClick={() => scrollToBottom({ behavior: "smooth" })}>
-      <ArrowDownIcon />
-      <span className="sr-only">Jump to latest</span>
-    </Button>
-  )}
+<ComposerDock>
+  <ThreadJumpToLatest atBottom={atBottom} scrollToBottom={scrollToBottom} />
   <Composer />
-</div>;
+</ComposerDock>;
 ```
 
 ```tsx

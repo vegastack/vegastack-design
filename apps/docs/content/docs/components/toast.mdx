@@ -232,6 +232,9 @@ queue — the provider carries the module manager, and the `Toaster` renders int
   its touch target clears the minimum without growing the visible control.
 - The toast surface portals out of its subtree, so the portal re-applies the theme scope (OVL-13) and
   a scoped or dark surface survives the move.
+- **A toast never covers an open sheet's buttons.** Where a bottom stack would land on a sheet, a
+  dialog or a confirmation, it stands 8px above it, or above its footer when the sheet leaves no
+  room. The app sets nothing.
 - **A toast fired while a modal is open renders ABOVE the scrim.** The viewport sits in a `z-60`
   band, one above the single `z-50` overlay band every other surface shares (OVL-15). It has to be a
   band rather than DOM order: the viewport mounts with the provider, before any dialog exists, so

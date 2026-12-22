@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.186.0 sha256-irGNvqLq6C4fNZpKfRvEOPhtn0v28Pk9oMDKDXOmokI=
+// @vegastack thread-block@0.186.0 sha256-oszoJ5w0mVqVIYVJtTZMW1TvfHzedXCSWsY4HCMh+fY=
 
 "use client";
 
@@ -1028,7 +1028,8 @@ export interface ThreadStatusWordsProps extends Omit<
  * A thread's status word and its reason on one line (DS-2.43): "Needs you · Post the result in
  * #sales-quotes?" with the word in amber, "Working · Reading Price list v7" in the accent ink,
  * "Didn't finish · …" in the destructive ink, "Done · …" in green; a suggestion says only why. The
- * compact `ThreadLine` and the compact `ThreadRow` draw it.
+ * compact `ThreadLine` and the compact `ThreadRow` draw it; in a `BreadcrumbItem` it stands 8px after
+ * the thread's title.
  *
  * @example
  * <ThreadStatusWords state={{ kind: "needs-you", words: "Post the result in #sales-quotes?" }} />
@@ -1049,6 +1050,8 @@ function ThreadStatusWords({
       title={reason}
       className={cn(
         "min-w-0 truncate text-small text-muted-foreground",
+        // Beside a title in the page bar it stands 8 off it: the crumb's own 4, and 4 more.
+        "in-data-[slot=breadcrumb-item]:ms-1",
         className,
       )}
       {...props}

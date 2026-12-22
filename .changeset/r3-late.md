@@ -5,6 +5,21 @@
 
 🐛 **`TextEdit` keeps words its host couldn't save.** `onCommit` may return the save: `false`, a rejection or a throw leaves the text uncommitted, so the next blur, hide, unmount or `flush()` hands it over again, and a new `value` waits rather than replace it. An older answer never settles newer words. Returning nothing works as before. When the app keeps or drops refused words itself, it calls `markSaved()`.
 
+**One time in list rows.** `Inbox`, `VersionList`, `AgentPanel` and `PeopleStrip` read `RelativeTime`'s ladder (now · 5m · 3h · Yesterday · Mon · 15 Dec · 15 Dec 2025). `RelativeTime format="minimal"` now reads the same and is deprecated: drop it. For how long something has waited, use `Duration`.
+
+**What the app can delete**
+
+- `ThreadJumpToLatest` takes `atBottom` and `scrollToBottom` straight from `useStickToBottom`: no `data-active`, `inert`, `tabIndex`, position classes, `onClick` or `MessageScrollerProvider` of your own. It stands over a `ComposerDock` at any depth in it.
+- `ComposerDock` finds what scrolls it each time, so it needs no `key` when the thread moves between a panel and the page.
+- `ReviewBlock layout="list"` takes `barContainer`, the page's own column: the bar stands at that column's foot, last on the page, with no layout from you.
+
+**Smaller**
+
+- A toast never covers an open sheet's buttons, nor the discard question's: it stands above the sheet, or above its footer when there is no room.
+- `ThreadMessage` draws its actions with `ReplyRow`, and `ReplyRow`'s icons have tooltips. `ThreadStatusWords` stands 8px after the title in a breadcrumb.
+- `TableOfContents`: a long heading takes two lines before it is cut.
+- `DataList`: a phone list of files no longer scrolls sideways at 200% text, with its checkboxes shown.
+
 **Fixes from the batch's review**
 
 - `--shell-topbar-height` is the phone bar's 56px at phone width too, so a page sized by it no longer runs 8px long. `ShellColumnHeader` follows it. Setting the token still sets both.

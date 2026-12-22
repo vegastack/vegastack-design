@@ -693,7 +693,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.186.0",
-        "integrity": "sha256-okjw2AEyI4/Bxy01K30QAHcW/eUnr9Ma8DS4CJ6hvl8="
+        "integrity": "sha256-ZsQMMfkN3ABFsPTWQtuIhCj0LA2o8OWJcDcpIaFCZlI="
       }
     },
     {
@@ -2489,7 +2489,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.186.0",
-        "integrity": "sha256-mmBhNAXrJ5ggwg2xonHB3G4ZmPa4bH0fFV1hmznLgms="
+        "integrity": "sha256-5Ocpjwasu6AizgyseWJ41IO+Zeh2FayeCw+At1Nfdu8="
       }
     },
     {
@@ -2946,7 +2946,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.186.0",
-        "integrity": "sha256-CnWaDA3/ngSFA8ZMMZgv/H3pXm2WASR6MfdIQHkrqsU="
+        "integrity": "sha256-31ilsYnpfj0zgIF73xXs8pMHrFryVuyUZGiKnWAwVjQ="
       }
     },
     {
@@ -17799,7 +17799,7 @@
         "whenToUse": "Headings of a long document (TextEdit onOutlineChange, MarkdownView headingIds) as an “On this page” list or rail, with a trigger instance in the header below the rail's breakpoint.",
         "whenNotToUse": "App navigation between pages (Sidebar, NavigationMenu, Breadcrumb), or a folder hierarchy (FolderTree).",
         "version": "0.186.0",
-        "integrity": "sha256-2Sa5OUoLYfNlU2ZueHO0OrV6v+pI3rRNH2eQ9NX/KRE="
+        "integrity": "sha256-VKB7GllGsSDEuLV8zPx9ec0OpOmKQyoNUmh84cV4Bcw="
       }
     },
     {
@@ -18764,7 +18764,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.186.0",
-        "integrity": "sha256-H4YuLKCf0V/xJuJFAYhWeNPxdqrPa6T+vcqJzlmDvWs="
+        "integrity": "sha256-fp7tItF0wAHy5QfqcFC3PxOQ72w3OLX/w59FqODB8mQ="
       }
     },
     {
@@ -19985,7 +19985,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.186.0",
-        "integrity": "sha256-AFJvorIR6mPtECszgieJmBH+dDW5RPuyH2OxY2kWGds="
+        "integrity": "sha256-qDy+Jz5kmkxF88uVdLEBWxX4fepP0lESw0E6cCDcML8="
       }
     },
     {
@@ -20479,7 +20479,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.186.0",
-        "integrity": "sha256-oHlRIgjQOxoZb1c5dpc6MDc6f08pfCGyaAKImrAsmzk="
+        "integrity": "sha256-iwb9VRDX8TDxQVoepjtXxOOUM7OTugzwYcUG4hwBQHM="
       }
     },
     {
@@ -21720,7 +21720,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.186.0",
-        "integrity": "sha256-WVRtrQhI2hrsRmXlyviaRHi+Ycnd4l2MR663ORJTmdE="
+        "integrity": "sha256-0mXb1jrLlSgyn5e0of7dhaBXbcqUEcIDDHj4yaWuiZU="
       }
     },
     {
@@ -22633,7 +22633,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.186.0",
-        "integrity": "sha256-irGNvqLq6C4fNZpKfRvEOPhtn0v28Pk9oMDKDXOmokI="
+        "integrity": "sha256-oszoJ5w0mVqVIYVJtTZMW1TvfHzedXCSWsY4HCMh+fY="
       }
     },
     {
@@ -22698,7 +22698,6 @@
         "@vegastack/person-hover-card",
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/copy-button",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
@@ -22706,7 +22705,9 @@
         "@vegastack/tooltip",
         "@vegastack/date-time",
         "@vegastack/inline-chip",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/message-parts",
+        "@vegastack/use-stick-to-bottom"
       ],
       "files": [
         {
@@ -22719,7 +22720,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.187.0",
-        "integrity": "sha256-lsFMvH4a/mUnjvgXbci5IjlToTnVwERvJzIgbu8PZeY="
+        "integrity": "sha256-qdEniB+bH9g5WwwNzvfoqXffUr1XSVZcC4jrvExPPxE="
       }
     },
     {
@@ -22962,7 +22963,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-FMdqHYkmrY6/arvDbpul1DKqYfOpY6KLQekZ7I/LydM="
+        "integrity": "sha256-oacGXsc8SoNV3g8Mqj9/P9Mubzr4tc3/BnUWI+1Ijxk="
       }
     },
     {
@@ -23215,7 +23216,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.187.0",
-        "integrity": "sha256-3jU7pEuz6uWi9s/Yu3tWvpA+klyQrc/lvqRcZMhLahw="
+        "integrity": "sha256-nwTR28gxqSknsZCbRq1xKUwAL6nv/k5g2pZ4/4bRywU="
       }
     },
     {
@@ -23374,7 +23375,8 @@
         "@vegastack/copy-button",
         "@vegastack/dropdown-menu",
         "@vegastack/toggle",
-        "@vegastack/reactions"
+        "@vegastack/reactions",
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -23387,7 +23389,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.187.0",
-        "integrity": "sha256-FVJNRM7WFPsjMBYWzNIZOmimmJRCM415jGZLnYOJ0vU="
+        "integrity": "sha256-GNfaDOuEdk0JLvnNcXIacsDCTVhj2qWrb4FVho6Mnc4="
       }
     },
     {
@@ -27099,7 +27101,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.186.0",
-        "integrity": "sha256-fhU0HUZFyw4EjlfuRg7CAhnT+ShVcIhagUW4qi89oQg="
+        "integrity": "sha256-jaaKILL+5rme96Twp9K32DrHb+OImtTRo8Kp3LGNkbw="
       }
     },
     {

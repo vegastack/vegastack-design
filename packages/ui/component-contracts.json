@@ -11308,7 +11308,8 @@
         "Shift+Enter and code-block Enter break lines; up-arrow recall only in the empty box",
         "Paste, drop and Backspace route files and attachments to the host correctly",
         "A Send pressed while someone speaks goes only once the host says every word is in",
-        "Words said before the editor loads go with the message"
+        "Words said before the editor loads go with the message",
+        "The composer dock follows its scroller when it changes"
       ],
       "testFiles": [
         "packages/ui/registry/ui/composer.test.tsx",
@@ -12882,9 +12883,13 @@
         "@vegastack/design-tokens@^0.47.0"
       ],
       "invariants": [
-        "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token"
+        "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token",
+        "With useStickToBottom’s atBottom, Jump to latest is inert at the end and goes there when pressed"
       ],
-      "testFiles": ["packages/ui/registry/ui/thread-message.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/thread-message.test.tsx",
+        "packages/ui/registry/ui/use-stick-to-bottom.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -14270,7 +14275,8 @@
         "A failed row says why and retries on its own",
         "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row",
         "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading",
-        "while discarding, Discard spins and nothing else can be pressed"
+        "while discarding, Discard spins and nothing else can be pressed",
+        "With barContainer a list’s bar is last on the page, named by its list, and still confirms"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -20896,7 +20902,8 @@
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
         "Row activation fires exactly once and never from checkboxes, nested controls or the row menu",
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
-        "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row"
+        "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
+        "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown"
       ],
       "testFiles": ["packages/ui/registry/ui/data-list.test.tsx"],
       "coverage": {
@@ -51645,7 +51652,8 @@
         "Server and client renders print the same text so hydration never mismatches",
         "A stale request reference never drives the clock after hydration; refresh={false} freezes",
         "The shared clock keeps ticking after hydrating across a day boundary",
-        "“now” under a minute, then whole units rounded down: never “60m”"
+        "“now” under a minute, then whole units rounded down: never “60m”",
+        "The deprecated minimal format reads the ladder"
       ],
       "testFiles": ["packages/ui/registry/ui/relative-time.test.tsx"],
       "coverage": {
@@ -63951,7 +63959,8 @@
       "invariants": [
         "close, update and promise drive the same toast through its states",
         "Action, close and Undo each close their toast once and call back",
-        "The viewport is a polite live region before any toast; hidden toasts leave the tab order"
+        "The viewport is a polite live region before any toast; hidden toasts leave the tab order",
+        "On a phone a toast never covers an open sheet’s buttons or the discard question’s"
       ],
       "testFiles": ["packages/ui/registry/ui/toast.test.tsx"],
       "coverage": {

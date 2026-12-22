@@ -162,6 +162,36 @@ export function reviewBlockList(): ReactNode {
   );
 }
 
+/** A short list with more of the page under it: the bar is at the foot of the page's own column. */
+export function reviewBlockPageFoot(): ReactNode {
+  const [selected, setSelected] = useState<number[]>([0, 1]);
+  const [column, setColumn] = useState<HTMLElement | null>(null);
+  return (
+    <Wrapper className="block">
+      <div
+        ref={setColumn}
+        className="relative mx-auto flex h-120 w-full max-w-xl flex-col gap-6 overflow-y-auto"
+      >
+        <ReviewBlock
+          layout="list"
+          items={TO_CONFIRM.slice(0, 2)}
+          selected={selected}
+          onSelectedChange={setSelected}
+          onApply={noop}
+          onDiscard={noop}
+          applyLabel={`Confirm ${selected.length}`}
+          barContainer={column}
+        />
+        <section className="flex flex-col gap-2">
+          <h3 className="text-base font-semibold">From this recording</h3>
+          <p className="text-sm">Book the site visit with Halo</p>
+          <p className="text-sm">Share the banquet hall drawings</p>
+        </section>
+      </div>
+    </Wrapper>
+  );
+}
+
 const WITH_LOCKED: ReviewItem[] = [
   ...TO_CONFIRM.slice(0, 1),
   {

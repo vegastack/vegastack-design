@@ -449,6 +449,13 @@ export const PHONE_EDGE_CLASS =
   "@max-[30rem]/data-list:[&_tr>:first-child]:ps-0 @max-[30rem]/data-list:[&_tr>:last-child]:overflow-x-clip @max-[30rem]/data-list:[&_tr>:last-child]:pe-0 @max-[30rem]/data-list:[&_tbody>tr>:first-child]:before:start-0 @max-[30rem]/data-list:[&_tbody>tr>:last-child]:before:end-0";
 
 /**
+ * A file there never sets the table's width: its cell takes what the checkbox and the ⋯ leave, and the
+ * name shortens inside it, down to its extension at 200% text.
+ */
+export const PHONE_FILE_CLASS =
+  "@max-[30rem]/data-list:[&_td:has([data-slot=file-chip])]:w-full @max-[30rem]/data-list:[&_td:has([data-slot=file-chip])]:max-w-0";
+
+/**
  * A comfortable list's folded `line` there: up to two lines of running text, then an ellipsis. On one line four
  * values left each other a letter or two ("Y… · 1…"). A chip stays whole inside the text.
  */
