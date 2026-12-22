@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.183.0 sha256-6AvsFDAWLaUXa2Ojwh5ZmFrXkUlXoc/UiAlu3Jze4mk=
+// @vegastack searchable-select@0.184.1 sha256-MX3IFW7e3O4q57NWVYahba9O8l16zI8EdSUyqeFXyAs=
 
 "use client";
 
