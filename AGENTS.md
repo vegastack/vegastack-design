@@ -1,12 +1,14 @@
 # AGENTS.md — vegastack-design
 
-VegaStack's design system: shadcn `base-nova` (Base UI + Tailwind v4) with OKLCH semantic tokens, shipped as two public npm packages (`@vegastack/design`, `@vegastack/design-tokens`) and a private, Sigstore-signed shadcn registry at `design.vegastack.com/r/*`. This file holds the always-on rules and the map; `node tooling/agent-docs.mjs` (lint) holds its budget.
+VegaStack's design system: shadcn `base-nova` (Base UI + Tailwind v4) with OKLCH semantic tokens, shipped as two public npm packages (`@vegastack/design`, `@vegastack/design-tokens`) and a private, Sigstore-signed shadcn registry at `design.vegastack.com/r/*`.
 
 - **[`docs/RUNBOOK.md`](docs/RUNBOOK.md)**: how to change, check, review, release, deploy, recover and pull into an app. The one procedure document.
 - **[`docs/decisions.md`](docs/decisions.md)**: locked decisions, sanctioned dependency exceptions, the build rules with their rationale. Read the sections an area covers before touching it.
 - **Skills:** maintainer skills in `skills/internal/`, public ones authored in `packages/design/skills/`; each linked into `.claude/skills/` and `.agents/skills/` (`tooling/skill-lint.mjs` checks). A new top-level skills directory needs a Claude Code restart.
 
 Versions: ask, don't recall: `npm view @vegastack/design version` (consumers) and `node -p "require('./packages/design/package.json').version"` (this tree).
+
+New or changed app? Follow the [logo checklist](docs/connection-logos.md).
 
 ## Operator review policy
 
