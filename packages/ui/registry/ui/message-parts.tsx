@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.188.0 sha256-rmPFyxeynt2T/jZnC0VNQWxxfLN9qkU8fw9p8y1SDO8=
+// @vegastack message-parts@0.188.0 sha256-Hf/fsFFpTW4IMQUQg6H1ZeUGAnrLGPf1jT6wkFuGutw=
 
 "use client";
 
@@ -2215,7 +2215,7 @@ function MessageParts({
             // New blocks of prose fade in while the answer streams; code and tables appear as they
             // are, and nothing fades on a history load.
             streaming &&
-              "[&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:animate-in [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:duration-stream-word [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:fade-in-0",
+              "[&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:animate-in [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:duration-(--duration-stream-word) [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:fade-in-0",
             markdownProps?.className,
           )}
         >
