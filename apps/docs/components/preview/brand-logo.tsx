@@ -103,7 +103,7 @@ export function brandLogoFallback(): ReactNode {
 export function brandLogoSizes(): ReactNode {
   return (
     <Wrapper>
-      <BrandLogo brand="slack" size="sm" label="Slack" />
+      <BrandLogo brand="slack" size="sm" label="Slack" iconUrl={iconUrl} />
       <BrandLogo brand="slack" label="Slack" />
       <BrandLogo brand="github" size="sm" label="GitHub" />
       <BrandLogo brand="github" label="GitHub" />
