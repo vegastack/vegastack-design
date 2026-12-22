@@ -16,7 +16,7 @@
 **Smaller**
 
 - A toast never covers an open sheet's buttons, nor the discard question's: it stands above the sheet, or above its footer when there is no room.
-- `ThreadMessage` draws its actions with `ReplyRow`, and `ReplyRow`'s icons have tooltips. `ThreadStatusWords` stands 8px after the title in a breadcrumb.
+- `ThreadMessage` draws its actions with `ReplyRow`, and `ReplyRow`'s icons have tooltips. A message's copy button is named "Copy", as a reply's is. `ThreadStatusWords` stands 8px after the title in a breadcrumb.
 - `TableOfContents`: a long heading takes two lines before it is cut.
 - `DataList`: a phone list of files no longer scrolls sideways at 200% text, with its checkboxes shown.
 
