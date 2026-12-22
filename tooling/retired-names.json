@@ -233,6 +233,14 @@
         "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },
       {
+        "path": "packages/ui/registry/ui/connection-icon.test.tsx",
+        "why": "Tests the Microsoft Teams logo by its public connection key (ICO-11)."
+      },
+      {
+        "path": "packages/ui/registry/ui/logo.tsx",
+        "why": "Microsoft Teams is the name of the work service whose mark is displayed (ICO-11)."
+      },
+      {
         "path": "packages/ui/registry/ui/connection-icon.tsx",
         "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },

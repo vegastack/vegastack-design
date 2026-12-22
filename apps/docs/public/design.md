@@ -3874,8 +3874,11 @@ for brand glyphs — through `Icon` / `BrandIcon`. A brand named in a list or pi
 provider, a coding tool, a connected app) is a `BrandLogo`, the way integrations pages show one
 (ICO-11): the provider's official mark, unaltered, in its own colours and with its light or dark file,
 where its kit lets an app show it, loaded only where it is drawn; else the provider's own site icon
-through the host's favicon route; else its first letter. Each mark's source and licence clause open its
-own file (`registry/brand-marks/`), and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
+through the host's favicon route; else its first letter. In `Logo` and `ConnectionIcon`, Google
+Workspace, Gmail, Google Drive, Calendar and Contacts, Microsoft 365, Outlook and OneDrive never take
+the letter: while the logo loads or if it fails nothing is drawn, plate included, at the same size. Each mark's source and licence clause open its
+own file (`registry/brand-marks/`); Google's and Microsoft's are drawn, on web and phone, from a
+transparent PNG rendered from it. A sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
 `size-3.5`, `size-4`) sitting on the control tier that carries them; never pass `size`/`width`/
 `height` to a lucide component. Stroke 1.5–2px, always `currentColor`, so an icon inherits text
 colour and every state. Never inline an ad-hoc `<svg>` as an icon, and never mix icon libraries.

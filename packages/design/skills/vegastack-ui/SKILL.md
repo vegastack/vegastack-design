@@ -66,7 +66,9 @@ another part. A missing variant is a design-system change, not an app override.
   on thread surfaces, `thumbnail`). A glyph alone in the text colour is `FileGlyph`.
 - An app or company is `Logo`: `provider` for an integration's official mark (ICO-11), `domain` +
   `name` for a company (stored logo, then the favicon, then a monogram tile; the monogram shows
-  first, never a grey box).
+  first, never a grey box). Google, Gmail, Drive, Calendar, Contacts, Microsoft, Outlook and
+  OneDrive show only their own logo, with no monogram or blank plate until it loads; beside "Google
+  Workspace" or "Microsoft 365" use `provider="google"` or `"microsoft"`.
 - A person is `PersonAvatar` (`size` `2xs · xs · sm · md · default · lg · xl`; an agent passes its
   `face`); a group of people is `MembersStack`; a space or team mark is `PlaceIcon`; a project is
   `ProjectRing`; one place picker is `PlaceChip`. Round lucide people icons (`UserRound`) only.
