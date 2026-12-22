@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.183.0 sha256-09q3L/OX7K+dRegJZ9pbK2EOopfmFZJJrSf7NqyzTyQ=
+// @vegastack signed-out-frame@0.183.0 sha256-qNUOgLrWN6s+3Ur/TFeSn3M6dWHCpPrCnbbN+N+af88=
 
 "use client";
 
@@ -46,7 +46,7 @@ export interface SignedOutFrameProps extends React.ComponentPropsWithRef<"div"> 
  * `SignedOutFrame` — the wordmark, the page's panel and one drawing, for every page outside the app.
  *
  * @example
- * <SignedOutFrame moment={<SignedOutMoment art="sketch-door" line="Where your team and its agents work" />}>
+ * <SignedOutFrame moment={<SignedOutMoment art="sketch-door" line="Where people and agents work" />}>
  *   <SignedOutPanel title="Welcome back" greeting description="Sign in with your work email.">
  *     <SignInForm />
  *   </SignedOutPanel>

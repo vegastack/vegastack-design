@@ -87335,7 +87335,12 @@
       "status": "stable",
       "since": "0.184.0",
       "registryType": "registry:ui",
-      "engines": [],
+      "engines": [
+        {
+          "package": "input-otp",
+          "role": "one-time-password field state machine"
+        }
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",

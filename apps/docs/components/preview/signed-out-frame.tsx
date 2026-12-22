@@ -26,7 +26,7 @@ export function signedOutFrame(): ReactNode {
       moment={
         <SignedOutMoment
           art="sketch-door"
-          line="Where your team and its agents work"
+          line="Where people and agents work"
         />
       }
     >
@@ -123,7 +123,7 @@ export function signedOutFrameLoading(): ReactNode {
       moment={
         <SignedOutMoment
           art="sketch-door"
-          line="Where your team and its agents work"
+          line="Where people and agents work"
         />
       }
     >

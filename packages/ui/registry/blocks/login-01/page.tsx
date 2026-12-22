@@ -1,4 +1,4 @@
-// @vegastack login-01@0.183.0 sha256-2GAIjL/CA5Rm3D6ItsYtQD2ZlDjolIwHhWmguQCrD0U=
+// @vegastack login-01@0.183.0 sha256-f0zXNU8msBlgWFhA99cJ0pqePB8OjxpWesivyqNHqd0=
 
 import {
   SignedOutFrame,
@@ -25,7 +25,7 @@ export default function Page() {
       moment={
         <SignedOutMoment
           art="sketch-door"
-          line="Where your team and its agents work"
+          line="Where people and agents work"
         />
       }
     >

@@ -27372,7 +27372,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.183.0",
-        "integrity": "sha256-2GAIjL/CA5Rm3D6ItsYtQD2ZlDjolIwHhWmguQCrD0U="
+        "integrity": "sha256-f0zXNU8msBlgWFhA99cJ0pqePB8OjxpWesivyqNHqd0="
       }
     },
     {
@@ -29608,7 +29608,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.183.0",
-        "integrity": "sha256-09q3L/OX7K+dRegJZ9pbK2EOopfmFZJJrSf7NqyzTyQ="
+        "integrity": "sha256-qNUOgLrWN6s+3Ur/TFeSn3M6dWHCpPrCnbbN+N+af88="
       }
     },
     {

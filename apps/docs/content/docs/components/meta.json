@@ -114,6 +114,7 @@
     "scroll-area",
     "resizable",
     "shell",
+    "signed-out-frame",
     "top-bar",
     "peek",
     "record-layout",
