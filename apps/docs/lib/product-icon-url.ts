@@ -1,4 +1,4 @@
-// Current product artwork shown on Google Workspace, Google Play and Microsoft 365.
+// Current product artwork shown on Google Workspace, Google Contacts and Microsoft 365.
 // Corporate favicons can be identical across a provider's services.
 const icons = new Map([
   [
@@ -19,7 +19,7 @@ const icons = new Map([
   ],
   [
     "contacts.google.com",
-    "https://play-lh.googleusercontent.com/Ojx9mA-MvK6RMsiLR9RqNuXldBBlFLGCBakylruyouG9L4GDadjgO4-T9CpbHpo4N7Y7YshMkcgdtPH48YFgSw=s96",
+    "https://www.gstatic.com/images/branding/productlogos/contacts_2026/v1/192px.svg",
   ],
   [
     "outlook.office.com",

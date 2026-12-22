@@ -64,18 +64,21 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     },
     // The tokens build reads past its own package (R1 Codex tooling #8): the illustration sources and
-    // their generator (phone illustrations), the component contracts (contract.g.dart), the files
-    // the phone manifest copies in, and the design package's version and phone skill. Each is an
-    // input here, or a change to it replays a cached dist/ from before it.
+    // their generator (phone illustrations), the brand marks and theirs (phone logos), the component
+    // contracts (contract.g.dart), the files the phone manifest copies in, and the design package's
+    // version and phone skill. Each is an input here, or a change to it replays a cached dist/ from
+    // before it.
     "@vegastack/design-tokens#build": {
       "dependsOn": ["^build", "prepare:content"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tooling/contrast-check.mjs",
+        "$TURBO_ROOT$/tooling/gen-brand-marks.mjs",
         "$TURBO_ROOT$/tooling/gen-illustrations.mjs",
         "$TURBO_ROOT$/tooling/lib/**",
         "$TURBO_ROOT$/tooling/verify-theme-parity.mjs",
         "$TURBO_ROOT$/tooling/retired-names.json",
+        "$TURBO_ROOT$/packages/ui/registry/brand-marks/**",
         "$TURBO_ROOT$/packages/ui/registry/illustrations/**",
         "$TURBO_ROOT$/packages/ui/component-contracts.json",
         "$TURBO_ROOT$/apps/docs/public/schemas/chart-spec.v1.json",
