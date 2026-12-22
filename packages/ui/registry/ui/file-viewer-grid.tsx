@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-aJVcR21xVehiLwL3e+nT2/bT3zZZf6vrEBoeuPo4qFY=
+// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
 
 "use client";
 
@@ -248,7 +248,7 @@ function tablesSource({ tables }: GridTables): GridSource {
       name,
       rows: rows.length,
       columns: shaped[index]!.columns,
-      total: total === null ? null : total + 1,
+      total: total === null ? null : rows.length ? total + 1 : 0,
       blocks: Math.max(1, Math.ceil(rows.length / BLOCK_ROWS)),
     })),
     active: 0,
@@ -331,6 +331,24 @@ function measure(text: string, style: GridStyle): number {
   if (measured.size > 20_000) measured.clear();
   measured.set(key, width);
   return width;
+}
+
+let fontsLoaded = 0;
+/** Counts the times fonts finished loading: text measured before that is measured again. */
+function useFontsLoaded(): number {
+  return React.useSyncExternalStore(
+    React.useCallback((changed: () => void) => {
+      const loaded = () => {
+        measured.clear();
+        fontsLoaded += 1;
+        changed();
+      };
+      document.fonts.addEventListener("loadingdone", loaded);
+      return () => document.fonts.removeEventListener("loadingdone", loaded);
+    }, []),
+    () => fontsLoaded,
+    () => 0,
+  );
 }
 
 /**
@@ -912,6 +930,7 @@ export interface FileViewerGridProps {
 
 type Chosen = readonly [row: number, column: number];
 /** Where the reader was on a sheet, kept while the file is open. */
+/** Where a sheet was left, at 100%. */
 type Place = { top: number; left: number; chosen: Chosen | null };
 
 /** One sheet's parts, read once. */
@@ -957,6 +976,11 @@ export function FileViewerGrid({
     onErrorRef.current = onError;
   });
 
+  const onPartError = React.useCallback(
+    (error: unknown) => onErrorRef.current(error),
+    [],
+  );
+
   const partsOf = React.useCallback(
     (id: string) => {
       let known = parts.current.get(id);
@@ -990,12 +1014,12 @@ export function FileViewerGrid({
   }, [info.id, partsOf]);
 
   // The open sheet's tab, in view: a workbook can open on its fortieth.
-  const tabRef = React.useRef<HTMLElement | null>(null);
+  const tabRef = React.useRef<HTMLButtonElement | null>(null);
   React.useEffect(() => {
     tabRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [active]);
 
-  const count = (info.rows - source.heads).toLocaleString();
+  const count = Math.max(0, info.rows - source.heads).toLocaleString();
   const cut = info.total === null || info.total > info.rows;
   return (
     <div
@@ -1019,6 +1043,7 @@ export function FileViewerGrid({
           places={places.current}
           findRef={findRef}
           keysRef={keysRef}
+          onError={onPartError}
         />
       ) : (
         <div className="relative min-h-0 flex-1">{loading}</div>
@@ -1098,6 +1123,7 @@ function Sheet({
   places,
   findRef,
   keysRef,
+  onError,
 }: {
   info: GridSheetInfo;
   sheet: GridSheet;
@@ -1109,6 +1135,8 @@ function Sheet({
   places: Map<string, Place>;
   findRef: FileViewerGridProps["findRef"];
   keysRef: FileViewerGridProps["keysRef"];
+  /** Rows refused for good: the sheet can't go on. */
+  onError: (error: unknown) => void;
 }) {
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
   const place = places.get(info.id);
@@ -1116,8 +1144,8 @@ function Sheet({
     place?.chosen ?? null,
   );
   const [view, setView] = React.useState({
-    top: place?.top ?? 0,
-    left: place?.left ?? 0,
+    top: (place?.top ?? 0) * zoom,
+    left: (place?.left ?? 0) * zoom,
     width: 0,
     height: 0,
   });
@@ -1249,33 +1277,74 @@ function Sheet({
       read.then(
         (laid) => {
           parts.laid.set(number, laid);
-          redraw();
         },
         () => {
           parts.blocks.delete(number);
           parts.failed.add(number);
-          redraw();
         },
       );
       return read;
     },
     [parts, source, info.id, sheet.merges],
   );
+  // The blocks with a row on screen (hidden rows can put several between its first and last), and
+  // both ends of a merged cell that reaches into it.
+  const blocksOf = ({ from, to }: Lines): number[] =>
+    Array.from(
+      { length: Math.max(0, blockOf(to) - blockOf(from) + 1) },
+      (_, index) => blockOf(from) + index,
+    ).filter((number) => {
+      const top = Math.max(from, (number - 1) * BLOCK_ROWS);
+      const end = Math.min(to + 1, number * BLOCK_ROWS);
+      return rows.starts[end]! > rows.starts[top]!;
+    });
   const wanted = [
     ...new Set([
-      ...(frozenRows ? [1] : []),
-      blockOf(nearRows.from),
-      blockOf(nearRows.to),
+      ...(frozenRows ? blocksOf({ from: 0, to: frozenRows - 1 }) : []),
+      ...blocksOf(nearRows),
+      ...sheet.merges.flatMap(([top, , bottom]) =>
+        top <= nearRows.to && bottom >= nearRows.from
+          ? [blockOf(top), blockOf(bottom)]
+          : [],
+      ),
       ...(chosen ? [blockOf(chosen[0])] : []),
     ]),
   ].filter((number) => number <= info.blocks);
   const wantedKey = wanted.join();
+  // Rows find couldn't read, and how often they were asked for again.
+  const [unread, setUnread] = React.useState<readonly number[]>([]);
+  const [tries, setTries] = React.useState(0);
   React.useEffect(() => {
     if (!view.height) return;
-    for (const number of wantedKey.split(",").map(Number))
-      if (!parts.failed.has(number)) load(number).catch(() => {});
-  }, [wantedKey, load, parts, view.height]);
-  const missing = wanted.filter((number) => parts.failed.has(number));
+    let gone = false;
+    for (const number of wantedKey.split(",").filter(Boolean).map(Number)) {
+      if (parts.laid.has(number) || parts.failed.has(number)) continue;
+      // Drawn by the sheet on screen now, whoever asked for the rows first.
+      load(number).then(
+        () => !gone && redraw(),
+        (error: unknown) => {
+          if (gone) return;
+          // The copy was made afresh, or the file is closed to the reader now.
+          if (/^HTTP 4/.test((error as Error).message)) onError(error);
+          else redraw();
+        },
+      );
+    }
+    return () => {
+      gone = true;
+    };
+  }, [wantedKey, load, parts, view.height, tries, onError]);
+  const missing = [
+    ...new Set([
+      ...wanted.filter((number) => parts.failed.has(number)),
+      ...unread,
+    ]),
+  ];
+  const readAgain = () => {
+    for (const number of missing) parts.failed.delete(number);
+    setUnread([]);
+    setTries((n) => n + 1);
+  };
 
   // ── Moving ──
   const mergeAt = React.useCallback(
@@ -1395,7 +1464,12 @@ function Sheet({
     pressRef.current = press;
   });
   React.useEffect(() => {
-    keysRef.current = (key) => key !== "Escape" && pressRef.current(key);
+    keysRef.current = (key) => {
+      if (key === "Escape" || !pressRef.current(key)) return false;
+      // The keys, and Copy, are the sheet's from here.
+      scrollerRef.current?.focus({ preventScroll: true });
+      return true;
+    };
     return () => {
       keysRef.current = null;
     };
@@ -1405,14 +1479,18 @@ function Sheet({
   React.useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el || !place) return;
-    el.scrollTop = place.top;
-    el.scrollLeft = sheet.rtl ? -place.left : place.left;
+    el.scrollTop = place.top * zoom;
+    el.scrollLeft = (sheet.rtl ? -place.left : place.left) * zoom;
     // Once, as the sheet opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   React.useEffect(() => {
-    places.set(info.id, { top: view.top, left: view.left, chosen });
-  }, [places, info.id, view.top, view.left, chosen]);
+    places.set(info.id, {
+      top: view.top / zoom,
+      left: view.left / zoom,
+      chosen,
+    });
+  }, [places, info.id, view.top, view.left, zoom, chosen]);
   // A zoom keeps the same cell at the top.
   const zoomed = React.useRef(zoom);
   React.useLayoutEffect(() => {
@@ -1425,7 +1503,11 @@ function Sheet({
     look();
   }, [zoom, look]);
 
-  // ── Find: one match a cell, in the sheet on screen ──
+  // ── Find: one match a cell, in the sheet on screen; hidden rows and columns have none ──
+  const axes = React.useRef({ rows, columns });
+  React.useEffect(() => {
+    axes.current = { rows, columns };
+  });
   const search = React.useCallback(
     (
       query: string,
@@ -1434,26 +1516,36 @@ function Sheet({
     ) => {
       void (async () => {
         const matches: FileMatch[] = [];
+        const lost: number[] = [];
+        setUnread([]);
         for (let number = 1; number <= info.blocks; number++) {
           // sequential: in reading order, and a match on the first thousand rows shows at once.
           const laid = await load(number).catch(() => null);
           if (signal.aborted) return;
+          if (!laid) lost.push(number);
+          const { rows, columns } = axes.current;
           const before = matches.length;
-          for (const [row, cells] of laid?.cells ?? [])
+          for (const [row, cells] of laid?.cells ?? []) {
+            if (!sizeOf(rows, row)) continue;
             for (const [column, text] of cells) {
+              if (!sizeOf(columns, column)) continue;
               if (matches.length >= MAX_MATCHES) break;
               const inCell: FileMatch[] = [];
               addMatches(text, query, row, inCell);
               if (inCell.length)
                 matches.push({ at: row, start: column, end: column });
             }
+          }
           if (matches.length >= MAX_MATCHES) break;
           if (matches.length > before) report(matches, false);
         }
+        setUnread(lost);
         report(matches, true);
       })();
     },
-    [info.blocks, load],
+    // A search is run again once the rows it couldn't read are asked for again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [info.blocks, load, tries],
   );
   const find = useFileFind(search, () => nearRows.from);
   const { show: openFind } = find;
@@ -1507,7 +1599,9 @@ function Sheet({
       <CellLine chosen={chosen} cell={cell} above={above} />
     ) : null;
 
+  const fonts = useFontsLoaded();
   const pane = (near: Lines, across: Lines, x: number, y: number) => ({
+    fonts,
     near,
     across,
     x,
@@ -1562,7 +1656,7 @@ function Sheet({
             event.clipboardData.setData("text/plain", cell[1]);
             event.preventDefault();
           }}
-          className="relative grid size-full overflow-auto overscroll-contain bg-white text-black select-text focus-visible:-outline-offset-2"
+          className="relative isolate grid size-full overflow-auto overscroll-contain bg-white text-black select-text focus-visible:-outline-offset-2"
           style={{
             gridTemplateColumns: headWidth + totalWidth * zoom,
             gridTemplateRows: headHeight + totalHeight * zoom,
@@ -1702,7 +1796,7 @@ function Sheet({
             <Button
               size="sm"
               className="pointer-coarse:h-11"
-              onClick={() => missing.forEach((n) => load(n).catch(() => {}))}
+              onClick={readAgain}
             >
               Try again
             </Button>
@@ -1875,6 +1969,7 @@ function Pane({
   columns,
   sheet,
   zoom,
+  fonts,
   laidOf,
   chosen,
   matches,
@@ -1890,6 +1985,8 @@ function Pane({
   columns: Axis;
   sheet: GridSheet;
   zoom: number;
+  /** Text drawn before its font loaded is drawn again (`useFontsLoaded`). */
+  fonts: number;
   laidOf: (row: number) => Laid | undefined;
   chosen: Chosen | null;
   matches: readonly FileMatch[];
@@ -1962,7 +2059,7 @@ function Pane({
       ) : null}
       {linesOf(near, rows).map((row) => (
         <GridRow
-          key={row}
+          key={`${fonts}-${row}`}
           row={row}
           laid={laidOf(row)}
           columns={across}

@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.188.0 sha256-ODr6MrmUE6GpaSZma7/6E01Ps/zHAzK9AdunIlU9oNM=
+// @vegastack deck-preview@0.188.0 sha256-QrN8XIkbWsU2iy2SpowEmBshvYwKniPoim3B3/sMXC4=
 
 "use client";
 
@@ -412,7 +412,7 @@ export function DeckPresenter({
           <div
             data-slot="deck-presenter-bar"
             data-resting={resting ? "" : undefined}
-            className="absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] mx-auto flex w-fit items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm transition-opacity duration-state ease-standard data-resting:not-has-focus-visible:opacity-0"
+            className="absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] mx-auto flex w-fit items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm transition-opacity duration-state ease-standard data-resting:not-has-focus-visible:pointer-events-none data-resting:not-has-focus-visible:opacity-0"
           >
             <Button
               variant="ghost"

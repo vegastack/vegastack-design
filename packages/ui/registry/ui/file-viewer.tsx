@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-aJVcR21xVehiLwL3e+nT2/bT3zZZf6vrEBoeuPo4qFY=
+// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
 
 "use client";
 
@@ -197,7 +197,12 @@ export type FileViewerPreview =
  */
 export function fileViewerItemOf(
   part: FilePartLike,
-  options: { id?: string; size?: number | null; downloadHref?: string } = {},
+  options: {
+    id?: string;
+    size?: number | null;
+    viewSrc?: string | null;
+    downloadHref?: string;
+  } = {},
 ): FileViewerItem {
   const name = fileNameOf(part);
   const pdf = fileKindOf(part.mediaType, name) === "pdf";
@@ -208,6 +213,7 @@ export function fileViewerItemOf(
     size: options.size ?? null,
     src: part.url,
     pdfSrc: pdf ? part.url : null,
+    viewSrc: options.viewSrc ?? null,
     downloadHref: options.downloadHref ?? part.url,
   };
 }
@@ -594,7 +600,8 @@ const counted = (count: number, one: string) =>
  * inside, CRLF or LF rows, a leading byte-order mark, and the delimiter: the one given, else the one
  * an Excel `sep=;` first line names (that line is dropped), else the one of `,`, `;`, a tab and `|`
  * that splits the first lines most evenly. Blank lines are skipped. Stops after `maxRows` rows and
- * reports whether more followed.
+ * reports whether more followed. `cut`: the text is the start of a longer file, so a last row still
+ * inside its quotes is left out.
  *
  * @example
  * parseCsv('name,notes\n"Ada","said ""hi"", twice"');
@@ -605,7 +612,8 @@ export function parseCsv(
   {
     delimiter,
     maxRows = Number.POSITIVE_INFINITY,
-  }: { delimiter?: string; maxRows?: number } = {},
+    cut = false,
+  }: { delimiter?: string; maxRows?: number; cut?: boolean } = {},
 ): { rows: string[][]; truncated: boolean } {
   let source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const named = delimiter
@@ -660,6 +668,7 @@ export function parseCsv(
       i++;
     }
   }
+  if (cut && quoted) return { rows, truncated: true };
   if (field !== "" || row.length > 0 || fieldStarted) endRow();
   if (rows.length > maxRows)
     return { rows: rows.slice(0, maxRows), truncated: true };
@@ -902,7 +911,11 @@ async function readPreview(
   });
   if (kind === "table") {
     const tab = /\.tsv$/i.test(item.name) ? "\t" : undefined;
-    const parsed = parseCsv(text, { delimiter: tab, maxRows: TABLE_ROWS + 1 });
+    const parsed = parseCsv(text, {
+      delimiter: tab,
+      maxRows: TABLE_ROWS + 1,
+      cut: truncated,
+    });
     return {
       kind: "table",
       rows: parsed.rows,
@@ -2146,7 +2159,8 @@ export function FileViewer({
     facts?: string | null;
     slides?: readonly DeckSlide[];
   } | null>(null);
-  const settled = item && resolved?.id === item.id ? resolved : null;
+  const settled =
+    item && resolved?.id === item.id && !failed.has(item.id) ? resolved : null;
   const kind: Kind = settled ? settled.kind : baseKind;
   const slides = settled?.slides?.length ? settled.slides : null;
   const itemId = item?.id;
@@ -2302,9 +2316,17 @@ export function FileViewer({
   }, [open, current, items]);
 
   const onKey = (event: React.KeyboardEvent | KeyboardEvent, host: Element) => {
+    const target = event.target as HTMLElement;
+    // Keys that belong to a control of their own — the rail's tabs and panels, a header menu, a
+    // listbox, Present — never page the files (React events bubble through portals, so the rail
+    // sheet and the menus count too).
+    const elsewhere = target.closest(
+      "[data-slot=file-viewer-rail], [data-slot=file-viewer-rail-sheet], [role=menu], [role=dialog]:not([data-slot=file-viewer])",
+    );
     // A stage with its own words finds in them; anywhere else the browser's find opens.
     if (
       findRef.current &&
+      !elsewhere &&
       !event.defaultPrevented &&
       (event.metaKey || event.ctrlKey) &&
       !event.altKey &&
@@ -2322,14 +2344,10 @@ export function FileViewer({
       event.metaKey
     )
       return;
-    const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, [contenteditable='true']")) return;
-    // Keys that belong to a control of their own — the rail's tabs and panels, a header menu, a
-    // listbox — never page the files (React events bubble through portals, so the rail sheet and
-    // the menus count too).
     if (
+      elsewhere ||
       target.closest(
-        "[data-slot=file-viewer-rail], [data-slot=file-viewer-rail-sheet], [role=menu], [role=tablist], [role=listbox], [role=dialog]:not([data-slot=file-viewer])",
+        "input, textarea, [contenteditable='true'], [role=tablist], [role=listbox]",
       )
     )
       return;
@@ -2342,6 +2360,13 @@ export function FileViewer({
       event.key.startsWith("Arrow") &&
       target.scrollWidth > target.clientWidth &&
       /auto|scroll/.test(getComputedStyle(target).overflowX)
+    )
+      return;
+    // As does one taller than its view: a slide's long notes, a slide zoomed in on.
+    if (
+      /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key) &&
+      target.scrollHeight > target.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(target).overflowY)
     )
       return;
     // A deck's slides and a sheet's chosen cell move before the files page.
@@ -2572,6 +2597,8 @@ export function FileViewer({
     kind === "workbook" ||
     kind === "table" ||
     (baseKind === "office" && !settled);
+  // Pages scroll under a finger, with no swipe to the next file: a touch screen pages up here too.
+  const pagesByTouch = !pagesInHeader && (kind === "word" || kind === "pdf");
 
   const frame = (
     <>
@@ -2620,10 +2647,13 @@ export function FileViewer({
               {current + 1} of {count}
             </span>
           ) : null}
-          {pagesInHeader && count > 1 ? (
+          {(pagesInHeader || pagesByTouch) && count > 1 ? (
             <span
               data-slot="file-viewer-paging"
-              className="flex shrink-0 items-center self-center"
+              className={cn(
+                "flex shrink-0 items-center self-center",
+                pagesByTouch && "pointer-fine:hidden",
+              )}
             >
               <Button
                 variant="ghost"

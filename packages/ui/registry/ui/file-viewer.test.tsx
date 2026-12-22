@@ -288,6 +288,8 @@ describe("parseCsv", () => {
       truncated: true,
     });
     expect(parseCsv("h\n1\n", { maxRows: 2 }).truncated).toBe(false);
+    // The start of a longer file, cut inside a quoted cell: half a row isn't a row.
+    expect(parseCsv('h,n\n1,"a\nb', { cut: true }).rows).toEqual([["h", "n"]]);
   });
 });
 

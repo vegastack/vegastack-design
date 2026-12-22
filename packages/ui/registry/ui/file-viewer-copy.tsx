@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-aJVcR21xVehiLwL3e+nT2/bT3zZZf6vrEBoeuPo4qFY=
+// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
 
 "use client";
 
@@ -30,7 +30,8 @@ export type FileCopyInfo =
       pages: number;
       /** Slides the deck hides: counted, not shown. */
       hidden: number;
-      titles: readonly string[];
+      /** Each slide's title, for the strip and Present. */
+      titles?: readonly string[];
       /** Left out where the reader may not have them (a public link). */
       notes?: readonly string[];
     }
@@ -62,6 +63,7 @@ const LazyGrid = React.lazy(() =>
   })),
 );
 
+const NO_TITLES: readonly string[] = [];
 const SECOND = 1_000;
 /** How long after `waited` to ask again; null once it is no use asking. */
 function pause(waited: number): number | null {
@@ -231,7 +233,7 @@ export function FileViewerCopy({
           key={asked}
           {...shared}
           src={`${viewSrc}/${stem}.pdf`}
-          titles={info.titles}
+          titles={info.titles ?? NO_TITLES}
           notes={info.notes}
           startAt={startAt}
           keysRef={keysRef}
