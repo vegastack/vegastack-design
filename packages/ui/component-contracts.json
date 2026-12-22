@@ -59635,7 +59635,10 @@
           "cssVariables": ["--settings-matrix-columns"]
         }
       },
-      "testFiles": ["packages/ui/registry/ui/settings-row.test.tsx"]
+      "testFiles": ["packages/ui/registry/ui/settings-row.test.tsx"],
+      "invariants": [
+        "A row that is the host's own link keeps its href and the description the host gave it"
+      ]
     },
     {
       "phone": "AppSettingsSection",
