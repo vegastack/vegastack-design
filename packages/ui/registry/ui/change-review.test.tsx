@@ -57,7 +57,7 @@ test("an answer names its row and its value; a new row shows none picked; a held
   expect(document.activeElement).toBe(update.element());
 });
 
-test("a typed value commits once, on blur or Enter; a number that isn't one never does", async () => {
+test("a typed value commits once, on blur or Enter; one that isn't a number is sent too, and says so", async () => {
   const onFieldChange = vi.fn();
   function Host() {
     const [value, setValue] = React.useState<string | null>("80");
@@ -88,8 +88,10 @@ test("a typed value commits once, on blur or Enter; a number that isn't one neve
   expect(onFieldChange.mock.calls).toEqual([["cri", "90"]]);
   await field.fill("ninety");
   await userEvent.keyboard("{Enter}");
-  expect(onFieldChange).toHaveBeenCalledTimes(1);
+  // The host decides what it does with it; the review never shows text the host doesn't have.
+  expect(onFieldChange).toHaveBeenLastCalledWith("cri", "ninety");
   await expect.element(screen.getByText("Enter a number")).toBeInTheDocument();
+  await expect.element(field).toHaveValue("ninety");
   await field.fill("");
   await userEvent.keyboard("{Enter}");
   expect(onFieldChange).toHaveBeenLastCalledWith("cri", null);
@@ -185,4 +187,69 @@ test("600 rows mount a page at a time, and an answer re-renders its own row only
   const scroller = screen.container.firstElementChild as HTMLElement;
   scroller.scrollTop = scroller.scrollHeight;
   await expect.poll(() => rows().length).toBeGreaterThan(mounted);
+});
+
+test("a value typed and left while the review is held is sent when the hold ends", async () => {
+  const onFieldChange = vi.fn();
+  const review = (held: boolean) => (
+    <>
+      <ChangeReview
+        held={held}
+        onFieldChange={onFieldChange}
+        tabs={[
+          tab("changing", "Changing", [
+            {
+              id: "cri",
+              title: "CRI",
+              field: { kind: "number", label: "CRI", value: "80" },
+            },
+          ]),
+        ]}
+      />
+      <button type="button">Elsewhere</button>
+    </>
+  );
+  const screen = await render(review(false));
+  const field = screen.getByRole("textbox", { name: "CRI" });
+  await field.fill("95");
+  await screen.rerender(review(true));
+  (field.element() as HTMLElement).blur();
+  expect(onFieldChange).not.toHaveBeenCalled();
+  await screen.rerender(review(false));
+  await vi.waitFor(() =>
+    expect(onFieldChange.mock.calls).toEqual([["cri", "95"]]),
+  );
+});
+
+test("answering in a tab keeps it: a row landing in an earlier tab doesn't take the review there", async () => {
+  function Host() {
+    const [moved, setMoved] = React.useState(false);
+    const rows = (ids: string[]): ChangeReviewRow[] =>
+      ids.map((id) => ({
+        id,
+        title: `Row ${id}`,
+        answers: ANSWERS,
+        value: null,
+      }));
+    return (
+      <ChangeReview
+        onAnswer={() => setMoved(true)}
+        tabs={[
+          tab("changing", "Changing", rows(moved ? ["a"] : [])),
+          tab("outdated", "Outdated", rows(moved ? ["b"] : ["a", "b"])),
+        ]}
+      />
+    );
+  }
+  const screen = await render(<Host />);
+  await screen
+    .getByRole("group", { name: "Row a" })
+    .getByRole("button", { name: "Update" })
+    .click();
+  await expect
+    .element(screen.getByRole("tab", { name: "Changing · 1" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("tab", { name: "Outdated · 1" }))
+    .toHaveAttribute("aria-selected", "true");
 });

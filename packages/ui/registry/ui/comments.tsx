@@ -1,4 +1,4 @@
-// @vegastack comments@0.183.0 sha256-rJvsfkt6iQO3/L7ETDkku9a+A2Y2Z31dguIPWpSYY18=
+// @vegastack comments@0.183.0 sha256-U8ReoRE6HOY9fMn18amxuJpn3TJD9uJgHVnDzcv4tDY=
 
 "use client";
 
@@ -2588,7 +2588,9 @@ export function CommentThread({
   }
   const repliesFolded =
     foldReplies && !repliesOpen && !collapsed && thread.replies.length > 0;
-  // `compact`: the reply row opens on demand; a restored draft keeps it open.
+  // `compact`: the reply row opens on demand; a restored draft keeps it open. Being in the box or
+  // leaving text in it counts as open in either density, so a thread that turns compact (a newer
+  // update above it) keeps the reply being written.
   const [replyOpen, setReplyOpen] = React.useState(
     () => !!composer?.defaultValue?.trim(),
   );
@@ -2802,6 +2804,21 @@ export function CommentThread({
       }}
     />
   ) : null;
+  // An agent at work, or one that couldn't finish, never hides in the fold.
+  const workingRow = working ? (
+    <li
+      data-slot="comment-thread-working"
+      className={
+        plain
+          ? "[&_[data-slot=comment-working-row]]:px-0 [&_[data-slot=comment-working-row]]:py-0"
+          : shown.length > 0 && !repliesFolded
+            ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
+            : "border-t border-border/50"
+      }
+    >
+      {working}
+    </li>
+  ) : null;
   const hasRepliesColumn =
     shown.length > 0 || hiddenCount > 0 || !!onHideReplies || !!working;
   const repliesRows = (
@@ -2818,20 +2835,7 @@ export function CommentThread({
         </RepliesToggle>
       ) : null}
       {shown.map((comment, i) => item(comment, false, i > 0))}
-      {working ? (
-        <li
-          data-slot="comment-thread-working"
-          className={
-            plain
-              ? "[&_[data-slot=comment-working-row]]:px-0 [&_[data-slot=comment-working-row]]:py-0"
-              : shown.length > 0
-                ? "relative before:absolute before:start-11 before:end-0 before:top-0 before:h-px before:bg-border/50"
-                : "border-t border-border/50"
-          }
-        >
-          {working}
-        </li>
-      ) : null}
+      {workingRow}
     </>
   );
 
@@ -2940,7 +2944,16 @@ export function CommentThread({
             {item(root, true)}
             {plain ? (
               repliesFolded ? (
-                <li className="ps-8">{repliesFold}</li>
+                <>
+                  <li className="ps-8">{repliesFold}</li>
+                  {workingRow ? (
+                    <li className="mt-3 ps-8">
+                      <ul className="border-s border-border/70 ps-4">
+                        {workingRow}
+                      </ul>
+                    </li>
+                  ) : null}
+                </>
               ) : hasRepliesColumn ? (
                 <li className="mt-3 ps-8">
                   <ul
@@ -2953,7 +2966,10 @@ export function CommentThread({
                 </li>
               ) : null
             ) : repliesFolded ? (
-              <li className="px-3 pb-2">{repliesFold}</li>
+              <>
+                <li className="px-3 pb-2">{repliesFold}</li>
+                {workingRow}
+              </>
             ) : (
               repliesRows
             )}
@@ -2971,16 +2987,13 @@ export function CommentThread({
               ? "ms-8 mt-3 rounded-control border border-border/70 px-3 py-1.5"
               : "border-t border-border/50 px-4 py-3",
           )}
-          onBlur={
-            compact
-              ? (event) => {
-                  const next = event.relatedTarget as Node | null;
-                  if (!next || event.currentTarget.contains(next) || !idle)
-                    return;
-                  closeReply(false);
-                }
-              : undefined
-          }
+          onFocus={() => setReplyOpen(true)}
+          onBlur={(event) => {
+            const next = event.relatedTarget as Node | null;
+            if (!next || event.currentTarget.contains(next) || !idle) return;
+            if (compact) closeReply(false);
+            else setReplyOpen(false);
+          }}
           onKeyDown={
             compact
               ? (event) => {
@@ -3186,6 +3199,19 @@ export function useCommentDayDividers(
  * CommentList
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * The last items a list had, while it fetches them again with none to show: they stay mounted under
+ * the skeleton, so an edit or a reply being written in one is still there when they come back.
+ */
+function useLastWhileLoading<T extends readonly unknown[]>(
+  items: T,
+  loading: boolean,
+): T {
+  const last = React.useRef(items);
+  if (items.length > 0 || !loading) last.current = items;
+  return last.current;
+}
+
 /** The order `CommentList` shows comments in. */
 export type CommentOrder = "oldest" | "newest";
 
@@ -3201,7 +3227,11 @@ export interface CommentListProps {
   order?: CommentOrder;
   /** Called from the header's "Oldest first" / "Newest first" toggle; the toggle shows when set. @default undefined */
   onOrderChange?: (order: CommentOrder) => void;
-  /** Show the skeleton instead of the list. @default false */
+  /**
+   * The comments are loading: the skeleton shows while there are none. Comments already here stay,
+   * and so do the composer and anything being written.
+   * @default false
+   */
   loading?: boolean;
   /** Older comments exist: they load as their edge scrolls into view. @default false */
   hasEarlier?: boolean;
@@ -3340,7 +3370,9 @@ export function CommentList({
   const headingId = React.useId();
   const total = count ?? comments.length;
   const empty = comments.length === 0;
-  const shown = order === "newest" ? [...comments].reverse() : comments;
+  const firstLoad = loading && empty;
+  const kept = useLastWhileLoading(comments, loading);
+  const shown = order === "newest" ? [...kept].reverse() : kept;
   const dividers = useCommentDayDividers(
     shown.map((c) => c.createdAt),
     now,
@@ -3372,20 +3404,20 @@ export function CommentList({
         skeleton={<Skeleton className="h-16 w-full rounded-card" />}
       />
     ) : null;
-  const composerShown = composer && !loading ? composer : null;
 
   return (
     <section
       data-slot="comment-list"
       data-guest={guest ? "" : undefined}
       aria-labelledby={headingId}
+      aria-busy={loading || undefined}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       <CommentListHeader
         headingId={headingId}
         title={title}
-        count={loading ? 0 : total}
-        order={onOrderChange && !loading && !empty ? order : undefined}
+        count={firstLoad ? 0 : total}
+        order={onOrderChange && !empty ? order : undefined}
         onOrderChange={onOrderChange}
       />
       {/* One composer instance, keyed, moves between the end (oldest first) and the top (newest
@@ -3393,24 +3425,23 @@ export function CommentList({
       {(order === "newest" ? ["composer", "list"] : ["list", "composer"]).map(
         (part) =>
           part === "composer" ? (
-            <React.Fragment key="composer">{composerShown}</React.Fragment>
+            <React.Fragment key="composer">{composer}</React.Fragment>
           ) : (
             <React.Fragment key="list">
-              {loading ? (
-                <CommentListSkeleton />
-              ) : empty ? (
-                emptyText ? (
-                  <p
-                    data-slot="comment-list-empty"
-                    className="text-sm text-muted-foreground"
-                  >
-                    {emptyText}
-                  </p>
-                ) : null
-              ) : (
+              {firstLoad ? (
+                <CommentListSkeleton composer={false} />
+              ) : empty && emptyText ? (
+                <p
+                  data-slot="comment-list-empty"
+                  className="text-sm text-muted-foreground"
+                >
+                  {emptyText}
+                </p>
+              ) : null}
+              {shown.length > 0 ? (
                 <>
-                  {order === "oldest" ? loadEarlier : null}
-                  <ul className="flex flex-col gap-3">
+                  {order === "oldest" && !empty ? loadEarlier : null}
+                  <ul hidden={empty} className="flex flex-col gap-3">
                     {shown.map((comment, i) => (
                       <React.Fragment key={comment.id}>
                         {dayDividers && dividers[i] ? (
@@ -3451,9 +3482,9 @@ export function CommentList({
                       </React.Fragment>
                     ))}
                   </ul>
-                  {order === "newest" ? loadEarlier : null}
+                  {order === "newest" && !empty ? loadEarlier : null}
                 </>
-              )}
+              ) : null}
             </React.Fragment>
           ),
       )}
@@ -3591,7 +3622,11 @@ export interface CommentStreamProps extends Omit<
     | ((threadId: string) => CommentThreadProps["composer"]);
   /** Where a new comment is written, under the stream (`CommentComposer`). @default undefined */
   composer?: React.ReactNode;
-  /** The stream is loading: its skeleton shows in its shape. @default false */
+  /**
+   * The stream is loading: its skeleton shows in its shape while there are no entries. Entries
+   * already here stay, and so do the composer and any reply being written.
+   * @default false
+   */
   loading?: boolean;
   /** Older entries exist: they load as the top scrolls into view. @default false */
   hasEarlier?: boolean;
@@ -3652,11 +3687,19 @@ export function CommentStream({
   className,
   ...thread
 }: CommentStreamProps) {
-  const shown = entries.filter(
+  const kept = useLastWhileLoading(entries, loading);
+  const firstLoad = loading && entries.length === 0;
+  const shown = kept.filter(
     (entry) =>
       filter === "all" ||
       (filter === "comments") === (entry.type === "comment"),
   );
+  const nothing = entries.length === 0 || shown.length === 0;
+  // Threads once shown stay mounted under Changes, hidden, so the reply being written in one is
+  // there again on the way back.
+  const [threadsShown, setThreadsShown] = React.useState(filter !== "changes");
+  if (!threadsShown && filter !== "changes") setThreadsShown(true);
+  const mounted = filter === "changes" && threadsShown ? kept : shown;
   const dividers = useCommentDayDividers(shown.map(entryDate), now);
   React.useEffect(() => {
     if (!highlightedId || loading) return;
@@ -3670,6 +3713,7 @@ export function CommentStream({
       data-slot="comment-stream"
       data-filter={filter}
       aria-label={label}
+      aria-busy={loading || undefined}
       className={cn("flex min-w-0 flex-col gap-5", className)}
     >
       {onFilterChange ? (
@@ -3692,9 +3736,9 @@ export function CommentStream({
           ))}
         </ToggleGroup>
       ) : null}
-      {loading ? (
+      {firstLoad ? (
         <CommentStreamSkeleton />
-      ) : shown.length === 0 ? (
+      ) : nothing ? (
         <p
           data-slot="comment-stream-empty"
           className="text-sm text-muted-foreground"
@@ -3702,9 +3746,10 @@ export function CommentStream({
           {emptyText ??
             (filter === "changes" ? "No changes yet" : "No comments yet")}
         </p>
-      ) : (
-        <div className="flex min-w-0 flex-col">
-          {hasEarlier && onLoadEarlier ? (
+      ) : null}
+      {mounted.length > 0 ? (
+        <div hidden={nothing} className="flex min-w-0 flex-col">
+          {!nothing && hasEarlier && onLoadEarlier ? (
             <LoadMore
               hasMore
               loading={loadingEarlier}
@@ -3714,7 +3759,8 @@ export function CommentStream({
             />
           ) : null}
           <ul className="flex min-w-0 flex-col">
-            {shown.map((entry, i) => {
+            {mounted.map((entry) => {
+              const i = shown.indexOf(entry);
               const before = shown[i - 1];
               // Under a day label an entry says its clock time; the day is said once.
               const day = dividers[i] ? (
@@ -3729,7 +3775,7 @@ export function CommentStream({
                 return (
                   <li
                     key={`change-${entry.id}`}
-                    className={run ? "mt-0.5" : "not-first:mt-5"}
+                    className={i === 0 ? undefined : run ? "mt-0.5" : "mt-5"}
                   >
                     {day}
                     <div
@@ -3758,7 +3804,11 @@ export function CommentStream({
               }
               const { id } = entry.thread;
               return (
-                <li key={`comment-${id}`} className="not-first:mt-5">
+                <li
+                  key={`comment-${id}`}
+                  hidden={i === -1}
+                  className={i === 0 ? undefined : "mt-5"}
+                >
                   {day}
                   <CommentThread
                     {...thread}
@@ -3784,8 +3834,8 @@ export function CommentStream({
             })}
           </ul>
         </div>
-      )}
-      {loading ? null : composer}
+      ) : null}
+      {composer}
     </section>
   );
 }
@@ -3851,7 +3901,12 @@ export function CommentThreadSkeleton() {
  * `CommentListSkeleton` — two placeholder thread cards and the composer's card while comments
  * load, in their real shapes. @example <CommentListSkeleton />
  */
-export function CommentListSkeleton() {
+export function CommentListSkeleton({
+  composer = true,
+}: {
+  /** The composer's place at the end; `false` where the real composer shows. @default true */
+  composer?: boolean;
+}) {
   return (
     <div
       aria-hidden
@@ -3860,13 +3915,15 @@ export function CommentListSkeleton() {
     >
       <CommentThreadSkeleton />
       <CommentThreadSkeleton />
-      <div className="flex flex-col rounded-card border border-border px-4 pt-3 pb-2">
-        <Skeleton className="h-3.5 w-32" />
-        <div className="flex justify-end gap-1 pt-5">
-          <Skeleton className="size-6 rounded-segment" />
-          <Skeleton className="size-6 rounded-segment" />
+      {composer ? (
+        <div className="flex flex-col rounded-card border border-border px-4 pt-3 pb-2">
+          <Skeleton className="h-3.5 w-32" />
+          <div className="flex justify-end gap-1 pt-5">
+            <Skeleton className="size-6 rounded-segment" />
+            <Skeleton className="size-6 rounded-segment" />
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

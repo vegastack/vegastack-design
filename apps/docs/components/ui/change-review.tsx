@@ -1,4 +1,4 @@
-// @vegastack change-review@0.183.0 sha256-B5zGhuanB58GgeIVxj0DuoN/FtlTjomadf3+8U7LV/Q=
+// @vegastack change-review@0.183.0 sha256-WnHELe5MPK85fwHmTwOz5WOnvWpNpNgNG4QgiJwsITE=
 
 "use client";
 
@@ -212,7 +212,8 @@ export interface ChangeReviewProps extends Omit<
   onAnswer?: (rowId: string, value: string) => void;
   /**
    * The person filled in a value: a choice at once, text and numbers on blur or Enter. `null` when
-   * cleared. @default undefined
+   * cleared. A `number` field sends text that isn't a number too, and shows "Enter a number": keep it
+   * as the row's value and `missing`, so what shows is what you hold. @default undefined
    */
   onFieldChange?: (rowId: string, value: string | null) => void;
   /** The change is being applied or checked: every control keeps its focus and does nothing. @default false */
@@ -568,11 +569,14 @@ function ValueField({
   const shown = draft ?? field.value ?? "";
   const notANumber =
     field.kind === "number" &&
-    draft != null &&
-    draft.trim() !== "" &&
-    !Number.isFinite(Number(draft));
+    shown.trim() !== "" &&
+    !Number.isFinite(Number(shown));
   const [checked, setChecked] = React.useState(false);
-  const error = notANumber && checked ? labels.notANumber : field.invalid;
+  const error =
+    notANumber && (checked || draft == null)
+      ? labels.notANumber
+      : field.invalid;
+  const input = React.useRef<HTMLInputElement>(null);
   const described =
     [
       error ? `${id}-error` : null,
@@ -582,12 +586,25 @@ function ValueField({
       .filter(Boolean)
       .join(" ") || undefined;
   const commit = () => {
+    if (draft == null) return;
     setChecked(true);
-    if (draft == null || notANumber || held) return;
+    if (held) return;
     const next = draft.trim();
-    setDraft(null);
+    // Text that isn't a number stays as typed, whatever the host does with it.
+    setDraft(notANumber ? next : null);
     if (next !== (field.value ?? "")) onCommit(next === "" ? null : next);
   };
+  // The host holds what was typed: the draft has nothing more to say.
+  if (draft != null && draft === field.value) setDraft(null);
+  // Left while a check held the review: it goes to the host as the check ends, so the review never
+  // shows a value Apply doesn't have.
+  const commitRef = React.useRef(commit);
+  React.useLayoutEffect(() => {
+    commitRef.current = commit;
+  });
+  React.useEffect(() => {
+    if (!held && document.activeElement !== input.current) commitRef.current();
+  }, [held]);
   const shared = {
     "aria-label": field.label,
     "aria-invalid": error || missing ? true : undefined,
@@ -632,6 +649,7 @@ function ValueField({
         ) : (
           <Input
             {...shared}
+            ref={input}
             size="sm"
             credential={false}
             inputMode={field.kind === "number" ? "decimal" : undefined}
@@ -851,7 +869,10 @@ export function ChangeReview({
   const [handlers] = React.useState<RowHandlers>(() => {
     const note = (row: string) => {
       const tab = latest.current.tab;
-      if (tab) answered.current = { row, tab };
+      if (!tab) return;
+      answered.current = { row, tab };
+      // Answering in a tab is choosing it: the review leaves it only once it is empty.
+      setChosen(tab);
     };
     return {
       answer: (row, value) => {

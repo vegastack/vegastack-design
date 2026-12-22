@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.183.0 sha256-BXH4DpwCy5XV/kEhRGoO0eBGgtHJ1l6WiHDLt/oPxcM=
+// @vegastack update-stream@0.183.0 sha256-d2v0Gl/Kg4kNXN728PsAm8qlPC2X+Dw0EiKGa72EsWs=
 
 "use client";
 
@@ -83,7 +83,11 @@ export interface UpdateStreamProps extends Pick<
   onLoadEarlier?: () => void | Promise<unknown>;
   /** Where the next update is written, over the list (`UpdateComposer`). @default undefined */
   composer?: React.ReactNode;
-  /** The updates are loading. @default false */
+  /**
+   * The updates are loading: the skeleton shows while there are none. Updates already here stay,
+   * with any reply being written.
+   * @default false
+   */
   loading?: boolean;
   /** The line shown while there are none. @default "No updates yet" */
   emptyText?: React.ReactNode;
@@ -106,7 +110,7 @@ const bodyOf = (body: React.ReactNode) =>
  * />
  */
 export function UpdateStream({
-  updates,
+  updates: given,
   onReply,
   replyComposer,
   initialCount = 2,
@@ -119,44 +123,62 @@ export function UpdateStream({
   className,
   ...thread
 }: UpdateStreamProps) {
+  // Fetching again with none to show keeps the last ones mounted under the skeleton.
+  const last = React.useRef(given);
+  if (given.length > 0 || !loading) last.current = given;
+  const updates = last.current;
+  const waiting = loading && given.length === 0;
   const [open, setOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   // A link to an earlier update, or to a reply under one, opens the fold it is in.
   const linked = updates.findIndex(
     (update) =>
       update.id === highlightedId ||
       update.replies.some((reply) => reply.id === highlightedId),
   );
+  // An update on screen stays on it: a newer one pushes it down, never into the fold with the reply
+  // being typed under it.
+  const [seen, setSeen] = React.useState<ReadonlySet<string>>(new Set());
+  const lastSeen = updates.reduce(
+    (at, update, i) => (seen.has(update.id) ? i : at),
+    -1,
+  );
   const shown = open
     ? updates
-    : updates.slice(0, Math.max(initialCount, linked + 1));
+    : updates.slice(0, Math.max(initialCount, linked + 1, lastSeen + 1));
+  if (shown.some((update) => !seen.has(update.id)))
+    setSeen(new Set([...seen, ...shown.map((update) => update.id)]));
   const folded = updates.length - shown.length + earlierCount;
   const showEarlier = () => {
     setOpen(true);
     const loaded = onLoadEarlier?.();
     if (!(loaded instanceof Promise)) return;
     setBusy(true);
-    void loaded.catch(() => {}).finally(() => setBusy(false));
+    setFailed(false);
+    void loaded.catch(() => setFailed(true)).finally(() => setBusy(false));
   };
 
   return (
     <section
       data-slot="update-stream"
       aria-label="Updates"
+      aria-busy={loading || undefined}
       className={cn("flex min-w-0 flex-col gap-6", className)}
     >
       {composer}
-      {loading ? (
-        <UpdateStreamSkeleton />
-      ) : updates.length === 0 && earlierCount === 0 ? (
-        <p
-          data-slot="update-stream-empty"
-          className="text-sm text-muted-foreground"
-        >
-          {emptyText}
-        </p>
+      {waiting ? <UpdateStreamSkeleton /> : null}
+      {updates.length === 0 && earlierCount === 0 ? (
+        waiting ? null : (
+          <p
+            data-slot="update-stream-empty"
+            className="text-sm text-muted-foreground"
+          >
+            {emptyText}
+          </p>
+        )
       ) : (
-        <div className="flex min-w-0 flex-col">
+        <div hidden={waiting} className="flex min-w-0 flex-col">
           <ul className="flex min-w-0 flex-col divide-y divide-border/60">
             {shown.map((update, i) => (
               <li
@@ -215,6 +237,11 @@ export function UpdateStream({
               <ChevronDown aria-hidden />
               Earlier updates · {folded}
             </Button>
+          ) : null}
+          {failed ? (
+            <p role="alert" className="mt-1 text-xs text-destructive">
+              Couldn't load earlier updates. Try again.
+            </p>
           ) : null}
         </div>
       )}

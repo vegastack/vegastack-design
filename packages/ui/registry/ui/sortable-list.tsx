@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.183.0 sha256-sRuSvRNIAY4L7gC840pl7uJ/lZ0nG6ZBv/uM0t8xgMM=
+// @vegastack sortable-list@0.183.0 sha256-D7qMUfBQCo0i9tm+en7xicnDfluBacc/esiH6ROL2OE=
 
 "use client";
 
@@ -363,7 +363,12 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   const bare = grid && tile === "bare";
   // `handle="row"`: the row itself is the drag source. A lone row has nowhere to go.
   const wholeRow = handle === "row" && !grid;
-  const still = disabled || (wholeRow && items.length < 2);
+  // `handle="auto"`: the grip shows only while two or more rows can move. With no grip on any
+  // row there is no handle column either, so the rows' content starts at the list's edge, and no
+  // row drags: a row without a grip would drag by its whole self, its text fields included.
+  const movableCount = items.filter((item) => item.disabled !== true).length;
+  const noHandles = handle === "auto" && movableCount < 2;
+  const still = disabled || noHandles || (wholeRow && items.length < 2);
   // A finger drives the long-press path below; the native drag stays off until a mouse or pen
   // presses again, so a long-press never starts both engines.
   const [touchInput, setTouchInput] = React.useState(false);
@@ -465,10 +470,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
     [containerProps.ref],
   );
 
-  // `handle="auto"`: the grip shows only while two or more rows can move. With no grip on any
-  // row there is no handle column either, so the rows' content starts at the list's edge.
-  const movableCount = items.filter((item) => item.disabled !== true).length;
-  const noHandles = handle === "auto" && movableCount < 2;
   const handleColumn = !wholeRow && !disabled && !noHandles;
   /** The row's ⋯ holds the moves alone: `handle="row"` with no actions of the host's. */
   const ownMoveMenu = wholeRow && !still && !renderActions;

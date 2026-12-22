@@ -37,6 +37,7 @@
       "categories": ["feedback"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -480,6 +481,7 @@
       "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone — and the page bar's typed actions (members · Share · Watch · ☆ · ⋯ · ▥).",
       "categories": ["layout"],
       "dependencies": [
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
         "lucide-react@^1.47.0"
@@ -1726,7 +1728,8 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0"
       ],
       "registryDependencies": ["@vegastack/disclosure-trigger"],
       "files": [
@@ -2102,6 +2105,7 @@
       "description": "A generic, typed data table — configurable columns, row selection (shift ranges, ⌘/Ctrl+A, Esc, a selection ActionBar), sortable columns (indicator, custom compare and first direction, client or manual), a standard rowActions ⋯ column always last, untinted-link rows (no underline), loading, Empty-based emptyState and noResults states, and rows that drag into folders and breadcrumbs.",
       "categories": ["data"],
       "dependencies": [
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
         "lucide-react@^1.47.0"
@@ -2145,6 +2149,7 @@
       "description": "A controlled paging footer for DataList — a tabular-numeral range summary, a rows-per-page Select, and a windowed Pagination that hides on a single page.",
       "categories": ["data"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -2335,6 +2340,7 @@
       "categories": ["data"],
       "dependencies": [
         "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -3314,7 +3320,7 @@
       "title": "Composer Surface",
       "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
       "categories": ["chat"],
-      "dependencies": [],
+      "dependencies": ["class-variance-authority@^0.7.1"],
       "registryDependencies": [],
       "files": [
         {
@@ -3580,6 +3586,7 @@
       "description": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
       "categories": ["data"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -14417,6 +14424,7 @@
       "categories": ["form"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -15024,6 +15032,7 @@
       "categories": ["forms"],
       "dependencies": [
         "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -15841,6 +15850,7 @@
       "description": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.",
       "categories": ["form"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -17155,6 +17165,7 @@
       "description": "A dashboard KPI tile — a large Stat in Card chrome with an optional hint, delta line, sparkline and whole-tile link — plus KpiGrid, the grid of tiles sized by its container width.",
       "categories": ["display"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -17779,6 +17790,7 @@
       "categories": ["navigation"],
       "dependencies": [
         "lucide-react@^1.47.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -17886,6 +17898,7 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -18090,6 +18103,7 @@
       "categories": ["form"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -18116,6 +18130,7 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
+        "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -20792,7 +20807,8 @@
       "categories": ["sharing", "access", "overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "@vegastack/design@^0.45.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -23384,6 +23400,7 @@
       "description": "Tabs whose panels are pages — a named nav of links drawn as the pill tabs, one URL per tab, with counts, an optimistic current tab and a pending bar while the next page loads, a panel that dims meanwhile, and a sideways-scrolling strip that keeps the current tab in view.",
       "categories": ["navigation"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -24599,6 +24616,7 @@
       "description": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
       "categories": ["onboarding"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],

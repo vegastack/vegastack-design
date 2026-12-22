@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.183.0 sha256-f1PfIK7NQMYDJ4GazLyeeU19nMF//PT4yJVQ3w1ISxc=
+// @vegastack settings-row@0.183.0 sha256-52fP8WfzuUmyagTmu4tOzhht0dw09aD7+62NtoDtwKk=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -477,9 +477,10 @@ export function SettingsRow({
   if (press) {
     // The label is the one control and its hit area is the row, so the row never nests a control
     // inside a link; anything in `children` sits above it.
+    // Only what this row sets: an undefined key would erase the element's own.
     const opener = {
-      href,
-      "aria-describedby": described ? `${id}-description` : undefined,
+      ...(href !== undefined && { href }),
+      ...(described && { "aria-describedby": `${id}-description` }),
       "data-slot": "settings-row-opener",
       className: cn(
         labelClass,

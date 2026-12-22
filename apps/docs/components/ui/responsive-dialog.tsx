@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.183.0 sha256-8F4rXRJbd4PG+NV9Y/tsYfPWXb+gndye0GGa0bqIh/I=
+// @vegastack responsive-dialog@0.183.0 sha256-sHVlkYp0OUH71NDrVbzvMF69/Q9a/l0CRD9MIujdTKs=
 
 "use client";
 
@@ -68,7 +68,7 @@ export function useResponsiveMobile(): boolean {
   return React.useContext(ResponsiveDialogContext);
 }
 
-/** Props for `ResponsiveDialog` — `Dialog`'s own. */
+/** Props for `ResponsiveDialog` — `Dialog`'s own, and the phone drawer's guard. */
 export type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
   /**
    * Viewport width (px) at and above which it is a Dialog; below it, a bottom Drawer. The default
@@ -76,6 +76,15 @@ export type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
    * @default 640
    */
   breakpoint?: number;
+  /**
+   * There are unsaved changes: on a phone, closing it any way but the host's own asks first
+   * (`Drawer dirty`). The centred dialog has no guard. A form that leaves it out closes on a swipe
+   * only from the drawer's handle or header.
+   * @default undefined
+   */
+  dirty?: boolean;
+  /** The question's words (`Drawer discard`). @default undefined */
+  discard?: DrawerDiscard;
 };
 
 /**
@@ -100,6 +109,8 @@ export function ResponsiveDialog({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  dirty,
+  discard,
   ...props
 }: ResponsiveDialogProps) {
   const viewportMobile = useMediaQuery(`(max-width: ${breakpoint - 1}px)`);
@@ -116,8 +127,8 @@ export function ResponsiveDialog({
     ...props,
     open,
     onOpenChange: ((next, details) => {
-      setOpenState(next);
       onOpenChange?.(next, details);
+      if (!details.isCanceled) setOpenState(next);
     }) as ResponsiveDialogProps["onOpenChange"],
   };
   return (
@@ -125,6 +136,8 @@ export function ResponsiveDialog({
       {mobile ? (
         <Drawer
           showSwipeHandle
+          dirty={dirty}
+          discard={discard}
           {...(rootProps as unknown as React.ComponentProps<typeof Drawer>)}
         />
       ) : (
@@ -351,7 +364,7 @@ export function ResponsiveDialogFooter({
 /** Props accepted by `FormDialog`. */
 export interface FormDialogProps extends Omit<
   ResponsiveDialogProps,
-  "children"
+  "children" | "breakpoint"
 > {
   /** The dialog's title ("New company"). */
   title: React.ReactNode;
@@ -391,8 +404,8 @@ export interface FormDialogProps extends Omit<
    */
   layout?: "dialog" | "drawer";
   /**
-   * There are unsaved changes: closing the drawer asks first (`Drawer dirty`). The dialog layout
-   * has no guard. @default false
+   * There are unsaved changes: closing the drawer asks first (`Drawer dirty`), as does the dialog
+   * layout's phone form. The centred dialog has no guard. @default undefined
    */
   dirty?: boolean;
   /** The question's words (`Drawer discard`). @default undefined */
@@ -437,6 +450,8 @@ export function FormDialog({
   children,
   ...props
 }: FormDialogProps) {
+  // Undefined while the host says nothing, which the drawer reads as "a form with no guard".
+  const guard = pending || dirty;
   const form = (
     parts: Pick<
       typeof DIALOG_PARTS,
@@ -493,18 +508,13 @@ export function FormDialog({
   );
 
   if (layout === "drawer") {
-    const { open, defaultOpen, onOpenChange, modal } = props;
     return (
       <Drawer
+        // Both roots are Base UI's dialog root; only the change reasons are typed apart.
+        {...(props as React.ComponentProps<typeof Drawer>)}
         swipeDirection="right"
-        dirty={dirty || pending}
+        dirty={guard}
         discard={discard}
-        open={open}
-        defaultOpen={defaultOpen}
-        modal={modal}
-        onOpenChange={
-          onOpenChange as React.ComponentProps<typeof Drawer>["onOpenChange"]
-        }
       >
         {trigger ? (
           <DrawerTrigger render={trigger}>{triggerChildren}</DrawerTrigger>
@@ -521,7 +531,7 @@ export function FormDialog({
   }
 
   return (
-    <ResponsiveDialog {...props}>
+    <ResponsiveDialog {...props} dirty={guard} discard={discard}>
       {trigger ? (
         <ResponsiveDialogTrigger render={trigger}>
           {triggerChildren}

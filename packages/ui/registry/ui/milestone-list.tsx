@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.183.0 sha256-i4sGwrg2BQpaqgkcHa916hTPQc0FiwCweBkjv7R/JQM=
+// @vegastack milestone-list@0.183.0 sha256-DDWcHsvSQBZ097VYJAWw081cECfi4YCxW+z5tWHq0mY=
 
 "use client";
 
@@ -230,10 +230,11 @@ export interface MilestoneListProps {
   editable?: boolean;
   /**
    * An editable row's name changed: called with the trimmed name on Enter or on leaving the field,
-   * never with an empty one.
+   * never with an empty one. Return a promise to keep what was typed until the server answers; a
+   * rejection leaves it in the field, marked invalid, to try again.
    * @default undefined
    */
-  onRename?: (id: string, name: string) => void;
+  onRename?: (id: string, name: string) => void | Promise<unknown>;
   /**
    * An editable row's date was picked, as an ISO date (`2026-03-14`), or cleared (`null`).
    * @default undefined
@@ -295,6 +296,58 @@ function defaultFormatDate(iso: string): string {
   });
 }
 
+/** What a row says besides its name and date, the same in a plain and an editable list. */
+function MilestoneFacts({
+  item,
+  labels,
+}: {
+  item: MilestoneListItem;
+  labels: MilestoneListLabels;
+}) {
+  const weight = item.weight ?? 1;
+  return (
+    <>
+      {weight !== 1 ? (
+        <Badge
+          data-slot="milestone-list-weight"
+          variant="secondary"
+          className="tabular-nums"
+        >
+          <span className="sr-only">{labels.weight(weight)}</span>
+          <span aria-hidden>×{weight}</span>
+        </Badge>
+      ) : null}
+      {item.tasks ? (
+        <span data-slot="milestone-list-tasks" className="tabular-nums">
+          <span aria-hidden>
+            {labels.tasks(item.tasks.done, item.tasks.total)}
+          </span>
+          <span className="sr-only">
+            {labels.tasksSpoken(item.tasks.done, item.tasks.total)}
+          </span>
+        </span>
+      ) : null}
+      {item.warning ? (
+        <Tooltip>
+          <TooltipTrigger
+            data-slot="milestone-list-warning"
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={item.warning}
+              />
+            }
+          >
+            <TriangleAlert className="text-warning-text" strokeWidth={1.5} />
+          </TooltipTrigger>
+          <TooltipContent>{item.warning}</TooltipContent>
+        </Tooltip>
+      ) : null}
+    </>
+  );
+}
+
 function MilestoneRow({
   item,
   onDoneChange,
@@ -306,7 +359,6 @@ function MilestoneRow({
   formatDate: (iso: string) => string;
   labels: MilestoneListLabels;
 }) {
-  const weight = item.weight ?? 1;
   const glyph = <MilestoneGlyph state={item.state} label={null} />;
   return (
     <div
@@ -340,43 +392,7 @@ function MilestoneRow({
         data-slot="milestone-list-meta"
         className="ms-auto flex shrink-0 items-center gap-2 text-muted-foreground"
       >
-        {weight !== 1 ? (
-          <Badge
-            data-slot="milestone-list-weight"
-            variant="secondary"
-            className="tabular-nums"
-          >
-            <span className="sr-only">{labels.weight(weight)}</span>
-            <span aria-hidden>×{weight}</span>
-          </Badge>
-        ) : null}
-        {item.tasks ? (
-          <span data-slot="milestone-list-tasks" className="tabular-nums">
-            <span aria-hidden>
-              {labels.tasks(item.tasks.done, item.tasks.total)}
-            </span>
-            <span className="sr-only">
-              {labels.tasksSpoken(item.tasks.done, item.tasks.total)}
-            </span>
-          </span>
-        ) : null}
-        {item.warning ? (
-          <Tooltip>
-            <TooltipTrigger
-              data-slot="milestone-list-warning"
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={item.warning}
-                />
-              }
-            >
-              <TriangleAlert className="text-warning-text" strokeWidth={1.5} />
-            </TooltipTrigger>
-            <TooltipContent>{item.warning}</TooltipContent>
-          </Tooltip>
-        ) : null}
+        <MilestoneFacts item={item} labels={labels} />
         {item.date ? (
           <span data-slot="milestone-list-date" className="tabular-nums">
             {formatDate(item.date)}
@@ -457,15 +473,38 @@ function MilestoneEditRow({
   labels: MilestoneListLabels;
 }) {
   const [draft, setDraft] = React.useState<string | null>(null);
+  const [failed, setFailed] = React.useState(false);
   const reverting = React.useRef(false);
+  const saving = React.useRef<string | null>(null);
   const commit = () => {
-    const name = draft?.trim();
-    setDraft(null);
-    if (reverting.current) {
-      reverting.current = false;
+    const typed = draft;
+    const name = typed?.trim();
+    const reverted = reverting.current;
+    reverting.current = false;
+    if (reverted || !name || name === item.name) {
+      setDraft(null);
+      setFailed(false);
       return;
     }
-    if (name && name !== item.name) onRename?.(item.id, name);
+    if (name === saving.current) return;
+    const saved = onRename?.(item.id, name);
+    if (!(saved instanceof Promise)) {
+      setDraft(null);
+      return;
+    }
+    // The field shows what was typed until the server answers, and keeps it when it can't save.
+    saving.current = name;
+    setFailed(false);
+    const settle = (ok: boolean) => {
+      if (saving.current !== name) return;
+      saving.current = null;
+      if (ok) setDraft((now) => (now === typed ? null : now));
+      else setFailed(true);
+    };
+    saved.then(
+      () => settle(true),
+      () => settle(false),
+    );
   };
   return (
     <div
@@ -498,13 +537,17 @@ function MilestoneEditRow({
         credential={false}
         value={draft ?? item.name}
         readOnly={!onRename}
-        onChange={(event) => setDraft(event.target.value)}
+        aria-invalid={failed || undefined}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setFailed(false);
+        }}
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {
             event.preventDefault();
-            event.currentTarget.blur();
+            commit();
           } else if (event.key === "Escape" && draft !== null) {
             // The edit's Escape is spent here: it never closes the form around the list.
             event.preventDefault();
@@ -515,6 +558,12 @@ function MilestoneEditRow({
         }}
         className={NAME_FIELD}
       />
+      <span
+        data-slot="milestone-list-meta"
+        className="flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden"
+      >
+        <MilestoneFacts item={item} labels={labels} />
+      </span>
       {onDateChange ? (
         <DateChip
           name={item.name}

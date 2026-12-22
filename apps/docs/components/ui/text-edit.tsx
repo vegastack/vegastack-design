@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.183.0 sha256-UWSadJGHFs3DpiaGnphzmYEuvk7h6va0oMkBKo0s1UM=
+// @vegastack text-edit@0.183.0 sha256-WQvA4h82Xp9IXHwLTI+OYVP3ZniF/0MhNnLmUQORO8M=
 
 "use client";
 
@@ -2397,8 +2397,10 @@ export function TextEdit(props: TextEditProps) {
     const timer = setTimeout(prefetchEditor, 300);
     return () => clearTimeout(timer);
   }, [editable]);
-  const onReady = React.useCallback((editor: Editor) => {
+  const settleRef = React.useRef<(() => void) | null>(null);
+  const onReady = React.useCallback((editor: Editor, settle: () => void) => {
     editorRef.current = editor;
+    settleRef.current = settle;
     setLoaded(true);
   }, []);
 
@@ -2624,8 +2626,11 @@ export function TextEdit(props: TextEditProps) {
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
       place(pos?.pos ?? "end");
     } else place(intent);
-    for (const input of inputRef.current.splice(0)) replayInput(editor, input);
+    const typed = inputRef.current.splice(0);
+    for (const input of typed) replayInput(editor, input);
     release();
+    // No blur will come to save it: the reader is already elsewhere.
+    if (movedOn && typed.length > 0) settleRef.current?.();
   }, [ready, handOver, readFirst]);
 
   const handleGutter = useHandleGutter(

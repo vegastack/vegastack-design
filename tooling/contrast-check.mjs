@@ -40,8 +40,24 @@ import {
   accentIds,
   accentSelectors,
 } from "../packages/design-tokens/accents.mjs";
+import {
+  heroGrounds,
+  readUtilities,
+} from "../packages/design-tokens/hero-grounds.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+/** The active highlight of a comment's words, as `annotationActiveClassName` lays it. */
+function readAnnotation() {
+  const source = readFileSync(
+    new URL("../packages/ui/registry/ui/markdown-view.tsx", import.meta.url),
+    "utf8",
+  );
+  const m = /annotationActiveClassName = "bg-([a-z-]+)\/(\d+)"/u.exec(source);
+  if (!m)
+    throw new Error("contrast-check: cannot read annotationActiveClassName");
+  return { color: m[1], mix: Number(m[2]) / 100 };
+}
 
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
@@ -205,20 +221,8 @@ const FILE_KINDS = [
   "folder",
   "skill",
 ];
-// Every hero ground text sits on, as each surface lays it (R1 Codex tooling #12): HeroSurface's
-// aurora and conic are sampled as they are drawn (`auroraGrounds`, `conicGrounds`): the fields overlap
-// and drift, so no single stop is the worst case. grain-soft lays warm-a 30% and warm-b 26%; mesh lays
-// hero-a 30% and hero-b 24%: each stop is measured at its alpha over `surface`.
-const AURORA_MIX = {
-  light: { base: 0.3, a: 0.55, b: 0.45, c: 0.4 },
-  dark: { base: 0.24, a: 0.38, b: 0.28, c: 0.28 },
-};
-const HERO_STOPS = [
-  ["hero-warm-a", 0.3, "grain-soft"],
-  ["hero-warm-b", 0.26, "grain-soft"],
-  ["hero-a", 0.3, "mesh"],
-  ["hero-b", 0.24, "mesh"],
-];
+// Text on a wash wears the page's own inks, not the hero's: a patterned `Card`'s muted line and link.
+const WASH_INKS = ["muted-foreground", "brand-text"];
 const OLIVE_MIN_CHROMA = 0.16;
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
@@ -392,47 +396,39 @@ function mixOklab(a, t, b) {
   ).map(clamp);
 }
 
-// The hero grounds as utilities.css draws them, sampled over the card and the whole loop (each layer
-// on its own clock, so every pairing counts). Keep the geometry in step with `surface-aurora` and
-// `surface-conic`.
-const AURORA_FIELDS = {
-  a: [0.35, 0.27, 0.67, 0.83],
-  b: [0.69, 0.37, 0.57, 0.77],
-  c: [0.57, 0.87, 0.77, 0.67],
-};
-const AURORA_DRIFT = [
-  [0, 0, 1],
-  [0.08, 0.05, 1.06],
-  [-0.06, 0.07, 1.12],
-  [0, 0, 1],
-];
-const driftPoints = AURORA_DRIFT.slice(1).flatMap((to, i) =>
-  [0, 1 / 3, 2 / 3].map((k) =>
-    to.map(
-      (v, axis) => AURORA_DRIFT[i][axis] + (v - AURORA_DRIFT[i][axis]) * k,
+// The hero grounds as utilities.css draws them (`heroGrounds` reads its numbers), sampled over the
+// card and the whole loop: the fields overlap and drift, each layer on its own clock, so no single stop
+// is the worst case and every pairing counts.
+const driftPoints = (drift) =>
+  drift.slice(1).flatMap((to, i) =>
+    [0, 1 / 3, 2 / 3].map((k) =>
+      ["dx", "dy", "scale"].map((axis) => {
+        const from = drift[i][axis];
+        return from + (to[axis] - from) * k;
+      }),
     ),
-  ),
-);
+  );
 const gridOf = (n, m) =>
   Array.from({ length: (n + 1) * (m + 1) }, (_, i) => [
     (i % (n + 1)) / n,
     Math.floor(i / (n + 1)) / m,
   ]);
-function auroraGrounds(vars, tone, mix) {
+function auroraGrounds(vars, tone, { mix, fields, overhang, drift }, theme) {
   const color = (f) => vars[`${tone}-${f}`];
-  const base = mixOklab(color("b"), mix.base, vars.surface);
+  const base = mixOklab(color("b"), mix[theme].base, vars.surface);
+  const size = 1 + 2 * overhang;
   // How strongly a field shows at a point of the card, its layer drifted by [dx, dy, scale].
   const lay = (f, [x, y], [dx, dy, scale]) => {
-    const [fx, fy, w, h] = AURORA_FIELDS[f];
-    const u = ((x + 0.25) / 1.5 - 0.5 - dx) / scale + 0.5;
-    const v = ((y + 0.25) / 1.5 - 0.5 - dy) / scale + 0.5;
-    return (
-      mix[f] * Math.max(0, 1 - Math.hypot((u - fx) / w, (v - fy) / h) / 0.7)
-    );
+    const field = fields[f];
+    const u = ((x + overhang) / size - 0.5 - dx) / scale + 0.5;
+    const v = ((y + overhang) / size - 0.5 - dy) / scale + 0.5;
+    const d = Math.hypot((u - field.x) / field.w, (v - field.y) / field.h);
+    return mix[theme][f] * Math.max(0, 1 - d / field.clearAt);
   };
+  const points = driftPoints(drift);
   return gridOf(12, 6).flatMap((point) =>
-    driftPoints.flatMap((first) =>
-      driftPoints.map((second) => {
+    points.flatMap((first) =>
+      points.map((second) => {
         const c = compositeOver(color("c"), lay("c", point, first), base);
         const a = compositeOver(color("a"), lay("a", point, first), c);
         return compositeOver(color("b"), lay("b", point, second), a);
@@ -440,27 +436,34 @@ function auroraGrounds(vars, tone, mix) {
     ),
   );
 }
-const CONIC_RING = { light: 0.94, dark: 0.56 };
-function conicGrounds(theme, vars) {
-  const base = mixOklab(vars["tag-purple"], 0.3, vars.surface);
-  // Dark mixes red into the warm stop (`--hero-conic-warm`), so red is its worst case there.
-  const warm = theme === "dark" ? "tag-red" : "tag-orange";
-  return [warm, "tag-pink", "tag-purple", "tag-blue"].flatMap((stop) =>
+function conicGrounds(vars, { ring, base, stops, centre }, theme) {
+  const ground = mixOklab(vars[base.color], base.mix, vars.surface);
+  // The calm centre's ellipse, on the card: `closest-side` of a box that overhangs it.
+  const wide = 1 + 2 * centre.insetX;
+  const tall = 1 + 2 * centre.insetY;
+  const [cx, cy] = [
+    centre.x * wide - centre.insetX,
+    centre.y * tall - centre.insetY,
+  ];
+  const [rx, ry] = [
+    Math.min(centre.x, 1 - centre.x) * wide,
+    Math.min(centre.y, 1 - centre.y) * tall,
+  ];
+  return [...new Set(stops[theme])].flatMap((stop) =>
     gridOf(12, 6).map(([x, y]) => {
-      const ring = compositeOver(vars[stop], CONIC_RING[theme], base);
-      // The calm centre: solid to 62% of its ellipse, clear at its edge.
-      const d = Math.hypot((x - 0.5) / 0.7, (y - 0.61) / 0.99);
-      const calm = Math.min(1, Math.max(0, (1 - d) / 0.38));
-      return compositeOver(vars.surface, calm, ring);
+      const lit = compositeOver(vars[stop], ring[theme], ground);
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      const calm = Math.min(1, Math.max(0, (1 - d) / (1 - centre.solidTo)));
+      return compositeOver(vars.surface, calm, lit);
     }),
   );
 }
-const heroGrounds = (theme, vars) => [
+const groundsOf = (hero, theme, vars) => [
   ...["hero", "hero-lilac", "hero-warm"].map((tone) => [
     `the ${tone} aurora`,
-    auroraGrounds(vars, tone, AURORA_MIX[theme]),
+    auroraGrounds(vars, tone, hero.aurora, theme),
   ]),
-  ["the conic ring", conicGrounds(theme, vars)],
+  ["the conic ring", conicGrounds(vars, hero.conic, theme)],
 ];
 function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
@@ -696,7 +699,11 @@ export function parseBlock(css, selector) {
  * Returns `{ failures, checked, clipped }` — never throws on a contrast miss, so `--self-test` can
  * observe the misses it deliberately creates.
  */
-export function checkTheme(css) {
+export function checkTheme(
+  css,
+  { utilities = readUtilities(), annotation = readAnnotation() } = {},
+) {
+  const hero = heroGrounds(utilities);
   const light = parseBlock(css, ":root");
   const darkRaw = parseBlock(css, ".dark");
   // `.dark` carries only theme-VARYING overrides; anything it omits inherits `:root` through the
@@ -1129,7 +1136,7 @@ export function checkTheme(css) {
 
     // 7a. DS-2.4 file tiles: each kind's ink is a non-text mark on its own subtle fill (3:1) and its
     // text reads on that fill (4.5:1). DS-2.5 hero grounds: hero-ink and hero-ink-muted read 4.5:1 on
-    // every hero ground stop as its surface lays it (HERO_STOPS: the stop at its alpha over surface).
+    // every hero ground and wash as its surface lays it.
     for (const kind of FILE_KINDS) {
       const ink = need(theme, vars, `file-${kind}`, "a file tile ink");
       const subtle = need(
@@ -1157,21 +1164,73 @@ export function checkTheme(css) {
     }
     {
       const surface = need(theme, vars, "surface", "the hero ground");
+      const onWash = (ink, inkName, stop, lay, recipe, ground, over) => {
+        const color = need(theme, vars, stop, "a wash's stop");
+        if (!color) return;
+        checked++;
+        const ratio = contrastCompositeBg(
+          ink,
+          compositeOver(
+            color,
+            lay,
+            Array.isArray(ground) ? solidLin(ground) : ground.lin,
+          ),
+        );
+        if (ratio < AA_NORMAL)
+          fail(
+            `${theme}: ${inkName} on ${recipe}'s ${stop} at ${Math.round(lay * 100)}% over ${over} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+          );
+      };
+      // A patterned card's own words, at rest and with its hover fill under the mesh; and a
+      // comment's active highlight, on every ground a document is read on.
+      for (const inkName of WASH_INKS) {
+        const ink = need(theme, vars, inkName, "ink on a wash");
+        const card = need(theme, vars, "card", "a patterned card");
+        const hover = need(theme, vars, "state-hover", "a hovered card");
+        if (!ink || !card || !surface || !hover) continue;
+        const fills = [
+          ["card", card],
+          ["card with state-hover", { lin: overLin(hover, solidLin(card)) }],
+        ];
+        for (const { color, mix } of hero.washes["surface-mesh"])
+          onWash(
+            ink,
+            inkName,
+            color,
+            mix[theme],
+            "surface-mesh",
+            surface,
+            "surface",
+          );
+        for (const { color, mix } of hero.washes["surface-mesh-wash"])
+          for (const [over, ground] of fills)
+            onWash(
+              ink,
+              inkName,
+              color,
+              mix[theme],
+              "surface-mesh-wash",
+              ground,
+              over,
+            );
+        for (const over of ["background", "card", "surface"])
+          onWash(
+            ink,
+            inkName,
+            annotation.color,
+            annotation.mix,
+            "the active annotation",
+            vars[over],
+            over,
+          );
+      }
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
-        for (const [stop, lay, recipe] of HERO_STOPS) {
-          const color = need(theme, vars, stop, "a hero stop");
-          if (!color) continue;
-          checked++;
-          const ground = compositeLinear(color, lay, surface);
-          const ratio = contrastCompositeBg(ink, ground);
-          if (ratio < AA_NORMAL)
-            fail(
-              `${theme}: ${inkName} on ${recipe} ${stop} at ${Math.round(lay * 100)}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
-            );
-        }
-        for (const [recipe, grounds] of heroGrounds(theme, vars)) {
+        for (const recipe of ["surface-grain-soft", "surface-mesh"])
+          for (const { color, mix } of hero.washes[recipe])
+            onWash(ink, inkName, color, mix[theme], recipe, surface, "surface");
+        for (const [recipe, grounds] of groundsOf(hero, theme, vars)) {
           checked++;
           const worst = Math.min(
             ...grounds.map((ground) => contrastCompositeBg(ink, ground)),
@@ -1434,6 +1493,29 @@ function selfTest(themePath) {
     };
 
   claim("the shipped theme passes", checkTheme(base).failures.length === 0);
+  // The gate reads the grounds from utilities.css: an edit there alone must fail it.
+  const utilities = readUtilities();
+  const grounds = (from, to) =>
+    utilities.includes(from) &&
+    checkTheme(base, { utilities: utilities.replace(from, to) }).failures
+      .length > 0;
+  claim(
+    "a dark conic ring turned up in utilities.css is rejected",
+    grounds("--hero-ring: 0.56", "--hero-ring: 0.8"),
+  );
+  claim(
+    "a light aurora field laid heavier in utilities.css is rejected",
+    grounds("--hero-mix-a: 55%", "--hero-mix-a: 95%"),
+  );
+  claim(
+    "a mesh laid heavier in utilities.css is rejected",
+    grounds("--hero-mesh-a: 11%", "--hero-mesh-a: 30%"),
+  );
+  claim(
+    "an active annotation at its old depth is rejected",
+    checkTheme(base, { annotation: { color: "tag-yellow", mix: 0.32 } })
+      .failures.length > 0,
+  );
   claim(
     "secondary ink lightened past AA on `muted` is rejected",
     failsWith(swap("muted-foreground", "oklch(0.62 0 0)")),

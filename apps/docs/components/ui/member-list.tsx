@@ -1,4 +1,4 @@
-// @vegastack member-list@0.183.0 sha256-AbGR5zw4CNRra/VIe6sbuaVbsDGUpHoq93721uZ71ks=
+// @vegastack member-list@0.183.0 sha256-nQaRY+n1KgU0qq5bsr9lt2eO2hDCIMCQj4aDnqoSikY=
 
 "use client";
 
@@ -93,10 +93,8 @@ export interface MemberListSpaceRow {
  * A person (a group, an agent) on the list by name. It takes everything a `MemberListMember` does,
  * so roles, locks, Owner, Remove and Leave work the same.
  */
-export interface MemberListPersonRow extends Omit<MemberListMember, "id"> {
+export interface MemberListPersonRow extends MemberListMember {
   type: "person";
-  /** A stable id. @default person.id, else the name */
-  id?: string;
   /** A muted fact at the row's end: where someone is from ("Purchase"), "Design". @default undefined */
   meta?: React.ReactNode;
   /** `members` — one of the space's own people; `also` — someone added by name. */
@@ -266,11 +264,7 @@ export function MemberList({
   const members: readonly (MemberListMember & {
     meta?: React.ReactNode;
     group?: "members" | "also";
-  })[] =
-    people?.map((row) => ({
-      ...row,
-      id: row.id ?? row.person.id ?? row.person.name,
-    })) ?? membersProp;
+  })[] = people ?? membersProp;
   const spaces = entries?.filter((row) => row.type === "space") ?? [];
   const count = members.length + spaces.length;
   const ticked = new Set(selected);

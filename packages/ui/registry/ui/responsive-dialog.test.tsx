@@ -275,3 +275,50 @@ test("a dialog opened from a drawer returns focus to its opener in the drawer", 
     .element(screen.getByRole("dialog", { name: "New company" }))
     .toBeVisible();
 });
+
+test("the phone form asks about dirty input, and the drawer form honours every root prop it takes", async () => {
+  await page.viewport(390, 844);
+  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
+  const phone = await render(
+    <ResponsiveDialog defaultOpen dirty>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogTitle>New field</ResponsiveDialogTitle>
+        <input aria-label="Name" />
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>,
+  );
+  await expect
+    .element(phone.getByRole("textbox", { name: "Name" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(question).not.toBeNull();
+  await phone.unmount();
+
+  const done = vi.fn();
+  const onOpenChange = vi.fn();
+  await page.viewport(1280, 900);
+  const form = await render(
+    <FormDialog
+      title="New company"
+      trigger={<Button />}
+      triggerChildren="New company"
+      disablePointerDismissal
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={done}
+      onSubmit={() => {}}
+    >
+      <input aria-label="Name" />
+    </FormDialog>,
+  );
+  await form.getByRole("button", { name: "New company" }).click();
+  await vi.waitFor(() => expect(done).toHaveBeenLastCalledWith(true));
+  await page.elementLocator(document.body).click({
+    position: { x: 8, y: 400 },
+    force: true,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(onOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
+  await expect
+    .element(form.getByRole("dialog", { name: "New company" }))
+    .toBeVisible();
+});

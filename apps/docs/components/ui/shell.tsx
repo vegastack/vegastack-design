@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g=
+// @vegastack shell@0.183.0 sha256-A0I3BbYd7zeHgdR06Mli+yrW3GE+SA2UorXvGBYzOMY=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -350,6 +350,8 @@ export interface ShellProps extends Omit<
    * What names the current page: the pathname (`usePathname()` in Next.js). When it changes, the
    * page (`ShellMain`) fades and rises in; the frame, the top bar and open overlays never move. Nothing
    * else animates it, so a refresh, a revalidation or content that streams in just appears. Leave it out for no page transition.
+   * `undefined` means "not known yet", so the first value it gets plays nothing: a prerendered
+   * frame can pass the pathname once it can read it.
    * @default undefined
    */
   routeKey?: string;

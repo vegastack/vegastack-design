@@ -117,7 +117,7 @@ another part. A missing variant is a design-system change, not an app override.
   never wrap it in a styled `Input`.
 - **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer
   on a phone; `size` `sm · md · lg · xl`, never a width class) or a `FormDialog`, which writes one. Pass
-  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them.
+  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
   `ResponsiveDialog` only for a short choice, `ConfirmDialog` for a confirmation; menus and popovers
   only for quick picks. Never `Sheet` (deprecated: `npx vegastack-design rename --map r2`). Footers:
   right-aligned, primary last, every secondary action `variant="secondary"`.

@@ -257,13 +257,5 @@
     "replacedBy": "vegastack__ask_agent",
     "match": "token",
     "allow": []
-  },
-  {
-    "name": "working hours",
-    "kind": "word",
-    "package": "DS-9",
-    "replacedBy": "quiet hours",
-    "match": "word",
-    "allow": []
   }
 ]

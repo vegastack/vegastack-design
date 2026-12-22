@@ -407,7 +407,12 @@ test("r2 moves Sheet to Drawer: the side goes to the root, the size to the neare
     assert.match(forms, /<FormDialog layout="dialog" size="sm"/);
     assert.match(forms, /<FormDialog title="New company"/);
     assert.match(forms, /<FormDialog layout="drawer" title="Edit"/);
-    assert.equal(report.warnings.length, 4);
+    assert.equal(report.warnings.length, 5);
+    // the slot held this button at the footer's start: the place it stood is named, not just emptied
+    assert.match(
+      report.warnings.join("\n"),
+      /edit\.tsx:4: data-slot="sheet-cancel" is gone .*me-auto/,
+    );
     assert.match(report.warnings.join("\n"), /phone was only for side/);
     assert.match(report.warnings.join("\n"), /forms\.tsx:3.*side Drawer now/);
     assert.match(report.warnings.join("\n"), /swipeDirection="up"/);

@@ -108,11 +108,14 @@ Enter-to-submit and the footer written for you.
 
 Pass `dirty` while there is something to lose. Escape, a press outside, a swipe, the × and any
 `DrawerClose` then ask "Discard changes?" in a `ConfirmDialog` before they close it. `onOpenChange`
-hears only a real close, so clear the form there. Three rules:
+hears only a real close, so clear the form there. The question loads with the first change, not with
+the page; if it can't load, the drawer stays open and the next close tries again. Four rules:
 
 - **Cancel is a `DrawerClose`.** A plain button that sets `open` to `false` closes without asking.
 - **After a save, set `open` to `false` yourself.** The app's own close never asks, and a question
   still open goes away once `dirty` is false.
+- **Say `false` too.** A form that leaves `dirty` out can't ask, so a swipe that starts on its fields
+  never closes it: only one from the handle or the header does.
 - **Leaving the page is the app's to guard.** `dirty` covers the drawer, not a link or the Back
   button.
 

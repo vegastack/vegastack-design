@@ -26,6 +26,7 @@ import {
   formatOklch,
 } from "./accents.mjs";
 import { chartsDart } from "./charts.mjs";
+import { heroGrounds } from "./hero-grounds.mjs";
 import { writePhoneContract } from "./phone-contract.mjs";
 import { writePhoneManifest } from "./phone-manifest.mjs";
 import { writePhoneBrandMarks } from "../../tooling/gen-brand-marks.mjs";
@@ -583,24 +584,22 @@ const withAlpha = (text, a) => {
   const { components } = parseOklch(text);
   return argb(formatOklch(components, a));
 };
-// What `surface-aurora` lays down (utilities.css `--hero-mix-*`): the one recipe for the phone's stops.
-const AURORA_MIX = {
-  light: { base: 0.3, a: 0.55, b: 0.45, c: 0.4 },
-  dark: { base: 0.24, a: 0.38, b: 0.28, c: 0.28 },
-};
+// The grounds as `src/utilities.css` draws them: the one recipe for the phone's stops.
+const HERO = heroGrounds(utilitiesOut);
 const heroMix = (mode) => {
-  const { base, a, b, c } = AURORA_MIX[mode];
+  const { base, a, b, c } = HERO.aurora.mix[mode];
   return `(base: ${base}, fields: [${a}, ${b}, ${c}])`;
 };
+const [grainA, grainB] = HERO.washes["surface-grain-soft"];
 const heroSet = (mode) => {
   const m = compactModel[mode];
-  const mix = AURORA_MIX[mode];
+  const mix = HERO.aurora.mix[mode];
   return (
     `(\n` +
     `    a: ${withAlpha(m["hero-a"], mix.a)},\n    b: ${withAlpha(m["hero-b"], mix.b)},\n    c: ${withAlpha(m["hero-c"], mix.c)},\n` +
     `    ink: ${argb(m["hero-ink"])},\n    inkMuted: ${argb(m["hero-ink-muted"])},\n` +
     `    lilacA: ${argb(m["hero-lilac-a"])},\n    lilacB: ${argb(m["hero-lilac-b"])},\n    lilacC: ${argb(m["hero-lilac-c"])},\n` +
-    `    warmA: ${withAlpha(m["hero-warm-a"], 0.3)},\n    warmB: ${withAlpha(m["hero-warm-b"], 0.26)},\n    warmC: ${withAlpha(m["hero-warm-c"], 0.26)},\n` +
+    `    warmA: ${withAlpha(m["hero-warm-a"], grainA.mix[mode])},\n    warmB: ${withAlpha(m["hero-warm-b"], grainB.mix[mode])},\n    warmC: ${withAlpha(m["hero-warm-c"], grainB.mix[mode])},\n` +
     `    dotsInk: ${argb(m["pattern-dots-ink"])},\n    isoInk: ${argb(m["pattern-iso-ink"])},\n` +
     `    illustrationAccentAlpha: ${mode === "light" ? "1.0" : "0.3"},\n  )`
   );
@@ -612,16 +611,27 @@ writeFileSync(
     `/// Hero grounds, patterns and illustration fills (DS-2.5). Stops carry the alpha they are laid at.\n` +
     `abstract final class DesignHero {\n  static const light = ${heroSet("light")};\n\n  static const dark = ${heroSet("dark")};\n\n` +
     `  /// The aurora (surface-aurora): a solid base of field b mixed into the surface, and three fields on\n  /// two layers that overhang the card by [auroraOverhang] on every side and drift by [auroraDrift].\n  /// Fields: (x, y) centre and (w, h) radii as fractions of the layer; each fades to clear at 70%.\n` +
-    `  static const auroraFields = [(x: 0.35, y: 0.27, w: 0.67, h: 0.83), (x: 0.69, y: 0.37, w: 0.57, h: 0.77), (x: 0.57, y: 0.87, w: 0.77, h: 0.67)];\n` +
-    `  static const auroraOverhang = 0.25;\n` +
+    `  static const auroraFields = [${["a", "b", "c"]
+      .map((k) => HERO.aurora.fields[k])
+      .map(
+        ({ x, y, w, h }) =>
+          `(x: ${dbl(x)}, y: ${dbl(y)}, w: ${dbl(w)}, h: ${dbl(h)})`,
+      )
+      .join(", ")}];\n` +
+    `  static const auroraOverhang = ${HERO.aurora.overhang};\n` +
     `  /// The loop's stops: (dx, dy) as fractions of the layer, and its scale. Fields a and c run it over [period]; b runs it backwards over 1.5 of it.\n` +
-    `  static const auroraDrift = [(at: 0.0, dx: 0.0, dy: 0.0, scale: 1.0), (at: 0.33, dx: 0.08, dy: 0.05, scale: 1.06), (at: 0.66, dx: -0.06, dy: 0.07, scale: 1.12), (at: 1.0, dx: 0.0, dy: 0.0, scale: 1.0)];\n` +
+    `  static const auroraDrift = [${HERO.aurora.drift
+      .map(
+        ({ at, dx, dy, scale }) =>
+          `(at: ${dbl(at)}, dx: ${dbl(dx)}, dy: ${dbl(dy)}, scale: ${dbl(scale)})`,
+      )
+      .join(", ")}];\n` +
     `  /// What each field, and the base, lays down, whatever the tone: set a stop to this alpha, never multiply (a, b and c already carry it).\n` +
     `  static const auroraMixLight = ${heroMix("light")};\n  static const auroraMixDark = ${heroMix("dark")};\n  static const auroraGrain = 0.18;\n` +
     `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to 62%).\n` +
-    `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: 0.5, y: 0.55, solidTo: 0.62);\n` +
+    `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: ${HERO.conic.centre.x}, y: ${HERO.conic.centre.y}, solidTo: ${HERO.conic.centre.solidTo});\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
-    `  static const grainSoftWashes = [(hue: 'orange', alpha: 0.3, x: 0.0, y: 0.0), (hue: 'pink', alpha: 0.26, x: 1.0, y: 1.0)];\n` +
+    `  static const grainSoftWashes = [(hue: 'orange', alpha: ${dbl(grainA.mix.light)}, x: ${dbl(grainA.x)}, y: ${dbl(grainA.y)}), (hue: 'pink', alpha: ${dbl(grainB.mix.light)}, x: ${dbl(grainB.x)}, y: ${dbl(grainB.y)})];\n` +
     `  /// The grain texture: noise at 0.35 alpha laid at 30% (multiply light, screen dark).\n  static const grainAlpha = 0.35;\n  static const grainOpacity = 0.3;\n` +
     `  static const dot = ${px("pattern-dot")};\n  static const dotsGap = ${px("pattern-dots-gap")};\n  static const isoGap = ${px("pattern-iso-gap")};\n` +
     `  static const illustrationFillOffset = ${px("illustration-fill-offset")};\n` +

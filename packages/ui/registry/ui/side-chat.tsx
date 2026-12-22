@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.183.0 sha256-ELclGCjaCm7RKKkAwKs5nOuQ/UzhiSvIa/tp7dJA4V8=
+// @vegastack side-chat@0.183.0 sha256-+QwEtedBK0f/xRNxxZ/XPImSKF9KlNWEUCG8gOdm2e4=
 
 "use client";
 
@@ -92,7 +92,8 @@ export interface SideChatProps extends Omit<
  * thread view's `relative` box): "Side thread" and close, the messages — the person's as
  * `ThreadMessage`, the agent's as plain text with Add to main thread on hover — and a compact composer.
  * 384px wide and at most 480px (70% of the viewport) tall; on a phone it spans the width less the
- * margins. Non-modal: the thread keeps working under it. Esc closes it.
+ * margins. Non-modal: the thread keeps working under it. Esc closes it (from the composer, the first Esc leaves
+ * the text).
  *
  * @example
  * <SideChat open={open} onOpenChange={setOpen} messages={messages} onSend={send} onAddToThread={add} />
@@ -146,13 +147,24 @@ function SideChat({
       ref={(node) => {
         if (node) host.current = node.parentElement;
       }}
+      tabIndex={-1}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.defaultPrevented) {
-          event.stopPropagation();
-          onOpenChange(false);
+        if (event.key !== "Escape") return;
+        if (event.defaultPrevented) {
+          // The composer spends the first Escape on leaving its text, a frame later, for nowhere:
+          // focus stays in here, so the next one closes the side thread.
+          const panel = event.currentTarget;
+          requestAnimationFrame(() => {
+            if (document.activeElement === document.body)
+              panel.focus({ preventScroll: true });
+          });
+          return;
         }
+        event.stopPropagation();
+        onOpenChange(false);
       }}
       className={cn(
+        "outline-none",
         "absolute end-4 bottom-4 z-50 flex max-h-[min(480px,70dvh)] w-96 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-overlay border border-popover-border bg-popover text-popover-foreground shadow-lg surface-popup",
         "animate-in fade-in-0 slide-in-from-bottom-2 duration-state ease-enter",
         className,

@@ -243,6 +243,7 @@ const PROJECT_ROWS: MemberListRow[] = [
   {
     type: "person",
     group: "also",
+    id: "u3",
     person: { name: "Anu George", hue: "pink" },
     meta: "Purchase",
     role: "edit",
@@ -250,6 +251,7 @@ const PROJECT_ROWS: MemberListRow[] = [
   {
     type: "person",
     group: "also",
+    id: "a1",
     person: { id: "a1", name: "Scout", kind: "agent" },
     meta: "Agent",
     role: "view",
