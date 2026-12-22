@@ -1,0 +1,57 @@
+{
+  "widths": [
+    [1, 104],
+    [1, 207],
+    [1, 59],
+    [2, 89],
+    [1, 104]
+  ],
+  "heights": [
+    [1, 37],
+    [10, 20]
+  ],
+  "merges": [[0, 0, 0, 5]],
+  "freeze": [2, 2],
+  "gridlines": true,
+  "rtl": false,
+  "styles": [
+    { "bold": 1, "font": "Calibri", "size": 16.0, "v": "middle" },
+    {
+      "fill": "#1b2a41",
+      "ink": "#ffffff",
+      "bold": 1,
+      "font": "Calibri",
+      "size": 11.0,
+      "h": "left"
+    },
+    {
+      "ink": "#000000",
+      "font": "Calibri",
+      "size": 11.0,
+      "bb": [1, "solid", "#d5dae1"]
+    },
+    {
+      "bold": 1,
+      "font": "Calibri",
+      "size": 11.0,
+      "bb": [1, "solid", "#d5dae1"]
+    },
+    { "ink": "#000000", "font": "Calibri", "size": 11.0 },
+    {
+      "fill": "#1b2a41",
+      "ink": "#ffffff",
+      "bold": 1,
+      "font": "Calibri",
+      "size": 11.0,
+      "h": "right"
+    },
+    {
+      "ink": "#1b6b3a",
+      "font": "Calibri",
+      "size": 11.0,
+      "bb": [1, "solid", "#d5dae1"],
+      "fill": "#d9f2e3"
+    }
+  ],
+  "pictures": []
+}

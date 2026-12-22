@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-NYBvfEwbztsY5NCXIGYXpgks2/pkzV3UDBQmf+7VqdI=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 /* ---
 The Excel and Word readers behind `file-viewer` and `file-preview`. Both import this file
@@ -219,7 +219,11 @@ export async function readWorkbook(
     cellDates: true,
     sheetRows: maxRows + 1,
   });
-  return book.SheetNames.slice(0, OFFICE_CAPS.sheets).map((name) => {
+  // A sheet its author hid stays hidden (`Hidden`: 1 hidden, 2 very hidden).
+  const shown = book.SheetNames.filter(
+    (_, index) => !book.Workbook?.Sheets?.[index]?.Hidden,
+  );
+  return shown.slice(0, OFFICE_CAPS.sheets).map((name) => {
     const sheet = book.Sheets[name]!;
     const all = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
       header: 1,

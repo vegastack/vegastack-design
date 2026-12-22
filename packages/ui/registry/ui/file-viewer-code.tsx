@@ -1,11 +1,11 @@
-// @vegastack file-viewer@0.190.0 sha256-NYBvfEwbztsY5NCXIGYXpgks2/pkzV3UDBQmf+7VqdI=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
 import * as React from "react";
 import type { createLowlight } from "lowlight";
 import { cn } from "@vegastack/design";
-import { SearchIcon, WrapTextIcon } from "lucide-react";
+import { WrapTextIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { normalizeCodeLanguage } from "@/components/ui/code-block";
@@ -13,11 +13,15 @@ import { CopyButton } from "@/components/ui/copy-button";
 import {
   addMatches,
   FileViewerFindBar,
-  StageToolbar,
   useFileFind,
   useFindPaint,
   type FileMatch,
 } from "@/components/ui/file-viewer-find";
+import {
+  FindAction,
+  StageAction,
+  StageActions,
+} from "@/components/ui/file-viewer-stage";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { fileKindOf } from "@/lib/file-kind";
 
@@ -410,45 +414,33 @@ export function FileViewerCode({
     overlay: (
       <>
         <FileViewerFindBar find={find} stage={scrollerRef} />
-        <StageToolbar data-slot="file-viewer-code-toolbar">
+        <StageActions>
           {formatted !== null ? (
             <Button
               variant="ghost"
-              size="sm"
               onClick={() => setOriginal((on) => !on)}
-              className="pointer-coarse:h-11"
+              className="text-foreground pointer-coarse:h-11"
             >
               {original ? "Show formatted" : "Show original"}
             </Button>
           ) : null}
           {isCode ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Wrap lines"
-              aria-pressed={wrap}
+            <StageAction
+              label="Wrap lines"
+              pressed={wrap}
               onClick={() => setWrapPicked(!wrap)}
-              className="pointer-coarse:size-11"
             >
               <WrapTextIcon />
-            </Button>
+            </StageAction>
           ) : null}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Find"
-            aria-pressed={open}
-            onClick={open ? find.close : show}
-            className="pointer-coarse:size-11"
-          >
-            <SearchIcon />
-          </Button>
           <CopyButton
+            size="icon"
             value={shown}
             copyLabel={truncated ? "Copy the part shown" : "Copy"}
-            className="pointer-coarse:size-11"
+            className="text-foreground pointer-coarse:size-11 [&_svg:not([class*='size-'])]:size-5"
           />
-        </StageToolbar>
+          <FindAction find={find} />
+        </StageActions>
       </>
     ),
     children: (
@@ -468,7 +460,7 @@ export function FileViewerCode({
         }
         className={cn(
           "font-mono text-sm",
-          isCode ? "hljs min-w-full pt-4 pe-4 pb-16" : "p-4 pb-16",
+          isCode ? "hljs min-w-full py-4 pe-4" : "p-4",
           wrap ? "whitespace-pre-wrap wrap-anywhere" : "w-max whitespace-pre",
         )}
       >

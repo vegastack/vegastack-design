@@ -288,6 +288,8 @@ describe("parseCsv", () => {
       truncated: true,
     });
     expect(parseCsv("h\n1\n", { maxRows: 2 }).truncated).toBe(false);
+    // The start of a longer file, cut inside a quoted cell: half a row isn't a row.
+    expect(parseCsv('h,n\n1,"a\nb', { cut: true }).rows).toEqual([["h", "n"]]);
   });
 });
 
@@ -404,6 +406,107 @@ test("a Word document loads mammoth only when it opens and shows its sanitised H
     document.querySelector('[data-slot="file-viewer-html"] script'),
   ).toBeNull();
   await expect.poll(kindShown).toBe("html");
+});
+
+/* ── Office files from the host's viewing copy ─────────────────────────────────────────────── */
+
+const SCHEDULE: FileViewerItem = {
+  id: "schedule",
+  name: "schedule.xlsx",
+  contentType:
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  viewSrc: "/view/schedule",
+  downloadHref: "/d/schedule",
+};
+
+/** Answers the viewing copy's addresses from a list, in turn, and records what was asked. */
+function serveCopy(answers: Record<string, unknown[]>) {
+  const asked: string[] = [];
+  const spy = vi.spyOn(window, "fetch").mockImplementation(async (input) => {
+    const url = new URL(String(input), location.href).pathname;
+    asked.push(url);
+    const left = answers[url];
+    const next = left && left.length > 1 ? left.shift() : left?.[0];
+    if (next === undefined) return new Response(null, { status: 404 });
+    return typeof next === "number"
+      ? new Response(null, { status: next })
+      : Response.json(next);
+  });
+  onTestFinished(() => spy.mockRestore());
+  return asked;
+}
+
+test("an Office file waits for its viewing copy, then shows it with each cell's formula", async () => {
+  mockPhone(false);
+  const asked = serveCopy({
+    "/view/schedule": [
+      { state: "preparing" },
+      {
+        state: "ready",
+        stem: "c1",
+        info: {
+          v: 1,
+          kind: "sheets",
+          active: 0,
+          hidden: 1,
+          sheets: [
+            {
+              id: "s1",
+              name: "Quote",
+              tab: null,
+              rows: 1,
+              columns: 2,
+              total: 1,
+              blocks: 1,
+            },
+          ],
+        },
+      },
+    ],
+    "/view/schedule/c1-s1.json": [
+      {
+        widths: [[2, 104]],
+        heights: [[1, 20]],
+        merges: [],
+        freeze: [0, 0],
+        gridlines: true,
+        rtl: false,
+        styles: [{}],
+        pictures: [],
+      },
+    ],
+    "/view/schedule/c1-s1-b1.json": [
+      { rows: [[0, [[1, "₹2,350.50", 1, "=A1*2"]]]], areas: [] },
+    ],
+  });
+  await render(<Viewer items={[SCHEDULE]} />);
+  const cell = page.getByRole("gridcell", { name: "₹2,350.50" });
+  await expect.element(cell).toBeVisible();
+  expect(asked.filter((url) => url === "/view/schedule")).toHaveLength(2);
+  await cell.click();
+  await expect
+    .poll(() => slotOf("file-viewer-cell")?.textContent)
+    .toContain("=A1*2");
+  // A hidden sheet is counted and named nowhere.
+  expect(slotOf("file-viewer-meta")?.textContent).toContain("1 hidden");
+});
+
+test("no viewing copy here: the built-in reading takes over; a closed file never does", async () => {
+  mockPhone(false);
+  const asked = serveCopy({
+    "/view/schedule": [{ state: "none" }],
+    "/view/closed": [403],
+  });
+  const src = "/src/schedule.xlsx";
+  const first = await render(<Viewer items={[{ ...SCHEDULE, src }]} />);
+  await expect.poll(() => asked.includes(src)).toBe(true);
+  await first.unmount();
+  asked.length = 0;
+  await render(
+    <Viewer items={[{ ...SCHEDULE, viewSrc: "/view/closed", src }]} />,
+  );
+  await expect.poll(kindShown).toBe("error");
+  expect(asked).toEqual(["/view/closed"]);
 });
 
 /* ── Rail, header slots and page mode (W1-DS3 item 2) ──────────────────────────────────────── */

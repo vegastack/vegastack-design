@@ -105,6 +105,10 @@ const EXPECTED_HOSTS = new Map([
   // portaled to `<body>` so a transformed or clipped grid row cannot shrink it to the row; it
   // paints nothing, and carries `useInternalThemeScope()` on its own root like the toolbar above.
   ["packages/ui/registry/ui/floating-cell-editor.tsx", ["createPortal"]],
+  // FileViewer's lazily loaded stages put their own controls (Copy, Find, Present) in the viewer's
+  // header: they portal into a slot that header renders, inside the viewer's own popup (never
+  // `<body>`), so they stay in its theme subtree and carry no scope of their own.
+  ["packages/ui/registry/ui/file-viewer-stage.tsx", ["createPortal"]],
 ]);
 
 function walk(dir, out = []) {

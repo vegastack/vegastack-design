@@ -1,0 +1,30 @@
+{
+  "state": "ready",
+  "stem": "../schedule",
+  "info": {
+    "v": 1,
+    "kind": "sheets",
+    "sheets": [
+      {
+        "id": "s1",
+        "name": "Schedule",
+        "tab": null,
+        "rows": 11,
+        "columns": 6,
+        "total": 11,
+        "blocks": 1
+      },
+      {
+        "id": "s2",
+        "name": "By zone",
+        "tab": null,
+        "rows": 6,
+        "columns": 2,
+        "total": 6,
+        "blocks": 1
+      }
+    ],
+    "active": 0,
+    "hidden": 0
+  }
+}
