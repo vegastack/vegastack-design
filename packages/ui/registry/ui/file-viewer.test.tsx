@@ -247,6 +247,8 @@ test("formatting packed JSON changes white space only", () => {
   expect(formatted.replace(/\n */g, "").replaceAll('": ', '":')).toBe(packed);
   expect(formatJson('{"a":1}\n{"a":2}')).toBe('{\n  "a": 1\n}\n{\n  "a": 2\n}');
   expect(formatJson("{// not json\n}")).toBeNull();
+  expect(formatJson('{"unfinished":')).toBeNull();
+  expect(formatJson('{"unfinished":', { cut: true })).not.toBeNull();
 });
 
 describe("parseCsv", () => {

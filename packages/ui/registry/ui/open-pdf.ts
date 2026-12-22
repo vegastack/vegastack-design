@@ -1,6 +1,6 @@
-// @vegastack file-viewer@0.188.0 sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0=
+// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
 
-import type { PDFDocumentLoadingTask } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFWorker } from "pdfjs-dist";
 
 /* ---
 The one place pdf.js loads: `FileViewer`'s PDF stage, `FilePreview`'s thumbnail and an app's own
@@ -18,18 +18,17 @@ there costs only what needs it: that picture or that text stays blank.
 /** Where the app serves pdf.js's own files, by version: `cmaps`, `standard_fonts`, `wasm`, `iccs`. */
 export const PDFJS_FILES = "/vendor/pdfjs/";
 
-/** pdf.js, with its worker created once per page. */
-export async function loadPdfjs() {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerPort ??= new Worker(
-    new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
-    { type: "module" },
-  );
-  return pdfjs;
-}
+/** pdf.js itself, for what isn't opening a file (its text layer). */
+export const loadPdfjs = () => import("pdfjs-dist");
 
 /**
- * Open a PDF from its URL (in 256 KB ranges, only what is shown) or its bytes. Destroy the task
+ * The page's one worker, handed to every document. A document that isn't given one ends the shared
+ * worker when it closes, so the next file to open (or a thumbnail beside it) would fail.
+ */
+let worker: PDFWorker | undefined;
+
+/**
+ * Open a PDF from its URL (in ranges, only what is shown) or its bytes. Destroy the task
  * when done with it.
  *
  * @example
@@ -40,6 +39,13 @@ export async function openPdf(
   source: { url: string } | { data: Uint8Array },
 ): Promise<PDFDocumentLoadingTask> {
   const pdfjs = await loadPdfjs();
+  worker ??= new pdfjs.PDFWorker({
+    // pdf.js types its own `port` option as only ever null.
+    port: new Worker(
+      new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
+      { type: "module" },
+    ) as unknown as null,
+  });
   // Absolute: the worker fetches these itself, and its own address is another folder.
   const files = new URL(
     `${PDFJS_FILES}${pdfjs.version}/`,
@@ -47,8 +53,10 @@ export async function openPdf(
   ).href;
   return pdfjs.getDocument({
     ...source,
-    rangeChunkSize: 256 * 1024,
+    worker,
+    // Both, or the rest of the file still downloads behind the page on screen.
     disableAutoFetch: true,
+    disableStream: true,
     cMapUrl: `${files}cmaps/`,
     standardFontDataUrl: `${files}standard_fonts/`,
     wasmUrl: `${files}wasm/`,

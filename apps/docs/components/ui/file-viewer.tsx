@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0=
+// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
 
 "use client";
 
@@ -2305,6 +2305,13 @@ export function FileViewer({
       event.preventDefault();
       zoomRef.current?.(op);
     };
+    // A focused sheet wider than its view scrolls sideways; the files page from anywhere else.
+    if (
+      event.key.startsWith("Arrow") &&
+      target.scrollWidth > target.clientWidth &&
+      /auto|scroll/.test(getComputedStyle(target).overflowX)
+    )
+      return;
     switch (event.key) {
       case "ArrowLeft":
         event.preventDefault();
@@ -2665,7 +2672,7 @@ export function FileViewer({
           ) : baseKind === "pdf" ? (
             <React.Suspense fallback={<PdfLoading item={item} />}>
               <LazyPdf
-                key={stageKey}
+                key={`${stageKey}:${item.pdfSrc}`}
                 src={item.pdfSrc ?? ""}
                 name={item.name}
                 zoomRef={zoomRef}

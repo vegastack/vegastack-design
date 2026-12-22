@@ -24,7 +24,7 @@ pictures (most scans), character maps for Chinese, Japanese and Korean text, the
 and colour profiles. Serve them from your origin at `/vendor/pdfjs/<version>/`, where `<version>` is
 the installed `pdfjs-dist` version: at install, copy the `cmaps`, `standard_fonts`, `wasm` and
 `iccs` folders of `node_modules/pdfjs-dist` there. Without them those pictures and that text stay
-blank. An app that opens PDFs itself calls `openPdf` (in `file-viewer-pdfjs`), so every PDF on the
+blank. An app that opens PDFs itself calls `openPdf` (in `open-pdf`), so every PDF on the
 page shares one worker and these addresses.
 
 ## Usage

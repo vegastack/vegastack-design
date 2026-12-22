@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0=
+// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
 
 "use client";
 
@@ -18,10 +18,14 @@ export type FileMatch = { at: number; start: number; end: number };
 /** A find stops counting here: past it the words are too common to step through. */
 const MAX_MATCHES = 1_000;
 
-/** Lower-cased when that keeps every character's place; the rare text it would shift stays as is. */
+/** Lower-cased with every character kept in its place: "İ" alone would lower to two. */
 const fold = (text: string) => {
   const lower = text.toLowerCase();
-  return lower.length === text.length ? lower : text;
+  return lower.length === text.length
+    ? lower
+    : Array.from(text, (char) => char.toLowerCase().slice(0, char.length)).join(
+        "",
+      );
 };
 
 /**
@@ -102,7 +106,7 @@ export interface FileFind {
   open: boolean;
   query: string;
   matches: readonly FileMatch[];
-  /** The match the find is on, by index. */
+  /** The match the find is on, by index; -1 while the only matches so far are before the reader. */
   current: number;
   /** Still reading: more matches may follow. */
   busy: boolean;
@@ -157,8 +161,10 @@ export function useFileFind(
   }, [words, search]);
   const { matches, busy } = found;
   const first = matches.findIndex((match) => match.at >= from);
+  // Back to the start only once the rest has been read and has none.
   const current = Math.min(
-    picked ?? Math.max(0, first),
+    picked ??
+      (first === -1 && busy && matches.length ? -1 : Math.max(0, first)),
     Math.max(0, matches.length - 1),
   );
   return {
@@ -171,14 +177,17 @@ export function useFileFind(
     close: React.useCallback(() => setOpen(false), []),
     setQuery,
     step: (by) => {
-      if (matches.length)
-        setPicked((current + by + matches.length) % matches.length);
+      const { length } = matches;
+      if (length)
+        setPicked(
+          (Math.max(current, by === 1 ? -1 : 0) + by + length) % length,
+        );
     },
   };
 }
 
 /** The find bar over a stage's top end; the reader's focus goes back to the stage when it closes. */
-export function FileFindBar({
+export function FileViewerFindBar({
   find,
   stage,
 }: {
@@ -188,9 +197,13 @@ export function FileFindBar({
   if (!find.open) return null;
   const { matches, current, busy, query } = find;
   const full = matches.length >= MAX_MATCHES;
+  const close = () => {
+    find.close();
+    stage.current?.focus({ preventScroll: true });
+  };
   const status = !query.trim()
     ? undefined
-    : matches.length
+    : matches.length && current >= 0
       ? `${current + 1} of ${matches.length.toLocaleString()}${full || busy ? "+" : ""}`
       : busy
         ? "Searching…"
@@ -202,9 +215,11 @@ export function FileFindBar({
       </style>
       <div
         className="contents"
-        // Escape here closes the find, not the viewer around it.
+        // Escape anywhere in the bar closes the find, not the viewer around it.
         onKeyDown={(event) => {
-          if (event.key === "Escape") event.stopPropagation();
+          if (event.key !== "Escape") return;
+          event.stopPropagation();
+          close();
         }}
       >
         <DocumentLayoutFindBar
@@ -216,10 +231,7 @@ export function FileFindBar({
           hasMatches={matches.length > 0}
           onPrevious={() => find.step(-1)}
           onNext={() => find.step(1)}
-          onClose={() => {
-            find.close();
-            stage.current?.focus({ preventScroll: true });
-          }}
+          onClose={close}
           className="pointer-events-none absolute inset-x-2 top-0 z-20 mx-0 bg-transparent [&_[data-slot=input-group]]:pointer-events-auto [&_[data-slot=input-group]]:bg-popover"
         />
       </div>

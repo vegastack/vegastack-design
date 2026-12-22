@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0=
+// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
 
 "use client";
 
@@ -12,7 +12,7 @@ import { normalizeCodeLanguage } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
   addMatches,
-  FileFindBar,
+  FileViewerFindBar,
   StageToolbar,
   useFileFind,
   useFindPaint,
@@ -28,7 +28,9 @@ words (.txt) read as wrapped text with neither. Both have Find and Copy. Nothing
 HTML file is its source.
 
 A file up to 200 KB is coloured; a longer one keeps its line numbers and loses the colours, so
-opening it never holds the page. Lines sit in blocks the browser skips until they are near.
+opening it never holds the page. Lines sit in blocks the browser skips until they are near; past
+5,000 lines only the blocks near the view are built at all (1 MB of short lines is half a million),
+so there Copy takes the whole text and a selection what is on screen.
 --- */
 
 type Lowlight = ReturnType<typeof createLowlight>;
@@ -37,6 +39,8 @@ type HighlightNode = ReturnType<Lowlight["highlight"]>["children"][number];
 const COLOUR_UP_TO = 200 * 1024;
 /** Lines per block the browser may skip while it is out of view. */
 const BLOCK = 200;
+/** A file with more lines than this builds only the blocks near the view. */
+const BUILD_ALL_UP_TO = 5_000;
 /** A file with a line longer than this opens wrapped. */
 const LONG_LINE = 2_000;
 
@@ -68,16 +72,24 @@ function grammarOf(contentType: string | null, name: string): string {
 }
 
 /**
- * JSON written on one line, broken into lines and indented by two spaces. Every string, number and literal is copied
- * exactly as it stands (a parse would round long numbers and drop repeated keys); null when the
- * text isn't plain JSON, so it shows as it is.
+ * JSON written on one line, broken into lines and indented by two spaces. Every string, number and
+ * literal is copied exactly as it stands (a parse would round long numbers and drop repeated keys);
+ * null when the text isn't JSON, or JSON lines, so it shows as it is. `cut` says the text is only the
+ * start of the file, which can't be checked to its end.
  *
  * @example
  * formatJson('{"id":12345678901234567890,"tags":[]}');
  * // '{\n  "id": 12345678901234567890,\n  "tags": []\n}'
  */
-export function formatJson(text: string): string | null {
-  const TOKEN = /\s+|"(?:[^"\\]|\\.)*"?|[{}[\],:]|[^\s"{}[\],:]+/gs;
+export function formatJson(
+  text: string,
+  { cut = false }: { cut?: boolean } = {},
+): string | null {
+  if (!cut && !isJson(text)) {
+    const rows = text.split("\n").filter((row) => row.trim());
+    if (rows.length < 2 || !rows.every(isJson)) return null;
+  }
+  const TOKEN = /\s+|"[^"\\]*(?:\\.[^"\\]*)*"?|[{}[\],:]|[^\s"{}[\],:]+/gs;
   const out: string[] = [];
   let depth = 0;
   let length = 0;
@@ -112,6 +124,15 @@ export function formatJson(text: string): string | null {
     if (depth > 200 || length > 8 * 1024 * 1024) return null;
   }
   return out.join("");
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Highlighted nodes split at line breaks, each line keeping the marks it sits in. */
@@ -213,8 +234,8 @@ export function FileViewerCode({
     const packed = text
       .split("\n")
       .some((line) => line.length > 200 && /[{[]/.test(line));
-    return packed ? formatJson(text) : null;
-  }, [kind, text]);
+    return packed ? formatJson(text, { cut: truncated }) : null;
+  }, [kind, text, truncated]);
   const [original, setOriginal] = React.useState(false);
   const shown = formatted !== null && !original ? formatted : text;
   const lines = React.useMemo(() => {
@@ -229,10 +250,11 @@ export function FileViewerCode({
   );
 
   const phone = useMediaQuery("(max-width: 767px)");
-  const long = React.useMemo(
-    () => lines.some((line) => line.length > LONG_LINE),
+  const longest = React.useMemo(
+    () => lines.reduce((most, line) => Math.max(most, line.length), 0),
     [lines],
   );
+  const long = longest > LONG_LINE;
   const [wrapPicked, setWrapPicked] = React.useState<boolean | null>(null);
   const wrap = !isCode || (wrapPicked ?? (phone || long));
 
@@ -260,6 +282,42 @@ export function FileViewerCode({
     return block * BLOCK + Math.max(0, line);
   });
   const { show, open, matches, current } = find;
+
+  // The blocks to build, of a long file: those near the view, and the one the find is on.
+  const buildAll = lines.length <= BUILD_ALL_UP_TO;
+  // `stood` is how tall a block was when it left, so the text above the reader keeps its place.
+  const [{ near, stood }, setBlocks] = React.useState<{
+    near: ReadonlySet<number>;
+    stood: ReadonlyMap<number, number>;
+  }>(() => ({ near: new Set([0]), stood: new Map() }));
+  React.useEffect(() => {
+    const blocks = blocksRef.current;
+    if (buildAll || !blocks) return;
+    setBlocks((known) => ({ ...known, stood: new Map() }));
+    const observer = new IntersectionObserver(
+      (entries) =>
+        setBlocks((known) => {
+          const next = new Set(known.near);
+          const left = new Map(known.stood);
+          for (const {
+            target,
+            isIntersecting,
+            boundingClientRect,
+          } of entries) {
+            const block = Number((target as HTMLElement).dataset.block);
+            if (isIntersecting) next.add(block);
+            else if (next.delete(block))
+              left.set(block, boundingClientRect.height);
+          }
+          return { near: next, stood: left };
+        }),
+      { root: scrollerRef.current, rootMargin: "100% 0px" },
+    );
+    for (const block of blocks.children) observer.observe(block);
+    return () => observer.disconnect();
+  }, [buildAll, lines, wrap]);
+  const matchBlock =
+    open && matches[current] ? Math.floor(matches[current].at / BLOCK) : -1;
   React.useEffect(() => {
     findRef.current = show;
     return () => {
@@ -280,8 +338,8 @@ export function FileViewerCode({
       matches.flatMap((match) => at(match) ?? []),
       now ? [now] : [],
     );
-    // `coloured` swaps the text nodes the ranges sit in.
-  }, [open, matches, current, coloured, paint]);
+    // `coloured` and `near` swap the text nodes the ranges sit in.
+  }, [open, matches, current, coloured, near, paint]);
   React.useEffect(() => {
     const blocks = blocksRef.current;
     const scroller = scrollerRef.current;
@@ -304,14 +362,21 @@ export function FileViewerCode({
     () =>
       Array.from({ length: Math.ceil(lines.length / BLOCK) }, (_, block) => {
         const start = block * BLOCK;
-        const part = lines.slice(start, start + BLOCK);
+        const built = buildAll || near.has(block) || block === matchBlock;
+        const part = built ? lines.slice(start, start + BLOCK) : [];
+        const tall = `calc(${Math.min(BLOCK, lines.length - start)} * 1lh)`;
         return (
           <div
             key={block}
-            className="[content-visibility:auto]"
-            style={{
-              containIntrinsicSize: `auto calc(${part.length} * 1lh)`,
-            }}
+            data-block={block}
+            className={buildAll ? "[content-visibility:auto]" : undefined}
+            style={
+              buildAll
+                ? { containIntrinsicSize: `auto ${tall}` }
+                : built
+                  ? undefined
+                  : { height: stood.get(block) ?? tall }
+            }
           >
             {part.map((line, index) => (
               <div
@@ -332,14 +397,14 @@ export function FileViewerCode({
           </div>
         );
       }),
-    [lines, coloured, isCode],
+    [lines, coloured, isCode, buildAll, near, stood, matchBlock],
   );
 
   return renderSheet({
     scrollerRef,
     overlay: (
       <>
-        <FileFindBar find={find} stage={scrollerRef} />
+        <FileViewerFindBar find={find} stage={scrollerRef} />
         <StageToolbar data-slot="file-viewer-code-toolbar">
           {formatted !== null ? (
             <Button
@@ -386,7 +451,16 @@ export function FileViewerCode({
         ref={blocksRef}
         dir="ltr"
         data-code={isCode ? "" : undefined}
-        style={{ "--digits": digits } as React.CSSProperties}
+        style={
+          {
+            "--digits": digits,
+            // The longest line may not be built: the sheet keeps its width as others come and go.
+            minWidth:
+              buildAll || wrap
+                ? undefined
+                : `calc(${longest + digits}ch + 3rem)`,
+          } as React.CSSProperties
+        }
         className={cn(
           "font-mono text-sm",
           isCode ? "hljs min-w-full pt-4 pe-4 pb-16" : "p-4 pb-16",

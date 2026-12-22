@@ -14337,9 +14337,9 @@
           "target": "@ui/file-viewer-office.ts"
         },
         {
-          "path": "packages/ui/registry/ui/file-viewer-pdfjs.ts",
+          "path": "packages/ui/registry/ui/open-pdf.ts",
           "type": "registry:ui",
-          "target": "@ui/file-viewer-pdfjs.ts"
+          "target": "@ui/open-pdf.ts"
         },
         {
           "path": "packages/ui/registry/ui/file-viewer-find.tsx",
@@ -20072,7 +20072,7 @@
       "meta": {
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
-        "version": "0.188.0"
+        "version": "0.189.0"
       }
     },
     {

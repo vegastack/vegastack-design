@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.188.0 sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0=
+// @vegastack file-viewer@0.188.0 sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o=
 
 "use client";
 
@@ -17,23 +17,23 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   addMatches,
-  FileFindBar,
+  FileViewerFindBar,
   StageToolbar,
   useFileFind,
   useFindPaint,
   type FileMatch,
 } from "@/components/ui/file-viewer-find";
-import { loadPdfjs, openPdf } from "@/components/ui/file-viewer-pdfjs";
+import { loadPdfjs, openPdf } from "@/components/ui/open-pdf";
 import { Input } from "@/components/ui/input";
 
 /* ---
 The PDF half of `FileViewer`, in its own file so pdf.js loads only when a PDF is shown:
-`file-viewer.tsx` imports this module through `React.lazy`, and `file-viewer-pdfjs.ts` imports
+`file-viewer.tsx` imports this module through `React.lazy`, and `open-pdf.ts` imports
 `pdfjs-dist` dynamically on mount and opens the document.
 
 The document loads with range requests, so opening page 1 of a 40 MB drawing set fetches the first
 chunks, not the file. Pages render into canvases at `devicePixelRatio` in a vertical scroller,
-windowed: only the current page and two either side are drawn; the rest are placeholders sized
+windowed: only the pages in view and one either side are drawn; the rest are placeholders sized
 from page 1 until they are read (a drawing set mixes sheet sizes), so the scrollbar is close from
 the start. Fit-width is zoom 1 — the scroller's width, capped at a reader's page width (920px) so a
 wide screen shows the page centred on the dark stage, and a sheet wider than page 1 shrinks to fit;
@@ -41,7 +41,7 @@ the toolbar and +/−/0 step it from there.
 
 Over each canvas sits the page's own text, transparent (pdf.js's `TextLayer`), so its words select,
 copy, are read aloud and are found, and its links as real links. A locked file asks for its
-password here; it is handed to pdf.js and kept nowhere.
+password here; it is handed to pdf.js and forgotten when the file closes.
 --- */
 
 /** Props for the lazily loaded PDF stage. Internal to `FileViewer`. */
@@ -79,6 +79,10 @@ export async function renderPdfFirstPage(
   // A preview that moved on while pdf.js loaded never fetches or paints.
   if (signal.aborted) throw aborted();
   const task = await openPdf({ url: src });
+  if (signal.aborted) {
+    void task.destroy();
+    throw aborted();
+  }
   let render: { cancel: () => void } | undefined;
   const stop = () => {
     render?.cancel();
@@ -109,7 +113,8 @@ export async function renderPdfFirstPage(
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] as const;
 const PAGE_GAP = 16;
 const PAD = 16;
-const WINDOW = 2;
+/** Pages drawn past each end of the ones in view. */
+const OVERSCAN = 1;
 /** Fit-width stops at a reader's page width: a wide screen shows the page centred on the dark stage. */
 const MAX_FIT_WIDTH = 920;
 /** The largest canvas every browser draws (iOS Safari shows a bigger one blank): 4096 × 4096. */
@@ -127,9 +132,7 @@ type TextContent = Awaited<
   ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["getTextContent"]>
 >;
 /** A page's words as one string, with where each of pdf.js's text items starts in it. */
-type PageText = { content: TextContent; text: string; starts: number[] };
-
-function pageTextOf(content: TextContent): PageText {
+function pageTextOf(content: TextContent): { text: string; starts: number[] } {
   let text = "";
   const starts: number[] = [];
   for (const item of content.items) {
@@ -137,7 +140,7 @@ function pageTextOf(content: TextContent): PageText {
     starts.push(text.length);
     text += item.str + (item.hasEOL ? " " : "");
   }
-  return { content, text, starts };
+  return { text, starts };
 }
 
 /**
@@ -145,7 +148,7 @@ function pageTextOf(content: TextContent): PageText {
  * stretch as custom properties; these rules turn them into boxes over the drawn glyphs.
  */
 const TEXT_LAYER = `
-[data-slot=file-viewer-pdf-text]{position:absolute;top:0;left:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;--text-scale:calc(var(--total-scale-factor)*var(--min-font-size,1))}
+[data-slot=file-viewer-pdf-text]{--total-scale-factor:calc(var(--page-scale)*var(--user-unit,1));position:absolute;top:0;left:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;--text-scale:calc(var(--total-scale-factor)*var(--min-font-size,1))}
 [data-slot=file-viewer-pdf-text][data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
 [data-slot=file-viewer-pdf-text][data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
 [data-slot=file-viewer-pdf-text][data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
@@ -184,7 +187,13 @@ export function FileViewerPdf({
   const [zoom, setZoom] = React.useState(1);
   const [turn, setTurn] = React.useState(0);
   const [page, setPage] = React.useState(1);
+  /** The pages in view, first and last. */
+  const [view, setView] = React.useState({ first: 1, last: 1 });
+  /** Counts the times the reader asked for a page again: each opens the file anew. */
+  const [opened, setOpened] = React.useState(0);
+  const passwordRef = React.useRef<string | null>(null);
   const [width, setWidth] = React.useState(0);
+  const [height, setHeight] = React.useState(0);
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
   const ratio = React.useRef(0);
   const onErrorRef = React.useRef(onError);
@@ -205,7 +214,19 @@ export function FileViewerPdf({
           submit: (password: string) => void,
           reason: number,
         ) => {
-          if (!cancelled) setLock({ wrong: reason === 2, submit });
+          if (cancelled) return;
+          const wrong = reason === 2;
+          if (!wrong && passwordRef.current !== null) {
+            submit(passwordRef.current);
+            return;
+          }
+          setLock({
+            wrong,
+            submit: (password) => {
+              passwordRef.current = password;
+              submit(password);
+            },
+          });
         };
         const pdf = await task.promise;
         const { width, height } = (await pdf.getPage(1)).getViewport({
@@ -222,13 +243,16 @@ export function FileViewerPdf({
       cancelled = true;
       void destroy?.();
     };
-  }, [src]);
+  }, [src, opened]);
 
-  // Track the scroller's width so fit-width follows a resize or a rotation.
+  // Track the scroller's size: fit-width follows its width, the pages in view its height.
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    const observer = new ResizeObserver(() => {
+      setWidth(el.clientWidth);
+      setHeight(el.clientHeight);
+    });
     observer.observe(el);
     setWidth(el.clientWidth);
     return () => observer.disconnect();
@@ -259,32 +283,51 @@ export function FileViewerPdf({
       ? Math.max(0.1, Math.min(room, MAX_FIT_WIDTH) / across(doc.first))
       : 0;
 
+  const lookAtPages = React.useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el || !count) return;
+    /** The last page that starts at or above `y`. */
+    const pageAt = (y: number) => {
+      let low = 1;
+      let high = count;
+      while (low < high) {
+        const mid = (low + high + 1) >> 1;
+        const frame = el.querySelector<HTMLElement>(
+          `[data-page-number="${mid}"]`,
+        );
+        if ((frame?.offsetTop ?? 0) <= y) low = mid;
+        else high = mid - 1;
+      }
+      return low;
+    };
+    const first = pageAt(el.scrollTop);
+    const last = pageAt(el.scrollTop + el.clientHeight);
+    setPage(pageAt(el.scrollTop + el.clientHeight / 2));
+    setView((known) =>
+      known.first === first && known.last === last ? known : { first, last },
+    );
+  }, [count]);
+
   // Keep the reading position when the zoom or the rotation changes.
   React.useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (el && fit) el.scrollTop = ratio.current * el.scrollHeight;
   }, [fit, zoom, turn]);
-
-  const frameOf = (number: number) =>
-    scrollerRef.current?.querySelector<HTMLElement>(
-      `[data-page-number="${number}"]`,
-    ) ?? null;
+  // Then what is in view, which a page's real size or the window's changes too.
+  React.useLayoutEffect(() => {
+    if (fit) lookAtPages();
+  }, [fit, zoom, turn, height, sizes, lookAtPages]);
 
   const onScroll = () => {
     const el = scrollerRef.current;
-    if (!el || !count) return;
+    if (!el) return;
     ratio.current = el.scrollTop / Math.max(1, el.scrollHeight);
-    // The page across the middle of the view: the last one that starts above it.
-    const middle = el.scrollTop + el.clientHeight / 2;
-    let low = 1;
-    let high = count;
-    while (low < high) {
-      const mid = (low + high + 1) >> 1;
-      if ((frameOf(mid)?.offsetTop ?? 0) <= middle) low = mid;
-      else high = mid - 1;
-    }
-    setPage(low);
+    lookAtPages();
   };
+
+  // pdf.js never asks again for a part of the file that failed to arrive, so a page can only be
+  // tried again on the file opened anew. The pages, and the reader's place in them, stay up.
+  const reopen = React.useCallback(() => setOpened((times) => times + 1), []);
 
   const onSize = React.useCallback(
     (number: number, size: Size) =>
@@ -322,8 +365,9 @@ export function FileViewerPdf({
     [doc],
   );
 
-  // Each page's words, read once: for the page's own text layer and for find.
-  const texts = React.useRef(new Map<number, Promise<PageText>>());
+  // Each page's words, read once for find. Only the words: where they sit is read again by the page
+  // that draws them, so a long file's find doesn't keep every page.
+  const texts = React.useRef(new Map<number, Promise<string>>());
   const readText = React.useCallback(
     (number: number) => {
       const known = texts.current.get(number);
@@ -331,7 +375,7 @@ export function FileViewerPdf({
       const read = doc!.pdf
         .getPage(number)
         .then((p) => p.getTextContent())
-        .then(pageTextOf);
+        .then((content) => pageTextOf(content).text);
       read.catch(() => texts.current.delete(number));
       texts.current.set(number, read);
       return read;
@@ -355,7 +399,7 @@ export function FileViewerPdf({
           const before = matches.length;
           // A page that can't be read has nothing to find; the rest still do.
           const read = await readText(at + 1).catch(() => null);
-          if (read && !addMatches(read.text, query, at, matches)) break;
+          if (read && !addMatches(read, query, at, matches)) break;
           if (matches.length > before) report(matches, false);
         }
         report(matches, true);
@@ -363,6 +407,8 @@ export function FileViewerPdf({
     },
     [count, readText],
   );
+  const near = (number: number) =>
+    number >= view.first - OVERSCAN && number <= view.last + OVERSCAN;
   const find = useFileFind(search, () => page - 1);
   const { show } = find;
   React.useEffect(() => {
@@ -376,13 +422,14 @@ export function FileViewerPdf({
   // The find's match: its page scrolls near first, then the page brings the words into view.
   const match = find.open ? (find.matches[find.current] ?? null) : null;
   const shown = React.useRef<FileMatch | null>(null);
+  const matchFar = match !== null && !near(match.at + 1);
   React.useEffect(() => {
     if (!match) shown.current = null;
-    else if (shown.current !== match && Math.abs(match.at + 1 - page) > WINDOW)
+    else if (shown.current !== match && matchFar)
       scrollerRef.current
         ?.querySelector(`[data-page-number="${match.at + 1}"]`)
         ?.scrollIntoView({ block: "start" });
-  }, [match, page]);
+  }, [match, matchFar]);
   const onMatchPlaced = React.useCallback((placed: FileMatch, range: Range) => {
     const el = scrollerRef.current;
     if (!el || shown.current === placed) return;
@@ -450,10 +497,10 @@ export function FileViewerPdf({
                   scale={Math.min(fit, room / across(size)) * zoom}
                   turn={turn}
                   size={size}
-                  near={Math.abs(i + 1 - page) <= WINDOW}
+                  near={near(i + 1)}
                   label={`${name}, page ${i + 1}`}
-                  readText={readText}
                   onSize={onSize}
+                  onReopen={reopen}
                   onGoTo={goTo}
                   matches={byPage.get(i + 1)}
                   match={match?.at === i ? match : null}
@@ -464,7 +511,7 @@ export function FileViewerPdf({
           </div>
         ) : null}
       </div>
-      <FileFindBar find={find} stage={scrollerRef} />
+      <FileViewerFindBar find={find} stage={scrollerRef} />
       {doc ? (
         <StageToolbar data-slot="file-viewer-pdf-toolbar">
           <Button
@@ -528,7 +575,7 @@ export function FileViewerPdf({
   );
 }
 
-/** A locked PDF's own password, asked in the stage. Handed to pdf.js and kept nowhere. */
+/** A locked PDF's own password, asked in the stage. */
 function PasswordForm({
   wrong,
   onSubmit,
@@ -592,8 +639,8 @@ const PdfPage = React.memo(function PdfPage({
   size,
   near,
   label,
-  readText,
   onSize,
+  onReopen,
   onGoTo,
   matches,
   match,
@@ -607,8 +654,9 @@ const PdfPage = React.memo(function PdfPage({
   size: Size;
   near: boolean;
   label: string;
-  readText: (number: number) => Promise<PageText>;
   onSize: (number: number, size: Size) => void;
+  /** The page didn't arrive and the reader asked for it again. */
+  onReopen: () => void;
   onGoTo: (dest: unknown) => void;
   /** The find's matches on this page. */
   matches: readonly FileMatch[] | undefined;
@@ -619,6 +667,7 @@ const PdfPage = React.memo(function PdfPage({
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const textRef = React.useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [links, setLinks] = React.useState<readonly PageLink[]>([]);
   /** The page's text runs on screen, beside where each starts in the page's words. */
   const [runs, setRuns] = React.useState<{
@@ -627,6 +676,7 @@ const PdfPage = React.memo(function PdfPage({
   } | null>(null);
 
   React.useEffect(() => {
+    setFailed(false);
     if (!near) {
       setReady(false);
       return;
@@ -654,7 +704,8 @@ const PdfPage = React.memo(function PdfPage({
         await task.promise;
         if (!cancelled) setReady(true);
       } catch {
-        // A cancelled render rejects; the next pass re-renders the page.
+        // A cancelled render rejects too; the next pass draws the page.
+        if (!cancelled) setFailed(true);
       }
     })();
     return () => {
@@ -662,6 +713,17 @@ const PdfPage = React.memo(function PdfPage({
       task?.cancel();
     };
   }, [pdf, number, scale, turn, near, onSize]);
+
+  // A page out of view gives back its pictures and drawing steps, once nothing is still using them.
+  React.useEffect(() => {
+    if (!near) return;
+    return () => {
+      void pdf.getPage(number).then(
+        (p) => p.cleanup(),
+        () => {},
+      );
+    };
+  }, [pdf, number, near]);
 
   // The words and links: laid out once per rotation, in units the zoom scales by CSS alone.
   React.useEffect(() => {
@@ -671,25 +733,28 @@ const PdfPage = React.memo(function PdfPage({
     let layer: { cancel: () => void } | undefined;
     (async () => {
       try {
-        const [pdfjs, p, text] = await Promise.all([
+        const [pdfjs, p] = await Promise.all([
           loadPdfjs(),
           pdf.getPage(number),
-          readText(number),
         ]);
         if (cancelled) return;
+        const content = await p.getTextContent();
+        if (cancelled) return;
+        // A page may count in larger units than a point; its picture's size already does.
+        container.style.setProperty("--user-unit", String(p.userUnit));
         const viewport = p.getViewport({
           scale: 1,
           rotation: (p.rotate + turn) % 360,
         });
         const drawn = new pdfjs.TextLayer({
-          textContentSource: text.content,
+          textContentSource: content,
           container,
           viewport,
         });
         layer = drawn;
         await drawn.render();
         if (cancelled) return;
-        setRuns({ divs: drawn.textDivs, starts: text.starts });
+        setRuns({ divs: drawn.textDivs, starts: pageTextOf(content).starts });
         const annotations = (await p.getAnnotations({
           intent: "display",
         })) as {
@@ -735,7 +800,7 @@ const PdfPage = React.memo(function PdfPage({
       setRuns(null);
       setLinks([]);
     };
-  }, [pdf, number, turn, near, readText]);
+  }, [pdf, number, turn, near]);
 
   const paint = useFindPaint();
   React.useEffect(() => {
@@ -762,7 +827,7 @@ const PdfPage = React.memo(function PdfPage({
         {
           width: (turned ? size.height : size.width) * scale,
           height: (turned ? size.width : size.height) * scale,
-          "--total-scale-factor": scale,
+          "--page-scale": scale,
           "--scale-round-x": "1px",
           "--scale-round-y": "1px",
         } as React.CSSProperties
@@ -803,6 +868,27 @@ const PdfPage = React.memo(function PdfPage({
               />
             ),
           )}
+          {failed ? (
+            <div
+              data-slot="file-viewer-pdf-page-error"
+              className="absolute inset-0 bg-card text-card-foreground"
+            >
+              {/* In the middle of the view while the page fills it. */}
+              <div className="sticky top-2/5 flex flex-col items-center gap-3 p-4 text-center">
+                <p className="text-sm font-medium">This page didn’t load</p>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setFailed(false);
+                    onReopen();
+                  }}
+                  className="pointer-coarse:h-11"
+                >
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </>
       ) : null}
     </div>

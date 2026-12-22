@@ -17659,9 +17659,9 @@
           "target": "@ui/file-viewer-office.ts"
         },
         {
-          "path": "packages/ui/registry/ui/file-viewer-pdfjs.ts",
+          "path": "packages/ui/registry/ui/open-pdf.ts",
           "type": "registry:ui",
-          "target": "@ui/file-viewer-pdfjs.ts"
+          "target": "@ui/open-pdf.ts"
         },
         {
           "path": "packages/ui/registry/ui/file-viewer-find.tsx",
@@ -17678,7 +17678,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.188.0",
-        "integrity": "sha256-dPrZ++tWcaBwEaadHjgqOMkBhJpf5Hd8peIif0QhtV0="
+        "integrity": "sha256-ng9EG7HpXkcTA2HpyHGltCy5ssRVJz6dIxpK3YW0s/o="
       }
     },
     {
@@ -24100,8 +24100,8 @@
       "meta": {
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
-        "version": "0.188.0",
-        "integrity": "sha256-Ocmp1sikllJr9pbBKpRR2LjUL8QCYegYYY2Ig9WyeHw="
+        "version": "0.189.0",
+        "integrity": "sha256-a+KbEqcz4uiU1EhWsW1be9TvBDnQwUhFBU1drc2i3NY="
       }
     },
     {

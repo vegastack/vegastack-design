@@ -28870,7 +28870,7 @@
         "packages/ui/registry/ui/file-viewer-office.ts",
         "packages/ui/registry/ui/file-viewer-pdf.tsx",
         "packages/ui/registry/ui/file-viewer.tsx",
-        "packages/ui/registry/ui/file-viewer-pdfjs.ts",
+        "packages/ui/registry/ui/open-pdf.ts",
         "packages/ui/registry/ui/file-viewer-find.tsx",
         "packages/ui/registry/ui/file-viewer-code.tsx"
       ],
@@ -29119,15 +29119,6 @@
           }
         },
         {
-          "name": "FileFindBar",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/file-viewer-office.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "FileMatch",
           "kind": "type",
           "source": "packages/ui/registry/ui/file-viewer-office.ts",
@@ -29211,6 +29202,15 @@
         {
           "name": "useFindPaint",
           "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerFindBar",
+          "kind": "component",
           "source": "packages/ui/registry/ui/file-viewer-office.ts",
           "ref": {
             "status": "not-applicable",
@@ -29429,6 +29429,10 @@
         },
         "FileViewerCode": {
           "attributes": [
+            {
+              "name": "data-block",
+              "values": []
+            },
             {
               "name": "data-code",
               "values": [""]
@@ -56107,7 +56111,8 @@
         "Invite adds people at the chosen level; only the switch publishes, and stop is confirmed",
         "A read-only viewer gets no invite row or menus; canPublish gates Publish apart from canManage",
         "Without public links the Share tab shows; onPublishRequest can keep publishing off",
-        "defaultInvitees keeps edits until it changes; past messageMaxLength Invite waits"
+        "defaultInvitees keeps edits until it changes; past messageMaxLength Invite waits",
+        "Notify is locked while an invite sends; onTabChange reports the shown tab only while open"
       ],
       "testFiles": ["packages/ui/registry/ui/share-dialog.test.tsx"],
       "coverage": {
