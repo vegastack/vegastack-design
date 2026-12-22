@@ -368,7 +368,7 @@ export function fileViewerText(): ReactNode {
   );
 }
 
-/** A CSV is a table: the first row is the header, and at most 500 rows show. */
+/** A CSV opens in the grid a spreadsheet uses, its first row in view. */
 export function fileViewerCsv(): ReactNode {
   const viewer = useViewer();
   return (
@@ -629,6 +629,61 @@ export function fileViewerError(): ReactNode {
         Open notes.md
       </Button>
       <FileViewer mode="side" items={[GONE]} {...viewer.props} />
+    </Wrapper>
+  );
+}
+
+/** A viewing copy as files: a host's `viewSrc` answers these from its own server. */
+const OFFICE: FileViewerItem[] = [
+  {
+    id: "office-deck",
+    name: "Lobby lighting refresh.pptx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    size: 47_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/deck.json",
+    downloadHref: "/preview/office/deck.pptx",
+  },
+  {
+    id: "office-schedule",
+    name: "Fixture schedule.xlsx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    size: 9_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/schedule.json",
+    downloadHref: "/preview/office/schedule.xlsx",
+  },
+  {
+    id: "office-survey",
+    name: "Site survey.docx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    size: 12_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/survey.json",
+    downloadHref: "/preview/office/survey.docx",
+  },
+];
+
+/** Word, PowerPoint and Excel as they were made, from the host's viewing copy. */
+export function fileViewerOffice(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <div className="flex flex-wrap gap-2">
+        {OFFICE.map((item, i) => (
+          <Button
+            key={item.id}
+            variant="outline"
+            onClick={() => viewer.open(i)}
+          >
+            Open {item.name}
+          </Button>
+        ))}
+      </div>
+      <FileViewer items={OFFICE} {...viewer.props} />
     </Wrapper>
   );
 }

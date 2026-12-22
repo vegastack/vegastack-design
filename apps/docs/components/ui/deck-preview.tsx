@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.188.0 sha256-keu9YnfgekbDIWytNybIuaHDAgANTDLCr0mnQce6vo0=
+// @vegastack deck-preview@0.191.0 sha256-zFkkpB9p56PJpg30SIrF3nioUEJN6F6ZbVs8J20EKXk=
 
 "use client";
 
@@ -10,7 +10,6 @@ import {
   ChevronRightIcon,
   DownloadIcon,
   PresentationIcon,
-  XIcon,
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -211,7 +210,18 @@ export interface DeckPresenterProps {
    * @default undefined
    */
   onSlideChange?: (index: number) => void;
+  /**
+   * Draws the slide at `index` over the whole screen, in place of `slides`' own face — a rendered
+   * page of the deck's PDF. `go` moves to another slide (a link on this one).
+   * @default undefined
+   */
+  renderSlide?: (index: number, go: (index: number) => void) => React.ReactNode;
 }
+
+/** How long the pointer rests before the presenter's bar and the pointer itself hide. */
+const REST_MS = 2_000;
+/** A sideways drag longer than this turns the slide. */
+const SWIPE_PX = 48;
 
 /** The keys that move a presentation, and where to. */
 function presentStep(key: string, index: number, count: number): number | null {
@@ -237,10 +247,11 @@ function presentStep(key: string, index: number, count: number): number | null {
 }
 
 /**
- * `DeckPresenter` — the deck full screen, a slide at a time, on a dark stage. →, ↓, Page Down,
- * Space and Enter go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends. It asks
- * the browser for full screen and ends when the reader leaves it; the fixed stage covers the window
- * either way. Focus returns to whatever started it.
+ * `DeckPresenter` — the deck full screen, a slide at a time, on black. →, ↓, Page Down, Space, Enter,
+ * a click or a swipe go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends. Its bar
+ * and the pointer hide while the pointer rests. It asks the browser for full screen and ends when
+ * the reader leaves it; the fixed stage covers the window either way. Focus returns to whatever
+ * started it.
  *
  * @example
  * const [presenting, setPresenting] = React.useState(false);
@@ -254,6 +265,7 @@ export function DeckPresenter({
   onOpenChange,
   startAt = 0,
   onSlideChange,
+  renderSlide,
 }: DeckPresenterProps) {
   const count = slides.length;
   const [index, setIndex] = React.useState(startAt);
@@ -277,13 +289,50 @@ export function DeckPresenter({
     announce(`Slide ${next + 1} of ${count}`);
   };
 
+  // The bar and the pointer show while the pointer moves, and for a moment after.
+  const [resting, setResting] = React.useState(false);
+  const rest = React.useRef<number | undefined>(undefined);
+  const wake = React.useCallback(() => {
+    setResting(false);
+    window.clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => setResting(true), REST_MS);
+  }, []);
+  React.useEffect(() => {
+    if (!open) return;
+    wake();
+    return () => window.clearTimeout(rest.current);
+  }, [open, wake]);
+
+  // A press turns the slide; a drag selects words, or on a touch screen swipes.
+  const press = React.useRef<{ x: number; y: number } | null>(null);
+  const onStageClick = (event: React.MouseEvent) => {
+    const from = press.current;
+    press.current = null;
+    if ((event.target as HTMLElement).closest("a, button")) return;
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 8)
+      return;
+    go(shownIndex + 1);
+  };
+  const onStageUp = (event: React.PointerEvent) => {
+    const from = press.current;
+    if (!from || event.pointerType === "mouse") return;
+    const x = event.clientX - from.x;
+    if (
+      Math.abs(x) < SWIPE_PX ||
+      Math.abs(x) < Math.abs(event.clientY - from.y)
+    )
+      return;
+    go(shownIndex + (x < 0 ? 1 : -1));
+  };
+
   // Full screen where the browser allows it; leaving full screen ends the presentation.
   React.useEffect(() => {
     if (!open) return;
     const element = popup.current;
     let entered = false;
     const left = () => {
-      if (document.fullscreenElement) entered = true;
+      // Its own full screen: the viewer it started from may be holding one of its own under it.
+      if (element && document.fullscreenElement === element) entered = true;
       else if (entered) changeRef.current(false);
     };
     document.addEventListener("fullscreenchange", left);
@@ -327,11 +376,27 @@ export function DeckPresenter({
             event.preventDefault();
             go(next);
           }}
-          className="dark fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          onPointerMove={wake}
+          onPointerDown={wake}
+          onFocus={wake}
+          className={cn(
+            "dark fixed inset-0 z-50 bg-black text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+            resting && "cursor-none",
+          )}
         >
-          <div className="flex min-h-0 flex-1 items-center justify-center p-4 pt-[calc(var(--spacing)*4+env(safe-area-inset-top))] sm:p-8">
-            {slide ? (
-              <div className="w-full max-w-[min(100%,calc((100dvh-7rem)*16/9))]">
+          <div
+            data-slot="deck-presenter-stage"
+            onPointerDown={(event) => {
+              press.current = { x: event.clientX, y: event.clientY };
+            }}
+            onPointerUp={onStageUp}
+            onClick={onStageClick}
+            className="flex size-full touch-pan-y items-center justify-center"
+          >
+            {renderSlide ? (
+              renderSlide(shownIndex, go)
+            ) : slide ? (
+              <div className="w-full max-w-[min(100%,calc(100dvh*16/9))]">
                 <DeckSlideFace
                   key={shownIndex}
                   slide={slide}
@@ -346,50 +411,49 @@ export function DeckPresenter({
           </div>
           <div
             data-slot="deck-presenter-bar"
-            className="flex items-center justify-between gap-2 ps-[calc(var(--spacing)*4+env(safe-area-inset-left))] pe-[calc(var(--spacing)*4+env(safe-area-inset-right))] pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]"
+            data-resting={resting ? "" : undefined}
+            className="absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] mx-auto flex w-fit items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm transition-opacity duration-state ease-standard data-resting:not-has-focus-visible:pointer-events-none data-resting:not-has-focus-visible:opacity-0"
           >
-            {/* The dialog is named "Presenting <name>" by its label; this is the visible name. */}
-            <p className="min-w-0 text-sm text-muted-foreground">
-              <span className="block truncate">{name}</span>
-            </p>
-            <div className="flex shrink-0 items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Previous slide"
-                disabled={shownIndex === 0}
-                onClick={() => go(shownIndex - 1)}
-              >
-                <ChevronLeftIcon className="rtl:rotate-180" />
-              </Button>
-              <span
-                data-slot="deck-presenter-count"
-                className="min-w-14 text-center text-sm tabular-nums"
-              >
-                {count ? `${shownIndex + 1} / ${count}` : ""}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Next slide"
-                disabled={shownIndex >= count - 1}
-                onClick={() => go(shownIndex + 1)}
-              >
-                <ChevronRightIcon className="rtl:rotate-180" />
-              </Button>
-              <DialogPrimitive.Close
-                data-slot="deck-presenter-end"
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="End the presentation"
-                  />
-                }
-              >
-                <XIcon />
-              </DialogPrimitive.Close>
-            </div>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Previous slide"
+              disabled={shownIndex === 0}
+              onClick={() => go(shownIndex - 1)}
+              className="pointer-coarse:size-11"
+            >
+              <ChevronLeftIcon className="rtl:rotate-180" />
+            </Button>
+            <span
+              data-slot="deck-presenter-count"
+              className="min-w-12 text-center text-small tabular-nums"
+            >
+              {count ? `${shownIndex + 1} / ${count}` : ""}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Next slide"
+              disabled={shownIndex >= count - 1}
+              onClick={() => go(shownIndex + 1)}
+              className="pointer-coarse:size-11"
+            >
+              <ChevronRightIcon className="rtl:rotate-180" />
+            </Button>
+            <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+            <DialogPrimitive.Close
+              data-slot="deck-presenter-end"
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="End the presentation"
+                  className="pointer-coarse:h-11"
+                />
+              }
+            >
+              Exit
+            </DialogPrimitive.Close>
           </div>
           <Announcer />
         </DialogPrimitive.Popup>
