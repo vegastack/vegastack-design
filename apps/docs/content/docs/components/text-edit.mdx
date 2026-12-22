@@ -220,6 +220,16 @@ autosaves can never restore text older than what it already saved. A host that s
 schedule (from `onValueChange`, say) calls `handleRef.current.markSaved()` after each acknowledged
 save: the saved document becomes the baseline Escape reverts to and a commit compares against.
 
+**A refused save loses nothing.** Return the save from `onCommit` and the words count as saved only
+once it is: `false`, a rejection or a throw leaves them uncommitted, so the next blur, hide, unmount
+or `flush()` hands them over again, and a new `value` waits rather than replace them. Only the newest
+text's answer counts. A host that returns nothing is taken at its word. When the host keeps or drops
+refused words itself, it calls `markSaved()`.
+
+```tsx
+<TextEdit onCommit={async (next) => (await saveSummary(next)).ok} />
+```
+
 <ComponentPreview
   name="markdownSlashMenu"
   file="components/preview/text-edit.tsx"

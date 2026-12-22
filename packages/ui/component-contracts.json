@@ -62512,6 +62512,7 @@
       "invariants": [
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
         "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
@@ -86732,6 +86733,7 @@
       "invariants": [
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
@@ -89742,6 +89744,7 @@
         "Drag starts only from the handle when a row holds an input; grid and touch drops land where intended",
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
@@ -91608,6 +91611,7 @@
         "A comment anchor re-finds its quote after edits, preferring context, and returns null when the words are gone",
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
@@ -91771,6 +91775,7 @@
         "Document offsets and editor ranges round-trip across blocks, mentions and images; mentions snap outward",
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
@@ -92708,6 +92713,7 @@
         "Parsing stays linear on nested emphasis",
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],
@@ -92996,6 +93002,7 @@
         "Parsing stays linear on nested emphasis",
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
+        "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
       ],

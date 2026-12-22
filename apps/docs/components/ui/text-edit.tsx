@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-IZKlZOZaIrKJdE9VF++Vml4+zBTczSe8TU4f9saBd4s=
+// @vegastack text-edit@0.187.0 sha256-3RYU0NoiscxLmRidP/OHTWthslcuNtQyCvzx7nsjJQQ=
 
 "use client";
 
@@ -629,7 +629,8 @@ export interface TextEditHandle {
   pulseAnnotation: (id: string) => void;
   /**
    * The host has saved the current document: advance the baseline Escape reverts to (and a commit
-   * compares against) to it, so a later `escapeBehavior="revert"` never restores older text.
+   * compares against) to it, so a later `escapeBehavior="revert"` never restores older text. It
+   * also settles words a commit was refused: call it when the host keeps or drops them itself.
    */
   markSaved: () => void;
   /**
@@ -1676,9 +1677,14 @@ export interface TextEditProps {
    * Called with the serialized document when an edit is committed: focus leaves the editor with a
    * document that differs from the one focus arrived with, the page is hidden, the editor
    * unmounts mid-edit, or `autosave` fires. One commit path — a value is never committed twice.
+   *
+   * Return the save (a promise) and the words count as saved only once it is: `false`, a rejection
+   * or a throw leaves them uncommitted, so the next blur, hide, unmount or `flush()` hands them over
+   * again, and a new `value` waits rather than replace them. Only the newest text's answer counts.
+   * Returning nothing counts as saved.
    * @default undefined
    */
-  onCommit?: (value: string) => void;
+  onCommit?: (value: string) => void | boolean | Promise<void | boolean>;
   /**
    * Called after Escape reverts the document to what it was when focus arrived and blurs the
    * editor (`escapeBehavior="revert"`). Nothing is committed.
@@ -2262,7 +2268,7 @@ function useHandleGutter(
  *   `---`, `**`, `*`, `_`, `~~`, `` ` ``), ⌘B / ⌘I / ⌘E / ⇧⌘X / ⌘K / ⌘⇧7·8·9, markdown and URL
  *   paste, sanitized HTML paste, and a lossless round-trip with `format="markdown"`.
  * - **Commit** — `onCommit(value)` when focus leaves with a change (and on hide, unmount and
- *   `autosave`); Escape reverts and calls `onRevert`; Cmd/Ctrl+Enter calls `onSubmit`, and so does
+ *   `autosave`); return the save's promise and a refused text is handed over again; Escape reverts and calls `onRevert`; Cmd/Ctrl+Enter calls `onSubmit`, and so does
  *   Enter with `submitOnEnter`.
  * - **Comments** — `annotations` draw highlights (and, with `annotationCounts`, a count pill after
  *   each). Read-only, each highlight is a tab stop that Enter opens; while editing, Alt+Enter with
@@ -2389,8 +2395,12 @@ export function TextEdit(props: TextEditProps) {
   };
   const onLeaveView = React.useCallback(
     (doc: string) => {
-      // Only a shown editor hands back; one still waiting behind the read view has nothing to.
-      if (!readyRef.current) return;
+      // Only a shown editor hands back; one still waiting behind the read view has nothing to. One
+      // that already did keeps its words shown while a new `value` waits for them to be saved.
+      if (!readyRef.current) {
+        setLeftDoc((left) => left && { doc, forValue: value });
+        return;
+      }
       setLeftDoc({ doc, forValue: value });
       setEngaged(false);
     },

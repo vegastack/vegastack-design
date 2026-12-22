@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-IZKlZOZaIrKJdE9VF++Vml4+zBTczSe8TU4f9saBd4s=
+// @vegastack text-edit@0.187.0 sha256-3RYU0NoiscxLmRidP/OHTWthslcuNtQyCvzx7nsjJQQ=
 
 "use client";
 
@@ -13899,15 +13899,60 @@ export function TextEditEditor({
   // The live document, kept across a rebuild: hidden (React `<Activity>`), Tiptap destroys the
   // editor, and the one it creates on show would otherwise start from the last-rendered props.
   const liveDocRef = React.useRef<PMNode | null>(null);
+  // The host's answer to the newest text handed over: `waiting` for it, or `refused`. Only the
+  // newest hand-over's answer counts (`turn`), so an older one never settles newer words.
+  const answerRef = React.useRef<{
+    turn: number;
+    state: "taken" | "waiting" | "refused";
+  }>({ turn: 0, state: "taken" });
+  // A `value` that arrived while it could not be applied: focused, or over words not taken yet.
+  const pendingValueRef = React.useRef<string | undefined>(undefined);
+  const applyPendingRef = React.useRef<() => void>(() => {});
+  /** The host has the document as it stands, whatever it still answers to an older text. */
+  const taken = React.useCallback(() => {
+    answerRef.current = { turn: answerRef.current.turn + 1, state: "taken" };
+  }, []);
+  const handOver = React.useCallback((next: string) => {
+    const { turn: last, state } = answerRef.current;
+    const turn = last + 1;
+    answerRef.current = { turn, state: "waiting" };
+    if (baselineRef.current !== null) baselineRef.current = next;
+    committedRef.current = next;
+    // These words are newer than a value that waited behind refused ones.
+    if (state !== "taken") pendingValueRef.current = undefined;
+    const settle = (kept: boolean) => {
+      if (answerRef.current.turn !== turn) return;
+      answerRef.current = { turn, state: kept ? "taken" : "refused" };
+    };
+    let answer: ReturnType<NonNullable<TextEditProps["onCommit"]>>;
+    try {
+      answer = callbacks.current.onCommit?.(next);
+    } catch (error) {
+      // Reported, not thrown: the edit still has to end (or the editor to unmount) cleanly.
+      settle(false);
+      reportError(error);
+      return;
+    }
+    if (!(answer instanceof Promise)) return settle(answer !== false);
+    pendingValueRef.current = undefined;
+    answer.then(
+      (kept) => {
+        settle(kept !== false);
+        if (baselineRef.current === null) applyPendingRef.current();
+      },
+      () => settle(false),
+    );
+  }, []);
   const commit = React.useCallback(() => {
     const ed = editorRef.current;
-    if (quiet || !ed || ed.isDestroyed || baselineRef.current === null) return;
+    if (quiet || !ed || ed.isDestroyed) return;
+    // Refused words are handed over again, with no edit session open too (closing the page).
+    const refused = answerRef.current.state === "refused";
+    if (baselineRef.current === null && !refused) return;
     const next = serialize(ed);
-    if (next === baselineRef.current) return;
-    baselineRef.current = next;
-    committedRef.current = next;
-    callbacks.current.onCommit?.(next);
-  }, [serialize]);
+    if (next === baselineRef.current && !refused) return;
+    handOver(next);
+  }, [handOver, serialize]);
   /**
    * Commit now, focused or not: a programmatic change (an upload landing) must reach the host
    * even when no edit session is open. Idempotent with `commit`.
@@ -13920,10 +13965,10 @@ export function TextEditEditor({
       return;
     }
     const next = serialize(ed);
-    if (next === committedRef.current) return;
-    committedRef.current = next;
-    callbacks.current.onCommit?.(next);
-  }, [commit, serialize]);
+    if (next === committedRef.current && answerRef.current.state !== "refused")
+      return;
+    handOver(next);
+  }, [commit, handOver, serialize]);
   // Read by the key handler, which the editor captures once.
   const escapeRef = React.useRef(escapeBehavior);
   React.useLayoutEffect(() => {
@@ -13936,7 +13981,9 @@ export function TextEditEditor({
     const next = serialize(ed);
     if (baselineRef.current !== null) baselineRef.current = next;
     committedRef.current = next;
-  }, [serialize]);
+    taken();
+    if (baselineRef.current === null) applyPendingRef.current();
+  }, [serialize, taken]);
   const revert = React.useCallback(() => {
     const ed = editorRef.current;
     if (quiet || !ed || baselineRef.current === null) return;
@@ -14554,6 +14601,7 @@ export function TextEditEditor({
           const next = serialize(ed);
           // Submitted is handled: a later blur must not commit the same text.
           if (baselineRef.current !== null) baselineRef.current = next;
+          taken();
           callbacks.current.onSubmit(next);
         } else ed.commands.blur();
         return true;
@@ -14564,7 +14612,7 @@ export function TextEditEditor({
         if (findOpenRef.current) closeFindRef.current();
         else if (escapeRef.current === "blur") {
           // Keep what is typed: a document that saves as you type must never lose saved text.
-          commit();
+          // Leaving commits it.
           editorRef.current?.commands.blur();
         } else revert();
         return true;
@@ -14930,8 +14978,10 @@ export function TextEditEditor({
     };
   }, [commit]);
 
-  // External value: applied at once while unfocused, deferred to blur while focused.
-  const pendingValueRef = React.useRef<string | undefined>(undefined);
+  const onLeaveViewRef = React.useRef(onLeaveView);
+  onLeaveViewRef.current = onLeaveView;
+  // External value: applied at once while unfocused, deferred to blur while focused, and until the
+  // host has the words in the editor: a refused save must never be typed over.
   const applyValue = React.useCallback(
     (ed: Editor, next: string) => {
       committedRef.current = next;
@@ -14943,6 +14993,14 @@ export function TextEditEditor({
     },
     [markdown, serialize],
   );
+  applyPendingRef.current = () => {
+    const ed = editorRef.current;
+    const pending = pendingValueRef.current;
+    if (!ed || ed.isDestroyed || pending === undefined) return;
+    if (answerRef.current.state !== "taken") return;
+    pendingValueRef.current = undefined;
+    applyValue(ed, pending);
+  };
 
   // Hidden and shown again, the editor is a new one: give it the live document, and treat that as
   // what the host has (the hide committed it). A value deferred while focused applies now.
@@ -14956,14 +15014,12 @@ export function TextEditEditor({
       editor.commands.setContent(live.toJSON(), { emitUpdate: false });
       committedRef.current = serialize(editor);
       baselineRef.current = null;
-      const pending = pendingValueRef.current;
-      pendingValueRef.current = undefined;
-      if (pending !== undefined) applyValue(editor, pending);
+      applyPendingRef.current();
     }
     return () => {
       if (!editor.isDestroyed) liveDocRef.current = editor.state.doc;
     };
-  }, [editor, serialize, applyValue]);
+  }, [editor, serialize]);
 
   // Only a value that changed is news: a rebuilt editor already holds the live document.
   const seenValueRef = React.useRef<string | undefined>(undefined);
@@ -14972,13 +15028,15 @@ export function TextEditEditor({
     if (!editor || value === undefined || quiet) return;
     if (value === seenValueRef.current) return;
     seenValueRef.current = value;
-    if (editor.isFocused) {
+    if (editor.isFocused || answerRef.current.state !== "taken") {
       pendingValueRef.current = value;
+      // Its read view would show the new value: it keeps showing the words.
+      if (!editor.isFocused) onLeaveViewRef.current?.(serialize(editor));
       return;
     }
     pendingValueRef.current = undefined;
     applyValue(editor, value);
-  }, [editor, value, applyValue]);
+  }, [editor, value, applyValue, serialize]);
 
   // Focus: the editor and every floating part (bubble menu, panels, slash menu, table menus) are one
   // editing session. Arriving records the baseline; leaving all of them commits.
@@ -15001,14 +15059,10 @@ export function TextEditEditor({
       // ending does.
       if (ed && !ed.isDestroyed)
         ed.view.dispatch(ed.state.tr.setMeta(menuKeys.bubble, "hide"));
-      const pending = pendingValueRef.current;
-      if (ed && pending !== undefined) {
-        pendingValueRef.current = undefined;
-        applyValue(ed, pending);
-      }
+      applyPendingRef.current();
       leaveViewRef.current?.();
     },
-    [commit, isInside, applyValue, menuKeys, settlePasted],
+    [commit, isInside, menuKeys, settlePasted],
   );
   leaveRef.current = leave;
 
@@ -15016,8 +15070,6 @@ export function TextEditEditor({
   // has settled: not while the editor or one of its floating parts holds focus, not while the
   // window itself is blurred (a file picker, another app — focus returns to the editor), and not
   // while an upload is still landing or a failed one waits for Retry or Remove (settling re-runs this).
-  const onLeaveViewRef = React.useRef(onLeaveView);
-  onLeaveViewRef.current = onLeaveView;
   const leaveTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   leaveViewRef.current = () => {
     if (!onLeaveViewRef.current) return;
@@ -15034,8 +15086,8 @@ export function TextEditEditor({
       )
         return;
       // Reached from an upload settling too, where no blur ran `leave()`: close the session
-      // (commit is idempotent) before the editor is hidden.
-      commit();
+      // before the editor is hidden.
+      if (baselineRef.current !== null) commit();
       baselineRef.current = null;
       onLeaveViewNow(serialize(ed));
     }, 0);

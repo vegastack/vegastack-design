@@ -558,6 +558,113 @@ test("unmounting mid-edit commits the change", async () => {
   expect(onCommit).toHaveBeenCalledWith("Unsaved");
 });
 
+test.for([
+  ["resolves to false", (): Promise<boolean> => Promise.resolve(false)],
+  ["rejects", (): Promise<boolean> => Promise.reject(new Error("offline"))],
+  ["answers false", (): boolean => false],
+] as const)(
+  "a commit the host refuses (%s) is handed over again on the next blur, once, until it is taken",
+  async ([, refuse]) => {
+    const onCommit =
+      vi.fn<(value: string) => boolean | Promise<boolean>>(refuse);
+    const screen = await markdownEditor({ defaultValue: "Hello", onCommit });
+    const box = screen.getByRole("textbox", { name: "Notes" });
+    const outside = screen.getByRole("button", { name: "Outside" });
+    await box.click();
+    await userEvent.keyboard(`${END} world`);
+    await outside.click();
+    await vi.waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
+    // The words stay, and nothing new typed is needed to send them again.
+    expect(box.element().textContent).toBe("Hello world");
+    onCommit.mockImplementation(() => Promise.resolve(true));
+    await box.click();
+    await outside.click();
+    await vi.waitFor(() => expect(onCommit).toHaveBeenCalledTimes(2));
+    expect(onCommit.mock.lastCall).toEqual(["Hello world"]);
+    // Taken: it is not handed over a third time.
+    await box.click();
+    await outside.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onCommit).toHaveBeenCalledTimes(2);
+  },
+);
+
+test("a commit that throws still ends the edit, and its text is handed over on close", async () => {
+  const report = vi.spyOn(globalThis, "reportError").mockReturnValue();
+  const onCommit = vi.fn((): void => {
+    throw new Error("no");
+  });
+  const screen = await markdownEditor({ onCommit });
+  await screen.getByRole("textbox", { name: "Notes" }).click();
+  await userEvent.keyboard("Kept");
+  await screen.getByRole("button", { name: "Outside" }).click();
+  await vi.waitFor(() => expect(report).toHaveBeenCalledTimes(1));
+  onCommit.mockImplementation(() => {});
+  await screen.unmount();
+  expect(onCommit.mock.calls).toEqual([["Kept"], ["Kept"]]);
+  report.mockRestore();
+});
+
+test("an older answer never settles newer words, and a text on its way is not sent twice", async () => {
+  const answers: ((taken: boolean) => void)[] = [];
+  const onCommit = vi.fn(
+    (_value: string) =>
+      new Promise<boolean>((resolve) => {
+        answers.push(resolve);
+      }),
+  );
+  const screen = await markdownEditor({ onCommit });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const outside = screen.getByRole("button", { name: "Outside" });
+  await box.click();
+  await userEvent.keyboard("One");
+  await outside.click();
+  await box.click();
+  await outside.click();
+  expect(onCommit.mock.calls).toEqual([["One"]]);
+  await box.click();
+  await userEvent.keyboard(`${END} two`);
+  await outside.click();
+  expect(onCommit.mock.calls).toEqual([["One"], ["One two"]]);
+  // The newer words are refused first, then the older ones are taken: "One two" is still unsaved.
+  answers[1]!(false);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  answers[0]!(true);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await box.click();
+  await outside.click();
+  expect(onCommit.mock.calls).toEqual([["One"], ["One two"], ["One two"]]);
+});
+
+test("a new value never replaces words the host has not taken; markSaved lets it in", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onCommit = vi.fn(() => Promise.resolve(false));
+  const props = {
+    format: "markdown",
+    "aria-label": "Notes",
+    onCommit,
+    handleRef,
+  } as const;
+  const screen = await render(<TextEdit {...props} value="Theirs" />);
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  await box.click();
+  await userEvent.keyboard(`${END} and mine`);
+  (document.activeElement as HTMLElement).blur();
+  await vi.waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await screen.rerender(<TextEdit {...props} value="Theirs, newer" />);
+  expect(box.element().textContent).toBe("Theirs and mine");
+  // The host kept or dropped the words itself.
+  handleRef.current!.markSaved();
+  await vi.waitFor(() =>
+    expect(box.element().textContent).toBe("Theirs, newer"),
+  );
+});
+
 test("slash menu: Enter picks a block and Escape closes it, without submitting or reverting", async () => {
   const onSubmit = vi.fn();
   const onRevert = vi.fn();
