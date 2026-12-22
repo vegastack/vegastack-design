@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.185.1] — December 22, 2026
+
+<!-- assembled from 1 changeset: c7ede803ae8a -->
+
+### 🔧 Changed components
+
+- `Logo` and `ConnectionIcon` show Google Workspace, Gmail, Google Drive, Google Calendar, Google Contacts, Microsoft 365, Outlook and OneDrive as their own logo only: while it loads or if it fails there is no letter and no blank plate, and the space keeps its size and accessible name (`data-state="empty"` on `Logo` for a site icon). `ConnectionIcon` takes `google`, `google_workspace`, `microsoft_365`, `outlook`, `outlook_contacts`, `microsoft_calendar` and `microsoft_contacts`; the suites draw Google's and Microsoft's official marks. Those two marks are now transparent PNGs, artwork unchanged, so they sit on any background; the phone gets `assets/brands/google.png` and `assets/brands/microsoft.png` with `kBrandPngMarks` to name them, and keeps their SVGs. Every other provider, company and custom connection keeps its fallback.
+  [`41df6c9`](https://github.com/VegaStack/vegastack-design/commit/41df6c9)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.46.1`** (was `0.46.0`).
+- **`@vegastack/design-tokens`** → **`0.46.1`** (was `0.46.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.185.0 → 0.185.1.
+
 ## [0.185.0] — December 22, 2026
 
 <!-- assembled from 21 changesets: 2ebf114424ff -->
