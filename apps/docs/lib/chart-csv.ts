@@ -1,4 +1,4 @@
-// @vegastack chart-csv@0.154.0 sha256-0T1e4AebvahmUsgopEiF+OYhCaHz1+yk8mzrwrIUQxA=
+// @vegastack chart-csv@0.185.0 sha256-rz1ttAMB/Bo3F+czndQFwUQVRv0kzppKXlCme6gneiA=
 
 import {
   chartFormatName,

@@ -1,4 +1,4 @@
-// @vegastack funnel-chart@0.183.0 sha256-Aw2sa3GehtAUmEZzWC1IZu0UD4VQh9SxAWUuEpUojBM=
+// @vegastack funnel-chart@0.185.0 sha256-m1lygkYYi623VlktF6fy0e/edyZHLDPZtkwbSegrMGU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

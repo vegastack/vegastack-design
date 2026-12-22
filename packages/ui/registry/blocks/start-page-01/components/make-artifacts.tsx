@@ -1,4 +1,4 @@
-// @vegastack start-page-01@0.183.0 sha256-p9TAGlqd3mXNaR+XrX9SyE15i0F4GKbmaN9crmhdb58=
+// @vegastack start-page-01@0.185.0 sha256-DFN8TBBqjlWczpUwv0gJq6NsZJ25vuuIoJZcRRiYQkg=
 
 import { Check } from "lucide-react";
 import { cn } from "@vegastack/design";

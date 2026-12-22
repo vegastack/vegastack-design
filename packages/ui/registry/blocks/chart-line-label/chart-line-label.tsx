@@ -1,4 +1,4 @@
-// @vegastack chart-line-label@0.183.0 sha256-j/QoL+3XbdSCnbHyLm5ZVKw/Zl5gfnn5K/CN+/WboVs=
+// @vegastack chart-line-label@0.185.0 sha256-mXNdal5vDBYoUpqQ2XKVASXInakipOQYWGcSO2GWAME=
 
 "use client";
 

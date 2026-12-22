@@ -1,4 +1,4 @@
-// @vegastack server-label@0.184.0 sha256-2quoJgTAhVJFc5yRCEPRE9i6OKVVilmTNznZdWNQF3Y=
+// @vegastack server-label@0.185.0 sha256-pdJC38o6ulkQACv/U2kUd7R270Ka2Q8P2TLgHY6ZZ1k=
 
 "use client";
 

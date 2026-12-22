@@ -1,4 +1,4 @@
-// @vegastack identity-mark@0.183.0 sha256-pglS/JyZ5ONWMj4riN4AX6UxpWd4e6CwOPHVpl0fDqc=
+// @vegastack identity-mark@0.185.0 sha256-yfibuQ17sxqAkqkQEcbMhUFIm4BpfXLntGeTPNKd/lE=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";

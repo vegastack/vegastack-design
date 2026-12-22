@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.183.0 sha256-zSMQeSgoO8SltVMCVZIktVk2UnlvL/rWY7QlM/vr6uI=
+// @vegastack use-modal-inert@0.185.0 sha256-O/EzxCoHiFPMOUW+Bta5lkOQEnOjZ/CtaxtJ8zNGGRw=
 
 "use client";
 
