@@ -112,6 +112,8 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/text-edit.test.tsx",
       "packages/ui/registry/ui/thread-message.test.tsx",
       "packages/ui/registry/ui/update-stream.test.tsx",
+      // thread-message's Jump to latest is tested with the hook it takes its answer from.
+      "packages/ui/registry/ui/use-stick-to-bottom.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
     // text-edit's preview renders a MarkdownView beside the editor (the Markdown guide's parity demo).
