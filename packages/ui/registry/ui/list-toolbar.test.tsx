@@ -1,4 +1,6 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
@@ -13,6 +15,7 @@ import {
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
+import { Button } from "./button";
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
 
 const sheet = document.createElement("style");
@@ -94,6 +97,85 @@ function Harness({ width = 1120 }: { width?: number }) {
     </div>
   );
 }
+/** Every part of the row that shows, with where it stands. */
+function rowParts(host: HTMLElement) {
+  const row = host.querySelector<HTMLElement>(
+    '[data-slot="list-toolbar-row"]',
+  )!;
+  const origin = row.getBoundingClientRect();
+  const parts = [
+    ...row.querySelectorAll<HTMLElement>(
+      "button, [data-slot=list-toolbar-search]",
+    ),
+  ]
+    .filter((node) => node.offsetWidth > 0)
+    .filter(
+      (node) => !node.parentElement?.closest("[data-slot=list-toolbar-search]"),
+    )
+    .map((node) => {
+      const box = node.getBoundingClientRect();
+      const name =
+        node.dataset.slot === "list-toolbar-search"
+          ? "field"
+          : (node.getAttribute("aria-label") ?? node.textContent);
+      return `${name} ${Math.round(box.left - origin.left)},${Math.round(box.top - origin.top)} ${Math.round(box.width)}`;
+    });
+  return [`row ${Math.round(origin.height)}`, ...parts];
+}
+
+test.each<[string, { primary: boolean; size?: "compact"; value?: string }]>([
+  ["with a primary", { primary: true }],
+  ["without one", { primary: false }],
+  ["compact", { primary: true, size: "compact" }],
+  ["holding a query", { primary: true, value: "orchid" }],
+])(
+  "the server's HTML is already the measured row, at every width: %s",
+  async (_name, { primary, size, value = "" }) => {
+    const toolbar = (
+      <ListToolbar
+        size={size}
+        search={{ value, onValueChange: () => {}, placeholder: "Search tasks" }}
+        filterRow={<FilterRow chips={[]} />}
+        sort={{ content: null }}
+        layout={{
+          value: "list",
+          options: ["list", "board"],
+          onValueChange: () => {},
+        }}
+        display={<DisplayMenu toggles={[]} />}
+        more={
+          <ListToolbarMenu
+            items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+          />
+        }
+        primary={primary ? <Button>New task</Button> : undefined}
+      />
+    );
+    const html = renderToString(toolbar);
+    const seen = new Set<number>();
+    for (let width = 180; width <= 700; width += 13) {
+      const host = document.createElement("div");
+      host.style.width = `${width}px`;
+      host.innerHTML = html;
+      document.body.append(host);
+      const before = rowParts(host);
+      const root = hydrateRoot(host, toolbar);
+      await expect
+        .poll(
+          () =>
+            host.querySelector('[data-slot="list-toolbar-lead"]')?.className,
+        )
+        .toBe("contents");
+      expect(before, `${width}px`).toEqual(rowParts(host));
+      seen.add(before.length);
+      root.unmount();
+      host.remove();
+    }
+    // The sweep crossed the folds: narrow rows show fewer parts than wide ones.
+    expect(seen.size).toBeGreaterThan(1);
+  },
+);
+
 test("the edit group folds into ⋯ last", async () => {
   const undo = vi.fn();
   const screen = await render(
