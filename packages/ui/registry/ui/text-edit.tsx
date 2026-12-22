@@ -1534,10 +1534,21 @@ export interface TextEditProps {
   format?: "html" | "markdown";
   /**
    * Controlled value. Synced into the editor when it changes externally and the editor is not
-   * focused — a change that arrives while focused is applied on blur, so the caret never jumps.
+   * focused — a change that arrives while focused is applied on blur, so the caret never jumps, and
+   * one that arrives over words `onCommit` has not taken waits until it has (or `markSaved()`).
    * @default undefined
    */
   value?: string;
+  /**
+   * Which record the text belongs to. Pass it (or a `key` per record) wherever one editor shows
+   * record after record, as a side panel does: a new id ends the last record's edit under its own
+   * `onCommit`, then starts clean on the new `value`, whatever became of the last save. With it,
+   * words handed over again go to the newest `onCommit`; without it, to the one that refused them.
+   * An id that arrives where there was none keeps the editor, for a new record's first save; a draft
+   * that can give way to another record needs an id of its own.
+   * @default undefined
+   */
+  recordId?: string;
   /**
    * Uncontrolled initial content, used only on first render. Ignored when `value` is provided.
    * @default ''
@@ -1680,8 +1691,9 @@ export interface TextEditProps {
    *
    * Return the save (a promise) and the words count as saved only once it is: `false`, a rejection
    * or a throw leaves them uncommitted, so the next blur, hide, unmount or `flush()` hands them over
-   * again, and a new `value` waits rather than replace them. Only the newest text's answer counts.
-   * Returning nothing counts as saved.
+   * again, and a new `value` waits rather than replace them. Only the newest text's answer counts,
+   * and a failed save is reported (`reportError`). Returning nothing counts as saved. An editor that
+   * goes from one record to another also needs `recordId` or a `key`.
    * @default undefined
    */
   onCommit?: (value: string) => void | boolean | Promise<void | boolean>;
@@ -2278,6 +2290,19 @@ function useHandleGutter(
  * <TextEdit format="markdown" defaultValue={md} onCommit={save} placeholder="Add a description…" aria-label="Description" />
  */
 export function TextEdit(props: TextEditProps) {
+  const { recordId } = props;
+  // One editor per record: the last one unmounts with its own props, so its words reach its own
+  // `onCommit`, and nothing it still waits for is the next one's.
+  const [record, setRecord] = React.useState({ id: recordId, turn: 0 });
+  if (record.id !== recordId)
+    setRecord({
+      id: recordId,
+      turn: record.id === undefined ? record.turn : record.turn + 1,
+    });
+  return <TextEditRecord key={record.turn} {...props} />;
+}
+
+function TextEditRecord(props: TextEditProps) {
   const {
     format = "html",
     value,
@@ -2395,15 +2420,16 @@ export function TextEdit(props: TextEditProps) {
   };
   const onLeaveView = React.useCallback(
     (doc: string) => {
-      // Only a shown editor hands back; one still waiting behind the read view has nothing to. One
-      // that already did keeps its words shown while a new `value` waits for them to be saved.
-      if (!readyRef.current) {
-        setLeftDoc((left) => left && { doc, forValue: value });
-        return;
-      }
+      // Only a shown editor hands back; one still waiting behind the read view has nothing to.
+      if (!readyRef.current) return;
       setLeftDoc({ doc, forValue: value });
       setEngaged(false);
     },
+    [value],
+  );
+  // The read view already standing in keeps showing the editor's document, whatever `value` says.
+  const onReadDoc = React.useCallback(
+    (doc: string) => setLeftDoc((left) => left && { doc, forValue: value }),
     [value],
   );
   // A press outside the read view (the box's padding, the blank content area) is cancelled so the
@@ -2968,6 +2994,7 @@ export function TextEdit(props: TextEditProps) {
             hidden={!ready}
             onReady={onReady}
             onLeaveView={readFirst ? onLeaveView : undefined}
+            onReadDoc={readFirst ? onReadDoc : undefined}
             editorHandle={editorHandle}
             onOpenImage={imageViewer.open}
             onOpenFile={(href: string, name: string) =>

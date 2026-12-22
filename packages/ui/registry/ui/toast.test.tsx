@@ -425,6 +425,17 @@ test.for([
     watch.disconnect();
     expect(styles).toEqual([]);
     if (dirty) return;
+    // The phone's keyboard opens under the sheet, then closes: `VirtualKeyboardProvider` writes how
+    // far to rise on the drawer's viewport, with no resize and no transition to hear.
+    const drawer = last('[data-slot="drawer-viewport"]')!;
+    const apart = () =>
+      footer()!.getBoundingClientRect().top -
+      toast().getBoundingClientRect().bottom;
+    for (const inset of ["300px", "0px"]) {
+      drawer.style.setProperty("--drawer-keyboard-inset", inset);
+      await expect.poll(apart).toBeGreaterThanOrEqual(7);
+      expect(toast().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    }
     last('[data-slot="drawer-close"]')!.click();
     await expect.poll(() => last('[data-slot="drawer-popup"]')).toBeUndefined();
     await expect.poll(rest).toBe(844 - 16);

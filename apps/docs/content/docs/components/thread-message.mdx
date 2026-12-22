@@ -45,7 +45,7 @@ is padded 16 × 10 with 20 px corners and at most 82% wide. A long message clamp
 the agent works is a transparent bubble with a hairline and "Read at its next step · Take back".
 The actions are the replies' own [`ReplyRow`](/docs/components/message-parts): your own show the time,
 Copy and Edit 6 under the bubble on hover, the last glyph flush with its edge, inside the turn gap;
-others' show Copy. Put the thread's items in a `thread-rhythm` list: each says what
+others' show Copy. They show for their own message alone, inside an agent's answer too. Put the thread's items in a `thread-rhythm` list: each says what
 it is (`data-turn`) and the list spaces the turns (40 between turns, 8 between your messages, 14
 between the agent's, 16 under a `DayLine`). An agent's reply is plain full-width text with
 one `ReplyRow` under its last message: Copy · Try again · 👍 · 👎

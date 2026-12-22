@@ -38,7 +38,8 @@
 #     the app-set offset that lifts the stack above a sticky footer. And by `--toast-clear`, which
 #     `ToastViewport` measures itself (`useClearOfSheet`) while a toast is up: where the front toast
 #     would land on the sheet, dialog or confirmation on top, the stack stands 8px above it, or above
-#     its footer when there is no room, so a toast never covers its buttons.
+#     its footer when there is no room, so a toast never covers its buttons. It measures again when
+#     the phone's keyboard lifts the drawer (`--drawer-keyboard-inset` on the drawer's viewport).
 #   FOC-13, FOC-6: the toast root's `outline-none focus-visible:border-ring
 #     focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outline-none` lets
 #     the single 2px `:focus-visible` outline `base.css` owns through.
@@ -139,10 +140,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..0e7c16a 100644
+index 325d01b..bd06fac 100644
 --- a/toast.tsx
 +++ b/toast.tsx
-@@ -1,60 +1,423 @@
+@@ -1,60 +1,435 @@
 -"use client"
 +"use client";
  
@@ -405,6 +406,15 @@ index 325d01b..0e7c16a 100644
 +        .at(-1);
 +      if (!toasts[0] || !sheet) return lift(0);
 +      sizes.observe(sheet);
++      // Where `VirtualKeyboardProvider` writes how far the phone's keyboard lifts the drawer.
++      const drawer = sheet.closest<HTMLElement>(
++        '[data-slot="drawer-viewport"]',
++      );
++      const keys =
++        parseFloat(
++          drawer?.style.getPropertyValue("--drawer-keyboard-inset") ?? "",
++        ) || 0;
++      if (drawer) keyboard.observe(drawer, { attributeFilter: ["style"] });
 +      const stand = viewport.getBoundingClientRect();
 +      // Where the stack ends with nothing in its way.
 +      const floor = stand.bottom + clear;
@@ -427,7 +437,8 @@ index 325d01b..0e7c16a 100644
 +        box.right <= stand.left ||
 +        box.left >= stand.right ||
 +        top >= floor ||
-+        box.bottom - slide <= floor - height
++        // Over the keyboard there is no room under the sheet.
++        box.bottom + keys - slide <= floor - height
 +      )
 +        return lift(0);
 +      const footer = [...sheet.querySelectorAll(SHEET_FOOTER)].at(-1);
@@ -447,6 +458,7 @@ index 325d01b..0e7c16a 100644
 +    };
 +    const sizes = new ResizeObserver(soon);
 +    const sheets = new MutationObserver(soon);
++    const keyboard = new MutationObserver(soon);
 +    sheets.observe(document.body, {
 +      subtree: true,
 +      childList: true,
@@ -465,6 +477,7 @@ index 325d01b..0e7c16a 100644
 +      cancelAnimationFrame(frame);
 +      sizes.disconnect();
 +      sheets.disconnect();
++      keyboard.disconnect();
 +      document.removeEventListener("transitionend", onSettle);
 +      window.removeEventListener("resize", soon);
 +      viewport.style.removeProperty("--toast-clear");
@@ -601,7 +614,7 @@ index 325d01b..0e7c16a 100644
  }
  
  function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-@@ -62,12 +425,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
+@@ -62,12 +437,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
      <ToastPrimitive.Content
        data-slot="toast-content"
        className={cn(
@@ -617,7 +630,7 @@ index 325d01b..0e7c16a 100644
  }
  
  function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-@@ -77,7 +440,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
+@@ -77,7 +452,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
        className={cn("text-sm font-medium", className)}
        {...props}
      />
@@ -626,7 +639,7 @@ index 325d01b..0e7c16a 100644
  }
  
  function ToastDescription({
-@@ -87,25 +450,35 @@ function ToastDescription({
+@@ -87,25 +462,35 @@ function ToastDescription({
    return (
      <ToastPrimitive.Description
        data-slot="toast-description"
@@ -666,7 +679,7 @@ index 325d01b..0e7c16a 100644
  }
  
  function ToastClose({
-@@ -114,121 +487,305 @@ function ToastClose({
+@@ -114,121 +499,305 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {

@@ -1,4 +1,4 @@
-// @vegastack review-block@0.186.0 sha256-Lktju6wHR/Dn01v69Y6YLlTKWmFIR92vg+tROKtz1DA=
+// @vegastack review-block@0.186.0 sha256-OKhtcSxbJOhh4bmFjWjjQCcRDB52TbPT3/+w+pQM3X4=
 
 "use client";
 
@@ -500,7 +500,8 @@ function ReviewList({
   const themeScope = useInternalThemeScope();
   const bar = (
     <div
-      data-slot="review-block-bar"
+      // The slot is on whatever sticks, so an app's own `bottom` for it (over a tab bar) holds.
+      data-slot={barContainer ? "review-block-bar-surface" : "review-block-bar"}
       // Narrow, the buttons drop under the lead when they can't stand beside it: a capsule has
       // no second row, so there the bar takes the card's corner.
       className={cn(
@@ -546,7 +547,7 @@ function ReviewList({
     <div
       role="group"
       aria-labelledby={headingId}
-      data-slot="review-block-foot"
+      data-slot="review-block-bar"
       className={cn(
         "@container/review sticky bottom-3 z-10 order-last mt-auto w-full",
         themeScope,

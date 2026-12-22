@@ -216,7 +216,7 @@ function ThreadMessage({
       data-turn={own ? "you" : undefined}
       data-queued={queued ? "" : undefined}
       className={cn(
-        "group/thread-reply relative flex min-w-0 flex-col",
+        "group/thread-message relative flex min-w-0 flex-col",
         own ? "items-end" : "items-start",
         className,
       )}
@@ -384,12 +384,15 @@ function ThreadMessage({
         // The replies' own row: 6 under the bubble, its glyphs flush with its edge. It shows in the
         // turn gap and gives its 34px back, so it never reserves a row.
         <ReplyRow
-          reveal="hover"
           align={own ? "end" : "start"}
           label="Message actions"
           time={own ? time : undefined}
           text={text}
-          className="-mb-8.5"
+          className={cn(
+            "-mb-8.5",
+            // For this message alone: it may stand inside an answer, whose row shows for the answer.
+            "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
+          )}
         >
           {own && onEdit ? (
             <Tooltip>

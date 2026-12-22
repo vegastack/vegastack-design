@@ -14275,7 +14275,8 @@
         "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row",
         "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading",
         "while discarding, Discard spins and nothing else can be pressed",
-        "With barContainer a list’s bar is last on the page, named by its list, and still confirms"
+        "With barContainer a list’s bar is last on the page, named by its list, and still confirms",
+        "The bar’s slot is on what sticks, so an app’s own bottom for it holds with barContainer too"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -40771,7 +40772,8 @@
         "Status and notice lines stay silent unless marked live, so a log never double-announces",
         "Hidden message actions reveal on keyboard focus",
         "The version switch stops at each end and fires one callback per press",
-        "Activity opens while running, closes a second after, then stays as the reader leaves it"
+        "Activity opens while running, closes a second after, then stays as the reader leaves it",
+        "A ThreadMessage inside an answer shows its actions for itself alone"
       ],
       "testFiles": ["packages/ui/registry/ui/message-parts.test.tsx"],
       "coverage": {
@@ -62532,7 +62534,10 @@
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
         "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
-        "Text typed on the read view is committed when the reader moves on before the editor comes in"
+        "Text typed on the read view is committed when the reader moves on before the editor comes in",
+        "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
+        "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
+        "A failed save reaches reportError once"
       ],
       "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
       "coverage": {
@@ -63965,7 +63970,8 @@
         "close, update and promise drive the same toast through its states",
         "Action, close and Undo each close their toast once and call back",
         "The viewport is a polite live region before any toast; hidden toasts leave the tab order",
-        "On a phone a toast never covers an open sheet’s buttons or the discard question’s"
+        "On a phone a toast never covers an open sheet’s buttons or the discard question’s",
+        "A toast follows a sheet the phone’s keyboard lifts, and never drops behind the keyboard"
       ],
       "testFiles": ["packages/ui/registry/ui/toast.test.tsx"],
       "coverage": {

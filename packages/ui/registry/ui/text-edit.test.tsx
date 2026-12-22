@@ -564,7 +564,9 @@ test.for([
   ["answers false", (): boolean => false],
 ] as const)(
   "a commit the host refuses (%s) is handed over again on the next blur, once, until it is taken",
-  async ([, refuse]) => {
+  async ([how, refuse]) => {
+    const report = vi.spyOn(globalThis, "reportError").mockReturnValue();
+    onTestFinished(() => report.mockRestore());
     const onCommit =
       vi.fn<(value: string) => boolean | Promise<boolean>>(refuse);
     const screen = await markdownEditor({ defaultValue: "Hello", onCommit });
@@ -576,6 +578,9 @@ test.for([
     await vi.waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
     // The words stay, and nothing new typed is needed to send them again.
     expect(box.element().textContent).toBe("Hello world");
+    // A save that failed reaches error reporting, once; a refusal is the host's own answer.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(report).toHaveBeenCalledTimes(how === "rejects" ? 1 : 0);
     onCommit.mockImplementation(() => Promise.resolve(true));
     await box.click();
     await outside.click();
@@ -663,6 +668,143 @@ test("a new value never replaces words the host has not taken; markSaved lets it
   await vi.waitFor(() =>
     expect(box.element().textContent).toBe("Theirs, newer"),
   );
+});
+
+// Nothing below is keyed: the editor goes from one record to the next, as a panel's does.
+const records = async (recordIds: boolean) => {
+  const a = vi.fn<(value: string) => Promise<boolean>>();
+  const b = vi.fn<(value: string) => void>();
+  const ui = (id: "a" | "b") => (
+    <>
+      <TextEdit
+        format="markdown"
+        aria-label="Notes"
+        value={id === "a" ? "A saved" : "B saved"}
+        onCommit={id === "a" ? a : b}
+        recordId={recordIds ? id : undefined}
+      />
+      <button type="button">Outside</button>
+    </>
+  );
+  const screen = await render(ui("a"));
+  const box = () => screen.getByRole("textbox", { name: "Notes" });
+  const settled = () =>
+    vi.waitFor(() =>
+      expect(
+        screen.container.querySelector(
+          '[data-slot="text-edit-content"]:not([hidden]) .ProseMirror',
+        ),
+      ).not.toBeNull(),
+    );
+  const type = async (text: string) => {
+    await box().click();
+    await userEvent.keyboard(`${END}${text}`);
+  };
+  const leave = () => screen.getByRole("button", { name: "Outside" }).click();
+  await settled();
+  return {
+    a,
+    b,
+    box,
+    type,
+    leave,
+    unmount: () => screen.unmount(),
+    next: async () => {
+      await screen.rerender(ui("b"));
+      await settled();
+    },
+  };
+};
+
+test.for([
+  ["refused", () => Promise.resolve(false)],
+  ["never answered", () => new Promise<boolean>(() => {})],
+] as const)(
+  "words one record's save %s never reach another record",
+  async ([, answer]) => {
+    // With no `recordId` the editor can't tell: the words, and what is typed on them, stay A's.
+    const blind = await records(false);
+    blind.a.mockImplementation(answer);
+    await blind.type(" typed");
+    await blind.leave();
+    await vi.waitFor(() => expect(blind.a).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await blind.next();
+    await blind.type(" more");
+    await blind.leave();
+    await blind.unmount();
+    expect(blind.b).not.toHaveBeenCalled();
+    expect(blind.a).toHaveBeenLastCalledWith("A saved typed more");
+
+    // With it, the next record starts clean at once, whatever A's save does.
+    const told = await records(true);
+    told.a.mockImplementation(answer);
+    await told.type(" typed");
+    await told.leave();
+    await vi.waitFor(() => expect(told.a).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await told.next();
+    expect(told.box().element().textContent).toBe("B saved");
+    expect(told.b).not.toHaveBeenCalled();
+    await told.type(" too");
+    await told.leave();
+    await told.unmount();
+    expect(told.b.mock.calls).toEqual([["B saved too"]]);
+    for (const [words] of told.a.mock.calls)
+      expect(words).toBe("A saved typed");
+  },
+);
+
+test("with recordId, words still being typed go to their own record; an id that arrives keeps the editor", async () => {
+  const told = await records(true);
+  told.a.mockResolvedValue(true);
+  await told.type(" typed");
+  await told.next();
+  expect(told.a.mock.calls).toEqual([["A saved typed"]]);
+  expect(told.box().element().textContent).toBe("B saved");
+  await told.unmount();
+  expect(told.b).not.toHaveBeenCalled();
+
+  // A draft's refused words stay the draft's, though the record opened next has an id.
+  const draft = vi.fn(() => Promise.resolve(false));
+  const record = vi.fn();
+  const next = (id?: string) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Next"
+      value={id ? "Saved" : ""}
+      recordId={id}
+      onCommit={id ? record : draft}
+    />
+  );
+  const page = await render(next());
+  await vi.waitFor(() =>
+    expect(page.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await page.getByRole("textbox", { name: "Next" }).click();
+  await userEvent.keyboard("Draft");
+  (document.activeElement as HTMLElement).blur();
+  await vi.waitFor(() => expect(draft).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await page.rerender(next("r1"));
+  await page.unmount();
+  expect(record).not.toHaveBeenCalled();
+  expect(draft).toHaveBeenCalledTimes(2);
+
+  // A new record gets its id from its first save, mid-sentence.
+  const ui = (recordId?: string) => (
+    <TextEdit format="markdown" aria-label="Draft" recordId={recordId} />
+  );
+  const screen = await render(ui());
+  const box = screen.getByRole("textbox", { name: "Draft" });
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await box.click();
+  await userEvent.keyboard("One");
+  await screen.rerender(ui("new"));
+  await userEvent.keyboard(" two");
+  expect(box.element().textContent).toBe("One two");
 });
 
 test("slash menu: Enter picks a block and Escape closes it, without submitting or reverting", async () => {
@@ -2734,6 +2876,98 @@ test("citations: focus moving into the editor's link panel keeps the editor", as
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(visibleEditor(screen)).not.toBeNull();
   expect(readView(screen)).toBeNull();
+});
+
+test.for(["taken", "refused, then dropped"] as const)(
+  "citations: the read view shows what the editor holds once a waiting value is in (%s)",
+  async (how) => {
+    const handleRef = React.createRef<TextEditHandle>();
+    let answer!: (taken: boolean) => void;
+    const onCommit = vi.fn(
+      () => new Promise<boolean>((resolve) => (answer = resolve)),
+    );
+    const ui = (value: string) => (
+      <>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          value={value}
+          citation={cite}
+          onCommit={onCommit}
+          handleRef={handleRef}
+        />
+        <button type="button">Outside</button>
+      </>
+    );
+    const screen = await render(ui("Theirs [[1]]"));
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    await userEvent.click(readView(screen)!.querySelector("p")!);
+    await vi.waitFor(() => expect(visibleEditor(screen)).toHaveFocus());
+    await userEvent.keyboard(`${END} and mine`);
+    await screen.getByRole("button", { name: "Outside" }).click();
+    await vi.waitFor(() => expect(readView(screen)).not.toBeNull());
+    // It waits behind the words, which the read view keeps showing.
+    await screen.rerender(ui("Newer [[1]]"));
+    expect(readView(screen)!.textContent).toContain("and mine");
+    answer(how === "taken");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (how !== "taken") {
+      expect(readView(screen)!.textContent).toContain("and mine");
+      handleRef.current!.markSaved();
+    }
+    await vi.waitFor(() =>
+      expect(readView(screen)!.textContent).toContain("Newer"),
+    );
+    expect(readView(screen)!.textContent).not.toContain("mine");
+    expect(
+      screen.container.querySelector(".ProseMirror")!.textContent,
+    ).toContain("Newer");
+  },
+);
+
+test("citations: a host's own echo never closes the editor, nor takes words typed since", async () => {
+  function Host({ late }: { late?: string }) {
+    const [value, setValue] = React.useState("Text [[1]]");
+    return (
+      <TextEdit
+        format="markdown"
+        aria-label="Summary"
+        value={late ?? value}
+        citation={cite}
+        autosave={100}
+        onCommit={(next) => {
+          setValue(next);
+          return new Promise<boolean>((resolve) =>
+            setTimeout(() => resolve(true), 150),
+          );
+        }}
+      />
+    );
+  }
+  const screen = await render(<Host />);
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await userEvent.click(readView(screen)!.querySelector("p")!);
+  await vi.waitFor(() => expect(visibleEditor(screen)).toHaveFocus());
+  await userEvent.keyboard(`${END} typed{${MOD}>}k{/${MOD}}`);
+  await vi.waitFor(() =>
+    expect(
+      document
+        .querySelector('[data-slot="text-edit-link"]')
+        ?.contains(document.activeElement),
+    ).toBe(true),
+  );
+  // Autosaved, echoed and answered, with the address still being typed.
+  await userEvent.keyboard("https://exa");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(visibleEditor(screen)).not.toBeNull();
+  expect(readView(screen)).toBeNull();
+  // Another's text that lands now waits for the edit to end too.
+  await screen.rerender(<Host late="Someone else's" />);
+  expect(visibleEditor(screen)!.textContent).toContain("typed");
 });
 
 test("citations: an upload still in flight keeps the editor until it lands", async () => {

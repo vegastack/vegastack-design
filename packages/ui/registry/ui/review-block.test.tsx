@@ -1,6 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { expect, onTestFinished, test, vi } from "vitest";
 import "../../test/geometry.css";
 import { ReviewBlock, type ReviewItem } from "./review-block";
 
@@ -206,6 +207,69 @@ test("the list announces its count, and settling moves focus to its heading", as
     .poll(() => document.activeElement?.textContent)
     .toBe("To confirm");
   expect(status()?.textContent).toBe("All set: 2 created");
+});
+
+test("an app's own rule for the bar still lifts it over a phone's tab bar, with barContainer too", async () => {
+  await page.viewport(390, 700);
+  const rule = document.createElement("style");
+  // As the app writes it: by the bar's slot, for whatever sticks at the page's foot.
+  rule.textContent = '[data-slot="review-block-bar"] { bottom: 68px }';
+  document.head.append(rule);
+  onTestFinished(async () => {
+    rule.remove();
+    await page.viewport(414, 896);
+  });
+  const onApply = vi.fn();
+  function Page({ foot }: { foot: boolean }) {
+    const [column, setColumn] = React.useState<HTMLElement | null>(null);
+    return (
+      <div
+        ref={setColumn}
+        style={{
+          position: "fixed",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflowY: "auto",
+        }}
+      >
+        <ReviewBlock
+          layout="list"
+          items={Array.from({ length: 30 }, (_, i) => ({
+            id: String(i),
+            title: `Send samples ${i}`,
+            fields: [],
+          }))}
+          selected={[0]}
+          onSelectedChange={() => {}}
+          applyLabel="Confirm 1"
+          onApply={onApply}
+          onDiscard={() => {}}
+          barContainer={foot ? column : undefined}
+        />
+        <div
+          style={{
+            position: "fixed",
+            inset: "auto 0 0",
+            height: 56,
+            zIndex: 20,
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page foot={false} />);
+  for (const foot of [false, true]) {
+    await screen.rerender(<Page foot={foot} />);
+    const confirm = screen.getByRole("button", { name: "Confirm 1" });
+    await expect.element(confirm).toBeVisible();
+    const { x, y, width, height } = confirm.element().getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    expect(confirm.element().contains(hit)).toBe(true);
+    expect(
+      document.querySelectorAll('[data-slot="review-block-bar"]'),
+    ).toHaveLength(1);
+  }
 });
 
 test("with barContainer the list's bar is last on the page, at its foot, and still confirms", async () => {

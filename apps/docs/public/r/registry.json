@@ -21655,7 +21655,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.187.0",
-        "integrity": "sha256-3RYU0NoiscxLmRidP/OHTWthslcuNtQyCvzx7nsjJQQ="
+        "integrity": "sha256-OcuIMPQ0qXYA9rHmsL0mPFKMImtCA2Ch5RQ6iClZN5Q="
       }
     },
     {
@@ -21720,7 +21720,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.186.0",
-        "integrity": "sha256-Rk5qAfRFiz9s/eskaUU94VqwtP/6LDTQT8k3Odod/Ow="
+        "integrity": "sha256-Oow1+LPa2kBelAamUa1Mt6vrkf4LG/2COAcKukIkoHI="
       }
     },
     {
@@ -22720,7 +22720,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.187.0",
-        "integrity": "sha256-qdEniB+bH9g5WwwNzvfoqXffUr1XSVZcC4jrvExPPxE="
+        "integrity": "sha256-lwD6sMkYzxD8QcdwRL0dCA1/LFVeZ9Ui7saBXaEGXkE="
       }
     },
     {
@@ -22963,7 +22963,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-Lktju6wHR/Dn01v69Y6YLlTKWmFIR92vg+tROKtz1DA="
+        "integrity": "sha256-OKhtcSxbJOhh4bmFjWjjQCcRDB52TbPT3/+w+pQM3X4="
       }
     },
     {

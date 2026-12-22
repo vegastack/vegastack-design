@@ -74,7 +74,9 @@ may read the suggestions but not confirm them: no picks, no Select all and no ba
 
 The bar sticks to the foot of what scrolls, right after the rows. On a page with more under a short
 list, pass `barContainer`, the page's own column, and the bar stands at that column's foot instead,
-last on the page. It brings its own room, so the page lays out nothing for it:
+last on the page. It brings its own room, so the page lays out nothing for it. Either way
+`data-slot="review-block-bar"` is on what sticks, so a rule that lifts it over your phone's tab bar
+(`bottom`) holds:
 
 ```tsx
 const [column, setColumn] = useState<HTMLElement | null>(null);

@@ -1,4 +1,4 @@
-// @vegastack toast@0.186.0 sha256-Rk5qAfRFiz9s/eskaUU94VqwtP/6LDTQT8k3Odod/Ow=
+// @vegastack toast@0.186.0 sha256-Oow1+LPa2kBelAamUa1Mt6vrkf4LG/2COAcKukIkoHI=
 
 "use client";
 
@@ -250,6 +250,15 @@ function useClearOfSheet(showing: boolean) {
         .at(-1);
       if (!toasts[0] || !sheet) return lift(0);
       sizes.observe(sheet);
+      // Where `VirtualKeyboardProvider` writes how far the phone's keyboard lifts the drawer.
+      const drawer = sheet.closest<HTMLElement>(
+        '[data-slot="drawer-viewport"]',
+      );
+      const keys =
+        parseFloat(
+          drawer?.style.getPropertyValue("--drawer-keyboard-inset") ?? "",
+        ) || 0;
+      if (drawer) keyboard.observe(drawer, { attributeFilter: ["style"] });
       const stand = viewport.getBoundingClientRect();
       // Where the stack ends with nothing in its way.
       const floor = stand.bottom + clear;
@@ -272,7 +281,8 @@ function useClearOfSheet(showing: boolean) {
         box.right <= stand.left ||
         box.left >= stand.right ||
         top >= floor ||
-        box.bottom - slide <= floor - height
+        // Over the keyboard there is no room under the sheet.
+        box.bottom + keys - slide <= floor - height
       )
         return lift(0);
       const footer = [...sheet.querySelectorAll(SHEET_FOOTER)].at(-1);
@@ -292,6 +302,7 @@ function useClearOfSheet(showing: boolean) {
     };
     const sizes = new ResizeObserver(soon);
     const sheets = new MutationObserver(soon);
+    const keyboard = new MutationObserver(soon);
     sheets.observe(document.body, {
       subtree: true,
       childList: true,
@@ -310,6 +321,7 @@ function useClearOfSheet(showing: boolean) {
       cancelAnimationFrame(frame);
       sizes.disconnect();
       sheets.disconnect();
+      keyboard.disconnect();
       document.removeEventListener("transitionend", onSettle);
       window.removeEventListener("resize", soon);
       viewport.style.removeProperty("--toast-clear");

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-3RYU0NoiscxLmRidP/OHTWthslcuNtQyCvzx7nsjJQQ=
+// @vegastack text-edit@0.187.0 sha256-OcuIMPQ0qXYA9rHmsL0mPFKMImtCA2Ch5RQ6iClZN5Q=
 
 "use client";
 
@@ -12689,6 +12689,12 @@ export interface TextEditEditorProps extends Omit<
    */
   onLeaveView?: (doc: string) => void;
   /**
+   * Called with the serialized document when it changes behind the read view, or must stay what a
+   * read view already standing in shows: it never brings one back.
+   * @default undefined
+   */
+  onReadDoc?: (doc: string) => void;
+  /**
    * Filled with the editor's imperative handle; the shell's `handleRef` passes to it.
    * @default undefined
    */
@@ -12782,6 +12788,8 @@ export function TextEditEditor({
   hidden = false,
   onReady,
   onLeaveView,
+  onReadDoc,
+  recordId,
   editorHandle,
   onOpenImage,
   onOpenFile,
@@ -13900,11 +13908,16 @@ export function TextEditEditor({
   // editor, and the one it creates on show would otherwise start from the last-rendered props.
   const liveDocRef = React.useRef<PMNode | null>(null);
   // The host's answer to the newest text handed over: `waiting` for it, or `refused`. Only the
-  // newest hand-over's answer counts (`turn`), so an older one never settles newer words.
+  // newest hand-over's answer counts (`turn`), so an older one never settles newer words. `by` is
+  // the `onCommit` they were handed to, and `of` the record they were handed over for.
   const answerRef = React.useRef<{
     turn: number;
     state: "taken" | "waiting" | "refused";
+    by?: TextEditProps["onCommit"];
+    of?: string;
   }>({ turn: 0, state: "taken" });
+  const recordIdRef = React.useRef(recordId);
+  recordIdRef.current = recordId;
   // A `value` that arrived while it could not be applied: focused, or over words not taken yet.
   const pendingValueRef = React.useRef<string | undefined>(undefined);
   const applyPendingRef = React.useRef<() => void>(() => {});
@@ -13913,20 +13926,27 @@ export function TextEditEditor({
     answerRef.current = { turn: answerRef.current.turn + 1, state: "taken" };
   }, []);
   const handOver = React.useCallback((next: string) => {
-    const { turn: last, state } = answerRef.current;
-    const turn = last + 1;
-    answerRef.current = { turn, state: "waiting" };
+    const last = answerRef.current;
+    const turn = last.turn + 1;
+    const of = recordIdRef.current;
+    // Words not taken yet stay with the `onCommit` they were handed to, and so does what is typed on
+    // them, unless this is known to be their record still: the one here now may save another.
+    const by =
+      last.state === "taken" || (of !== undefined && of === last.of)
+        ? callbacks.current.onCommit
+        : last.by;
+    answerRef.current = { turn, state: "waiting", by, of };
     if (baselineRef.current !== null) baselineRef.current = next;
     committedRef.current = next;
     // These words are newer than a value that waited behind refused ones.
-    if (state !== "taken") pendingValueRef.current = undefined;
+    if (last.state !== "taken") pendingValueRef.current = undefined;
     const settle = (kept: boolean) => {
       if (answerRef.current.turn !== turn) return;
-      answerRef.current = { turn, state: kept ? "taken" : "refused" };
+      answerRef.current = { turn, state: kept ? "taken" : "refused", by, of };
     };
     let answer: ReturnType<NonNullable<TextEditProps["onCommit"]>>;
     try {
-      answer = callbacks.current.onCommit?.(next);
+      answer = by?.(next);
     } catch (error) {
       // Reported, not thrown: the edit still has to end (or the editor to unmount) cleanly.
       settle(false);
@@ -13940,7 +13960,10 @@ export function TextEditEditor({
         settle(kept !== false);
         if (baselineRef.current === null) applyPendingRef.current();
       },
-      () => settle(false),
+      (error: unknown) => {
+        settle(false);
+        reportError(error);
+      },
     );
   }, []);
   const commit = React.useCallback(() => {
@@ -14980,6 +15003,8 @@ export function TextEditEditor({
 
   const onLeaveViewRef = React.useRef(onLeaveView);
   onLeaveViewRef.current = onLeaveView;
+  const onReadDocRef = React.useRef(onReadDoc);
+  onReadDocRef.current = onReadDoc;
   // External value: applied at once while unfocused, deferred to blur while focused, and until the
   // host has the words in the editor: a refused save must never be typed over.
   const applyValue = React.useCallback(
@@ -15000,6 +15025,7 @@ export function TextEditEditor({
     if (answerRef.current.state !== "taken") return;
     pendingValueRef.current = undefined;
     applyValue(ed, pending);
+    onReadDocRef.current?.(serialize(ed));
   };
 
   // Hidden and shown again, the editor is a new one: give it the live document, and treat that as
@@ -15023,15 +15049,24 @@ export function TextEditEditor({
 
   // Only a value that changed is news: a rebuilt editor already holds the live document.
   const seenValueRef = React.useRef<string | undefined>(undefined);
+  // One that has to wait is never painted by the read view: it keeps showing the words.
+  React.useLayoutEffect(() => {
+    if (!editor || value === undefined || quiet) return;
+    if (value !== seenValueRef.current && answerRef.current.state !== "taken")
+      onReadDocRef.current?.(serialize(editor));
+  }, [editor, value, serialize]);
   React.useEffect(() => {
     // A diff shows `diff.doc`: a `value` never replaces it.
     if (!editor || value === undefined || quiet) return;
     if (value === seenValueRef.current) return;
     seenValueRef.current = value;
-    if (editor.isFocused || answerRef.current.state !== "taken") {
+    // An open edit session (`baselineRef`) counts as focus: it may be in a panel, the words behind it.
+    if (
+      editor.isFocused ||
+      baselineRef.current !== null ||
+      answerRef.current.state !== "taken"
+    ) {
       pendingValueRef.current = value;
-      // Its read view would show the new value: it keeps showing the words.
-      if (!editor.isFocused) onLeaveViewRef.current?.(serialize(editor));
       return;
     }
     pendingValueRef.current = undefined;

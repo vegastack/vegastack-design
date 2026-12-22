@@ -15,6 +15,7 @@ import {
   ReplyRow,
   type ChatMessageLike,
 } from "./message-parts";
+import { ThreadMessage } from "./thread-message";
 import type { ChatToolPart } from "./work-log";
 import "../../test/geometry.css";
 
@@ -88,6 +89,37 @@ test("an older reply's row is reached by Tab, whole and inside an item that clip
   expect(box.left).toBeGreaterThanOrEqual(item.left);
   expect(box.bottom).toBeLessThanOrEqual(item.bottom);
   expect(next.getBoundingClientRect().top).toBe(at);
+});
+
+test("a message sent while an answer ran shows its actions for itself alone, not for the answer", async () => {
+  const screen = await render(
+    <Message>
+      <MessageContent>
+        <p data-testid="answer">Checking the price list.</p>
+        <div className="group/thread-reply">
+          <ThreadMessage side="own" text="Use the new one" />
+          <button type="button">1 source</button>
+        </div>
+      </MessageContent>
+    </Message>,
+  );
+  const row = slot(screen.container, "reply-row")!;
+  const shown = () => getComputedStyle(row).opacity;
+  const still = () => new Promise((resolve) => setTimeout(resolve, 250));
+  await userEvent.hover(page.getByTestId("answer"));
+  await still();
+  expect(shown()).toBe("0");
+  await userEvent.click(page.getByRole("button", { name: "1 source" }));
+  await still();
+  expect(shown()).toBe("0");
+  await userEvent.hover(page.getByText("Use the new one"));
+  await vi.waitFor(() => expect(shown()).toBe("1"));
+  await userEvent.hover(page.getByTestId("answer"));
+  await vi.waitFor(() => expect(shown()).toBe("0"));
+  // By keyboard: its own Copy shows it.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(row.contains(document.activeElement)).toBe(true);
+  await vi.waitFor(() => expect(shown()).toBe("1"));
 });
 
 test("the version switch needs two versions and stops at each end", async () => {

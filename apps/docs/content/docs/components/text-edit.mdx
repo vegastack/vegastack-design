@@ -224,11 +224,25 @@ save: the saved document becomes the baseline Escape reverts to and a commit com
 once it is: `false`, a rejection or a throw leaves them uncommitted, so the next blur, hide, unmount
 or `flush()` hands them over again, and a new `value` waits rather than replace them. Only the newest
 text's answer counts. A host that returns nothing is taken at its word. When the host keeps or drops
-refused words itself, it calls `markSaved()`.
+refused words itself, it calls `markSaved()`. A save that fails (a rejection or a throw) also reaches
+your error reporting, once, through `reportError`.
 
 ```tsx
-<TextEdit onCommit={async (next) => (await saveSummary(next)).ok} />
+<TextEdit
+  recordId={deal.id}
+  value={deal.summary}
+  onCommit={async (next) => (await saveSummary(deal.id, next)).ok}
+/>
 ```
+
+**One editor, record after record.** Pass `recordId` (or a `key` per record) wherever the same editor
+shows one record and then another, as a side panel does. A new id ends the last record's edit under
+its own `onCommit`, then starts clean on the new `value`, even while a save is still unanswered. Words
+handed over again go to the newest `onCommit` of the same record. Without `recordId` the editor can't
+tell a new record from a new render: words not yet saved, and what is typed on them, stay with the
+`onCommit` that was first handed them, and a new `value` waits until they are saved. So a host whose
+`onCommit` carries something that changes, such as a version, passes it too. An id that arrives where
+there was none keeps the editor, for a new record's first save.
 
 <ComponentPreview
   name="markdownSlashMenu"
