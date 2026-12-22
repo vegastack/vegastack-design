@@ -7,6 +7,7 @@ import { expect, onTestFinished, test } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { DirectionProvider } from "./direction";
+import { RouteTabs } from "./route-tabs";
 
 /**
  * Index a collection and prove the element is there. The package runs with
@@ -302,4 +303,57 @@ test("LAY-14 menu: a list that does not fit folds into one dropdown, and the men
     .toBeVisible();
   await screen.getByRole("menuitemradio", { name: "All" }).click();
   await expect.element(screen.getByText("Everything")).toBeVisible();
+});
+
+test("line tabs stand at the start, as wide as their words, over a full-width baseline", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const triggers = (
+    <>
+      <TabsTrigger value="a">Notes</TabsTrigger>
+      <TabsTrigger value="b">Transcript</TabsTrigger>
+    </>
+  );
+  const screen = await render(
+    <div style={{ width: 600 }}>
+      <Tabs defaultValue="a" data-testid="tabs">
+        <TabsList variant="line">{triggers}</TabsList>
+      </Tabs>
+      <RouteTabs
+        data-testid="route"
+        label="Connections"
+        variant="line"
+        currentHref="/a"
+        tabs={[
+          { href: "/a", label: "Notes" },
+          { href: "/b", label: "Transcript" },
+        ]}
+      />
+      <Tabs defaultValue="a" orientation="vertical" data-testid="vertical">
+        <TabsList variant="line">{triggers}</TabsList>
+      </Tabs>
+    </div>,
+  );
+  const boxes = (id: string) => {
+    const root = screen.getByTestId(id).element();
+    return {
+      list: root
+        .querySelector("[data-slot=tabs-list]")!
+        .getBoundingClientRect(),
+      tabs: [...root.querySelectorAll("[data-slot=tabs-trigger]")].map((tab) =>
+        tab.getBoundingClientRect(),
+      ),
+    };
+  };
+  for (const id of ["tabs", "route"]) {
+    const { list, tabs } = boxes(id);
+    expect(list.width).toBeCloseTo(600, 0);
+    expect(tabs[0]!.left - list.left).toBeLessThan(8);
+    expect(tabs[1]!.right - list.left).toBeLessThan(220);
+  }
+  // A vertical list's tabs still share its width.
+  const { tabs } = boxes("vertical");
+  expect(tabs[0]!.width).toBeCloseTo(tabs[1]!.width, 0);
 });

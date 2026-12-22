@@ -600,3 +600,29 @@ test("VideoPlayer lays MediaDockControls over its frame", async () => {
     .element(screen.getByRole("button", { name: "Play Site walk" }))
     .toBeInTheDocument();
 });
+
+test("Try again loads a lazy source anew, also when its URL is the one that failed", async () => {
+  const resolve = vi.fn(() => Promise.resolve(SOURCE));
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <MediaDock
+      source={{ src: resolve, kind: "audio", title: "Halo weekly" }}
+      mediaRef={mediaRef}
+    />,
+  );
+  const media = mediaRef.current!;
+  const { play } = stubPlayback(media);
+  await userEvent.click(
+    screen.getByRole("button", { name: "Play Halo weekly" }),
+  );
+  await vi.waitFor(() => expect(play).toHaveBeenCalledOnce());
+  media.dispatchEvent(new Event("error"));
+  const loads = vi.fn();
+  media.addEventListener("loadstart", loads);
+  await new Promise((done) => setTimeout(done, 50));
+  loads.mockClear();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await vi.waitFor(() => expect(loads).toHaveBeenCalledOnce());
+  expect(resolve).toHaveBeenCalledTimes(2);
+  await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+});

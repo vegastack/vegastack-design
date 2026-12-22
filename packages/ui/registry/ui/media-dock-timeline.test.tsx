@@ -269,3 +269,144 @@ test("read-only seeks and changes nothing", async () => {
     .element(screen.getByRole("slider", { name: "Trim start" }))
     .toHaveAttribute("aria-disabled", "true");
 });
+
+const view = (track: Element) =>
+  track.closest<HTMLElement>('[data-slot="media-dock-timeline-view"]')!;
+const wheel = (track: Element, clientX: number, deltaY: number) =>
+  track.dispatchEvent(
+    new WheelEvent("wheel", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      clientX,
+      deltaY,
+    }),
+  );
+const frames = (count: number) =>
+  new Promise<void>((resolve) => {
+    const next = (left: number) =>
+      left ? requestAnimationFrame(() => next(left - 1)) : resolve();
+    next(count);
+  });
+
+test("a zoom keeps the time under the pointer still, however far the playhead is", async () => {
+  const { track } = await renderTimeline({ time: 0, duration: 10_800 });
+  const box = view(track).getBoundingClientRect();
+  // 1:30:00, the middle of three hours.
+  for (const _ of [1, 2, 3]) {
+    const before = track.getBoundingClientRect().width;
+    wheel(track, box.left + 300, -300);
+    await vi.waitFor(() =>
+      expect(track.getBoundingClientRect().width).toBeGreaterThan(before),
+    );
+    await frames(2);
+    const now = track.getBoundingClientRect();
+    expect((box.left + 300 - now.left) / now.width).toBeCloseTo(0.5, 2);
+  }
+});
+
+test("a dragged edge stays within the recording, and the two never cross", async () => {
+  // Zoomed out, the handle's own width is minutes of a long recording.
+  const { screen, ranges } = await renderTimeline({
+    duration: 10_800,
+    range: [3600, 7200],
+  });
+  const start = screen.getByRole("slider", { name: "Selection start" });
+  // 3600 s stands at 200px; taken 3px to its right.
+  pointer(start.element(), "pointerdown", 20.3);
+  pointer(start.element(), "pointermove", -5);
+  expect(ranges.at(-1)).toEqual([0, 7200]);
+  pointer(start.element(), "pointermove", 90);
+  await vi.waitFor(() => expect(ranges.at(-1)).toEqual([7200, 10_800]));
+  pointer(start.element(), "pointerup", 90);
+  for (const range of ranges) {
+    expect(range![0]).toBeGreaterThanOrEqual(0);
+    expect(range![1]).toBeLessThanOrEqual(10_800);
+    expect(range![0]).toBeLessThan(range![1]);
+  }
+});
+
+test.each(["track", "handle"])(
+  "Escape ends a drag that is scrolling (%s): nothing comes back selected",
+  async (from) => {
+    const { screen, track, ranges } = await renderTimeline({
+      range: from === "handle" ? [5, 10] : null,
+    });
+    screen.getByRole("slider", { name: "Playhead" }).element().focus();
+    await userEvent.keyboard("++++");
+    await vi.waitFor(() =>
+      expect(track.getBoundingClientRect().width).toBeGreaterThan(1200),
+    );
+    view(track).scrollLeft = 0;
+    const held =
+      from === "track"
+        ? track
+        : screen.getByRole("slider", { name: "Selection end" }).element();
+    const box = held.getBoundingClientRect();
+    const left = view(track).getBoundingClientRect().left;
+    if (from === "handle") (held as HTMLElement).focus();
+    pointer(
+      held,
+      "pointerdown",
+      from === "track" ? 20 : (box.left - left) / 10,
+    );
+    pointer(held, "pointermove", 59);
+    // It scrolls on its own while the pointer rests at the edge.
+    await vi.waitFor(() => expect(view(track).scrollLeft).toBeGreaterThan(100));
+    await userEvent.keyboard("{Escape}");
+    const at = view(track).scrollLeft;
+    const count = ranges.length;
+    expect(ranges.at(-1)).toBeNull();
+    // A cleared range takes its handle away; the track is still under the pointer.
+    if (held.isConnected) pointer(held, "pointermove", 58);
+    await frames(6);
+    expect(ranges.length).toBe(count);
+    expect(view(track).scrollLeft).toBe(at);
+  },
+);
+
+test("a key steps the range that shows, not one the host has since replaced", async () => {
+  const asked: (MediaDockTimelineRange | null)[] = [];
+  let setRange!: (next: MediaDockTimelineRange | null) => void;
+  function Host() {
+    const [range, set] = React.useState<MediaDockTimelineRange | null>([5, 8]);
+    setRange = set;
+    return (
+      <div style={{ width: 600 }}>
+        <MediaDockTimeline
+          time={0}
+          duration={200}
+          frame={0.1}
+          range={range}
+          onRangeChange={(next) => {
+            asked.push(next);
+            set(next);
+          }}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Host />);
+  const start = screen.getByRole("slider", { name: "Selection start" });
+  start.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(asked.at(-1)![0]).toBeCloseTo(5.1, 5);
+  setRange([100, 110]);
+  await expect.element(start).toHaveAttribute("aria-valuenow", "100");
+  await userEvent.keyboard("{ArrowRight}");
+  expect(asked.at(-1)![0]).toBeCloseTo(100.1, 5);
+  expect(asked.at(-1)![1]).toBe(110);
+  // The same after a drag, with the focus still on the edge.
+  const track = screen.container.querySelector<HTMLElement>(
+    '[data-slot="media-dock-track"]',
+  )!;
+  pointer(track, "pointerdown", 3);
+  pointer(track, "pointermove", 6);
+  pointer(track, "pointerup", 6);
+  await expect.element(start).toHaveAttribute("aria-valuenow", "10");
+  setRange([100, 110]);
+  await expect.element(start).toHaveAttribute("aria-valuenow", "100");
+  start.element().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(asked.at(-1)![0]).toBeCloseTo(100.1, 5);
+});

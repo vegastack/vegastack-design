@@ -1,9 +1,9 @@
 import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { HeroBand, HeroBandInput } from "./hero-band";
+import { HeroBand, HeroBandInput, HeroBandSkeleton } from "./hero-band";
 
 function Band({ onSubmit }: { onSubmit: () => void }) {
   const [query, setQuery] = React.useState("");
@@ -50,4 +50,23 @@ test("Clear empties the field and returns the caret to it", async () => {
   await screen.getByRole("button", { name: "Clear" }).click();
   await expect.element(field).toHaveValue("");
   await expect.element(field).toHaveFocus();
+});
+
+test("the skeleton is the band's own height, on a phone where the line wraps too", async () => {
+  const screen = await render(
+    <>
+      <Band onSubmit={() => {}} />
+      <HeroBandSkeleton />
+    </>,
+  );
+  const height = (slot: string) =>
+    screen.container
+      .querySelector(`[data-slot=${slot}]`)!
+      .getBoundingClientRect().height;
+  for (const width of [1280, 390, 320]) {
+    await page.viewport(width, 800);
+    await vi.waitFor(() =>
+      expect(height("hero-band-skeleton")).toBeCloseTo(height("hero-band"), 0),
+    );
+  }
 });

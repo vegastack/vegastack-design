@@ -530,6 +530,14 @@ function cardGrounds(theme, vars, ground, under) {
     }, base),
   );
 }
+/** What a press lays on a patterned card, as `state-layer` in utilities.css says. */
+function patternedPress(utilities) {
+  const m =
+    /&:where\(\s*\[data-pattern\]:active[^{]*\{\s*background-image: linear-gradient\(\s*var\(--(state-[a-z]+)\)/u.exec(
+      utilities,
+    );
+  return m?.[1] ?? "state-pressed";
+}
 const groundsOf = (hero, theme, vars) => [
   ...GROUND_TONES.map((tone) => [
     `the ${tone} aurora`,
@@ -1281,17 +1289,45 @@ export function checkTheme(
             `${theme}: ${inkName} on ${recipe}'s ${stop} at ${Math.round(lay * 100)}% over ${over} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
           );
       };
-      // A patterned card's own words, at rest and with its hover fill under the mesh; and a
+      // A patterned card's own words, at rest, hovered and pressed, under the mesh and the grain; and a
       // comment's active highlight, on every ground a document is read on.
       for (const inkName of WASH_INKS) {
         const ink = need(theme, vars, inkName, "ink on a wash");
         const card = need(theme, vars, "card", "a patterned card");
         const hover = need(theme, vars, "state-hover", "a hovered card");
-        if (!ink || !card || !surface || !hover) continue;
+        const press = patternedPress(utilities);
+        const pressed = need(theme, vars, press, "a pressed card");
+        if (!ink || !card || !surface || !hover || !pressed) continue;
         const fills = [
           ["card", solidLin(card)],
           ["card with state-hover", overLin(hover, solidLin(card))],
+          [`a pressed card (${press})`, overLin(pressed, solidLin(card))],
         ];
+        // The grain covers the card evenly: mid grey, multiplied in light and screened in dark.
+        const grain = ["alpha", "opacity"].reduce(
+          (lay, part) =>
+            lay *
+            Number(
+              new RegExp(`--pattern-grain-${part}:\\s*([\\d.]+);`, "u").exec(
+                css,
+              )?.[1],
+            ),
+          1,
+        );
+        for (const [over, fill] of fills) {
+          checked++;
+          const grained = fill.map((c) => {
+            const rest = lin2gam(clamp(c));
+            const laid = theme === "dark" ? 1 - (1 - rest) / 2 : rest / 2;
+            return gam2lin(rest + (laid - rest) * grain);
+          });
+          const ratio = contrastCompositeBg(ink, grained);
+          // Written so a missing token (NaN) fails too.
+          if (!(ratio >= AA_NORMAL))
+            fail(
+              `${theme}: ${inkName} on the grain over ${over} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
+        }
         for (const [name, ground] of still) {
           if (ground.text !== "card") continue;
           for (const [over, fill] of fills) {
@@ -1654,6 +1690,10 @@ function selfTest(themePath) {
           : ground,
       ]),
     }).failures.length > 0,
+  );
+  claim(
+    "a patterned card's press at the full pressed step is rejected",
+    grounds("[data-pattern]:active", "[data-other]:active"),
   );
   claim(
     "an active annotation at its old depth is rejected",

@@ -1,4 +1,4 @@
-// @vegastack one-time-code-input@0.183.0 sha256-W7YWLJN3gXiPPFu8x6g/+JubWl2T0arqoTHAN+ew/3A=
+// @vegastack one-time-code-input@0.183.0 sha256-OQJp718gHCYomfZHUeaiT/h/lOMAyWB14XNyBxPAf28=
 
 "use client";
 
@@ -45,7 +45,10 @@ export interface OneTimeCodeInputProps extends Omit<
   defaultValue?: string;
   /** Called on every change with the digits so far. @default undefined */
   onValueChange?: (value: string) => void;
-  /** Called once the last digit is in, typed, pasted or filled in: the place to submit. @default undefined */
+  /**
+   * Called when the last digit is in, typed, pasted or filled in: the place to submit. Again for a
+   * corrected code, once per code. @default undefined
+   */
   onComplete?: (value: string) => void;
 }
 
@@ -69,6 +72,7 @@ export function OneTimeCodeInput({
   defaultValue = "",
   onValueChange,
   onComplete,
+  onPasteCapture,
   className,
   ref,
   ...props
@@ -76,6 +80,23 @@ export function OneTimeCodeInput({
   const [own, setOwn] = React.useState(defaultValue);
   const value = controlled ?? own;
   const named = useServerLabel(props);
+  // The library completes only a code that was short before, so one put over a full code never does.
+  const completed = React.useRef<string | null>(null);
+  const complete = React.useRef(onComplete);
+  const shown = React.useRef(value);
+  React.useLayoutEffect(() => {
+    complete.current = onComplete;
+  });
+  React.useEffect(() => {
+    // What it opens with was not entered.
+    if (value === shown.current) return;
+    shown.current = value;
+    // An emptied field starts over: the same code can be tried again.
+    if (value === "") completed.current = null;
+    if (value.length !== length || value === completed.current) return;
+    completed.current = value;
+    complete.current?.(value);
+  }, [length, value]);
   // Six and eight read as two halves, as the message and the app write them.
   const half = length >= 6 && length % 2 === 0 ? length / 2 : length;
   const groups = Array.from({ length: length / half }, (_, g) =>
@@ -98,7 +119,12 @@ export function OneTimeCodeInput({
             setOwn(next);
             onValueChange?.(next);
           }}
-          onComplete={onComplete}
+          onPasteCapture={(event: React.ClipboardEvent<HTMLInputElement>) => {
+            // A whole code replaces what is there, wherever the caret stands.
+            const pasted = digitsOf(event.clipboardData.getData("text/plain"));
+            if (pasted.length >= length) event.currentTarget.select();
+            onPasteCapture?.(event);
+          }}
           pattern={REGEXP_ONLY_DIGITS}
           pasteTransformer={digitsOf}
           containerClassName={cn("w-full gap-3", className)}

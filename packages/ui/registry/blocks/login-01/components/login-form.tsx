@@ -1,4 +1,4 @@
-// @vegastack login-01@0.185.0 sha256-Y4sbz2sBvl/z0mx3o1+c+BQveRn7o6jE0EDfMPGDSQU=
+// @vegastack login-01@0.185.0 sha256-hTPdonViONXr2mbQzJKX4H9wPsq/1FFNrKI+6JPZMRg=
 
 "use client";
 
@@ -138,7 +138,8 @@ export function LoginForm({
       title="Welcome back"
       description="Use your work email."
     >
-      <form noValidate onSubmit={handleSubmit}>
+      {/* `post`: a submit before the page is ready must never put the password in the address. */}
+      <form method="post" noValidate onSubmit={handleSubmit}>
         <FieldGroup>
           {formError ? (
             <Alert variant="destructive" live>

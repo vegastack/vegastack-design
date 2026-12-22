@@ -171,6 +171,11 @@
       var(--state-pressed)
     );
   }
+  /* A patterned Card's texture takes contrast of its own, so its press keeps the hover step: its muted
+     words stay at AA (contrast-check) and the card still sinks (`press`). */
+  &:where([data-pattern]:active:not([aria-disabled="true"], [data-disabled])) {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
+  }
 }
 
 /* COL-24: the hover step as a plain layer, for an opaque part that repaints its row's state on

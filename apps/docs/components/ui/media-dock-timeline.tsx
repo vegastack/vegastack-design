@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-jqnBMJexvxXKYJ/JN9c9kh0CYRQux9qrV3IdeZ0wjCY=
+// @vegastack media-dock@0.185.0 sha256-WdxK6pAvw9b2IZfVhuKKcU9Bw6cO912Tj7E5V3Ure+w=
 
 "use client";
 
@@ -508,16 +508,15 @@ export function MediaDockTimeline({
     [cuts, low, high],
   );
 
-  const secondsAt = (clientX: number) => {
+  /** The moment under the pointer, past the ends too (a handle subtracts its grip first). */
+  const momentAt = (clientX: number) => {
     const element = viewport.current;
     if (!element || !scale) return 0;
     const left = element.getBoundingClientRect().left;
-    return clamp(
-      (clientX - left + element.scrollLeft) / scale,
-      0,
-      Math.max(0, duration),
-    );
+    return (clientX - left + element.scrollLeft) / scale;
   };
+  const secondsAt = (clientX: number) =>
+    clamp(momentAt(clientX), 0, Math.max(0, duration));
 
   /* ---- zoom ---- */
   /** Where the zoom that is about to show must scroll to. */
@@ -613,14 +612,36 @@ export function MediaDockTimeline({
 
   /* ---- the range ---- */
   /**
-   * The range as last asked for. A host that snaps may answer a one-frame step with the same range;
-   * the next step builds on what was asked, so an edge never sticks to a word.
+   * The range a key last asked for. A host that snaps may answer a one-frame step with the same
+   * range; the next step builds on what was asked, so an edge never sticks to a word. A range that
+   * changes later is the host's own, and the next step starts from it.
    */
-  const asked = React.useRef<MediaDockTimelineRange | null>(null);
+  const asked = React.useRef<{
+    range: MediaDockTimelineRange;
+    answered: boolean;
+  } | null>(null);
   const select = (next: MediaDockTimelineRange | null) => {
-    asked.current = next;
+    asked.current = null;
     onRangeChange?.(next);
   };
+  const stepTo = (next: MediaDockTimelineRange) => {
+    const ask = { range: next, answered: false };
+    asked.current = ask;
+    onRangeChange?.(next);
+    // The host answers a key at once; a snap that changes nothing answers too.
+    setTimeout(() => {
+      ask.answered = true;
+    });
+  };
+  React.useLayoutEffect(() => {
+    if (asked.current?.answered) asked.current = null;
+    else if (asked.current) asked.current.answered = true;
+  }, [shownRange?.[0], shownRange?.[1]]);
+  // A range that clears takes its scrolling drag with it.
+  const hasRange = shownRange != null;
+  React.useEffect(() => {
+    if (!hasRange) stopScrolling();
+  }, [hasRange, stopScrolling]);
   const say = (seconds: number) => {
     // The frame matters here: "0:04.30".
     const cents = Math.round((seconds % 1) * 100) % 100;
@@ -777,7 +798,9 @@ export function MediaDockTimeline({
       else run.cut();
     } else if (shiftKey) return false;
     else if (key === "Escape") {
-      if (!shownRange) return false;
+      if (!shownRange && !press.current?.moved) return false;
+      // The drag that was making it ends too, or its next move would bring the range back.
+      endPress();
       select(null);
       announce("Selection cleared");
     } else if (key === "s" || key === "S") {
@@ -820,21 +843,20 @@ export function MediaDockTimeline({
         frame={frame}
         x={x}
         say={say}
-        secondsAt={secondsAt}
+        momentAt={momentAt}
         dragTo={dragTo}
         onRelease={stopScrolling}
         onForget={() => {
           asked.current = null;
         }}
-        // Dragged past the other edge, the two swap.
-        onDrag={(at, fixed) =>
-          select(
-            at === fixed ? null : [Math.min(at, fixed), Math.max(at, fixed)],
-          )
-        }
+        // Dragged past the other edge, the two swap; right on it, the range stays as it was.
+        onDrag={(moment, fixed) => {
+          const at = clamp(moment, 0, duration);
+          if (at !== fixed) select([Math.min(at, fixed), Math.max(at, fixed)]);
+        }}
         fixed={shownRange![other]}
         onStep={(by) => {
-          const base = asked.current ?? shownRange!;
+          const base = asked.current?.range ?? shownRange!;
           const at =
             by === "min"
               ? which === "start"
@@ -845,7 +867,7 @@ export function MediaDockTimeline({
                   ? base[1] - frame
                   : duration
                 : base[which === "start" ? 0 : 1] + by;
-          select(
+          stepTo(
             which === "start"
               ? [clamp(at, 0, Math.max(0, base[1] - frame)), base[1]]
               : [
@@ -923,7 +945,9 @@ export function MediaDockTimeline({
         onScroll={(event) => setScroll(event.currentTarget.scrollLeft)}
       >
         <div
-          className="relative w-(--w) py-1"
+          // Its new width must be there when a zoom lands: base.css gives every transition a moment
+          // under reduced motion.
+          className="relative w-(--w) py-1 transition-none"
           style={ready ? place(0, total) : undefined}
         >
           <ContextMenu
@@ -1129,7 +1153,7 @@ export function MediaDockTimeline({
               total={total}
               x={x}
               say={say}
-              secondsAt={secondsAt}
+              momentAt={momentAt}
               dragTo={dragTo}
               onRelease={stopScrolling}
               onChange={readOnly ? undefined : onTrimChange}
@@ -1164,7 +1188,7 @@ function Handle({
   locked = false,
   x,
   say,
-  secondsAt,
+  momentAt,
   dragTo,
   onDrag,
   onDrop,
@@ -1185,7 +1209,7 @@ function Handle({
   locked?: boolean;
   x: (seconds: number) => number;
   say: (seconds: number) => string;
-  secondsAt: (clientX: number) => number;
+  momentAt: (clientX: number) => number;
   dragTo: (clientX: number, follow: (clientX: number) => void) => void;
   onDrag: (at: number, fixed: number) => void;
   onDrop?: () => void;
@@ -1200,6 +1224,17 @@ function Handle({
     drag.current = null;
     onRelease();
   };
+  // Cleared mid-drag, the handle goes with its range, and so does the scrolling it started.
+  const release = React.useRef(onRelease);
+  React.useLayoutEffect(() => {
+    release.current = onRelease;
+  });
+  React.useEffect(
+    () => () => {
+      if (drag.current) release.current();
+    },
+    [],
+  );
   return (
     <span
       data-slot={`media-dock-${kind}-handle`}
@@ -1224,6 +1259,8 @@ function Handle({
       )}
       style={place(x(value))}
       onKeyDown={(event) => {
+        // Escape clears the range (the timeline's key), so its drag ends here.
+        if (event.key === "Escape" && kind === "range" && drag.current) end();
         if (locked || event.metaKey || event.ctrlKey || event.altKey) return;
         const step = event.shiftKey ? 1 : frame;
         if (event.key === "ArrowLeft" || event.key === "ArrowDown")
@@ -1243,14 +1280,14 @@ function Handle({
         onForget?.();
         event.currentTarget.setPointerCapture?.(event.pointerId);
         // Held where it was taken, so a press alone never moves it.
-        drag.current = { fixed, grip: secondsAt(event.clientX) - value };
+        drag.current = { fixed, grip: momentAt(event.clientX) - value };
       }}
       onPointerMove={(event) => {
         const now = drag.current;
         if (!now) return;
         event.stopPropagation();
         dragTo(event.clientX, (clientX) =>
-          onDrag(secondsAt(clientX) - now.grip, now.fixed),
+          onDrag(momentAt(clientX) - now.grip, now.fixed),
         );
       }}
       onPointerUp={(event) => {
@@ -1277,7 +1314,7 @@ function Trim({
   total,
   x,
   say,
-  secondsAt,
+  momentAt,
   dragTo,
   onRelease,
   onChange,
@@ -1289,7 +1326,7 @@ function Trim({
   total: number;
   x: (seconds: number) => number;
   say: (seconds: number) => string;
-  secondsAt: (clientX: number) => number;
+  momentAt: (clientX: number) => number;
   dragTo: (clientX: number, follow: (clientX: number) => void) => void;
   onRelease: () => void;
   onChange: MediaDockTimelineProps["onTrimChange"];
@@ -1336,7 +1373,7 @@ function Trim({
           locked={!onChange}
           x={x}
           say={say}
-          secondsAt={secondsAt}
+          momentAt={momentAt}
           dragTo={dragTo}
           onRelease={onRelease}
           onDrag={(at) => show(moved(edge, at))}
@@ -1395,6 +1432,8 @@ function Playhead({
   const at = clamp(useNow(clock, toTick), 0, Math.max(0, duration));
   const was = React.useRef(at);
   React.useEffect(() => {
+    // Only a move of its own: a zoom keeps the moment under the pointer still.
+    if (was.current === at) return;
     follow(x(was.current), x(at));
     was.current = at;
   }, [at, follow, x]);

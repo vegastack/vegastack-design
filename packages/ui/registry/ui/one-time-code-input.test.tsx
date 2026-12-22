@@ -68,3 +68,27 @@ test("one field to a screen reader and the Tab key, with its Field's label, help
     .element(screen.getByRole("button", { name: "Verify" }))
     .toHaveFocus();
 });
+
+test("a corrected code pasted or autofilled over a full one completes too, each code once", async () => {
+  const onComplete = vi.fn();
+  const screen = await render(
+    <OneTimeCodeInput aria-label="Code" onComplete={onComplete} />,
+  );
+  const field = screen.getByRole("textbox", { name: "Code" });
+  const input = field.element() as HTMLInputElement;
+  input.focus();
+  await userEvent.keyboard("123456");
+  await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+  paste(input, "654 321");
+  await expect.element(field).toHaveValue("654321");
+  await vi.waitFor(() => expect(onComplete).toHaveBeenLastCalledWith("654321"));
+  paste(input, "654321");
+  // Autofill sets the whole value at once.
+  await field.fill("111222");
+  await vi.waitFor(() => expect(onComplete).toHaveBeenLastCalledWith("111222"));
+  expect(onComplete).toHaveBeenCalledTimes(3);
+  // Emptied, the same code is a new try.
+  await field.fill("");
+  await userEvent.keyboard("111222");
+  await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(4));
+});

@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-jqnBMJexvxXKYJ/JN9c9kh0CYRQux9qrV3IdeZ0wjCY=
+// @vegastack media-dock@0.185.0 sha256-WdxK6pAvw9b2IZfVhuKKcU9Bw6cO912Tj7E5V3Ure+w=
 
 "use client";
 
@@ -684,23 +684,30 @@ function InlineDock({
   const clock =
     useMediaSkipRanges(attached ? NO_MEDIA : media, skipMs) ?? IDENTITY;
 
-  const ensureSource = React.useCallback((): Promise<void> => {
-    const element = media.current;
-    if (!element || typeof src !== "function") return Promise.resolve();
-    if (!resolved.current) {
-      setLoading(true);
-      resolved.current = src().then((url) => {
-        if (media.current && media.current.getAttribute("src") !== url)
-          media.current.src = url;
-        return url;
-      });
-      resolved.current.catch(() => {
-        setLoading(false);
-        setFailed(true);
-      });
-    }
-    return resolved.current.then(() => undefined);
-  }, [src]);
+  /** `reload` loads again even behind the URL that just failed: setting `src` always does. */
+  const ensureSource = React.useCallback(
+    (reload = false): Promise<void> => {
+      const element = media.current;
+      if (!element || typeof src !== "function") return Promise.resolve();
+      if (!resolved.current) {
+        setLoading(true);
+        resolved.current = src().then((url) => {
+          if (
+            media.current &&
+            (reload || media.current.getAttribute("src") !== url)
+          )
+            media.current.src = url;
+          return url;
+        });
+        resolved.current.catch(() => {
+          setLoading(false);
+          setFailed(true);
+        });
+      }
+      return resolved.current.then(() => undefined);
+    },
+    [src],
+  );
 
   const play = React.useCallback(() => {
     wantsPlay.current = true;
@@ -790,7 +797,8 @@ function InlineDock({
     renewArmed.current = true;
     resolved.current = null;
     if (time > 0) pendingSeek.current = time;
-    if (!lazy) media.current?.load();
+    if (lazy) void ensureSource(true).catch(() => {});
+    else media.current?.load();
     play();
   };
 

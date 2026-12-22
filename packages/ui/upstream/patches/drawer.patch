@@ -72,10 +72,10 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..86adfda 100644
+index 42d7186..8f01d40 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,228 @@
+@@ -1,42 +1,247 @@
 -"use client"
 +"use client";
  
@@ -283,14 +283,33 @@ index 42d7186..86adfda 100644
 +  const [Question, setQuestion] = React.useState<Awaited<
 +    ReturnType<typeof loadQuestion>
 +  > | null>(null);
-+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
-+  // the drawer simply stays open, and the next close tries again.
++  // What a load that fails has to say, read when it fails.
++  const unasked = React.useRef<{ words: string } | null>(null);
++  React.useLayoutEffect(() => {
++    unasked.current =
++      asking && !Question
++        ? {
++            words:
++              typeof discard?.title === "string"
++                ? discard.title
++                : "Discard changes?",
++          }
++        : null;
++  });
++  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load
++  // (no connection), the browser asks instead: a drawer always has a way out.
 +  const prepare = React.useCallback(() => {
 +    loadQuestion().then(
 +      (component) => setQuestion(() => component),
-+      () => setAsking(false),
++      () => {
++        const waiting = unasked.current;
++        if (!waiting) return;
++        unasked.current = null;
++        setAsking(false);
++        if (window.confirm(waiting.words)) actions.current?.close();
++      },
 +    );
-+  }, []);
++  }, [actions]);
 +  const guarded = open && dirty === true;
 +  React.useEffect(() => {
 +    if (guarded) prepare();
@@ -322,7 +341,7 @@ index 42d7186..86adfda 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +230,58 @@ function Drawer({
+@@ -44,23 +249,58 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -388,7 +407,7 @@ index 42d7186..86adfda 100644
  }
  
  function DrawerOverlay({
-@@ -70,13 +291,14 @@ function DrawerOverlay({
+@@ -70,13 +310,14 @@ function DrawerOverlay({
    return (
      <DrawerPrimitive.Backdrop
        data-slot="drawer-overlay"
@@ -406,7 +425,7 @@ index 42d7186..86adfda 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +310,292 @@ function DrawerSwipeHandle({
+@@ -88,102 +329,292 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -756,7 +775,7 @@ index 42d7186..86adfda 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +604,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +623,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -770,7 +789,7 @@ index 42d7186..86adfda 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +621,105 @@ function DrawerDescription({
+@@ -209,11 +640,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -877,7 +896,7 @@ index 42d7186..86adfda 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +727,13 @@ export {
+@@ -221,7 +746,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

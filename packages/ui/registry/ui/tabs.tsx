@@ -1,4 +1,4 @@
-// @vegastack tabs@0.185.0 sha256-1mqp+78QLW91GkOoxgxf3WqIpDcvs9fiCWH6Y+OT2oo=
+// @vegastack tabs@0.185.0 sha256-5/qVwQpGRoz5D8/oXEm1VKStoZfTaRqhL5njOruiN5Q=
 
 "use client";
 
@@ -347,7 +347,8 @@ function TabsFoldList({
 
 const tabsTriggerVariants = cva([
   "relative inline-flex h-full group-data-[variant=line]/tabs-list:h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-segment group-data-vertical/tabs:rounded-item border border-transparent px-2 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors duration-quick ease-standard group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start not-data-active:state-layer hover:text-foreground disabled:opacity-50 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  "group-data-[variant=line]/tabs-list:bg-transparent",
+  // BRD-14 (R9): line tabs stand at the start, as wide as their words, over the full-width baseline.
+  "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:group-not-data-vertical/tabs:flex-none",
   "data-active:text-foreground dark:data-active:text-foreground",
   "group-data-[size=sm]/tabs-list:px-2 group-data-[size=sm]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
   // A11Y-24: on a coarse pointer a horizontal tab's hit area reaches 44px tall (an invisible
