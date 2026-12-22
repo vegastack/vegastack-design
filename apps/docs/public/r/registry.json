@@ -17938,7 +17938,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.183.0",
-        "integrity": "sha256-jIhloAc99mdKSI8g7P1NFhqQDh+ovDhO/fqAbAghGos="
+        "integrity": "sha256-iO/GXOgMpM8LyNfSjhUmkr5GW2njcJy8QLDiG3s0MWQ="
       }
     },
     {

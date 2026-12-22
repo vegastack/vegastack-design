@@ -1,5 +1,6 @@
 ---
 "@vegastack/ui": minor
+"@vegastack/design-tokens": patch
 ---
 
 ✨ `FormDialog` takes `error`: why a save failed, one line above the buttons, in view however far the form is scrolled. Its submit button spins in place while `pending`, and a form opened from inside another form submits only itself.

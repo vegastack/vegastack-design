@@ -2927,6 +2927,11 @@
     box-shadow: 0 0 0 1px var(--thread-hairline);
   }
 
+  /* A field inside an `InputGroup` draws none: the group is the field, and has this one. */
+  &[data-slot="input-group-control"] {
+    box-shadow: none;
+  }
+
   @media (forced-colors: active) {
     box-shadow: none;
   }
