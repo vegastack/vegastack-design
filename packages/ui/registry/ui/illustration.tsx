@@ -1,4 +1,4 @@
-// @vegastack illustration@0.183.0 sha256-GhXYk16/ZN9oFxzwZAsoOOqmOswc7gsd7FiQMxXR76o=
+// @vegastack illustration@0.183.0 sha256-j2cwC25KprF9MADQdyeYawN9GCVwiCAuGHFpGWgYfgo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -154,13 +154,15 @@ export function Illustration({
         <>
           <defs>
             <filter id={filterId} x="-10%" y="-10%" width="120%" height="120%">
+              {/* Slow, single-octave noise. The filter moves whole pixels, so busier noise steps
+                  within a stroke and breaks the line on a 1x screen. */}
               <feTurbulence
                 type="fractalNoise"
-                baseFrequency="0.035"
-                numOctaves={2}
+                baseFrequency="0.012"
+                numOctaves={1}
                 seed={7}
               />
-              <feDisplacementMap in="SourceGraphic" scale={2.6} />
+              <feDisplacementMap in="SourceGraphic" scale={3} />
             </filter>
           </defs>
           <g filter={`url(#${filterId})`}>

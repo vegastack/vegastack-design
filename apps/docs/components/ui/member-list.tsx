@@ -1,4 +1,4 @@
-// @vegastack member-list@0.183.0 sha256-nQaRY+n1KgU0qq5bsr9lt2eO2hDCIMCQj4aDnqoSikY=
+// @vegastack member-list@0.183.0 sha256-94A5XimSd8Pt9NnuqgxW4O8P465WifesNkVoFW9/0p8=
 
 "use client";
 
@@ -334,7 +334,7 @@ export function MemberList({
         <li
           key={member.id}
           data-slot="member-list-row"
-          className="flex h-10 min-w-0 items-center gap-2"
+          className="flex min-h-10 min-w-0 items-center gap-2"
         >
           {selectable ? (
             <Checkbox
@@ -350,15 +350,22 @@ export function MemberList({
             />
           ) : null}
           <PersonAvatar person={member.person} size="sm" />
-          {/* Name over its sub line (20px + 16px) in a 40px row: one- and two-line rows share one rhythm. */}
+          {/* Name over its sub line (20px + 16px) in a 40px row: one- and two-line rows share one
+              rhythm. In a list under 384px the tag and `meta` join the sub line, so the name keeps
+              the room beside the role. */}
           <span
             data-slot="member-list-name"
-            className="flex min-w-0 flex-1 flex-col"
+            className={cn(
+              "flex min-w-0 flex-1 flex-col",
+              member.meta != null &&
+                "@sm/member-list:grid @sm/member-list:grid-cols-[minmax(0,1fr)_auto] @sm/member-list:items-center @sm/member-list:gap-x-2",
+            )}
           >
             {/* The name gives way first: "(you)" and the tag stay whole. */}
-            <span className="flex min-w-0 items-baseline gap-1 text-sm whitespace-nowrap">
+            <span className="flex min-w-0 items-baseline gap-x-1 text-sm whitespace-nowrap @max-sm/member-list:flex-wrap">
               {/* The name's card trigger is a button, so the ellipsis is drawn on it. */}
               <span
+                title={name}
                 className={cn(
                   "flex min-w-0 [&_[data-slot=name-card-trigger]]:truncate [&>[data-slot=person-name]]:flex [&>[data-slot=person-name]]:truncate",
                   off && "text-muted-foreground",
@@ -375,9 +382,9 @@ export function MemberList({
               {member.tag != null ? (
                 <span
                   data-slot="member-list-tag"
-                  className="shrink-0 text-xs text-muted-foreground"
+                  className="shrink-0 text-xs text-muted-foreground @max-sm/member-list:basis-full"
                 >
-                  {" · "}
+                  <span className="@max-sm/member-list:hidden">{" · "}</span>
                   {member.tag}
                 </span>
               ) : null}
@@ -390,15 +397,18 @@ export function MemberList({
                 {member.description}
               </span>
             ) : null}
+            {member.meta != null ? (
+              <span
+                data-slot="member-list-meta"
+                className={cn(
+                  "min-w-0 truncate text-xs text-muted-foreground @sm/member-list:col-start-2 @sm/member-list:row-start-1 @sm/member-list:max-w-40 @sm/member-list:text-small",
+                  member.description != null && "@sm/member-list:row-span-2",
+                )}
+              >
+                {member.meta}
+              </span>
+            ) : null}
           </span>
-          {member.meta != null ? (
-            <span
-              data-slot="member-list-meta"
-              className="max-w-[40%] shrink-0 truncate text-small text-muted-foreground"
-            >
-              {member.meta}
-            </span>
-          ) : null}
           {member.role !== undefined ? (
             options ? (
               <PermissionMenu
@@ -547,7 +557,7 @@ export function MemberList({
               {labels.everyoneIn(space.name)}
             </span>
             {faces.length > 0 ? (
-              <span aria-hidden className="flex shrink-0 -space-x-1.5">
+              <span aria-hidden className="flex shrink-0 -space-x-1">
                 {faces.slice(0, 5).map((face, i) => (
                   <PersonAvatar
                     key={face.id ?? i}
@@ -591,7 +601,10 @@ export function MemberList({
     <div
       ref={ref}
       data-slot="member-list"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/member-list flex w-full min-w-0 flex-col gap-2",
+        className,
+      )}
       {...props}
     >
       {add}

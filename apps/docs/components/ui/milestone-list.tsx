@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.183.0 sha256-DDWcHsvSQBZ097VYJAWw081cECfi4YCxW+z5tWHq0mY=
+// @vegastack milestone-list@0.183.0 sha256-wp04MPxBYwNhJC8AK5sbB7wOiHmRYyADUauLa6PrQTU=
 
 "use client";
 
@@ -296,6 +296,14 @@ function defaultFormatDate(iso: string): string {
   });
 }
 
+/* In a list under 384px (a phone, a side panel) a row takes two lines: the glyph and the name, then
+   what it says about it, in line with the name. The name is never cut to make room for facts. */
+const NARROW_ROW =
+  "@max-sm/milestone-list:flex-wrap @max-sm/milestone-list:gap-y-0";
+const NARROW_NAME = "@max-sm/milestone-list:basis-[calc(100%-2.5rem)]";
+const NARROW_FACTS =
+  "@max-sm/milestone-list:ms-0 @max-sm/milestone-list:basis-full";
+
 /** What a row says besides its name and date, the same in a plain and an editable list. */
 function MilestoneFacts({
   item,
@@ -364,7 +372,7 @@ function MilestoneRow({
     <div
       data-slot="milestone-list-row"
       data-state={item.state}
-      className="flex min-w-0 items-center gap-2 text-sm"
+      className={cn("flex min-w-0 items-center gap-2 text-sm", NARROW_ROW)}
     >
       {onDoneChange ? (
         <Button
@@ -387,10 +395,18 @@ function MilestoneRow({
       {onDoneChange ? (
         <span className="sr-only">{labels.state[item.state]}</span>
       ) : null}
-      <TruncatedText className="min-w-0 flex-1">{item.name}</TruncatedText>
+      <TruncatedText className={cn("min-w-0 flex-1", NARROW_NAME)}>
+        {item.name}
+      </TruncatedText>
       <span
         data-slot="milestone-list-meta"
-        className="ms-auto flex shrink-0 items-center gap-2 text-muted-foreground"
+        className={cn(
+          "ms-auto flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden",
+          NARROW_FACTS,
+          onDoneChange
+            ? "@max-sm/milestone-list:ps-7"
+            : "@max-sm/milestone-list:ps-6",
+        )}
       >
         <MilestoneFacts item={item} labels={labels} />
         {item.date ? (
@@ -417,7 +433,10 @@ function toIso(day: Date): string {
 
 const NAME_FIELD =
   "h-8 min-w-0 flex-1 border-transparent bg-transparent px-2 dark:border-transparent dark:bg-transparent";
-const EDIT_ROW = "flex h-9 min-w-0 items-center gap-1 text-sm";
+const EDIT_ROW = cn(
+  "flex min-h-9 min-w-0 items-center gap-1 text-sm",
+  NARROW_ROW,
+);
 
 function DateChip({
   name,
@@ -556,27 +575,37 @@ function MilestoneEditRow({
             event.currentTarget.blur();
           }
         }}
-        className={NAME_FIELD}
+        className={cn(NAME_FIELD, NARROW_NAME)}
       />
       <span
-        data-slot="milestone-list-meta"
-        className="flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden"
+        className={cn(
+          "flex shrink-0 items-center gap-1 empty:hidden",
+          NARROW_FACTS,
+          onDoneChange
+            ? "@max-sm/milestone-list:ps-6"
+            : "@max-sm/milestone-list:ps-5",
+        )}
       >
-        <MilestoneFacts item={item} labels={labels} />
-      </span>
-      {onDateChange ? (
-        <DateChip
-          name={item.name}
-          date={item.date}
-          onChange={(date) => onDateChange(item.id, date)}
-          formatDate={formatDate}
-          labels={labels}
-        />
-      ) : item.date ? (
-        <span className="shrink-0 px-2 text-muted-foreground tabular-nums">
-          {formatDate(item.date)}
+        <span
+          data-slot="milestone-list-meta"
+          className="flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden"
+        >
+          <MilestoneFacts item={item} labels={labels} />
         </span>
-      ) : null}
+        {onDateChange ? (
+          <DateChip
+            name={item.name}
+            date={item.date}
+            onChange={(date) => onDateChange(item.id, date)}
+            formatDate={formatDate}
+            labels={labels}
+          />
+        ) : item.date ? (
+          <span className="shrink-0 px-2 text-muted-foreground tabular-nums">
+            {formatDate(item.date)}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
 }
@@ -660,15 +689,23 @@ function MilestoneNewRow({
             onClose(true);
           }
         }}
-        className={NAME_FIELD}
+        className={cn(NAME_FIELD, NARROW_NAME)}
       />
-      <DateChip
-        name=""
-        date={date ?? undefined}
-        onChange={setDate}
-        formatDate={formatDate}
-        labels={labels}
-      />
+      <span
+        className={cn(
+          "flex shrink-0 items-center",
+          NARROW_FACTS,
+          "@max-sm/milestone-list:ps-5",
+        )}
+      >
+        <DateChip
+          name=""
+          date={date ?? undefined}
+          onChange={setDate}
+          formatDate={formatDate}
+          labels={labels}
+        />
+      </span>
     </div>
   );
 }
@@ -769,7 +806,10 @@ export function MilestoneList({
       ref={setRoot}
       data-slot="milestone-list"
       data-editable={editable ? "" : undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn(
+        "@container/milestone-list flex w-full min-w-0 flex-col",
+        className,
+      )}
     >
       {items.length === 0 && emptyState != null ? (
         <div data-slot="milestone-list-empty">{emptyState}</div>

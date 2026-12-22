@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.183.0 sha256-xcZDl8TFbiBFVBMS+2RzpbP0Y/q5oKwCFeG5Rb+8tC4=
+// @vegastack relative-time@0.183.0 sha256-QkJmCxV/TsPIk/jCXwZfwOvKEKIr4heyJOWJPvw/IrA=
 
 "use client";
 
@@ -24,6 +24,7 @@ import {
   formatTimeOfDay,
   formatTooltip,
   type DateFormat,
+  type DateTimeOptions,
   type DueTone,
   type FormatDateOptions,
   type FormatDateTimeOptions,
@@ -202,9 +203,15 @@ export function TimeZoneProvider({
   );
 }
 
-/** The zone from the nearest `TimeZoneProvider`, or `undefined` (the runtime's zone). */
+/**
+ * The zone from the nearest `TimeZoneProvider`. With no provider it is UTC on the server and during
+ * hydration, then `undefined` (the runtime's zone): a server and a reader in two zones would
+ * otherwise write two different dates for one instant, and React would throw the page away.
+ */
 export function useTimeZone(): string | undefined {
-  return React.useContext(TimeZoneContext);
+  const zone = React.useContext(TimeZoneContext);
+  const hydrated = useHydrated();
+  return zone ?? (hydrated ? undefined : "UTC");
 }
 
 /**
@@ -314,9 +321,10 @@ function formatDay(
     ? ""
     : dateFormat
       ? formatTimeOfDay(target, { timeZone, dateFormat })
-      : new Intl.DateTimeFormat(locale, { ...TIME_FORMAT, timeZone }).format(
-          target,
-        );
+      : // Browsers disagree on the space before AM/PM; one kind, as everywhere else.
+        new Intl.DateTimeFormat(locale, { ...TIME_FORMAT, timeZone })
+          .format(target)
+          .replace(/[\u202f\u00a0]/g, " ");
 
   if (Math.abs(dayDelta) <= 1) {
     // numeric: 'auto' yields "today"/"yesterday"/"tomorrow" for -1..1.
@@ -352,7 +360,9 @@ function formatDay(
       : {}),
     ...(withTime && dateFormat ? { hourCycle: dateFormat.hourCycle } : {}),
     timeZone: timeZone ?? formatOptions.timeZone,
-  }).format(target);
+  })
+    .format(target)
+    .replace(/[\u202f\u00a0]/g, " ");
 }
 
 /** Options for {@link formatRelativeLadder}. */
@@ -895,6 +905,44 @@ const DUE_TONE_CLASS: Record<DueTone, string> = {
   normal: "",
 };
 
+/**
+ * A due date's words, tone and days from today, on the shared request/live clock: with no request
+ * clock the server and hydration read a plain date ("Due Sep 30") until the browser's takes over.
+ * `options.now` controls the reference. For a part that draws its own due date; elsewhere use
+ * `DueLabel`.
+ *
+ * @example
+ * const { label, tone } = useDueLabel(task.dueAt);
+ */
+export function useDueLabel(
+  date: Date | string | number | null | undefined,
+  options?: DateTimeOptions,
+): { label: string; tone: DueTone; days: number | undefined } {
+  const zone = useTimeZone();
+  const format = useDateFormat();
+  // Due labels change at the viewer's midnight, so a quarter-hour bucket is fine-grained enough.
+  const clock = useDateTimeClock(
+    date != null && options?.now === undefined,
+    15 * MINUTE,
+  );
+  const opts = {
+    ...options,
+    timeZone: options?.timeZone ?? zone,
+    dateFormat: options?.dateFormat ?? format,
+    now: options?.now ?? clock,
+  };
+  const target = date == null || date === "" ? undefined : toDate(date);
+  if (!target || Number.isNaN(target.getTime()))
+    return { label: "", tone: "normal", days: undefined };
+  if (opts.now === undefined)
+    return {
+      label: `Due ${clockFreeLabel(target, "date", opts)}`,
+      tone: "normal",
+      days: undefined,
+    };
+  return { ...formatDueLabel(target, opts), days: dayDelta(target, opts) };
+}
+
 /** Props accepted by `DueLabel`. */
 export interface DueLabelProps extends Omit<
   React.ComponentPropsWithRef<"time">,
@@ -942,16 +990,7 @@ export function DueLabel({
   const dateFormat = useDateFormat();
   const target = toDate(date);
   const valid = !Number.isNaN(target.getTime());
-  // Due labels change at the viewer's midnight, so a quarter-hour bucket is fine-grained enough.
-  const now = useDateTimeClock(true, 15 * 60_000);
-  const { label, tone }: { label: string; tone: DueTone } = !valid
-    ? { label: "", tone: "normal" }
-    : now === undefined
-      ? {
-          label: `Due ${clockFreeLabel(target, "date", { timeZone, dateFormat })}`,
-          tone: "normal",
-        }
-      : formatDueLabel(target, { timeZone, dateFormat, now });
+  const { label, tone } = useDueLabel(date, { timeZone });
   const el = (
     <time
       data-slot="due-label"

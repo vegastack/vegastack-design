@@ -2238,7 +2238,8 @@
         "@vegastack/card",
         "@vegastack/button",
         "@vegastack/file-kind",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -16334,7 +16335,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
-        "@vegastack/tile-overlay"
+        "@vegastack/tile-overlay",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -16364,7 +16366,8 @@
         "@vegastack/button",
         "@vegastack/file-tile",
         "@vegastack/link-provider",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -24243,7 +24246,8 @@
         "@vegastack/badge",
         "@vegastack/icon-tile",
         "@vegastack/relative-time",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -25103,7 +25107,8 @@
         "@vegastack/button",
         "@vegastack/hero-surface",
         "@vegastack/kbd",
-        "@vegastack/qr-code"
+        "@vegastack/qr-code",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {
@@ -25619,7 +25624,8 @@
         "@vegastack/project-ring",
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {

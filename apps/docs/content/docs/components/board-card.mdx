@@ -94,8 +94,10 @@ taking input, and on a `Board` it still opens and drags. `landed` slides a card 
 ### Due dates
 
 The date reads the system date helpers (`formatDueLabel`), so a card and a list row agree:
-red when overdue ("Overdue 2d"), amber when due today, muted otherwise. Pass
-`dateOptions={{ timeZone }}` so the server and the browser agree on "today".
+red when overdue ("Overdue 2d"), amber when due today, muted otherwise. The
+server renders the plain date and the live word follows; with a `TimeZoneProvider` that has a
+`timeZone` and `referenceNow`, the first render already says "Due today". `dateOptions` overrides the
+provider for one card.
 
 <ComponentPreview
   name="boardCardDue"

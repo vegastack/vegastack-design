@@ -1,4 +1,4 @@
-// @vegastack day-toggle-group@0.183.0 sha256-FaodPnIwNXFFaMoxECndK3kd1B2/BdBsPKg3ByCzk0Y=
+// @vegastack day-toggle-group@0.183.0 sha256-Jmbg3y2TqaCJyRi8xA4/AvqftD+tswHd8Ejb1cMcE5k=
 
 "use client";
 
@@ -68,13 +68,12 @@ export function DayToggleGroup({
     <ToggleGroup
       data-slot="day-toggle-group"
       multiple
-      wrap
       variant="solid"
       size={size}
       spacing={1}
       value={value.map(String)}
       onValueChange={(next) => onValueChange(next.map(Number).sort())}
-      className={cn("max-w-full", className)}
+      className={cn("grid w-full max-w-[21rem] grid-cols-7", className)}
       {...props}
     >
       {order.map((day) => (
@@ -82,7 +81,7 @@ export function DayToggleGroup({
           key={day}
           value={String(day)}
           aria-label={dayName(day, locale, "long")}
-          className="w-11 px-0"
+          className="w-full min-w-0 px-0"
         >
           {dayName(day, locale, "short")}
         </ToggleGroupItem>

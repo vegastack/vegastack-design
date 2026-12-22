@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.183.0 sha256-M6JILJdLeExAah+CMBH21kjJ+ANIJ5tVdLyTCoKrFPA=
+// @vegastack brand-logo@0.183.0 sha256-hOlqLSKcCjpC/msBptpvaenOS5lg+rRJfOcl5bmdF+U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -191,7 +191,7 @@ export const TILE_CLASS = TILE;
 const MARK_MIN_PX: Partial<Readonly<Record<Brand, number>>> = { slack: 16 };
 
 /** Marks whose kit file carries its own clear space: drawn to the tile's edge, never cropped. */
-const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github", "openai"]);
+const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github"]);
 
 /**
  * The site whose icon names a brand with no mark above, and the page that shows the product's own

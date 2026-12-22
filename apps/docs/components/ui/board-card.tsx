@@ -1,4 +1,4 @@
-// @vegastack board-card@0.183.0 sha256-2H2euQ/TFhurLf5pCU3iNQr+4WyVPDO00lnTv7rvkCI=
+// @vegastack board-card@0.183.0 sha256-DOghOG7eLvSAS1w/qej7tVAPcPVVG0/sNmy7hceMtqQ=
 
 "use client";
 
@@ -8,16 +8,11 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@vegastack/design";
 import { LazyPersonCard } from "@/components/ui/person-hover-card";
-import {
-  dayDelta,
-  formatDueLabel,
-  type DateInput,
-  type DateTimeOptions,
-} from "@/lib/date-time";
+import type { DateInput, DateTimeOptions } from "@/lib/date-time";
 import { CalendarDays, Flag, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDateFormat } from "@/components/ui/relative-time";
+import { useDueLabel } from "@/components/ui/relative-time";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   HoverCard,
@@ -47,7 +42,7 @@ anywhere (FOC-13): the focus cue is the background tint.
 
 Deliberately NOT done here:
 - No data behaviour. `done` is controlled; the host writes it.
-- No date maths of its own: the date reads `formatDueLabel` and `dayDelta` from the system
+- No date maths of its own: the date reads `useDueLabel` from the system
   date helpers, so a card and a list row always agree on "Overdue 2d" and "Due today".
 --- */
 
@@ -230,8 +225,7 @@ export interface BoardCardProps extends Omit<
    */
   due?: DateInput | null;
   /**
-   * `now` and `timeZone` for the due date — pass the app's time zone so the server and browser
-   * agree on "today".
+   * `now`, `timeZone` and `dateFormat` for the due date, in place of the `TimeZoneProvider`'s.
    * @default undefined
    */
   dateOptions?: DateTimeOptions;
@@ -332,12 +326,9 @@ function editableField(
 }
 
 /** The date's ink: red when overdue, amber when due today, muted otherwise. */
-function dueTone(due: DateInput | null | undefined, options?: DateTimeOptions) {
-  if (due == null || due === "") return "text-muted-foreground";
-  const delta = dayDelta(due, options);
-  if (delta < 0) return "text-destructive-text";
-  if (delta === 0) return "text-tag-orange-text";
-  return "text-muted-foreground";
+function dueTone(days: number | undefined) {
+  if (days === undefined || days > 0) return "text-muted-foreground";
+  return days < 0 ? "text-destructive-text" : "text-tag-orange-text";
 }
 
 // The date steps aside for the board's ⋯, which the board anchors over it: on hover, on the card's
@@ -467,16 +458,13 @@ export function BoardCard({
   className,
   ...props
 }: BoardCardProps) {
-  const dateFormat = useDateFormat();
-  const dueOptions = { dateFormat, ...dateOptions };
   const hasTick =
     status == null && (done !== undefined || onDoneChange !== undefined);
   const hasLead = status != null || hasTick;
-  const dueLabel =
-    due != null && due !== "" ? formatDueLabel(due, dueOptions) : null;
+  const dueLabel = useDueLabel(due, dateOptions);
   // A done card has no due date: "Overdue 1d" on finished work is a false alarm (C11).
   const dateWords =
-    date ?? (!done && dueLabel?.label ? dueLabel.label : undefined);
+    date ?? (!done && dueLabel.label ? dueLabel.label : undefined);
   const hasDate = dateWords != null && dateWords !== "";
   const hasFoot =
     renderField != null ||
@@ -501,7 +489,7 @@ export function BoardCard({
       data-slot="board-card-due"
       className={cn(
         "tabular-nums",
-        done ? "text-muted-foreground" : dueTone(due, dueOptions),
+        done ? "text-muted-foreground" : dueTone(dueLabel.days),
       )}
     >
       {dateWords}

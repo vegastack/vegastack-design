@@ -1,4 +1,4 @@
-// @vegastack media-group@0.183.0 sha256-FHjYebOWiKV8VcaS3Ged4oPg7Dj36GqED9C/tQDOLMo=
+// @vegastack media-group@0.183.0 sha256-jYscygUbIpBwkTosMgDlsJYnsRTXSWia73RT2l639Oo=
 
 "use client";
 
@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import { scrimClasses, tileOverlayButtonClasses } from "@/lib/tile-overlay";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
  * MediaGroup — the pictures (and videos) one step made, laid out by how many there are (A4): one
@@ -195,12 +196,13 @@ export function MediaGroup({
             onSave={onSave}
           />
           {items[0]!.title ? (
-            <p
+            <TruncatedText
+              as="p"
               data-slot="media-group-title"
-              className="mt-1.5 truncate text-small text-muted-foreground"
+              className="mt-1.5 text-small text-muted-foreground"
             >
               {items[0]!.title}
-            </p>
+            </TruncatedText>
           ) : null}
         </div>
       ) : layout === "grid" ? (
@@ -238,7 +240,7 @@ export function MediaGroup({
               className="inline-flex min-w-0 items-center gap-1.5 text-small text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0"
             >
               <Check aria-hidden="true" />
-              <span className="truncate">{saved}</span>
+              <TruncatedText className="min-w-0">{saved}</TruncatedText>
             </span>
           ) : onSave != null ? (
             <Button

@@ -9,7 +9,9 @@
 // The phone draws each asset as two layers (ink and accent) so the accent takes the tone's colour or
 // the agent's. `flutter_svg` runs no SVG filters, so a sketch's wobble (the shared `vs-sketch`
 // filter: fractalNoise 0.035, 2 octaves, seed 7, displacement 2.6) is baked into the phone paths here:
-// every shape is flattened to points and each point moved by the same displacement the browser draws.
+// every shape is flattened to points and each point moved by that displacement. The web part draws the
+// same lines through a calmer filter (`illustration.tsx`): a browser moves whole pixels, so this noise
+// would break its strokes; baked points have no such step.
 //
 // Both outputs list exactly the ids of the set (contract §2, DS-2.23 check r2 #15); a missing or
 // extra drawing fails.

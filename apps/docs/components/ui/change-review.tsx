@@ -1,4 +1,4 @@
-// @vegastack change-review@0.183.0 sha256-WnHELe5MPK85fwHmTwOz5WOnvWpNpNgNG4QgiJwsITE=
+// @vegastack change-review@0.183.0 sha256-4imi1syR5l1yJiv6jjj1V3mA4+WxIMJa4eKQH6eQUa0=
 
 "use client";
 
@@ -1029,6 +1029,8 @@ export function ChangeReviewStatus({
       data-state={state}
       className={cn(
         "me-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-small",
+        // On a phone what it says takes its own line, so the footer's buttons stay together.
+        children != null && "max-sm:basis-full",
         state === "error"
           ? "text-destructive-text"
           : state === "blocked"

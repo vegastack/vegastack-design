@@ -84,7 +84,9 @@ The empty words are yours (`emptyState`); the add row stays under them.
 
 ### Narrow
 
-Long names truncate with the whole name in a tooltip; the meta never shrinks.
+In a list narrower than 24rem the name takes the whole line and its facts (weight, tasks done, the
+warning, the date) move to the line under it. A name still too long truncates, with the whole name
+in a tooltip.
 
 <ComponentPreview
   name="milestoneListNarrow"

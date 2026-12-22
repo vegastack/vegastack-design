@@ -98,7 +98,7 @@ export function madeCardFiles(): ReactNode {
         meta="Deck · 12 slides · Library › Halo Hotels"
         onOpen={() => {}}
         preview={
-          <div className="flex aspect-video flex-col justify-end gap-1 surface-grain stage-tone p-6">
+          <div className="flex aspect-video flex-col gap-1 surface-grain stage-tone p-6">
             <p className="text-lg font-medium">A calmer lobby after dark</p>
             <p className="text-muted-foreground">Halo Hotels, Pune</p>
           </div>

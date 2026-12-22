@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.183.0 sha256-jAmROc8SJ0VjUUGFYLEyDiPulZWN19JkXhkmF2kLQ80=
+// @vegastack record-brief@0.183.0 sha256-LQcculreG/D9F/ojCeShZmnnMVdqVr7tNWhUiUmBcm4=
 
 "use client";
 
@@ -307,7 +307,7 @@ export function RecordBrief({
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-10 max-w-[75ch] text-sm text-pretty text-foreground",
+            "min-h-10 max-w-[75ch] text-sm text-pretty wrap-anywhere text-foreground",
             state === "stale" && "text-foreground/75",
           )}
         >
@@ -448,12 +448,13 @@ export function RecordBriefChangeLine({
       data-slot="record-brief-changes"
       data-undone={undone ? "" : undefined}
       className={cn(
-        "flex h-6 min-w-0 items-center gap-2 text-xs text-muted-foreground",
+        "flex min-h-6 min-w-0 items-start gap-2 text-xs text-muted-foreground",
         className,
       )}
       {...props}
     >
-      {/* One line always: the words give way first, the buttons never do. */}
+      {/* One line where there is room: the words give way first, the buttons never do. In a narrow
+          panel the buttons drop under the words instead of taking theirs. */}
       <span className="flex h-6 min-w-5 shrink-0 items-center justify-center">
         {live ? (
           <AgentActivityMark state="working" />
@@ -465,41 +466,46 @@ export function RecordBriefChangeLine({
           />
         )}
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-x-2">
-        <span
-          role="status"
-          title={!undone && typeof summary === "string" ? summary : undefined}
-          // MOT-19: while the agent is still changing the record its words carry the sweep.
-          className={cn("min-w-0 truncate", live && !undone && "shimmer-live")}
-        >
-          {undone ? undoneSummary : summary}
-        </span>
-        {/* The buttons keep 4px of padding and the row pulls back by it, so every word sits 8px
+      <span className="@container flex min-w-0 flex-1">
+        <span className="flex min-h-6 min-w-0 flex-1 items-center gap-x-2 @max-xs:flex-wrap">
+          <span
+            role="status"
+            title={!undone && typeof summary === "string" ? summary : undefined}
+            // MOT-19: while the agent is still changing the record its words carry the sweep.
+            className={cn(
+              "min-w-0 truncate",
+              live && !undone && "shimmer-live",
+            )}
+          >
+            {undone ? undoneSummary : summary}
+          </span>
+          {/* The buttons keep 4px of padding and the row pulls back by it, so every word sits 8px
             from the next. */}
-        <span className="-ms-1 flex shrink-0 items-center">
-          {reverse ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              data-slot="record-brief-undo"
-              className="px-1 text-foreground"
-              onClick={reverse}
-            >
-              {undone ? labels.redo : labels.undo}
-            </Button>
-          ) : null}
-          {changesHref ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              nativeButton={false}
-              render={<a href={changesHref} />}
-              data-slot="record-brief-see-changes"
-              className="px-1"
-            >
-              {labels.seeChanges}
-            </Button>
-          ) : null}
+          <span className="-ms-1 flex shrink-0 items-center">
+            {reverse ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                data-slot="record-brief-undo"
+                className="px-1 text-foreground"
+                onClick={reverse}
+              >
+                {undone ? labels.redo : labels.undo}
+              </Button>
+            ) : null}
+            {changesHref ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                nativeButton={false}
+                render={<a href={changesHref} />}
+                data-slot="record-brief-see-changes"
+                className="px-1"
+              >
+                {labels.seeChanges}
+              </Button>
+            ) : null}
+          </span>
         </span>
       </span>
       {onDismiss ? (

@@ -413,9 +413,14 @@ const gridOf = (n, m) =>
     (i % (n + 1)) / n,
     Math.floor(i / (n + 1)) / m,
   ]);
-function auroraGrounds(vars, tone, { mix, fields, overhang, drift }, theme) {
+function auroraGrounds(
+  vars,
+  tone,
+  { base: baseField, mix, fields, overhang, drift },
+  theme,
+) {
   const color = (f) => vars[`${tone}-${f}`];
-  const base = mixOklab(color("b"), mix[theme].base, vars.surface);
+  const base = mixOklab(color(baseField), mix[theme].base, vars.surface);
   const size = 1 + 2 * overhang;
   // How strongly a field shows at a point of the card, its layer drifted by [dx, dy, scale].
   const lay = (f, [x, y], [dx, dy, scale]) => {
@@ -1501,11 +1506,11 @@ function selfTest(themePath) {
       .length > 0;
   claim(
     "a dark conic ring turned up in utilities.css is rejected",
-    grounds("--hero-ring: 0.56", "--hero-ring: 0.8"),
+    grounds("--hero-ring: 0.34", "--hero-ring: 0.8"),
   );
   claim(
     "a light aurora field laid heavier in utilities.css is rejected",
-    grounds("--hero-mix-a: 55%", "--hero-mix-a: 95%"),
+    grounds("--hero-mix-a: 42%", "--hero-mix-a: 95%"),
   );
   claim(
     "a mesh laid heavier in utilities.css is rejected",

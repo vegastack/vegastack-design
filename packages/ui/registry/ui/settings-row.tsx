@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.183.0 sha256-52fP8WfzuUmyagTmu4tOzhht0dw09aD7+62NtoDtwKk=
+// @vegastack settings-row@0.183.0 sha256-iydJcqQvm8FCd8WH3xBur5agzwJ2eKrJ3A5fOCC1Mfk=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -333,8 +333,8 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
    */
   lead?: React.ReactNode;
   /**
-   * `inline` puts a muted label in a fixed 120px column with the value or field beside it at every
-   * width (a profile's Name, Email).
+   * `inline` puts a muted label in a fixed 120px column with the value or field beside it (a
+   * profile's Name, Email). In a row under 320px the label sits above it, so the field keeps the width.
    * @default "default"
    */
   layout?: "default" | "inline";
@@ -553,20 +553,27 @@ export function SettingsRow({
         data-slot="settings-row-body"
         className={cn(
           "row-divider flex min-w-0 flex-1 self-stretch py-3.5",
-          inline || press
+          press
             ? "items-center gap-4"
-            : [
-                "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
-                // A switch is narrow: its row stays side by side at every width, a phone's included.
-                "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
-              ],
+            : inline
+              ? "flex-col gap-1 @xs/settings-row:flex-row @xs/settings-row:items-center @xs/settings-row:gap-4"
+              : [
+                  "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
+                  // A switch is narrow: its row stays side by side at every width, a phone's included.
+                  "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+                ],
         )}
       >
         <div
           data-slot="settings-row-label"
           className={cn(
-            "flex min-w-0 flex-col gap-0.5",
-            inline ? "w-30 shrink-0" : "flex-1",
+            // A word longer than the column (an address, an id) breaks, never running under the control.
+            "flex min-w-0 flex-col gap-0.5 wrap-anywhere",
+            !inline
+              ? "flex-1"
+              : press
+                ? "w-30 shrink-0"
+                : "@xs/settings-row:w-30 @xs/settings-row:shrink-0",
           )}
         >
           {name}
@@ -587,7 +594,7 @@ export function SettingsRow({
             className={cn(
               "flex items-center gap-2",
               inline
-                ? "min-w-0 flex-1 text-sm [&>:first-child]:min-w-0"
+                ? "w-full min-w-0 text-sm @xs/settings-row:w-auto @xs/settings-row:flex-1 [&>:first-child]:min-w-0"
                 : "shrink-0 @sm/settings-row:justify-end",
               !inline &&
                 (controlSize === undefined

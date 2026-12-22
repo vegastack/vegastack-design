@@ -34856,6 +34856,10 @@
               "values": []
             },
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -42169,7 +42173,8 @@
         "@vegastack/card",
         "@vegastack/button",
         "@vegastack/file-kind",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -56566,6 +56571,15 @@
         {
           "name": "TimeZoneScript",
           "kind": "component",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useDueLabel",
+          "kind": "hook",
           "source": "packages/ui/registry/ui/relative-time.tsx",
           "ref": {
             "status": "not-applicable",
@@ -77186,7 +77200,8 @@
         "@vegastack/badge",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -79712,7 +79727,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
-        "@vegastack/tile-overlay"
+        "@vegastack/tile-overlay",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -79877,7 +79893,8 @@
         "@vegastack/button",
         "@vegastack/file-tile",
         "@vegastack/link-provider",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -85743,7 +85760,8 @@
         "@vegastack/project-ring",
         "@vegastack/skeleton",
         "@vegastack/status-glyph",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -94187,7 +94205,8 @@
         "@vegastack/button",
         "@vegastack/hero-surface",
         "@vegastack/kbd",
-        "@vegastack/qr-code"
+        "@vegastack/qr-code",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

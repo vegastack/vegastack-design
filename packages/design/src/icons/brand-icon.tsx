@@ -33,16 +33,19 @@ export type BrandIconSize = keyof typeof SIZE_CLASS;
  * The `viewBox` (which every `thesvg` asset carries) then drives the geometry,
  * and CSS alone owns the rendered size.
  */
-function fitToBox(svg: string): string {
+function fitToBox(svg: string, mono = false): string {
   return svg.replace(/<svg\b[^>]*>/i, (openTag) => {
     const cleaned = openTag
       .replace(/\s(?:width|height)\s*=\s*"[^"]*"/gi, "")
       .replace(/\s(?:width|height)\s*=\s*'[^']*'/gi, "")
       .replace(/\spreserveAspectRatio\s*=\s*"[^"]*"/gi, "");
+    // `thesvg`'s mono artwork names no fill, so it would paint SVG's default black on every theme.
+    const ink =
+      mono && !/\sfill\s*=/i.test(cleaned) ? ' fill="currentColor"' : "";
     // Re-attach preserveAspectRatio just before the tag's closing bracket.
     return cleaned.replace(
       /\s*\/?>$/,
-      (end) => ` preserveAspectRatio="xMidYMid meet"${end.trimStart()}`,
+      (end) => `${ink} preserveAspectRatio="xMidYMid meet"${end.trimStart()}`,
     );
   });
 }
@@ -147,7 +150,8 @@ export function BrandIcon({
   // `color` maps to the module's `default` variant; every other value is a variant key 1:1.
   const variantKey =
     variant === "color" || variant === "auto" ? "default" : variant;
-  const svg = icon.variants?.[variantKey] ?? icon.svg;
+  const chosen = icon.variants?.[variantKey];
+  const svg = chosen ?? icon.svg;
   return (
     <span
       role={accessibleLabel ? "img" : undefined}
@@ -155,7 +159,9 @@ export function BrandIcon({
       aria-hidden={accessibleLabel ? undefined : true}
       className={boxClassName}
       // Trusted package asset (thesvg ships static SVG strings, not user input).
-      dangerouslySetInnerHTML={{ __html: fitToBox(svg) }}
+      dangerouslySetInnerHTML={{
+        __html: fitToBox(svg, variant === "mono" && chosen !== undefined),
+      }}
       {...props}
     />
   );

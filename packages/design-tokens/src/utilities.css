@@ -3650,23 +3650,24 @@
   }
 }
 @utility surface-aurora {
-  /* What each part lays down. Dark lays less, so the light ink keeps 4.5:1 where fields overlap. */
-  --hero-base-mix: 30%;
-  --hero-mix-a: 55%;
-  --hero-mix-b: 45%;
-  --hero-mix-c: 40%;
+  /* What each part lays down: a pale ground of field a, and only a hint of field b. Dark lays less,
+     so the light ink keeps 4.5:1 where fields overlap. */
+  --hero-base-mix: 16%;
+  --hero-mix-a: 42%;
+  --hero-mix-b: 16%;
+  --hero-mix-c: 26%;
   @variant dark {
-    --hero-base-mix: 24%;
-    --hero-mix-a: 38%;
-    --hero-mix-b: 28%;
-    --hero-mix-c: 28%;
+    --hero-base-mix: 20%;
+    --hero-mix-a: 34%;
+    --hero-mix-b: 14%;
+    --hero-mix-c: 24%;
   }
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-ink);
   background-color: color-mix(
     in oklab,
-    var(--color-hero-b) var(--hero-base-mix),
+    var(--color-hero-a) var(--hero-base-mix),
     var(--color-surface)
   );
   /* The grain: one 64px tile of white and black noise at 1 to 4% alpha, already drawn (a 2-bit PNG),
@@ -3738,17 +3739,17 @@
       var(--color-tag-red)
     );
   }
-  /* How strongly the ring lies on the base: the ink keeps 4.5:1 in the corners too. */
-  --hero-ring: 0.94;
+  /* How strongly the ring lies on the base: a wash that turns, never a drawn ring. */
+  --hero-ring: 0.42;
   @variant dark {
-    --hero-ring: 0.56;
+    --hero-ring: 0.34;
   }
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-ink);
   background-color: color-mix(
     in oklab,
-    var(--color-tag-purple) 30%,
+    var(--color-tag-purple) 12%,
     var(--color-surface)
   );
 
@@ -3780,7 +3781,7 @@
     );
     animation: vs-hero-spin var(--hero-conic-period) linear infinite;
   }
-  /* The calm centre, still, over the ring. */
+  /* The calm centre, still, over the ring: it clears all the way out, so no edge shows. */
   &::after {
     content: "";
     position: absolute;
@@ -3789,7 +3790,7 @@
     pointer-events: none;
     background-image: radial-gradient(
       closest-side at 50% 55%,
-      var(--color-surface) 62%,
+      var(--color-surface) 12%,
       transparent 100%
     );
   }

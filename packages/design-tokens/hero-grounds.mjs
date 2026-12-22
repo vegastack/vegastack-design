@@ -88,6 +88,12 @@ export function heroGrounds(css = readUtilities()) {
     if (!fields[key])
       throw new Error(`hero-grounds: surface-aurora has no hero-${key} field`);
 
+  const [, baseField] = must(
+    aurora,
+    /background-color: color-mix\(\s*in oklab,\s*var\(--color-hero-([abc])\) var\(--hero-base-mix\),\s*var\(--color-surface\)/u,
+    "the aurora's base",
+  );
+
   const drift = [
     ...block(css, "@keyframes vs-hero-drift").matchAll(
       /((?:[\d.]+%,?\s*)+)\{\s*transform:\s*([^;]+);/gu,
@@ -155,6 +161,7 @@ export function heroGrounds(css = readUtilities()) {
   };
   return {
     aurora: {
+      base: baseField,
       mix,
       fields,
       overhang: num(

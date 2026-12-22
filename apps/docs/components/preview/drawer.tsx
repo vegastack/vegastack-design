@@ -561,9 +561,9 @@ export function drawerResponsive(): ReactNode {
   return <DrawerResponsive />;
 }
 
-function ProfileForm({ className }: { className?: string }): ReactNode {
+function ProfileForm(props: React.ComponentProps<"form">): ReactNode {
   return (
-    <form className={className}>
+    <form {...props}>
       <div className="grid gap-3">
         <Label htmlFor="responsive-email">Email</Label>
         <Input
@@ -585,6 +585,7 @@ function ProfileForm({ className }: { className?: string }): ReactNode {
 
 function DrawerResponsive(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [dirty, setDirty] = React.useState(false);
   // `serverFallback: true` matches the mobile branch, so a phone never renders the desktop Dialog
   // for a frame before hydration corrects it.
   const isDesktop = !useMediaQuery("(max-width: 767px)", {
@@ -615,7 +616,14 @@ function DrawerResponsive(): ReactNode {
 
   return (
     <Wrapper>
-      <Drawer open={open} onOpenChange={setOpen}>
+      <Drawer
+        open={open}
+        dirty={dirty}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setDirty(false);
+        }}
+      >
         <DrawerTrigger render={<Button variant="outline" />}>
           Edit Profile
         </DrawerTrigger>
@@ -627,7 +635,7 @@ function DrawerResponsive(): ReactNode {
               done.
             </DrawerDescription>
           </DrawerHeader>
-          <ProfileForm className="p-4" />
+          <ProfileForm className="p-4" onChange={() => setDirty(true)} />
         </DrawerContent>
       </Drawer>
     </Wrapper>
@@ -641,45 +649,67 @@ function DrawerResponsive(): ReactNode {
 
 const ACTIVITY_TYPES = ["Call", "Meeting", "Email", "Visit"] as const;
 
+/** A form in a drawer: any edit makes it dirty, and closing or saving starts it afresh. */
+function useFormDrawer() {
+  const [open, setOpen] = React.useState(false);
+  const [dirty, setDirty] = React.useState(false);
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    setDirty(false);
+  };
+  return {
+    drawer: { open, dirty, onOpenChange },
+    edited: () => setDirty(true),
+    save: () => onOpenChange(false),
+  };
+}
+
 /** Sizes: `sm` 24rem, `md` 32rem (the default), `lg` 40rem; on a phone each is a bottom drawer. */
 export function drawerSide(): ReactNode {
   return (
     <Wrapper>
       {(["sm", "md", "lg", "xl"] as const).map((size) => (
-        <Drawer key={size} swipeDirection="right">
-          <DrawerTrigger render={<Button variant="outline" />}>
-            Open {size}
-          </DrawerTrigger>
-          <DrawerContent size={size}>
-            <DrawerHeader>
-              <DrawerTitle>Side drawer · {size}</DrawerTitle>
-              <DrawerDescription>
-                Inset from the frame, its own scroll, the header and footer stay
-                put.
-              </DrawerDescription>
-            </DrawerHeader>
-            <DrawerBody>
-              <Field>
-                <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
-                <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
-              </Field>
-            </DrawerBody>
-            <DrawerFooter>
-              <DrawerClose render={<Button variant="secondary" />}>
-                Cancel
-              </DrawerClose>
-              <DrawerClose render={<Button />}>Save</DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
+        <SideDrawer key={size} size={size} />
       ))}
     </Wrapper>
   );
 }
 
+function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
+  const form = useFormDrawer();
+  return (
+    <Drawer {...form.drawer} swipeDirection="right">
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Open {size}
+      </DrawerTrigger>
+      <DrawerContent size={size}>
+        <DrawerHeader>
+          <DrawerTitle>Side drawer · {size}</DrawerTitle>
+          <DrawerDescription>
+            Inset from the frame, its own scroll, the header and footer stay
+            put.
+          </DrawerDescription>
+        </DrawerHeader>
+        <DrawerBody onChange={form.edited}>
+          <Field>
+            <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
+            <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
+          </Field>
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="secondary" />}>
+            Cancel
+          </DrawerClose>
+          <Button onClick={form.save}>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 /** Sales case 1, a form: Log activity on a company, `md`, Cancel first and Log last. */
 export function drawerLogActivity(): ReactNode {
-  const [open, setOpen] = React.useState(false);
+  const form = useFormDrawer();
   const [type, setType] = React.useState<string[]>(["Call"]);
   return (
     <Wrapper>
@@ -688,7 +718,7 @@ export function drawerLogActivity(): ReactNode {
         title="Brightline Hotels"
         meta="Customer · Pune · last call 3 days ago"
       >
-        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+        <Drawer {...form.drawer} swipeDirection="right">
           <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
             Log activity
           </DrawerTrigger>
@@ -697,11 +727,15 @@ export function drawerLogActivity(): ReactNode {
               <DrawerTitle>Log activity</DrawerTitle>
               <DrawerDescription>Brightline Hotels</DrawerDescription>
             </DrawerHeader>
-            <DrawerBody>
+            <DrawerBody onChange={form.edited}>
               <ToggleGroup
                 aria-label="Activity type"
                 value={type}
-                onValueChange={(next) => next.length && setType(next)}
+                onValueChange={(next) => {
+                  if (!next.length) return;
+                  setType(next);
+                  form.edited();
+                }}
               >
                 {ACTIVITY_TYPES.map((item) => (
                   <ToggleGroupItem key={item} value={item}>
@@ -736,7 +770,7 @@ export function drawerLogActivity(): ReactNode {
               <DrawerClose render={<Button variant="secondary" />}>
                 Cancel
               </DrawerClose>
-              <Button onClick={() => setOpen(false)}>Log activity</Button>
+              <Button onClick={form.save}>Log activity</Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
@@ -817,7 +851,7 @@ export function drawerResearch(): ReactNode {
 
 /** Sales case 3, a draft to check: a scanned business card, `md`, Discard first and Save last. */
 export function drawerCardDraft(): ReactNode {
-  const [open, setOpen] = React.useState(false);
+  const form = useFormDrawer();
   return (
     <Wrapper>
       <ContextRow
@@ -825,7 +859,7 @@ export function drawerCardDraft(): ReactNode {
         title="Scanned card"
         meta="Today, 10:12 · from the phone"
       >
-        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+        <Drawer {...form.drawer} swipeDirection="right">
           <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
             Review card
           </DrawerTrigger>
@@ -836,7 +870,7 @@ export function drawerCardDraft(): ReactNode {
                 Check the scanned details before saving.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody>
+            <DrawerBody onChange={form.edited}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor="card-name">Name</FieldLabel>
@@ -868,7 +902,7 @@ export function drawerCardDraft(): ReactNode {
               <DrawerClose render={<Button variant="secondary" />}>
                 Discard
               </DrawerClose>
-              <Button onClick={() => setOpen(false)}>Save contact</Button>
+              <Button onClick={form.save}>Save contact</Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
@@ -882,6 +916,7 @@ export function drawerUnsaved(): ReactNode {
   const saved = "Brightline Hotels";
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState(saved);
+  const [city, setCity] = React.useState("Pune");
   return (
     <Wrapper>
       <ContextRow
@@ -892,10 +927,12 @@ export function drawerUnsaved(): ReactNode {
         <Drawer
           swipeDirection="right"
           open={open}
-          dirty={name !== saved}
+          dirty={name !== saved || city !== "Pune"}
           onOpenChange={(next) => {
             setOpen(next);
-            if (!next) setName(saved);
+            if (next) return;
+            setName(saved);
+            setCity("Pune");
           }}
         >
           <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
@@ -916,7 +953,11 @@ export function drawerUnsaved(): ReactNode {
               </Field>
               <Field>
                 <FieldLabel htmlFor="unsaved-city">City</FieldLabel>
-                <Input id="unsaved-city" defaultValue="Pune" />
+                <Input
+                  id="unsaved-city"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                />
               </Field>
             </DrawerBody>
             <DrawerFooter>

@@ -610,7 +610,7 @@ writeFileSync(
     `import 'dart:ui' show Color;\n\n` +
     `/// Hero grounds, patterns and illustration fills (DS-2.5). Stops carry the alpha they are laid at.\n` +
     `abstract final class DesignHero {\n  static const light = ${heroSet("light")};\n\n  static const dark = ${heroSet("dark")};\n\n` +
-    `  /// The aurora (surface-aurora): a solid base of field b mixed into the surface, and three fields on\n  /// two layers that overhang the card by [auroraOverhang] on every side and drift by [auroraDrift].\n  /// Fields: (x, y) centre and (w, h) radii as fractions of the layer; each fades to clear at 70%.\n` +
+    `  /// The aurora (surface-aurora): a solid base of field ${HERO.aurora.base} mixed into the surface, and three fields on\n  /// two layers that overhang the card by [auroraOverhang] on every side and drift by [auroraDrift].\n  /// Fields: (x, y) centre and (w, h) radii as fractions of the layer; each fades to clear at 70%.\n` +
     `  static const auroraFields = [${["a", "b", "c"]
       .map((k) => HERO.aurora.fields[k])
       .map(
@@ -628,7 +628,7 @@ writeFileSync(
       .join(", ")}];\n` +
     `  /// What each field, and the base, lays down, whatever the tone: set a stop to this alpha, never multiply (a, b and c already carry it).\n` +
     `  static const auroraMixLight = ${heroMix("light")};\n  static const auroraMixDark = ${heroMix("dark")};\n  static const auroraGrain = 0.18;\n` +
-    `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to 62%).\n` +
+    `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to ${HERO.conic.centre.solidTo * 100}%).\n` +
     `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: ${HERO.conic.centre.x}, y: ${HERO.conic.centre.y}, solidTo: ${HERO.conic.centre.solidTo});\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
     `  static const grainSoftWashes = [(hue: 'orange', alpha: ${dbl(grainA.mix.light)}, x: ${dbl(grainA.x)}, y: ${dbl(grainA.y)}), (hue: 'pink', alpha: ${dbl(grainB.mix.light)}, x: ${dbl(grainB.x)}, y: ${dbl(grainB.y)})];\n` +
