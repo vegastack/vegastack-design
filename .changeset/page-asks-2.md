@@ -18,3 +18,4 @@
 
 - `PriorityIcon`: Urgent is the solid red and High the solid orange, no longer a dark red and a brown.
 - The row open beside a `DataList` or `DataGrid` (`PEEK_ACTIVE_ROW_CLASS`) is the tint alone, with no dark bar at its start.
+- `SignedOutFrame`, its moment, panel and skeleton work in a server component; only a step's title, the ground and the form controls are client parts. Imports stay the same; the copy has a second file, `signed-out-frame-client.tsx`.

@@ -28324,13 +28324,18 @@
           "path": "packages/ui/registry/ui/signed-out-frame.tsx",
           "type": "registry:ui",
           "target": "@ui/signed-out-frame.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/signed-out-frame-client.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-frame-client.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.188.0",
-        "integrity": "sha256-4pmshe2m8qULYC+tvnXzsZF/2S16vZWZK2usshzJVZw="
+        "integrity": "sha256-19roNQ4HuVzGWh2AAdoQSyBaxnGZlXPZRedttJ6Bqn4="
       }
     },
     {

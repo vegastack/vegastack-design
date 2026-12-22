@@ -186,6 +186,7 @@ test.each<
           .poll(
             () =>
               host.querySelector('[data-slot="list-toolbar-lead"]')?.className,
+            { interval: 5 },
           )
           .toBe("contents");
         expect(before, `${width}px`).toEqual(rowParts(host));

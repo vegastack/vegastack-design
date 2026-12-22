@@ -78852,7 +78852,10 @@
       "summary": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
       "family": "layout",
       "wave": "Navigation/layout",
-      "sourceFiles": ["packages/ui/registry/ui/signed-out-frame.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/signed-out-frame.tsx",
+        "packages/ui/registry/ui/signed-out-frame-client.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "SignedOutFrame",
@@ -78920,6 +78923,15 @@
         {
           "name": "SignedOutPanelSkeletonProps",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutStepTitle",
+          "kind": "component",
           "source": "packages/ui/registry/ui/signed-out-frame.tsx",
           "ref": {
             "status": "not-applicable",
