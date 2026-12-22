@@ -87780,7 +87780,7 @@
       ],
       "docsSlug": "/docs/foundations/icons",
       "registryDependencies": [],
-      "npmDependencies": ["motion@^13.2.0", "@vegastack/design@^0.45.0"],
+      "npmDependencies": ["motion@^13.2.0", "@vegastack/design@^0.46.0"],
       "coverage": {
         "source": "required-per-member",
         "test": "one shared invariant suite: reduced motion and trigger behaviour",
