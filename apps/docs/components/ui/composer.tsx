@@ -1,4 +1,4 @@
-// @vegastack composer@0.186.0 sha256-vGtI4ZQlf6K5b8AnlBh8zIbMvl3KHxLcAZByRmdI7v0=
+// @vegastack composer@0.186.0 sha256-JDCz1Ic18K1L+euCbGlTmLAunGI6sSHpjk7/VZ+7j2E=
 
 "use client";
 
@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/typing-placeholder";
 import { useShownText } from "@/components/ui/inline-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import { useAnnouncer } from "@/components/ui/use-announcer";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
   Tooltip,
@@ -55,11 +56,12 @@ import {
  * bottom:
  *
  *   ╭──────────────────────────────────────────────────────╮
+ *   │ ┃ The margin on Q-212 stays at 21% after…          × │  ComposerQuote
  *   │ [▣][▣][▤]                                            │  ComposerAttachments (56px tiles)
  *   │ Ask Quote check anything…                            │  ComposerInput
  *   │ (+) [Plan]                                   (🎙) (↑) │  ComposerActions
  *   ╰──────────────────────────────────────────────────────╯
- *                                Quote check ▾ · Sonnet 5.5   ComposerMeta (under the card)
+ *     AI can make mistakes                      Sonnet 5.5 ▾    ComposerMeta (under the card)
  *
  *   ╭──────────────────────────────────────────────────────╮
  *   │ (+)  Reply to Quote check                    (🎙) (↑) │  the same card at rest (`rest`)
@@ -75,8 +77,16 @@ import {
  * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
  * capsule: 1px border + 7px + a 32px control + 7px + 1px, so the 24px corner makes a capsule and the
  * circles inside sit 8px in, concentric (24 − 8 = 16). +, the mic and `ComposerSubmit` stay; the
- * text shows one line. Focus, a click or a key grows it back into the card (MOT-13: its height eases
- * on `duration-layout ease-enter`).
+ * text shows one line. Focus, a click or a key grows it back into the card (MOT-13): its height
+ * eases on `duration-quick ease-enter`, the +, the mic and Send stay where they are at its foot, and
+ * the text glides from beside the + to its own line on the same motion, so nothing jumps.
+ *
+ * Speaking keeps the shape it starts from: + becomes ✕, a line of sound fills the middle, the mic
+ * becomes a stop square and Send stays bright. With words it is the card, that row under them.
+ *
+ * In a window under 640px, or in a panel under 24rem, the chat card is glass over the conversation
+ * (`composer-glass:`); `ComposerDock` stands it at the foot of the scroller, with the conversation
+ * fading out behind it and the ↓ button 8px above it.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -125,7 +135,7 @@ export interface ComposerHandle {
    * the box mounted. Focuses the box unless `focus` is false.
    */
   setValue: (value: string, options?: { focus?: boolean }) => void;
-  /** Open the `@` list at the caret, as typing `@` would. */
+  /** Open the `@` list at the caret, as typing `@` would; close it when it is open. Never a second `@`. */
   openMentionMenu: () => void;
   /**
    * Dictation: show words not yet settled at the caret, muted italic, never part of the text and
@@ -170,6 +180,10 @@ export interface ComposerLabels {
   removeAttachment?: (name: string) => string;
   /** Uploads a failed attachment again. @default (name) => `Try ${name} again` */
   retryAttachment?: (name: string) => string;
+  /** What a screen reader calls `ComposerQuote`. @default (author) => author ? `Quote from ${author}` : "Quote" */
+  quote?: (author?: string) => string;
+  /** Takes the quote off. @default "Remove quote" */
+  removeQuote?: string;
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -189,6 +203,8 @@ interface ComposerContextValue {
   onEditorChange: (value: string) => void;
   submit: (text: string) => Promise<void>;
   canSend: boolean;
+  /** A send may go now, whatever the box holds. */
+  sendOpen: boolean;
   sending: boolean;
   pending: boolean;
   working: boolean;
@@ -200,6 +216,26 @@ interface ComposerContextValue {
   onRemoveAttachment: ((id: string) => void) | undefined;
   onRetryAttachment: ((id: string) => void) | undefined;
   target: Agent | undefined;
+  /** Dictation, as the card draws it: `ComposerMic` reports it, the other parts follow. */
+  voice: ComposerVoice;
+}
+
+/** What a `ComposerMic` tells its composer. */
+interface ComposerMicReport {
+  state: ComposerMicProps["state"];
+  toggle: () => void;
+  cancel: (() => void) | undefined;
+  cancelLabel: string;
+}
+
+interface ComposerVoice {
+  /** It listens, or its last words settle, and nobody has thrown it away. */
+  live: boolean;
+  /** Send was pressed while it listened: the message goes once the last words are in. */
+  settling: boolean;
+  cancelLabel: string;
+  report: (mic: ComposerMicReport | null) => void;
+  cancel: () => void;
 }
 
 const ComposerContext = React.createContext<ComposerContextValue | null>(null);
@@ -235,15 +271,15 @@ function takesDrag(
 
 /**
  * Something in the card that keeps it open at rest: a menu opened from one of its controls (focus
- * is in the menu's portal, its trigger says it is open), a notice, files or chips, or the host's
+ * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips, or the host's
  * own `data-composer-hold` (a mode that is on).
  */
 const HOLDS_OPEN =
-  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-attachments"],[data-composer-hold]';
+  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"],[data-composer-hold]';
 
 /**
  * The same holds, read from the parts as given (before anything renders), through every level of
- * plain children: a `ComposerNotice`, a `ComposerAttachments` with chips in it, or an element
+ * plain children: a `ComposerNotice`, a `ComposerQuote`, a `ComposerAttachments` with chips in it, or an element
  * whose `data-composer-hold` is set. Your own component that renders a notice is opaque here: pass
  * `holdOpen` with it, or a server-rendered card starts at rest until it hydrates.
  */
@@ -255,12 +291,33 @@ function holdsOpen(node: React.ReactNode): boolean {
       "data-composer-hold"?: unknown;
     };
     const hold = props["data-composer-hold"];
-    if (child.type === ComposerNotice) return true;
+    if (child.type === ComposerNotice || child.type === ComposerQuote)
+      return true;
     if (hold !== undefined && hold !== null && hold !== false) return true;
     if (child.type === ComposerAttachments)
       return React.Children.toArray(props.children).length > 0;
     return props.children != null && holdsOpen(props.children);
   });
+}
+
+/** Where the text stands in the card, from the card's top left corner. */
+function textOffset(card: HTMLElement): { x: number; y: number } | null {
+  const text = card.querySelector("[data-slot=composer-input] [role=textbox]");
+  if (!text) return null;
+  const from = card.getBoundingClientRect();
+  const at = text.getBoundingClientRect();
+  return { x: at.left - from.left, y: at.top - from.top };
+}
+
+/** The card's growth as an animation's options: `duration-quick ease-enter`, read from the tokens. */
+function growth(node: HTMLElement): KeyframeAnimationOptions {
+  const style = getComputedStyle(node);
+  const time = style.getPropertyValue("--duration-quick").trim();
+  return {
+    // A minified stylesheet may write 180ms as .18s.
+    duration: (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1),
+    easing: style.getPropertyValue("--motion-ease-enter").trim() || "ease",
+  };
 }
 
 /** A press on the card's own chrome (not a control, not the text) puts the caret in the text. */
@@ -303,7 +360,7 @@ export interface ComposerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "onSubmit" | "defaultValue"
 > {
-  /** The card's parts: `ComposerNotice`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
+  /** The card's parts: `ComposerNotice`, `ComposerQuote`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
   children?: React.ReactNode;
   /**
    * Send the message, as Markdown. The box clears at once, so the person can start the next one. A
@@ -374,8 +431,8 @@ export interface ComposerProps extends Omit<
    * nothing in it has focus and it holds nothing to keep in view (files, a notice, steers, an
    * error, an open menu, `holdOpen`). Focus, a click on it or a key the host sends to the box opens
    * it and reveals the pickers (polish L15) without moving focus; it rests again on blur only when
-   * empty, so a draft stays open. Its height eases on `duration-layout ease-enter` (CSS
-   * `interpolate-size`; browsers without it switch at once). The `hero` composer never rests.
+   * empty, so a draft stays open. Its height eases on `duration-quick ease-enter` (CSS
+   * `interpolate-size`, set by `base.css`; browsers without it switch at once). The `hero` composer never rests.
    * @default true (false for `variant="hero"`)
    */
   rest?: boolean;
@@ -473,6 +530,19 @@ export function Composer({
     focus: autoFocus,
   });
   const box = React.useRef<TextEditHandle>(null);
+  // Dictation: what the mic says it is doing, whether its unsettled words show, and a Send waiting
+  // for the last of them.
+  const mic = React.useRef<ComposerMicReport | null>(null);
+  const [micState, setMicState] =
+    React.useState<ComposerMicProps["state"]>("idle");
+  const [cancelLabel, setCancelLabel] = React.useState("");
+  const [hearing, setHearing] = React.useState(false);
+  const [thrown, setThrown] = React.useState(false);
+  const [settling, setSettling] = React.useState(false);
+  // The same facts for the host's calls, which come between renders.
+  const spokenFromRest = React.useRef(false);
+  const wasResting = React.useRef(false);
+  const said = React.useRef({ thrown: false, unsettled: false, lost: false });
   const card = React.useRef<HTMLDivElement>(null);
   const sentAt = React.useRef(0);
   const errorId = React.useId();
@@ -516,9 +586,25 @@ export function Composer({
       focus: () => box.current?.focus("end"),
       setValue: (value, options) => replace(value, options?.focus ?? true),
       openMentionMenu: () => box.current?.openMentionMenu(),
-      setInterim: (text) => box.current?.setInterim(text),
-      commitInterim: (text) => box.current?.commitInterim(text),
-      clearInterim: () => box.current?.clearInterim(),
+      // Words that settle after ✕ are thrown away with the rest.
+      setInterim: (text) => {
+        if (said.current.thrown) return;
+        said.current.unsettled = !!text;
+        setHearing(!!text);
+        box.current?.setInterim(text);
+      },
+      commitInterim: (text) => {
+        if (said.current.thrown) return;
+        said.current.unsettled = false;
+        setHearing(false);
+        box.current?.commitInterim(text);
+      },
+      clearInterim: () => {
+        if (said.current.unsettled) said.current.lost = true;
+        said.current.unsettled = false;
+        setHearing(false);
+        box.current?.clearInterim();
+      },
     }),
     [replace],
   );
@@ -533,7 +619,39 @@ export function Composer({
     latest.current = body;
   }, [body]);
 
-  const submit = async (text: string) => {
+  const report = React.useCallback((next: ComposerMicReport | null) => {
+    mic.current = next;
+    setMicState(next?.state ?? "idle");
+    if (next) setCancelLabel(next.cancelLabel);
+  }, []);
+  const speaking = micState !== "idle";
+  React.useLayoutEffect(() => {
+    if (!speaking) return;
+    said.current = { thrown: false, unsettled: false, lost: false };
+    setThrown(false);
+    spokenFromRest.current = wasResting.current;
+    box.current?.beginDictation();
+  }, [speaking]);
+  const cancelVoice = () => {
+    said.current.thrown = true;
+    setThrown(true);
+    setSettling(false);
+    setHearing(false);
+    box.current?.discardDictation();
+    const last = mic.current;
+    if (last?.cancel) last.cancel();
+    // Without its own way to throw words away, the host's mic stops; what it settles is dropped.
+    else if (last && last.state !== "stopping") last.toggle();
+  };
+
+  const submit = async (text: string, keepCaret = !resting) => {
+    if (speaking && !thrown) {
+      // Send stops the mic and waits: the last words settle into the text, then it goes, once.
+      if (!sendOpen || settling) return;
+      setSettling(true);
+      if (micState !== "stopping") mic.current?.toggle();
+      return;
+    }
     // The words given, not the last render's: typed before the editor loaded, they reach it with
     // the Enter that sends them, in the same moment.
     if (!sendOpen || (!sendable(text) && !hasAttachments)) return;
@@ -548,7 +666,7 @@ export function Composer({
     if (onSent && card.current)
       onSent({ text: value, rect: card.current.getBoundingClientRect() });
     // Sent from the resting line (its Send), the card stays at rest; otherwise the caret stays.
-    replace("", !resting);
+    replace("", keepCaret);
     latest.current = "";
     setPending(true);
     try {
@@ -561,7 +679,29 @@ export function Composer({
     }
   };
 
+  // The mic is off and a Send waits for it: everything said is in the text, so it goes. If words
+  // on screen never settled (the connection dropped), the text stays for the person to look at.
+  const submitLatest = React.useRef(submit);
+  React.useLayoutEffect(() => {
+    submitLatest.current = submit;
+  });
+  React.useEffect(() => {
+    if (speaking || !settling) return;
+    let gone = false;
+    void (async () => {
+      await box.current?.flush();
+      if (gone) return;
+      setSettling(false);
+      if (!said.current.lost)
+        void submitLatest.current(latest.current, !spokenFromRest.current);
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [speaking, settling]);
+
   const onEditorChange = (value: string) => {
+    latest.current = value;
     if (value === body) return;
     setBody(value);
     setFailed(false);
@@ -575,6 +715,7 @@ export function Composer({
   const mayRest =
     rest &&
     !sendable(body) &&
+    !hearing &&
     !holdOpen &&
     !error &&
     !steers?.length &&
@@ -582,10 +723,29 @@ export function Composer({
     state !== "sending" &&
     !holdsOpen(inCard);
   const [resting, setResting] = React.useState(mayRest);
-  const wasResting = React.useRef(resting);
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);
+  // At rest the text sits beside the +; in the open card it has its own line from the card's inset.
+  // It glides between the two as the card's height eases, instead of jumping a button's width.
+  const reducedMotion = usePrefersReducedMotion();
+  const textWas = React.useRef<{ x: number; y: number } | null>(null);
+  React.useLayoutEffect(() => {
+    const from = textWas.current;
+    textWas.current = null;
+    const el = card.current;
+    const text = el?.querySelector<HTMLElement>("[data-slot=composer-input]");
+    const to = from && el ? textOffset(el) : null;
+    if (!from || !to || !text || reducedMotion) return;
+    if (typeof text.animate !== "function") return;
+    text.animate(
+      [
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
+        { transform: "none" },
+      ],
+      growth(text),
+    );
+  }, [resting]); // eslint-disable-line react-hooks/exhaustive-deps -- only a change of shape moves the text
   const evaluate = () => {
     const el = card.current;
     if (!el) return;
@@ -601,7 +761,11 @@ export function Composer({
         active.closest("[data-rest-keep]") &&
         !active.matches(":focus-visible")
       );
-    setResting(mayRest && !reached && !el.querySelector(HOLDS_OPEN));
+    const next = mayRest && !reached && !el.querySelector(HOLDS_OPEN);
+    // Where the text stood before the shape changes; asked again before it does, the first answer.
+    textWas.current =
+      next === wasResting.current ? null : (textWas.current ?? textOffset(el));
+    setResting(next);
   };
   // The observers and handlers call the latest `evaluate` (what may rest changes with the props).
   const evaluateLatest = React.useRef(evaluate);
@@ -649,6 +813,7 @@ export function Composer({
     onEditorChange,
     submit,
     canSend,
+    sendOpen,
     sending,
     pending,
     working,
@@ -666,7 +831,18 @@ export function Composer({
     onRemoveAttachment,
     onRetryAttachment,
     target,
+    voice: {
+      live:
+        (micState === "listening" || micState === "stopping" || settling) &&
+        !thrown,
+      settling,
+      cancelLabel,
+      report,
+      cancel: cancelVoice,
+    },
   };
+  // The chat composer is the one that stands over what it talks about.
+  const floats = variant === "chat";
 
   return (
     <ComposerContext.Provider value={context}>
@@ -674,7 +850,10 @@ export function Composer({
         data-slot="composer"
         data-state={state}
         data-variant={variant}
-        className={cn("flex min-w-0 flex-col gap-1", className)}
+        className={cn(
+          "@container/composer-root relative flex min-w-0 flex-col gap-1",
+          className,
+        )}
         {...props}
       >
         {steers?.length ? (
@@ -698,6 +877,7 @@ export function Composer({
           ref={card}
           data-slot="composer-box"
           data-rest={restKind}
+          data-voice={context.voice.live ? "" : undefined}
           // A bordered field group around text entry: its border is the text's focus cue, and
           // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
           data-field-group=""
@@ -714,12 +894,18 @@ export function Composer({
             // focus tone and glow above still take over while anything in it has focus.
             "bg-background shadow-composer",
             // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
-            // ease the card's height between 48px and its natural height on the layout motion —
+            // ease the card's height between 48px and its natural height on the quick motion —
             // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.
+            // Its controls keep to the card's foot and its text to the top while the height moves.
             rest &&
-              "transition-[border-color,background-color,box-shadow,height] duration-layout ease-enter",
-            "data-rest:h-12 data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
+              "transition-[border-color,background-color,box-shadow,height] duration-quick ease-enter",
+            "data-rest:h-12 data-rest:flex-row data-rest:items-end data-rest:p-[calc(0.5rem-1px)]",
             disabled && "bg-muted/40 focus-within:bg-muted/40",
+            // Floating, one glass at rest and open, its edge still darker while the text has focus.
+            // On a dock the veil behind keeps the ordinary muted ink readable; alone over content
+            // it takes the glass's own.
+            floats &&
+              "composer-glass:border-glass-edge composer-glass:bg-none composer-glass:chrome-lift composer-glass:surface-chrome composer-glass:not-in-data-[slot=composer-dock]:[--muted-foreground:var(--glass-ink-muted)] composer-glass:before:hidden composer-glass:has-[[contenteditable=true]:focus]:border-input-focus",
           )}
           onFocus={rest ? () => evaluateLatest.current() : undefined}
           onBlur={
@@ -878,6 +1064,127 @@ export function Composer({
         ) : null}
       </div>
     </ComposerContext.Provider>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Dock — where the composer stands over its conversation
+ * ----------------------------------------------------------------------------------------------*/
+
+/** How near the end still counts as being there: the scroller's own 8px. */
+const AT_END = 8;
+
+/** Props accepted by `ComposerDock`. */
+export interface ComposerDockProps extends React.ComponentPropsWithRef<"div"> {
+  /** The colour the conversation fades into: that of what it scrolls on. @default "var(--background)" */
+  ground?: string;
+}
+
+/**
+ * `ComposerDock` — the foot of a scrolling conversation: it holds the `Composer` at the bottom of the
+ * scroller, over the messages, which fade out behind it, and the scroller's ↓ button centred 8px
+ * above whatever stands in it, so the button moves with the composer as it grows. A reader at the end
+ * of the thread stays there while it does. Put it inside the
+ * scroller (or the page that scrolls), straight after the messages, whose
+ * content needs no bottom padding of its own. Give the gap around the card as this
+ * part's padding, never as a margin, so nothing shows beside or under it.
+ *
+ * @example
+ * <MessageScrollerViewport className="scroll-fade-none">
+ *   <MessageScrollerContent>{messages}</MessageScrollerContent>
+ *   <ComposerDock className="px-2 pb-2">
+ *     <ThreadJumpToLatest count={unseen} />
+ *     <Composer onSubmit={send}>…</Composer>
+ *   </ComposerDock>
+ * </MessageScrollerViewport>
+ */
+export function ComposerDock({
+  ref,
+  ground,
+  className,
+  style,
+  children,
+  ...props
+}: ComposerDockProps) {
+  const dock = React.useRef<HTMLDivElement>(null);
+  const mergedRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(dock, ref),
+    [ref],
+  );
+  // `MessageScrollerContent` leaves the dock's height and 24px free under the last message and the dock stands
+  // in that room, so to the scroller the end is the end of what can be read, not what the dock
+  // covers. It grows over the messages, and a reader at the end is kept there: the last line rises
+  // with the card. Anyone further up stays where they are.
+  React.useLayoutEffect(() => {
+    const el = dock.current;
+    const room = el?.parentElement;
+    if (!el || !room) return;
+    let scroller: HTMLElement | null = room;
+    while (
+      scroller &&
+      !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
+    )
+      scroller = scroller.parentElement;
+    const page = scroller ?? document.documentElement;
+    let height = el.offsetHeight;
+    const stand = () => {
+      room.style.setProperty(
+        "--composer-dock",
+        `calc(${height}px + var(--spacing) * 6)`,
+      );
+      // Only over room that is really there: content with its own padding ends above the dock.
+      const content = el.previousElementSibling;
+      const free = content
+        ? parseFloat(getComputedStyle(content).paddingBottom)
+        : 0;
+      el.style.marginTop = free >= height ? `${-height}px` : "";
+    };
+    const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
+    stand();
+    // What the reader last scrolled to; the dock's own growth is not a move of theirs.
+    let atEnd = left() <= AT_END;
+    const onScroll = () => {
+      if (el.offsetHeight === height) atEnd = left() <= AT_END;
+    };
+    const scrolls = scroller ?? window;
+    scrolls.addEventListener("scroll", onScroll, { passive: true });
+    const observer = new ResizeObserver(() => {
+      if (el.offsetHeight === height) return;
+      height = el.offsetHeight;
+      stand();
+      if (atEnd && left() > 0) page.scrollTop = page.scrollHeight;
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      scrolls.removeEventListener("scroll", onScroll);
+      room.style.removeProperty("--composer-dock");
+    };
+  }, []);
+  return (
+    <div
+      ref={mergedRef}
+      data-slot="composer-dock"
+      className={cn(
+        "@container/composer-root sticky bottom-0 isolate z-10 transition-none px-2 pb-[calc(var(--spacing)*2+env(safe-area-inset-bottom))]",
+        // The button is drawn first, so it slides behind the composer as it leaves.
+        "*:data-[slot=message-scroller-button]:data-[direction=end]:bottom-full *:data-[slot=message-scroller-button]:data-[direction=end]:mb-2",
+        className,
+      )}
+      style={
+        ground
+          ? ({ "--composer-ground": ground, ...style } as React.CSSProperties)
+          : style
+      }
+      {...props}
+    >
+      <div
+        aria-hidden
+        data-slot="composer-veil"
+        className="pointer-events-none absolute inset-x-0 -top-3 bottom-0 -z-10 composer-veil composer-glass:-top-6"
+      />
+      {children}
+    </div>
   );
 }
 
@@ -1287,6 +1594,111 @@ function AttachmentItem({
   );
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Quote
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `ComposerQuote`. */
+export interface ComposerQuoteProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** The quoted words, as Markdown: shown as plain text, each mention as this reader may see it. */
+  text: string;
+  /** Who wrote them, for a screen reader ("Quote from Sales"). @default undefined */
+  author?: string;
+  /** Takes the quote off; the typed text stays. Without it there is no ✕. @default undefined */
+  onRemove?: () => void;
+}
+
+/**
+ * `ComposerQuote` — the words being replied to, inside the card above the text: a 2px rule, the
+ * quote wrapped at the card's width and cut at three lines with a fade (a screen reader gets all of
+ * it), and ✕ level with its first line on hover and keyboard focus (always on a touch screen). It keeps a resting card open.
+ * Give it first, before `ComposerAttachments`; sending the quote with the message is the host's job.
+ *
+ * @example
+ * <Composer onSubmit={send}>
+ *   {quote ? <ComposerQuote author={quote.author} text={quote.text} onRemove={unquote} /> : null}
+ *   <ComposerInput placeholder="Reply to Sales…" />
+ * </Composer>
+ */
+export function ComposerQuote({
+  text,
+  author,
+  onRemove,
+  className,
+  ...props
+}: ComposerQuoteProps) {
+  const { box, disabled, labels } = useComposer("ComposerQuote");
+  const shown = useShownText()(text)
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\s*\n\s*/g, "\n")
+    .trim();
+  const words = React.useRef<HTMLQuoteElement>(null);
+  const [clipped, setClipped] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = words.current;
+    if (!el) return;
+    const measure = () => setClipped(el.scrollHeight - el.clientHeight > 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shown]);
+  return (
+    <div
+      data-slot="composer-quote"
+      role="group"
+      aria-label={
+        labels?.quote?.(author) ?? (author ? `Quote from ${author}` : "Quote")
+      }
+      className={cn(
+        // It opens the card by its own height, on the card's own motion.
+        "group/composer-quote h-auto shrink-0 overflow-hidden transition-[height,opacity] duration-quick ease-enter starting:h-0 starting:opacity-0",
+        className,
+      )}
+      {...props}
+    >
+      {/* The rule stands on the text's own inset. */}
+      <div className="px-3.5 pt-3 pb-0.5">
+        <div className="flex min-w-0 items-start gap-1 border-s-2 border-input ps-3">
+          <blockquote
+            ref={words}
+            data-clipped={clipped ? "" : undefined}
+            className="max-h-[3lh] min-w-0 flex-1 overflow-hidden text-sm wrap-anywhere whitespace-pre-line text-muted-foreground data-clipped:mask-b-from-[calc(100%-1.25lh)] data-clipped:mask-b-to-100%"
+          >
+            {shown}
+          </blockquote>
+          {onRemove ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={labels?.removeQuote ?? "Remove quote"}
+              data-slot="composer-quote-remove"
+              disabled={disabled}
+              // A press leaves the caret where it is; from the keyboard, focus goes on to the text
+              // rather than away with the button.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                const held =
+                  event.currentTarget.ownerDocument.activeElement ===
+                  event.currentTarget;
+                onRemove();
+                if (held) box.current?.focus("end");
+              }}
+              className="-my-0.5 -me-1.5 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/composer-quote:opacity-100 group-hover/composer-quote:opacity-100 pointer-coarse:opacity-100"
+            >
+              <X aria-hidden />
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Props accepted by `ComposerAttachments`. */
 export interface ComposerAttachmentsProps extends Omit<
   React.ComponentPropsWithRef<"ul">,
@@ -1601,7 +2013,7 @@ export function ComposerInput({
       className={cn(
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty).
-        "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
+        "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:self-start group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
       )}
     >
       <div className="relative min-w-0 group-data-rest/composer:flex-1">
@@ -1675,18 +2087,48 @@ export type ComposerActionsProps = React.ComponentPropsWithRef<"div">;
  *   <ComposerActionsEnd><ComposerSubmit /></ComposerActionsEnd>
  * </ComposerActions>
  */
-export function ComposerActions({ className, ...props }: ComposerActionsProps) {
+export function ComposerActions({
+  className,
+  children,
+  ...props
+}: ComposerActionsProps) {
+  const { voice, box } = useComposer("ComposerActions");
   return (
     <div
       data-slot="composer-actions"
       className={cn(
-        "flex min-w-0 items-center gap-1 p-1.5",
+        // Held to the card's foot, so + and Send stay in view while the card's height grows.
+        "sticky bottom-0 flex min-w-0 items-center gap-1 p-1.5",
         // At rest its two groups join the text's row: the start before it, the end after it.
         "group-data-rest/composer:contents",
         className,
       )}
       {...props}
-    />
+    >
+      {voice.live ? (
+        // In the +'s place while someone speaks: the words since the mic opened go, the rest stays.
+        <ComposerIconButton
+          aria-label={voice.cancelLabel}
+          tooltip={voice.cancelLabel}
+          data-slot="composer-mic-cancel"
+          data-rest-keep=""
+          className="animate-in duration-quick ease-enter fade-in-0 group-data-rest/composer:-order-1"
+          // A press leaves the caret (or a resting card) as it is; from the keyboard, focus goes on
+          // to the text rather than away with the button.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={(event) => {
+            const held =
+              event.currentTarget.ownerDocument.activeElement ===
+              event.currentTarget;
+            voice.cancel();
+            if (held) box.current?.focus("end");
+          }}
+        >
+          <X aria-hidden />
+        </ComposerIconButton>
+      ) : null}
+      {children}
+    </div>
   );
 }
 
@@ -1714,6 +2156,8 @@ export function ComposerActionsStart({
         "flex min-w-0 shrink-[0.25] items-center gap-1",
         // At rest: only what it keeps (+), before the text; nothing kept, nothing.
         "group-data-rest/composer:-order-1 group-data-rest/composer:shrink-0 group-data-rest/composer:*:not-data-rest-keep:hidden group-data-rest/composer:not-has-data-rest-keep:hidden",
+        // While someone speaks, ✕ stands in its place.
+        "group-data-voice/composer:hidden",
         className,
       )}
       {...props}
@@ -1750,6 +2194,8 @@ export function ComposerActionsEnd({
         "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
         // At rest: the mic, then Send or Stop.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
+        // While someone speaks: the sound line, stop and Send, whatever else stood here.
+        "group-data-voice/composer:flex-1 group-data-voice/composer:*:not-data-rest-keep:hidden",
         className,
       )}
       {...props}
@@ -1767,8 +2213,15 @@ export interface ComposerMetaProps extends Omit<
   "children"
 > {
   /**
+   * A quiet note at the row's start, on the card's text inset ("AI can make mistakes"). It keeps its
+   * words on a narrow card: the model's name shortens first.
+   * @default undefined
+   */
+  note?: React.ReactNode;
+  /**
    * Who the message goes to: a picker's trigger (`ComposerMetaButton`) that opens the agents with
-   * the current one checked. @default the root's `target` name, as text
+   * the current one checked. `null` leaves it out (the agent is chosen with `@`).
+   * @default the root's `target` name, as text
    */
   agent?: React.ReactNode;
   /** The model and effort: a `ModelEffortMenu` (`className="h-6 px-1.5"`) or its words. @default undefined */
@@ -1778,11 +2231,18 @@ export interface ComposerMetaProps extends Omit<
 }
 
 /**
- * `ComposerMeta` — agent, model and scope in a quiet 24px row under the card, at its end, apart by
- * a middle dot (the card itself carries no agent tag). Give it as a direct part of `Composer` (not
- * inside your own component, which the root can't see into); the root draws it under the card, at
- * rest too. Show it only to people who can change the agent or
- * the model; leave it out otherwise.
+ * `ComposerMeta` — one quiet row 6px under the card, 12px muted: the note at its start, on the
+ * card's text inset, and agent, model and scope at its end, apart by a middle dot (the card itself
+ * carries no agent tag). Give it as a direct part of `Composer` (not inside your own component,
+ * which the root can't see into); the root draws it under the card, at rest too. Give the agent or
+ * the model only to people who can change them.
+ *
+ * @example
+ * <ComposerMeta
+ *   note="AI can make mistakes"
+ *   agent={null}
+ *   model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
+ * />
  *
  * @example
  * <Composer target={agent}>
@@ -1795,6 +2255,7 @@ export interface ComposerMetaProps extends Omit<
  * </Composer>
  */
 export function ComposerMeta({
+  note,
   agent,
   model,
   scope,
@@ -1802,29 +2263,50 @@ export function ComposerMeta({
   ...props
 }: ComposerMetaProps) {
   const { target } = useComposer("ComposerMeta");
-  const parts = [scope, agent ?? target?.name, model].filter(
-    (part) => part !== undefined && part !== null && part !== false,
-  );
-  if (!parts.length) return null;
+  const parts = [
+    scope,
+    agent === undefined ? target?.name : agent,
+    model,
+  ].filter((part) => part !== undefined && part !== null && part !== false);
+  const said = note !== undefined && note !== null && note !== false;
+  if (!parts.length && !said) return null;
   return (
     <div
       data-slot="composer-meta"
       className={cn(
-        "flex h-6 min-w-0 items-center justify-end gap-1.5 px-3 text-xs text-muted-foreground",
+        // The card's own border, unseen, plus its 14px: both ends stand on the text's inset.
+        "mt-0.5 flex min-h-6 min-w-0 items-start gap-x-3 border-x border-transparent px-3.5 text-xs text-muted-foreground",
         className,
       )}
       {...props}
     >
-      {parts.map((part, index) => (
-        <React.Fragment key={index}>
-          {index ? <span aria-hidden>·</span> : null}
-          {typeof part === "string" ? (
-            <span className="min-w-0 truncate">{part}</span>
-          ) : (
-            part
-          )}
-        </React.Fragment>
-      ))}
+      {said ? (
+        // It gives way last: only a note longer than the row itself wraps.
+        <div
+          data-slot="composer-meta-note"
+          className="min-w-0 shrink py-1 text-pretty"
+        >
+          {note}
+        </div>
+      ) : null}
+      {parts.length ? (
+        <div
+          data-slot="composer-meta-parts"
+          // A trigger's own 6px goes past the inset, so its words end on it.
+          className="ms-auto -me-1.5 flex min-h-6 min-w-10 shrink-9999 items-center gap-1.5"
+        >
+          {parts.map((part, index) => (
+            <React.Fragment key={index}>
+              {index ? <span aria-hidden>·</span> : null}
+              {typeof part === "string" ? (
+                <span className="min-w-0 truncate last:pe-1.5">{part}</span>
+              ) : (
+                part
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1990,7 +2472,7 @@ export interface ComposerMentionButtonProps extends Omit<
 
 /**
  * `ComposerMentionButton` — @ in the actions row: opens the input's `@` list at the caret, as
- * typing `@` would, then calls `onClick`. Needs `mentions` on `ComposerInput`.
+ * typing `@` would (pressed again, it closes it), then calls `onClick`. Needs `mentions` on `ComposerInput`.
  *
  * @example
  * <ComposerMentionButton />
@@ -2007,6 +2489,8 @@ export function ComposerMentionButton({
       aria-label={label}
       tooltip={label}
       data-slot="composer-mention"
+      // The caret stays in the text, so a list that is open is still open when the press lands.
+      onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => {
         box.current?.openMentionMenu();
         onClick?.(event);
@@ -2019,43 +2503,114 @@ export function ComposerMentionButton({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * Dictation — the small mic
+ * Dictation — the mic, and the line of sound while it listens
  * ----------------------------------------------------------------------------------------------*/
 
-/** The sound level as the rings read it: 0..1, anything else clamped. */
+/** The sound level: 0..1, anything else clamped. */
 function micLevel(level: number | undefined): number {
   return Number.isFinite(level) ? Math.min(1, Math.max(0, level ?? 0)) : 0;
+}
+
+/** How many marks the line keeps: enough for the widest card; a narrow one shows the latest. */
+const SOUND_MARKS = 160;
+/** How often the line takes the loudest level since the last mark, so a syllable is never missed. */
+const SOUND_MARK_MS = 90;
+/** A mark's height in silence and at full voice, as a share of the line's height. */
+const SOUND_DOT = 0.15;
+
+/**
+ * The voice as a line of dots that rise into bars, the latest at its end, older ones moving along.
+ * The room it has never depends on the voice, so nothing beside it shifts. Drawn straight to the
+ * marks, not through React, eleven times a second; still under reduced motion.
+ */
+function SoundLine({ level, moving }: { level: number; moving: boolean }) {
+  const line = React.useRef<HTMLSpanElement>(null);
+  const peak = React.useRef(0);
+  const reducedMotion = usePrefersReducedMotion();
+  React.useEffect(() => {
+    peak.current = Math.max(peak.current, level);
+  }, [level]);
+  React.useEffect(() => {
+    const marks = line.current?.children;
+    if (!marks || !moving || reducedMotion) return;
+    const levels: number[] = new Array(marks.length).fill(0);
+    const timer = setInterval(() => {
+      levels.shift();
+      levels.push(peak.current);
+      peak.current = 0;
+      levels.forEach((value, at) => {
+        const mark = marks[at] as HTMLElement;
+        mark.style.height = `${(SOUND_DOT + (1 - SOUND_DOT) * value) * 100}%`;
+        mark.style.opacity = String(0.5 + value / 2);
+      });
+    }, SOUND_MARK_MS);
+    return () => clearInterval(timer);
+  }, [moving, reducedMotion]);
+  return (
+    <span
+      ref={line}
+      aria-hidden
+      data-slot="composer-sound"
+      data-rest-keep=""
+      className="ms-auto me-1.5 flex h-5 min-w-0 flex-1 animate-in items-center justify-end gap-0.5 overflow-hidden mask-l-from-[calc(100%-2rem)] rtl:mask-l-from-100% rtl:mask-r-from-[calc(100%-2rem)] duration-quick ease-enter fade-in-0 not-group-data-rest/composer:max-w-40 group-data-rest/composer:ms-1.5"
+    >
+      {Array.from({ length: SOUND_MARKS }, (_, at) => (
+        <span
+          key={at}
+          className="w-0.75 shrink-0 rounded-full bg-foreground opacity-50"
+          style={{ height: `${SOUND_DOT * 100}%` }}
+        />
+      ))}
+    </span>
+  );
 }
 
 /** Props accepted by `ComposerMic`. */
 export interface ComposerMicProps {
   /**
-   * `idle` — the mic. `connecting` — on its way (the loader). `listening` — a stop square on the
-   * destructive colour, its rings following `level`. `stopping` — the last words settle (the loader
-   * on the same red).
+   * `idle` — the mic. `connecting` — on its way (the loader). `listening` — a stop square, with the
+   * line of sound before it following `level`. `stopping` — the last words settle (the loader).
    */
   state: "idle" | "connecting" | "listening" | "stopping";
-  /** The latest sound level, 0..1: the rings grow with it and vanish at silence. @default 0 */
+  /** The latest sound level, 0..1, as often as the host has one: the line's newest mark. @default 0 */
   level?: number;
-  /** Start or stop: the host owns the capture and moves `state`. */
+  /**
+   * Start or stop: the host owns the capture and moves `state`. Send while it listens calls it too,
+   * then waits for `idle` and sends once, with the last words in.
+   */
   onToggle: () => void;
+  /**
+   * ✕ while it listens: let go of the microphone and drop what is still on its way. The composer has
+   * already taken back the words said since the mic opened, kept what was typed, and ignores
+   * `setInterim` and `commitInterim` until the mic starts again. @default onToggle
+   */
+  onCancel?: () => void;
   /** The idle mic is off (a read-only or sending composer); a listening one can always stop. @default false */
   disabled?: boolean;
-  /** The button's names. @default { speak: "Speak", stop: "Stop" } */
-  labels?: { speak?: string; stop?: string };
+  /**
+   * The buttons' names, and what a screen reader hears once as it starts listening.
+   * @default { speak: "Speak", stop: "Stop", cancel: "Discard what you said", listening: "Listening" }
+   */
+  labels?: {
+    speak?: string;
+    stop?: string;
+    cancel?: string;
+    listening?: string;
+  };
   /** @default undefined */
   className?: string;
 }
 
 /**
- * `ComposerMic` — the small mic in a composer's actions row, just before Send. While it listens it
- * is a stop square on the destructive colour with two soft rings that grow and shrink with the
- * voice; it never draws bars. It draws only: the host captures the audio, shows errors as a toast
- * and feeds the words through the handle's `setInterim` and `commitInterim`.
+ * `ComposerMic` — the mic in a composer's actions row, just before Send. While it listens the
+ * composer keeps its shape: ✕ in the +'s place, a line of dots and bars that moves with the voice,
+ * a stop square, and Send. ✕ takes back what was said and keeps what was typed; stop keeps the
+ * words; Send stops and sends once. It draws only: the host captures the audio, shows errors as a
+ * toast and feeds the words through the handle's `setInterim` and `commitInterim`.
  *
  * @example
  * <ComposerActionsEnd>
- *   <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+ *   <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} onCancel={mic.cancel} />
  *   <ComposerSubmit />
  * </ComposerActionsEnd>
  */
@@ -2063,61 +2618,83 @@ export function ComposerMic({
   state,
   level,
   onToggle,
+  onCancel,
   disabled = false,
   labels,
   className,
 }: ComposerMicProps) {
   const composer = useComposer("ComposerMic");
+  const { announce, Announcer } = useAnnouncer();
+  const { report, live: drawn } = composer.voice;
+  // The composer reads the latest callbacks; it hears of a change of state only.
+  const latest = React.useRef({ onToggle, onCancel });
+  React.useLayoutEffect(() => {
+    latest.current = { onToggle, onCancel };
+  });
+  const cancels = !!onCancel;
+  const cancelLabel = labels?.cancel ?? "Discard what you said";
+  React.useLayoutEffect(() => {
+    report({
+      state,
+      toggle: () => latest.current.onToggle(),
+      cancel: cancels ? () => latest.current.onCancel?.() : undefined,
+      cancelLabel,
+    });
+  }, [report, state, cancels, cancelLabel]);
+  React.useLayoutEffect(() => () => report(null), [report]);
+  const heard = labels?.listening ?? "Listening";
+  React.useEffect(() => {
+    if (state === "listening") announce(heard);
+  }, [state, announce, heard]);
   const live = state === "listening" || state === "stopping";
   const busy = state === "connecting" || state === "stopping";
   const label = live ? (labels?.stop ?? "Stop") : (labels?.speak ?? "Speak");
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant={live ? "destructive" : "ghost"}
-            size="icon"
-            aria-label={label}
-            aria-pressed={live}
-            aria-busy={busy || undefined}
-            data-slot="composer-mic"
-            data-state={state}
-            // The resting capsule keeps the mic, so speaking starts from it and a listening mic
-            // can always be stopped.
-            data-rest-keep=""
-            disabled={!live && (disabled || composer.disabled)}
-            onClick={onToggle}
-            style={
-              {
-                "--mic-level": state === "listening" ? micLevel(level) : 0,
-              } as React.CSSProperties
-            }
-            className={cn(
-              "shrink-0",
-              !live && "text-muted-foreground hover:text-foreground",
-              // The pulse: two rings at 11% and 23% of the button, in the destructive colour at 16%
-              // and 7%, spread by the level. A transition, never a loop (MOT-8); reduced motion
-              // zeroes the duration, so the rings jump to the level.
-              "shadow-[0_0_0_calc(var(--mic-level)*0.22rem)_color-mix(in_oklab,var(--destructive)_16%,transparent),0_0_0_calc(var(--mic-level)*0.46rem)_color-mix(in_oklab,var(--destructive)_7%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
-              className,
-            )}
-          />
-        }
-      >
-        {busy ? (
-          <TextSpinner
-            label=""
-            className={live ? "text-destructive-text" : "text-muted-foreground"}
-          />
-        ) : live ? (
-          <Square aria-hidden className="size-3 fill-current" />
-        ) : (
-          <Mic aria-hidden />
-        )}
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    <>
+      {drawn ? (
+        <SoundLine level={micLevel(level)} moving={state === "listening"} />
+      ) : null}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={label}
+              aria-pressed={live}
+              aria-busy={busy || undefined}
+              data-slot="composer-mic"
+              data-state={state}
+              // The resting capsule keeps the mic, so speaking starts from it and a listening mic
+              // can always be stopped.
+              data-rest-keep=""
+              disabled={!live && (disabled || composer.disabled)}
+              onClick={onToggle}
+              className={cn(
+                "shrink-0",
+                live
+                  ? "bg-state-selected text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+                className,
+              )}
+            />
+          }
+        >
+          {busy ? (
+            <TextSpinner label="" className="text-muted-foreground" />
+          ) : live ? (
+            <Square
+              aria-hidden
+              className="size-3 fill-current text-foreground"
+            />
+          ) : (
+            <Mic aria-hidden />
+          )}
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+      <Announcer />
+    </>
   );
 }
 
@@ -2209,8 +2786,18 @@ function ActionButton({
  */
 export function ComposerSubmit() {
   const composer = useComposer("ComposerSubmit");
-  const { labels, state, sending, pending, canSend, stop, queues, empty } =
-    composer;
+  const {
+    labels,
+    state,
+    sending,
+    pending,
+    canSend,
+    sendOpen: canSpeakSend,
+    stop,
+    queues,
+    empty,
+    voice,
+  } = composer;
   const stopLabel =
     state === "stopping"
       ? (labels?.stopping ?? "Stopping")
@@ -2219,6 +2806,24 @@ export function ComposerSubmit() {
     ? (labels?.sending ?? "Sending")
     : (labels?.send ?? "Send");
   const send = () => void composer.submit(composer.body);
+  // While someone speaks Send is there to stop and send, with words on screen or not yet; the
+  // agent's Stop waits its turn when the box takes a steer.
+  if (voice.live && (!stop || queues)) {
+    return (
+      <ActionButton
+        slot="composer-send"
+        face={voice.settling ? "sending" : "send"}
+        label={
+          voice.settling
+            ? (labels?.sending ?? "Sending")
+            : (labels?.send ?? "Send")
+        }
+        primary={canSpeakSend || voice.settling}
+        disabled={!canSpeakSend || voice.settling}
+        onClick={send}
+      />
+    );
+  }
   if (!stop) {
     return (
       <ActionButton

@@ -4326,7 +4326,8 @@
       ],
       "dependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -4347,7 +4348,7 @@
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
         "version": "0.186.0",
-        "integrity": "sha256-bUan5PiCISlIA/n1dUTCUy0ar7Eaj7nDyd1Y/lpS3GU="
+        "integrity": "sha256-OFwoyQ0HTRj/d8fkBvUa+yQPXlmXPUxlS1ie80f/thE="
       }
     },
     {
@@ -18305,7 +18306,7 @@
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
         "version": "0.186.0",
-        "integrity": "sha256-vD1zRvoX/MgIArOjVHujy04Fzo+TMf0e7y4zf8qASRw="
+        "integrity": "sha256-a2ifhcVhIZBquBiBPpMZptMy8b0qAHuyo8iO+1h1n2U="
       }
     },
     {
@@ -22021,7 +22022,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.186.0",
-        "integrity": "sha256-uXsN9YzuXijUbVTcyD3kyxB6J3PKt7SaRV+B6/fb5/4="
+        "integrity": "sha256-z32WJWtpaGWR+90LWiYsmQ2cH3RSKrT2M07qn/YSqx0="
       }
     },
     {
@@ -23621,7 +23622,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.186.0",
-        "integrity": "sha256-aP+nt1DbtHFxoaYX707bUeX7Ff7FmlmnoIkt+NEdfOg="
+        "integrity": "sha256-54Rp4PoKAc18RDqV1OC20gvOsJtR0uslC+28f3Ovymg="
       }
     },
     {
@@ -24210,7 +24211,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
@@ -24223,7 +24225,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-vGtI4ZQlf6K5b8AnlBh8zIbMvl3KHxLcAZByRmdI7v0="
+        "integrity": "sha256-JDCz1Ic18K1L+euCbGlTmLAunGI6sSHpjk7/VZ+7j2E="
       }
     },
     {
@@ -24426,7 +24428,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.186.0",
-        "integrity": "sha256-bYlYe6YTXqJQEmrWMrimLKgdSwcIfRnRNos7qjSmkpE="
+        "integrity": "sha256-eS0aYu2A9ZNyemM6a+glMnb9uG/6G0c9dXoQX47l8l8="
       }
     },
     {
