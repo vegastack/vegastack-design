@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.185.0 sha256-JOskPGzkQSen25piHtySRKHrwaAixpLsxPUNT86chHg=
+// @vegastack media-dock@0.185.0 sha256-YumNhcrVQ1g5u207z6ccuzxqyuN6AjyPXASAmOa3BLQ=
 
 "use client";
 
@@ -1697,7 +1697,8 @@ const Words = React.memo(function Words({
       if (handle !== undefined && left >= x(handle))
         left = Math.max(left, x(handle) + HANDLE_GAP_PX);
     const right = left + size;
-    if (right + WORD_GAP_PX > limit || right > x(to)) continue;
+    if (left < x(from) || right > x(to) || right + WORD_GAP_PX > limit)
+      continue;
     // Any other handle inside the word would stand on it.
     if (
       [low, high, rangeFrom, rangeTo].some(

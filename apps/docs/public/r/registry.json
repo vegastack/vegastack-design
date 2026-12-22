@@ -1285,7 +1285,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.185.0",
-        "integrity": "sha256-JOskPGzkQSen25piHtySRKHrwaAixpLsxPUNT86chHg="
+        "integrity": "sha256-YumNhcrVQ1g5u207z6ccuzxqyuN6AjyPXASAmOa3BLQ="
       }
     },
     {
@@ -29632,7 +29632,7 @@
         "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
         "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
         "version": "0.183.0",
-        "integrity": "sha256-TCZ28aGyte5R0YqjjG1NS2OFhleclvyiz0JYCwvHaEs="
+        "integrity": "sha256-gC3dos0qv3bS/OMFBi00ML74wntldjWkzNWcwpKLjV4="
       }
     },
     {

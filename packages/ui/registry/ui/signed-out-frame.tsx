@@ -1,4 +1,4 @@
-// @vegastack signed-out-frame@0.183.0 sha256-TCZ28aGyte5R0YqjjG1NS2OFhleclvyiz0JYCwvHaEs=
+// @vegastack signed-out-frame@0.183.0 sha256-gC3dos0qv3bS/OMFBi00ML74wntldjWkzNWcwpKLjV4=
 
 "use client";
 
@@ -83,7 +83,7 @@ export function SignedOutFrame({
       >
         <HeroSurface
           variant="grain-soft"
-          className="h-48 rounded-overlay sm:h-60 lg:h-full"
+          className="min-h-48 rounded-overlay sm:min-h-60 lg:h-full"
         >
           {moment}
         </HeroSurface>
@@ -120,8 +120,10 @@ export function SignedOutMoment({ art, line }: SignedOutMomentProps) {
   return (
     <div
       key={art}
+      // On a phone the band grows with the line, clear of the product's name above it, so a large
+      // text size never lays one over the other.
       data-slot="signed-out-moment"
-      className="@container/moment absolute inset-0 flex items-end justify-between gap-3 p-4 sm:gap-4 sm:p-6 lg:flex-col lg:items-start lg:justify-between lg:p-10"
+      className="@container/moment relative flex min-h-48 items-end justify-between gap-3 p-4 pt-20 sm:min-h-60 sm:gap-4 sm:p-6 sm:pt-20 lg:absolute lg:inset-0 lg:min-h-0 lg:flex-col lg:items-start lg:justify-between lg:p-10"
     >
       {/* The line leads: on a phone the drawing is small beside it, and leaves where the line needs the
           whole width (a small phone, a large text size). */}
