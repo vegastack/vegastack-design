@@ -80,7 +80,6 @@ export function threadActionsMenuWorking(): ReactNode {
           View run
         </DropdownMenuItem>
       }
-      startOpen
     />
   );
 }
