@@ -801,7 +801,11 @@ export function parseBlock(css, selector) {
  */
 export function checkTheme(
   css,
-  { utilities = readUtilities(), annotation = readAnnotation() } = {},
+  {
+    utilities = readUtilities(),
+    annotation = readAnnotation(),
+    still = STILL_GROUNDS,
+  } = {},
 ) {
   const hero = heroGrounds(utilities);
   const light = parseBlock(css, ":root");
@@ -1288,7 +1292,7 @@ export function checkTheme(
           ["card", solidLin(card)],
           ["card with state-hover", overLin(hover, solidLin(card))],
         ];
-        for (const [name, ground] of STILL_GROUNDS) {
+        for (const [name, ground] of still) {
           if (ground.text !== "card") continue;
           for (const [over, fill] of fills) {
             checked++;
@@ -1636,9 +1640,20 @@ function selfTest(themePath) {
     "a light aurora field laid heavier in utilities.css is rejected",
     grounds("--hero-mix-a: 42%", "--hero-mix-a: 95%"),
   );
+  // A card's still ground, from tokens/grounds.json: the same edit there must fail it.
   claim(
-    "a mesh laid heavier in utilities.css is rejected",
-    grounds("--hero-mesh-a: 11%", "--hero-mesh-a: 30%"),
+    "a card's mesh laid heavier in grounds.json is rejected",
+    checkTheme(base, {
+      still: STILL_GROUNDS.map(([name, ground]) => [
+        name,
+        name === "mesh-faint"
+          ? {
+              ...ground,
+              washes: ground.washes.map((wash) => ({ ...wash, light: 30 })),
+            }
+          : ground,
+      ]),
+    }).failures.length > 0,
   );
   claim(
     "an active annotation at its old depth is rejected",
