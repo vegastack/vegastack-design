@@ -9,6 +9,24 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.189.0] — December 22, 2026
+
+<!-- assembled from 2 changesets: dcc912df87b4 -->
+
+### 🔧 Changed components
+
+- **Share dialog says which tab shows:** `ShareDialog` takes an optional `onTabChange`, called with `"share"` or `"publish"` when the dialog opens and each time the shown tab changes.
+  [`d7dc82d`](https://github.com/VegaStack/vegastack-design/commit/d7dc82d)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.188.0 → 0.189.0.
+
+### 🐛 Fixed
+
+- **Notify people** in `ShareDialog` is locked while an invite is sending, so a change made then is no longer lost.
+  [`d7dc82d`](https://github.com/VegaStack/vegastack-design/commit/d7dc82d)
+
 ## [0.188.0] — December 22, 2026
 
 <!-- assembled from 11 changesets: 9c3b1832034f -->
