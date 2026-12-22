@@ -4,6 +4,7 @@ VegaStack's design-system procedure (`RUNBOOK.md`), decisions, and historical re
 
 ## Start with current authority
 
+- [Connection logos](connection-logos.md) — choose current artwork and verify it across clients.
 - [`../AGENTS.md`](../AGENTS.md) — current architecture, rules, truth hierarchy, commands, and task
   router.
 - [`../design.md`](../design.md) — current design doctrine, kept synchronized by a build gate.
