@@ -1,4 +1,4 @@
-// @vegastack illustration@0.186.0 sha256-QfuCzkYsLdgmG+gMH185s65Haw6XSwVPJyqWEA+1yV8=
+// @vegastack illustration@0.186.0 sha256-X6DETLhYBjvgeVnHjho5a2mGY3IZwyOchxu8XINH+vM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,6 +6,7 @@ import type { TagHue } from "@/components/ui/icon-tile";
 import {
   illustrationArt,
   ILLUSTRATION_NAMES,
+  type IllustrationArt,
   type IllustrationFamily,
   type IllustrationName,
 } from "@/components/ui/illustration-art";
@@ -21,6 +22,7 @@ It is crisp at any size: the wobble is geometry, and the line keeps its weight w
 past its use size. A host that shrinks one with CSS sets `--illustration-scale` (0.5 at half size).
 `animate` draws it on or erases it, once: a clip and the drawing slide against each other, so the
 drawing stands still while it is uncovered. Two transforms; nothing repaints.
+Each drawing is a module of its own (`illustration-art/<name>.tsx`): a page loads the ones it draws.
 --- */
 
 export { ILLUSTRATION_NAMES, type IllustrationName, type IllustrationFamily };
@@ -120,48 +122,33 @@ export interface IllustrationProps extends Omit<
   onAnimateEnd?: () => void;
 }
 
-/**
- * `Illustration` — one hand-drawn illustration of the set, decorative (`aria-hidden`): the words
- * beside it carry the meaning.
- *
- * @example
- * <Illustration name="sketch-inbox" />
- * <Illustration name="thread-result" size={40} />
- * <Illustration name="sketch-people" animate="draw" />
- */
-export function Illustration({
+type LoadedProps = IllustrationProps & {
+  size: number;
+  family: IllustrationFamily;
+  art: IllustrationArt;
+};
+
+const familyOf = (name: IllustrationName) =>
+  name.slice(0, name.indexOf("-")) as IllustrationFamily;
+
+/** The drawing's own box, with its two layers or, while they load, nothing in it. */
+function Box({
   name,
-  size = 150,
-  accent,
+  family,
+  size,
   animate,
-  onAnimateEnd,
   className,
+  children,
   ...props
-}: IllustrationProps) {
-  const art = illustrationArt(name);
-  const [w, h] = VIEW[art.family];
-  const ownTone =
-    art.tone === "agent" ? undefined : (art.tone as TagHue | undefined);
-  const tone = accent ?? ownTone;
-  const thread = art.family === "thread";
-  // The family's weight at its use size, thinner in step below it and never thicker above it.
-  const line = (weight: number) =>
-    `calc(var(--illustration-scale, ${Math.min(1, size / w)}) * ${weight}px)`;
-  const ink = (
-    <g
-      data-layer="ink"
-      {...LINE}
-      stroke="currentColor"
-      style={{ strokeWidth: line(INK[art.family]) }}
-    >
-      {art.ink}
-    </g>
-  );
-  const drawing = (
+}: Omit<LoadedProps, "art" | "accent" | "onAnimateEnd"> & {
+  children?: React.ReactNode;
+}) {
+  const [w, h] = VIEW[family];
+  return (
     <svg
       data-slot="illustration"
       data-name={name}
-      data-family={art.family}
+      data-family={family}
       viewBox={`0 0 ${w} ${h}`}
       width={size}
       height={Math.round((size * h) / w)}
@@ -170,16 +157,50 @@ export function Illustration({
       {...props}
       className={cn(
         "shrink-0 **:[vector-effect:non-scaling-stroke]",
-        thread
-          ? cn(
-              "text-foreground/80",
-              tone
-                ? STROKE_ACCENT[tone]
-                : "[--illustration-accent:var(--agent,var(--unread))]",
-            )
-          : cn("text-foreground", tone && FILL_ACCENT[tone]),
+        family === "thread" ? "text-foreground/80" : "text-foreground",
         // An animated drawing is placed and sized by the box that uncovers it.
         animate ? "h-auto w-full" : className,
+      )}
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** The box that uncovers an animated drawing, at the drawing's own size. */
+const motionBox = (size: number, className?: string) => ({
+  className: cn("inline-flex w-(--illustration-width) shrink-0", className),
+  style: { "--illustration-width": `${size}px` } as React.CSSProperties,
+});
+
+function Drawing({ art, accent, onAnimateEnd, ...box }: LoadedProps) {
+  const { family, size, animate, className } = box;
+  const tone =
+    accent ?? (art.tone === "agent" ? undefined : (art.tone as TagHue));
+  const thread = family === "thread";
+  // The family's weight at its use size, thinner in step below it and never thicker above it.
+  const line = (weight: number) =>
+    `calc(var(--illustration-scale, ${Math.min(1, size / VIEW[family][0])}) * ${weight}px)`;
+  const ink = (
+    <g
+      data-layer="ink"
+      {...LINE}
+      stroke="currentColor"
+      style={{ strokeWidth: line(INK[family]) }}
+    >
+      {art.ink}
+    </g>
+  );
+  const drawing = (
+    <Box
+      {...box}
+      className={cn(
+        thread
+          ? tone
+            ? STROKE_ACCENT[tone]
+            : "[--illustration-accent:var(--agent,var(--unread))]"
+          : tone && FILL_ACCENT[tone],
+        className,
       )}
     >
       {thread ? ink : null}
@@ -193,7 +214,7 @@ export function Illustration({
         {art.accent}
       </g>
       {thread ? null : ink}
-    </svg>
+    </Box>
   );
   if (!animate) return drawing;
   return (
@@ -203,12 +224,10 @@ export function Illustration({
       data-slot="illustration-motion"
       data-animate={animate}
       aria-hidden="true"
-      className={cn(
-        "inline-flex w-(--illustration-width) shrink-0",
-        animate === "draw" ? "motion-draw" : "motion-erase",
-        className,
+      {...motionBox(
+        size,
+        cn(animate === "draw" ? "motion-draw" : "motion-erase", className),
       )}
-      style={{ "--illustration-width": `${size}px` } as React.CSSProperties}
       // Only with a callback: a still drawing passes no handler, so a server component can draw it.
       onAnimationEnd={
         onAnimateEnd &&
@@ -219,5 +238,69 @@ export function Illustration({
     >
       {drawing}
     </span>
+  );
+}
+
+/** How long a failed load stands: offline, a page that re-renders often asks again this rarely. */
+const RETRY_MS = 5_000;
+
+type LazyDrawing = React.ComponentType<Omit<LoadedProps, "art">>;
+
+/**
+ * Each drawing as a part that loads its own module the first time it is drawn, kept so a second one
+ * shows at once. A load that fails draws nothing (its words carry the meaning) and isn't kept.
+ */
+const drawings = new Map<
+  IllustrationName,
+  React.LazyExoticComponent<LazyDrawing>
+>();
+function drawingOf(name: IllustrationName) {
+  let part = drawings.get(name);
+  if (!part) {
+    part = React.lazy<LazyDrawing>(() =>
+      illustrationArt(name).then(
+        ({ art }) => ({
+          default: (props) => <Drawing {...props} art={art} />,
+        }),
+        () => {
+          setTimeout(() => drawings.delete(name), RETRY_MS);
+          return { default: () => null };
+        },
+      ),
+    );
+    drawings.set(name, part);
+  }
+  return part;
+}
+
+/**
+ * `Illustration` — one hand-drawn illustration of the set, decorative (`aria-hidden`): the words
+ * beside it carry the meaning. It loads only the drawing it names: on the server that is in the
+ * HTML; in the browser its space is kept until it arrives, so nothing moves.
+ *
+ * @example
+ * <Illustration name="sketch-inbox" />
+ * <Illustration name="thread-result" size={40} />
+ * <Illustration name="sketch-people" animate="draw" />
+ */
+export function Illustration({ size = 150, ...props }: IllustrationProps) {
+  const { name, animate, className } = props;
+  const family = familyOf(name);
+  const box = { ...props, size, family };
+  const { accent: _accent, onAnimateEnd: _end, ...space } = box;
+  return (
+    <React.Suspense
+      fallback={
+        animate ? (
+          <span aria-hidden="true" {...motionBox(size, className)}>
+            <Box {...space} />
+          </span>
+        ) : (
+          <Box {...space} />
+        )
+      }
+    >
+      {React.createElement(drawingOf(name), box)}
+    </React.Suspense>
   );
 }

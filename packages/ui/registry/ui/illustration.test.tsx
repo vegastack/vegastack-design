@@ -7,9 +7,28 @@ const boxOf = (el: HTMLElement) =>
   el.querySelector<HTMLElement>('[data-slot="illustration-motion"]');
 const svgOf = (el: HTMLElement) =>
   el.querySelector<SVGSVGElement>('[data-slot="illustration"]')!;
+/** The drawing itself, once its module is in. */
+const arrived = (el: HTMLElement) =>
+  vi.waitFor(() => expect(svgOf(el).querySelector("path")).not.toBeNull());
+
+test("a drawing on its way holds the space it takes, so nothing under it moves", async () => {
+  // First drawn here, so its module isn't loaded yet; the frame before it is in is looked at.
+  const { container } = await render(
+    <>
+      <Illustration name="sketch-door" size={120} className="mt-2" />
+      <p>Words</p>
+    </>,
+  );
+  const words = container.querySelector("p")!;
+  const before = words.getBoundingClientRect().top;
+  await arrived(container);
+  expect(words.getBoundingClientRect().top).toBe(before);
+  expect(before).toBeGreaterThan(90);
+});
 
 test("a still drawing passes no event handler, so a server component can render it", async () => {
   const { container } = await render(<Illustration name="sketch-tasks" />);
+  await arrived(container);
   expect(boxOf(container)).toBe(null);
   const svg = svgOf(container) as unknown as Record<string, unknown>;
   // React keeps the element's props on the node; a still drawing must carry no function prop.
@@ -23,6 +42,7 @@ test("erase after a finished draw reports its end once, stays decorative and kee
   const { container, rerender } = await render(
     <Illustration name="sketch-connect" size={64} />,
   );
+  await arrived(container);
   const still = svgOf(container).getBoundingClientRect();
   await rerender(
     <Illustration

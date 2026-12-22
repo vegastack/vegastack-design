@@ -1,4 +1,4 @@
-// @vegastack empty@0.186.0 sha256-Y8P042NRPoicYG2Xjkj1aWyjuS9PBwZcyz0sXr1zBw0=
+// @vegastack empty@0.186.0 sha256-KYAbwbvThhucHtZRdBTAedDlnDp0G+SjgK5sCIedSqE=
 
 "use client";
 
@@ -145,7 +145,8 @@ function Empty({
           <p
             data-slot="empty-description"
             className={cn(
-              "max-w-[38ch] text-muted-foreground wrap-anywhere",
+              // Said on the paragraph itself: the base style of every `p` is `pretty`.
+              "max-w-[38ch] text-balance text-muted-foreground wrap-anywhere",
               t.description,
               // A line with no title above it keeps the title's distance from the art.
               heading == null && drawing != null && tier !== "inline" && "mt-4",

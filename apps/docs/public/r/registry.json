@@ -3160,7 +3160,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.186.0",
-        "integrity": "sha256-6Xlvv5Qwt/XZSGahhAaJfHQfphj2Q6YR6h6J8optR2w="
+        "integrity": "sha256-4ckZLc9vxIfSMvX38yMc0LJjV8JQLBN2aPAGo7YyEbU="
       }
     },
     {
@@ -4039,7 +4039,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.186.0",
-        "integrity": "sha256-wL9RDXkzp2Kb9y0Ucv+20j9GSYvAPtYCc4TXydnyXeE="
+        "integrity": "sha256-f/IqtNsHICh/R2BoqzsgJe+vM4g6vlign7GaWECazPo="
       }
     },
     {
@@ -4379,7 +4379,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.186.0",
-        "integrity": "sha256-Y8P042NRPoicYG2Xjkj1aWyjuS9PBwZcyz0sXr1zBw0="
+        "integrity": "sha256-KYAbwbvThhucHtZRdBTAedDlnDp0G+SjgK5sCIedSqE="
       }
     },
     {
@@ -24747,7 +24747,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.186.0",
-        "integrity": "sha256-QZSjZN/wBqv/wmstMG9gWyhmTdrAQfClAMSZ4R32YNg="
+        "integrity": "sha256-GXL6RxE6yVQTmf5r7JEZuz140Wgeczym1jmnKfEqmYU="
       }
     },
     {
@@ -27474,20 +27474,20 @@
       "name": "status-pages-01",
       "type": "registry:block",
       "title": "Status Pages 01",
-      "description": "The 404, 403 and error pages — an Empty whose title is the page's h1, one way out, and the error's reference to copy.",
+      "description": "The 404, 403 and error pages: a drawing over the page's h1, one line, the way out, and the error's reference to copy.",
       "categories": [
         "errors",
         "navigation"
       ],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.47.0",
         "@vegastack/design-tokens@^0.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/copy-button",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/illustration"
       ],
       "files": [
         {
@@ -27506,6 +27506,11 @@
           "target": "app/status-pages-01/components/not-found-page.tsx"
         },
         {
+          "path": "packages/ui/registry/blocks/status-pages-01/components/status-page.tsx",
+          "type": "registry:component",
+          "target": "app/status-pages-01/components/status-page.tsx"
+        },
+        {
           "path": "packages/ui/registry/blocks/status-pages-01/page.tsx",
           "type": "registry:page",
           "target": "app/status-pages-01/page.tsx"
@@ -27515,7 +27520,7 @@
         "whenToUse": "Your app's not-found, forbidden and error boundary pages, in the shell or standalone — copy the page each boundary file needs.",
         "whenNotToUse": "An empty list or a failed section inside a page — compose Empty with the empty-state tiers instead.",
         "version": "0.186.0",
-        "integrity": "sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk="
+        "integrity": "sha256-iQdGbPYHrWiNsxdeGjCQR8yYC4/AQ/wF5n2smxx/Fn0="
       }
     },
     {
@@ -30367,13 +30372,178 @@
           "path": "packages/ui/registry/ui/illustration-art.tsx",
           "type": "registry:ui",
           "target": "@ui/illustration-art.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-tasks.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-tasks.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-inbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-inbox.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-library.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-library.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-recordings.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-recordings.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-agent.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-agent.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-search.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-permission.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-permission.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-connect.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-connect.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-sales.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-sales.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-spaces.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-spaces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-people.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-people.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-disconnected.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-disconnected.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-expired.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-expired.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-cancelled.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-cancelled.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-projects.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-projects.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-products.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-products.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-lost.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-lost.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-closed.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-closed.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-broken.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-broken.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-offline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-offline.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-invite.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-invite.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-morning.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-morning.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-done.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-done.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-key.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-phone.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-door.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-morning.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-evening.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-done.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-done.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-question.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-question.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-brief.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-brief.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-result.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-result.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-question.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-question.tsx"
         }
       ],
       "meta": {
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.186.0",
-        "integrity": "sha256-QfuCzkYsLdgmG+gMH185s65Haw6XSwVPJyqWEA+1yV8="
+        "integrity": "sha256-X6DETLhYBjvgeVnHjho5a2mGY3IZwyOchxu8XINH+vM="
       }
     },
     {

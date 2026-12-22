@@ -1,31 +1,30 @@
-// @vegastack status-pages-01@0.186.0 sha256-gFJdTOUppiXm3ukSa/ebigYPGv22vXs0rksbhKh36Nk=
+// @vegastack status-pages-01@0.186.0 sha256-iQdGbPYHrWiNsxdeGjCQR8yYC4/AQ/wF5n2smxx/Fn0=
 
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { cn } from "@vegastack/design";
+
+import { StatusPage } from "./status-page";
 
 /** Props for {@link ErrorPage}. */
 export interface ErrorPageProps {
   /**
    * The error's reference, e.g. Next.js's `error.digest`. It is shown with a copy button so the
-   * reader can send it to their admin; without one the footnote is left out.
+   * reader can send it on; without one that line is left out.
    * @default undefined
    */
   digest?: string;
   /** Called by "Try again", e.g. Next.js's `reset`. */
   onRetry: () => void;
+  /**
+   * A way to report it, after "Go to Home": a "Report this problem" button in the shell, a "Contact
+   * support" link where nothing else runs.
+   * @default undefined
+   */
+  report?: ReactNode;
   /**
    * Fill the viewport (`min-h-svh`) for a page with no shell around it, e.g. `global-error.tsx`.
    * Inside the app shell leave it off: the page takes `min-h-[60svh]`.
@@ -40,9 +39,9 @@ export interface ErrorPageProps {
 }
 
 /**
- * The error page: an `Empty` whose title is the page's one `h1` and says what failed (never a bare
- * "Something went wrong"), a `TriangleAlert` in the destructive ink, "Try again" and a way out,
- * and — when there is one — the error's reference with a copy button.
+ * The error page: a page torn in two, the title as the page's one `h1` saying what failed (never a
+ * bare "Something went wrong"), "Try again", a way out and a way to report it, and the error's
+ * reference with a copy button when there is one.
  *
  * @example
  * // app/(app)/error.tsx
@@ -54,41 +53,41 @@ export interface ErrorPageProps {
 export function ErrorPage({
   digest,
   onRetry,
+  report,
   standalone = false,
   homeHref = "/",
 }: ErrorPageProps) {
   return (
-    <Empty className={cn(standalone ? "min-h-svh" : "min-h-[60svh]")}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <TriangleAlert aria-hidden className="text-destructive-text" />
-        </EmptyMedia>
-        <EmptyTitle render={<h1 />}>This page didn’t load</EmptyTitle>
-        <EmptyDescription>
-          {digest
-            ? "Try again. If it keeps happening, send your admin the reference below."
-            : "Try again. If it keeps happening, tell your admin what you were doing."}
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
+    <StatusPage
+      standalone={standalone}
+      art="sketch-broken"
+      title="Couldn’t load this page"
+      description={
+        digest
+          ? "Try again. If it keeps happening, report it with the reference below."
+          : "Try again. If it keeps happening, report it and say what you were doing."
+      }
+      actions={
         <div className="flex flex-wrap justify-center gap-2">
           <Button onClick={onRetry}>Try again</Button>
           <a href={homeHref} className={buttonVariants({ variant: "outline" })}>
             Go to Home
           </a>
+          {report}
         </div>
-        {digest ? (
-          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            Reference: <span className="font-mono">{digest}</span>
-            <CopyButton
-              value={digest}
-              variant="ghost"
-              copyLabel="Copy reference"
-              copiedLabel="Reference copied"
-            />
-          </p>
-        ) : null}
-      </EmptyContent>
-    </Empty>
+      }
+    >
+      {digest ? (
+        <p className="mt-4 flex items-center gap-1 text-xs text-muted-foreground">
+          Reference: <span className="font-mono">{digest}</span>
+          <CopyButton
+            value={digest}
+            variant="ghost"
+            copyLabel="Copy reference"
+            copiedLabel="Reference copied"
+          />
+        </p>
+      ) : null}
+    </StatusPage>
   );
 }

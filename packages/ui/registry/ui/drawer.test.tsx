@@ -88,6 +88,31 @@ test("Escape closes the drawer and returns focus to the trigger (Usage)", async 
   await expect.poll(() => document.activeElement).toBe(trigger.element());
 });
 
+test("OVL-33: a side drawer opens on its first field, past controls that are off", async () => {
+  await render(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Edit connection</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          {/* A toggle group switched off keeps its tab stop: `disabled` with `tabindex="0"`. */}
+          <button type="button" disabled tabIndex={0}>
+            API
+          </button>
+          <button type="button" aria-disabled="true">
+            MCP server
+          </button>
+          <input aria-label="Name" />
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>,
+  );
+  await vi.waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Name"),
+  );
+});
+
 test("the root accepts a snapPoints array with a controlled active snap point (Snap Points)", async () => {
   const reported: Array<string | number | null> = [];
 

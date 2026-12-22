@@ -84584,7 +84584,40 @@
       "wave": "Data display",
       "sourceFiles": [
         "packages/ui/registry/ui/illustration.tsx",
-        "packages/ui/registry/ui/illustration-art.tsx"
+        "packages/ui/registry/ui/illustration-art.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-tasks.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-inbox.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-library.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-recordings.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-agent.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-search.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-permission.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-connect.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-sales.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-spaces.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-people.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-disconnected.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-expired.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-cancelled.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-projects.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-products.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-lost.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-closed.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-broken.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-offline.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-invite.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-morning.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-done.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+        "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
+        "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
+        "packages/ui/registry/ui/illustration-art/checkin-done.tsx",
+        "packages/ui/registry/ui/illustration-art/checkin-question.tsx",
+        "packages/ui/registry/ui/illustration-art/thread-brief.tsx",
+        "packages/ui/registry/ui/illustration-art/thread-result.tsx",
+        "packages/ui/registry/ui/illustration-art/thread-question.tsx"
       ],
       "publicSymbols": [
         {
@@ -84644,6 +84677,15 @@
         {
           "name": "IllustrationProps",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "art",
+          "kind": "constant",
           "source": "packages/ui/registry/ui/illustration.tsx",
           "ref": {
             "status": "not-applicable",
@@ -84725,33 +84767,7 @@
         "vrt": "required"
       },
       "previewModule": "illustration",
-      "dataAttributes": {
-        "Illustration": {
-          "attributes": [
-            {
-              "name": "data-animate",
-              "values": []
-            },
-            {
-              "name": "data-family",
-              "values": []
-            },
-            {
-              "name": "data-layer",
-              "values": ["accent", "ink"]
-            },
-            {
-              "name": "data-name",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["illustration", "illustration-motion"]
-            }
-          ],
-          "cssVariables": ["--illustration-width"]
-        }
-      },
+      "dataAttributes": {},
       "invariants": [
         "A still drawing passes no event handler, so a server component can render it",
         "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw"
@@ -90292,6 +90308,15 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
+        },
+        {
+          "name": "firstFocusTarget",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/use-modal-inert.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -93906,13 +93931,14 @@
       "name": "status-pages-01",
       "registryType": "registry:block",
       "title": "Status Pages 01",
-      "summary": "The 404, 403 and error pages — an Empty whose title is the page's h1, one way out, and the error's reference to copy.",
+      "summary": "The 404, 403 and error pages: a drawing over the page's h1, one line, the way out, and the error's reference to copy.",
       "family": "starter-block",
       "wave": "Block",
       "sourceFiles": [
         "packages/ui/registry/blocks/status-pages-01/components/error-page.tsx",
         "packages/ui/registry/blocks/status-pages-01/components/forbidden-page.tsx",
         "packages/ui/registry/blocks/status-pages-01/components/not-found-page.tsx",
+        "packages/ui/registry/blocks/status-pages-01/components/status-page.tsx",
         "packages/ui/registry/blocks/status-pages-01/page.tsx"
       ],
       "publicSymbols": [
@@ -93978,6 +94004,24 @@
             "status": "not-applicable",
             "rationale": "A block part is a composition, not an API: Page forwards no ref of its own, and its internals are not part of any published surface."
           }
+        },
+        {
+          "name": "StatusPage",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/status-pages-01/components/error-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatusPageProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/status-pages-01/components/error-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -94032,10 +94076,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/copy-button",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/illustration"
       ],
       "npmDependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.47.0",
         "@vegastack/design-tokens@^0.47.0"
       ],

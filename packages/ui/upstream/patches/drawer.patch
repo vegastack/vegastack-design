@@ -1,6 +1,9 @@
 # component: drawer
-# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, LAY-34, MOT-16, OVL-31, OVL-33, MOT-5, API-21, API-36, FOC-13
+# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, LAY-34, MOT-16, OVL-31, OVL-33, MOT-5, API-21, API-36, FOC-13, OVL-23
 # hunks:
+#   OVL-23 (operator D31, 2026-10-30): the backdrop sets `forceRender`, so a drawer opened from another
+#     dims the one behind it, as a dialog does. Upstream's `data-nested-drawer-open:brightness-95` on
+#     the popup goes: a filter, and invisible in dark.
 #   OVL-33 (Regent operator 15-12-2026, polish L26 "Drawers, not sheets"; "Drawer replaces Sheet" via
 #     the coordinator 16-12-2026): a `left`/`right` drawer is the side drawer. `Drawer` puts `panel`
 #     and `phone` on upstream's own `DrawerContext`; below 640px (`useMediaQuery("phone")`, 40rem) a side drawer opens
@@ -11,7 +14,7 @@
 #     takes `size` (`sm` 24rem, `md` 32rem, `lg` 40rem as `--drawer-size`, capped at the window
 #     less the inset; upstream's 75% / 24rem go), `showCloseButton` (a ghost × at the content's
 #     top end, `data-slot="drawer-dismiss"`, on for side drawers) and `closeLabel`; a side drawer
-#     opens onto its first field, never the × (Sheet's `initialFocusTarget`). `DrawerHeader` clears
+#     opens onto its first field, never the × (`firstFocusTarget`, shared with Dialog, which passes over a control that is off). `DrawerHeader` clears
 #     the × and starts at the edge in a side drawer; the new `DrawerBody` is the scroller with
 #     `scroll-fade-y`; `DrawerFooter` is a right-aligned row in a side drawer and the phone sheet's
 #     stacked footer in its phone form, Cancel above the action (OVL-31, L14); the swipe handle's
@@ -72,10 +75,10 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..34103b5 100644
+index 42d7186..4d75f07 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,247 @@
+@@ -1,42 +1,250 @@
 -"use client"
 +"use client";
  
@@ -86,7 +89,10 @@ index 42d7186..34103b5 100644
 +import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-+import { useModalInert } from "@/components/ui/use-modal-inert";
++import {
++  firstFocusTarget,
++  useModalInert,
++} from "@/components/ui/use-modal-inert";
 +import { useMediaQuery } from "@/components/ui/use-media-query";
 +import { useScrollTabStop } from "@/components/ui/use-overflow";
 +
@@ -341,7 +347,7 @@ index 42d7186..34103b5 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +249,58 @@ function Drawer({
+@@ -44,23 +252,58 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -407,9 +413,12 @@ index 42d7186..34103b5 100644
  }
  
  function DrawerOverlay({
-@@ -70,13 +310,14 @@ function DrawerOverlay({
+@@ -69,14 +312,17 @@ function DrawerOverlay({
+ }: DrawerPrimitive.Backdrop.Props) {
    return (
      <DrawerPrimitive.Backdrop
++      // OVL-23: a drawer opened from another dims the one behind it (Base UI skips it otherwise).
++      forceRender
        data-slot="drawer-overlay"
 +      data-reduced-motion="fade"
        className={cn(
@@ -425,7 +434,7 @@ index 42d7186..34103b5 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +329,295 @@ function DrawerSwipeHandle({
+@@ -88,102 +334,286 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -438,20 +447,6 @@ index 42d7186..34103b5 100644
      />
 -  )
 +  );
-+}
-+
-+/**
-+ * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
-+ * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
-+ */
-+function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-+  if (!popup) return true;
-+  const first = Array.from(
-+    popup.querySelectorAll<HTMLElement>(
-+      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-+    ),
-+  ).find((el) => !el.closest('[data-slot="drawer-dismiss"]'));
-+  return first ?? popup;
  }
  
  function DrawerContent({
@@ -556,9 +551,14 @@ index 42d7186..34103b5 100644
 -            data-slot="drawer-content"
 +          <DrawerPrimitive.Popup
 +            ref={mergedRef}
++            // The first field or control, never the × (FOC-13), so opening it never lights that up.
 +            initialFocus={
 +              closeButton || panel
-+                ? () => initialFocusTarget(nodeRef.current)
++                ? () =>
++                    firstFocusTarget(
++                      nodeRef.current,
++                      '[data-slot="drawer-dismiss"]',
++                    )
 +                : undefined
 +            }
 +            data-slot="drawer-popup"
@@ -577,7 +577,7 @@ index 42d7186..34103b5 100644
 +                ? "data-[swipe-direction=down]:rounded-t-overlay data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-overlay data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-overlay data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-overlay data-[swipe-direction=up]:border-b"
 +                : "rounded-overlay border border-popover-border shadow-lg [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] data-[swipe-axis=x]:[--drawer-inset:--spacing(3)]",
 +              // Nested.
-+              "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
++              "data-nested-drawer-open:overflow-hidden",
 +              // Bleed.
 +              "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:end-full data-[swipe-direction=right]:after:start-full data-[swipe-direction=up]:after:bottom-full",
 +              // Sizing.
@@ -778,7 +778,7 @@ index 42d7186..34103b5 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +626,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +622,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -792,7 +792,7 @@ index 42d7186..34103b5 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +643,105 @@ function DrawerDescription({
+@@ -209,11 +639,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -899,7 +899,7 @@ index 42d7186..34103b5 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +749,13 @@ export {
+@@ -221,7 +745,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

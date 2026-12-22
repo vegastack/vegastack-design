@@ -20,7 +20,7 @@
 #   OVL-23 (operator D31, 2026-10-30): the backdrop sets `forceRender`, so a modal opened from
 #     inside another dialog or sheet dims too; Base UI skips a nested backdrop otherwise.
 #   FOC-13: `DialogContent` passes `initialFocus` (overridable), which picks the first field or
-#     control in the content and never the close ×, else the popup itself, so opening a dialog does
+#     control in the content that can take focus (`firstFocusTarget`) and never the close ×, else the popup itself, so opening a dialog does
 #     not land focus on the × (MK, 2026-09-25). The popup ref is merged with a local one for it.
 #   OVL-13: `DialogPortal` reads `useInternalThemeScope()` and wraps its children in a
 #     `display: contents` element carrying that class, so a nested theme scope survives the jump
@@ -78,10 +78,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..d6e4ba6 100644
+index 0b42f3f..88c400b 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
-@@ -1,26 +1,42 @@
+@@ -1,26 +1,45 @@
 -"use client"
 +"use client";
  
@@ -92,7 +92,10 @@ index 0b42f3f..d6e4ba6 100644
 +import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-+import { useModalInert } from "@/components/ui/use-modal-inert";
++import {
++  firstFocusTarget,
++  useModalInert,
++} from "@/components/ui/use-modal-inert";
 +import { useScrollTabStop } from "@/components/ui/use-overflow";
  
 -import { Button } from "@/components/ui/button"
@@ -136,7 +139,7 @@ index 0b42f3f..d6e4ba6 100644
  }
  
  function DialogOverlay({
-@@ -29,32 +45,78 @@ function DialogOverlay({
+@@ -29,32 +48,67 @@ function DialogOverlay({
  }: DialogPrimitive.Backdrop.Props) {
    return (
      <DialogPrimitive.Backdrop
@@ -152,20 +155,6 @@ index 0b42f3f..d6e4ba6 100644
      />
 -  )
 +  );
-+}
-+
-+/**
-+ * Where focus lands when the popup opens: the first field or control in the content, never the
-+ * close ×, else the popup itself — so opening it never lights up the × (FOC-13).
-+ */
-+function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-+  if (!popup) return true;
-+  const first = Array.from(
-+    popup.querySelectorAll<HTMLElement>(
-+      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-+    ),
-+  ).find((el) => !el.closest('[data-slot$="-close"]'));
-+  return first ?? popup;
  }
  
  function DialogContent({
@@ -202,7 +191,10 @@ index 0b42f3f..d6e4ba6 100644
 +      <DialogOverlay className={overlayClassName} />
        <DialogPrimitive.Popup
 +        ref={mergedRef}
-+        initialFocus={() => initialFocusTarget(nodeRef.current)}
++        // The first field or control, never the × (FOC-13), so opening it never lights that up.
++        initialFocus={() =>
++          firstFocusTarget(nodeRef.current, '[data-slot$="-close"]')
++        }
          data-slot="dialog-content"
 +        data-size={size}
          className={cn(
@@ -222,7 +214,7 @@ index 0b42f3f..d6e4ba6 100644
          )}
          {...props}
        >
-@@ -65,19 +127,18 @@ function DialogContent({
+@@ -65,19 +119,18 @@ function DialogContent({
              render={
                <Button
                  variant="ghost"
@@ -246,7 +238,7 @@ index 0b42f3f..d6e4ba6 100644
  }
  
  function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -87,34 +148,63 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -87,34 +140,63 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-2", className)}
        {...props}
      />
@@ -318,7 +310,7 @@ index 0b42f3f..d6e4ba6 100644
  }
  
  function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-@@ -122,12 +212,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+@@ -122,12 +204,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
      <DialogPrimitive.Title
        data-slot="dialog-title"
        className={cn(
@@ -334,7 +326,7 @@ index 0b42f3f..d6e4ba6 100644
  }
  
  function DialogDescription({
-@@ -139,15 +229,16 @@ function DialogDescription({
+@@ -139,15 +221,16 @@ function DialogDescription({
        data-slot="dialog-description"
        className={cn(
          "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
@@ -353,7 +345,7 @@ index 0b42f3f..d6e4ba6 100644
    DialogClose,
    DialogContent,
    DialogDescription,
-@@ -157,4 +248,4 @@ export {
+@@ -157,4 +240,4 @@ export {
    DialogPortal,
    DialogTitle,
    DialogTrigger,

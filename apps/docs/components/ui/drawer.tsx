@@ -1,4 +1,4 @@
-// @vegastack drawer@0.186.0 sha256-wL9RDXkzp2Kb9y0Ucv+20j9GSYvAPtYCc4TXydnyXeE=
+// @vegastack drawer@0.186.0 sha256-f/IqtNsHICh/R2BoqzsgJe+vM4g6vlign7GaWECazPo=
 
 "use client";
 
@@ -6,7 +6,10 @@ import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-import { useModalInert } from "@/components/ui/use-modal-inert";
+import {
+  firstFocusTarget,
+  useModalInert,
+} from "@/components/ui/use-modal-inert";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useScrollTabStop } from "@/components/ui/use-overflow";
 
@@ -311,6 +314,8 @@ function DrawerOverlay({
 }: DrawerPrimitive.Backdrop.Props) {
   return (
     <DrawerPrimitive.Backdrop
+      // OVL-23: a drawer opened from another dims the one behind it (Base UI skips it otherwise).
+      forceRender
       data-slot="drawer-overlay"
       data-reduced-motion="fade"
       className={cn(
@@ -337,20 +342,6 @@ function DrawerSwipeHandle({
       {...props}
     />
   );
-}
-
-/**
- * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
- * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
- */
-function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-  if (!popup) return true;
-  const first = Array.from(
-    popup.querySelectorAll<HTMLElement>(
-      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-    ),
-  ).find((el) => !el.closest('[data-slot="drawer-dismiss"]'));
-  return first ?? popup;
 }
 
 function DrawerContent({
@@ -412,9 +403,14 @@ function DrawerContent({
         >
           <DrawerPrimitive.Popup
             ref={mergedRef}
+            // The first field or control, never the × (FOC-13), so opening it never lights that up.
             initialFocus={
               closeButton || panel
-                ? () => initialFocusTarget(nodeRef.current)
+                ? () =>
+                    firstFocusTarget(
+                      nodeRef.current,
+                      '[data-slot="drawer-dismiss"]',
+                    )
                 : undefined
             }
             data-slot="drawer-popup"
@@ -432,7 +428,7 @@ function DrawerContent({
                 ? "data-[swipe-direction=down]:rounded-t-overlay data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-overlay data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-overlay data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-overlay data-[swipe-direction=up]:border-b"
                 : "rounded-overlay border border-popover-border shadow-lg [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] data-[swipe-axis=x]:[--drawer-inset:--spacing(3)]",
               // Nested.
-              "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
+              "data-nested-drawer-open:overflow-hidden",
               // Bleed.
               "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:end-full data-[swipe-direction=right]:after:start-full data-[swipe-direction=up]:after:bottom-full",
               // Sizing.

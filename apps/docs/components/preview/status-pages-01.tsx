@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 import { ErrorPage } from "../../../../packages/ui/registry/blocks/status-pages-01/components/error-page";
 import { ForbiddenPage } from "../../../../packages/ui/registry/blocks/status-pages-01/components/forbidden-page";
 import { NotFoundPage } from "../../../../packages/ui/registry/blocks/status-pages-01/components/not-found-page";
+import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Wrapper } from "./wrapper";
 
@@ -39,7 +40,11 @@ function StatusPagesDemo(): ReactNode {
       {status === "404" ? <NotFoundPage /> : null}
       {status === "403" ? <ForbiddenPage /> : null}
       {status === "error" ? (
-        <ErrorPage digest="3f9a1c07" onRetry={() => {}} />
+        <ErrorPage
+          digest="3f9a1c07"
+          onRetry={() => {}}
+          report={<Button variant="outline">Report this problem</Button>}
+        />
       ) : null}
     </div>
   );

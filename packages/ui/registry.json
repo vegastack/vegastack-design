@@ -22804,17 +22804,17 @@
       "name": "status-pages-01",
       "type": "registry:block",
       "title": "Status Pages 01",
-      "description": "The 404, 403 and error pages — an Empty whose title is the page's h1, one way out, and the error's reference to copy.",
+      "description": "The 404, 403 and error pages: a drawing over the page's h1, one line, the way out, and the error's reference to copy.",
       "categories": ["errors", "navigation"],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.47.0",
         "@vegastack/design-tokens@^0.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/copy-button",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/illustration"
       ],
       "files": [
         {
@@ -22831,6 +22831,11 @@
           "path": "packages/ui/registry/blocks/status-pages-01/components/not-found-page.tsx",
           "type": "registry:component",
           "target": "app/status-pages-01/components/not-found-page.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/status-pages-01/components/status-page.tsx",
+          "type": "registry:component",
+          "target": "app/status-pages-01/components/status-page.tsx"
         },
         {
           "path": "packages/ui/registry/blocks/status-pages-01/page.tsx",
@@ -25399,6 +25404,171 @@
           "path": "packages/ui/registry/ui/illustration-art.tsx",
           "type": "registry:ui",
           "target": "@ui/illustration-art.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-tasks.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-tasks.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-inbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-inbox.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-library.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-library.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-recordings.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-recordings.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-agent.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-agent.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-search.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-search.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-permission.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-permission.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-connect.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-connect.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-sales.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-sales.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-spaces.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-spaces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-people.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-people.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-disconnected.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-disconnected.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-expired.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-expired.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-cancelled.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-cancelled.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-projects.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-projects.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-products.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-products.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-lost.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-lost.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-closed.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-closed.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-broken.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-broken.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-offline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-offline.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-invite.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-invite.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-morning.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-morning.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-done.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-done.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-key.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-phone.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-door.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-morning.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-evening.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-done.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-done.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/checkin-question.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/checkin-question.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-brief.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-brief.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-result.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-result.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/thread-question.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/thread-question.tsx"
         }
       ],
       "meta": {
