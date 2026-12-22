@@ -1389,7 +1389,7 @@ export function composerThread(): ReactNode {
               aria-label="Thread with Quote check"
               className="scroll-fade-none"
             >
-              <MessageScrollerContent className="mx-auto w-full max-w-180 gap-0 px-4 pt-4 *:last:mb-6">
+              <MessageScrollerContent className="mx-auto w-full max-w-180 gap-0 px-4 pt-4">
                 {TALK.map((turn, index) => (
                   <MessageScrollerItem
                     key={turn.time}

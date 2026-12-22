@@ -124,8 +124,7 @@ which `CommentComposer` uses too.
 
 `ComposerDock` stands the composer at the foot of the scroller, over the messages, which fade out
 behind it, with the scroller's ↓ button 8px above it: the button moves with the card as it grows, and a reader at the end stays there. `MessageScrollerContent` leaves
-its height free at its end; for more room above it, give the last message a bottom margin, never the
-content a bottom padding. Put
+its height and 24px free at its end, so give the content no bottom padding of its own. Put
 it after the messages, inside what scrolls, and give the gap around the card as its padding, so
 nothing shows beside or under it. `ground` is the colour the thread scrolls on, when that is not the
 page's.

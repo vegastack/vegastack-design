@@ -1071,6 +1071,9 @@ export function Composer({
  * Dock — where the composer stands over its conversation
  * ----------------------------------------------------------------------------------------------*/
 
+/** How near the end still counts as being there: the scroller's own 8px. */
+const AT_END = 8;
+
 /** Props accepted by `ComposerDock`. */
 export interface ComposerDockProps extends React.ComponentPropsWithRef<"div"> {
   /** The colour the conversation fades into: that of what it scrolls on. @default "var(--background)" */
@@ -1082,8 +1085,8 @@ export interface ComposerDockProps extends React.ComponentPropsWithRef<"div"> {
  * scroller, over the messages, which fade out behind it, and the scroller's ↓ button centred 8px
  * above whatever stands in it, so the button moves with the composer as it grows. A reader at the end
  * of the thread stays there while it does. Put it inside the
- * scroller (or the page that scrolls), straight after the messages; more room above it is a
- * bottom margin on the last of them. Give the gap around the card as this
+ * scroller (or the page that scrolls), straight after the messages, whose
+ * content needs no bottom padding of its own. Give the gap around the card as this
  * part's padding, never as a margin, so nothing shows beside or under it.
  *
  * @example
@@ -1108,7 +1111,7 @@ export function ComposerDock({
     () => mergeRefs<HTMLDivElement>(dock, ref),
     [ref],
   );
-  // `MessageScrollerContent` leaves the dock's height free under the last message and the dock stands
+  // `MessageScrollerContent` leaves the dock's height and 24px free under the last message and the dock stands
   // in that room, so to the scroller the end is the end of what can be read, not what the dock
   // covers. It grows over the messages, and a reader at the end is kept there: the last line rises
   // with the card. Anyone further up stays where they are.
@@ -1125,7 +1128,10 @@ export function ComposerDock({
     const page = scroller ?? document.documentElement;
     let height = el.offsetHeight;
     const stand = () => {
-      room.style.setProperty("--composer-dock", `${height}px`);
+      room.style.setProperty(
+        "--composer-dock",
+        `calc(${height}px + var(--spacing) * 6)`,
+      );
       // Only over room that is really there: content with its own padding ends above the dock.
       const content = el.previousElementSibling;
       const free = content
@@ -1133,19 +1139,25 @@ export function ComposerDock({
         : 0;
       el.style.marginTop = free >= height ? `${-height}px` : "";
     };
+    const left = () => page.scrollHeight - page.clientHeight - page.scrollTop;
     stand();
+    // What the reader last scrolled to; the dock's own growth is not a move of theirs.
+    let atEnd = left() <= AT_END;
+    const onScroll = () => {
+      if (el.offsetHeight === height) atEnd = left() <= AT_END;
+    };
+    const scrolls = scroller ?? window;
+    scrolls.addEventListener("scroll", onScroll, { passive: true });
     const observer = new ResizeObserver(() => {
-      const grown = el.offsetHeight - height;
-      if (!grown) return;
+      if (el.offsetHeight === height) return;
       height = el.offsetHeight;
       stand();
-      const left = page.scrollHeight - page.clientHeight - page.scrollTop;
-      if (grown > 0 && left > 0 && left <= grown + 2)
-        page.scrollTop = page.scrollHeight;
+      if (atEnd && left() > 0) page.scrollTop = page.scrollHeight;
     });
     observer.observe(el);
     return () => {
       observer.disconnect();
+      scrolls.removeEventListener("scroll", onScroll);
       room.style.removeProperty("--composer-dock");
     };
   }, []);

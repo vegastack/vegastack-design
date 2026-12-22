@@ -22,7 +22,7 @@ The composer's text glides between the resting capsule and the open card on the 
 
 **The composer floats on a phone:** under 640px, and in a panel under 24rem, the chat composer is glass over its conversation, which fades out behind it. `ComposerDock` stands it at the scroller's foot at every width, keeps a reader at the end there while it grows, and carries the ↓ button 8px above it.
 
-- **Your app:** put `<ThreadJumpToLatest count />` and `<Composer>` in `<ComposerDock className="px-2 pb-2">`, inside `MessageScrollerViewport` straight after `MessageScrollerContent`, and drop your own sticky wrapper. Its padding is the gap round the card. More room above it is a bottom margin on the last message; take any `pb-*` off the content.
+- **Your app:** put `<ThreadJumpToLatest count />` and `<Composer>` in `<ComposerDock className="px-2 pb-2">`, inside `MessageScrollerViewport` straight after `MessageScrollerContent`, and drop your own sticky wrapper. Its padding is the gap round the card. The content leaves 24px above it by itself: take any `pb-*` off it.
 
 **The jump button is glass:** `ThreadJumpToLatest` and `MessageScrollerButton` read over any message in both themes, "↓ 3 new" with a `count` and the arrow alone without one. The button's default variant is `ghost`; one you pass with a fill of its own replaces the glass.
 
