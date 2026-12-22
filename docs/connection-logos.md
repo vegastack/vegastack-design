@@ -2,6 +2,8 @@
 
 Use this checklist when adding an app, renaming a service or updating artwork. The same connection should look familiar in settings, in a draft and on a phone.
 
+**Where the artwork lives.** The design system owns this guide, service keys, shared components and bundled account marks. Its registry and phone package supply the Google and Microsoft account PNGs. The [web icon cache](https://github.com/vegastack/vegastack-ai-platform-web-app/tree/develop/src/shared/site-icon) serves one reviewed PNG per product to both web and Flutter. For example, update the OneDrive PNG there once. Use its design-system key in every screen.
+
 ## 1. Choose the mark people expect
 
 | Where                                    | Show                                                                                                                                                                                                    |
