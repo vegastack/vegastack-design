@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "23d13f9239f70f8da0f4cccdc4b2b07e24845a672d78cf992d10868acf7fec92",
+  "contractSha256": "9c3a9ae1b368c3090189f4be0d2c138b2b1e90682bb877d6d7db2f8b42954650",
   "inventory": {
-    "expected": 980,
-    "actual": 980,
-    "unique": 980
+    "expected": 996,
+    "actual": 996,
+    "unique": 996
   },
   "classes": {
-    "components": 368,
+    "components": 382,
     "animatedIcons": 467,
     "hooks": 17,
-    "blocks": 19,
+    "blocks": 20,
     "chartBlocks": 68,
-    "libs": 41
+    "libs": 42
   },
   "waves": {
     "Core controls": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 28,
+      "actual": 28,
       "members": [
         "avatar",
         "badge",
@@ -34,6 +34,7 @@
         "priority-icon",
         "progress",
         "radio-group",
+        "reference-chip",
         "relative-time",
         "separator",
         "skeleton",
@@ -50,8 +51,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 64,
-      "actual": 64,
+      "expected": 68,
+      "actual": 68,
       "members": [
         "accent",
         "accent-scope",
@@ -63,9 +64,11 @@
         "calendar",
         "chip-input",
         "choice-card",
+        "choice-carousel",
         "color-picker",
         "combobox",
         "date-picker",
+        "day-toggle-group",
         "decision-line",
         "decisions-sent",
         "destination-picker",
@@ -82,6 +85,7 @@
         "filter-builder",
         "first-line",
         "form-row",
+        "health-picker",
         "input-group",
         "input-otp",
         "leave-empty",
@@ -103,6 +107,7 @@
         "search-input",
         "searchable-select",
         "select",
+        "settings-capsule",
         "settings-row",
         "sortable-list",
         "space-picker",
@@ -120,8 +125,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 31,
-      "actual": 31,
+      "expected": 32,
+      "actual": 32,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -149,6 +154,7 @@
         "route-tabs",
         "scope-tabs",
         "scroll-area",
+        "settings-account-card",
         "shell",
         "stepper",
         "table-of-contents",
@@ -157,12 +163,13 @@
       ]
     },
     "Overlays": {
-      "expected": 32,
-      "actual": 32,
+      "expected": 34,
+      "actual": 34,
       "members": [
         "action-bar",
         "alert-dialog",
         "answer-menu",
+        "change-review",
         "command-search",
         "confirm-dialog",
         "context-menu",
@@ -185,6 +192,7 @@
         "record-menu",
         "respond",
         "responsive-dialog",
+        "selection-bar",
         "share-dialog",
         "sheet",
         "shortcut-overlay",
@@ -195,8 +203,8 @@
       ]
     },
     "Data display": {
-      "expected": 104,
-      "actual": 104,
+      "expected": 107,
+      "actual": 107,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -241,6 +249,7 @@
         "funnel-chart",
         "health-indicator",
         "heatmap",
+        "hero-band",
         "home",
         "icon-glyph",
         "icon-tile",
@@ -269,6 +278,7 @@
         "period-summary",
         "permission-table",
         "person-hover-card",
+        "place-card",
         "place-icon",
         "preview-card",
         "project-ring",
@@ -297,6 +307,7 @@
         "thumbnail",
         "timeline",
         "touchpoint-item",
+        "update-stream",
         "value-change",
         "vegastack-mark",
         "version-compare",
@@ -305,12 +316,13 @@
       ]
     },
     "Content/marketing": {
-      "expected": 16,
-      "actual": 16,
+      "expected": 19,
+      "actual": 19,
       "members": [
         "alert",
         "audio-player",
         "code-block",
+        "connect-notice",
         "empty",
         "hero-panel",
         "hero-surface",
@@ -318,6 +330,8 @@
         "inline-chip",
         "item",
         "markdown-view",
+        "marquee",
+        "media-dock",
         "media-player-controls",
         "page-header",
         "status-line",
@@ -456,8 +470,8 @@
       ]
     },
     "Block": {
-      "expected": 19,
-      "actual": 87,
+      "expected": 20,
+      "actual": 88,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -529,6 +543,7 @@
         "chart-tooltip-label-formatter",
         "chart-tooltip-label-none",
         "command-search-01",
+        "download-01",
         "email-kit",
         "feature-intro-01",
         "get-app-01",
@@ -1022,7 +1037,7 @@
       ]
     }
   },
-  "componentRoutes": 359,
-  "blockRoutes": 26,
+  "componentRoutes": 373,
+  "blockRoutes": 27,
   "modeledExemptions": 3
 }

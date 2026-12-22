@@ -1,8 +1,8 @@
-// @vegastack stack-bar@0.183.0 sha256-jRHLn+AeJkCXzqlpMxV7L17PVDub5YGfhS7860krMYM=
+// @vegastack stack-bar@0.183.0 sha256-UGmMkZyIRY1LC1q411wFAhSLuOIaCpH5Cut1xCvXazI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import type { ChartValueFormat } from "@/lib/chart-spec";
+import type { ChartFormat } from "@/lib/chart-spec";
 import { formatChartValue, formatPercent, percentOf } from "@/lib/chart-format";
 import { seriesTone, toneColor } from "@/lib/chart-tones";
 import type { ChartTone } from "@/components/ui/chart";
@@ -60,7 +60,7 @@ export interface StackBarProps extends Omit<
    * How the sizes read.
    * @default "number"
    */
-  format?: ChartValueFormat;
+  format?: ChartFormat;
   /**
    * A muted line under the rows ("All time: 94 meetings").
    * @default undefined

@@ -124,6 +124,103 @@ test("with no locale, a server under a non-US LANG renders what the browser rend
   expect(client).toBe("September 30, 2025");
 });
 
+/** Run `fn` as if the runtime's own zone were `zone` (a server that isn't where the reader is). */
+function withRuntimeZone<T>(zone: string, fn: () => T): T {
+  const intl = Intl as { -readonly [K in keyof typeof Intl]: (typeof Intl)[K] };
+  const { DateTimeFormat } = intl;
+  const proto = Date.prototype;
+  const own = {
+    getFullYear: proto.getFullYear,
+    getMonth: proto.getMonth,
+    getDate: proto.getDate,
+  };
+  const part = (date: Date, type: "year" | "month" | "day") =>
+    Number(
+      new DateTimeFormat("en-US", {
+        timeZone: zone,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      })
+        .formatToParts(date)
+        .find((piece) => piece.type === type)!.value,
+    );
+  intl.DateTimeFormat = class extends DateTimeFormat {
+    constructor(
+      locale?: string | string[],
+      options?: Intl.DateTimeFormatOptions,
+    ) {
+      super(locale, { ...options, timeZone: options?.timeZone ?? zone });
+    }
+  } as unknown as typeof Intl.DateTimeFormat;
+  proto.getFullYear = function () {
+    return part(this, "year");
+  };
+  proto.getMonth = function () {
+    return part(this, "month") - 1;
+  };
+  proto.getDate = function () {
+    return part(this, "day");
+  };
+  try {
+    return fn();
+  } finally {
+    intl.DateTimeFormat = DateTimeFormat;
+    Object.assign(proto, own);
+  }
+}
+
+test("with no zone given, a server in another zone and a later browser clock hydrate cleanly", async () => {
+  const at = Date.parse("2026-09-26T10:00:00Z");
+  const fiveHours = at - 5 * 3_600_000;
+  const element = (
+    <>
+      <RelativeTime date={fiveHours} now={at} title={false} />
+      <RelativeTime
+        date={fiveHours}
+        now={at}
+        mode="day"
+        withTime
+        title={false}
+      />
+      <DateTime
+        date={fiveHours}
+        variant="datetime"
+        options={{ now: at }}
+        title={false}
+      />
+      <RelativeTime date={fiveHours} title={false} />
+      <DateTime date={fiveHours} title={false} />
+      <DueLabel date={at + 9 * 86_400_000} title={false} />
+    </>
+  );
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const errors: unknown[] = [];
+  let hydrated: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    vi.setSystemTime(at);
+    // Midnight has just passed there, so "today" and the clock both read differently.
+    container.innerHTML = withRuntimeZone("Pacific/Kiritimati", () =>
+      renderToString(element),
+    );
+    vi.setSystemTime(at + 26 * 3_600_000);
+    await React.act(async () => {
+      hydrated = hydrateRoot(container, element, {
+        onRecoverableError: (error) => errors.push(error),
+      });
+    });
+    expect(errors).toEqual([]);
+    // Hydrated, the reader's own zone and clock take over.
+    expect(container.querySelector("time")!.textContent).toBe("5h");
+  } finally {
+    await React.act(async () => hydrated?.unmount());
+    container.remove();
+    vi.useRealTimers();
+  }
+});
+
 test("request reference hydrates without errors and the shared clock continues ticking", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   vi.setSystemTime(NOW);

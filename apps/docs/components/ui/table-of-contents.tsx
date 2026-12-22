@@ -1,4 +1,4 @@
-// @vegastack table-of-contents@0.183.0 sha256-yKdv45W2tysNVOizNi/x/Tk6A4ToxG+obCSMmQlfny0=
+// @vegastack table-of-contents@0.183.0 sha256-EqNCq/xjb4MDA4bRNsTGmzBWWDBXboXoZbH+dQogoEY=
 
 "use client";
 
@@ -8,13 +8,13 @@ import { cn, mergeRefs } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
 import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 
@@ -843,7 +843,8 @@ function TableOfContentsSheet({
   // Navigate once the sheet has closed: a modal sheet locks the page's scroll while it is open.
   const pending = React.useRef<string | null>(null);
   return (
-    <Sheet
+    <Drawer
+      swipeDirection="left"
       open={open}
       onOpenChange={setOpen}
       onOpenChangeComplete={(next) => {
@@ -853,12 +854,12 @@ function TableOfContentsSheet({
         navigate(id);
       }}
     >
-      {trigger ? <SheetTrigger render={trigger} /> : null}
-      <SheetContent side="left" size="sm">
-        <SheetHeader>
-          <SheetTitle>{label}</SheetTitle>
-        </SheetHeader>
-        <SheetBody className="pb-4">
+      {trigger ? <DrawerTrigger render={trigger} /> : null}
+      <DrawerContent size="sm">
+        <DrawerHeader>
+          <DrawerTitle>{label}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody className="pb-4">
           <TableOfContentsNav
             {...props}
             variant="list"
@@ -870,8 +871,8 @@ function TableOfContentsSheet({
               setOpen(false);
             }}
           />
-        </SheetBody>
-      </SheetContent>
-    </Sheet>
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>
   );
 }

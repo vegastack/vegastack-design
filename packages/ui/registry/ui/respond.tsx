@@ -1,4 +1,4 @@
-// @vegastack respond@0.183.0 sha256-KKYtRw1Pvr7lbs/D5enbWu3uLvuswpn/EdwZVPM0Gdo=
+// @vegastack respond@0.183.0 sha256-GT8UTViaibQuC987rZ64mhUYNg7/bqXeG6kxllxE6Rg=
 
 "use client";
 
@@ -514,12 +514,16 @@ export function RespondStep({
                   onValueChange={(value) => setValue(field.key, value)}
                   className="gap-1"
                 >
-                  {(field.options ?? []).map((option) => (
+                  {(field.options ?? []).map((option, i) => (
                     <Label
                       key={option.id}
+                      htmlFor={`${fieldId}-${i}`}
                       className="flex min-h-9 items-center gap-2 rounded-item px-2 font-normal state-layer"
                     >
-                      <RadioGroupItem value={option.id} />
+                      <RadioGroupItem
+                        id={`${fieldId}-${i}`}
+                        value={option.id}
+                      />
                       {option.label}
                     </Label>
                   ))}

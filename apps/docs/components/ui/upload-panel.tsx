@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.183.0 sha256-f70aCDyqM+3VyAIgNg5UbnmEhN3FntFOb914lixCEf0=
+// @vegastack upload-panel@0.183.0 sha256-+urjcZGaRAkL3M6+kt2cfohqAtfCovDyVpBcSJGYa80=
 
 "use client";
 
@@ -1121,7 +1121,7 @@ export function UploadPanel({
             from &&
             !event.currentTarget.contains(from) &&
             !from.closest(
-              '[data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="dialog-content"]',
+              '[data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-popup"], [data-slot="dialog-content"]',
             )
           )
             returnFocusRef.current = from;

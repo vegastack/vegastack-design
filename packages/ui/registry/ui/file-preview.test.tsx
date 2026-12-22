@@ -21,7 +21,9 @@ test("the preview is a picture of the file: inert, and a click on it opens the v
       onOpen={onOpen}
     />,
   );
-  await expect.poll(() => card().dataset.state).toBe("text");
+  // The first preview loads the viewer's reader: 210 ms measured alone, 724 to 1,098 ms beside three
+  // other suites, past the default 1 s.
+  await expect.poll(() => card().dataset.state, { timeout: 5000 }).toBe("text");
   // The Markdown renderer loads the first time a Markdown preview shows.
   await expect
     .poll(() => card().querySelector('[data-slot="markdown-view"] a'))

@@ -357,21 +357,56 @@ test("a touch drop lands where the finger lifts, even before the next frame re-t
   await vi.waitFor(() => expect(onMove).toHaveBeenCalledWith("alpha", 2));
 });
 
-test('handle="hover": a movable row beside a locked one keeps its grip and can move past it', async () => {
+test('handle="row": the whole row drags, but a press on a field inside it does not', async () => {
+  await render(
+    <Controlled
+      handle="row"
+      renderItem={(item) => (
+        <>
+          <span>{item.label}</span>
+          <input aria-label={`Name for ${item.label}`} />
+        </>
+      )}
+    />,
+  );
+  expect(document.querySelector('[data-slot="sortable-list-handle"]')).toBe(
+    null,
+  );
+  const row = rowOf("Alpha");
+  startDragAt(row, row.querySelector("input")!);
+  await new Promise((r) => setTimeout(r, 60));
+  expect(row.hasAttribute("data-dragging")).toBe(false);
+  row.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+  startDragAt(row, row.querySelector("span")!);
+  await expect.poll(() => row.hasAttribute("data-dragging")).toBe(true);
+  row.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+});
+
+test('handle="row": the keyboard moves a row past a locked one from its menu, and keeps its place', async () => {
   const onMove = vi.fn();
   const screen = await render(
     <Controlled
-      handle="hover"
+      handle="row"
       initial={["Lead", "Won"]}
       locked={["Lead"]}
       onMove={onMove}
     />,
   );
-  const grip = screen.getByRole("button", { name: "Reorder Won" });
-  await expect.element(grip).toBeInTheDocument();
-  (grip.element() as HTMLElement).focus();
-  await userEvent.keyboard(" ");
-  await userEvent.keyboard("{ArrowUp}");
+  // A locked row offers no moves, so it has no menu.
+  expect(
+    screen.getByRole("button", { name: "Actions for Lead" }).elements(),
+  ).toHaveLength(0);
+  const menu = screen.getByRole("button", { name: "Actions for Won" });
+  (menu.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Move down" }))
+    .toHaveAttribute("aria-disabled", "true");
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Move up" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   expect(onMove).toHaveBeenCalledWith("won", 0);
-  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => rowLabels()).toEqual(["Won", "Lead"]);
+  await expect.element(menu).toHaveFocus();
 });

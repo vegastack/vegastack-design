@@ -1,8 +1,8 @@
-// @vegastack funnel-chart@0.183.0 sha256-/3fDsPC963AAPLnbIv6JeNr3smthZtsZikRCS7t1TYA=
+// @vegastack funnel-chart@0.183.0 sha256-Aw2sa3GehtAUmEZzWC1IZu0UD4VQh9SxAWUuEpUojBM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import type { ChartValueFormat } from "@/lib/chart-spec";
+import type { ChartFormat } from "@/lib/chart-spec";
 import { formatChartValue, formatPercent, percentOf } from "@/lib/chart-format";
 
 /* ------------------------------------------------------------------------------------------------
@@ -39,7 +39,7 @@ export interface FunnelChartProps extends Omit<
    * How the counts read.
    * @default "number"
    */
-  format?: ChartValueFormat;
+  format?: ChartFormat;
 }
 
 /**

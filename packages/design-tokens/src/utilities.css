@@ -2613,7 +2613,8 @@
 /* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *
- *   max-w-reading   45rem (720px) — prose, record main columns, settings, a document's text
+ *   max-w-reading   45rem (720px) — prose, record main columns, settings
+ *   max-w-document  42.5rem (680px) — a Library page's text (`prose-document`, DS-3.3)
  *   w-panel         20rem (320px) — the record side panel, docked or overlaid
  *   h-page-bar      3rem (48px)  — the page bar, the same value as `--shell-topbar-height`
  *
@@ -2623,6 +2624,7 @@
 
 @theme {
   --container-reading: 45rem;
+  --container-document: 42.5rem;
   --spacing-panel: 20rem;
   --spacing-page-bar: 3rem;
 }
@@ -2702,7 +2704,7 @@
   font-weight: 400;
 }
 
-/* check-in question, HeroBand title, sheet titles on web */
+/* check-in question, sheet titles on web */
 @utility text-display-md {
   font-family: var(--font-family-serif);
   font-size: 1.875rem;
@@ -2736,6 +2738,14 @@
   line-height: 2.25rem;
   letter-spacing: -0.025em;
   font-weight: 400;
+}
+
+/* a Library page's running text at its measure (DS-3.3) */
+@utility prose-document {
+  max-width: 42.5rem;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  overflow-wrap: anywhere;
 }
 /* @generated type-roles:end */
 @utility text-reading-title {
@@ -3393,6 +3403,182 @@
   border-radius: var(--corner-item);
 }
 
+/* The inset divider between a card's rows (BRD-14): worn by the part of a row that starts at its text
+   (past a leading icon or logo), with `data-divided` on the row itself. Only between two rows, and
+   gone on both sides of a hovered row that opens something (`data-press`), whose fill replaces it. */
+@utility row-divider {
+  position: relative;
+
+  :where([data-divided] + [data-divided]) &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 1px;
+    background-color: var(--border);
+    pointer-events: none;
+    transition: opacity var(--duration-instant) var(--motion-ease-standard);
+  }
+
+  @media (hover: hover) {
+    :where(
+        [data-divided][data-press]:hover,
+        [data-divided][data-press]:hover + [data-divided]
+      )
+      &::before {
+      opacity: 0;
+    }
+  }
+}
+
+/* A meter's fill (MeterRow): a full-width bar moved in by its percentage, so its leading end stays
+   round and only a transform moves. It fills once when it appears and eases to a new value. Set
+   `--meter` (0 to 100) on it and `overflow: hidden` on the track. */
+@utility meter-fill {
+  --meter-offset: calc((var(--meter, 0) - 100) * 1%);
+  inline-size: 100%;
+  block-size: 100%;
+  translate: var(--meter-offset) 0;
+  transition: translate var(--duration-slow) var(--motion-ease-emphasized);
+
+  @starting-style {
+    translate: -100% 0;
+  }
+
+  &:dir(rtl) {
+    translate: calc(var(--meter-offset) * -1) 0;
+
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
+}
+
+/* A drawing that draws itself on once and rests, or erases itself and stays gone (Illustration
+   `animate`): the clip slides one way while its content slides the other, so the drawing stands
+   still and is uncovered from its start edge. Two transforms, nothing repainted. Reduced motion
+   settles both at once (MOT-5), and the clip's `animationend`, the run's end, still comes. */
+@keyframes vs-draw-clip {
+  from {
+    translate: var(--draw-away) 0;
+  }
+}
+
+@keyframes vs-draw-art {
+  from {
+    translate: calc(var(--draw-away) * -1) 0;
+  }
+}
+
+@keyframes vs-erase-clip {
+  to {
+    translate: var(--draw-away) 0;
+  }
+}
+
+@keyframes vs-erase-art {
+  to {
+    translate: calc(var(--draw-away) * -1) 0;
+  }
+}
+
+@utility motion-draw {
+  --draw-away: -100%;
+
+  overflow: hidden;
+  animation: vs-draw-clip var(--duration-draw) var(--motion-ease-standard) both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
+  }
+
+  > * {
+    animation: vs-draw-art var(--duration-draw) var(--motion-ease-standard) both;
+  }
+}
+
+@utility motion-erase {
+  --draw-away: -100%;
+
+  overflow: hidden;
+  animation: vs-erase-clip var(--duration-draw-exit) var(--motion-ease-exit)
+    both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
+  }
+
+  > * {
+    animation: vs-erase-art var(--duration-draw-exit) var(--motion-ease-exit)
+      both;
+  }
+}
+
+/* An endless slow row (Marquee): its track holds the content twice and moves by one copy. It stops
+   under the pointer, the focus and off screen; reduced motion keeps one copy, wrapped and still. */
+@keyframes vs-marquee {
+  to {
+    translate: var(--marquee-end, -50%) 0;
+  }
+}
+
+@utility marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--scroll-edge),
+    #000 calc(100% - var(--scroll-edge)),
+    transparent
+  );
+
+  > [data-slot="marquee-track"] {
+    display: flex;
+    inline-size: max-content;
+    animation: vs-marquee var(--marquee-seconds, 60s) linear infinite;
+  }
+
+  &:dir(rtl) {
+    --marquee-end: 50%;
+  }
+
+  > [data-slot="marquee-track"] > [data-slot="marquee-run"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--marquee-gap, calc(var(--spacing) * 4));
+    padding-inline-end: var(--marquee-gap, calc(var(--spacing) * 4));
+  }
+
+  &:is(:hover, :active, :focus-within, [data-offscreen])
+    > [data-slot="marquee-track"] {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    mask-image: none;
+
+    > [data-slot="marquee-track"] {
+      inline-size: auto;
+      animation: none;
+
+      > [data-copy] {
+        display: none;
+      }
+
+      > [data-slot="marquee-run"] {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        padding-inline-end: 0;
+      }
+    }
+  }
+}
+
 /* A pressed control sinks (T3): scale .97 while held, back in 100 ms. Reduced motion keeps it still. */
 @utility press {
   transition-property: scale;
@@ -3464,23 +3650,24 @@
   }
 }
 @utility surface-aurora {
-  /* What each part lays down. Dark lays less, so the light ink keeps 4.5:1 where fields overlap. */
-  --hero-base-mix: 30%;
-  --hero-mix-a: 55%;
-  --hero-mix-b: 45%;
-  --hero-mix-c: 40%;
+  /* What each part lays down: a pale ground of field a, and only a hint of field b. Dark lays less,
+     so the light ink keeps 4.5:1 where fields overlap. */
+  --hero-base-mix: 16%;
+  --hero-mix-a: 42%;
+  --hero-mix-b: 16%;
+  --hero-mix-c: 26%;
   @variant dark {
-    --hero-base-mix: 24%;
-    --hero-mix-a: 38%;
-    --hero-mix-b: 28%;
-    --hero-mix-c: 28%;
+    --hero-base-mix: 20%;
+    --hero-mix-a: 34%;
+    --hero-mix-b: 14%;
+    --hero-mix-c: 24%;
   }
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-ink);
   background-color: color-mix(
     in oklab,
-    var(--color-hero-b) var(--hero-base-mix),
+    var(--color-hero-a) var(--hero-base-mix),
     var(--color-surface)
   );
   /* The grain: one 64px tile of white and black noise at 1 to 4% alpha, already drawn (a 2-bit PNG),
@@ -3552,17 +3739,17 @@
       var(--color-tag-red)
     );
   }
-  /* How strongly the ring lies on the base: the ink keeps 4.5:1 in the corners too. */
-  --hero-ring: 0.94;
+  /* How strongly the ring lies on the base: a wash that turns, never a drawn ring. */
+  --hero-ring: 0.42;
   @variant dark {
-    --hero-ring: 0.56;
+    --hero-ring: 0.34;
   }
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-ink);
   background-color: color-mix(
     in oklab,
-    var(--color-tag-purple) 30%,
+    var(--color-tag-purple) 12%,
     var(--color-surface)
   );
 
@@ -3594,7 +3781,7 @@
     );
     animation: vs-hero-spin var(--hero-conic-period) linear infinite;
   }
-  /* The calm centre, still, over the ring. */
+  /* The calm centre, still, over the ring: it clears all the way out, so no edge shows. */
   &::after {
     content: "";
     position: absolute;
@@ -3603,7 +3790,7 @@
     pointer-events: none;
     background-image: radial-gradient(
       closest-side at 50% 55%,
-      var(--color-surface) 62%,
+      var(--color-surface) 12%,
       transparent 100%
     );
   }
@@ -3662,31 +3849,45 @@
     );
   mask-image: linear-gradient(225deg, #000, transparent 65%);
 }
+/* The mesh is faint so the card's own muted words and links hold 4.5:1 over its peaks, with the hover
+   fill showing through too (`tooling/contrast-check.mjs`). */
 @utility surface-mesh {
+  --hero-mesh-a: 11%;
+  --hero-mesh-b: 10%;
+  @variant dark {
+    --hero-mesh-a: 22%;
+    --hero-mesh-b: 20%;
+  }
   background:
     radial-gradient(
       60% 80% at 20% 30%,
-      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      color-mix(in oklab, var(--color-hero-a) var(--hero-mesh-a), transparent),
       transparent 70%
     ),
     radial-gradient(
       50% 70% at 80% 20%,
-      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      color-mix(in oklab, var(--color-hero-b) var(--hero-mesh-b), transparent),
       transparent 70%
     ),
     var(--color-surface);
 }
 /* The mesh alone, for a layer over a card that has its own fill. */
 @utility surface-mesh-wash {
+  --hero-mesh-a: 11%;
+  --hero-mesh-b: 10%;
+  @variant dark {
+    --hero-mesh-a: 22%;
+    --hero-mesh-b: 20%;
+  }
   background:
     radial-gradient(
       60% 80% at 20% 30%,
-      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      color-mix(in oklab, var(--color-hero-a) var(--hero-mesh-a), transparent),
       transparent 70%
     ),
     radial-gradient(
       50% 70% at 80% 20%,
-      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      color-mix(in oklab, var(--color-hero-b) var(--hero-mesh-b), transparent),
       transparent 70%
     );
 }

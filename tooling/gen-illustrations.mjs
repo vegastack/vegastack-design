@@ -9,9 +9,11 @@
 // The phone draws each asset as two layers (ink and accent) so the accent takes the tone's colour or
 // the agent's. `flutter_svg` runs no SVG filters, so a sketch's wobble (the shared `vs-sketch`
 // filter: fractalNoise 0.035, 2 octaves, seed 7, displacement 2.6) is baked into the phone paths here:
-// every shape is flattened to points and each point moved by the same displacement the browser draws.
+// every shape is flattened to points and each point moved by that displacement. The web part draws the
+// same lines through a calmer filter (`illustration.tsx`): a browser moves whole pixels, so this noise
+// would break its strokes; baked points have no such step.
 //
-// Both outputs list exactly the 17 ids of the set (contract §2, DS-2.23 check r2 #15); a missing or
+// Both outputs list exactly the ids of the set (contract §2, DS-2.23 check r2 #15); a missing or
 // extra drawing fails.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,6 +35,10 @@ export const ILLUSTRATION_IDS = [
   "sketch-connect",
   "sketch-sales",
   "sketch-spaces",
+  "sketch-people",
+  "sketch-disconnected",
+  "sketch-expired",
+  "sketch-cancelled",
   "checkin-morning",
   "checkin-evening",
   "checkin-done",
@@ -83,7 +89,7 @@ function readAll() {
   const want = [...ILLUSTRATION_IDS].sort();
   if (found.join() !== want.join())
     throw new Error(
-      `gen-illustrations: the set must be exactly the 17 ids.\n  missing: ${want.filter((i) => !found.includes(i)).join(", ") || "none"}\n  extra: ${found.filter((i) => !want.includes(i)).join(", ") || "none"}`,
+      `gen-illustrations: the set must be exactly ILLUSTRATION_IDS.\n  missing: ${want.filter((i) => !found.includes(i)).join(", ") || "none"}\n  extra: ${found.filter((i) => !want.includes(i)).join(", ") || "none"}`,
     );
   return ILLUSTRATION_IDS.map(read);
 }
@@ -112,7 +118,7 @@ export function writeWeb() {
 import type * as React from "react";
 
 /**
- * The illustration set: ten sketches (empty states), four check-in drawings, three thread drawings.
+ * The illustration set: the sketches (empty and end states), four check-in drawings, three thread drawings.
  *
  * @example
  * ILLUSTRATION_NAMES.filter((name) => name.startsWith("sketch-"));

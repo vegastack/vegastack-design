@@ -1,0 +1,72 @@
+---
+title: Day Toggle Group
+description: Days of the week as seven round toggles, the chosen ones filled; a day is its ISO number, whichever day the week starts on.
+audience: public
+registry: day-toggle-group
+status: stable
+since: 0.185.0
+a11y: named group of toggle buttons with full day names
+preview: dayToggleGroup
+---
+
+## Install
+
+<InstallSteps name="day-toggle-group" />
+
+## Usage
+
+```tsx
+import { DayToggleGroup } from "@/components/ui/day-toggle-group";
+
+<DayToggleGroup
+  aria-label="Working days"
+  value={days}
+  onValueChange={setDays}
+/>;
+```
+
+Working days, or the days a schedule runs. A day is its ISO number, 1 for Monday to 7 for Sunday, on
+web and phone; `onValueChange` always gives them in week order. The names come from `locale`, and
+`weekStartsOn` moves the first chip.
+
+<ComponentPreview
+  name="dayToggleGroup"
+  file="components/preview/day-toggle-group.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="day-toggle-group" />
+
+## Examples
+
+### Week start and language
+
+`weekStartsOn={7}` starts on Sunday; `locale` names the days.
+
+<ComponentPreview
+  name="dayToggleGroupLocale"
+  file="components/preview/day-toggle-group.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/day-toggle-group.tsx"
+  name="DayToggleGroupProps"
+/>
+
+## Accessibility
+
+- Name the group with `aria-label` or `aria-labelledby`. Each chip is a toggle button named by the full day ("Monday").
+- The arrow keys move between days; <kbd>Space</kbd> or <kbd>Enter</kbd> turns one on or off.
+- The seven chips share one line at every width, a phone's included.
+
+<StatesTested name="day-toggle-group" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for days that repeat every week."
+  dont="Use it for one date; that is DatePicker."
+/>

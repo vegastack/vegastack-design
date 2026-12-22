@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.183.0 sha256-d7eqiubIIMh/H8gVKkK4/GN/N7uXhgVzJRyvalipnUs=
+// @vegastack text-edit@0.183.0 sha256-WQvA4h82Xp9IXHwLTI+OYVP3ZniF/0MhNnLmUQORO8M=
 
 "use client";
 
@@ -219,12 +219,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Dropzone } from "@/components/ui/dropzone";
@@ -6866,7 +6866,7 @@ const FLOATING_SLOTS = TEXT_EDIT_SESSION_SELECTOR;
  * "+" bars, drop line; the slash and mention menus are `SuggestionMenu`, which portals itself):
  * `<body>` (or the portal of the modal the editor sits in, `FloatingHostContext`), so no overflow
  * container clips it, with the theme scope restored on a
- * `display: contents` wrapper. While a modal (a Dialog or Sheet opened over the editor) holds the
+ * `display: contents` wrapper. While a modal (a Dialog or Drawer opened over the editor) holds the
  * editor `inert`, the layer hides, so nothing floats over the modal's backdrop.
  */
 function FloatingLayer({ children }: { children: React.ReactNode }) {
@@ -6890,7 +6890,7 @@ function FloatingLayer({ children }: { children: React.ReactNode }) {
 
 /**
  * Where the editor's floating parts go, and whether they hide. `host`: the portal of the modal the
- * editor sits in (a Dialog or Sheet), else `null` for `<body>` — inside the modal's own portal,
+ * editor sits in (a Dialog or Drawer), else `null` for `<body>` — inside the modal's own portal,
  * its outside-marking never makes them inert. `behindModal`: a modal holds the editor itself
  * inert, so nothing of it floats over that modal's backdrop.
  */
@@ -6900,7 +6900,7 @@ const FloatingHostContext = React.createContext<{
 }>({ behindModal: false, host: null });
 
 /**
- * Whether `element` is inside an `inert` subtree now — a modal Dialog or Sheet opened over it.
+ * Whether `element` is inside an `inert` subtree now — a modal Dialog or Drawer opened over it.
  * Watches `inert` across the document, which a modal toggles on the page's other `<body>`
  * children as it opens and closes.
  */
@@ -7066,14 +7066,18 @@ function useFocusOnShow<T extends HTMLElement>(
   const pickRef = React.useRef(pick);
   React.useEffect(() => {
     let frame = 0;
-    let tries = 0;
+    // A time budget, not a frame count: on a busy main thread the menu can take more than ten
+    // frames to attach, and a panel that never takes focus sends the person's typing into the
+    // editor behind it.
+    const start = performance.now();
     const tick = () => {
       const target = ref.current && pickRef.current(ref.current);
       // `preventScroll`: the menu is attached a frame before Floating UI places it, and a plain
       // focus would scroll the page to wherever it sits for that frame.
       if (target?.isConnected && ref.current?.closest("body"))
         target.focus({ preventScroll: true });
-      else if (tries++ < 10) frame = requestAnimationFrame(tick);
+      else if (performance.now() - start < 2000)
+        frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -8218,9 +8222,9 @@ const HANDLE_GUTTER = HANDLE_WIDTH + 4;
 const FRAME_INSET = 6;
 /** The containers whose padding the block grip stays inside. */
 const HANDLE_FRAME =
-  '[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-content"],[data-slot="popover-content"],[data-slot="card"]';
+  '[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
 
-/** The frame the block grip and the drop line stay inside: a boxed editor's border, else a Dialog, Sheet, Popover or Card. */
+/** The frame the block grip and the drop line stay inside: a boxed editor's border, else a Dialog, Drawer, Popover or Card. */
 function handleFrame(editor: Editor) {
   return (
     editor.view.dom.closest(
@@ -11355,20 +11359,24 @@ function BlockMenuSheet({
     );
   })();
   return (
-    <Sheet open={block !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="bottom" data-text-edit-menu="" aria-label="Block">
-        <SheetHeader>
-          <SheetTitle>
+    <Drawer
+      showSwipeHandle
+      open={block !== null}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      <DrawerContent showCloseButton data-text-edit-menu="" aria-label="Block">
+        <DrawerHeader>
+          <DrawerTitle>
             {page === "actions"
               ? "Block"
               : page === "turn"
                 ? "Turn into"
                 : "Callout"}
-          </SheetTitle>
-        </SheetHeader>
-        <SheetBody className="flex flex-col gap-0.5 pb-4">{body}</SheetBody>
-      </SheetContent>
-    </Sheet>
+          </DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody className="gap-0.5 pb-4">{body}</DrawerBody>
+      </DrawerContent>
+    </Drawer>
   );
 }
 
@@ -12444,8 +12452,12 @@ export interface TextEditEditorProps extends Omit<
    * @default false
    */
   hidden?: boolean;
-  /** Called once the editor's document is in the DOM, so the shell can swap it in. */
-  onReady: (editor: Editor) => void;
+  /**
+   * Called once the editor's document is in the DOM, so the shell can swap it in. `settle` commits
+   * what the shell replayed for a reader who has already moved on, then hands the read view back:
+   * an editor that never had focus has no session to end.
+   */
+  onReady: (editor: Editor, settle: () => void) => void;
   /**
    * Called with the serialized document once the edit session has ended for good — focus left the
    * editor and every floating part, the window still has focus, and no upload is in flight — so
@@ -14597,9 +14609,13 @@ export function TextEditEditor({
 
   // The document is in the DOM once `EditorContent` has mounted it (a child's layout effect), so
   // the shell swaps the read view out before the browser paints.
+  const settle = React.useCallback(() => {
+    commitNow();
+    leaveViewRef.current?.();
+  }, [commitNow]);
   React.useLayoutEffect(() => {
-    if (editor) onReady(editor);
-  }, [editor, onReady]);
+    if (editor) onReady(editor, settle);
+  }, [editor, onReady, settle]);
 
   React.useEffect(() => {
     if (editor && editor.isEditable !== editable) editor.setEditable(editable);
@@ -15345,7 +15361,7 @@ export function TextEditEditor({
       );
   }, [editor, panel, caretInLink, menuKeys, showBubble]);
 
-  // Behind a modal (a Dialog or Sheet opened over the editor) nothing of the editor floats over its
+  // Behind a modal (a Dialog or Drawer opened over the editor) nothing of the editor floats over its
   // backdrop: the bubble toolbar and every floating layer hide.
   const [editorDom, setEditorDom] = React.useState<HTMLElement | null>(null);
   React.useEffect(() => {

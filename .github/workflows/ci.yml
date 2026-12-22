@@ -196,8 +196,12 @@ jobs:
           SITE_VISIBILITY: public
         run: node tooling/verify-docs-shell.mjs --self-test
 
-  # DOC-13's axe sweep over the export the Docs build job uploaded, in eleven fixed shards (every
-  # eleventh page of the sorted list): one sweep outlasted that job's 20 minutes (16-12-2026), and
+  # DOC-13's axe sweep over the export the Docs build job uploaded, in eleven shards split by each
+  # page's measured CI seconds (`tooling/a11y-page-cost.json`; round-robin left shard 1 at 14-16.5
+  # min while others took 7, 21-12-2026; each shard prints a `page-seconds` line to re-measure from).
+  # Measured on #1246: 401 pages; eight shards pack to ~357 s of page work, and the floor is single
+  # pages run first in their shard (data-list 737 s, composer 673 s, status-group-editor 565 s).
+  # One sweep outlasted that job's 20 minutes (16-12-2026), and
   # R1's ~400 swept pages outlasted three shards (20-12-2026: 134 pages unfinished at 19 min). Sized
   # from CI's own times (20-12-2026): at eight shards the slowest took 870-901 s with ~66 s of setup,
   # so ~(901-66)x8 = 6,680 s of page work; at most 720 s a shard (12 min, 40% under the timeout)

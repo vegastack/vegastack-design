@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 364,
+    "total": 370,
     "fromExtras": 40
   },
   "items": {
@@ -302,6 +302,18 @@
       "disposition": "keep",
       "family": "media",
       "source": "extras.md"
+    },
+    "media-dock": {
+      "disposition": "keep",
+      "family": "media",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3 row 3.4 (DS-3.4)",
+      "rationale": "Upstream ships no media player. The design's Dock, PDock and editor timeline (screens/rec.tsx) as one player on the kept AudioPlayerProvider: inline bar, floating capsule, timeline; replaces audio-player and media-player-controls, kept until P6 (P43); no patch."
+    },
+    "media-dock-floating": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of media-dock: the floating capsule apart so an app shell ships no player code (it reads AudioPlayerProvider and renders GlobalAudioPlayer, which loads the player once a recording opens); Design refresh contract (DS-1.1) row 3.4, Codex review of R2 slice 1; not listed in extras.md",
+      "rationale": "Upstream ships no media player. The shell entry of MediaDock's floating variant; no patch."
     },
     "meeting-icon": {
       "disposition": "keep",
@@ -840,8 +852,8 @@
     "brand-logo": {
       "disposition": "keep",
       "family": "display",
-      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026; ICO-11 (operator, 16-12-2026, MK item 27)",
-      "rationale": "Upstream ships no brand mark. Ours (ICO-11): the provider's official mark from its own brand kit, unaltered, through BrandIcon's auto variant (the kit's light and dark files), where the kit permits the use; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
+      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026; ICO-11 (operator, 16-12-2026, MK item 27); P71 (operator, 17-12-2026: official logos everywhere)",
+      "rationale": "Upstream ships no brand mark. Ours (ICO-11, P71): the provider's official mark where its kit allows it, unaltered, light and dark, generated from registry/brand-marks one module each so a page loads only the marks it draws; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
     },
     "kpi-card": {
       "disposition": "keep",
@@ -1311,6 +1323,11 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of brand-logo (BrandFavicon, the site icon's load check, shared with connection-icon) apart so BrandLogo and ConnectionIcon stay server-safe. ICO-11 — operator, 16-12-2026 (via coordinator), MK item 27: \"Fetch the official logos, favicon and other methods, other SaaS apps also use right for integrations or connections kind of pages.\""
+    },
+    "brand-mark-image": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of brand-logo (a bundled mark as an image, shared by the generated `brand-marks/<brand>.tsx` modules) apart so a page loads only the marks it draws. ICO-11 (P71)."
     },
     "rail-client": {
       "disposition": "keep",
@@ -2096,6 +2113,24 @@
       "family": "data-display",
       "source": "extras.md; renamed from status-icon (DS-2.9, decisions 55 and 78, API-64)"
     },
+    "selection-bar": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no selection bar. The list-selection recipe over our action-bar (count, Select all matching, the host's actions, × to clear), drawn as the refresh's floating bar; no patch."
+    },
+    "change-review": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no review step. Tabs, toggle-group, select and input drawn from one data shape; replaces the review of four web flows (impact, generate, attribute, bulk); no patch."
+    },
+    "reference-chip": {
+      "disposition": "keep",
+      "family": "actions",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no copy chip. Our button showing a short reference and copying the full one, with our toast; no patch."
+    },
     "search-field": {
       "disposition": "keep",
       "family": "form",
@@ -2125,6 +2160,66 @@
       "family": "layout",
       "source": "Design refresh contract (DS-1.1, DS-2.27), docs/plans/2026-12-20-refresh-contract.md; decisions 26, 63",
       "rationale": "Upstream ships no hero ground. The design's Hero (aurora, conic, warm grain) on the surface-* utilities and hero-* tokens, pausing off screen and under reduced motion; no patch."
+    },
+    "place-card": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no place card; no patch."
+    },
+    "health-picker": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no health picker; no patch."
+    },
+    "update-stream": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no update stream; no patch."
+    },
+    "hero-band": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no hero band; no patch."
+    },
+    "settings-capsule": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. A settings group of one row, with round ends: Sign out, Delete account, a status line. A SettingsCard with the overlay corner. No patch."
+    },
+    "settings-account-card": {
+      "disposition": "keep",
+      "family": "navigation",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. Who is signed in, at the top of the settings column: avatar, name and email (or the workspace), one row that opens the profile and shows when it is the open page. No patch."
+    },
+    "choice-carousel": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures. No patch."
+    },
+    "day-toggle-group": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. Days of the week as seven chips, the chosen ones filled. A day is its ISO number, 1 for Monday to 7 for Sunday; names come from the reader's language. No patch."
+    },
+    "connect-notice": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. The one page of every connect flow: two marks joined by a dotted line (or a drawing), a serif title that reads as the question or the outcome, one line, what it covers, and full-width actions. No patch."
+    },
+    "marquee": {
+      "disposition": "keep",
+      "family": "marketing",
+      "source": "Design refresh contract (DS-3.7, DS-3.8), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream ships no such part. A row that drifts slowly and never ends, for the apps you can connect. It stops under the pointer, the focus and off screen; under reduced motion it is one wrapped, still row. No patch."
     }
   }
 }

@@ -327,14 +327,14 @@ A team that shrinks keeps its seats until the term ends. Discounts apply from tw
 `;
 
 /**
- * The document type scale (`typeScale="document"`): 14/24 text at the reading rhythm — 12px
- * between paragraphs, `#` 24 · `##` 20 · `###` 16 — the scale a page reads at, against the app's
+ * The document type scale (`typeScale="document"`): 16/28 text, 16px
+ * between paragraphs, `#` 22 · `##` 18 · `###` 16 — the scale a page reads at, against the app's
  * compact one in a comment.
  */
 export function markdownViewDocument(): ReactNode {
   return (
     <Wrapper className="block">
-      <div className="mx-auto max-w-[47ch]">
+      <div className="mx-auto max-w-document">
         <MarkdownView typeScale="document">{DOCUMENT}</MarkdownView>
       </div>
     </Wrapper>
@@ -371,7 +371,7 @@ export function markdownViewReadMode(): ReactNode {
   const [open, setOpen] = React.useState<Set<string>>(new Set());
   return (
     <Wrapper className="block">
-      <div className="mx-auto flex max-w-[47ch] flex-col gap-4">
+      <div className="mx-auto flex max-w-document flex-col gap-4">
         <Input
           aria-label="Find in page"
           placeholder="Find in page, try “price”"
@@ -425,7 +425,7 @@ export function markdownViewComment(): ReactNode {
   const [threads, setThreads] = React.useState<MarkdownAnnotation[]>([]);
   return (
     <Wrapper className="block">
-      <div className="mx-auto max-w-[47ch]">
+      <div className="mx-auto max-w-document">
         <MarkdownView
           typeScale="document"
           annotations={threads}
@@ -468,7 +468,7 @@ TM-21 never projects beyond six times the tested hours [[2]], so a 6,000-hour te
 
 /**
  * The reading type scale (`typeScale="reading"`): an agent's answer beside the work — the
- * document's 14/24 body under the compact headings, 12px between paragraphs, citation pills on the
+ * 14/24 body under the compact headings, 12px between paragraphs, citation pills on the
  * text's middle line. A click on a pill opens its card; the card's link opens the page.
  */
 export function markdownViewReading(): ReactNode {

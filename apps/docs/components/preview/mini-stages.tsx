@@ -48,3 +48,17 @@ export function miniStagesCard(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A deal's own page: every stage named under its segment from 1024px. */
+export function miniStagesNames(): ReactNode {
+  return (
+    <Wrapper className="bg-background">
+      <MiniStages
+        variant="names"
+        stages={STAGES}
+        current={2}
+        label="Proposal, stage 3 of 5"
+      />
+    </Wrapper>
+  );
+}

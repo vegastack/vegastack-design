@@ -136,3 +136,60 @@ export function versionListByDay(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A clip's versions: the last 10, previewed before one is restored. */
+const CLIP_VERSIONS: VersionItem[] = [
+  {
+    id: "c3",
+    author: ASHA,
+    at: NOW - HOUR / 6,
+    kind: "named",
+    name: "Tightened",
+    summary: "0:48",
+  },
+  {
+    id: "c2",
+    author: ASHA,
+    at: NOW - 2 * HOUR,
+    kind: "named",
+    name: "Intro cut",
+    summary: "0:52",
+  },
+  {
+    id: "c1",
+    author: null,
+    at: NOW - 30 * HOUR,
+    kind: "named",
+    name: "Original",
+    summary: "1:02",
+  },
+];
+
+export function versionListRestore(): ReactNode {
+  const [current, setCurrent] = React.useState("c3");
+  const [selected, setSelected] = React.useState("c2");
+  const [restoring, setRestoring] = React.useState<string | null>(null);
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-80">
+        <VersionList
+          heading="Versions"
+          hint="Preview a version before restoring it · last 10"
+          versions={CLIP_VERSIONS}
+          currentId={current}
+          selectedId={selected}
+          onSelect={setSelected}
+          restoringId={restoring}
+          onRestore={(id) => {
+            setRestoring(id);
+            setTimeout(() => {
+              setCurrent(id);
+              setRestoring(null);
+            }, 800);
+          }}
+          now={NOW}
+        />
+      </div>
+    </Wrapper>
+  );
+}

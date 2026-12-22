@@ -1,4 +1,4 @@
-// @vegastack health-indicator@0.183.0 sha256-kg5Hl6j51U9VmIjpAwzhdkqKzpM6CrANSJmFTgSy8ao=
+// @vegastack health-indicator@0.183.0 sha256-vEFrhkQIiy5dsZ4p/DkWi32Il1jJMG6NVuuXcHdxylw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -105,6 +105,8 @@ export function HealthIndicator({
     >
       <Glyph
         aria-hidden
+        // The hue is the health: a pressed toggle or a menu row around it never repaints it.
+        data-icon-tone=""
         strokeWidth={1.5}
         className={cn(
           "shrink-0",

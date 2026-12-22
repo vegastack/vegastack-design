@@ -1,4 +1,4 @@
-// @vegastack place-chip@0.183.0 sha256-YETkBR6ddWf+R6p/RoF3DeE8P2MXMWXR9P5nhtg9XRo=
+// @vegastack place-chip@0.183.0 sha256-vplluj+xP5ttBnuY7v3khIgOHmfW6SsIVf7QzW5mv+A=
 
 "use client";
 
@@ -107,7 +107,11 @@ export function PlaceChip({
           >
             {project ? (
               <>
-                <span className="text-muted-foreground">{space!.name} › </span>
+                {/* A long space name gives way first: the project is what names the place. */}
+                <span className="inline-block max-w-36 truncate align-bottom text-muted-foreground [text-decoration:inherit]">
+                  {space!.name}
+                </span>
+                <span className="text-muted-foreground/70"> › </span>
                 {project.name}
               </>
             ) : (

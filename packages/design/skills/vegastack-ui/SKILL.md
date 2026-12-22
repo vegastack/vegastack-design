@@ -50,7 +50,9 @@ another part. A missing variant is a design-system change, not an app override.
 - A list page is `DataList` (`view` + `onViewChange` for List · Board · Grid, `sections`, `loadMore`,
   `getRowHref`, a trailing slot for row actions, `stagger` once on first load). `DataGrid` adds
   editing; `Table` is static markup. A list toolbar is `ListToolbar` with its `FilterRow`.
-- A board is `DataList view="board"` with `BoardCard` content; `onMove` is optimistic.
+- A board is `DataList view="board"` with `BoardCard` content; `onMove` is optimistic. `context` sits
+  above the title, `figure`/`due`/`assignee` make the foot, and what waits on a person is `ask` (one
+  ask, the rest in `moreCount`), never a badge. A lane beside the board is `leading` + `BoardLane`.
 - One switcher: `ScopeTabs` — `links` for URL navigation (`aria-current`, counts), `state` for local
   scope, an overflow menu, `variant="capsule"` in a floating bar. Form choices are `RadioGroup`;
   pressed values are `ToggleGroup`.
@@ -108,12 +110,17 @@ another part. A missing variant is a design-system change, not an app override.
   (from `record-details`); the body is `ScopeTabs` + panels, no card around them. A record from a list
   opens in `Peek`.
 - **Settings:** `SettingsSection` › `SettingsCard` › `SettingsRow` (one tonal look, inset dividers,
-  BRD-14); a one-line helper under a group where needed.
+  BRD-14); a row that opens something takes `href`, never a button inside it; one row alone is a
+  `SettingsCapsule`, a limit a `MeterRow`, the account a `SettingsAccountCard`; a one-line helper
+  under a group where needed. A connect or expired-link page is `ConnectNotice`.
 - **Inline editing:** `EditableCell` (`variant` `cell` or `heading`, `onSave` returning a promise);
   never wrap it in a styled `Input`.
-- **Overlays:** a confirmation that interrupts is `AlertDialog`; a form or detail is `Dialog` or
-  `Sheet` (`size`, never a width class). Footers are plain: right-aligned, primary last, every
-  secondary action `variant="secondary"`.
+- **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer
+  on a phone; `size` `sm · md · lg · xl`, never a width class) or a `FormDialog`, which writes one. Pass
+  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
+  `ResponsiveDialog` only for a short choice, `ConfirmDialog` for a confirmation; menus and popovers
+  only for quick picks. Never `Sheet` (deprecated: `npx vegastack-design rename --map r2`). Footers:
+  right-aligned, primary last, every secondary action `variant="secondary"`.
 - **A thread:** `ThreadMessage` (`typeScale="chat"`, TYP-20; your bubble takes the agent's colour,
   COL-35; rhythm LAY-33), `ReplyRow` under a reply, `WorkLog` for working and steps (a plain live
   step, the timer after 5 s), `DraftBlock` (Send stays disabled while a `Placeholder` is left),
@@ -123,6 +130,17 @@ another part. A missing variant is a design-system change, not an app override.
 - **The composer:** `Composer` with `target={agent}` preselected in the @ picker and `ComposerMeta`
   (agent, model, scope) in a quiet row under the field. No agent chrome above the field. A hero
   input cycles examples with `typePlaceholder examples` (MOT-18).
+- **Spaces and projects:** `PlaceCard` (with `onJoin` for one you can join) in a grid, `PlaceTree` in
+  the Spaces column, `PlaceChip` for where an item lives, `ProjectRing` for a project. Updates are
+  `UpdateStream` with `UpdateComposer` and `HealthPicker`; comments and changes `CommentStream`; who
+  can see it `MemberList` (`rows` for a project in a space, `selectable` for a private list); a
+  project form's milestones `MilestoneList editable`; an empty space's start card
+  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`.
+- **Library:** `HeroBand` with `HeroBandInput` opens the home, `TemplateCard preview` starts a page;
+  a page is `DocumentLayout` with `typeScale="document"` (16/28 in 680px, TYP-20, LAY-27),
+  `VersionList` for its history, comments anchored in `RecordPanel`; a table that is the page is
+  `DataGrid embedded bare`; a file that is the page is `FileViewer mode="page" fill`.
+- **Form widths:** `Field width="sm"` or `"md"` for a short value (LAY-34), never a `max-w-*`.
 - **Answers on a record:** `AnswerBar`; an option list is `QuestionOptionRow`.
 - **Smart input:** `FillValue`, `Underline`, `DecisionLine`, `Pick` (`PickSheet` on phone web).
 - **Dates and times:** `RelativeTime`, `DateTime`, `Duration`, `DueLabel` and `@/lib/date-time`;

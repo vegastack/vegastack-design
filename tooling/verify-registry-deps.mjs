@@ -5,6 +5,9 @@
 // undeclared, which breaks a downstream `shadcn add`). Direct deps only —
 // shadcn resolves transitively, so an item declares exactly what it imports.
 //
+// The same goes for npm packages: an item that imports `class-variance-authority` names it in
+// `dependencies`, or a project without it gets an import that does not resolve.
+//
 // It also reconciles the npm ranges an item ships to a consumer against THE
 // VERSION THIS WORKSPACE ACTUALLY INSTALLS AND TESTS. That second half is the
 // one with teeth, and it was the half that leaked: until 2026-09-18 the gate
@@ -124,7 +127,8 @@ function registrySpecifier(specifier, path = "") {
       ? sibling
       : undefined;
   }
-  return /^@\/(?:components\/ui|lib)\/([a-z0-9-]+)(?:\/|$)/.exec(
+  // A file in an item's own folder (`brand-marks/gmail`) goes by its name, as `owner` lists it.
+  return /^@\/(?:components\/ui|lib)\/(?:[a-z0-9-]+\/)?([a-z0-9-]+)$/.exec(
     specifier,
   )?.[1];
 }
@@ -138,6 +142,7 @@ const namesTsFile = (specifier) => /\.tsx?$/.test(specifier);
 
 function importedRegistryItems(src, path) {
   const imported = new Set();
+  const packages = new Set();
   const unnamed = [];
   const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(path, src, ts.ScriptTarget.Latest, true, kind);
@@ -147,6 +152,8 @@ function importedRegistryItems(src, path) {
       unnamed.push(node.text);
     const item = registrySpecifier(node.text, path);
     if (item) imported.add(item);
+    else if (/^(?:@[a-z0-9-]+\/)?[a-z0-9]/u.test(node.text))
+      packages.add(/^(?:@[^/]+\/)?[^/]+/u.exec(node.text)[0]);
   }
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
@@ -161,8 +168,11 @@ function importedRegistryItems(src, path) {
     ts.forEachChild(node, visit);
   }
   visit(sf);
-  return { imported, unnamed };
+  return { imported, unnamed, packages };
 }
+
+// What every project that adds a component already has.
+const HOST_PACKAGES = new Set(["react", "react-dom", "next"]);
 
 /**
  * The whole gate as a pure function of its inputs, so `--self-test` can run the
@@ -200,6 +210,7 @@ export function checkRegistryDeps({
     if (componentFiles.length === 0) continue;
 
     const imported = new Set();
+    const packages = new Set();
     for (const f of componentFiles) {
       let src;
       try {
@@ -210,6 +221,7 @@ export function checkRegistryDeps({
       }
       const found = importedRegistryItems(src, f.path);
       for (const name of found.imported) imported.add(owner.get(name) ?? name);
+      for (const name of found.packages) packages.add(name);
       if (isRegistryLib(f.path))
         for (const specifier of found.unnamed)
           problems.push(
@@ -246,6 +258,17 @@ export function checkRegistryDeps({
         );
       }
     }
+
+    const npm = new Set(
+      (item.dependencies ?? []).map(
+        (spec) => /^@?[^@]+/u.exec(spec)?.[0] ?? spec,
+      ),
+    );
+    for (const name of packages)
+      if (!npm.has(name) && !HOST_PACKAGES.has(name))
+        problems.push(
+          `${item.name}: missing npm dependency "${name}" — imported but not in its \`dependencies\``,
+        );
 
     // npm dependency ranges: the range an item ships must admit the version this
     // workspace installs and tests. @vegastack/* are workspace packages whose
@@ -355,6 +378,23 @@ function selfTest() {
       }).problems.length === 0,
     );
     claim(
+      "an item's own folder of files needs no dependency on itself",
+      checkRegistryDeps({
+        registry: {
+          items: [
+            {
+              name: "logo",
+              files: [{ path: "ui/logo.tsx" }, { path: "ui/marks/acme.tsx" }],
+            },
+          ],
+        },
+        readSource: (path) =>
+          path === "ui/logo.tsx"
+            ? 'const M = () => import("@/components/ui/marks/acme");\n'
+            : "export default 1;\n",
+      }).problems.length === 0,
+    );
+    claim(
       "naming the sibling's basename instead of its owner is rejected",
       checkRegistryDeps({
         registry: registry(["@vegastack/picker-range"]),
@@ -413,6 +453,32 @@ function selfTest() {
       },
       readSource: () => "export const A = 1;\n",
     }).some((p) => p.includes("phantom")),
+  );
+
+  claim(
+    "an imported npm package the item does not name is rejected",
+    run({
+      registry: {
+        items: [{ name: "widget", files: [{ path: "ui/widget.tsx" }] }],
+      },
+      readSource: () => 'import { cva } from "class-variance-authority";\n',
+    }).some((p) => p.includes("missing npm dependency")),
+  );
+  claim(
+    "a named npm package, a subpath of one, and React itself pass",
+    run({
+      registry: {
+        items: [
+          {
+            name: "widget",
+            files: [{ path: "ui/widget.tsx" }],
+            dependencies: ["@base-ui/react@^1.6.0"],
+          },
+        ],
+      },
+      readSource: () =>
+        'import * as React from "react";\nimport { Input } from "@base-ui/react/input";\n',
+    }).length === 0,
   );
 
   claim(
@@ -542,5 +608,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `✓ verify-registry-deps: ${checked} items — registryDependencies match imports, npm pins admit the installed versions`,
+  `✓ verify-registry-deps: ${checked} items — registryDependencies and npm packages match imports, npm pins admit the installed versions`,
 );

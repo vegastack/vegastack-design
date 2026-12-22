@@ -1,0 +1,65 @@
+---
+title: Marquee
+description: A row that drifts slowly and never ends, and stops when someone looks at it.
+audience: public
+registry: marquee
+status: stable
+since: 0.185.0
+a11y: pauses on hover and focus; the copy is inert
+preview: marquee
+---
+
+## Install
+
+<InstallSteps name="marquee" />
+
+## Usage
+
+```tsx
+import { Logo } from "@/components/ui/logo";
+import { Marquee } from "@/components/ui/marquee";
+
+<Marquee role="group" aria-label="Apps you can connect">
+  {apps.map((app) => (
+    <Logo key={app.brand} provider={app.brand} name={app.name} size={36} />
+  ))}
+</Marquee>;
+```
+
+The apps you can connect, beside the first connection. One transform moves the row; it stops under
+the pointer, while the focus is in it, while a finger holds it and while it is off screen. With
+reduced motion it is one row, wrapped and still.
+
+## Anatomy
+
+<Anatomy name="marquee" />
+
+## Examples
+
+### The apps you can connect
+
+The connect page's row, under the first connection. Turn on reduced motion to see it still.
+
+<ComponentPreview name="marquee" file="components/preview/marquee.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/marquee.tsx"
+  name="MarqueeProps"
+/>
+
+## Accessibility
+
+- Give it `role="group"` and a name when its items mean something as a set.
+- The second copy is `inert` and hidden from assistive technology, so nothing is read or focused twice.
+- It pauses on hover and focus, and stands still under reduced motion (WCAG 2.2.2).
+
+<StatesTested name="marquee" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for a set someone glances at."
+  dont="Put text to read, or the only way to pick something, in it."
+/>

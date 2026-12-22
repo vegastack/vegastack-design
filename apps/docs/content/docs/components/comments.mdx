@@ -76,7 +76,7 @@ composer rests as one quiet "Add a comment…" line — for a page's own comment
 where an open card would weigh more than the text: a click, a tap or <kbd>Enter</kbd> opens the
 card with the caret in it, and it folds back to the line once it is empty and left (a press
 elsewhere, focus moving on, <kbd>Esc</kbd>) or after a comment is sent. A restored draft opens it
-without taking focus.
+without taking focus. `viewer` puts the writer's face at the start of that line.
 
 Editing a comment turns its body into a compact `Input`-like box and its header actions into a
 ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged), both with tooltips naming
@@ -377,6 +377,21 @@ also describes it, such as who sees replies here.
   file="components/preview/comments.tsx"
 />
 
+### Comments and changes in one stream
+
+`CommentStream` is a record's comments and changes in one column: a project's, a space's, a
+deal's Activity. Each thread is a plain `CommentThread` (`variant="plain"`: a 24px face, no card)
+with its replies folded to one line, and a run of changes sits close together as muted lines on the
+same leading column. A day label parts the days. **All · Comments · Changes** show with
+`onFilterChange`; the host keeps the filter. Older entries load as the top scrolls into view. A reply or
+a comment being written stays through a filter change and through `loading`, which shows the skeleton
+only while there are no entries.
+
+<ComponentPreview
+  name="commentsStream"
+  file="components/preview/comments.tsx"
+/>
+
 ### Loading more threads
 
 `CommentThreadSkeleton` is one placeholder thread card, in its real shape — for a list loading more
@@ -417,6 +432,13 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 <ApiTable
   path="../../packages/ui/registry/ui/comments.tsx"
   name="CommentThreadData"
+/>
+
+### CommentStream
+
+<ApiTable
+  path="../../packages/ui/registry/ui/comments.tsx"
+  name="CommentStreamProps"
 />
 
 ## Accessibility

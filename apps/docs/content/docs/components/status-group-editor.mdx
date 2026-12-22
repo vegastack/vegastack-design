@@ -34,8 +34,8 @@ import {
 ```
 
 Each group is a card with one inline padding on both sides: its name, **Add status**, and its
-statuses as an `OptionListEditor` page list (glyph, name, hint, usage, ⋯). The reorder grip takes no
-space: it hangs in the card's start padding, shown on hover or keyboard focus, so every status glyph
+statuses as an `OptionListEditor` page list (glyph, name, hint, usage, ⋯). A row is dragged whole, with
+no handle, so every status glyph
 sits on its group name's left edge and the ⋯ ends as far from the right edge as the glyph starts
 from the left. A row's hint says once what the status is for: **Default on create** (one per binding
 that points at it), **Reserved** in a `single` group, the semantic key's role when no binding says
@@ -101,8 +101,7 @@ an outlined swatch with a chevron before the usage.
 ## Accessibility
 
 - Each group is a region named by its heading; its list and Add button carry the group's name.
-- Reordering is `SortableList`'s: Space on a handle lifts the row, the arrows move it, every step
-  is announced.
+- **Move up** and **Move down** in a row's ⋯ reorder from the keyboard; every step is announced.
 - Each binding's picker is labelled by its moment ("On create").
 - `StatusDeleteDialog`'s confirm stays disabled until every shown picker has a value.
 

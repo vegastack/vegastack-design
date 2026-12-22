@@ -2,7 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { Board, type BoardColumn, type BoardProps } from "./board";
+import { Board, BoardLane, type BoardColumn, type BoardProps } from "./board";
+import { BoardCard } from "./board-card";
 import { useTruncationFocusable } from "./truncated-text";
 
 interface Deal {
@@ -411,7 +412,12 @@ test("pointer drop rechecks permission after its settling animation", async () =
     await screen.rerender(
       <Controlled onMove={onMove} canMoveItem={() => false} />,
     );
-    await new Promise((resolve) => setTimeout(resolve, 220));
+    // The drop is decided when the lifted card has settled, however long that takes here.
+    await expect
+      .poll(() =>
+        screen.container.querySelector('[data-slot="board-drag-overlay"]'),
+      )
+      .toBeNull();
     expect(onMove).not.toHaveBeenCalled();
     expect(laneCards("lead")).toEqual(["d1", "d2"]);
   } finally {
@@ -623,4 +629,78 @@ test('emptyLane="collapse": bringing back a collapsed lane focuses its expand st
       "board-column-collapsed",
     ),
   );
+});
+
+test("answering a card's ask never opens the card; a faded card still opens but takes no answer", async () => {
+  await onDesktop();
+  const onAnswer = vi.fn();
+  const onCardActivate = vi.fn();
+  await render(
+    <Controlled
+      onCardActivate={onCardActivate}
+      renderCard={(deal: Deal) => (
+        <BoardCard
+          surface={false}
+          title={deal.name}
+          faded={deal.id === "d2"}
+          ask={{
+            text: `Approve ${deal.name}`,
+            onOpen: () => onAnswer(deal.id),
+          }}
+        />
+      )}
+    />,
+  );
+  const answer = page.getByRole("button", { name: "Answer" }).first();
+  await expect.element(answer).toHaveAccessibleDescription("Approve Acme");
+  await press(answer);
+  expect(onAnswer).toHaveBeenCalledExactlyOnceWith("d1");
+  expect(onCardActivate).not.toHaveBeenCalled();
+  const faded = document.querySelector<HTMLElement>(
+    '[data-board-card-id="d2"] [data-slot="board-card-content"]',
+  )!;
+  expect(faded.inert).toBe(true);
+  surface("d2").click();
+  expect(onCardActivate).toHaveBeenCalledTimes(1);
+});
+
+test("a leading lane is never a place a card can move to", async () => {
+  await onDesktop();
+  const onMove = vi.fn();
+  await render(
+    <Controlled
+      onMove={onMove}
+      leading={
+        <BoardLane name="Suggested" count={1} quiet>
+          <BoardCard title="From a site walk" />
+        </BoardLane>
+      }
+    />,
+  );
+  surface("d1").focus();
+  await userEvent.keyboard(" {ArrowLeft} ");
+  expect(onMove.mock.calls.every(([, lane]) => lane === "lead")).toBe(true);
+  expect(laneCards("lead")).toContain("d1");
+});
+
+test("a phone's lane strip names the leading lane, and one tab is always the current one", async () => {
+  await render(
+    <Controlled
+      leading={
+        <BoardLane name="Suggested" count={1} quiet>
+          <BoardCard title="From a site walk" />
+        </BoardLane>
+      }
+    />,
+  );
+  const tabs = () =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-slot="board-lane-tabs"] button',
+      ),
+    );
+  const current = () =>
+    tabs().filter((tab) => tab.hasAttribute("aria-current"));
+  await vi.waitFor(() => expect(tabs()[0]!.textContent).toContain("Suggested"));
+  expect(current()).toEqual([tabs()[0]]);
 });

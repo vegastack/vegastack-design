@@ -1,0 +1,82 @@
+---
+title: Reference Chip
+description: A record's system reference, shown short and copied whole on a click, with a toast.
+audience: public
+registry: reference-chip
+status: stable
+since: 0.185.0
+a11y: a button named by the full reference
+preview: referenceChip
+---
+
+## Install
+
+<InstallSteps name="reference-chip" />
+
+## Usage
+
+```tsx
+import { ReferenceChip } from "@/components/ui/reference-chip";
+
+<ReferenceChip value="SYS-0192F7A4-7C31-7B02-9E11-653838F60002" />;
+```
+
+Nobody reads a 40-character reference, and everybody pastes it. The chip shows enough to recognise it
+("SYS-0192F7A4…0002") and copies all of it. A toast says "Reference copied"; a browser that refuses the
+clipboard gets the full reference in the toast, to copy by hand.
+
+<ComponentPreview
+  name="referenceChip"
+  file="components/preview/reference-chip.tsx"
+/>
+
+## Scope
+
+- Owns: the short form (`shortReference`, exported for a table's cell), the copy and its toast.
+- Does not own: what the reference is. Any value with its own copy icon is a
+  [Copy Button](/docs/components/copy-button).
+- Needs a `Toaster` in the app.
+
+## Examples
+
+### Other forms
+
+A reference that is already short stays whole. `short` shows your own form.
+
+<ComponentPreview
+  name="referenceChipForms"
+  file="components/preview/reference-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/reference-chip.tsx"
+  name="ReferenceChipProps"
+/>
+
+### Labels
+
+<ApiTable
+  path="../../packages/ui/registry/ui/reference-chip.tsx"
+  name="ReferenceChipLabels"
+/>
+
+## Accessibility
+
+- The button's name is "Copy reference" and the full reference, so what is heard is what is copied.
+- The toast's region says "Reference copied" aloud.
+- On a touch screen its target grows past the chip, to 44px.
+
+| Key                                 | Action             |
+| ----------------------------------- | ------------------ |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Copy the reference |
+
+<StatesTested name="reference-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the whole reference as value and let the chip shorten it."
+  dont="Pass the short form as value: that is what would be copied."
+/>

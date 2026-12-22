@@ -1,8 +1,9 @@
-// @vegastack choice-card@0.183.0 sha256-yD9P6vP4fK6Zfq+NA3yW6bSLyQ0K5w2GncrVK8ROJpk=
+// @vegastack choice-card@0.183.0 sha256-9U7cBqlJprDgUXniziTdjJWctCNHZTCGxwWnkUhoxE4=
 
 "use client";
 
 import * as React from "react";
+import { Check } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
   Field,
@@ -14,11 +15,13 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 /* ------------------------------------------------------------------------------------------------
- * ChoiceCard — a radio option drawn as a card: an optional icon, a title, a one-line description
- * and the radio at the end; the checked card takes the primary tint. A thin wrapper over the
- * documented Field choice-card pattern (`FieldLabel` around a horizontal `Field`, see Field), so
- * the look, the hover and the checked tint are Field's and RadioGroup's own. `ChoiceCardGroup`
- * lays the cards out two across once its container is `@sm` wide, stacked below that.
+ * ChoiceCard — a radio option drawn as a card: an icon on top, a title and a line or two about it.
+ * The chosen card is filled in the accent's tint with a check in its corner; the others rest on
+ * `surface`. The radio itself is there for the keyboard and assistive technology and is not drawn,
+ * since the fill and the check say it. A wrapper over the Field choice-card pattern (`FieldLabel`
+ * around a `Field`), so the press, the hover and the disabled state are Field's and RadioGroup's
+ * own. `ChoiceCardGroup` lays the cards out two across once its container is `@sm` wide, stacked
+ * below that.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props for `ChoiceCardGroup` — `RadioGroup`'s own. */
@@ -58,9 +61,9 @@ export interface ChoiceCardProps {
   value: string;
   /** The option's name. */
   title: React.ReactNode;
-  /** One muted line under the title. @default undefined */
+  /** One muted line, or two, under the title. @default undefined */
   description?: React.ReactNode;
-  /** A leading icon (a lucide icon), drawn muted at 16px. @default undefined */
+  /** A leading icon (a lucide icon), drawn at 20px over the title. @default undefined */
   icon?: React.ReactNode;
   /** Shown but not choosable. @default false */
   disabled?: boolean;
@@ -91,29 +94,48 @@ export function ChoiceCard({
   return (
     <FieldLabel
       htmlFor={id}
+      data-surface=""
       data-slot="choice-card"
-      className={cn("w-full", className)}
+      className={cn(
+        "relative rounded-card bg-surface has-data-checked:border-transparent has-data-checked:bg-primary/10 has-[>[data-slot=field]]:not-has-data-checked:border-transparent dark:has-data-checked:border-transparent",
+        className,
+      )}
     >
       <Field
-        orientation="horizontal"
         data-disabled={disabled ? "true" : undefined}
+        className="gap-2.5 data-[slot=field]:p-4"
       >
         {icon != null ? (
           <span
             aria-hidden
             data-slot="choice-card-icon"
-            className="flex shrink-0 self-start pt-0.5 text-muted-foreground [&_svg]:size-4"
+            className="flex shrink-0 text-foreground group-has-data-checked/field-label:text-primary-text [&_svg]:size-5"
           >
             {icon}
           </span>
         ) : null}
-        <FieldContent>
+        <FieldContent className={icon == null ? "pe-7" : undefined}>
           <FieldTitle>{title}</FieldTitle>
           {description != null ? (
-            <FieldDescription>{description}</FieldDescription>
+            <FieldDescription className="text-small">
+              {description}
+            </FieldDescription>
           ) : null}
         </FieldContent>
-        <RadioGroupItem value={value} id={id} disabled={disabled} />
+        <span
+          aria-hidden
+          data-slot="choice-card-check"
+          className="absolute end-3 top-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-opacity duration-instant group-has-data-checked/field-label:opacity-100"
+        >
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+        {/* Not drawn: the fill and the check above are what it looks like. */}
+        <RadioGroupItem
+          value={value}
+          id={id}
+          disabled={disabled}
+          className="absolute end-3 top-3 size-5 opacity-0"
+        />
       </Field>
     </FieldLabel>
   );

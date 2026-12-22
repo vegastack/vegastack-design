@@ -138,8 +138,8 @@ or `shadow-lg`, at the weight upstream gives that component.
 
 ## Overlay widths
 
-Dialog, Sheet (left and right) and CommandDialog share one width scale, set with `size` (OVL-16).
-Below `sm` every one of them fills the viewport less a 1rem gutter (a side sheet fills it); the scale
+Dialog and CommandDialog share one width scale, set with `size` (OVL-16).
+Below `sm` every one of them fills the viewport less a 1rem gutter (a side Drawer has its own four widths and opens from the bottom); the scale
 applies from `sm` up. AlertDialog keeps its own narrower pair.
 
 | `size`    | Width from `sm` | Use                                                      |
@@ -149,7 +149,7 @@ applies from `sm` up. AlertDialog keeps its own narrower pair.
 | `lg`      | `max-w-2xl`     | A form of up to about ten fields, or a two-column form   |
 | `xl`      | `max-w-5xl`     | A review, a comparison, or a table the user works inside |
 
-A long form in a Dialog or Sheet goes in its body part (`DialogBody`, `SheetBody`), which scrolls while
+A long form in a Dialog or Drawer goes in its body part (`DialogBody`, `DrawerBody`), which scrolls while
 the header and footer stay put.
 
 ## Borders, not rings, on floating surfaces
@@ -167,7 +167,7 @@ surface (BRD-1, amended for Regent F32, 20-11-2026). In dark, elevation is light
 
 | Surface                                                         | Dark fill                    | Edge                            |
 | --------------------------------------------------------------- | ---------------------------- | ------------------------------- |
-| Dialog, AlertDialog, Sheet, Drawer                              | `raised` / `popover` (0.205) | `border-border` (the hairline)  |
+| Dialog, AlertDialog, Drawer                                     | `raised` / `popover` (0.205) | `border-border` (the hairline)  |
 | Popover, Select, Combobox, the menus, HoverCard, Tooltip, Toast | `popover-raised` (0.225)     | `popover-border` (the hairline) |
 
 A popup wears `surface-popup`, which sets `--popover` to `popover-raised` on the popup itself, so

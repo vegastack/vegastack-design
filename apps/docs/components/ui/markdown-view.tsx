@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.183.0 sha256-hBuSG+YZ0WZ7LTwf53jk0AQE/4uBKXNlay1UEuCpJRw=
+// @vegastack markdown-view@0.183.0 sha256-vo7jMu0JEfm9zixxe7F9c++eN7Ttk0OuL3vdLZK9XVE=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -1115,11 +1115,11 @@ export interface MarkdownAnnotation {
   count?: number;
 }
 
-/** The highlight over a comment's words: a dashed warning underline, a wash on hover. */
+/** The highlight over a comment's words: a marker's yellow wash over a 2px yellow underline, deeper on hover. */
 export const annotationHighlightClassName =
-  "cursor-pointer rounded-mark underline decoration-warning-text/60 decoration-dashed underline-offset-4 transition-colors duration-quick ease-standard hover:bg-warning/15";
-/** The active highlight (its thread is open): filled, the underline solid. */
-export const annotationActiveClassName = "bg-warning/25 decoration-solid";
+  "cursor-pointer rounded-mark bg-tag-yellow/14 underline decoration-tag-yellow decoration-2 underline-offset-4 transition-colors duration-quick ease-standard hover:bg-tag-yellow/17";
+/** The active highlight (its thread is open): the wash at the deepest that muted text and links still read on. */
+export const annotationActiveClassName = "bg-tag-yellow/20";
 /**
  * The count pill after a highlight: a 16px warning-tinted pill (the highlight's own hue) with a
  * 24px invisible hit area. `annotationCountVisibilityClassName.auto` shows it only on a coarse
@@ -3291,13 +3291,13 @@ export interface MarkdownViewProps extends React.ComponentPropsWithRef<"div"> {
   headingIds?: boolean;
   /**
    * The type scale. `compact` is the app's own (14px text, a `#` stops at `text-lg`), right for a
-   * comment, a message or a card. `document` is a page read as a document (TYP-20): 14/24 text
-   * (16/26 on a coarse pointer or a narrow window, where editing is 16px too), 12px between
-   * paragraphs, `#` 24 · `##` 20 · `###` 16 with more room above a heading than below, inline code
-   * in the body's ink, and print rules (`documentPrintClassName`). `TextEdit`'s `typeScale` is the
+   * comment, a message or a card. `document` is a page read as a document (TYP-20): 16/28 text
+   * at every width, 16px between paragraphs, `#` 22 · `##` 18 · `###` 16 with much more room above
+   * a heading than below, tables ruled by hairlines between rows alone, inline code in the body's
+   * ink, and print rules (`documentPrintClassName`). `TextEdit`'s `typeScale` is the
    * same overlay, so a page reads and edits at identical metrics. `reading` is long-form text an
-   * agent or an AI wrote, read beside the work (a chat answer, an Ask AI answer, a summary): the
-   * document's 14/24 body (16/26 on a coarse pointer or a narrow window) with the compact headings,
+   * agent or an AI wrote, read beside the work (a chat answer, an Ask AI answer, a summary): a
+   * 14/24 body (16/26 on a coarse pointer or a narrow window) with the compact headings,
    * 12px between paragraphs and lists, 4px between list items.
    * @default "compact"
    */

@@ -1,6 +1,6 @@
 ---
 title: Recording Icon
-description: A meeting's icon by its speakers, one person or a group, or the loading spinner while it records or is processed; plus the recording controls.
+description: A meeting's icon by its speakers or the spinner while it records or is processed, a recording's kind as a tile, and the recording controls.
 audience: public
 registry: recording-icon
 status: stable
@@ -49,6 +49,18 @@ pause, play and stop. The microphone is only ever voice input.
   file="components/preview/recording-icon.tsx"
 />
 
+### Recording tiles
+
+A recordings row leads with its kind as a tinted tile, `RecordingTile`: a meeting is the audio
+file tile, a clip the video file tile, a voice note a pink tile with a microphone. The tile names
+the kind ("Meeting", "Clip", "Voice note"); pass `aria-hidden` where the row says it. Chips and
+mentions keep `RecordingIcon`.
+
+<ComponentPreview
+  name="recordingIconTiles"
+  file="components/preview/recording-icon.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -61,11 +73,17 @@ pause, play and stop. The microphone is only ever voice input.
   name="RecordingActionIconProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/recording-icon.tsx"
+  name="RecordingTileProps"
+/>
+
 ## Accessibility
 
 - Beside a meeting's title the icon is decorative (`aria-hidden`); pass `label` where it stands
   alone.
 - The live spinner never announces itself in a list: the meeting's status words say it.
+- A recording tile is an image named by its kind; `aria-hidden` makes it decorative.
 
 <StatesTested name="recording-icon" />
 

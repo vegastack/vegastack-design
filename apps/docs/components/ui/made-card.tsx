@@ -1,18 +1,21 @@
-// @vegastack made-card@0.183.0 sha256-AJ6vxP29PHABhyMEvrX4yTtpVVrvem/zOn91rbvB034=
+// @vegastack made-card@0.183.0 sha256-kJPK9/vzKy6a8Qemku5MUbSEtRuTk0RwwFOyNrFTMjw=
 
 import * as React from "react";
+import type { FileShownKind } from "@/lib/file-kind";
 import { cn } from "@vegastack/design";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FileTile } from "@/components/ui/file-tile";
 import { AppLink } from "@/components/ui/link-provider";
+import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
- * MadeCard — a page or a table the agent made, shown in the thread as itself: a compact,
- * transparent card with a neutral kind tile (`FileTile mono`), the title, a quiet line (kind and
- * place in Library), Open, and the first lines (a page) or the first rows (a table) fading at the
- * foot. Never a full preview in the thread: Open goes to the page or table. Real files (a PDF, a
- * spreadsheet) are a `FileCard size="lg"`, not this.
+ * MadeCard — a page, a table, a deck or a file the agent made, shown in the thread as itself: a
+ * compact, transparent card with a neutral kind tile (`FileTile mono`), the title, a quiet line (kind
+ * and place in Library), Open, and the first lines (a page), the first rows (a table) or the first
+ * slide or page (a deck, a file) fading at the foot. Never a full preview in the thread: Open goes to
+ * the page or table (`href`), or opens the file or deck in the viewer (`onOpen`). A file somebody sent
+ * is a `FileCard size="lg"`, not this.
  * ----------------------------------------------------------------------------------------------*/
 
 /** The words `MadeCard` says. */
@@ -28,22 +31,38 @@ const DEFAULT_LABELS: MadeCardLabels = {
   openNamed: (title) => `Open ${title}`,
 };
 
+/** What each kind's tile shows; a file's comes from its name and type. */
+const TILE_KIND: Record<MadeCardProps["kind"], FileShownKind | undefined> = {
+  page: "page",
+  table: "table",
+  deck: "presentation",
+  file: undefined,
+};
+
 /** Props accepted by `MadeCard`. */
 export interface MadeCardProps extends Omit<
   React.ComponentPropsWithRef<"article">,
   "title" | "children"
 > {
-  /** The page's or table's title. */
+  /** Its title: a page's or table's name, a file's or deck's file name. */
   title: string;
-  /** What the agent made. */
-  kind: "page" | "table";
+  /** What the agent made. `deck` and `file` take their tile from `title`'s extension or `contentType`. */
+  kind: "page" | "table" | "deck" | "file";
+  /** A `file`'s MIME type, for its tile when the name doesn't say. @default undefined */
+  contentType?: string | null;
   /**
-   * The first lines of a page (a heading and a paragraph) or the first rows of a table; it fades
-   * at its foot. @default undefined
+   * The first lines of a page (a heading and a paragraph), the first rows of a table, or a deck's or
+   * file's first slide or page as a picture; it fades at its foot. @default undefined
    */
   preview?: React.ReactNode;
-  /** Where Open goes. */
-  href: string;
+  /** Where Open goes: the page, the table, the file's own page. @default undefined */
+  href?: string;
+  /**
+   * Opens it in place, in the viewer beside the thread: a file's or deck's Open. With `href` too,
+   * Open is still the link, so it can go to a new tab. With neither there is no Open.
+   * @default undefined
+   */
+  onOpen?: () => void;
   /** The quiet line under the title ("Table · 14 rows · Library › Halo Hotels"). @default undefined */
   meta?: React.ReactNode;
   /** The words shown. @default English */
@@ -51,24 +70,34 @@ export interface MadeCardProps extends Omit<
 }
 
 /**
- * `MadeCard` — a page or table the agent made: a neutral kind tile, the title, a quiet line and
- * Open, then the first lines or rows fading at the foot.
+ * `MadeCard` — a page, table, deck or file the agent made: a neutral kind tile, the title, a quiet
+ * line and Open, then the first lines, rows or slide fading at the foot.
  *
  * @example
  * <MadeCard kind="page" title="Halo lobby lighting brief" meta="Page · Library › Halo Hotels"
  *   href="/library/pages/42" preview={<p>Warm, even light on the east wall…</p>} />
+ *
+ * @example
+ * <MadeCard kind="deck" title="Lobby relight pitch.pptx" meta="Deck · 12 slides" onOpen={open}
+ *   preview={<img src={slides[0].src} alt="" className="w-full" />} />
  */
 export function MadeCard({
   title,
   kind,
+  contentType,
   preview,
   href,
+  onOpen,
   meta,
   labels: labelsProp,
   className,
   ...props
 }: MadeCardProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
+  const open = {
+    "data-slot": "made-card-open",
+    "aria-label": labels.openNamed(title),
+  };
   return (
     <article
       data-slot="made-card"
@@ -81,34 +110,57 @@ export function MadeCard({
       {...props}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <FileTile kind={kind} mono size={32} aria-hidden="true" />
+        <FileTile
+          kind={TILE_KIND[kind]}
+          contentType={contentType}
+          name={title}
+          mono
+          size={32}
+          aria-hidden="true"
+        />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span
+          <TruncatedText
             data-slot="made-card-title"
-            className="min-w-0 truncate text-sm font-medium text-foreground"
+            className="min-w-0 text-sm font-medium text-foreground"
           >
             {title}
-          </span>
+          </TruncatedText>
           {meta != null ? (
-            <span
+            <TruncatedText
               data-slot="made-card-meta"
-              className="min-w-0 truncate text-small text-muted-foreground"
+              className="min-w-0 text-small text-muted-foreground"
             >
               {meta}
-            </span>
+            </TruncatedText>
           ) : null}
         </div>
-        <AppLink
-          href={href}
-          data-slot="made-card-open"
-          aria-label={labels.openNamed(title)}
-          className={cn(
-            buttonVariants({ variant: "secondary", size: "sm", shape: "pill" }),
-            "shrink-0 px-3 no-underline",
-          )}
-        >
-          {labels.open}
-        </AppLink>
+        {href ? (
+          <AppLink
+            href={href}
+            {...open}
+            className={cn(
+              buttonVariants({
+                variant: "secondary",
+                size: "sm",
+                shape: "pill",
+              }),
+              "shrink-0 px-3 no-underline",
+            )}
+          >
+            {labels.open}
+          </AppLink>
+        ) : onOpen ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            shape="pill"
+            {...open}
+            onClick={onOpen}
+            className="shrink-0 px-3"
+          >
+            {labels.open}
+          </Button>
+        ) : null}
       </div>
       {preview != null ? (
         <div
@@ -117,7 +169,10 @@ export function MadeCard({
             "min-w-0 overflow-hidden text-small",
             kind === "page"
               ? "max-h-21 text-muted-foreground mask-b-from-55%"
-              : "mask-b-from-60%",
+              : kind === "table"
+                ? "mask-b-from-60%"
+                : // A slide or a file's first page: its top, on the item corner.
+                  "max-h-40 rounded-item mask-b-from-60%",
           )}
         >
           {preview}

@@ -41,6 +41,18 @@ export function typeRampLines(names) {
   }
   return lines;
 }
+/** `prose-document`'s headings (DS-3.3): `text-document-h1`, `-h2` and `-h3`, each with its line and weight. */
+export function documentTypeLines() {
+  return ["h1", "h2", "h3"].flatMap((h) => {
+    const step = TYPE.document[h];
+    return [
+      `  --text-document-${h}: ${rem(step.size)};`,
+      `  --text-document-${h}--line-height: ${rem(step.line)};`,
+      `  --text-document-${h}--letter-spacing: 0em;`,
+      `  --text-document-${h}--font-weight: ${step.weight};`,
+    ];
+  });
+}
 const valueOf = (t) => t.$value ?? t.value;
 
 // DTCG oklch object -> `oklch(L C H / a)` string.
@@ -207,6 +219,7 @@ StyleDictionary.registerFormat({
       "     tokens/type-platforms.json (`web`). 13 and 15 px are tokens now; the serif steps are",
       "     utilities (utilities.css, generated from the same file). */",
       ...typeRampLines(["2xs", "small", "chat", "document"]),
+      ...documentTypeLines(),
       "  --text-3xl: 1.875rem;",
       "  --text-3xl--line-height: 2.375rem;",
       "  --text-3xl--letter-spacing: -0.04em;",

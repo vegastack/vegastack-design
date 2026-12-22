@@ -1,9 +1,11 @@
-// @vegastack switch@0.183.0 sha256-y4PORFt3pyfofnh0YmRo0mar4gnBBI0C1Em2qPbtZIQ=
+// @vegastack switch@0.183.0 sha256-c6QLFlkwwfJHYjvOxRvW4v42KuXERmcphyHjU19zB7M=
 
 "use client";
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "@vegastack/design";
+
+import { useServerLabel } from "@/lib/server-label";
 
 function Switch({
   className,
@@ -14,6 +16,8 @@ function Switch({
 }) {
   return (
     <SwitchPrimitive.Root
+      // A11Y-16: named on the server too, before Base UI reads the label.
+      {...useServerLabel(props)}
       data-slot="switch"
       data-size={size}
       className={cn(

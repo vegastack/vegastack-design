@@ -1,6 +1,6 @@
 ---
 title: Activity Item
-description: One entry on a record's Activity tab — the kind's icon, one title line, one muted line and the time.
+description: One entry on a record's Activity tab — the kind's tinted tile, one title line, one muted line and the time.
 audience: public
 registry: activity-item
 status: stable
@@ -45,7 +45,7 @@ import { ActivityItem, ActivityName } from "@/components/ui/activity-item";
 
 The Activity tab of a Company, Contact, lead, deal or Project lists one entry per call, WhatsApp,
 email, meeting, site visit, note, recording, clip, voice note, calendar event and task. A row is a
-name, one secondary line at most and one cue: the kind's 16px icon, the title the host builds
+name, one secondary line at most and one cue: the kind's tinted 32px tile (a call is green, an email blue), the title the host builds
 ("Call · with Vikram Rao"), one muted line, and the time at the end with the full date on hover. An
 entry rolled up from a related record names it in an outline badge, in the host's words: "via Nitin
 Shah" for a Contact's call on its Company, "on Hotel Pune – Job 214" for a deal's site visit. The row holds no buttons: Log activity is in the record's header, and opening

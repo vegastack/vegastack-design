@@ -1268,14 +1268,8 @@ function renderOmitLines(file, src) {
 // Every other file in the kit — and everywhere else — stays under both rules.
 const EMAIL_TOKENS_FILE =
   /(?:^|\/)registry\/blocks\/email-kit\/email-tokens\.ts$/;
-// `brand-logo.tsx` holds providers' official marks copied unaltered from their own brand kits
-// (ICO-11, operator 16-12-2026): a kit's colours are the mark, not a theme value, and recolouring
-// them breaks the kit's terms. Its hex lives only in those copied mark files, each beside its source.
-// Matched from any root the lint runs in (`packages/ui` lints `registry/…`, the docs `components/…`).
-const BRAND_MARKS_FILE =
-  /(?:^|\/)(?:registry|apps\/docs\/components|components)\/ui\/brand-logo\.tsx$/;
 const HEX_COLOR_FILE_ALLOWLIST = new RegExp(
-  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}|${BRAND_MARKS_FILE.source}`,
+  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}`,
 );
 /**
  * A hex inside an ATTRIBUTE-SELECTOR VALUE is a colour being TARGETED, not one being authored.
@@ -2273,6 +2267,8 @@ for (const root of tokenCssRoots) {
         //                        ConfirmDialog is a hand-made confirm.
         //   polish-share-fork  — API-50: a dialog with a people picker and an access level or
         //                        member list, outside the ShareDialog family, is a share fork.
+        //   polish-sheet       — OVL-33: `Sheet` is a deprecated layer over `Drawer`; only its own
+        //                        file renders it.
         {
           const polishTag = (node) =>
             (ts.isJsxElement(node)
@@ -2333,6 +2329,10 @@ for (const root of tokenCssRoots) {
             polish(
               `${file}:${lineOf(tags.get("AvatarGroup"))} [polish-avatar-group] AvatarGroup outside the avatar and MembersStack (M1, API-50): a stack of faces is the one MembersStack`,
             );
+          if (tags.has("Sheet") && tail !== "ui/sheet.tsx")
+            polish(
+              `${file}:${lineOf(tags.get("Sheet"))} [polish-sheet] Sheet is Drawer's old name (OVL-33, P43): a form, a record editor or a side panel is a Drawer with swipeDirection="right"`,
+            );
           if (tags.has("AlertDialog") && !POLISH_CONFIRM_HOME.has(tail))
             polish(
               `${file}:${lineOf(tags.get("AlertDialog"))} [polish-confirm-fork] an AlertDialog composed by hand (API-50): a confirmation is ConfirmDialog`,
@@ -2340,7 +2340,7 @@ for (const root of tokenCssRoots) {
           const dialog = [
             "Dialog",
             "ResponsiveDialog",
-            "Sheet",
+            "Drawer",
             "Popover",
           ].find((t) => tags.has(t));
           if (

@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.184.1 sha256-V1TSByaYz31ke0grNXUC/ehXeubl1u5BdS7UmnpqYjk=
+// @vegastack get-app-01@0.184.1 sha256-+rukSDfXaQZrnSJ2WujXorxgvlaHx6Hh6N3pFIcFCuQ=
 
 "use client";
 
@@ -134,6 +134,8 @@ function PlatformCard({
 }
 
 /**
+ * @deprecated Use `DownloadPage` from the `download-01` block.
+ *
  * `GetApp` — the download page: three equal cards, web · desktop (Mac and Windows) · phone, each a
  * real slice of the product on a toned stage, one line running through all three, and icon buttons
  * below; the button for the device this page is open on is the primary one. A build or store link

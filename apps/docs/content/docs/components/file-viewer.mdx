@@ -1,6 +1,6 @@
 ---
 title: File Viewer
-description: "A viewer for stored files as a dark lightbox, a side sheet or a page: images, PDFs, media, text, CSV, Markdown and Office, saying why a preview fails."
+description: "A viewer for stored files as a dark lightbox, a side drawer or a page: images, PDFs, media, text, CSV, Markdown and Office, saying why a preview fails."
 audience: public
 registry: file-viewer
 status: stable
@@ -223,7 +223,7 @@ pinch to zoom, swipe down to close. The form is chosen as it opens and held unti
 
 ### View Transitions
 
-`className` and `ref` reach the viewer's own element (the popup, the side sheet, the drawer or the
+`className` and `ref` reach the viewer's own element (the popup, the side drawer, the phone drawer or the
 page section), so a host can grow a tile into the viewer: set the tile's `view-transition-name`,
 start the transition, and give the same name to the element the `ref` holds once it renders; clear
 it from the tile inside the update. Under reduced motion, skip the transition: the viewer's own
@@ -242,11 +242,21 @@ is not needed.
   file="components/preview/file-viewer.tsx"
 />
 
-### Side sheet
+#### Filling the page
 
-`mode="side"` opens a sheet at the page's end, in the page's theme, for reading a document beside
+With `fill` the file is the page: the viewer takes the room its flex or grid parent leaves, on the
+neutral `surface` ground, with no border, no corner and no height to work out.
+
+<ComponentPreview
+  name="fileViewerFill"
+  file="components/preview/file-viewer.tsx"
+/>
+
+### Side drawer
+
+`mode="side"` opens a drawer at the page's end, in the page's theme, for reading a document beside
 what opened it — a chat's file preview, say. From 1024px it takes half the window up to 44rem;
-below that, the whole window. Text and Markdown sit on the sheet itself, a PDF's pages on a muted
+below that, the whole window. Text and Markdown sit on the drawer itself, a PDF's pages on a muted
 ground. An image still opens in the dark lightbox.
 
 <ComponentPreview

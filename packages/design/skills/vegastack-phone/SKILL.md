@@ -93,7 +93,8 @@ light taps.
 - **Menus:** glass pull-down menus with a check on the current item, icons and a divider before the
   secondary action (`AppDropdownMenu`).
 - **Sheets:** illustration, display title, muted body, a full-width inverted primary pill and a grey
-  secondary pill (`AppSheet`).
+  secondary pill (`AppSheet`). A form or a record's editor is an `AppFormDrawer`, `dirty` while there
+  are unsaved changes.
 - **Scroll edge:** content fades and blurs under the floating header (`AppScrollEdge`); never a hard
   line.
 - **Status:** a blue dot for unread, a ring for running, a check for done, "Needs you" in amber.

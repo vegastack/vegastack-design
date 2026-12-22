@@ -1,4 +1,4 @@
-// @vegastack drawer@0.183.0 sha256-cq+5om8WByTzzJf9LTUwyAvsxKngdiuPWcOhG10P2Rk=
+// @vegastack drawer@0.183.0 sha256-35QtQMe10gpySeeTGwPEeidz1psk07IMylxocYp+EnM=
 
 "use client";
 
@@ -8,8 +8,11 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
+import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
+import { SectionHeader } from "@/components/ui/section-header";
 import { XIcon } from "lucide-react";
 
 type DrawerContextProps = {
@@ -18,11 +21,40 @@ type DrawerContextProps = {
   modal: DrawerPrimitive.Root.Props["modal"];
   /** A side drawer (`left`/`right`), in either form: the side layout of OVL-33. */
   panel: boolean;
-  /** The side drawer is showing its phone form, a bottom drawer with a handle (OVL-33). */
+  /**
+   * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself: the grab
+   * handle, the header at the start and the stacked footer (OVL-33).
+   */
   phone: boolean;
   showSwipeHandle: boolean;
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
+  /** The host never said `dirty`: a pull that starts on a form's content must not close it. */
+  unguarded: boolean;
 };
+
+/**
+ * The unsaved-changes question, loaded only by a drawer with something to lose: every page has a
+ * drawer in its frame, and few ever ask. A load that fails is not kept: the next ask tries again.
+ * (A bundler that loads its own chunks fetches again; a browser keeps a failed native `import()` until
+ * the page reloads.)
+ */
+let questionLoad: Promise<
+  typeof import("@/components/ui/confirm-dialog").ConfirmDialog
+> | null = null;
+function loadQuestion() {
+  questionLoad ??= import("@/components/ui/confirm-dialog").then(
+    (module) => module.ConfirmDialog,
+    (error: unknown) => {
+      questionLoad = null;
+      throw error;
+    },
+  );
+  return questionLoad;
+}
+
+/** What a form holds an answer in: a drawer with one of these is a form. */
+const ANSWERS =
+  'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [aria-pressed]';
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -39,21 +71,33 @@ function useDrawer() {
   return context;
 }
 
+/** The words of the question a `dirty` drawer asks before it closes. */
+type DrawerDiscard = Partial<
+  Pick<ConfirmOptions, "title" | "description" | "confirmLabel" | "cancelLabel">
+>;
+
 /**
- * `Drawer` — the root. A `left` or `right` drawer is a side drawer (OVL-33, L26): inset 12px off the
- * frame, sized by `DrawerContent`'s `size`, a sticky header with a close ×, its own scrolling
- * `DrawerBody` and a sticky footer; below 640px it becomes a bottom drawer with a grab handle. The
- * form is chosen when it opens and held until it closes, so resizing never closes it or resets it.
+ * `Drawer` — the root, and the one overlay for forms and record editing. A `left` or `right` drawer
+ * is a side drawer (OVL-33): inset 12px off the frame, sized by `DrawerContent`'s `size`, a sticky
+ * header with a close ×, its own scrolling `DrawerBody` and a sticky footer; below 640px it becomes
+ * a bottom drawer with a grab handle. The form is chosen when it opens and held until it closes, so
+ * resizing never closes it or resets it.
+ *
+ * Pass `dirty` while there are unsaved changes: Escape, a press outside, a swipe, the × and any
+ * `DrawerClose` then ask "Discard changes?" first, and `onOpenChange` hears only a real close.
+ * Closing it yourself (`open={false}` after a save) never asks, so make Cancel a `DrawerClose`.
+ * A form that never says `dirty` closes on a swipe only from its handle or its header: a pull that
+ * starts on its fields scrolls them, or does nothing.
  *
  * @example
- * <Drawer swipeDirection="right">
+ * <Drawer swipeDirection="right" open={open} onOpenChange={setOpen} dirty={dirty}>
  *   <DrawerTrigger render={<Button variant="outline" />}>Log activity</DrawerTrigger>
  *   <DrawerContent size="md">
  *     <DrawerHeader><DrawerTitle>Log activity</DrawerTitle></DrawerHeader>
- *     <DrawerBody>…</DrawerBody>
+ *     <DrawerBody>…fields…</DrawerBody>
  *     <DrawerFooter>
  *       <DrawerClose render={<Button variant="secondary" />}>Cancel</DrawerClose>
- *       <Button>Log</Button>
+ *       <Button onClick={save}>Log</Button>
  *     </DrawerFooter>
  *   </DrawerContent>
  * </Drawer>
@@ -61,15 +105,32 @@ function useDrawer() {
 function Drawer({
   flush = false,
   modal = true,
-  showSwipeHandle = false,
+  showSwipeHandle,
   snapPoints,
   swipeDirection = "down",
   defaultOpen = false,
+  dirty,
+  discard,
+  actionsRef,
   onOpenChange,
+  children,
   ...props
 }: DrawerPrimitive.Root.Props & {
   flush?: boolean;
+  /** The grab handle. On by default for a bottom drawer on a phone, off elsewhere. */
   showSwipeHandle?: boolean;
+  /**
+   * There are unsaved changes: every way of closing it from inside (Escape, outside press, swipe,
+   * the ×, a `DrawerClose`, Android's Back) asks before it closes. Pass `false` while there are
+   * none: a form that leaves it out can't be closed by a swipe on its content.
+   * @default undefined
+   */
+  dirty?: boolean;
+  /**
+   * The question's words, when "Discard changes?" doesn't say enough.
+   * @default { title: "Discard changes?", confirmLabel: "Discard", cancelLabel: "Keep editing" }
+   */
+  discard?: DrawerDiscard;
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const panel = swipeDirection === "left" || swipeDirection === "right";
@@ -94,9 +155,11 @@ function Drawer({
     (locked.phone !== viewportPhone || locked.measured !== measured)
   )
     setLocked({ phone: viewportPhone, measured });
-  const phone = panel && (open ? locked.phone : viewportPhone);
+  const phone =
+    (panel || swipeDirection === "down") &&
+    (open ? locked.phone : viewportPhone);
   const direction = phone ? "down" : swipeDirection;
-  const handle = showSwipeHandle || phone;
+  const handle = showSwipeHandle ?? phone;
   const contextValue = React.useMemo(
     () => ({
       flush,
@@ -106,9 +169,56 @@ function Drawer({
       phone,
       showSwipeHandle: handle,
       swipeDirection: direction,
+      unguarded: dirty === undefined && !hasSnapPoints,
     }),
-    [flush, hasSnapPoints, modal, panel, phone, handle, direction],
+    [flush, hasSnapPoints, modal, panel, phone, handle, direction, dirty],
   );
+
+  // The dirty guard: a close asked for from inside is held while the question is open. It drops by
+  // itself once there is nothing left to lose (the save landed) or the host closed the drawer.
+  const ownActionsRef = React.useRef<DrawerPrimitive.Root.Actions | null>(null);
+  const actions = actionsRef ?? ownActionsRef;
+  const [asking, setAsking] = React.useState(false);
+  if (asking && !(open && dirty)) setAsking(false);
+  const [Question, setQuestion] = React.useState<Awaited<
+    ReturnType<typeof loadQuestion>
+  > | null>(null);
+  // Loaded as the first change is made, so it is there by the time a close asks. If it can't load,
+  // the drawer simply stays open, and the next close tries again.
+  const prepare = React.useCallback(() => {
+    loadQuestion().then(
+      (component) => setQuestion(() => component),
+      () => setAsking(false),
+    );
+  }, []);
+  const guarded = open && dirty === true;
+  React.useEffect(() => {
+    if (guarded) prepare();
+  }, [guarded, prepare]);
+  // Android's Back: with the question open the drawer holds no close watcher (it isn't the topmost
+  // layer) and a dialog never has one, so Back would leave the page. It answers "Keep editing".
+  React.useEffect(() => {
+    const Watcher = (
+      window as { CloseWatcher?: new () => EventTarget & { destroy(): void } }
+    ).CloseWatcher;
+    if (!asking || !Watcher || !/android/i.test(navigator.userAgent)) return;
+    const watcher = new Watcher();
+    watcher.addEventListener("close", () => setAsking(false));
+    return () => watcher.destroy();
+  }, [asking]);
+  const guard = Question ? (
+    <Question
+      open={asking}
+      onOpenChange={setAsking}
+      verb="Discard"
+      title="Discard changes?"
+      description="What you changed here will be lost."
+      cancelLabel="Keep editing"
+      {...discard}
+      destructive
+      onConfirm={() => actions.current?.close()}
+    />
+  ) : null;
 
   return (
     <DrawerContext.Provider value={contextValue}>
@@ -118,12 +228,36 @@ function Drawer({
         snapPoints={snapPoints}
         swipeDirection={direction}
         defaultOpen={defaultOpen}
+        actionsRef={actions}
         onOpenChange={(next, details) => {
-          setOpenState(next);
+          // `imperative-action` is the host's own decision, and how "Discard" closes it.
+          if (!next && dirty && details.reason !== "imperative-action") {
+            details.cancel();
+            if (details.isCanceled) {
+              setAsking(true);
+              if (!Question) prepare();
+              return;
+            }
+          }
           onOpenChange?.(next, details);
+          if (!details.isCanceled) setOpenState(next);
         }}
         {...props}
-      />
+      >
+        {typeof children === "function" ? (
+          (payload) => (
+            <>
+              {children(payload)}
+              {guard}
+            </>
+          )
+        ) : (
+          <>
+            {children}
+            {guard}
+          </>
+        )}
+      </DrawerPrimitive.Root>
     </DrawerContext.Provider>
   );
 }
@@ -155,7 +289,7 @@ function DrawerOverlay({
       data-slot="drawer-overlay"
       data-reduced-motion="fade"
       className={cn(
-        "fixed inset-0 z-50 min-h-dvh bg-black/20 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-layout ease-enter data-ending-style:ease-exit select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-state-exit data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 dark:bg-black/50 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 min-h-dvh bg-black/20 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-panel ease-enter data-ending-style:ease-exit select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-panel-exit data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 dark:bg-black/50 supports-[-webkit-touch-callout:none]:absolute",
         className,
       )}
       {...props}
@@ -181,8 +315,8 @@ function DrawerSwipeHandle({
 }
 
 /**
- * Where focus lands when a side drawer opens: the first field or control in it, never the close ×,
- * else the popup itself, so opening it never lights up the × (FOC-13). The same rule as Sheet's.
+ * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
+ * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
  */
 function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
   if (!popup) return true;
@@ -204,11 +338,12 @@ function DrawerContent({
   ...props
 }: DrawerPrimitive.Popup.Props & {
   /**
-   * A side drawer's width (OVL-33): `sm` 24rem, `md` 32rem, `lg` 40rem, never wider than the window
-   * less its inset. Top and bottom drawers ignore it.
+   * A side drawer's width (OVL-33): `sm` 24rem, `md` 32rem, `lg` 40rem, `xl` 64rem (two
+   * columns: a comparison, a history), never wider than the window less its inset. Top and bottom
+   * drawers ignore it.
    * @default "md"
    */
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   /**
    * The close × at the header's end. On by default for a side drawer (and its phone form), off for
    * a top or bottom drawer.
@@ -224,6 +359,7 @@ function DrawerContent({
     panel,
     showSwipeHandle,
     swipeDirection,
+    unguarded,
   } = useDrawer();
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
@@ -243,102 +379,121 @@ function DrawerContent({
       {modal === true && (
         <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
       )}
-      <DrawerPrimitive.Viewport
-        data-slot="drawer-viewport"
-        data-modal={modal}
-        className="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto in-data-desktop-titlebar:has-data-[swipe-direction=up]:[clip-path:inset(var(--shell-globalbar-height)_0_0_0)]"
-      >
-        <DrawerPrimitive.Popup
-          ref={mergedRef}
-          initialFocus={
-            panel ? () => initialFocusTarget(nodeRef.current) : undefined
-          }
-          data-slot="drawer-popup"
-          data-reduced-motion="fade"
-          data-swipe-axis={swipeAxis}
-          data-snap-points={hasSnapPoints ? "" : undefined}
-          data-flush={flush ? "" : undefined}
-          data-panel={panel ? "" : undefined}
-          data-size={size}
-          className={cn(
-            // Base.
-            "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm wrap-break-word text-popover-foreground transition-[transform,height,opacity,filter] duration-layout ease-enter will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
-            // Inset (OVL-21): floats off every viewport edge, fully rounded and bordered; `flush` is upstream's edge-to-edge sheet.
-            flush
-              ? "data-[swipe-direction=down]:rounded-t-overlay data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-overlay data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-overlay data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-overlay data-[swipe-direction=up]:border-b"
-              : "rounded-overlay border border-popover-border shadow-lg [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] data-[swipe-axis=x]:[--drawer-inset:--spacing(3)]",
-            // Nested.
-            "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            // Bleed.
-            "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:end-full data-[swipe-direction=right]:after:start-full data-[swipe-direction=up]:after:bottom-full",
-            // Sizing.
-            "[--drawer-content-height:var(--drawer-height,auto)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-axis=y]:data-snap-points:[--drawer-content-height:100dvh]",
-            // OVL-33: a side drawer is `size` wide, never wider than the window less its inset.
-            "data-[swipe-axis=x]:[--drawer-content-width:min(var(--drawer-size),calc(100vw-2*var(--drawer-inset,0px)))] data-[size=sm]:[--drawer-size:24rem] data-[size=md]:[--drawer-size:32rem] data-[size=lg]:[--drawer-size:40rem]",
-            // Stack.
-            "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
-            // Transitions.
-            "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-state-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-state-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-state-exit",
-            // Axis: y.
-            "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
-            // Axis: x.
-            "data-[swipe-axis=x]:inset-y-0 data-[swipe-axis=x]:flex-row",
-            // LAY-24: in the desktop app a side or top drawer starts below the window's title row; a
-            // top drawer's viewport is also clipped there, so its bleed, snap points and swipe never
-            // paint over the row (the backdrop sits outside the viewport and still covers it).
-            "in-data-desktop-titlebar:data-[swipe-axis=x]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[swipe-direction=up]:top-(--shell-globalbar-height)",
-            // Direction: down.
-            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
-            // Direction: up.
-            "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
-            // Direction: left.
-            "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
-            // Direction: right.
-            "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
-            className,
-          )}
-          {...props}
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        <DrawerPrimitive.Viewport
+          data-slot="drawer-viewport"
+          data-modal={modal}
+          className="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto in-data-desktop-titlebar:has-data-[swipe-direction=up]:[clip-path:inset(var(--shell-globalbar-height)_0_0_0)]"
         >
-          {showSwipeHandle && <DrawerSwipeHandle />}
-          <DrawerPrimitive.Content
-            data-slot="drawer-content"
-            data-close-button={closeButton ? "" : undefined}
+          <DrawerPrimitive.Popup
+            ref={mergedRef}
+            initialFocus={
+              closeButton || panel
+                ? () => initialFocusTarget(nodeRef.current)
+                : undefined
+            }
+            data-slot="drawer-popup"
+            data-reduced-motion="fade"
+            data-swipe-axis={swipeAxis}
+            data-snap-points={hasSnapPoints ? "" : undefined}
+            data-flush={flush ? "" : undefined}
+            data-panel={panel ? "" : undefined}
+            data-size={size}
             className={cn(
-              "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-state ease-standard select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
+              // Base.
+              "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm wrap-break-word text-popover-foreground transition-[transform,height,opacity] duration-panel ease-spring-sheet will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
+              // Inset (OVL-21): floats off every viewport edge, fully rounded and bordered; `flush` is upstream's edge-to-edge sheet.
+              flush
+                ? "data-[swipe-direction=down]:rounded-t-overlay data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-overlay data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-overlay data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-overlay data-[swipe-direction=up]:border-b"
+                : "rounded-overlay border border-popover-border shadow-lg [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] data-[swipe-axis=x]:[--drawer-inset:--spacing(3)]",
+              // Nested.
+              "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
+              // Bleed.
+              "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:end-full data-[swipe-direction=right]:after:start-full data-[swipe-direction=up]:after:bottom-full",
+              // Sizing.
+              "[--drawer-content-height:var(--drawer-height,auto)] data-[swipe-axis=y]:[--drawer-content-max-height:min(calc(100dvh-6rem),calc(100dvh-var(--drawer-keyboard-inset,0px)-3rem))] data-[swipe-axis=y]:data-snap-points:[--drawer-content-height:100dvh]",
+              // OVL-33: a side drawer is `size` wide, never wider than the window less its inset.
+              "data-[swipe-axis=x]:[--drawer-content-width:min(var(--drawer-size),calc(100vw-2*var(--drawer-inset,0px)))] data-[size=sm]:[--drawer-size:24rem] data-[size=md]:[--drawer-size:32rem] data-[size=lg]:[--drawer-size:40rem] data-[size=xl]:[--drawer-size:64rem]",
+              // Stack.
+              "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
+              // Transitions.
+              "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-panel-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-panel-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-panel-exit",
+              // Axis: y.
+              "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
+              // The phone keyboard (`VirtualKeyboardProvider` measures it): the drawer sits on it, so its
+              // body scrolls the field being typed in into view and its footer stays in reach.
+              "data-[swipe-axis=x]:bottom-(--drawer-keyboard-inset,0px) data-[swipe-direction=down]:not-data-snap-points:bottom-(--drawer-keyboard-inset,0px)",
+              // Axis: x.
+              "data-[swipe-axis=x]:top-0 data-[swipe-axis=x]:flex-row",
+              // LAY-24: in the desktop app a side or top drawer starts below the window's title row; a
+              // top drawer's viewport is also clipped there, so its bleed, snap points and swipe never
+              // paint over the row (the backdrop sits outside the viewport and still covers it).
+              "in-data-desktop-titlebar:data-[swipe-axis=x]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[swipe-direction=up]:top-(--shell-globalbar-height)",
+              // Direction: down.
+              "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
+              // Direction: up.
+              "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
+              // Direction: left.
+              "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
+              // Direction: right.
+              "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
+              className,
             )}
+            {...props}
           >
-            {children}
-            {closeButton && (
-              <DrawerPrimitive.Close
-                data-slot="drawer-dismiss"
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="absolute top-3 end-3 active:not-aria-[haspopup]:translate-y-0"
-                  />
-                }
-              >
-                <XIcon />
-                <span className="sr-only">{closeLabel}</span>
-              </DrawerPrimitive.Close>
-            )}
-          </DrawerPrimitive.Content>
-        </DrawerPrimitive.Popup>
-      </DrawerPrimitive.Viewport>
+            {showSwipeHandle && <DrawerSwipeHandle />}
+            <DrawerPrimitive.Content
+              data-slot="drawer-content"
+              data-close-button={closeButton ? "" : undefined}
+              // Decided as the finger lands, before the drawer reads the mark.
+              onTouchStartCapture={(event) =>
+                event.currentTarget.toggleAttribute(
+                  "data-base-ui-swipe-ignore",
+                  unguarded &&
+                    !(event.target as Element).closest(
+                      '[data-slot="drawer-header"]',
+                    ) &&
+                    event.currentTarget.querySelector(ANSWERS) !== null,
+                )
+              }
+              className={cn(
+                "relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-state ease-standard select-text group-data-[swipe-axis=y]/drawer-popup:group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
+              )}
+            >
+              {children}
+              {closeButton && (
+                <DrawerPrimitive.Close
+                  data-slot="drawer-dismiss"
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="absolute top-3 end-3 active:not-aria-[haspopup]:translate-y-0"
+                    />
+                  }
+                >
+                  <XIcon />
+                  <span className="sr-only">{closeLabel}</span>
+                </DrawerPrimitive.Close>
+              )}
+            </DrawerPrimitive.Content>
+          </DrawerPrimitive.Popup>
+        </DrawerPrimitive.Viewport>
+      </DrawerPrimitive.VirtualKeyboardProvider>
     </DrawerPortal>
   );
 }
 
 function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
-  const panel = React.useContext(DrawerContext)?.panel ?? false;
+  const context = React.useContext(DrawerContext);
   return (
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 in-data-close-button:pe-12",
-        // OVL-33: a side drawer's header starts at the edge in both forms and sits 12px over its body.
-        panel
+        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 has-data-[slot=drawer-action]:grid has-data-[slot=drawer-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=drawer-action]:gap-x-4 in-data-close-button:not-has-data-[slot=drawer-action]:pe-12",
+        // OVL-33: a side drawer's header, and any bottom drawer's on a phone, starts at the edge
+        // and sits 12px over its body.
+        context?.panel || context?.phone
           ? "pb-3 text-start"
           : "group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
         className,
@@ -349,19 +504,67 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * `DrawerBody` — the scrolling middle of a drawer, between a sticky header and a sticky footer
- * (OVL-33): it takes the room left over and scrolls inside, and each edge fades while there is more
- * past it (`scroll-fade-y`, LAY-28 and MOT-17).
+ * `DrawerAction` — the header's action at the end of the title, clear of the close ×: a ⋯ menu, a
+ * "Duplicate". The drawer's one primary action stays in `DrawerFooter`.
  *
  * @example
- * <DrawerBody className="flex flex-col gap-4">…fields…</DrawerBody>
+ * <DrawerHeader>
+ *   <DrawerTitle>Colour</DrawerTitle>
+ *   <DrawerAction><Button variant="ghost" size="icon-sm" aria-label="More"><EllipsisIcon /></Button></DrawerAction>
+ * </DrawerHeader>
  */
-function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
+      data-slot="drawer-action"
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** LAY-34: the body stacks in a column, 16px apart unless `gap` says otherwise. */
+const BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
+
+/**
+ * `DrawerBody` — the scrolling middle of a drawer, between a sticky header and a sticky footer
+ * (OVL-33): a column 16px apart that takes the room left over and scrolls inside, never the page
+ * behind it. Each edge fades while there is more past it (`scroll-fade-y`, LAY-28 and MOT-17), and
+ * a body of plain text that overflows is a tab stop, so a keyboard can scroll it (API-21).
+ *
+ * @example
+ * <DrawerBody gap={6}>…fields…</DrawerBody>
+ */
+function DrawerBody({
+  className,
+  ref,
+  tabIndex,
+  gap = 4,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** The space between the children, in spacing steps. @default 4 */
+  gap?: keyof typeof BODY_GAP;
+}) {
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const tabStop = useScrollTabStop(node);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
+  return (
+    <div
+      ref={mergedRef}
+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
       data-slot="drawer-body"
       className={cn(
-        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y",
+        "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y focus-visible:-outline-offset-2",
+        BODY_GAP[gap],
         className,
       )}
       {...props}
@@ -377,12 +580,13 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
         // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-        // (OVL-31); its phone form is the phone sheet's (L14), stacked in source order: Cancel a
-        // quiet line on top, the action a full-width button last, clear of the home indicator.
-        context?.panel &&
-          (context.phone
-            ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
-            : "flex-row flex-wrap items-center justify-end pt-3"),
+        // (OVL-31). On a phone every bottom drawer's is the same (L14), stacked in source order:
+        // Cancel a quiet line on top, the action a full-width button last, clear of the home
+        // indicator.
+        context?.phone
+          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
+          : context?.panel &&
+              "flex-row flex-wrap items-center justify-end pt-3",
         className,
       )}
       {...props}
@@ -416,8 +620,102 @@ function DrawerDescription({
   );
 }
 
+/** Props accepted by `DrawerSection`. */
+interface DrawerSectionProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /** The section's title; with it, the shared `SectionHeader` (`sm`, an `h3`) names the section. */
+  title?: React.ReactNode;
+  /** How many the section holds, after the title in the muted ink. */
+  count?: React.ReactNode;
+  /** The section's action at the end of its title row. */
+  action?: React.ReactNode;
+}
+
+/**
+ * `DrawerSection` — one part of a drawer's body: with a `title`, its title row is the shared
+ * `SectionHeader` (title, `count`, `action` at the end) over its content, 8px apart (API-36). Space
+ * a body's sections with the body's own `gap`.
+ *
+ * @example
+ * <DrawerSection title="Open comments" action={<Button variant="ghost" size="xs">Resolve all</Button>}>
+ *   <DrawerSectionDescription>No open comments.</DrawerSectionDescription>
+ * </DrawerSection>
+ */
+function DrawerSection({
+  title,
+  count,
+  action,
+  className,
+  children,
+  ...props
+}: DrawerSectionProps) {
+  const id = React.useId();
+  return (
+    <section
+      data-slot="drawer-section"
+      aria-labelledby={title == null ? undefined : id}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
+      {...props}
+    >
+      {title == null ? null : (
+        <SectionHeader
+          size="sm"
+          headingLevel="h3"
+          titleId={id}
+          title={title}
+          count={count}
+          action={action}
+        />
+      )}
+      {children}
+    </section>
+  );
+}
+
+/**
+ * `DrawerSectionLabel` — a quiet group label over a list ("Earlier"): 12px medium, muted — a
+ * heading for a run of rows rather than a section of its own.
+ *
+ * @example
+ * <DrawerSectionLabel>Earlier</DrawerSectionLabel>
+ */
+function DrawerSectionLabel({
+  className,
+  ...props
+}: React.ComponentProps<"h3">) {
+  return (
+    <h3
+      data-slot="drawer-section-label"
+      className={cn("text-xs font-medium text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * `DrawerSectionDescription` — a section's line of muted text: its state, an empty note.
+ *
+ * @example
+ * <DrawerSectionDescription>No open comments.</DrawerSectionDescription>
+ */
+function DrawerSectionDescription({
+  className,
+  ...props
+}: React.ComponentProps<"p">) {
+  return (
+    <p
+      data-slot="drawer-section-description"
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
 export {
   Drawer,
+  type DrawerDiscard,
   DrawerPortal,
   DrawerOverlay,
   DrawerSwipeHandle,
@@ -425,8 +723,13 @@ export {
   DrawerClose,
   DrawerContent,
   DrawerHeader,
+  DrawerAction,
   DrawerBody,
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  DrawerSection,
+  type DrawerSectionProps,
+  DrawerSectionLabel,
+  DrawerSectionDescription,
 };

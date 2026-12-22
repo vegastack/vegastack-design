@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 100495
-      sha256: "6e20f31308e4490e77feb2abaa30fcf060bdf46030323646af2e43c77a52b666"
+      bytes: 101072
+      sha256: "85f9eeaf67226dabcb123320dbd2974bb59ced6ab6e08cd6c574afa9f57b83f0"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44792
-      sha256: "ad6908d9e413bbd6c8396f35ed6cb627985b14008339f71093cfe1ceb37a1afe"
+      sha256: "0d6badf9763d6a27f9670100082759b28f2e2d1614b394148f7448a78710f466"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -331,6 +331,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "DS-3.7: a hand-drawn illustration drawing itself on, once (`Illustration`, `animate` draw). Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "DS-3.7: the same drawing erasing itself (`animate` erase); an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -783,15 +791,15 @@ themes:
     hero-a:
       type: "color"
       value: "oklch(0.6 0.16 256)"
-      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55% (38% in dark)."
+      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 42% (34% in dark), and it tints the base."
     hero-b:
       type: "color"
       value: "oklch(0.6 0.16 295)"
-      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45% (28% in dark), and it tints the base."
+      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 16% (14% in dark), a hint of lilac."
     hero-c:
       type: "color"
       value: "oklch(0.6 0.11 226)"
-      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40% (28% in dark)."
+      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 26% (24% in dark)."
     hero-conic-period:
       type: "duration"
       value: "14000ms"
@@ -806,14 +814,14 @@ themes:
       description: "DS-2.5: secondary text on a hero ground (= glass-ink-muted), gated 4.5:1 on every composed stop (contrast-check)."
     hero-lilac-a:
       type: "color"
-      value: "oklch(0.96 0.022 297.4)"
-      description: "DS-2.5: the lilac hero (`tone=lilac`)."
+      value: "oklch(0.843 0.084 295.2)"
+      description: "DS-2.5: the lilac hero (`tone=lilac`), its deepest stop on the field that leads."
     hero-lilac-b:
       type: "color"
       value: "oklch(0.906 0.049 295.6)"
     hero-lilac-c:
       type: "color"
-      value: "oklch(0.843 0.084 295.2)"
+      value: "oklch(0.96 0.022 297.4)"
     hero-period:
       type: "duration"
       value: "18000ms"
@@ -1784,6 +1792,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "DS-3.7: a hand-drawn illustration drawing itself on, once (`Illustration`, `animate` draw). Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "DS-3.7: the same drawing erasing itself (`animate` erase); an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -2230,13 +2246,13 @@ themes:
       value: "oklch(0.922 0 0)"
     hero-lilac-a:
       type: "color"
-      value: "oklch(0.252 0.05 292.6)"
+      value: "oklch(0.376 0.126 290.2)"
     hero-lilac-b:
       type: "color"
       value: "oklch(0.314 0.088 291.4)"
     hero-lilac-c:
       type: "color"
-      value: "oklch(0.376 0.126 290.2)"
+      value: "oklch(0.252 0.05 292.6)"
     hero-period:
       type: "duration"
       value: "18000ms"
@@ -3246,18 +3262,17 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   variants, with no `@tailwindcss/typography`. `MarkdownView` and `TextEdit` both wear it, so rendered
   rich text is identical in both. Because it is descendant-expressed, an element-level class on a
   child **loses** to it; restyle by composing the recipe, never by classing the rendered element.
-- **Document type scale** (TYP-20, MK 2026-10-14) — a page read as a document wears the
-  `proseDocument` overlay (`typeScale="document"` on `MarkdownView` and `TextEdit`): 14/24 text,
-  16/26 on a coarse pointer or a narrow window (where INT-13 already makes editing 16px, so reading
-  and editing never jump), 12px between paragraphs, `#` 24 · `##` 20 · `###` 16, inline code in the
-  body's ink, in `DocumentLayout`'s fixed 720px column (operator 17-11-2026, "Fix at 720 px": the
-  same width as prose pages and forms, centred in the room a side panel or the comment margin
-  leaves). Compact
-  prose stays the app's own 14px scale everywhere else.
+- **Document type scale** (TYP-20, MK 2026-10-14, amended 2026-12-22) — a page read as a document
+  wears the `proseDocument` overlay (`typeScale="document"` on `MarkdownView` and `TextEdit`): 16/28
+  text at every pointer and width (operator 18-12-2026, "Library: pages at 16/28 (phone 17/28)"), so
+  reading and editing never jump, 16px between paragraphs, `#` 22/30 · `##` 18/26 · `###` 16/24,
+  inline code in the body's ink, in `DocumentLayout`'s fixed 680px column (`max-w-document`, about
+  72 characters), centred in the room a side panel or the comment margin leaves. Compact prose stays
+  the app's own 14px scale everywhere else.
 - **Reading type scale** (TYP-20's reading overlay, operator 2026-11-10, "Agent chat, ground up") —
   long-form text an agent or an AI wrote, read beside the work (a chat answer, an Ask AI answer, a
-  generated summary), wears `proseReading` (`typeScale="reading"` on `MarkdownView`): the
-  document's body (14/24, 16/26 on a coarse pointer or a narrow window) under the compact headings,
+  generated summary), wears `proseReading` (`typeScale="reading"` on `MarkdownView`): a
+  body a step under a document's (14/24, 16/26 on a coarse pointer or a narrow window) with the compact headings,
   12px between paragraphs and lists, 4px between list items, quotes, tables and inline code at the
   body's size. A person's message beside it (`MessageBubble`) reads at the same metrics. Its sizes
   come from the type tokens (TYP-18). A citation is a numbered pill on the
@@ -3389,20 +3404,22 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (OVL-14). `DialogContent` takes a `size` prop — `sm`, `default` (upstream's `sm:max-w-sm`), `md`, `lg`,
   `xl`, `page` (a large sheet at most 1200px wide, the viewport less a 32px inset, fullscreen on a
   phone), `fullscreen` — reflected as `data-size`, the axis `AlertDialogContent` already carries; `CommandDialog`
-  and a side `SheetContent` take the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"`; a Sheet's Cancel may take the start edge with `data-slot="sheet-cancel"` (OVL-18). A panel's search is a sticky header row with no nested bordered
+  takes the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"` (OVL-18). A panel's search is a sticky header row with no nested bordered
   input, and it has exactly one owner, the `panel-search` shared-internal item (OVL-11). A searchable
   list's static actions ("Assign to me", "Unassign", "Clear") are a sticky footer of real options
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
   (OVL-20). A drawer floats inset by default — `--spacing(2)` off every viewport edge, every corner
-  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Every
-  side panel that opens over a page is a side Drawer (`swipeDirection="right"`, L26), not a side
-  Sheet: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`, a sticky
-  header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky Cancel-then-action
-  footer, and a bottom drawer with the handle below 640px; `FormDialog layout="drawer"` puts a form
-  in it (OVL-33). The
-  modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog,
-  Sheet and Drawer alike (OVL-25). Every portal
+  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Forms
+  and record editing open in a side Drawer (`swipeDirection="right"`), and so does every side panel
+  over a page: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`/`xl`,
+  a sticky header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky
+  Cancel-then-action footer, and a bottom drawer with the handle below 640px that sits on the phone
+  keyboard. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
+  `FormDialog` writes one for a plain form. A Dialog is for a short confirmation or choice, a menu or
+  Popover for a quick pick. `Sheet` is Drawer's deprecated old name (OVL-33). The
+  modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog
+  and Drawer alike (OVL-25). Every portal
   re-applies the theme scope so a popup opened from inside a scoped subtree paints in that scope
   (OVL-13); `verify-portal-theme-scope` discovers every Base UI portal host and requires its owner to
   attach the scope, so an added, missing or unscoped portal fails.
@@ -3803,7 +3820,7 @@ Library documents (titles and reading view) — not for AI text, greetings or em
 brief is `text-sm` body ink, Home's opening `text-base`, a tier-1 empty headline 18/600 sans, and
 `text-hero`, `text-opening` and `text-quote` are retired. Serif and Pixel are never controls,
 navigation, tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
-`w-panel` 20rem, `h-page-bar` 3rem.
+`max-w-document` 42.5rem (a Library page's text), `w-panel` 20rem, `h-page-bar` 3rem.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).
 Geist's own spec splits a COPY tier from a HEADING tier, and so does this system:
@@ -3855,10 +3872,10 @@ and its `.vs-marketing` selectors, the marketing tokens and every marketing lint
 One library: **lucide** (functional line icons), the lucide-animated mirrors for motion, and `thesvg`
 for brand glyphs — through `Icon` / `BrandIcon`. A brand named in a list or picker (a model
 provider, a coding tool, a connected app) is a `BrandLogo`, the way integrations pages show one
-(ICO-11): the provider's official mark from its own brand kit, unaltered, in its own colours and
-its kit's light or dark file, where the kit lets an app show it; else the provider's own site icon
-through the host's favicon route; else its first letter. Each mark's source and licence clause sit
-beside it, and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
+(ICO-11): the provider's official mark, unaltered, in its own colours and with its light or dark file,
+where its kit lets an app show it, loaded only where it is drawn; else the provider's own site icon
+through the host's favicon route; else its first letter. Each mark's source and licence clause open its
+own file (`registry/brand-marks/`), and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
 `size-3.5`, `size-4`) sitting on the control tier that carries them; never pass `size`/`width`/
 `height` to a lucide component. Stroke 1.5–2px, always `currentColor`, so an icon inherits text
 colour and every state. Never inline an ad-hoc `<svg>` as an icon, and never mix icon libraries.

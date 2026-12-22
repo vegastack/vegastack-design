@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.183.0 sha256-8y2Br6y1aD6mSPWcH0FIMvH5lBdYfOhFiWSMS/fTWt8=
+// @vegastack recent-strip@0.183.0 sha256-sVX2m89/Fok/t5jzMPOLCnmgVHCRx6U/Sm+JYR4/xYY=
 
 "use client";
 
@@ -50,33 +50,36 @@ export interface RecentStripProps extends Omit<
    */
   max?: number;
   /**
-   * The strip's heading — and the toggle's name when it is `collapsible`.
+   * The strip's heading.
    * @default "Recent"
    */
   label?: string;
   /**
-   * The heading element (`<h3 />` under an `h2` section). Its children are the label (or the
-   * toggle).
+   * The heading element (`<h3 />` under an `h2` section). Its children are the label.
    * @default <h2 />
    */
   headingRender?: React.ReactElement;
   /**
    * The heading becomes a toggle that folds the strip away to its heading row.
+   * @deprecated Recent is always open (design refresh, Library): leave it out.
    * @default false
    */
   collapsible?: boolean;
   /**
    * Whether a collapsible strip is open (controlled). Pair with `onOpenChange`.
+   * @deprecated Goes with `collapsible`.
    * @default undefined
    */
   open?: boolean;
   /**
    * Whether a collapsible strip starts open (uncontrolled).
+   * @deprecated Goes with `collapsible`.
    * @default true
    */
   defaultOpen?: boolean;
   /**
    * Called when the toggle opens or folds the strip — persist it to remember the choice.
+   * @deprecated Goes with `collapsible`.
    * @default undefined
    */
   onOpenChange?: (open: boolean) => void;
@@ -123,14 +126,13 @@ const ITEM_SHAPE =
  * of compact cards (icon tile · title · one meta line) that scrolls sideways with edge fades and,
  * on a fine pointer, ◂ ▸ buttons in their own column at its end (never over a card). On a narrow strip (under 28rem of its own width — a
  * phone) the cards become a single line of chips. The strip is one Tab stop: ←/→ move between
- * cards, Home/End jump to the ends. `collapsible` turns the heading into a toggle; `loading` shows
+ * cards, Home/End jump to the ends. `loading` shows
  * skeleton cards of the same shape; with no records the strip renders nothing, or `emptyState`.
  * Links are framework-agnostic through `linkRender`.
  *
  * @example
  * <RecentStrip
  *   label="Recent"
- *   collapsible
  *   linkRender={<Link href="" />}
  *   items={recents.map((r) => ({
  *     href: r.href,

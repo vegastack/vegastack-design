@@ -205,6 +205,7 @@ function FormInput({
  */
 export function responsiveDialogForm(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
   const domains = useRepeating<string>(
     [
       { id: "d1", primary: true, value: "abcinfra.com" },
@@ -228,6 +229,11 @@ export function responsiveDialogForm(): ReactNode {
       <FormDialog
         open={open}
         onOpenChange={setOpen}
+        dirty={
+          name !== "" ||
+          domains.items.some((item) => item.value !== "") ||
+          phones.items.some((item) => item.value.text !== "")
+        }
         title="New company"
         trigger={<Button />}
         triggerChildren={
@@ -243,6 +249,8 @@ export function responsiveDialogForm(): ReactNode {
           <FormInput
             label="Name"
             placeholder="Acme Corp"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
             required
             className="sm:col-span-2"
           />
@@ -301,45 +309,29 @@ export function responsiveDialogForm(): ReactNode {
   );
 }
 
-/**
- * The same form in the side drawer (`layout="drawer"`, OVL-33): inset on the right, the header and
- * footer sticky, the body its own scroll; a bottom drawer with a handle on a phone.
- */
-export function responsiveDialogFormDrawer(): ReactNode {
+/** One field and a decision, centred: `layout="dialog"`. */
+export function responsiveDialogFormCentred(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("Q3 plan");
   return (
     <Wrapper>
       <FormDialog
-        layout="drawer"
+        layout="dialog"
+        size="sm"
         open={open}
         onOpenChange={setOpen}
-        title="Edit company"
-        description="Brightline Hotels"
+        dirty={name !== "Q3 plan"}
+        title="Rename page"
         trigger={<Button variant="outline" />}
-        triggerChildren="Edit company"
-        submitLabel="Save"
+        triggerChildren="Rename page"
+        submitLabel="Rename"
         onSubmit={() => setOpen(false)}
       >
-        <FormDialogFields>
-          <FormInput
-            label="Name"
-            defaultValue="Brightline Hotels"
-            className="sm:col-span-2"
-          />
-          <FormSelect
-            label="Type"
-            items={COMPANY_TYPES}
-            defaultValue="customer"
-          />
-          <FormInput label="Industry" defaultValue="Hospitality" />
-        </FormDialogFields>
-        <FormDialogOptional label="Add address" title="Address">
-          <FormDialogFields>
-            <FormInput label="Address line 1" className="sm:col-span-2" />
-            <FormInput label="City" />
-            <FormSelect label="Country" items={COUNTRIES} defaultValue="IN" />
-          </FormDialogFields>
-        </FormDialogOptional>
+        <FormInput
+          label="Name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
       </FormDialog>
     </Wrapper>
   );
@@ -351,6 +343,7 @@ export function responsiveDialogFormDrawer(): ReactNode {
  */
 export function responsiveDialogFinalFocus(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
   const newButton = React.useRef<HTMLButtonElement>(null);
   return (
     <Wrapper>
@@ -362,13 +355,19 @@ export function responsiveDialogFinalFocus(): ReactNode {
         open={open}
         onOpenChange={setOpen}
         finalFocus={newButton}
+        dirty={name !== ""}
         title="New contact"
         size="sm"
         onSubmit={() => setOpen(false)}
       >
         <Field>
           <FieldLabel htmlFor="final-focus-name">Name</FieldLabel>
-          <Input id="final-focus-name" placeholder="Asha Rao" />
+          <Input
+            id="final-focus-name"
+            placeholder="Asha Rao"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
         </Field>
       </FormDialog>
     </Wrapper>

@@ -1,0 +1,50 @@
+---
+title: download-01
+description: The public download page — a moving hero led by the visitor's platform, every platform on two cards, a QR code and a link by email.
+audience: public
+registry: download-01
+preview: download01Demo
+---
+
+## What it is
+
+Where people get VegaStack. The hero names the visitor's platform with the page's one large button and
+a slice of the desktop app; the computer card and the phone card hold every other way in, on small
+buttons. Read the platform from the request, so the right button is there at the first paint. The
+desktop rows carry the version, what they need and their size; the phone apps carry none, because the
+stores show it. Signed-in people can email themselves the link (`EmailLink`, always to their own
+address); signed out, the phone card shows the short link instead. It replaces
+[`get-app-01`](/docs/blocks/get-app-01). It is a **block**: you pull it once with `shadcn add`, and
+then you own it.
+
+## Install
+
+```npm
+npx shadcn@latest add @vegastack/download-01
+```
+
+<RegistryInstallCallout />
+
+## Preview
+
+<ComponentPreview name="download01Demo" />
+
+### Signed out
+
+<ComponentPreview name="download01SignedOut" />
+
+## Files
+
+| File                                       | Registry type        | Target                                         |
+| ------------------------------------------ | -------------------- | ---------------------------------------------- |
+| `download-01/components/download-page.tsx` | `registry:component` | `app/download-01/components/download-page.tsx` |
+| `download-01/components/email-link.tsx`    | `registry:component` | `app/download-01/components/email-link.tsx`    |
+| `download-01/components/app-picture.tsx`   | `registry:component` | `app/download-01/components/app-picture.tsx`   |
+| `download-01/page.tsx`                     | `registry:page`      | `app/download-01/page.tsx`                     |
+
+## Do / Don't
+
+<DoDont
+  do="Keep one large button: the download for the platform the page is open on."
+  dont="Guess the platform in the browser, or offer an email send to someone signed out."
+/>

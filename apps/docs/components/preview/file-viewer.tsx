@@ -680,3 +680,20 @@ export function fileViewerDrawer(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `fill`: the file is the page, on a neutral ground with no border; the page gives it its room. */
+export function fileViewerFill(): ReactNode {
+  const [index, setIndex] = useState(0);
+  return (
+    <Wrapper className="flex h-[32rem] flex-col p-0">
+      <FileViewer
+        mode="page"
+        fill
+        items={IMAGES}
+        index={index}
+        onIndexChange={setIndex}
+        header={FILE_HEADER}
+      />
+    </Wrapper>
+  );
+}

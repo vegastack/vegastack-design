@@ -56,7 +56,7 @@ a React transition too, but the page just updates. Without `routeKey` there is n
 
 `base.css` handles `prefers-reduced-motion` once for every part (MOT-5): fades keep their duration;
 travel, scale, springs and smooth scroll stop. A part that enters and leaves by a CSS transition
-(Sheet, Drawer, a stacked Toast) sets `data-reduced-motion="fade"` on the moving element and
+(Drawer, a stacked Toast) sets `data-reduced-motion="fade"` on the moving element and
 multiplies its travel by `var(--motion-travel, 1)`, which `base.css` sets to 0. Where it only
 slides, its closed opacity is `var(--motion-travel, 1)` too, so it fades in place instead. Never
 add `motion-reduce:` utilities.

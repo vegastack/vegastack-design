@@ -207,7 +207,6 @@ const EXPORT_NAME_ALLOW = new Map([
   ["chat-subagents", "renamed to helpers in DS-2.9; retires in R2 (DS-3.11)"],
   ["chat-user-bubble", "DS-2.30 retires it"],
   ["chat-work-log", "renamed to work-log in DS-2.9; retires in R2 (DS-3.11)"],
-  ["comments", "family module"],
   ["data-cells", "renamed to number-cells in DS-2.9; retires in R2 (DS-3.11)"],
   ["data-table-parts", "family module (DS-2.9 keeps it)"],
   ["document-layout-tools", "family module of document-layout"],

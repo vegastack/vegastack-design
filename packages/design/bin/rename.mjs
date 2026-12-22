@@ -114,9 +114,15 @@ export function compileMap(map) {
   const manual = new Map(Object.entries(map.manual ?? {}));
   const touched = new Set([
     ...modules.keys(),
-    ...[...exportsMap.keys()].map((k) => k.split("#")[0]),
+    ...[...exportsMap.keys(), ...Object.keys(map.attrs ?? {})].map(
+      (k) => k.split("#")[0],
+    ),
   ]);
-  return { modules, exports: exportsMap, jsx, manual, touched, map };
+  // `module#export` → { prop: rule }: a prop whose values change (`values`), that moves to the root it
+  // renders inside (`root`, renamed `as`), or that goes (`drop`, with the reason),
+  // or one whose default changed (`add` where the props match `when`, else a line saying `otherwise`).
+  const attrs = new Map(Object.entries(map.attrs ?? {}));
+  return { modules, exports: exportsMap, jsx, attrs, manual, touched, map };
 }
 
 /** Where `old#name` goes: [module, export], or null when it stays. */
@@ -531,6 +537,12 @@ export function rewriteCode(ts, text, file, compiled, ui) {
   const bound = (n) => declared.has(n) || imported.has(n);
   const renames = new Map(); // local name → new local name
   const jsxBySymbol = new Map(); // binding symbol → props the map adds where it renders
+  const partBySymbol = new Map(); // binding symbol → `module#export`, for the map's prop rules
+  const attrRoots = new Set(
+    [...compiled.attrs.values()].flatMap((rules) =>
+      Object.values(rules).flatMap((rule) => rule.root ?? []),
+    ),
+  );
   const bindings = []; // module objects: namespace imports and dynamic imports
   let checker;
   const symbolOf = (id) =>
@@ -636,6 +648,11 @@ export function rewriteCode(ts, text, file, compiled, ui) {
         const jsxProps = compiled.jsx.get(`${mod}#${importedName}`);
         const s = jsxProps && symbolOf(el.name);
         if (s) jsxBySymbol.set(s, jsxProps);
+        const part = `${mod}#${importedName}`;
+        if (compiled.attrs.has(part) || attrRoots.has(part)) {
+          const sym = symbolOf(el.name);
+          if (sym) partBySymbol.set(sym, part);
+        }
         if (!groups.has(toMod)) groups.set(toMod, []);
         groups.get(toMod).push(piece);
       }
@@ -1049,6 +1066,155 @@ export function rewriteCode(ts, text, file, compiled, ui) {
     );
   }
 
+  // Props the map changes, by resolved binding: values remapped in place, a prop moved to the root
+  // the part renders inside. A value or a root the codemod can't read is listed, never guessed.
+  if (partBySymbol.size) {
+    const partOf = (el) =>
+      ts.isIdentifier(el.tagName)
+        ? partBySymbol.get(symbolOf(el.tagName))
+        : undefined;
+    const isTag = (n) =>
+      ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n);
+    const literals = (attr) => {
+      const v = attr.initializer;
+      if (v && ts.isStringLiteral(v)) return [v];
+      const e = v && ts.isJsxExpression(v) ? v.expression : null;
+      if (e && ts.isStringLiteral(e)) return [e];
+      if (
+        e &&
+        ts.isConditionalExpression(e) &&
+        ts.isStringLiteral(e.whenTrue) &&
+        ts.isStringLiteral(e.whenFalse)
+      )
+        return [e.whenTrue, e.whenFalse];
+      return null;
+    };
+    const attrOf = (el, name) =>
+      el.attributes.properties.find(
+        (a) => ts.isJsxAttribute(a) && a.name.getText(sf) === name,
+      );
+    const cut = (attr) => {
+      let start = attr.getStart(sf);
+      while (/\s/u.test(text[start - 1])) start--;
+      edit(start, attr.getEnd(), "");
+    };
+    const add = (el, name, value) =>
+      edit(el.tagName.getEnd(), el.tagName.getEnd(), ` ${name}="${value}"`);
+    const usesOf = (sym) => {
+      let uses = 0;
+      const count = (n) => {
+        if (ts.isIdentifier(n) && n.text === sym.name && symbolOf(n) === sym)
+          uses++;
+        ts.forEachChild(n, count);
+      };
+      count(sf);
+      return uses;
+    };
+    const roots = new Map(); // root tag → its rule, for the ones no part reported to
+    const reported = new Set();
+    const applyRules = (el, part) => {
+      let sideways = true;
+      for (const [name, rule] of Object.entries(compiled.attrs.get(part))) {
+        const attr = attrOf(el, name);
+        if (rule.add) {
+          // A default that changed: keep the old one where the props say so, list the rest.
+          if (attr) continue;
+          const kept = Object.entries(rule.when).every(([prop, value]) => {
+            const given = attrOf(el, prop);
+            const found = given && literals(given);
+            return found?.length === 1 && found[0].text === value;
+          });
+          if (kept) {
+            add(el, name, rule.add);
+            changes.push(`${name}="${rule.add}" kept`);
+          } else
+            warnings.push(
+              `${at(el)}: <${el.tagName.getText(sf)}> ${rule.otherwise}`,
+            );
+          continue;
+        }
+        if (rule.drop) {
+          if (!attr) continue;
+          cut(attr);
+          warnings.push(`${at(attr)}: ${name} is gone (${rule.drop})`);
+          continue;
+        }
+        const found = attr ? literals(attr) : [];
+        if (!found || found.some((l) => !(l.text in rule.values))) {
+          warnings.push(
+            `${at(attr)}: ${name} has a value the codemod can't read; move it to ${rule.as ?? name} by hand`,
+          );
+          continue;
+        }
+        if (!rule.root) {
+          if (!attr) {
+            const value = rule.values[rule.default];
+            if (sideways) add(el, name, value);
+          } else
+            for (const l of found)
+              if (rule.values[l.text] !== l.text)
+                edit(
+                  l.getStart(sf),
+                  l.getEnd(),
+                  `${quote(l)}${rule.values[l.text]}${quote(l)}`,
+                );
+          continue;
+        }
+        // `phone ? "bottom" : "right"`: a side drawer already is a bottom drawer on a phone
+        const values = found.length ? found.map((l) => l.text) : [rule.default];
+        const value =
+          values.find((v) => v === "right" || v === "left") ?? values[0];
+        sideways = value === "right" || value === "left";
+        let up = el.parent;
+        while (
+          up &&
+          !(
+            ts.isJsxElement(up) &&
+            up.openingElement !== el &&
+            partOf(up.openingElement) === rule.root
+          )
+        )
+          up = up.parent;
+        if (up) {
+          if (!reported.has(up.openingElement))
+            add(up.openingElement, rule.as, rule.values[value]);
+          reported.add(up.openingElement);
+        } else if (value !== rule.default)
+          warnings.push(
+            `${at(el)}: ${name}="${value}" belongs on the root as ${rule.as}="${rule.values[value]}", which renders elsewhere; add it by hand`,
+          );
+        if (attr) {
+          cut(attr);
+          // the condition's variable may have been for this prop alone
+          const cond = attr.initializer?.expression?.condition;
+          const sym = cond && ts.isIdentifier(cond) && symbolOf(cond);
+          if (sym && usesOf(sym) === 2)
+            warnings.push(
+              `${at(attr)}: ${cond.text} was only for ${name}; delete it`,
+            );
+        }
+        // A side drawer has its close × by default; an edge one has to ask for it.
+        if (!sideways && !attrOf(el, "showCloseButton"))
+          edit(el.tagName.getEnd(), el.tagName.getEnd(), " showCloseButton");
+        changes.push(`${name} → ${rule.as} on the root`);
+      }
+    };
+    const visitTags = (node) => {
+      if (isTag(node)) {
+        const part = partOf(node);
+        if (part && compiled.attrs.has(part)) applyRules(node, part);
+        else if (part && attrRoots.has(part))
+          for (const rules of compiled.attrs.values())
+            for (const rule of Object.values(rules))
+              if (rule.root === part) roots.set(node, rule);
+      }
+      ts.forEachChild(node, visitTags);
+    };
+    visitTags(sf);
+    for (const [el, rule] of roots)
+      if (!reported.has(el)) add(el, rule.as, rule.values[rule.default]);
+  }
+
   // References to renamed import bindings, and JSX props the map adds (by resolved binding).
   if (renames.size || jsxBySymbol.size) {
     const refs = (node) => {
@@ -1128,7 +1294,18 @@ export function textRules(map) {
         what: `class ${from}`,
       });
   }
-  for (const [from, to] of Object.entries(map.slots ?? {}))
+  for (const [from, to] of Object.entries(map.slots ?? {})) {
+    // { drop }: the slot is gone, so the attribute goes, the element keeps its own slot, and what the
+    // slot did is said at each place it stood: a removal alone would move the element in silence
+    if (typeof to !== "string") {
+      rules.push({
+        re: new RegExp(`\\s+data-slot=(["'])${esc(from)}\\1`, "gu"),
+        to: "",
+        warn: `data-slot="${from}" is gone (${to.drop})`,
+        what: `data-slot ${from}`,
+      });
+      continue;
+    }
     // a data-slot value or selector naming the part or one of its sub-slots: data-slot="old-…"
     rules.push({
       re: new RegExp(
@@ -1138,19 +1315,30 @@ export function textRules(map) {
       to,
       what: `data-slot ${from}`,
     });
+  }
   return rules;
 }
 
 export function rewriteText(text, rules) {
   let out = text;
   const changes = [];
+  const warnings = [];
   for (const r of rules) {
     r.re.lastIndex = 0;
+    if (r.warn)
+      for (const m of out.matchAll(r.re)) {
+        // the attribute's own line: the match starts at the space before it
+        const end = m.index + m[0].length;
+        warnings.push({
+          line: out.slice(0, end).split("\n").length,
+          message: r.warn,
+        });
+      }
     const next = out.replace(r.re, r.to);
-    if (next !== out) changes.push(`${r.what} → ${r.to}`);
+    if (next !== out) changes.push(`${r.what} → ${r.to || "removed"}`);
     out = next;
   }
-  return { text: out, changes };
+  return { text: out, changes, warnings };
 }
 
 // ── Entry ───────────────────────────────────────────────────────────────────────────────────────
@@ -1190,6 +1378,7 @@ export function run(opts) {
     const t = rewriteText(out, rules);
     out = t.text;
     changes.push(...t.changes);
+    warnings.push(...t.warnings.map((w) => `${file}:${w.line}: ${w.message}`));
     if (out !== text)
       results.push({ file, text: out, changes: [...new Set(changes)] });
   }

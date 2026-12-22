@@ -1,9 +1,12 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { expect, test, vi } from "vitest";
+// The real compiled CSS: a swipe hit-tests the popup, which without it sits under Base UI's backdrop.
+import "../../test/stacking.css";
 import {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -12,6 +15,13 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
+import { SortableList } from "./sortable-list";
 
 /** Snap points: a compact peek, a half sheet, and the full-height point (`1`). */
 const SNAP_POINTS = ["10rem", "20rem", 1] as const;
@@ -58,13 +68,7 @@ const openDrawer = async (screen: {
   await expect.poll(popup).not.toBeNull();
 };
 
-/**
- * Fire a native click on a control that lives INSIDE the portal.
- *
- * A trusted Playwright click cannot reach one in this lane: no CSS is compiled, so Base UI's
- * `data-base-ui-inert` backdrop has no stacking context to sit behind and covers the popup, and
- * Playwright refuses to click through it. The same pattern is what `dialog.test.tsx` uses.
- */
+/** A native click on a control inside the portal, by selector. */
 function clickInPortal(selector: string) {
   const element = document.querySelector<HTMLElement>(selector);
   expect(
@@ -181,3 +185,377 @@ test.each([false, "trap-focus"] as const)(
     }
   },
 );
+
+// ── forms (OVL-33): typed input is never lost silently, and focus comes back ─────────────────────
+
+const question = () =>
+  document.querySelector<HTMLElement>('[data-slot="confirm-dialog"]');
+const pressInQuestion = (name: string) =>
+  Array.from(question()!.querySelectorAll("button"))
+    .find((button) => button.textContent === name)!
+    .click();
+const field = () =>
+  document.querySelector<HTMLInputElement>('[data-testid="name"]');
+
+function FormDrawer({
+  heard,
+  controlled = false,
+  children,
+}: {
+  heard?: (open: boolean) => void;
+  controlled?: boolean;
+  children?: React.ReactNode;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  return (
+    <Drawer
+      swipeDirection="right"
+      dirty={name !== ""}
+      open={controlled ? open : undefined}
+      onOpenChange={(next) => {
+        heard?.(next);
+        setOpen(next);
+        if (!next) setName("");
+      }}
+    >
+      <DrawerTrigger>Open Drawer</DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>New company</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <input
+            data-testid="name"
+            aria-label="Name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          {children}
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose>Cancel</DrawerClose>
+          <button
+            type="button"
+            data-testid="save"
+            onClick={() => setOpen(false)}
+          >
+            Save
+          </button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+async function openAndType(screen: Parameters<typeof openDrawer>[0]) {
+  await openDrawer(screen);
+  await expect.poll(() => document.activeElement).toBe(field());
+  await userEvent.keyboard("Acme");
+  await expect.poll(() => field()!.value).toBe("Acme");
+}
+
+/** One finger on `target`: `at("touchmove", 40)` puts it where `point(40)` says. */
+const touchOn =
+  (
+    target: Element,
+    point: (distance: number) => { clientX: number; clientY: number },
+  ) =>
+  (type: string, distance: number) => {
+    const touch = new Touch({ identifier: 1, target, ...point(distance) });
+    const touches = type === "touchend" ? [] : [touch];
+    target.dispatchEvent(
+      new TouchEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        touches,
+        targetTouches: touches,
+        changedTouches: [touch],
+      }),
+    );
+  };
+
+/** A finger flicks the drawer away by its title (a mouse never drags the content: it selects text). */
+async function swipeAway(from = '[data-slot="drawer-title"]') {
+  await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+  const target = document.querySelector(from)!;
+  const box = target.getBoundingClientRect();
+  const down = popup()!.dataset.swipeDirection === "down";
+  const at = touchOn(target, (distance) => ({
+    clientX: box.left + 4 + (down ? 0 : distance),
+    clientY: box.top + 4 + (down ? distance : 0),
+  }));
+  at("touchstart", 0);
+  for (const step of [10, 40, 120, 240, 360]) {
+    at("touchmove", step);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  at("touchend", 360);
+}
+
+const WAYS_OUT: Array<[string, () => Promise<unknown> | void]> = [
+  ["Escape", () => userEvent.keyboard("{Escape}")],
+  ["the close ×", () => clickInPortal('[data-slot="drawer-dismiss"]')],
+  ["Cancel", () => clickInPortal('[data-slot="drawer-close"]')],
+  [
+    "a press outside",
+    () => {
+      const backdrop = document.querySelector('[data-slot="drawer-overlay"]')!;
+      for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
+        backdrop.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, cancelable: true }),
+        );
+      (backdrop as HTMLElement).click();
+    },
+  ],
+  ["a swipe", () => swipeAway()],
+];
+
+test.each(WAYS_OUT)(
+  "OVL-33: %s on a dirty drawer asks, and Keep editing keeps what was typed",
+  async (_way, leave) => {
+    const heard: boolean[] = [];
+    const screen = await render(<FormDrawer heard={(o) => heard.push(o)} />);
+    await openAndType(screen);
+    const place = () => {
+      const box = popup()!.getBoundingClientRect();
+      return [Math.round(box.left), Math.round(box.top)];
+    };
+    await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+    const rest = place();
+
+    await leave();
+    await expect.poll(question).not.toBeNull();
+    expect(heard).toEqual([true]);
+
+    pressInQuestion("Keep editing");
+    await expect.poll(question).toBeNull();
+    expect(field()!.value).toBe("Acme");
+    await expect.poll(place).toEqual(rest);
+    await expect
+      .poll(() => popup()!.contains(document.activeElement))
+      .toBe(true);
+  },
+);
+
+test.each(WAYS_OUT)(
+  "%s closes a clean drawer without asking",
+  async (_way, leave) => {
+    const screen = await render(<FormDrawer />);
+    await openDrawer(screen);
+    await leave();
+    await expect.poll(popup).toBeNull();
+    expect(question()).toBeNull();
+  },
+);
+
+test.each([true, false])(
+  "OVL-33: Discard closes it once and focus returns to the trigger (controlled: %s)",
+  async (controlled) => {
+    const heard: boolean[] = [];
+    const screen = await render(
+      <FormDrawer controlled={controlled} heard={(o) => heard.push(o)} />,
+    );
+    await openAndType(screen);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(question).not.toBeNull();
+    pressInQuestion("Discard");
+    await expect.poll(popup).toBeNull();
+    await expect.poll(question).toBeNull();
+    expect(heard).toEqual([true, false]);
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(screen.getByRole("button", { name: "Open Drawer" }).element());
+  },
+);
+
+test("OVL-33: the host closing a dirty drawer after a save never asks", async () => {
+  const screen = await render(<FormDrawer controlled />);
+  await openAndType(screen);
+  clickInPortal('[data-testid="save"]');
+  await expect.poll(popup).toBeNull();
+  expect(question()).toBeNull();
+});
+
+test("OVL-33: resizing across 640px while open keeps it open and keeps what was typed", async () => {
+  await page.viewport(1024, 768);
+  try {
+    const screen = await render(<FormDrawer />);
+    await openAndType(screen);
+    const input = field();
+    await page.viewport(390, 800);
+    await page.viewport(1024, 768);
+    await page.viewport(390, 800);
+    expect(field()).toBe(input);
+    expect(input!.value).toBe("Acme");
+    expect(popup()!.dataset.swipeDirection).toBe("right");
+  } finally {
+    await page.viewport(1024, 768);
+  }
+});
+
+test("a menu and a nested drawer inside it close on their own, and leave it open", async () => {
+  const screen = await render(
+    <FormDrawer>
+      <DropdownMenu>
+        <DropdownMenuTrigger data-testid="menu">More</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger data-testid="nested">Pick</DrawerTrigger>
+        <DrawerContent data-testid="nested-popup">
+          <DrawerTitle>Pick an owner</DrawerTitle>
+          <DrawerBody>
+            <button type="button">Priya</button>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
+    </FormDrawer>,
+  );
+  await openAndType(screen);
+  const menuTrigger = document.querySelector<HTMLElement>(
+    '[data-testid="menu"]',
+  )!;
+  menuTrigger.click();
+  // Escape goes to the layer that has focus, so wait until the menu has it.
+  await expect
+    .poll(() =>
+      document.querySelector('[role="menu"]')?.contains(document.activeElement),
+    )
+    .toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull();
+  expect(question()).toBeNull();
+
+  const nested = () => document.querySelector('[data-testid="nested-popup"]');
+  await screen.getByRole("button", { name: "Pick", exact: true }).click();
+  await expect.poll(nested).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(nested).toBeNull();
+  expect(question()).toBeNull();
+  expect(field()!.value).toBe("Acme");
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(document.querySelector('[data-testid="nested"]'));
+});
+
+test("a row dragged down by a finger moves the row, never the drawer around it", async () => {
+  const moves: number[] = [];
+  const screen = await render(
+    <Example>
+      <DrawerBody>
+        <SortableList
+          aria-label="Options"
+          items={["Alpha", "Beta", "Gamma"].map((label) => ({
+            id: label,
+            label,
+          }))}
+          renderItem={(item) => <span>{item.label}</span>}
+          onReorder={(move) => {
+            moves.push(move.to.index);
+          }}
+        />
+      </DrawerBody>
+    </Example>,
+  );
+  await openDrawer(screen);
+  await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+  const row = screen.getByText("Alpha").element() as HTMLElement;
+  const box = row.getBoundingClientRect();
+  const point = (distance: number) => ({
+    clientX: box.left + 4,
+    clientY: box.top + 4 + distance,
+  });
+  const pointer = (type: string, distance: number) =>
+    row.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 7,
+        pointerType: "touch",
+        isPrimary: true,
+        ...point(distance),
+      }),
+    );
+  const touch = touchOn(row, point);
+  pointer("pointerdown", 0);
+  touch("touchstart", 0);
+  await expect.poll(() => row.closest("[data-dragging]")).not.toBeNull();
+  // The lower half of the last row.
+  const last = screen
+    .getByText("Gamma")
+    .element()
+    .closest("[data-drag-item]")!
+    .getBoundingClientRect();
+  const end = last.bottom - last.height / 4 - point(0).clientY;
+  for (const step of [10, end / 3, end / 1.5, end]) {
+    pointer("pointermove", step);
+    touch("touchmove", step);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  pointer("pointerup", end);
+  touch("touchend", end);
+  await expect.poll(() => moves).toEqual([2]);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(popup()).not.toBeNull();
+  expect(popup()!.hasAttribute("data-ending-style")).toBe(false);
+});
+
+test("a form that never says dirty closes by a swipe from its header, not from its fields", async () => {
+  const form = (
+    <Example>
+      <DrawerBody>
+        <p data-testid="hint">What should we call it?</p>
+        <input data-testid="name" aria-label="Name" />
+      </DrawerBody>
+    </Example>
+  );
+  const screen = await render(form);
+  await openDrawer(screen);
+  await userEvent.fill(field()!, "Acme");
+  await swipeAway('[data-testid="hint"]');
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(field()?.value).toBe("Acme");
+  await swipeAway();
+  await expect.poll(popup).toBeNull();
+});
+
+test("Android's Back on the discard question keeps the form", async () => {
+  const watchers: Array<EventTarget & { live: boolean }> = [];
+  class Watcher extends EventTarget {
+    live = true;
+    constructor() {
+      super();
+      watchers.push(this);
+    }
+    destroy() {
+      this.live = false;
+    }
+    requestClose() {}
+    close() {}
+  }
+  vi.stubGlobal("CloseWatcher", Watcher);
+  const agent = vi
+    .spyOn(navigator, "userAgent", "get")
+    .mockReturnValue("Mozilla/5.0 (Linux; Android 16) Chrome/150");
+  try {
+    const screen = await render(<FormDrawer />);
+    await openAndType(screen);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(question).not.toBeNull();
+    // Back goes to the newest live watcher: with none, it leaves the page.
+    const live = await vi.waitFor(() => {
+      const last = watchers.filter((watcher) => watcher.live).at(-1);
+      expect(last).toBeDefined();
+      return last!;
+    });
+    live.dispatchEvent(new Event("close"));
+    await expect.poll(question).toBeNull();
+    expect(field()!.value).toBe("Acme");
+  } finally {
+    agent.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

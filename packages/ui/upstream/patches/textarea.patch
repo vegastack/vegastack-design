@@ -1,6 +1,10 @@
 # component: textarea
-# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FOC-14, API-40, BRD-12, MOT-16, FOC-17, FOC-18
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FOC-14, API-40, BRD-12, MOT-16, FOC-17, FOC-18, A11Y-16
 # hunks:
+#   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): the control takes `useServerLabel`'s
+#     `aria-labelledby` on the server and in the first client render, from its `<label for>` or its
+#     Field's label; Base UI names it itself once it has read the label, in an effect. Imports
+#     `useServerLabel` from `@/lib/server-label`.
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
 #     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
@@ -46,10 +50,10 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/textarea.tsx b/textarea.tsx
-index 5141de7..4b83394 100644
+index 5141de7..89f57be 100644
 --- a/textarea.tsx
 +++ b/textarea.tsx
-@@ -1,17 +1,125 @@
+@@ -1,17 +1,129 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -59,6 +63,8 @@ index 5141de7..4b83394 100644
 +import { Field as FieldPrimitive } from "@base-ui/react/field";
 +import { cva, type VariantProps } from "class-variance-authority";
 +import { cn, mergeRefs } from "@vegastack/design";
++
++import { useServerLabel } from "@/lib/server-label";
 +
 +const textareaVariants = cva(
 +  "flex field-sizing-content w-full transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
@@ -148,6 +154,8 @@ index 5141de7..4b83394 100644
 +    <FieldPrimitive.Control
 +      render={<textarea />}
 +      ref={setRef}
++      // A11Y-16: named on the server too, before Base UI reads the label.
++      {...useServerLabel(props)}
        data-slot="textarea"
 -      className={cn(
 -        "flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",

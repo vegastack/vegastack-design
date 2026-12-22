@@ -6,9 +6,12 @@ import {
   CommentComposer,
   CommentItem,
   CommentList,
+  CommentStream,
   CommentThread,
   CommentWorkingRow,
   type CommentData,
+  type CommentStreamEntry,
+  type CommentStreamProps,
 } from "./comments";
 import { agentFaceFor } from "./agent-face";
 import { Button } from "./button";
@@ -1378,4 +1381,111 @@ test("guest mode: Send while the host asks for a name posts exactly once", async
   expect(onSubmit).toHaveBeenCalledWith("Looks good");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(onSubmit).toHaveBeenCalledOnce();
+});
+
+// ---- CommentStream: what is being written outlives a filter and a refetch ------------------------
+
+const ENTRIES: CommentStreamEntry[] = [
+  { type: "comment", thread: { id: "t1", root: rootComment, replies: [] } },
+  { type: "change", id: "e1", date: 0, body: "Asha moved the due date" },
+];
+
+test("a stream keeps a reply and a new comment through the Changes filter and a refetch", async () => {
+  const view = (rest: Partial<CommentStreamProps>) => (
+    <CommentStream
+      entries={ENTRIES}
+      onReply={() => {}}
+      composer={<CommentComposer onSubmit={() => {}} />}
+      now={0}
+      {...rest}
+    />
+  );
+  const screen = await render(view({}));
+  const composer = await vi.waitFor(() => {
+    const node = document.querySelector<HTMLElement>(
+      '[data-slot="comment-composer"] .ProseMirror',
+    );
+    expect(node).not.toBeNull();
+    return node!;
+  });
+  composer.focus();
+  await userEvent.keyboard("New point");
+  await screen.getByRole("button", { name: "Reply" }).click();
+  const reply = await vi.waitFor(() => {
+    const node = document.querySelector<HTMLElement>(
+      '[data-slot="comment-thread-reply"] .ProseMirror',
+    );
+    expect(node).toHaveFocus();
+    return node!;
+  });
+  await userEvent.keyboard("Yes");
+  for (const rest of [
+    { filter: "changes" as const },
+    { loading: true },
+    { loading: true, entries: [] },
+  ]) {
+    await screen.rerender(view(rest));
+    await screen.rerender(view({}));
+    for (const [node, text] of [
+      [reply, "Yes"],
+      [composer, "New point"],
+    ] as const) {
+      expect(node.isConnected, JSON.stringify(rest)).toBe(true);
+      expect(node.textContent).toBe(text);
+    }
+  }
+  // Changes shows changes only: the threads it keeps are out of sight and out of reach.
+  await screen.rerender(view({ filter: "changes" }));
+  expect(reply.closest("[hidden]")).not.toBeNull();
+  expect(
+    document
+      .querySelector('[data-slot="comment-stream-change"]')!
+      .closest("[hidden]"),
+  ).toBeNull();
+});
+
+test("a list keeps the composer's text through a refetch", async () => {
+  const view = (loading: boolean, comments = [rootComment]) => (
+    <CommentList
+      comments={comments}
+      loading={loading}
+      composer={<CommentComposer onSubmit={() => {}} />}
+    />
+  );
+  const screen = await render(view(false));
+  const box = await vi.waitFor(() => {
+    const node = document.querySelector<HTMLElement>(
+      '[data-slot="comment-composer"] .ProseMirror',
+    );
+    expect(node).not.toBeNull();
+    return node!;
+  });
+  box.focus();
+  await userEvent.keyboard("Half a thought");
+  await screen.rerender(view(true));
+  await screen.rerender(view(true, []));
+  await screen.rerender(view(false));
+  expect(box.isConnected).toBe(true);
+  expect(box.textContent).toBe("Half a thought");
+});
+
+test("an agent at work, or one that couldn't finish, shows while the replies are folded", async () => {
+  const screen = await render(
+    <CommentThread
+      foldReplies
+      thread={{
+        id: "t1",
+        root: rootComment,
+        replies: [reply("c2", "Asking Scout")],
+      }}
+      working={<p>Scout couldn't finish</p>}
+      now={0}
+    />,
+  );
+  expect(
+    document.querySelector('[data-slot="comment-replies-fold"]'),
+  ).not.toBeNull();
+  await expect
+    .element(screen.getByText("Scout couldn't finish"))
+    .toBeInTheDocument();
 });

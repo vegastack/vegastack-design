@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.183.0 sha256-zX5gHly8R2VQGgaWOtBfnW/+4OCqxa3ytVQjF/vJH5w=
+// @vegastack use-modal-inert@0.183.0 sha256-zSMQeSgoO8SltVMCVZIktVk2UnlvL/rWY7QlM/vr6uI=
 
 "use client";
 
@@ -74,7 +74,7 @@ export interface UseModalInertOptions<T extends HTMLElement> {
  * `useModalInert` — mirror Base UI's live `data-base-ui-inert` modal-stack markers to the native
  * `inert` property, and mark the popup `aria-modal="true"` while it is modal. Base UI owns WHICH subtrees are outside; this hook only makes that decision
  * effective for sequential keyboard focus when a focus guard transiently hands focus to `<body>`.
- * Ownership is reference-counted across Dialog, AlertDialog and Sheet, and each element's prior
+ * Ownership is reference-counted across Dialog, AlertDialog and Drawer, and each element's prior
  * inert value is restored after its final modal owner releases it. Region-level live surfaces
  * preserve Base UI's accessibility exception so portaled notifications remain announced and
  * interactive without making control-local announcers punch holes through the modal boundary.

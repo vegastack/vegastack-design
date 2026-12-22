@@ -167,6 +167,28 @@
   ) {
     background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }
+  /* A region that is a tab stop only so its text can scroll is read, not pressed: a tint over all
+     of it reads as selected, and washes the text it is there to show. Its cue is a 2px line on its
+     inline-start edge, which stays put while the content scrolls and clears the block-edge fades. */
+  :is(
+      [role="region"],
+      [data-slot="dialog-body"],
+      [data-slot="drawer-body"],
+      [data-slot="scroll-area-viewport"]
+    )[tabindex="0"]:focus-visible {
+    background-image: linear-gradient(var(--ring), var(--ring));
+    background-repeat: no-repeat;
+    background-size: 2px 100%;
+    background-position: left center;
+  }
+  :is(
+      [role="region"],
+      [data-slot="dialog-body"],
+      [data-slot="drawer-body"],
+      [data-slot="scroll-area-viewport"]
+    )[tabindex="0"]:focus-visible:dir(rtl) {
+    background-position: right center;
+  }
 
   /* INT-1 — the hand cursor. shadcn's `--pointer` flag writes
      `button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer }`; ours is the same
@@ -261,6 +283,49 @@
   [data-surface] {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
+  }
+}
+
+/* DS-3.5: a docked record panel opens and closes in a View Transition, never a snap. `RecordPanel`
+ * names it `.vs-record-panel` for its own transition only; its width grows from (and shrinks to)
+ * the page's edge on `duration-panel` while the work beside it settles in the root cross-fade. */
+::view-transition-group(.vs-record-panel) {
+  animation-duration: var(--duration-panel);
+  animation-timing-function: var(--motion-ease-enter);
+  overflow: clip;
+}
+::view-transition-new(.vs-record-panel):only-child {
+  animation: vs-record-panel-in var(--duration-panel) var(--motion-ease-enter)
+    both;
+}
+::view-transition-old(.vs-record-panel):only-child {
+  animation: vs-record-panel-out var(--duration-panel-exit)
+    var(--motion-ease-exit) both;
+}
+@keyframes vs-record-panel-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes vs-record-panel-out {
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+:root[dir="rtl"]::view-transition-new(.vs-record-panel):only-child {
+  animation-name: vs-record-panel-in-rtl;
+}
+:root[dir="rtl"]::view-transition-old(.vs-record-panel):only-child {
+  animation-name: vs-record-panel-out-rtl;
+}
+@keyframes vs-record-panel-in-rtl {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes vs-record-panel-out-rtl {
+  to {
+    clip-path: inset(0 100% 0 0);
   }
 }
 

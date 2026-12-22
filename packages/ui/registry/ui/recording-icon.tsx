@@ -1,8 +1,11 @@
-// @vegastack recording-icon@0.183.0 sha256-MaAo7+qziysY3/nbZByORzkWYryFxQjkLksOeTCd3no=
+// @vegastack recording-icon@0.183.0 sha256-UzfbVJ9zLTEJhxsZ6EhGSVGNrRDVV7whKnfk/TEdGes=
 
 import * as React from "react";
 import {
+  AudioLines,
   CircleDot,
+  Clapperboard,
+  Mic,
   Pause,
   Play,
   Square,
@@ -11,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { IconTile, type IconTileProps } from "@/components/ui/icon-tile";
 import { Spinner } from "@/components/ui/spinner";
 
 /**
@@ -184,6 +188,75 @@ export function RecordingActionIcon({
       data-slot="recording-action-icon"
       data-action={action}
       className={cn(action === "start" && "text-destructive-text", className)}
+      {...props}
+    />
+  );
+}
+
+/** What a recording is, as its row's tile says: a meeting, a clip cut from one, or a voice note. */
+export type RecordingTileKind = "meeting" | "clip" | "voice";
+
+/** Each kind's name: the tile's label where nothing beside it says what the recording is. */
+export const RECORDING_TILE_LABELS: Record<RecordingTileKind, string> = {
+  meeting: "Meeting",
+  clip: "Clip",
+  voice: "Voice note",
+};
+
+/** Props accepted by `RecordingTile`. */
+export interface RecordingTileProps extends Omit<
+  IconTileProps,
+  "icon" | "tone" | "label"
+> {
+  /** What the recording is. */
+  kind: RecordingTileKind;
+  /**
+   * The tile's name; defaults to the kind's (`RECORDING_TILE_LABELS`). Pass `aria-hidden` where
+   * the row's title already says it.
+   * @default RECORDING_TILE_LABELS[kind]
+   */
+  label?: string;
+}
+
+// A meeting and a clip are FileTile's audio and video tiles, drawn here through IconTile with the
+// same tone and glyph (the test holds them equal) so a chip's RecordingIcon never carries the
+// file-kind tables.
+const RECORDING_TILES: Record<
+  RecordingTileKind,
+  { tone: IconTileProps["tone"]; icon: LucideIcon }
+> = {
+  meeting: { tone: "file:audio", icon: AudioLines },
+  clip: { tone: "file:video", icon: Clapperboard },
+  voice: { tone: "pink", icon: Mic },
+};
+
+/**
+ * `RecordingTile` — a recording's kind as a tinted tile, the lead of a recordings row: a meeting is
+ * the audio file tile, a clip the video file tile (as `FileTile` draws them), a voice note a pink
+ * tile with a microphone, all through `IconTile`. Chips and mentions keep `RecordingIcon`.
+ * Server-safe.
+ *
+ * @example
+ * <RecordingTile kind="meeting" size={32} />
+ *
+ * @example
+ * <RecordingTile kind="voice" size={32} aria-hidden />
+ */
+export function RecordingTile({
+  kind,
+  label = RECORDING_TILE_LABELS[kind],
+  size = 32,
+  ...props
+}: RecordingTileProps) {
+  const { tone, icon: Glyph } = RECORDING_TILES[kind];
+  return (
+    <IconTile
+      data-slot="recording-tile"
+      data-kind={kind}
+      tone={tone}
+      size={size}
+      label={label}
+      icon={<Glyph strokeWidth={1.75} />}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-i3vyCtipnOtJPxuSPg9+WoE1jRjsO2F3siwWihKNYHE=
+// @vegastack file-viewer@0.183.0 sha256-44JAqKcQSjZHTymnsmxy+tkp5pgQa1Zul8JBcz31ASM=
 
 "use client";
 
@@ -23,9 +23,15 @@ import {
   DeckSlideFace,
   type DeckSlide,
 } from "@/components/ui/deck-preview";
-import { Drawer, DrawerContent } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Image } from "@/components/ui/image";
-import { AudioPlayer } from "@/components/ui/audio-player";
+import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
 import {
   TableBody,
@@ -34,13 +40,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { useAnnouncer } from "@/components/ui/use-announcer";
@@ -69,7 +68,7 @@ vocabulary under an opaque dark `background`. PDF rendering is the one heavy par
 `React.lazy` the first time a PDF is shown — pdf.js never loads for an image gallery.
 
 A video or audio file with a `src` plays on the stage in the system's own `VideoPlayer` /
-`AudioPlayer`, which pause when the viewer pages away or closes; neither autoplays.
+`MediaDock`, which pause when the viewer pages away or closes; neither autoplays.
 
 A text, CSV or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request —
 and shown as text, a table (a small built-in CSV parser; the first 500 rows) or rendered
@@ -237,6 +236,13 @@ export interface FileViewerProps {
    * @default "overlay"
    */
   mode?: "overlay" | "page" | "side";
+  /**
+   * With `mode="page"`: the file fills the page on a neutral ground — the viewer takes the room its
+   * flex or grid parent leaves, with no border, no corner and no height to work out. For a file's
+   * own page, where the file is the page.
+   * @default false
+   */
+  fill?: boolean;
   /**
    * Header controls beside Download, for the open file: `share` and `watch` sit before it, `menu`
    * (a ⋯ menu) after it. Each is a node, or a function of the open file. Pass ghost icon `Button`s
@@ -1874,22 +1880,32 @@ function MediaStage({
           className="w-full max-w-[min(64rem,calc((100cqh-7rem)*16/9))]"
         />
       ) : (
-        <AudioPlayer
-          src={src}
-          label={item.name}
-          title={item.name}
-          description={
-            item.size != null ? (
-              <span className="tabular-nums">{formatBytes(item.size)}</span>
-            ) : undefined
-          }
-          mediaRef={media as React.RefObject<HTMLAudioElement | null>}
-          onSourceExpired={item.refreshSrc}
-          // A precomputed waveform when the upload stored one; never a whole-file decode here.
-          variant={item.peaks?.length ? "waveform" : "default"}
-          peaks={item.peaks ?? undefined}
-          className="w-full max-w-lg"
-        />
+        <div
+          data-slot="file-viewer-audio-player"
+          className="flex w-full max-w-lg min-w-0 flex-col gap-2"
+        >
+          <div
+            data-slot="file-viewer-audio-header"
+            className="flex min-w-0 flex-col gap-1"
+          >
+            <span className="truncate text-sm font-medium text-foreground">
+              {item.name}
+            </span>
+            {item.size != null ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {formatBytes(item.size)}
+              </span>
+            ) : null}
+          </div>
+          <MediaDock
+            source={{ src, kind: "audio", title: item.name }}
+            mediaRef={media}
+            onSourceExpired={item.refreshSrc}
+            // A precomputed waveform when the upload stored one; never a whole-file decode here.
+            peaks={item.peaks ?? undefined}
+            volume
+          />
+        </div>
       )}
     </div>
   );
@@ -1905,7 +1921,7 @@ const chromeButton =
  * `FileViewer` — a full-screen, dark overlay for a list of stored files. Images open fit to the
  * screen with their blurred thumb fading into the full-size variant, and zoom (double-click or
  * double-tap, pinch, +/−/0) and pan; PDFs render page by page with pdf.js, loaded lazily, with
- * fit-width, zoom and a page indicator; video and audio play in `VideoPlayer` / `AudioPlayer`;
+ * fit-width, zoom and a page indicator; video and audio play in `VideoPlayer` / `MediaDock`;
  * text, CSV and Markdown show their first 1 MB as text, a table or rendered Markdown;
  * `loadPreview` lets the app supply parsed content for anything else (an Office file); and the
  * rest shows a card with its picture or type icon, size and Download.
@@ -1939,6 +1955,7 @@ export function FileViewer({
   loadPreview,
   actions,
   mode = "overlay",
+  fill = false,
   header,
   rail,
   railOpen: railOpenProp,
@@ -2276,7 +2293,8 @@ export function FileViewer({
   // Below 768px the rail is a bottom sheet over the stage, in the viewer's own theme.
   const railSheet =
     hasRail && phone ? (
-      <Sheet
+      <Drawer
+        showSwipeHandle
         open={sheetOpen}
         onOpenChange={(next) => {
           if (!next) {
@@ -2285,21 +2303,18 @@ export function FileViewer({
           }
         }}
       >
-        <SheetContent
-          side="bottom"
+        <DrawerContent
+          showCloseButton
           data-slot="file-viewer-rail-sheet"
-          className={cn(
-            "gap-0 p-0 data-[side=bottom]:h-[70dvh]",
-            mode === "overlay" && "dark",
-          )}
+          className={cn("h-[70dvh]", mode === "overlay" && "dark")}
         >
-          <SheetHeader className="sr-only">
-            <SheetTitle>{labels.rail}</SheetTitle>
-            <SheetDescription>{item.name}</SheetDescription>
-          </SheetHeader>
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>{labels.rail}</DrawerTitle>
+            <DrawerDescription>{item.name}</DrawerDescription>
+          </DrawerHeader>
           {railBody}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     ) : null;
 
   const frame = (
@@ -2606,11 +2621,13 @@ export function FileViewer({
         ref={ref as React.Ref<HTMLElement>}
         data-slot="file-viewer"
         data-mode="page"
+        data-fill={fill ? "" : undefined}
         data-kind={kind}
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
         className={cn(
           "flex h-full min-h-96 min-w-0 flex-col bg-background text-foreground",
+          fill && "flex-1 self-stretch bg-surface",
           className,
         )}
       >
@@ -2618,27 +2635,32 @@ export function FileViewer({
       </section>
     );
 
-  // A side sheet for reading; an image still opens in the lightbox below.
+  // A side drawer for reading; an image still opens in the lightbox below.
   if (side && baseKind !== "image")
     return (
-      <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <SheetContent
+      <Drawer
+        swipeDirection="right"
+        open={open}
+        onOpenChange={(next) => onOpenChange?.(next)}
+      >
+        <DrawerContent
           ref={sideRef}
-          side="right"
+          size="xl"
           showCloseButton={false}
           initialFocus={sideNode}
           data-slot="file-viewer"
           data-mode="side"
           data-kind={kind}
           onKeyDown={onKeyDown}
+          // Half the window beside the page, the whole of it below `lg`, and nearly all of a phone.
           className={cn(
-            "gap-0 bg-background p-0 text-foreground duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-[side=right]:w-full data-[side=right]:sm:w-full data-[side=right]:sm:max-w-none data-[side=right]:lg:w-[min(44rem,50vw)]",
+            "bg-background text-foreground data-[size=xl]:[--drawer-size:100vw] data-[size=xl]:lg:[--drawer-size:min(44rem,50vw)] data-[swipe-axis=y]:[--drawer-content-height:100dvh]",
             className,
           )}
         >
           {framed}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     );
 
   // On a phone, a bottom drawer with detents: dragged by its grab handle, down past the lowest to close.
@@ -2681,7 +2703,7 @@ export function FileViewer({
       <DialogPortal>
         <DialogPrimitive.Backdrop
           data-slot="file-viewer-backdrop"
-          // The one modal backdrop: dim + blur, as Dialog, AlertDialog, Sheet and Drawer draw it.
+          // The one modal backdrop: dim + blur, as Dialog, AlertDialog and Drawer draw it.
           className="fixed inset-0 z-50 bg-black/10 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         />
         <DialogPrimitive.Popup

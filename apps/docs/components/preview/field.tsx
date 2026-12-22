@@ -827,3 +827,28 @@ export function fieldAllAtRest(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `width`: a short value gets a short field; `full` is the form's width. */
+export function fieldWidth(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <FieldGroup>
+        <Field width="sm">
+          <FieldLabel>Space key</FieldLabel>
+          <Input defaultValue="SALES" credential={false} />
+        </Field>
+        <Field width="md">
+          <FieldLabel>Space name</FieldLabel>
+          <Input defaultValue="Sales" credential={false} />
+        </Field>
+        <Field>
+          <FieldLabel>What it is for</FieldLabel>
+          <Input
+            defaultValue="Deals, quotes and the accounts we look after"
+            credential={false}
+          />
+        </Field>
+      </FieldGroup>
+    </Wrapper>
+  );
+}

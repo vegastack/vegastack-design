@@ -88,3 +88,109 @@ test("editor tools: the done toggle, the ⋯ menu and the add row", async () => 
     .element(screen.getByRole("menuitem", { name: "Rename" }))
     .toBeVisible();
 });
+
+test("editable: a name saves on Enter, Escape puts it back, and the add row adds", async () => {
+  const onRename = vi.fn();
+  const onCreate = vi.fn();
+  const screen = await render(
+    <MilestoneList
+      editable
+      items={[{ id: "m1", name: "Survey", state: "open" }]}
+      onRename={onRename}
+      onCreate={onCreate}
+    />,
+  );
+  const name = screen.getByRole("textbox", { name: "Name of Survey" });
+  await name.fill("Survey signed off");
+  await userEvent.keyboard("{Enter}");
+  expect(onRename).toHaveBeenLastCalledWith("m1", "Survey signed off");
+  await name.fill("Oops");
+  await userEvent.keyboard("{Escape}");
+  expect(onRename).toHaveBeenCalledTimes(1);
+  await expect.element(name).toHaveValue("Survey");
+
+  await screen.getByRole("button", { name: "Add milestone" }).click();
+  const next = screen.getByRole("textbox", { name: "Milestone name" });
+  await expect.element(next).toHaveFocus();
+  await next.fill("Samples approved");
+  await userEvent.keyboard("{Enter}");
+  expect(onCreate).toHaveBeenLastCalledWith({ name: "Samples approved" });
+  await expect.element(next).toHaveValue("");
+});
+
+test("editable: leaving the add row from its date still adds what was typed", async () => {
+  const onCreate = vi.fn();
+  const screen = await render(
+    <>
+      <MilestoneList editable items={[]} onCreate={onCreate} />
+      <button type="button">Save project</button>
+    </>,
+  );
+  await screen.getByRole("button", { name: "Add milestone" }).click();
+  await screen
+    .getByRole("textbox", { name: "Milestone name" })
+    .fill("Handover");
+  const date = screen.getByRole("button", {
+    name: "Date for the new milestone",
+  });
+  await expect.element(date).toBeVisible();
+  (date.element() as HTMLElement).focus();
+  expect(onCreate).not.toHaveBeenCalled();
+  await screen.getByRole("button", { name: "Save project" }).click();
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ name: "Handover" });
+});
+
+test("editable: a rename the server refuses keeps the typed name and the caret, and the row keeps its facts", async () => {
+  let settle!: { ok: () => void; no: () => void };
+  const onRename = vi.fn(
+    () =>
+      new Promise<void>((ok, no) => {
+        settle = { ok, no: () => no(new Error("offline")) };
+      }),
+  );
+  const screen = await render(
+    <MilestoneList
+      editable
+      items={[{ id: "b", name: "Beta", state: "open", weight: 3 }]}
+      onRename={onRename}
+    />,
+  );
+  await expect.element(screen.getByText("Weight 3")).toBeInTheDocument();
+  const name = screen.getByRole("textbox", { name: "Name of Beta" });
+  await name.fill("Beta signed off");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(name).toHaveFocus();
+  settle.no();
+  await expect.element(name).toHaveAttribute("aria-invalid", "true");
+  await expect.element(name).toHaveValue("Beta signed off");
+  // Enter again is the retry, and once it lands the field shows the host's name.
+  await userEvent.keyboard("{Enter}");
+  expect(onRename).toHaveBeenCalledTimes(2);
+  settle.ok();
+  await expect.element(name).toHaveValue("Beta");
+});
+
+test("editable: with one milestone nothing drags, so text in its name selects", async () => {
+  const screen = await render(
+    <MilestoneList
+      editable
+      items={[{ id: "a", name: "Survey", state: "open" }]}
+      onMove={() => {}}
+      onRename={() => {}}
+    />,
+  );
+  const name = screen.getByRole("textbox", { name: "Name of Survey" });
+  await expect.element(name).toBeVisible();
+  const row = name.element().closest<HTMLElement>("[data-drag-item]")!;
+  const box = name.element().getBoundingClientRect();
+  const drag = new DragEvent("dragstart", {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer: new DataTransfer(),
+    clientX: box.left + box.width / 2,
+    clientY: box.top + box.height / 2,
+  });
+  row.dispatchEvent(drag);
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  expect(row.hasAttribute("data-dragging")).toBe(false);
+});

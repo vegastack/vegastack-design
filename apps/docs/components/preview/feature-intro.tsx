@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Bot, ListChecks, ShieldCheck } from "lucide-react";
+import { Bot, FileUp, ListChecks, ShieldCheck, UserPlus } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { FeatureIntro } from "@/components/ui/feature-intro";
@@ -69,6 +69,39 @@ export function featureIntro(): ReactNode {
         }
         note="Agents only see what you share with them."
         headingLevel="h2"
+      />
+    </Wrapper>
+  );
+}
+
+/** The start card of a new space: three ways in, dismissed for good. */
+export function featureIntroCompact(): ReactNode {
+  return (
+    <Wrapper className="block px-4 py-8">
+      <FeatureIntro
+        compact
+        title="Start this space"
+        onDismiss={() => {}}
+        points={[
+          {
+            icon: <UserPlus />,
+            hue: "blue",
+            title: "Add people",
+            onSelect: () => {},
+          },
+          {
+            icon: <ListChecks />,
+            hue: "green",
+            title: "Make a project",
+            onSelect: () => {},
+          },
+          {
+            icon: <FileUp />,
+            hue: "orange",
+            title: "Bring in files",
+            onSelect: () => {},
+          },
+        ]}
       />
     </Wrapper>
   );

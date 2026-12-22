@@ -1,15 +1,8 @@
-// @vegastack field@0.183.0 sha256-nlQzY+It5gUipjbrhOJi1Kpm0LprxSOHKcxkB3K1fmU=
+// @vegastack field@0.183.0 sha256-P9OCX1NTu5wNM4sCFNAEPeCZuwmHoEJlXUvAVEQs78E=
 
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cn } from "@vegastack/design";
@@ -17,12 +10,16 @@ import { CircleAlertIcon } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import {
+  FieldScopeContext,
+  labelIdFor,
+  type FieldScope,
+} from "@/lib/server-label";
 
 // API-26: the Base UI Field parts need a `Field.Root` above them, and upstream also places these
 // parts outside one (a FieldDescription in a FieldSet, a FieldLabel wrapping a choice-card Field, a
 // standalone FieldError). Each part renders its Base UI part only inside a `Field`, and upstream's
 // plain element everywhere else.
-const FieldScope = createContext<object | false>(false);
 
 /**
  * The enclosing `Field`'s identity, or `false` outside one. A composite control reads it to tell
@@ -32,12 +29,19 @@ const FieldScope = createContext<object | false>(false);
  * @example
  * const field = useFieldScope();
  */
-function useFieldScope(): object | false {
-  return useContext(FieldScope);
+function useFieldScope(): FieldScope | false {
+  return useContext(FieldScopeContext);
 }
 
 function FieldPartLabel(props: React.ComponentProps<typeof Label>) {
-  return <FieldPrimitive.Label render={<Label />} {...props} />;
+  const field = useContext(FieldScopeContext);
+  // A11Y-16: an id known at render, so the server's HTML can name the control by it.
+  const id = props.htmlFor
+    ? labelIdFor(props.htmlFor)
+    : field
+      ? field.labelId
+      : undefined;
+  return <FieldPrimitive.Label render={<Label />} id={id} {...props} />;
 }
 
 function FieldPartError(props: React.ComponentProps<"div">) {
@@ -103,18 +107,33 @@ const fieldVariants = cva("group/field flex w-full gap-2", {
   },
 });
 
+/** LAY-34: the widths a form's fields take, so no call site states its own. */
+const FIELD_WIDTH = {
+  sm: "max-w-64",
+  md: "max-w-96",
+  full: undefined,
+} as const;
+
 function Field({
   className,
   orientation = "vertical",
+  width = "full",
   "data-invalid": dataInvalid,
   children,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof fieldVariants> & {
     "data-invalid"?: boolean | "true" | "false";
+    /**
+     * How wide the field is where the form is wider than its value: `sm` 256px (a name, a key, a
+     * date), `md` 384px (a title, an email), `full` the form's width. Never wider than the form.
+     * @default "full"
+     */
+    width?: keyof typeof FIELD_WIDTH;
   }) {
   // A stable identity per Field, so `useFieldScope` can tell one Field from another.
-  const [scope] = useState(() => ({}));
+  const labelId = useId();
+  const scope = useMemo(() => ({ labelId }), [labelId]);
   return (
     <FieldPrimitive.Root
       role="group"
@@ -122,10 +141,16 @@ function Field({
       data-orientation={orientation}
       data-invalid={dataInvalid}
       invalid={dataInvalid === true || dataInvalid === "true"}
-      className={cn(fieldVariants({ orientation }), className)}
+      className={cn(
+        fieldVariants({ orientation }),
+        FIELD_WIDTH[width],
+        className,
+      )}
       {...props}
     >
-      <FieldScope.Provider value={scope}>{children}</FieldScope.Provider>
+      <FieldScopeContext.Provider value={scope}>
+        {children}
+      </FieldScopeContext.Provider>
     </FieldPrimitive.Root>
   );
 }
@@ -147,7 +172,7 @@ function FieldLabel({
   className,
   ...props
 }: React.ComponentProps<typeof Label>) {
-  const Root = useContext(FieldScope) ? FieldPartLabel : Label;
+  const Root = useContext(FieldScopeContext) ? FieldPartLabel : Label;
   return (
     <Root
       data-slot="field-label"
@@ -258,7 +283,7 @@ function FieldCounter({
   className,
   ...props
 }: FieldCounterProps) {
-  const inField = useContext(FieldScope) !== false;
+  const inField = useContext(FieldScopeContext) !== false;
   const length = value.length;
   const band = counterBand(length, maxLength, threshold);
   const remaining = Math.max(0, maxLength - length);
@@ -351,7 +376,7 @@ function FieldDescription({
   /** `footnote`: a centred 12px muted line with a small gap above, for form and auth-block footers. */
   variant?: "default" | "footnote";
 }) {
-  const Root = useContext(FieldScope) ? FieldPrimitive.Description : "p";
+  const Root = useContext(FieldScopeContext) ? FieldPrimitive.Description : "p";
   return (
     <Root
       data-slot="field-description"
@@ -406,7 +431,7 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>;
 }) {
-  const Root = useContext(FieldScope) ? FieldPartError : "div";
+  const Root = useContext(FieldScopeContext) ? FieldPartError : "div";
   const content = useMemo(() => {
     if (children) {
       return children;

@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.183.0 sha256-RCDzVtr1yVZWIGuBaoSO3jPmgYrY630+7fEnoDc8P+w=
+// @vegastack notifications-01@0.183.0 sha256-eSvMNd7UUWcXxQqSHe1wM1qoU63WIhtM/EQhqd+lQh8=
 
 "use client";
 
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/inbox";
 import { Empty } from "@/components/ui/empty";
 import { ListError } from "@/components/ui/list-error";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import {
   Tooltip,
   TooltipContent,
@@ -239,13 +239,8 @@ export function InboxSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        size="default"
-        showCloseButton={false}
-        className="gap-0 p-0"
-      >
+    <Drawer swipeDirection="right" open={open} onOpenChange={onOpenChange}>
+      <DrawerContent size="sm" showCloseButton={false}>
         <Inbox
           onOpen={onOpen}
           onLoadMore={
@@ -256,7 +251,7 @@ export function InboxSheet({
           hasMore={hasMore}
           loadingMore={loadingMore}
           loadMoreError={loadMoreError}
-          title={<SheetTitle render={<span />}>Inbox</SheetTitle>}
+          title={<DrawerTitle render={<span />}>Inbox</DrawerTitle>}
           onClose={() => onOpenChange(false)}
           actions={
             <>
@@ -280,7 +275,7 @@ export function InboxSheet({
           {body}
         </Inbox>
         <Announcer />
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

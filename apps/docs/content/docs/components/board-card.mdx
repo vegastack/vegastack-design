@@ -1,6 +1,6 @@
 ---
 title: Board Card
-description: A work item as a board card — a done tick or status circle, a two-line title, a context line, and assignee, due and priority chips.
+description: A task or a deal as a board card — where it belongs, a two-line title with its agent, a quiet line, one ask, then the figure or priority, the date and the face.
 audience: public
 registry: board-card
 status: stable
@@ -39,20 +39,16 @@ import { BoardCard } from "@/components/ui/board-card";
 />;
 ```
 
-`BoardCard` is the content of one card on a [`Board`](/docs/components/board) lane: a round
-completion tick (or your status circle, through `status`) inline before a title of up to two lines
-(the title wraps under itself), one muted context line ("project · company"), and a bottom row with the assignee's avatar first, then the due chip, then the
-priority chip. Only the title row carries the tick: the eyebrow, the tick or status icon itself,
-the context and the bottom row start at the card's own edge, with no leading gutter. Each band keeps
-its height whether or not its neighbours exist (the eyebrow and title line 20px, the chips and
-footnote 24px, 8px apart), so cards on a lane share one rhythm. On a `Board` only the first band
-leaves room for the ⋯ menu; the rows under it run to the end padding, so a footnote avatar sits in
-line with the ⋯. [`DataList`](/docs/components/data-list)'s board view renders one per
+`BoardCard` is the content of one card on a [`Board`](/docs/components/board) lane, one shape for a
+task and a deal: where it belongs in muted text, a title of up to two lines, then the foot, with the
+figure or priority at the start and the date and face at the end. A round tick or your status circle
+(`status`) can lead the title. [`DataList`](/docs/components/data-list)'s board view renders one per
 row (its `boardCard` prop maps a row to these fields).
 
-On a `Board`, pass `surface={false}`: the board owns the card's border, hover tint, focus cue,
-drag and ⋯ menu. Every card ⋯ — the board's, a standalone card's `actions`, a
-[`MediaCard`](/docs/components/media-card)'s — sits top-aligned with the title's first line. On its own, the card draws 12px padding, a subtle border and a hover tint.
+On a `Board`, pass `surface={false}`: the board owns the card's fill, hover tint, focus cue, drag and
+⋯ menu. On its own the card draws a soft fill with no border and no shadow. The ⋯ takes the date's
+place while the card is pointed at or focused, so no slot is reserved for it; a card with no date, or
+with `chips` or `renderField` editors in its foot, keeps the ⋯ at its top end.
 
 <ComponentPreview name="boardCard" file="components/preview/board-card.tsx" />
 
@@ -62,11 +58,46 @@ drag and ⋯ menu. Every card ⋯ — the board's, a standalone card's `actions`
 
 ## Examples
 
+### A deal
+
+`agent` puts the agent working on the card after the title's last word, `quiet` adds one muted line,
+and `figure` starts the foot. `date` replaces the words for `due`; the tone still comes from `due`.
+
+<ComponentPreview
+  name="boardCardDeal"
+  file="components/preview/board-card.tsx"
+/>
+
+### Needs you
+
+`ask` is the one thing a card waits on a person for: the amber word, what is asked and one action.
+Pass the first ask the viewer can answer and put the rest in `moreCount`. A string `action` ("Answer"
+by default) is a button that calls `onOpen`, usually the card's peek; pass your own button to answer
+in place. Pressing it never opens or drags the card.
+
+<ComponentPreview
+  name="boardCardAsk"
+  file="components/preview/board-card.tsx"
+/>
+
+### Faded, landed and loading
+
+`faded` quietens a card to 35% while a filter is on, so the lanes stay put; its own controls stop
+taking input, and on a `Board` it still opens and drags. `landed` slides a card in on a green tint once.
+`BoardCardSkeleton` holds a card's height.
+
+<ComponentPreview
+  name="boardCardStates"
+  file="components/preview/board-card.tsx"
+/>
+
 ### Due dates
 
-The due chip reads the system date helpers (`formatDueLabel`), so a card and a list row agree:
-destructive when overdue ("Overdue 2d"), warning when due today, quiet otherwise. Pass
-`dateOptions={{ timeZone }}` so the server and the browser agree on "today".
+The date reads the system date helpers (`formatDueLabel`), so a card and a list row agree:
+red when overdue ("Overdue 2d"), amber when due today, muted otherwise. The
+server renders the plain date and the live word follows; with a `TimeZoneProvider` that has a
+`timeZone` and `referenceNow`, the first render already says "Due today". `dateOptions` overrides the
+provider for one card.
 
 <ComponentPreview
   name="boardCardDue"
@@ -85,7 +116,7 @@ Urgent is destructive and High is warning; Medium and Low are quiet outline chip
 
 ### Done
 
-`done` fills the round tick and strikes the title; the due chip stops warning. `onDoneChange`
+`done` fills the round tick and strikes the title; the due date goes. `onDoneChange`
 makes the tick a control — without it the tick is read-only.
 
 <ComponentPreview
@@ -176,12 +207,13 @@ the title a link stretched over the card; on a `Board`, use the board's `getItem
 
 ## Accessibility
 
+- The ask's action is a button described by what is asked.
 - The done tick is a real checkbox named "Mark done" (`doneLabel`). On a `Board` it sits above
   the card's activator, so it is clickable without opening or dragging the card.
 - A `status` control brings its own name (for example "Status: Open — change status of …").
 - The avatar is named by the assignee (its initials are hidden from screen readers).
 - There is no focus ring: the system's focus cue is the background tint (FOC-13).
-- The ⋯ slot shows on hover and on keyboard focus, and always on a touch screen.
+- The ⋯ takes the date's place on hover and on keyboard focus; on a touch screen both show.
 
 | Key              | Action                            |
 | ---------------- | --------------------------------- |

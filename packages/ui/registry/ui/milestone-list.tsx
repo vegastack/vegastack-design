@@ -1,14 +1,15 @@
-// @vegastack milestone-list@0.183.0 sha256-7tABCh3iruDa31xFoo0BtxjGYT2PFT+aUd6HDSvl4m4=
+// @vegastack milestone-list@0.183.0 sha256-wp04MPxBYwNhJC8AK5sbB7wOiHmRYyADUauLa6PrQTU=
 
 "use client";
 
 import * as React from "react";
 import { Plus, TriangleAlert } from "lucide-react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { RowAction } from "@/components/ui/data-table-parts";
 import { SortableList } from "@/components/ui/sortable-list";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -33,9 +34,18 @@ keyboard lifts from the grip (Space, ↑/↓, Space to drop, Escape to cancel), 
 (`getActions`: rename, set date, weight, mark done, remove), the diamond becomes a done toggle with
 `onDoneChange`, and `onAdd` adds the "Add milestone" row under the list.
 
-Deliberately NOT done here: no inline editing, no data. The host owns the order, the names and
-the empty state's words (`emptyState`).
+`editable` is the same list while a project is being set up: a field for each name, a date chip that
+opens the calendar, and an "Add milestone" row that opens a row to type in (`onRename`,
+`onDateChange`, `onCreate`). A name saves on Enter or on leaving the field; Escape puts it back.
+
+No data here: the host owns the order, the names and the empty state's words (`emptyState`).
 --- */
+
+/** The calendar loads with the first editable list, never with a plain one. */
+const LazyDatePicker = React.lazy(async () => {
+  const { DatePicker } = await import("@/components/ui/date-picker");
+  return { default: DatePicker };
+});
 
 /** Where a milestone stands: done, still open, or open past its date. */
 export type MilestoneState = "done" | "open" | "late";
@@ -162,6 +172,14 @@ export interface MilestoneListLabels {
   tasksSpoken: (done: number, total: number) => string;
   /** The ⋯ menu trigger's name. */
   actions: (name: string) => string;
+  /** The name field's accessible name in an editable row. */
+  name: (name: string) => string;
+  /** The new row's name field, its placeholder and its accessible name. */
+  newName: string;
+  /** The date chip with no date. */
+  setDate: string;
+  /** The date chip's accessible name. */
+  date: (name: string) => string;
 }
 
 const DEFAULT_LABELS: MilestoneListLabels = {
@@ -173,6 +191,10 @@ const DEFAULT_LABELS: MilestoneListLabels = {
   tasks: (done, total) => `${done} of ${total}`,
   tasksSpoken: (done, total) => `${done} of ${total} tasks done`,
   actions: (name) => `Actions for ${name}`,
+  name: (name) => `Name of ${name}`,
+  newName: "Milestone name",
+  setDate: "Set date",
+  date: (name) => (name ? `Date for ${name}` : "Date for the new milestone"),
 };
 
 /** Props accepted by `MilestoneList`. */
@@ -200,6 +222,29 @@ export interface MilestoneListProps {
    * @default undefined
    */
   onAdd?: () => void;
+  /**
+   * Edit in place: each name is a field, each date a chip that opens the calendar, and "Add
+   * milestone" opens a row to type in (with `onCreate`). For a project's form.
+   * @default false
+   */
+  editable?: boolean;
+  /**
+   * An editable row's name changed: called with the trimmed name on Enter or on leaving the field,
+   * never with an empty one. Return a promise to keep what was typed until the server answers; a
+   * rejection leaves it in the field, marked invalid, to try again.
+   * @default undefined
+   */
+  onRename?: (id: string, name: string) => void | Promise<unknown>;
+  /**
+   * An editable row's date was picked, as an ISO date (`2026-03-14`), or cleared (`null`).
+   * @default undefined
+   */
+  onDateChange?: (id: string, date: string | null) => void;
+  /**
+   * A new milestone typed into the add row. In an `editable` list it takes the place of `onAdd`.
+   * @default undefined
+   */
+  onCreate?: (milestone: { name: string; date?: string }) => void;
   /**
    * Words to replace: the add row, the state words, the done toggle's name, the weight and tasks
    * phrases.
@@ -251,6 +296,66 @@ function defaultFormatDate(iso: string): string {
   });
 }
 
+/* In a list under 384px (a phone, a side panel) a row takes two lines: the glyph and the name, then
+   what it says about it, in line with the name. The name is never cut to make room for facts. */
+const NARROW_ROW =
+  "@max-sm/milestone-list:flex-wrap @max-sm/milestone-list:gap-y-0";
+const NARROW_NAME = "@max-sm/milestone-list:basis-[calc(100%-2.5rem)]";
+const NARROW_FACTS =
+  "@max-sm/milestone-list:ms-0 @max-sm/milestone-list:basis-full";
+
+/** What a row says besides its name and date, the same in a plain and an editable list. */
+function MilestoneFacts({
+  item,
+  labels,
+}: {
+  item: MilestoneListItem;
+  labels: MilestoneListLabels;
+}) {
+  const weight = item.weight ?? 1;
+  return (
+    <>
+      {weight !== 1 ? (
+        <Badge
+          data-slot="milestone-list-weight"
+          variant="secondary"
+          className="tabular-nums"
+        >
+          <span className="sr-only">{labels.weight(weight)}</span>
+          <span aria-hidden>×{weight}</span>
+        </Badge>
+      ) : null}
+      {item.tasks ? (
+        <span data-slot="milestone-list-tasks" className="tabular-nums">
+          <span aria-hidden>
+            {labels.tasks(item.tasks.done, item.tasks.total)}
+          </span>
+          <span className="sr-only">
+            {labels.tasksSpoken(item.tasks.done, item.tasks.total)}
+          </span>
+        </span>
+      ) : null}
+      {item.warning ? (
+        <Tooltip>
+          <TooltipTrigger
+            data-slot="milestone-list-warning"
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={item.warning}
+              />
+            }
+          >
+            <TriangleAlert className="text-warning-text" strokeWidth={1.5} />
+          </TooltipTrigger>
+          <TooltipContent>{item.warning}</TooltipContent>
+        </Tooltip>
+      ) : null}
+    </>
+  );
+}
+
 function MilestoneRow({
   item,
   onDoneChange,
@@ -262,13 +367,12 @@ function MilestoneRow({
   formatDate: (iso: string) => string;
   labels: MilestoneListLabels;
 }) {
-  const weight = item.weight ?? 1;
   const glyph = <MilestoneGlyph state={item.state} label={null} />;
   return (
     <div
       data-slot="milestone-list-row"
       data-state={item.state}
-      className="flex min-w-0 items-center gap-2 text-sm"
+      className={cn("flex min-w-0 items-center gap-2 text-sm", NARROW_ROW)}
     >
       {onDoneChange ? (
         <Button
@@ -291,48 +395,20 @@ function MilestoneRow({
       {onDoneChange ? (
         <span className="sr-only">{labels.state[item.state]}</span>
       ) : null}
-      <TruncatedText className="min-w-0 flex-1">{item.name}</TruncatedText>
+      <TruncatedText className={cn("min-w-0 flex-1", NARROW_NAME)}>
+        {item.name}
+      </TruncatedText>
       <span
         data-slot="milestone-list-meta"
-        className="ms-auto flex shrink-0 items-center gap-2 text-muted-foreground"
+        className={cn(
+          "ms-auto flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden",
+          NARROW_FACTS,
+          onDoneChange
+            ? "@max-sm/milestone-list:ps-7"
+            : "@max-sm/milestone-list:ps-6",
+        )}
       >
-        {weight !== 1 ? (
-          <Badge
-            data-slot="milestone-list-weight"
-            variant="secondary"
-            className="tabular-nums"
-          >
-            <span className="sr-only">{labels.weight(weight)}</span>
-            <span aria-hidden>×{weight}</span>
-          </Badge>
-        ) : null}
-        {item.tasks ? (
-          <span data-slot="milestone-list-tasks" className="tabular-nums">
-            <span aria-hidden>
-              {labels.tasks(item.tasks.done, item.tasks.total)}
-            </span>
-            <span className="sr-only">
-              {labels.tasksSpoken(item.tasks.done, item.tasks.total)}
-            </span>
-          </span>
-        ) : null}
-        {item.warning ? (
-          <Tooltip>
-            <TooltipTrigger
-              data-slot="milestone-list-warning"
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={item.warning}
-                />
-              }
-            >
-              <TriangleAlert className="text-warning-text" strokeWidth={1.5} />
-            </TooltipTrigger>
-            <TooltipContent>{item.warning}</TooltipContent>
-          </Tooltip>
-        ) : null}
+        <MilestoneFacts item={item} labels={labels} />
         {item.date ? (
           <span data-slot="milestone-list-date" className="tabular-nums">
             {formatDate(item.date)}
@@ -343,10 +419,302 @@ function MilestoneRow({
   );
 }
 
+/** An ISO date as the calendar's local day, and back; never shifted by zone. */
+function toDay(iso: string | undefined): Date | undefined {
+  const match = iso ? DAY.exec(iso) : null;
+  return match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : undefined;
+}
+function toIso(day: Date): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
+}
+
+const NAME_FIELD =
+  "h-8 min-w-0 flex-1 border-transparent bg-transparent px-2 dark:border-transparent dark:bg-transparent";
+const EDIT_ROW = cn(
+  "flex min-h-9 min-w-0 items-center gap-1 text-sm",
+  NARROW_ROW,
+);
+
+function DateChip({
+  name,
+  date,
+  onChange,
+  formatDate,
+  labels,
+}: {
+  name: string;
+  date?: string;
+  onChange: (date: string | null) => void;
+  formatDate: (iso: string) => string;
+  labels: MilestoneListLabels;
+}) {
+  return (
+    <React.Suspense
+      fallback={
+        <span className="flex h-7 shrink-0 items-center px-2 text-muted-foreground tabular-nums">
+          {date ? formatDate(date) : labels.setDate}
+        </span>
+      }
+    >
+      <LazyDatePicker
+        variant="chip"
+        align="end"
+        clearable
+        aria-label={
+          date ? `${labels.date(name)}, ${formatDate(date)}` : labels.date(name)
+        }
+        placeholder={labels.setDate}
+        value={toDay(date)}
+        onValueChange={(day) => onChange(day ? toIso(day) : null)}
+        renderValue={(day) => formatDate(toIso(day))}
+        className="shrink-0 text-muted-foreground tabular-nums"
+      />
+    </React.Suspense>
+  );
+}
+
+function MilestoneEditRow({
+  item,
+  onDoneChange,
+  onRename,
+  onDateChange,
+  formatDate,
+  labels,
+}: {
+  item: MilestoneListItem;
+  onDoneChange?: MilestoneListProps["onDoneChange"];
+  onRename?: MilestoneListProps["onRename"];
+  onDateChange?: MilestoneListProps["onDateChange"];
+  formatDate: (iso: string) => string;
+  labels: MilestoneListLabels;
+}) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const reverting = React.useRef(false);
+  const saving = React.useRef<string | null>(null);
+  const commit = () => {
+    const typed = draft;
+    const name = typed?.trim();
+    const reverted = reverting.current;
+    reverting.current = false;
+    if (reverted || !name || name === item.name) {
+      setDraft(null);
+      setFailed(false);
+      return;
+    }
+    if (name === saving.current) return;
+    const saved = onRename?.(item.id, name);
+    if (!(saved instanceof Promise)) {
+      setDraft(null);
+      return;
+    }
+    // The field shows what was typed until the server answers, and keeps it when it can't save.
+    saving.current = name;
+    setFailed(false);
+    const settle = (ok: boolean) => {
+      if (saving.current !== name) return;
+      saving.current = null;
+      if (ok) setDraft((now) => (now === typed ? null : now));
+      else setFailed(true);
+    };
+    saved.then(
+      () => settle(true),
+      () => settle(false),
+    );
+  };
+  return (
+    <div
+      data-slot="milestone-list-row"
+      data-state={item.state}
+      data-editable=""
+      className={EDIT_ROW}
+    >
+      {onDoneChange ? (
+        <Button
+          data-slot="milestone-list-done"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={
+            item.state === "done"
+              ? labels.markNotDone(item.name)
+              : labels.markDone(item.name)
+          }
+          onClick={() => onDoneChange(item.id, item.state !== "done")}
+          className="-ms-1"
+        >
+          <MilestoneGlyph state={item.state} label={null} />
+        </Button>
+      ) : (
+        <MilestoneGlyph state={item.state} label={labels.state[item.state]} />
+      )}
+      <Input
+        data-slot="milestone-list-name"
+        aria-label={labels.name(item.name)}
+        credential={false}
+        value={draft ?? item.name}
+        readOnly={!onRename}
+        aria-invalid={failed || undefined}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setFailed(false);
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          } else if (event.key === "Escape" && draft !== null) {
+            // The edit's Escape is spent here: it never closes the form around the list.
+            event.preventDefault();
+            event.stopPropagation();
+            reverting.current = true;
+            event.currentTarget.blur();
+          }
+        }}
+        className={cn(NAME_FIELD, NARROW_NAME)}
+      />
+      <span
+        className={cn(
+          "flex shrink-0 items-center gap-1 empty:hidden",
+          NARROW_FACTS,
+          onDoneChange
+            ? "@max-sm/milestone-list:ps-6"
+            : "@max-sm/milestone-list:ps-5",
+        )}
+      >
+        <span
+          data-slot="milestone-list-meta"
+          className="flex shrink-0 items-center gap-2 text-muted-foreground empty:hidden"
+        >
+          <MilestoneFacts item={item} labels={labels} />
+        </span>
+        {onDateChange ? (
+          <DateChip
+            name={item.name}
+            date={item.date}
+            onChange={(date) => onDateChange(item.id, date)}
+            formatDate={formatDate}
+            labels={labels}
+          />
+        ) : item.date ? (
+          <span className="shrink-0 px-2 text-muted-foreground tabular-nums">
+            {formatDate(item.date)}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The row "Add milestone" opens. Enter adds and stays open for the next one; leaving the row, from the
+ * name or from its date and calendar, adds what was typed; Escape, or leaving it empty, closes it.
+ */
+function MilestoneNewRow({
+  onCreate,
+  onClose,
+  formatDate,
+  labels,
+}: {
+  onCreate: NonNullable<MilestoneListProps["onCreate"]>;
+  onClose: (focusAdd: boolean) => void;
+  formatDate: (iso: string) => string;
+  labels: MilestoneListLabels;
+}) {
+  const [name, setName] = React.useState("");
+  const [date, setDate] = React.useState<string | null>(null);
+  // Safari gives a pressed button no focus, so a press inside the row is noted: it isn't leaving.
+  const pressing = React.useRef(false);
+  const row = React.useRef<HTMLDivElement>(null);
+  const field = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => field.current?.focus(), []);
+  const create = () => {
+    const typed = name.trim();
+    if (!typed) return false;
+    onCreate({ name: typed, ...(date ? { date } : {}) });
+    setName("");
+    setDate(null);
+    return true;
+  };
+  return (
+    <div
+      ref={row}
+      data-slot="milestone-list-new"
+      className={EDIT_ROW}
+      onPointerDownCapture={() => {
+        pressing.current = true;
+        const release = () => {
+          pressing.current = false;
+          window.removeEventListener("pointerup", release);
+          window.removeEventListener("pointercancel", release);
+        };
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
+      }}
+      // The calendar's own blur reaches here too: React bubbles through its portal.
+      onBlur={(event) => {
+        const to = event.relatedTarget;
+        if (
+          pressing.current ||
+          row.current?.contains(to) ||
+          to?.closest("[data-slot=date-picker-content]") ||
+          // The window lost focus, not the row.
+          row.current?.contains(document.activeElement)
+        )
+          return;
+        create();
+        onClose(false);
+      }}
+    >
+      <MilestoneGlyph state="open" label={null} />
+      <Input
+        ref={field}
+        aria-label={labels.newName}
+        placeholder={labels.newName}
+        credential={false}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            create();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onClose(true);
+          }
+        }}
+        className={cn(NAME_FIELD, NARROW_NAME)}
+      />
+      <span
+        className={cn(
+          "flex shrink-0 items-center",
+          NARROW_FACTS,
+          "@max-sm/milestone-list:ps-5",
+        )}
+      >
+        <DateChip
+          name=""
+          date={date ?? undefined}
+          onChange={setDate}
+          formatDate={formatDate}
+          labels={labels}
+        />
+      </span>
+    </div>
+  );
+}
+
 /**
  * `MilestoneList` — the ordered milestones of a piece of work: state diamond, name, weight chip
  * (when not 1), tasks done, warning and date. With `onMove` the rows reorder by drag, long-press
- * and keyboard; `onDoneChange`, `getActions` and `onAdd` are the editor's tools.
+ * and keyboard; `onDoneChange`, `getActions` and `onAdd` are the editor's tools. `editable` turns
+ * the names into fields and the dates into chips, for a project's form.
  *
  * @example
  * <MilestoneList
@@ -361,6 +729,15 @@ function MilestoneRow({
  *   onAdd={openAddMilestone}
  *   emptyState={<p className="text-sm text-muted-foreground">Add milestones to mark the big steps</p>}
  * />
+ *
+ * @example
+ * <MilestoneList
+ *   editable
+ *   items={milestones}
+ *   onRename={rename}
+ *   onDateChange={setDate}
+ *   onCreate={add}
+ * />
  */
 export function MilestoneList({
   items,
@@ -368,6 +745,10 @@ export function MilestoneList({
   onDoneChange,
   getActions,
   onAdd,
+  editable = false,
+  onRename,
+  onDateChange,
+  onCreate,
   labels: labelsProp,
   emptyState,
   formatDate = defaultFormatDate,
@@ -376,6 +757,10 @@ export function MilestoneList({
   ref,
 }: MilestoneListProps) {
   const reorderable = onMove != null;
+  const [adding, setAdding] = React.useState(false);
+  const root = React.useRef<HTMLDivElement>(null);
+  const setRoot = React.useMemo(() => mergeRefs(root, ref), [ref]);
+  const creates = editable && onCreate != null;
   const labels = React.useMemo(
     () => ({
       ...DEFAULT_LABELS,
@@ -406,11 +791,25 @@ export function MilestoneList({
     [items, onMove],
   );
 
+  const closeNew = (focusAdd: boolean) => {
+    setAdding(false);
+    if (!focusAdd) return;
+    requestAnimationFrame(() =>
+      root.current
+        ?.querySelector<HTMLElement>("[data-slot=milestone-list-add]")
+        ?.focus(),
+    );
+  };
+
   return (
     <div
-      ref={ref}
+      ref={setRoot}
       data-slot="milestone-list"
-      className={cn("flex min-w-0 flex-col", className)}
+      data-editable={editable ? "" : undefined}
+      className={cn(
+        "@container/milestone-list flex w-full min-w-0 flex-col",
+        className,
+      )}
     >
       {items.length === 0 && emptyState != null ? (
         <div data-slot="milestone-list-empty">{emptyState}</div>
@@ -420,22 +819,40 @@ export function MilestoneList({
         items={rows}
         onReorder={onReorder}
         handle="auto"
-        renderItem={(item) => (
-          <MilestoneRow
-            item={item}
-            onDoneChange={onDoneChange}
-            formatDate={formatDate}
-            labels={labels}
-          />
-        )}
+        renderItem={(item) =>
+          editable ? (
+            <MilestoneEditRow
+              item={item}
+              onDoneChange={onDoneChange}
+              onRename={onRename}
+              onDateChange={onDateChange}
+              formatDate={formatDate}
+              labels={labels}
+            />
+          ) : (
+            <MilestoneRow
+              item={item}
+              onDoneChange={onDoneChange}
+              formatDate={formatDate}
+              labels={labels}
+            />
+          )
+        }
         getItemActions={getActions}
         actionsLabel={labels.actions}
         footer={
-          onAdd ? (
+          creates && adding ? (
+            <MilestoneNewRow
+              onCreate={onCreate}
+              onClose={closeNew}
+              formatDate={formatDate}
+              labels={labels}
+            />
+          ) : creates || onAdd ? (
             <Button
               {...addRowButtonProps}
               data-slot="milestone-list-add"
-              onClick={onAdd}
+              onClick={creates ? () => setAdding(true) : onAdd}
               className={addRowHangClasses}
             >
               <Plus aria-hidden />

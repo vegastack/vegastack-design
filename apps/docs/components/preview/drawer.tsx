@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Building2, IdCard, ShoppingBag } from "lucide-react";
+import { Building2, Ellipsis, IdCard, ShoppingBag } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +17,16 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
+  DrawerSection,
+  DrawerSectionDescription,
+  DrawerSectionLabel,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
@@ -557,9 +561,9 @@ export function drawerResponsive(): ReactNode {
   return <DrawerResponsive />;
 }
 
-function ProfileForm({ className }: { className?: string }): ReactNode {
+function ProfileForm(props: React.ComponentProps<"form">): ReactNode {
   return (
-    <form className={className}>
+    <form {...props}>
       <div className="grid gap-3">
         <Label htmlFor="responsive-email">Email</Label>
         <Input
@@ -581,6 +585,7 @@ function ProfileForm({ className }: { className?: string }): ReactNode {
 
 function DrawerResponsive(): ReactNode {
   const [open, setOpen] = React.useState(false);
+  const [dirty, setDirty] = React.useState(false);
   // `serverFallback: true` matches the mobile branch, so a phone never renders the desktop Dialog
   // for a frame before hydration corrects it.
   const isDesktop = !useMediaQuery("(max-width: 767px)", {
@@ -611,7 +616,14 @@ function DrawerResponsive(): ReactNode {
 
   return (
     <Wrapper>
-      <Drawer open={open} onOpenChange={setOpen}>
+      <Drawer
+        open={open}
+        dirty={dirty}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setDirty(false);
+        }}
+      >
         <DrawerTrigger render={<Button variant="outline" />}>
           Edit Profile
         </DrawerTrigger>
@@ -623,7 +635,7 @@ function DrawerResponsive(): ReactNode {
               done.
             </DrawerDescription>
           </DrawerHeader>
-          <ProfileForm className="p-4" />
+          <ProfileForm className="p-4" onChange={() => setDirty(true)} />
         </DrawerContent>
       </Drawer>
     </Wrapper>
@@ -637,45 +649,67 @@ function DrawerResponsive(): ReactNode {
 
 const ACTIVITY_TYPES = ["Call", "Meeting", "Email", "Visit"] as const;
 
+/** A form in a drawer: any edit makes it dirty, and closing or saving starts it afresh. */
+function useFormDrawer() {
+  const [open, setOpen] = React.useState(false);
+  const [dirty, setDirty] = React.useState(false);
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    setDirty(false);
+  };
+  return {
+    drawer: { open, dirty, onOpenChange },
+    edited: () => setDirty(true),
+    save: () => onOpenChange(false),
+  };
+}
+
 /** Sizes: `sm` 24rem, `md` 32rem (the default), `lg` 40rem; on a phone each is a bottom drawer. */
 export function drawerSide(): ReactNode {
   return (
     <Wrapper>
-      {(["sm", "md", "lg"] as const).map((size) => (
-        <Drawer key={size} swipeDirection="right">
-          <DrawerTrigger render={<Button variant="outline" />}>
-            Open {size}
-          </DrawerTrigger>
-          <DrawerContent size={size}>
-            <DrawerHeader>
-              <DrawerTitle>Side drawer · {size}</DrawerTitle>
-              <DrawerDescription>
-                Inset from the frame, its own scroll, the header and footer stay
-                put.
-              </DrawerDescription>
-            </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
-              <Field>
-                <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
-                <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
-              </Field>
-            </DrawerBody>
-            <DrawerFooter>
-              <DrawerClose render={<Button variant="secondary" />}>
-                Cancel
-              </DrawerClose>
-              <DrawerClose render={<Button />}>Save</DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
+      {(["sm", "md", "lg", "xl"] as const).map((size) => (
+        <SideDrawer key={size} size={size} />
       ))}
     </Wrapper>
   );
 }
 
+function SideDrawer({ size }: { size: "sm" | "md" | "lg" | "xl" }): ReactNode {
+  const form = useFormDrawer();
+  return (
+    <Drawer {...form.drawer} swipeDirection="right">
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Open {size}
+      </DrawerTrigger>
+      <DrawerContent size={size}>
+        <DrawerHeader>
+          <DrawerTitle>Side drawer · {size}</DrawerTitle>
+          <DrawerDescription>
+            Inset from the frame, its own scroll, the header and footer stay
+            put.
+          </DrawerDescription>
+        </DrawerHeader>
+        <DrawerBody onChange={form.edited}>
+          <Field>
+            <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
+            <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
+          </Field>
+        </DrawerBody>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="secondary" />}>
+            Cancel
+          </DrawerClose>
+          <Button onClick={form.save}>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 /** Sales case 1, a form: Log activity on a company, `md`, Cancel first and Log last. */
 export function drawerLogActivity(): ReactNode {
-  const [open, setOpen] = React.useState(false);
+  const form = useFormDrawer();
   const [type, setType] = React.useState<string[]>(["Call"]);
   return (
     <Wrapper>
@@ -684,7 +718,7 @@ export function drawerLogActivity(): ReactNode {
         title="Brightline Hotels"
         meta="Customer · Pune · last call 3 days ago"
       >
-        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+        <Drawer {...form.drawer} swipeDirection="right">
           <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
             Log activity
           </DrawerTrigger>
@@ -693,11 +727,15 @@ export function drawerLogActivity(): ReactNode {
               <DrawerTitle>Log activity</DrawerTitle>
               <DrawerDescription>Brightline Hotels</DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
+            <DrawerBody onChange={form.edited}>
               <ToggleGroup
                 aria-label="Activity type"
                 value={type}
-                onValueChange={(next) => next.length && setType(next)}
+                onValueChange={(next) => {
+                  if (!next.length) return;
+                  setType(next);
+                  form.edited();
+                }}
               >
                 {ACTIVITY_TYPES.map((item) => (
                   <ToggleGroupItem key={item} value={item}>
@@ -732,7 +770,7 @@ export function drawerLogActivity(): ReactNode {
               <DrawerClose render={<Button variant="secondary" />}>
                 Cancel
               </DrawerClose>
-              <Button onClick={() => setOpen(false)}>Log activity</Button>
+              <Button onClick={form.save}>Log activity</Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
@@ -784,7 +822,7 @@ export function drawerResearch(): ReactNode {
                 From their site, the news and LinkedIn. Updated 2 hours ago.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-6">
+            <DrawerBody gap={6}>
               {RESEARCH.map((section) => (
                 <section key={section.title} className="flex flex-col gap-2">
                   <SectionHeader
@@ -813,7 +851,7 @@ export function drawerResearch(): ReactNode {
 
 /** Sales case 3, a draft to check: a scanned business card, `md`, Discard first and Save last. */
 export function drawerCardDraft(): ReactNode {
-  const [open, setOpen] = React.useState(false);
+  const form = useFormDrawer();
   return (
     <Wrapper>
       <ContextRow
@@ -821,7 +859,7 @@ export function drawerCardDraft(): ReactNode {
         title="Scanned card"
         meta="Today, 10:12 · from the phone"
       >
-        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+        <Drawer {...form.drawer} swipeDirection="right">
           <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
             Review card
           </DrawerTrigger>
@@ -832,7 +870,7 @@ export function drawerCardDraft(): ReactNode {
                 Check the scanned details before saving.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
+            <DrawerBody onChange={form.edited}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor="card-name">Name</FieldLabel>
@@ -864,11 +902,127 @@ export function drawerCardDraft(): ReactNode {
               <DrawerClose render={<Button variant="secondary" />}>
                 Discard
               </DrawerClose>
-              <Button onClick={() => setOpen(false)}>Save contact</Button>
+              <Button onClick={form.save}>Save contact</Button>
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
       </ContextRow>
+    </Wrapper>
+  );
+}
+
+/** Unsaved changes: change the name, then press Escape, the ×, outside or Cancel. */
+export function drawerUnsaved(): ReactNode {
+  const saved = "Brightline Hotels";
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState(saved);
+  const [city, setCity] = React.useState("Pune");
+  return (
+    <Wrapper>
+      <ContextRow
+        icon={<Building2 />}
+        title={saved}
+        meta="Customer · Pune · 14 properties"
+      >
+        <Drawer
+          swipeDirection="right"
+          open={open}
+          dirty={name !== saved || city !== "Pune"}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (next) return;
+            setName(saved);
+            setCity("Pune");
+          }}
+        >
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Edit
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Edit company</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody>
+              <Field>
+                <FieldLabel htmlFor="unsaved-name">Name</FieldLabel>
+                <Input
+                  id="unsaved-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="unsaved-city">City</FieldLabel>
+                <Input
+                  id="unsaved-city"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                />
+              </Field>
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+              <Button onClick={() => setOpen(false)}>Save</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
+    </Wrapper>
+  );
+}
+
+/** A header action beside the ×, and a body in sections. */
+export function drawerSections(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Review changes
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>
+              Installation guide for the lobby and corridor downlights
+            </DrawerTitle>
+            <DrawerDescription>Verified by Priya on 12 Dec</DrawerDescription>
+            <DrawerAction>
+              <Button variant="ghost" size="icon-sm" aria-label="More">
+                <Ellipsis />
+              </Button>
+            </DrawerAction>
+          </DrawerHeader>
+          <DrawerBody gap={6}>
+            <DrawerSection
+              title="Edits since you verified"
+              count={2}
+              action={
+                <Button variant="ghost" size="xs">
+                  Compare
+                </Button>
+              }
+            >
+              <DrawerSectionLabel>Today</DrawerSectionLabel>
+              <p className="text-sm">
+                Rohan changed the cut-out size to 95 mm.
+              </p>
+              <p className="text-sm">Rohan added a step for damp rooms.</p>
+            </DrawerSection>
+            <DrawerSection title="Open comments">
+              <DrawerSectionDescription>
+                No open comments.
+              </DrawerSectionDescription>
+            </DrawerSection>
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
+            <Button>Verify again</Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Wrapper>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack template-card@0.184.1 sha256-EsjqEVVIHTH3cqIUjEmXShUD7HVqJp7T/R+MsBBTrvE=
+// @vegastack template-card@0.184.1 sha256-IcUcTrTvvlHyHNMmBQ+pzOEl97l2iHkLrkpx5utbaSY=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/card";
  * then the template's name and one line. Every card in a row has the same stage: one height, one
  * tone (`stage-tone` with grain), so scenes compare at a glance. Borderless at rest; on hover, or
  * keyboard focus on its link, a background fill arrives and nothing else changes (MOT-20). The title is the card's one link, stretched over it.
+ *
+ * `preview` shows the template's own first lines or cells instead of a scene.
  *
  * Compose the scene from real parts — an email draft, a meeting note, a week, a pipeline — with
  * `TemplateSheet` for the raised paper they sit on. A preset on `Card` (DS-2.27). No hooks of its
@@ -27,8 +29,15 @@ export interface TemplateCardProps extends Omit<
   title: React.ReactNode;
   /** One line under the title ("Decisions, owners and follow-ups from every call"). Clamped to two lines. @default undefined */
   description?: React.ReactNode;
-  /** The scene: real parts on `TemplateSheet`s, drawn on the card's stage. Decorative. */
-  scene: React.ReactNode;
+  /** The scene: real parts on `TemplateSheet`s, drawn on the card's stage. Decorative. @default undefined */
+  scene?: React.ReactNode;
+  /**
+   * The template's own content instead of a drawn scene: a page's first lines, a table's first
+   * cells, at their real size in a 132px window that fades at the bottom (Library's "Start from a
+   * template"). The description is then one line. Decorative.
+   * @default undefined
+   */
+  preview?: React.ReactNode;
   /** Where the card goes; the title becomes a link stretched over the card. @default undefined */
   href?: string;
   /**
@@ -59,6 +68,7 @@ export function TemplateCard({
   title,
   description,
   scene,
+  preview,
   href,
   linkRender,
   titleAs: TitleTag = "h3",
@@ -92,19 +102,33 @@ export function TemplateCard({
       data-interactive={href !== undefined ? "" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col gap-3 rounded-card p-2 text-card-foreground",
+        preview != null && "gap-2",
         href !== undefined &&
           "state-layer has-[[data-slot=template-card-link]:focus-visible]:layer-focus",
         className,
       )}
       {...(props as React.ComponentProps<"div">)}
     >
-      <div
-        data-slot="template-card-stage"
-        aria-hidden="true"
-        className="surface-grain stage-tone relative h-44 overflow-hidden rounded-block"
-      >
-        {scene}
-      </div>
+      {preview != null ? (
+        <div
+          data-slot="template-card-preview"
+          data-surface=""
+          aria-hidden="true"
+          // Out of the tab order and out of reach: a real page or table inside is a picture here.
+          inert
+          className="relative h-33 overflow-hidden rounded-block bg-surface p-3 text-sm select-none after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-10 after:bg-linear-to-t after:from-surface after:to-transparent after:content-['']"
+        >
+          {preview}
+        </div>
+      ) : (
+        <div
+          data-slot="template-card-stage"
+          aria-hidden="true"
+          className="surface-grain stage-tone relative h-44 overflow-hidden rounded-block"
+        >
+          {scene}
+        </div>
+      )}
       <div
         data-slot="template-card-body"
         className="flex min-w-0 flex-col gap-0.5 px-1 pb-1"
@@ -118,7 +142,10 @@ export function TemplateCard({
         {description != null && (
           <p
             data-slot="template-card-description"
-            className="line-clamp-2 text-sm text-muted-foreground"
+            className={cn(
+              "text-sm text-muted-foreground",
+              preview != null ? "truncate" : "line-clamp-2",
+            )}
           >
             {description}
           </p>

@@ -149,6 +149,14 @@ Every gap and inset is logical, so a right-to-left form mirrors without any per-
   file="components/preview/field.tsx"
 />
 
+### Width
+
+A short value gets a short field: `width="sm"` is 256px (a key, a date), `width="md"` 384px (a
+title, an email) and `full`, the default, the form's own width (LAY-34). A field is never wider than
+its form, so on a phone all three fill it.
+
+<ComponentPreview name="fieldWidth" file="components/preview/field.tsx" />
+
 ### Validation and Errors
 
 Put `data-invalid` on the `Field` to switch the whole block into its error state; the control inside
@@ -332,6 +340,7 @@ Upstream's file plus `packages/ui/upstream/patches/field.patch`. Every hunk:
   `data-invalid` also sets Base UI's `invalid`, so the control reads its label, description ids and
   invalid state from the Field. Outside a `Field` each part renders upstream's plain element.
   `FieldTitle` takes its own `field-title` slot, so the Base UI label is the one `field-label`.
+- **LAY-34** — `Field` takes `width` (`sm`, `md`, `full`), so no form states its own `max-w-*`.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **COL-24**, **INT-4** — hover and press come from the shared `state-layer` utility, a translucent
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step

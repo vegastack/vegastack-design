@@ -1,0 +1,129 @@
+---
+title: Media Dock
+description: The one player — a bar at the foot of a column, the floating capsule that keeps a recording playing across pages, and the clip editor's timeline.
+audience: public
+registry: media-dock
+status: preview
+since: 0.185.0
+a11y: a named region; the rail and trim handles are sliders
+preview: mediaDock
+---
+
+## Install
+
+<InstallSteps name="media-dock" />
+
+## Usage
+
+```tsx
+import { MediaDock } from "@/components/ui/media-dock";
+
+<MediaDock
+  source={{ src: signedUrl, kind: "audio", title: "Halo weekly" }}
+  peaks={peaks}
+/>;
+```
+
+`MediaDock` is how a recording plays. Inline, it is one bar at the foot of the column: play, back
+and forward 10 seconds, the time, the waveform rail, the length and the speed. It is never a
+bordered card in the middle of a page. Space and K play or pause, J and L skip 10 seconds, ← and →
+on the rail move 5, M mutes, and C comments at the playhead where `onCommentAt` is given.
+
+<ComponentPreview name="mediaDock" file="components/preview/media-dock.tsx" />
+
+## Anatomy
+
+<Anatomy name="media-dock" />
+
+## Examples
+
+### Video
+
+A video source shows its frame above the bar at 16:9, never taller than 40% of the screen.
+
+<ComponentPreview
+  name="mediaDockVideo"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Floating
+
+`variant="floating"` is the capsule of the one recording `AudioPlayerProvider` holds. Mount the
+provider in the app shell above the routes and render the floating dock once at the end of the
+main column; open a recording from any page with `useGlobalPlayer().open(track)`. It keeps playing
+as the reader moves between pages, and on public pages. In the shell, import `MediaDockFloating`
+from `media-dock-floating`: that file holds no player code, and the capsule loads its player only
+once a recording opens. While focus is in it, K plays or pauses, J and L skip 10 seconds, ← and →
+move 5, and C comments where `onCommentAt` is given.
+
+```tsx
+import { MediaDockFloating } from "@/components/ui/media-dock-floating";
+
+<MediaDockFloating />;
+```
+
+<ComponentPreview
+  name="mediaDockFloating"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Timeline
+
+`timeline` is the clip editor's footer: the rail runs the width with the accent playhead, cut
+stretches (`cuts`) faded, and trim handles (`trim`, `onTrimChange`) for a meeting, which can only
+be trimmed. `MediaDockTimeline` is the rail on its own, for an editor that runs its own clock: it
+shows `time` of `duration` and reports `onSeek`.
+
+<ComponentPreview
+  name="mediaDockTimeline"
+  file="components/preview/media-dock.tsx"
+/>
+
+### A file's own playback
+
+`volume` adds mute and the volume level to the bar (only mute below `sm`), for a file stage or
+preview where the page has no other control for them.
+
+### Loading
+
+<ComponentPreview
+  name="mediaDockSkeleton"
+  file="components/preview/media-dock.tsx"
+/>
+
+### The transport for a video frame
+
+`MediaDockControls` is the full transport (chapters, pins, storyboard, captions, picture in
+picture, fullscreen) bound to an `<audio>` or `<video>` you render. `VideoPlayer` lays it over its
+frame. A recording passes `skipSeconds={10}` and `arrowSkipSeconds={5}`.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/media-dock.tsx"
+  name="MediaDockProps"
+/>
+
+### MediaDockTimeline
+
+<ApiTable
+  path="../../packages/ui/registry/ui/media-dock.tsx"
+  name="MediaDockTimelineProps"
+/>
+
+## Accessibility
+
+- The inline dock is a region named by the recording (`label`, then `source.title`).
+- Play, back and forward name their keys (`aria-keyshortcuts`); the speed button says the rate.
+- The rail is a slider whose value reads "12:04 of 42:18"; each trim handle is a slider too
+  (← → move a second, Home and End go to the ends).
+- A failed load is an alert with Try again.
+
+<StatesTested name="media-dock" />
+
+## Do / Don't
+
+<DoDont
+  do="Dock the player at the foot of the column, or let the floating capsule carry it across pages."
+  dont="Put a bordered player card in the middle of a page, or skip 15 seconds where the rest skip 10."
+/>

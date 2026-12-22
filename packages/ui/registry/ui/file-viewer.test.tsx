@@ -11,6 +11,7 @@ import {
   type FileViewerProps,
   type FileViewerRailTab,
 } from "./file-viewer";
+import { formatBytes } from "../lib/file-kind";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
 // opens) and feed it HTML with a script in it. SheetJS runs for real.
@@ -150,6 +151,16 @@ test("video and audio play on the stage, and the arrows still page between them"
   ).toBe("audio");
   await expect.element(screen.getByText("Audio 2 of 2")).toBeInTheDocument();
   expect(document.querySelector("audio")).not.toBeNull();
+  // The audio stage names the file and its size above the dock, with mute on it (the volume
+  // level joins it from `sm`; this viewport is narrower).
+  const header = document.querySelector(
+    '[data-slot="file-viewer-audio-header"]',
+  )!;
+  expect(header.textContent).toContain("voice-note.mp3");
+  expect(header.textContent).toContain(formatBytes(812_000));
+  await expect
+    .element(screen.getByRole("button", { name: "Mute voice-note.mp3" }))
+    .toBeInTheDocument();
   await userEvent.keyboard("{ArrowLeft}");
   await expect
     .element(screen.getByRole("dialog", { name: "walkthrough.mp4" }))
@@ -498,7 +509,7 @@ test("rail on a phone, controlled: railOpen opens the sheet outright and dismiss
   const sheet = slotOf("file-viewer-rail-sheet")!;
   (
     sheet.querySelector(
-      '[data-slot="sheet-close"], button[aria-label="Close"]',
+      '[data-slot="drawer-dismiss"], button[aria-label="Close"]',
     ) as HTMLElement | null
   )?.click();
   await expect.poll(() => onRailOpenChange.mock.calls.at(-1)?.[0]).toBe(false);

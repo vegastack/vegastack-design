@@ -1,0 +1,71 @@
+---
+title: Settings Account Card
+description: Who is signed in, as the first row of the settings column — the avatar, the name and the email, opening the profile.
+audience: public
+registry: settings-account-card
+status: stable
+since: 0.185.0
+a11y: link named by the person; aria-current on the profile page
+preview: settingsAccountCard
+---
+
+## Install
+
+<InstallSteps name="settings-account-card" />
+
+## Usage
+
+```tsx
+import { SettingsAccountCard } from "@/components/ui/settings-account-card";
+
+<SettingsAccountCard
+  person={{ name: "Manoj Kumar", email: "mk@aster.in", hue: "blue" }}
+  active={path === "/settings/profile"}
+  render={<Link href="/settings/profile" />}
+/>;
+```
+
+The avatar, the name and one line under it, at the top of the settings column and of the phone's
+settings list. The whole row opens the profile; `active` gives it the column's selected fill and
+`aria-current`. `workspace` replaces the email in the second line.
+
+<ComponentPreview
+  name="settingsAccountCard"
+  file="components/preview/settings-account-card.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="settings-account-card" />
+
+## Examples
+
+### Workspace
+
+Pass `workspace` when the line should say where the person is signed in.
+
+<ComponentPreview
+  name="settingsAccountCardWorkspace"
+  file="components/preview/settings-account-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/settings-account-card.tsx"
+  name="SettingsAccountCardProps"
+/>
+
+## Accessibility
+
+- One link, named by the person and the line under it; the avatar is decorative.
+- A long name or email truncates at the end; the email's full text is in its `title`.
+
+<StatesTested name="settings-account-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Make it the first row of the settings column."
+  dont="Use it for other people; that is PersonName or UserItem."
+/>

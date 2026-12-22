@@ -12,25 +12,25 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 980,
-    "components": 368,
+    "totalRegistryItems": 996,
+    "components": 382,
     "animatedIcons": 467,
     "hooks": 17,
-    "blocks": 19,
-    "libs": 41,
+    "blocks": 20,
+    "libs": 42,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 27,
-    "Forms/editing": 64,
-    "Navigation/layout": 31,
-    "Overlays": 32,
-    "Data display": 104,
-    "Content/marketing": 16,
+    "Core controls": 28,
+    "Forms/editing": 68,
+    "Navigation/layout": 32,
+    "Overlays": 34,
+    "Data display": 107,
+    "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
     "Hooks": 17,
-    "Block": 19,
+    "Block": 20,
     "Animated icons": 467
   },
   "expectedWaveMembers": {
@@ -61,7 +61,8 @@
       "stage-dot",
       "new-button",
       "strength-bars",
-      "workflow-icon"
+      "workflow-icon",
+      "reference-chip"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -127,7 +128,11 @@
       "status-chip",
       "filter-builder",
       "accent-scope",
-      "search-field"
+      "search-field",
+      "health-picker",
+      "settings-capsule",
+      "choice-carousel",
+      "day-toggle-group"
     ],
     "Navigation/layout": [
       "accordion",
@@ -160,13 +165,18 @@
       "list-page-header",
       "scope-tabs",
       "place-tree",
-      "top-bar"
+      "top-bar",
+      "settings-account-card"
     ],
     "Overlays": [
       "action-bar",
       "alert-dialog",
+      "answer-menu",
+      "change-review",
       "command-search",
+      "confirm-dialog",
       "context-menu",
+      "create-sheet",
       "dialog",
       "drawer",
       "dropdown-menu",
@@ -176,25 +186,23 @@
       "hover-card",
       "identity-mark-picker",
       "info-hint",
+      "option-merge-dialog",
       "peek",
       "permission-menu",
+      "place-icon-picker",
       "popover",
       "provider",
+      "record-menu",
+      "respond",
       "responsive-dialog",
+      "selection-bar",
       "share-dialog",
       "sheet",
       "shortcut-overlay",
-      "toast",
-      "tooltip",
-      "option-merge-dialog",
-      "respond",
-      "snooze-menu",
       "shortcuts",
-      "create-sheet",
-      "confirm-dialog",
-      "record-menu",
-      "place-icon-picker",
-      "answer-menu"
+      "snooze-menu",
+      "toast",
+      "tooltip"
     ],
     "Data display": [
       "activity-feed",
@@ -300,25 +308,31 @@
       "contact-history",
       "period-summary",
       "answer-bar",
-      "scan-review"
+      "scan-review",
+      "place-card",
+      "update-stream",
+      "hero-band"
     ],
     "Content/marketing": [
       "alert",
       "audio-player",
       "code-block",
       "empty",
+      "hero-panel",
+      "hero-surface",
       "image",
-      "item",
       "inline-chip",
+      "item",
       "markdown-view",
+      "media-dock",
       "media-player-controls",
       "page-header",
       "status-line",
       "terminal",
       "truncated-text",
       "video-player",
-      "hero-panel",
-      "hero-surface"
+      "connect-notice",
+      "marquee"
     ],
     "Shared internals": [
       "data-table-parts",
@@ -456,7 +470,8 @@
       "make-01",
       "feature-intro-01",
       "get-app-01",
-      "start-page-01"
+      "start-page-01",
+      "download-01"
     ],
     "Animated icons": "packages/ui/animated-icon-sources.json"
   },
@@ -464,14 +479,14 @@
     "crossCuttingTests": [
       {
         "file": "packages/ui/test/overlay-portal.browser.test.tsx",
-        "owners": ["dialog", "popover", "sheet"],
+        "owners": ["dialog", "drawer", "popover"],
         "globalInputGroups": ["shared-runtime"]
       },
       {
         "file": "packages/ui/test/stacking.browser.test.tsx",
         "owners": [
           "dialog",
-          "sheet",
+          "drawer",
           "select",
           "popover",
           "tooltip",
@@ -1203,7 +1218,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "The action toolbar is one tab stop with arrow-key roving and Shift+Tab leaves it",
@@ -1261,6 +1277,533 @@
             {
               "name": "data-slot",
               "values": ["action-bar-separator"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "selection-bar",
+      "phone": "n/a",
+      "copy": {
+        "closeLabel": "Clear selection",
+        "selectAllMatching": "Select all matching",
+        "allMatchingSelected": "All matching selected",
+        "selection": "Selection"
+      },
+      "registryType": "registry:ui",
+      "title": "Selection Bar",
+      "summary": "The floating bar of a list selection: the count, Select all matching, the host’s actions and × to clear; a recipe over ActionBar.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "feedback",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/selection-bar.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SelectionBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/selection-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SelectionBar takes no ref; it composes ActionBar."
+          }
+        },
+        {
+          "name": "SelectionBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/selection-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["open", "hidden", "select-all-offer", "all-matching"],
+          "evidence": "packages/ui/registry/ui/selection-bar.tsx + packages/ui/registry/ui/selection-bar.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "status-announcement", "keyboard"],
+          "evidence": "packages/ui/registry/ui/selection-bar.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "all-matching", "dark"],
+          "evidence": "packages/ui/registry/ui/selection-bar.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["viewport-pinning", "text-truncation-and-flex-shrink"],
+        "rationale": "ActionBar pins it above the bottom edge and docks it full width on a phone; the count never wraps."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "ActionBar’s CSS enter/exit; the global reduced-motion reset collapses it."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/selection-bar",
+      "registryDependencies": ["@vegastack/action-bar", "@vegastack/button"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Select all offers the matching rows until every one is selected, then says so",
+        "× clears, and with nothing selected the bar is inert",
+        "Select all matching is held while a bulk action is pending"
+      ],
+      "testFiles": ["packages/ui/registry/ui/selection-bar.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "selection-bar",
+      "dataAttributes": {
+        "SelectionBar": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "selection-bar-close",
+                "selection-bar-count",
+                "selection-bar-select-all",
+                "selection-bar-status"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "change-review",
+      "phone": "n/a",
+      "copy": {
+        "tabs": "Changes",
+        "isNew": "New",
+        "choose": "Choose",
+        "notANumber": "Enter a number",
+        "newTab": "opens in a new tab",
+        "checking": "Checking your answers…",
+        "checkFailed": "Couldn't check your answers.",
+        "retryLabel": "Try again"
+      },
+      "registryType": "registry:ui",
+      "title": "Change Review",
+      "summary": "What a change to many records will do, in tabs with counts, with the decisions it needs: an answer, a value, or a value per version, for each row. Drawn from data; the host keeps the answers and owns the buttons, beside ChangeReviewStatus.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "feedback",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/change-review.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChangeReview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewStatus",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewTab",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewNotice",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewStatusProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "tone",
+            "values": ["muted", "warning", "danger"]
+          },
+          {
+            "name": "state",
+            "values": ["ready", "checking", "blocked", "error"]
+          }
+        ],
+        "rationale": "A notice's tone, and the footer status's state; a row's look follows its data."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "loading",
+            "empty-tab",
+            "answered",
+            "unanswered",
+            "new-row",
+            "missing",
+            "invalid",
+            "disabled",
+            "held",
+            "paged",
+            "checking",
+            "blocked",
+            "check-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/change-review.tsx + packages/ui/registry/ui/change-review.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labeled",
+            "keyboard",
+            "focus-management",
+            "status-announcement"
+          ],
+          "evidence": "packages/ui/registry/ui/change-review.tsx + packages/ui/registry/ui/change-review.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "warning", "danger", "new-row", "dark"],
+          "evidence": "packages/ui/registry/ui/change-review.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "A row's controls wrap under its title when they don't fit; the tab strip scrolls."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "Only the composed controls move; the global reduced-motion reset collapses them."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/change-review",
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/link-provider",
+        "@vegastack/load-more",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/spinner",
+        "@vegastack/tabs",
+        "@vegastack/toggle-group",
+        "@vegastack/use-announcer",
+        "@vegastack/value-change"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
+        "A typed value commits once, on blur or Enter; one typed before a hold is sent when it ends, and one that is not a number is sent and says so",
+        "It opens on the first tab with rows, and an answer that moves its row keeps focus in the review",
+        "Hundreds of rows mount a page at a time, and an answer re-renders its own row only",
+        "Answering in a tab keeps it while rows land in an earlier one"
+      ],
+      "testFiles": ["packages/ui/registry/ui/change-review.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "change-review",
+      "dataAttributes": {
+        "ChangeReview": {
+          "attributes": [
+            {
+              "name": "data-held",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["change-review"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChangeReviewSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["change-review-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChangeReviewStatus": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["change-review-status"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "reference-chip",
+      "phone": "n/a",
+      "copy": {
+        "copied": "Reference copied",
+        "failed": "Couldn't copy the reference"
+      },
+      "registryType": "registry:ui",
+      "title": "Reference Chip",
+      "summary": "A record's system reference, shown short and copied whole on a click, with a toast.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "actions",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/reference-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ReferenceChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The composed Button takes ref through its props."
+          }
+        },
+        {
+          "name": "ReferenceChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReferenceChipLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "shortReference",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["idle", "copied", "refused"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx + packages/ui/registry/ui/reference-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "status-announcement"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx + packages/ui/registry/ui/reference-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "dark"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The short form truncates in a narrow place; the target grows on a coarse pointer."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "Button's and the toast's own transitions."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/reference-chip",
+      "registryDependencies": ["@vegastack/button", "@vegastack/toast"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Shows the short reference; its name and what it copies are the full one; the copy is announced",
+        "A refused clipboard never says copied; the full reference shows instead"
+      ],
+      "testFiles": ["packages/ui/registry/ui/reference-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "reference-chip",
+      "dataAttributes": {
+        "ReferenceChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["reference-chip"]
             }
           ],
           "cssVariables": []
@@ -5101,6 +5644,315 @@
       }
     },
     {
+      "name": "media-dock",
+      "phone": "AppMediaDock",
+      "copy": {
+        "recording": "Recording",
+        "loadErrorLabel": "Couldn’t load the recording",
+        "retryLabel": "Try again",
+        "seek": "Seek",
+        "trimStart": "Trim start",
+        "trimEnd": "Trim end"
+      },
+      "registryType": "registry:ui",
+      "title": "Media Dock",
+      "summary": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "status": "preview",
+      "since": "0.185.0",
+      "family": "media",
+      "wave": "Content/marketing",
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "MediaDock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MediaDock routes to the inline bar or GlobalAudioPlayer; the inline bar spreads its ref onto the root region."
+          }
+        },
+        {
+          "name": "MediaDockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockMarker",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockRange",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockControls",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pass-through to the transport, which takes mediaRef rather than a root ref."
+          }
+        },
+        {
+          "name": "MediaDockControlsProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimeline",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source spreads the ref onto the timeline root."
+          }
+        },
+        {
+          "name": "MediaDockTimelineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source spreads the ref onto the skeleton root."
+          }
+        },
+        {
+          "name": "formatDefaultTime",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "MediaDockFloating",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MediaDockFloating renders GlobalAudioPlayer and takes no ref."
+          }
+        },
+        {
+          "name": "MediaDockFloatingProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["inline", "floating"],
+            "evidence": "packages/ui/registry/ui/media-dock.tsx: MediaDockProps variant union (inline | floating); timeline is a boolean layout"
+          }
+        ]
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "default",
+            "playing",
+            "paused",
+            "loading",
+            "error",
+            "seeking",
+            "skip",
+            "keyboard-shortcuts",
+            "playback-rate",
+            "lazy-source",
+            "renewed-source",
+            "timeline",
+            "trim",
+            "cuts",
+            "markers",
+            "floating",
+            "global-player",
+            "video",
+            "muted",
+            "volume"
+          ],
+          "evidence": "Observed from the media events, the rail slider and trim sliders, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, and the floating branch on GlobalAudioPlayer."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "focus-visible",
+            "keyboard-operable",
+            "labeled",
+            "landmark-region",
+            "alert",
+            "slider"
+          ],
+          "evidence": "The inline dock is a region named by its label; the rail and trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); the error line is role=alert."
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "default",
+            "playing",
+            "loading",
+            "error",
+            "timeline",
+            "video",
+            "floating"
+          ],
+          "evidence": "Observed from token classes and preview states."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "overflow-and-scroll",
+          "responsive-or-container-layout",
+          "mobile-or-touch-mode"
+        ],
+        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The inline bar and timeline do not animate; the floating capsule is GlobalAudioPlayer's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/media-dock",
+      "registryDependencies": [
+        "@vegastack/audio-player",
+        "@vegastack/button",
+        "@vegastack/media-player-controls",
+        "@vegastack/slider",
+        "@vegastack/spinner"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Play, the skips (10 s on the buttons and J/L), the rail (5 s on the arrows), pins and speed act on the real media time",
+        "Space and K play from any control in the dock; the rail owns the arrows",
+        "A lazy source resolves once on the first play and an expired URL is renewed once",
+        "The timeline reports seeks and trim moves within the length and the other handle",
+        "The floating dock is the provider's one recording",
+        "A renewal that lands after the dock closed, its source changed or Try again neither loads nor plays",
+        "The floating capsule takes K, J, L, the arrows and C while focus is in it",
+        "The rail draws only the bars that fit; a video frame stays 16:9 under the 40vh cap"
+      ],
+      "testFiles": ["packages/ui/registry/ui/media-dock.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "media-dock",
+      "dataAttributes": {
+        "MediaDockFloating": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["media-dock-floating"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MediaDockTimeline": {
+          "attributes": [
+            {
+              "name": "data-bars",
+              "values": []
+            },
+            {
+              "name": "data-cut",
+              "values": []
+            },
+            {
+              "name": "data-played",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "media-dock-marker",
+                "media-dock-playhead",
+                "media-dock-rail",
+                "media-dock-timeline"
+              ]
+            }
+          ],
+          "cssVariables": ["--bar"]
+        },
+        "MediaDockSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["media-dock-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "auto-save-input",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -6134,7 +6986,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0"
       ],
       "coverage": {
         "source": "required",
@@ -6425,18 +7278,19 @@
     },
     {
       "name": "board",
-      "phone": "planned",
+      "phone": "AppBoardLane",
       "copy": {
         "hiddenColumnsLabel": "Hidden columns",
         "hideColumnLabel": "Hide column",
         "addLabel": "Add card",
         "expandLane": "Expand lane",
         "collapseLane": "Collapse lane",
-        "dropHere": "Drop here"
+        "dropHere": "Drop here",
+        "empty": "Nothing here"
       },
       "registryType": "registry:ui",
       "title": "Board",
-      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, a subtle top-down fade on each lane, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
+      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, plain lanes with an optional total, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
       "status": "stable",
       "since": "0.4.0",
       "family": "layout",
@@ -6488,6 +7342,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "BoardLane",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/board.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardLaneProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -6518,7 +7390,9 @@
             "optimistic",
             "auto-load",
             "add",
-            "phone-single-lane"
+            "phone-single-lane",
+            "leading-lane",
+            "lane-total"
           ],
           "evidence": "usePointerDrag drives a live drag (4px mouse threshold, 250ms touch long-press with vibrate, Escape cancels); the lifted card follows the pointer in a portal while a gap opens at the drop slot; lanes and the board edge-scroll; on a phone one lane shows at a time and a dwell at the screen edge turns the lane. Keyboard: Space picks up, arrows move a ghost position, Space drops, Escape restores. Moves are optimistic and a rejected onMove promise snaps back, announces and toasts. Lanes collapse from their header menu; declared-collapsed lanes expand read-only; readOnly turns every move off. loading shows skeleton cards; loadMore auto-loads through an IntersectionObserver sentinel with the LoadMore button as fallback; onAdd shows + Add at each lane's foot; empty lanes show Nothing here / Drop here; getItemHref renders a card activator as a real link."
         },
@@ -6581,7 +7455,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/board-card"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -6593,7 +7468,8 @@
         "Keyboard moves: Space lifts, arrows move, Space drops with one onMove; Escape puts the card back",
         "Moves are optimistic; a rejection snaps the card and counts back and announces it",
         "Permissions hold: readOnly and canMoveItem block moves, a revoked lift cancels, a pointer drop rechecks",
-        "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard"
+        "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard",
+        "On a phone one lane tab is always current, the leading lane’s own included"
       ],
       "testFiles": ["packages/ui/registry/ui/board.test.tsx"],
       "coverage": {
@@ -6606,6 +7482,19 @@
       },
       "previewModule": "board",
       "dataAttributes": {
+        "BoardLane": {
+          "attributes": [
+            {
+              "name": "data-quiet",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["board-lane"]
+            }
+          ],
+          "cssVariables": []
+        },
         "Board": {
           "attributes": [
             {
@@ -6708,12 +7597,15 @@
                 "board-column-skeleton",
                 "board-column-skeleton-lane",
                 "board-column-title",
+                "board-column-total",
                 "board-drag-overlay",
                 "board-hidden-column",
                 "board-hidden-columns",
                 "board-lane-tab-hidden",
                 "board-lane-tab-icon",
+                "board-lane-tab-leading",
                 "board-lane-tabs",
+                "board-leading",
                 "board-scroller",
                 "board-trailing"
               ]
@@ -6741,13 +7633,15 @@
     },
     {
       "name": "board-card",
-      "phone": "planned",
+      "phone": "AppBoardCard",
       "copy": {
-        "doneLabel": "Mark done"
+        "doneLabel": "Mark done",
+        "askWord": "Needs you",
+        "askAction": "Answer"
       },
       "registryType": "registry:ui",
       "title": "Board Card",
-      "summary": "A work item as a board card — a round completion tick, a two-line title, a muted context line, and a bottom row with the due chip (destructive when overdue, warning when due today), the priority chip, a source icon and the assignee's avatar.",
+      "summary": "A task or a deal as a board card — where it belongs, a two-line title with its agent, a quiet line, one ask (Needs you), then the figure or priority, the date (red when overdue, amber when due today) and the face; the ⋯ takes the date's place.",
       "status": "stable",
       "since": "0.23.16",
       "family": "data",
@@ -6818,6 +7712,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "BoardCardAsk",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -6828,7 +7749,7 @@
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One size: 12px padding, a two-line title."
+        "rationale": "One size: 12px by 10px padding, a two-line title."
       },
       "states": {
         "behavior": {
@@ -6841,18 +7762,24 @@
             "assignee",
             "source",
             "link",
-            "no-surface"
+            "no-surface",
+            "ask",
+            "faded",
+            "landed",
+            "agent",
+            "figure",
+            "menu-at-date"
           ],
           "evidence": "packages/ui/registry/ui/board-card.tsx + packages/ui/registry/ui/board-card.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["labeled"],
+          "values": ["labeled", "ask-described"],
           "evidence": "packages/ui/registry/ui/board-card.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover", "done"],
+          "values": ["default", "hover", "done", "faded", "landed", "loading"],
           "evidence": "packages/ui/registry/ui/board-card.tsx"
         }
       },
@@ -6879,7 +7806,9 @@
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/button",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -6906,6 +7835,14 @@
               "values": [""]
             },
             {
+              "name": "data-faded",
+              "values": [""]
+            },
+            {
+              "name": "data-landed",
+              "values": [""]
+            },
+            {
               "name": "data-priority",
               "values": []
             },
@@ -6913,18 +7850,22 @@
               "name": "data-slot",
               "values": [
                 "board-card-actions",
+                "board-card-agent",
                 "board-card-alert",
                 "board-card-aside",
                 "board-card-assignee",
                 "board-card-content",
                 "board-card-context",
+                "board-card-date",
                 "board-card-done",
                 "board-card-due",
                 "board-card-eyebrow",
+                "board-card-figure",
                 "board-card-footer",
                 "board-card-footnote",
                 "board-card-lead",
                 "board-card-priority",
+                "board-card-quiet",
                 "board-card-title"
               ]
             },
@@ -6938,6 +7879,19 @@
             }
           ],
           "cssVariables": []
+        },
+        "BoardCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["board-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
         }
       }
     },
@@ -6946,14 +7900,21 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Brand Logo",
-      "summary": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, the kit's light or dark file by theme, where the kit permits it; else the provider's site icon through the host's favicon route; else its first letter on the muted tile; decorative beside its name or an image named by label. Server-safe; the site icon's load check is a client leaf.",
+      "summary": "A provider, tool or connected app named by its own logo (ICO-11): its official mark where its kit allows it, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
       "status": "stable",
       "since": "0.60.3",
       "family": "display",
       "wave": "Data display",
       "sourceFiles": [
         "packages/ui/registry/ui/brand-logo.tsx",
-        "packages/ui/registry/ui/brand-logo-client.tsx"
+        "packages/ui/registry/ui/brand-logo-client.tsx",
+        "packages/ui/registry/ui/brand-mark-image.tsx",
+        "packages/ui/registry/ui/brand-marks/github.tsx",
+        "packages/ui/registry/ui/brand-marks/google.tsx",
+        "packages/ui/registry/ui/brand-marks/microsoft.tsx",
+        "packages/ui/registry/ui/brand-marks/openai.tsx",
+        "packages/ui/registry/ui/brand-marks/openrouter.tsx",
+        "packages/ui/registry/ui/brand-marks/slack.tsx"
       ],
       "publicSymbols": [
         {
@@ -7041,6 +8002,87 @@
         {
           "name": "brandSource",
           "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMarkImage",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GithubMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GoogleMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MicrosoftMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenaiMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenrouterMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SlackMark",
+          "kind": "component",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
             "status": "not-applicable",
@@ -14289,7 +15331,9 @@
         "applyLabel": "Apply",
         "change": "Change",
         "edit": "Edit",
-        "discard": "Discard"
+        "discard": "Discard",
+        "toConfirm": "To confirm",
+        "selectAll": "Select all"
       },
       "registryType": "registry:ui",
       "title": "Review Block",
@@ -14365,18 +15409,27 @@
             "settled",
             "selectable",
             "results",
-            "failed-row"
+            "failed-row",
+            "list",
+            "warning",
+            "read-only"
           ],
           "evidence": "packages/ui/registry/ui/review-block.tsx + packages/ui/registry/ui/review-block.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["checkbox-named", "busy", "alert-error"],
+          "values": [
+            "checkbox-named",
+            "busy",
+            "alert-error",
+            "live-status",
+            "focus-restore"
+          ],
           "evidence": "packages/ui/registry/ui/review-block.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["open", "selectable", "settled"],
+          "values": ["open", "selectable", "settled", "list"],
           "evidence": "packages/ui/registry/ui/review-block.tsx"
         }
       },
@@ -14410,7 +15463,9 @@
       ],
       "invariants": [
         "Apply waits for a pick; while applying the buttons are held",
-        "A failed row says why and retries on its own"
+        "A failed row says why and retries on its own",
+        "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row",
+        "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -15168,7 +16223,7 @@
       ],
       "invariants": [
         "Add to thread calls back with the right message id; close reports false",
-        "Escape closes the side thread and returns focus to its opener"
+        "Escape closes the side thread and returns focus to its opener; in the composer it leaves the text first and focus stays in the side thread"
       ],
       "testFiles": ["packages/ui/registry/ui/side-chat.test.tsx"],
       "coverage": {
@@ -17284,7 +18339,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/checkbox",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -17745,7 +18800,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover", "focus"],
+          "values": ["default", "hover", "focus", "selected"],
           "evidence": "packages/ui/registry/ui/choice-card.tsx"
         }
       },
@@ -17767,7 +18822,8 @@
       "registryDependencies": ["@vegastack/field", "@vegastack/radio-group"],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Choice cards act as radios: a click anywhere chooses, arrows move, the right value is reported"
@@ -17800,7 +18856,150 @@
             },
             {
               "name": "data-slot",
-              "values": ["choice-card", "choice-card-icon"]
+              "values": ["choice-card", "choice-card-check", "choice-card-icon"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppChoiceCarousel",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "choice-carousel",
+      "title": "Choice Carousel",
+      "summary": "A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/choice-carousel.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChoiceCarousel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChoiceCarouselOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChoiceCarouselProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThemePreview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThemePreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "unchecked",
+            "checked",
+            "disabled",
+            "keyboard",
+            "scrolling"
+          ],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["radiogroup", "named-by-label", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "checked", "focus"],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Colour transitions only; the row scrolls natively with a snap."
+        }
+      },
+      "docsSlug": "/docs/components/choice-carousel",
+      "previewModule": "choice-carousel",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "ChoiceCarousel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "choice-carousel",
+                "choice-carousel-check",
+                "choice-carousel-option",
+                "choice-carousel-preview"
+              ]
             }
           ],
           "cssVariables": []
@@ -18249,7 +19448,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0"
       ],
       "invariants": [
         "Controlled open drives the panel and every toggle is reported; a pinned open can't be toggled",
@@ -19162,7 +20362,8 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcut-keys"
+        "@vegastack/shortcut-keys",
+        "@vegastack/server-label"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -20015,6 +21216,51 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "CommentStream",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamEntry",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamFilter",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -20048,7 +21294,11 @@
             "attachments",
             "draft",
             "agent",
-            "compact"
+            "compact",
+            "stream",
+            "plain-thread",
+            "folded-replies",
+            "composer-lead"
           ],
           "evidence": "packages/ui/registry/ui/comments.tsx + packages/ui/registry/ui/comments.test.tsx"
         },
@@ -20106,7 +21356,8 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/toggle-group"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -20118,7 +21369,8 @@
         "Posting and uploads hold Send and Cmd/Ctrl+Enter; maxLength refuses over-limit text",
         "Edit state round-trips via editingId, editDefaultValue and onEditValueChange; read-only closes editors",
         "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site",
-        "A guest’s Send posts exactly once while onRequestName is pending"
+        "A guest’s Send posts exactly once while onRequestName is pending",
+        "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded"
       ],
       "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
       "coverage": {
@@ -20159,6 +21411,7 @@
                 "comment-body",
                 "comment-card",
                 "comment-choices",
+                "comment-content",
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
@@ -20207,8 +21460,10 @@
               "name": "data-slot",
               "values": [
                 "comment-composer",
+                "comment-composer-cancel",
                 "comment-composer-guest",
                 "comment-composer-hint",
+                "comment-composer-lead",
                 "comment-composer-line",
                 "comment-composer-name",
                 "comment-composer-replying"
@@ -20265,12 +21520,17 @@
                 "comment-thread-header",
                 "comment-thread-owner",
                 "comment-thread-quote",
+                "comment-thread-replies",
                 "comment-thread-reply",
                 "comment-thread-reply-hint",
                 "comment-thread-reply-note",
                 "comment-thread-resolved",
                 "comment-thread-working"
               ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -20302,6 +21562,32 @@
             {
               "name": "data-slot",
               "values": ["comment-list-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentStream": {
+          "attributes": [
+            {
+              "name": "data-filter",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "comment-stream",
+                "comment-stream-change",
+                "comment-stream-empty"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentStreamSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["comment-stream-skeleton"]
             }
           ],
           "cssVariables": []
@@ -21920,7 +23206,8 @@
             "copying",
             "pasting",
             "filling",
-            "remote-change"
+            "remote-change",
+            "bare"
           ],
           "evidence": "Controlled DataGridSort[] with shift-click additive keys and ordinals, client (engine) or manual (host) order; header + per-row checkboxes; client group columns and host sections flattened into one row list with per-group load-more rows; EditableCell managed editing (Enter/F2, type-to-edit seed) with async commit; skeleton loading, Empty state, loadMore paging, CursorPager paged mode; row and column useVirtualizer windowing; frozen sticky columns; ColumnResizeHandle drag/keyboard; GridSummaryCell footer; header DropdownMenu and cell ContextMenu."
         },
@@ -22020,6 +23307,10 @@
       "dataAttributes": {
         "DataGrid": {
           "attributes": [
+            {
+              "name": "data-bare",
+              "values": [""]
+            },
             {
               "name": "data-embedded",
               "values": [""]
@@ -22497,7 +23788,8 @@
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
         "@vegastack/design@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
@@ -22752,7 +24044,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Next, previous and page numbers request the right page; the current or an edge page requests nothing",
@@ -24172,6 +25465,105 @@
       }
     },
     {
+      "phone": "AppDayToggleGroup",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "day-toggle-group",
+      "title": "Day Toggle Group",
+      "summary": "Days of the week as seven chips, the chosen ones filled. A day is its ISO number, 1 for Monday to 7 for Sunday; names come from the reader's language.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/day-toggle-group.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DayToggleGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/day-toggle-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DayToggleGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/day-toggle-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["unpressed", "pressed", "disabled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-group", "full-day-names", "keyboard"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "pressed", "focus"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Colour transitions only."
+        }
+      },
+      "docsSlug": "/docs/components/day-toggle-group",
+      "previewModule": "day-toggle-group",
+      "registryDependencies": ["@vegastack/toggle-group"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "DayToggleGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["day-toggle-group"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "range-picker",
       "phone": "n/a",
       "copy": {
@@ -25293,7 +26685,7 @@
       },
       "registryType": "registry:ui",
       "title": "Document Layout",
-      "summary": "A page read as a document — the title area and its meta lines, a 720px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
+      "summary": "A page read as a document — the title area and its meta lines, a 680px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
       "status": "stable",
       "since": "0.25.35",
       "family": "layout",
@@ -26667,13 +28059,13 @@
     },
     {
       "name": "drawer",
-      "phone": "n/a",
+      "phone": "AppFormDrawer",
       "copy": {
         "closeLabel": "Close"
       },
       "registryType": "registry:ui",
       "title": "Drawer",
-      "summary": "A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
+      "summary": "The one overlay for forms and record editing: from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll, sm/md/lg/xl widths and a guard for unsaved changes. Also four directions, snap points, nesting and a non-modal mode.",
       "status": "stable",
       "since": "0.10.0",
       "family": "overlay",
@@ -26799,6 +28191,60 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "DrawerAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerDiscard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSection",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionDescription",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionLabel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -26816,7 +28262,7 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["sm", "md", "lg"],
+            "values": ["sm", "md", "lg", "xl"],
             "evidence": "packages/ui/registry/ui/drawer.tsx: DrawerContent size prop (side drawers, OVL-33)"
           }
         ]
@@ -26832,7 +28278,9 @@
             "swiping",
             "nested",
             "modal",
-            "non-modal"
+            "non-modal",
+            "dirty",
+            "discard-question"
           ],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
@@ -26850,7 +28298,7 @@
       "responsive": {
         "status": "modeled",
         "risks": [],
-        "rationale": "OVL-33: below 640px a left or right drawer opens as a bottom drawer with the swipe handle and the phone sheet's footer; the form is held while open."
+        "rationale": "OVL-33: below 640px a left or right drawer opens as a bottom drawer; every bottom drawer on a phone has the swipe handle, the stacked footer and the safe area, and sits on the keyboard. The form is held while open."
       },
       "motion": {
         "status": "observed",
@@ -26867,7 +28315,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/use-modal-inert",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/confirm-dialog",
+        "@vegastack/section-header",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -26877,10 +28328,19 @@
       ],
       "invariants": [
         "Escape closes the drawer and returns focus to the trigger",
+        "With dirty, Escape, an outside press, a swipe, the close button and DrawerClose ask before closing, and Discard closes it once",
+        "A close the host makes never asks",
+        "Resizing across 640px while open keeps the drawer open and what was typed",
         "A controlled snap point is respected and closing reports the reset through onSnapPointChange",
-        "A modal drawer makes the background inert and restores it; non-modal modes never do"
+        "A modal drawer makes the background inert and restores it; non-modal modes never do",
+        "A form that never says dirty closes by a swipe from its header only, and a row dragged inside never moves the drawer",
+        "Android’s Back on the discard question keeps the form",
+        "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text"
       ],
-      "testFiles": ["packages/ui/registry/ui/drawer.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/drawer.test.tsx",
+        "packages/ui/registry/ui/drawer-question.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -27005,6 +28465,15 @@
           ],
           "cssVariables": []
         },
+        "DrawerAction": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-action"]
+            }
+          ],
+          "cssVariables": []
+        },
         "DrawerBody": {
           "attributes": [
             {
@@ -27037,6 +28506,33 @@
             {
               "name": "data-slot",
               "values": ["drawer-description"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSection": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSectionLabel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section-label"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSectionDescription": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section-description"]
             }
           ],
           "cssVariables": []
@@ -27778,7 +29274,9 @@
             "drag-invalid",
             "accepted",
             "rejected",
-            "disabled"
+            "disabled",
+            "built-in-target",
+            "error"
           ],
           "evidence": "use-file-drop owns the behaviour; the shell reflects it as data flags and dims + inerts pointer interaction when disabled."
         },
@@ -27794,8 +29292,15 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "dragging", "drag-invalid", "disabled"],
-          "evidence": "Primary border tint while a valid payload hovers, destructive tint when refused, opacity dim when disabled; the dashed idle look is composed Empty bordered."
+          "values": [
+            "default",
+            "dragging",
+            "drag-invalid",
+            "disabled",
+            "target",
+            "error"
+          ],
+          "evidence": "Primary border tint while a valid payload hovers, destructive tint when refused, opacity dim when disabled; the built-in dashed target (one line, or two with a hint), or a composed Empty."
         }
       },
       "responsive": {
@@ -27815,6 +29320,7 @@
       "docsSlug": "/docs/components/dropzone",
       "registryDependencies": ["@vegastack/use-file-drop"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -27822,7 +29328,8 @@
         "Enter and Space open the file browser; drops and browses accept files and announce",
         "Rejections carry typed reasons; disabled ignores drops and open() is a no-op",
         "Drag state survives crossing children; the window drop guard is payload-scoped and ref-counted",
-        "Opting out of window drop cancellation actually opts out"
+        "Opting out of window drop cancellation actually opts out",
+        "The built-in target is named by its words, and its error is described and said"
       ],
       "testFiles": ["packages/ui/registry/ui/dropzone.test.tsx"],
       "coverage": {
@@ -27850,8 +29357,12 @@
               "values": [""]
             },
             {
+              "name": "data-invalid",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["dropzone"]
+              "values": ["dropzone", "dropzone-error", "dropzone-target"]
             }
           ],
           "cssVariables": []
@@ -29021,6 +30532,11 @@
             "name": "orientation",
             "values": ["vertical", "horizontal", "responsive"],
             "evidence": "packages/ui/registry/ui/field.tsx: orientation prop"
+          },
+          {
+            "name": "width",
+            "values": ["sm", "md", "full"],
+            "evidence": "packages/ui/registry/ui/field.tsx: width prop"
           }
         ]
       },
@@ -29066,7 +30582,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/field",
-      "registryDependencies": ["@vegastack/label", "@vegastack/separator"],
+      "registryDependencies": [
+        "@vegastack/label",
+        "@vegastack/separator",
+        "@vegastack/server-label"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
@@ -29661,7 +31181,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Editors commit on Enter/Tab, cancel on Escape, never commit during IME, and move as a spreadsheet does",
@@ -30246,7 +31767,6 @@
       "docsSlug": "/docs/components/file-preview",
       "registryDependencies": [
         "@vegastack/attachment",
-        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/file-viewer",
@@ -30254,7 +31774,8 @@
         "@vegastack/tabs",
         "@vegastack/use-overflow",
         "@vegastack/file-kind",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -30595,7 +32116,8 @@
             "rail-files",
             "rail-start",
             "drawer",
-            "detents"
+            "detents",
+            "page-fill"
           ],
           "evidence": "Controlled index opens and closes; data-kind names the stage on screen — image, pdf, video, audio, text, table (CSV or an app table), markdown, html (an app preview) or the file card; zoom/pan on images and the PDF zoom toolbar; a PDF shows its thumb or a spinner while loading and falls back to the file card on error; text, CSV and Markdown read their first 1 MB and say so when truncated, a table shows at most 500 rows; loadPreview supplies parsed content and null keeps the built-in reading; a failed read is the card; a video or audio stage pauses its player when paged away or closed, and an unplayable video shows the player's Download card; one item hides the count and paging."
         },
@@ -30636,7 +32158,6 @@
       "engines": [],
       "docsSlug": "/docs/components/file-viewer",
       "registryDependencies": [
-        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
@@ -30644,7 +32165,6 @@
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/markdown-view",
-        "@vegastack/sheet",
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
@@ -30652,7 +32172,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
-        "@vegastack/video-player"
+        "@vegastack/video-player",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -30699,6 +32220,10 @@
           "attributes": [
             {
               "name": "data-base-ui-swipe-ignore",
+              "values": [""]
+            },
+            {
+              "name": "data-fill",
               "values": [""]
             },
             {
@@ -33331,6 +34856,10 @@
               "values": []
             },
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-size",
               "values": []
             },
@@ -33776,13 +35305,13 @@
     },
     {
       "name": "meter",
-      "phone": "n/a",
+      "phone": "AppMeterRow",
       "copy": {
         "overTheLimit": "Over the limit"
       },
       "registryType": "registry:ui",
       "title": "Meter",
-      "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
+      "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it. MeterRow is the same as one row of a settings card.",
       "status": "stable",
       "since": "0.149.0",
       "family": "display",
@@ -33815,6 +35344,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MeterRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MeterRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -33830,7 +35377,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "attention", "reached", "over"],
+          "values": ["default", "attention", "reached", "over", "row"],
           "evidence": "packages/ui/registry/ui/meter.tsx"
         },
         "accessibility": {
@@ -33893,6 +35440,23 @@
             }
           ],
           "cssVariables": []
+        },
+        "MeterRow": {
+          "attributes": [
+            {
+              "name": "data-divided",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["meter-fill", "meter-row"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--meter"]
         }
       }
     },
@@ -37373,11 +38937,12 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/input",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "coverage": {
         "source": "required",
@@ -38459,7 +40024,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -39065,7 +40631,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/popover",
         "@vegastack/search-input",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
@@ -39074,7 +40640,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "/ focuses the search and F opens the filter row",
@@ -40479,7 +42046,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Card",
-      "summary": "A record as a card — an image, the title with its badge beside it, a meta line and a ⋯ menu — where the whole card is one link.",
+      "summary": "A record as a card — an image, the title with its badge beside it, a meta line and a ⋯ menu, the whole card one link — or, as a thumbnail, a cover with its title and one quiet line whose time gives way to the ⋯.",
       "status": "stable",
       "since": "0.23.10",
       "family": "data",
@@ -40522,12 +42089,39 @@
             "status": "not-applicable",
             "rationale": "A class string for the record title's weight, not a component."
           }
+        },
+        {
+          "name": "MediaCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "MediaCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "size is default | lg (16:9 image on top); no visual variant axis."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["card", "thumbnail"]
+          },
+          {
+            "name": "ratio",
+            "values": ["4/3", "16/9", "1/1"]
+          }
+        ],
+        "rationale": "A record's tile, or the look of a thing that has one."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -40537,17 +42131,25 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["link", "plain", "lg", "no-media", "image-badge"],
+          "values": [
+            "link",
+            "plain",
+            "lg",
+            "no-media",
+            "image-badge",
+            "thumbnail",
+            "open-in-place"
+          ],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["labeled"],
+          "values": ["labeled", "keyboard"],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover"],
+          "values": ["default", "hover", "thumbnail", "loading"],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         }
       },
@@ -40566,7 +42168,14 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/media-card",
-      "registryDependencies": ["@vegastack/thumbnail", "@vegastack/card"],
+      "registryDependencies": [
+        "@vegastack/thumbnail",
+        "@vegastack/card",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/skeleton",
+        "@vegastack/truncated-text"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
@@ -40574,7 +42183,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -40582,33 +42191,20 @@
       },
       "previewModule": "media-card",
       "dataAttributes": {
-        "MediaCard": {
+        "MediaCardSkeleton": {
           "attributes": [
             {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "media-card",
-                "media-card-actions",
-                "media-card-badge",
-                "media-card-heading",
-                "media-card-image-badge",
-                "media-card-media",
-                "media-card-meta",
-                "media-card-title"
-              ]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
+              "values": ["media-card-skeleton"]
             }
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A thumbnail's ⋯ takes the time's place on focus without moving anything, and never opens the card"
+      ],
+      "testFiles": ["packages/ui/registry/ui/media-card.test.tsx"]
     },
     {
       "name": "media-player-controls",
@@ -41232,7 +42828,10 @@
         "resumeRecording": "Resume recording",
         "resumeRecording2": "Resume Recording",
         "stopRecording": "Stop recording",
-        "stopRecording2": "Stop Recording"
+        "stopRecording2": "Stop Recording",
+        "meeting": "Meeting",
+        "clip": "Clip",
+        "voiceNote": "Voice note"
       },
       "registryType": "registry:ui",
       "title": "Recording Icon",
@@ -41334,6 +42933,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RecordingTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "RecordingTile takes no ref; it composes IconTile or FileTile."
+          }
+        },
+        {
+          "name": "RecordingTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordingTileKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RECORDING_TILE_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -41387,7 +43022,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/recording-icon",
-      "registryDependencies": ["@vegastack/spinner"],
+      "registryDependencies": ["@vegastack/spinner", "@vegastack/icon-tile"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
@@ -41395,7 +43030,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -41428,19 +43063,38 @@
             }
           ],
           "cssVariables": []
+        },
+        "RecordingTile": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["recording-tile"]
+            }
+          ],
+          "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A meeting and a clip draw FileTile’s audio and video tiles, named by their kind"
+      ],
+      "testFiles": ["packages/ui/registry/ui/recording-icon.test.tsx"]
     },
     {
       "name": "member-list",
-      "phone": "planned",
+      "phone": "AppMemberList",
       "copy": {
         "list": "Members",
         "you": "(you)",
         "remove": "Remove",
         "leave": "Leave",
         "noMembersYet": "No members yet",
-        "addLabel": "Add members"
+        "addLabel": "Add members",
+        "alsoOnThisProject": "Also on this project",
+        "added": "Added"
       },
       "registryType": "registry:ui",
       "title": "Member List",
@@ -41506,6 +43160,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MemberListPersonRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MemberListRow",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MemberListSpaceRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -41533,7 +43214,10 @@
             "locked",
             "read-only",
             "scrolling",
-            "adding"
+            "adding",
+            "space-rows",
+            "selectable",
+            "leave"
           ],
           "evidence": "packages/ui/registry/ui/member-list.tsx"
         },
@@ -41582,7 +43266,11 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/checkbox",
+        "@vegastack/place-icon",
+        "@vegastack/icon-data",
+        "@vegastack/avatar"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -41591,7 +43279,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -41602,11 +43290,17 @@
         "MemberList": {
           "attributes": [
             {
+              "name": "data-group",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "member-list",
                 "member-list-description",
                 "member-list-empty",
+                "member-list-group",
+                "member-list-meta",
                 "member-list-more",
                 "member-list-more-spacer",
                 "member-list-name",
@@ -41614,6 +43308,7 @@
                 "member-list-row",
                 "member-list-rows",
                 "member-list-scroll",
+                "member-list-space",
                 "member-list-tag"
               ]
             }
@@ -41633,7 +43328,12 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "testFiles": ["packages/ui/registry/ui/member-list.test.tsx"],
+      "invariants": [
+        "A locked row offers no role menu and no Remove",
+        "Someone who cannot manage the list can only leave it"
+      ]
     },
     {
       "name": "members-stack",
@@ -44394,7 +46094,9 @@
             "row-actions",
             "add",
             "empty",
-            "warning"
+            "warning",
+            "editable",
+            "adding"
           ],
           "evidence": "packages/ui/registry/ui/milestone-list.tsx + packages/ui/registry/ui/milestone-list.test.tsx"
         },
@@ -44432,7 +46134,9 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/input",
+        "@vegastack/date-picker"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -44440,7 +46144,9 @@
         "lucide-react@^1.47.0"
       ],
       "invariants": [
-        "Keyboard reorder reports the new neighbours; done toggles and Add report the right values"
+        "Keyboard reorder reports the new neighbours; done toggles and Add report the right values",
+        "An editable row never drops a typed name: Enter and leaving the row, its date included, both save it",
+        "A rename the server refuses keeps the typed name and focus; an editable row shows its weight, tasks and warning; one editable row never drags"
       ],
       "testFiles": ["packages/ui/registry/ui/milestone-list.test.tsx"],
       "coverage": {
@@ -44468,6 +46174,10 @@
         },
         "MilestoneList": {
           "attributes": [
+            {
+              "name": "data-editable",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -44860,8 +46570,8 @@
       ],
       "variants": {
         "status": "observed",
-        "dimensions": ["navVariant", "layout"],
-        "rationale": "MultiStepFormNav resolves to `stepper`, `section-list` or `drill-in` from one predicate — whether steps other than the current one are reachable — rather than from a prop; `layout` is flow | panel, where panel holds the nav and action row and makes the step body the one scrolling region for a dialog, sheet or drawer."
+        "dimensions": ["navVariant", "layout", "orientation"],
+        "rationale": "MultiStepFormNav resolves to `stepper`, `section-list` or `drill-in` from one predicate — whether steps other than the current one are reachable — rather than from a prop; `layout` is flow | panel, where panel holds the nav and action row and makes the step body the one scrolling region for a dialog, sheet or drawer. `orientation=\"vertical\"` is a numbered list from 1024px and the rail below it."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -44904,7 +46614,8 @@
             "warning",
             "skipped",
             "disabled",
-            "stuck"
+            "stuck",
+            "numbered-list"
           ],
           "evidence": "Step states are projected onto Stepper's vocabulary; the hard refusal is an Alert on the destructive variant, the soft gate a warning-text line."
         }
@@ -44944,7 +46655,8 @@
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
         "Reachability, URL hash and persisted state can't bypass a gate; push/replace is reported right",
         "A dirty flow asks before leaving or refreshing; visited steps stay mounted so entries survive",
-        "Each transition moves focus exactly once; a part outside the root fails loudly"
+        "Each transition moves focus exactly once; a part outside the root fails loudly",
+        "Vertical: only reachable steps open, and focus follows the process to the new row"
       ],
       "testFiles": ["packages/ui/registry/ui/multi-step-form.test.tsx"],
       "coverage": {
@@ -45000,7 +46712,7 @@
             },
             {
               "name": "data-variant",
-              "values": ["drill-in", "section-list", "stepper"]
+              "values": ["drill-in", "list", "section-list", "stepper"]
             }
           ],
           "cssVariables": []
@@ -45949,6 +47661,8 @@
         "list": "Options",
         "rename": "Rename",
         "colour": "Colour",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
         "deactivate": "Deactivate",
         "activate": "Activate",
         "merge": "Merge into…",
@@ -51030,7 +52744,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/radio-group",
-      "registryDependencies": ["@vegastack/field"],
+      "registryDependencies": ["@vegastack/field", "@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -53643,7 +55357,8 @@
       "motion": {
         "status": "observed",
         "mechanisms": [
-          "@starting-style width/translate transition on a person's open (duration-panel)"
+          "view-transition width change on a person’s docked open and close (duration-panel, base.css .vs-record-panel)",
+          "@starting-style width/translate transition where the browser has no View Transitions, and for the floating panel"
         ],
         "reducedMotion": {
           "status": "covered",
@@ -53664,18 +55379,21 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-platform",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/use-view-transition"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@base-ui/react@^1.6.0"
       ],
       "invariants": [
         "The panel toggle and Cmd+. hide and show the panel and report each choice",
         "Escape closes only a floating panel, focus back on the toggle; a page click closes it",
         "Folds report each change and app fold state wins; reveal opens a hidden panel and section",
-        "Focus returns to the toggle when a floating panel docks; a phone never pops the sheet itself"
+        "Focus returns to the toggle when a floating panel docks; a phone never pops the sheet itself",
+        "A reopen during the close keeps the panel’s transition name until the reopen finishes"
       ],
       "testFiles": ["packages/ui/registry/ui/record-layout.test.tsx"],
       "coverage": {
@@ -54858,6 +56576,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useDueLabel",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -55658,7 +57385,6 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/sheet",
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
@@ -55667,7 +57393,8 @@
         "lucide-react@^1.47.0"
       ],
       "invariants": [
-        "Crossing the 640px breakpoint keeps the dialog open with its typed text"
+        "Crossing the 640px breakpoint keeps the dialog open with its typed text",
+        "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -55685,10 +57412,6 @@
             {
               "name": "data-responsive-dialog",
               "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["responsive-dialog-handle"]
             }
           ],
           "cssVariables": []
@@ -55877,7 +57600,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "A click marks the tab pending at once; modified clicks and the current tab start nothing",
@@ -57578,7 +59302,7 @@
       "phone": "AppSettingsSection",
       "registryType": "registry:ui",
       "title": "Settings Row",
-      "summary": "A borders-only settings layout — titled sections, bordered cards, label-plus-control rows whose controls share one width and right edge (controlSize), and a settings × channels switch matrix with its column names once.",
+      "summary": "Settings as titled sections of cards: label-plus-control rows on one right edge with inset dividers, inline label rows, whole rows that open a page or act (destructive in red), a footnote under a section, a loading card, and a settings × channels switch matrix.",
       "status": "stable",
       "since": "0.1.0",
       "family": "layout",
@@ -57696,11 +59420,45 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "SettingsCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["default", "inline"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `layout` prop"
+          },
+          {
+            "name": "tone",
+            "values": ["default", "destructive"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `tone` prop"
+          },
+          {
+            "name": "affordance",
+            "values": ["chevron", "menu", "none"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `affordance` prop"
+          }
+        ],
         "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
       },
       "sizes": {
@@ -57716,7 +59474,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "read-only"],
+          "values": ["default", "read-only", "press", "loading", "swap"],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
         "accessibility": {
@@ -57749,8 +59507,13 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/settings-row",
-      "registryDependencies": ["@vegastack/card", "@vegastack/switch"],
+      "registryDependencies": [
+        "@vegastack/card",
+        "@vegastack/skeleton",
+        "@vegastack/switch"
+      ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -57777,6 +59540,7 @@
                 "settings-section-actions",
                 "settings-section-content",
                 "settings-section-description",
+                "settings-section-footnote",
                 "settings-section-grid",
                 "settings-section-header",
                 "settings-section-title"
@@ -57814,20 +59578,43 @@
               "values": []
             },
             {
+              "name": "data-divided",
+              "values": [""]
+            },
+            {
+              "name": "data-layout",
+              "values": ["inline"]
+            },
+            {
+              "name": "data-press",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "settings-row",
+                "settings-row-affordance",
+                "settings-row-body",
                 "settings-row-control",
                 "settings-row-description",
                 "settings-row-label",
+                "settings-row-lead",
                 "settings-row-meta"
               ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
             }
           ],
           "cssVariables": []
         },
         "SettingsMatrix": {
           "attributes": [
+            {
+              "name": "data-divided",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -57842,12 +59629,204 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["flat"]
             }
           ],
           "cssVariables": ["--settings-matrix-columns"]
         }
+      },
+      "testFiles": ["packages/ui/registry/ui/settings-row.test.tsx"],
+      "invariants": [
+        "A row that is the host's own link keeps its href and the description the host gave it"
+      ]
+    },
+    {
+      "phone": "AppSettingsSection",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "settings-capsule",
+      "title": "Settings Capsule",
+      "summary": "A settings group of one row, with round ends: Sign out, Delete account, a status line. A SettingsCard with the overlay corner.",
+      "family": "layout",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/settings-capsule.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SettingsCapsule",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-capsule.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsCapsuleProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/settings-capsule.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "press"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "No motion of its own; the row's hover fill is a colour transition."
+        }
+      },
+      "docsSlug": "/docs/components/settings-capsule",
+      "previewModule": "settings-capsule",
+      "registryDependencies": ["@vegastack/settings-row"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "SettingsCapsule": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["settings-capsule"]
+            }
+          ],
+          "cssVariables": []
+        }
       }
+    },
+    {
+      "phone": "AppSettingsAccountCard",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "settings-account-card",
+      "title": "Settings Account Card",
+      "summary": "Who is signed in, at the top of the settings column: avatar, name and email (or the workspace), one row that opens the profile and shows when it is the open page.",
+      "family": "navigation",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/settings-account-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SettingsAccountCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-account-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsAccountCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/settings-account-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "active"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["link", "aria-current"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "selected", "truncated"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "A colour transition on hover only."
+        }
+      },
+      "docsSlug": "/docs/components/settings-account-card",
+      "previewModule": "settings-account-card",
+      "registryDependencies": ["@vegastack/person-avatar"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {}
     },
     {
       "registryType": "registry:ui",
@@ -58473,9 +60452,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One track."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "names"]
+          }
+        ],
+        "rationale": "The preview track, or every stage named under it on a record page."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -58539,9 +60523,14 @@
               "values": [
                 "mini-stages",
                 "mini-stages-current",
+                "mini-stages-names",
                 "mini-stages-segment",
                 "mini-stages-track"
               ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -58579,7 +60568,7 @@
         "dismiss": "Dismiss this notice"
       },
       "title": "Record Brief",
-      "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo, led by a 2px rule with no box.",
       "family": "ai",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/record-brief.tsx"],
@@ -58645,6 +60634,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefChangeLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordBriefChangeLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -58757,9 +60764,23 @@
             {
               "name": "data-state",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordBriefChangeLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "record-brief-changes",
+                "record-brief-dismiss",
+                "record-brief-see-changes",
+                "record-brief-undo"
+              ]
             },
             {
-              "name": "data-surface",
+              "name": "data-undone",
               "values": [""]
             }
           ],
@@ -59483,7 +61504,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0"
       ],
       "invariants": [
         "Invite adds people at the chosen level; only the switch publishes, and stop is confirmed",
@@ -59550,13 +61572,10 @@
     {
       "name": "sheet",
       "phone": "n/a",
-      "copy": {
-        "closeLabel": "Close"
-      },
       "registryType": "registry:ui",
       "title": "Sheet",
-      "summary": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
-      "status": "stable",
+      "summary": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
+      "status": "deprecated",
       "since": "0.1.0",
       "family": "overlay",
       "wave": "Overlays",
@@ -59718,7 +61737,7 @@
           {
             "name": "size",
             "values": ["sm", "default", "lg", "xl"],
-            "evidence": "packages/ui/registry/ui/sheet.tsx: size prop (OVL-16, side sheets only)"
+            "evidence": "packages/ui/registry/ui/sheet.tsx: size prop, mapped to the nearest Drawer width"
           }
         ]
       },
@@ -59742,13 +61761,11 @@
       "responsive": {
         "status": "modeled",
         "risks": [],
-        "rationale": "Below sm a side sheet is full width; from sm up upstream w-3/4 under the OVL-16 size cap. Measured by the sheet-390 and sheet-sizes-1280 geometry tests."
+        "rationale": "Drawer's: below 640px a side sheet opens as a bottom drawer."
       },
       "motion": {
         "status": "observed",
-        "mechanisms": [
-          "transition on the popup, keyed by data-starting-style/data-ending-style"
-        ],
+        "mechanisms": ["Drawer's"],
         "reducedMotion": {
           "status": "covered",
           "rationale": "The global reduced-motion reset in base.css neutralises it (MOT-5)."
@@ -59756,22 +61773,16 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/sheet",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/section-header",
-        "@vegastack/use-modal-inert",
-        "@vegastack/use-overflow"
-      ],
+      "registryDependencies": ["@vegastack/drawer"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
       "invariants": [
         "A modal sheet makes the background inert and restores it; modal={false} keeps it interactive",
-        "Focus is trapped in the sheet and returns to the trigger on Escape",
-        "SheetClose and Escape close the panel"
+        "side reaches the drawer underneath as its swipe direction",
+        "SheetClose and Escape close the panel and return focus to the trigger"
       ],
       "testFiles": ["packages/ui/registry/ui/sheet.test.tsx"],
       "coverage": {
@@ -59784,131 +61795,15 @@
       },
       "previewModule": "sheet",
       "dataAttributes": {
-        "Sheet": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetTrigger": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-trigger"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetClose": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-close"]
-            }
-          ],
-          "cssVariables": []
-        },
         "SheetContent": {
           "attributes": [
-            {
-              "name": "data-reduced-motion",
-              "values": ["fade"]
-            },
             {
               "name": "data-side",
               "values": []
             },
             {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": ["sheet-close", "sheet-content"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-header"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetAction": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-action"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetBody": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-body"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetFooter": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-footer"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetTitle": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-title"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetDescription": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-description"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSection": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionLabel": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-label"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionDescription": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-description"]
+              "values": ["sheet-content"]
             }
           ],
           "cssVariables": []
@@ -60490,7 +62385,7 @@
         "F6 cycles the bar, rail, column, top bar and page",
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
-        "The page animates on a route change and on nothing else: not a refresh, a revalidation or a Suspense reveal"
+        "The page animates on a route change and on nothing else: not a refresh, a revalidation, a Suspense reveal or the first route it learns"
       ],
       "testFiles": [
         "packages/ui/registry/ui/shell-page-transition.test.tsx",
@@ -63950,7 +65845,8 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "Only revisitable steps become buttons when navigable, and they work from the keyboard",
@@ -64178,7 +66074,7 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/panel-search",
-        "@vegastack/sheet"
+        "@vegastack/drawer"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -64321,7 +66217,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/switch",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -64769,7 +66665,7 @@
       "docsSlug": "/docs/components/table-of-contents",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
@@ -64948,7 +66844,8 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Arrow keys follow orientation and reading direction; disabled tabs cannot be activated",
@@ -66718,7 +68615,7 @@
         "@vegastack/text-edit-markdown",
         "@vegastack/avatar",
         "@vegastack/embed-providers",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -66751,7 +68648,8 @@
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
-        "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save"
+        "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
+        "Text typed on the read view is committed when the reader moves on before the editor comes in"
       ],
       "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
       "coverage": {
@@ -67249,11 +69147,12 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/textarea",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "Controlled value and onChange work through Field.Control",
@@ -68040,7 +69939,8 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "class-variance-authority@^0.7.1"
       ],
       "invariants": [
         "close, update and promise drive the same toast through its states",
@@ -69128,10 +71028,10 @@
         "@vegastack/panel-search",
         "@vegastack/use-announcer",
         "@vegastack/skeleton",
-        "@vegastack/media-player-controls",
         "@vegastack/use-media-query",
         "@vegastack/input",
-        "@vegastack/editable-cell"
+        "@vegastack/editable-cell",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -69190,7 +71090,7 @@
     },
     {
       "name": "truncated-text",
-      "phone": "n/a",
+      "phone": "AppTruncatedText",
       "registryType": "registry:ui",
       "title": "Truncated Text",
       "summary": "Truncate text to one line or N lines with an ellipsis, revealing the full text in a tooltip only when it overflows — with per-region control over the tab stop.",
@@ -69285,8 +71185,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "position",
+            "values": ["end", "middle"],
+            "evidence": "packages/ui/registry/ui/truncated-text.tsx: the `position` prop"
+          }
+        ],
         "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
       },
       "sizes": {
@@ -69967,7 +71873,7 @@
     },
     {
       "name": "version-list",
-      "phone": "planned",
+      "phone": "AppVersionList",
       "copy": {
         "safety": "Before a large deletion",
         "restore": "Before a restore",
@@ -69977,7 +71883,8 @@
         "emptyState": "No versions yet",
         "versionHistory": "Version history",
         "current": "Current",
-        "namedOnly": "Named only"
+        "namedOnly": "Named only",
+        "restoreThisVersion": "Restore this version"
       },
       "registryType": "registry:ui",
       "title": "Version List",
@@ -70090,7 +71997,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-roving-focus"
+        "@vegastack/use-roving-focus",
+        "@vegastack/button"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -70098,7 +72006,10 @@
       ],
       "invariants": [
         "Named only reports its toggle; arrow keys move the selection, across day groups too",
-        "Scrolling to the end asks for the next page"
+        "Scrolling to the end asks for the next page",
+        "Restore offers only a previewed version that is not the current one",
+        "The server-rendered list is axe-clean before it hydrates",
+        "Tab leaves the list for Restore without previewing another version"
       ],
       "testFiles": ["packages/ui/registry/ui/version-list.test.tsx"],
       "coverage": {
@@ -70125,12 +72036,15 @@
               "name": "data-slot",
               "values": [
                 "version-list",
+                "version-list-current",
                 "version-list-empty",
                 "version-list-group",
                 "version-list-group-label",
                 "version-list-header",
+                "version-list-hint",
                 "version-list-item",
                 "version-list-items",
+                "version-list-restore",
                 "version-list-skeleton"
               ]
             }
@@ -70365,7 +72279,8 @@
         "@vegastack/button",
         "@vegastack/media-player-controls",
         "@vegastack/text-spinner",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -70604,7 +72519,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Connection Icon",
-      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server) on a 16px or 20px tile: a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon through the host's favicon route (iconUrl), MCP's logo or a plug when there is none or it fails; decorative. Server-safe.",
+      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, an AI app, a custom MCP server): a built-in's official mark where its kit allows it, else its site icon; a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
       "status": "stable",
       "since": "0.159.0",
       "family": "display",
@@ -71873,7 +73788,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
@@ -75182,7 +77097,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Activity Item",
-      "summary": "One entry on a record's Activity tab: the kind's icon tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
+      "summary": "One entry on a record's Activity tab: the kind's tinted tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
       "status": "stable",
       "since": "0.165.0",
       "family": "display",
@@ -75288,7 +77203,9 @@
         "@vegastack/activity-feed",
         "@vegastack/badge",
         "@vegastack/relative-time",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/icon-tile",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -77766,7 +79683,10 @@
             "actions-row",
             "saved",
             "use-in-open",
-            "tile-hover-actions"
+            "tile-hover-actions",
+            "viewer-actions",
+            "video-duration",
+            "video-title"
           ],
           "evidence": "packages/ui/registry/ui/media-group.tsx"
         },
@@ -77811,7 +79731,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
-        "@vegastack/tile-overlay"
+        "@vegastack/tile-overlay",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -77847,7 +79768,8 @@
               "values": [
                 "media-group",
                 "media-group-actions",
-                "media-group-saved"
+                "media-group-saved",
+                "media-group-title"
               ]
             }
           ],
@@ -77861,7 +79783,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["media-group-tile", "media-tile", "media-tile-actions"]
+              "values": [
+                "media-group-tile",
+                "media-tile",
+                "media-tile-actions",
+                "media-tile-duration"
+              ]
             }
           ],
           "cssVariables": []
@@ -77876,7 +79803,7 @@
       },
       "registryType": "registry:ui",
       "title": "Made Card",
-      "summary": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "summary": "A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
       "status": "stable",
       "since": "0.183.0",
       "family": "chat",
@@ -77916,7 +79843,7 @@
         "dimensions": [
           {
             "name": "kind",
-            "values": ["page", "table"]
+            "values": ["page", "table", "deck", "file"]
           }
         ],
         "rationale": "What the agent made picks the preview's treatment."
@@ -77929,12 +79856,20 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["page", "table", "with-meta", "with-preview"],
+          "values": [
+            "page",
+            "table",
+            "with-meta",
+            "with-preview",
+            "deck",
+            "file",
+            "open-in-place"
+          ],
           "evidence": "packages/ui/registry/ui/made-card.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["article-named-by-title", "open-link-named"],
+          "values": ["article-named-by-title", "open-named"],
           "evidence": "packages/ui/registry/ui/made-card.tsx"
         },
         "visual": {
@@ -77961,7 +79896,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/file-kind",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -77989,7 +79926,6 @@
               "values": [
                 "made-card",
                 "made-card-meta",
-                "made-card-open",
                 "made-card-preview",
                 "made-card-title"
               ]
@@ -78716,6 +80652,110 @@
       }
     },
     {
+      "phone": "n/a",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "connect-notice",
+      "title": "Connect Notice",
+      "summary": "The one page of every connect flow: two marks joined by a dotted line (or a drawing), a serif title that reads as the question or the outcome, one line, what it covers, and full-width actions.",
+      "family": "feedback",
+      "wave": "Content/marketing",
+      "sourceFiles": ["packages/ui/registry/ui/connect-notice.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ConnectNotice",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/connect-notice.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConnectNoticeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/connect-notice.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["ask", "done", "art", "single-mark"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["heading", "decorative-marks"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "No motion of its own; a drawing may draw itself on once."
+        }
+      },
+      "docsSlug": "/docs/components/connect-notice",
+      "previewModule": "connect-notice",
+      "registryDependencies": ["@vegastack/logo", "@vegastack/vegastack-mark"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "ConnectNotice": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "connect-notice",
+                "connect-notice-actions",
+                "connect-notice-art",
+                "connect-notice-body"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "record-menu",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -79086,7 +81126,13 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "once-unseen", "once-seen"],
+          "values": [
+            "default",
+            "once-unseen",
+            "once-seen",
+            "compact",
+            "dismissible"
+          ],
           "evidence": "packages/ui/registry/ui/feature-intro.tsx"
         },
         "accessibility": {
@@ -79115,10 +81161,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/feature-intro",
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/badge", "@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
-        "@vegastack/design-tokens@^0.45.0"
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -79679,9 +81726,7 @@
         "youAlreadyWorkWithEvery": "You already work with every agent here.",
         "quietRightNow": "Quiet right now",
         "private": "Private",
-        "anAgentIsWorking": "An agent is working",
-        "couldntUndo": "Couldn't undo",
-        "nothingChangedTryAgainIn": "Nothing changed. Try again in a moment."
+        "anAgentIsWorking": "An agent is working"
       },
       "title": "Overview Grid",
       "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
@@ -79897,11 +81942,11 @@
         "@vegastack/section-header",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
-        "@vegastack/toast",
         "@vegastack/empty",
         "@vegastack/illustration",
         "@vegastack/members-stack",
-        "@vegastack/card"
+        "@vegastack/card",
+        "@vegastack/place-card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -80415,7 +82460,14 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "values": [
+            "link",
+            "static",
+            "action",
+            "span-2",
+            "skeleton",
+            "preview"
+          ],
           "evidence": "packages/ui/registry/ui/template-card.tsx"
         },
         "accessibility": {
@@ -80471,9 +82523,14 @@
                 "template-card",
                 "template-card-body",
                 "template-card-description",
+                "template-card-preview",
                 "template-card-stage",
                 "template-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -81566,7 +83623,7 @@
       "phone": "AppIllustration",
       "registryType": "registry:ui",
       "title": "Illustration",
-      "summary": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
+      "summary": "VegaStack's hand-drawn illustrations: fourteen sketches for empty and end states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour; `animate` draws one on or erases it, once.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -81663,8 +83720,8 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["static"],
-          "evidence": "packages/ui/registry/ui/illustration.tsx: a still drawing; the sketch wobble is a still filter"
+          "values": ["still", "draw", "erase"],
+          "evidence": "packages/ui/registry/ui/illustration.test.tsx: still by default; animate runs once and reports its end"
         },
         "accessibility": {
           "status": "observed",
@@ -81683,11 +83740,19 @@
         "rationale": "Fixed-size part; its container lays it out."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "observed",
+        "mechanisms": [
+          "css keyed run: motion-draw / motion-erase (the clip and the drawing translate against each other; nothing repaints)"
+        ],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism."
+          "status": "covered",
+          "rationale": "base.css MOT-5 settles both at once: draw shows the finished drawing, erase hides it, and onAnimateEnd still fires."
+        },
+        "spec": {
+          "draw": "animate=\"draw\", once on appearance, never on a re-render: uncovered from the start edge over duration-draw (800ms) on motion-ease-standard, then at rest.",
+          "erase": "animate=\"erase\", once on exit: covered back to the start edge over duration-draw-exit (400ms) on motion-ease-exit, and stays hidden; the caller takes it out in onAnimateEnd.",
+          "phone": "AppIllustration twin: the same two transforms, DesignMotion.drawMs / drawExitMs; MediaQuery.disableAnimations lands on the end state at once.",
+          "never": "no loop, no bounce, no layout shift; the drawing stays aria-hidden"
         }
       },
       "engines": [],
@@ -81699,7 +83764,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -81709,6 +83774,10 @@
       "dataAttributes": {
         "Illustration": {
           "attributes": [
+            {
+              "name": "data-animate",
+              "values": []
+            },
             {
               "name": "data-family",
               "values": []
@@ -81723,12 +83792,17 @@
             },
             {
               "name": "data-slot",
-              "values": ["illustration"]
+              "values": ["illustration", "illustration-motion"]
             }
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A still drawing passes no event handler, so a server component can render it",
+        "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw"
+      ],
+      "testFiles": ["packages/ui/registry/ui/illustration.test.tsx"]
     },
     {
       "name": "project-ring",
@@ -81914,7 +83988,7 @@
         },
         "accessibility": {
           "status": "observed",
-          "values": ["listbox", "tree"],
+          "values": ["labeled", "keyboard"],
           "evidence": "packages/ui/registry/ui/place-tree.tsx"
         },
         "visual": {
@@ -83540,6 +85614,828 @@
             }
           ],
           "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "place-card",
+      "phone": "n/a",
+      "copy": {
+        "justYou": "Just you",
+        "private": "Private",
+        "join": "Join",
+        "joined": "Joined",
+        "couldntUndo": "Couldn't undo",
+        "nothingChangedTryAgainIn": "Nothing changed. Try again in a moment."
+      },
+      "registryType": "registry:ui",
+      "title": "Place Card",
+      "summary": "A space as a card: a wash of its hue, its mark and name, two lines about it, its active projects, its people and when it last moved, with ⋯ or Join in the time's place.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/place-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PlaceCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PlaceCard forwards the remaining props, ref included, to its Card."
+          }
+        },
+        {
+          "name": "PlaceCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A placeholder takes no ref."
+          }
+        },
+        {
+          "name": "useJoin",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A hook takes no ref."
+          }
+        },
+        {
+          "name": "PlaceCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceCardPlace",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceCardProject",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UseJoinOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "joinable",
+            "joining",
+            "joined",
+            "needs-you",
+            "private",
+            "personal",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/place-card.tsx + packages/ui/registry/ui/place-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/place-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/place-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The name truncates and the description stops at two lines; the host lays out the grid."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "The shared state layer fades its fill; nothing moves."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/place-card",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/icon-data",
+        "@vegastack/icon-tile",
+        "@vegastack/item",
+        "@vegastack/person-avatar",
+        "@vegastack/place-icon",
+        "@vegastack/project-ring",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/toast",
+        "@vegastack/truncated-text"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Join answers at once, runs once per press, and a failure puts Join back",
+        "Undo waits for the join it takes back",
+        "The hover is a fill: nothing in the card moves"
+      ],
+      "testFiles": ["packages/ui/registry/ui/place-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "place-card",
+      "dataAttributes": {
+        "PlaceCard": {
+          "attributes": [
+            {
+              "name": "data-access",
+              "values": []
+            },
+            {
+              "name": "data-interactive",
+              "values": [""]
+            },
+            {
+              "name": "data-joined",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "place-card",
+                "place-card-description",
+                "place-card-footer",
+                "place-card-join",
+                "place-card-needs-you",
+                "place-card-projects",
+                "place-card-title",
+                "place-card-wash"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PlaceCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["place-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "health-picker",
+      "phone": "AppHealthPicker",
+      "copy": {
+        "howIsItGoing": "How is it going?"
+      },
+      "registryType": "registry:ui",
+      "title": "Health Picker",
+      "summary": "On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/health-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HealthPicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HealthPicker forwards the remaining props, ref included, to its ToggleGroup."
+          }
+        },
+        {
+          "name": "HealthPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HealthPickerValue",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unset", "picked", "disabled"],
+          "evidence": "packages/ui/registry/ui/health-picker.tsx + packages/ui/registry/ui/health-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/health-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "dark"],
+          "evidence": "packages/ui/registry/ui/health-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "The pills wrap; they are 36px tall on a coarse pointer."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "The shared state layer fades its fill."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/health-picker",
+      "registryDependencies": [
+        "@vegastack/health-indicator",
+        "@vegastack/toggle-group"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": ["Pressing the picked health again keeps it"],
+      "testFiles": ["packages/ui/registry/ui/health-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "health-picker",
+      "dataAttributes": {
+        "HealthPicker": {
+          "attributes": [
+            {
+              "name": "data-health",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["health-picker"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "update-stream",
+      "phone": "AppUpdateStream",
+      "copy": {
+        "updates": "Updates",
+        "noUpdatesYet": "No updates yet",
+        "replyPlaceholder": "Reply, or type @ to ask an agent",
+        "composerPlaceholder": "Write this week's update…",
+        "postUpdate": "Post update"
+      },
+      "registryType": "registry:ui",
+      "title": "Update Stream",
+      "summary": "A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/update-stream.tsx"],
+      "publicSymbols": [
+        {
+          "name": "UpdateStream",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "UpdateStream takes no ref; anchor to an update by its id."
+          }
+        },
+        {
+          "name": "UpdateComposer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "UpdateComposer forwards its ref to CommentComposer."
+          }
+        },
+        {
+          "name": "UpdateStreamSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A placeholder takes no ref."
+          }
+        },
+        {
+          "name": "UpdateStreamProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateStreamItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateReply",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateComposerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "folded-replies",
+            "earlier-folded",
+            "agent-working",
+            "read-only",
+            "loading",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/update-stream.tsx + packages/ui/registry/ui/update-stream.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/update-stream.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/update-stream.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Updates are one column; long words wrap."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "CommentThread's own; folds open without moving what is above them."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/update-stream",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/comments",
+        "@vegastack/health-indicator",
+        "@vegastack/health-picker",
+        "@vegastack/person-avatar"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "A link to a reply under an earlier update opens the folds it is in",
+        "A reply that fails keeps its text",
+        "A newer update, a refetch or an empty moment never takes the reply being written",
+        "Earlier updates that do not load say so"
+      ],
+      "testFiles": ["packages/ui/registry/ui/update-stream.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "update-stream",
+      "dataAttributes": {
+        "UpdateStream": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "update-stream",
+                "update-stream-earlier",
+                "update-stream-empty",
+                "update-stream-item"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "UpdateStreamSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["update-stream-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "hero-band",
+      "phone": "n/a",
+      "copy": {
+        "createWithEnter": "Create with Enter",
+        "searchOnly": "Search only",
+        "clear": "Clear"
+      },
+      "registryType": "registry:ui",
+      "title": "Hero Band",
+      "summary": "How a module's home opens: a soft moving ground, one line, one field that finds or makes, and the kinds of thing it holds peeking over the bottom edge. Its height never changes while someone searches.",
+      "status": "stable",
+      "since": "0.185.0",
+      "family": "layout",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/hero-band.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HeroBand",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBand forwards the remaining props, ref included, to its HeroSurface."
+          }
+        },
+        {
+          "name": "HeroBandInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBandInput forwards the remaining props, ref included, to its input."
+          }
+        },
+        {
+          "name": "HeroBandSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBandSkeleton forwards the remaining props, ref included, to its root."
+          }
+        },
+        {
+          "name": "HeroBandProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandSkeletonProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "searching",
+            "kind-menu-open",
+            "search-only",
+            "disabled",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/hero-band.tsx + packages/ui/registry/ui/hero-band.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/hero-band.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/hero-band.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The drawing keeps three of its tiles below 42rem of the band's own width; the kind chip shows its glyph alone on a phone-sized window."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "HeroSurface's drift, paused off screen, under reduced motion and while searching; the drawing fades by opacity."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/hero-band",
+      "registryDependencies": [
+        "@vegastack/dropdown-menu",
+        "@vegastack/hero-surface",
+        "@vegastack/icon-tile",
+        "@vegastack/input-group",
+        "@vegastack/skeleton"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Searching never changes the band's height",
+        "Clearing returns the caret to the field",
+        "Enter reports the text and the kind it would make"
+      ],
+      "testFiles": ["packages/ui/registry/ui/hero-band.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "hero-band",
+      "dataAttributes": {
+        "HeroBand": {
+          "attributes": [
+            {
+              "name": "data-searching",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "hero-band",
+                "hero-band-art",
+                "hero-band-field",
+                "hero-band-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HeroBandInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-band-input", "hero-band-kind"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HeroBandSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-band-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppMarquee",
+      "status": "stable",
+      "since": "0.185.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "marquee",
+      "title": "Marquee",
+      "summary": "A row that drifts slowly and never ends, for the apps you can connect. It stops under the pointer, the focus and off screen; under reduced motion it is one wrapped, still row.",
+      "family": "marketing",
+      "wave": "Content/marketing",
+      "sourceFiles": ["packages/ui/registry/ui/marquee.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Marquee",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/marquee.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MarqueeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/marquee.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["moving", "paused", "offscreen", "reduced-motion"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["pause-on-hover-and-focus", "copy-hidden-and-inert"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "reduced-motion"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-animation"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "One transform loop; paused under the pointer, the focus and off screen."
+        }
+      },
+      "docsSlug": "/docs/components/marquee",
+      "previewModule": "marquee",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "Marquee": {
+          "attributes": [
+            {
+              "name": "data-copy",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["marquee", "marquee-run", "marquee-track"]
+            }
+          ],
+          "cssVariables": ["--marquee-seconds"]
         }
       }
     }
@@ -87997,7 +90893,11 @@
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [],
       "npmDependencies": [],
-      "invariants": ["Under reduced motion the update runs directly"],
+      "invariants": [
+        "Under reduced motion the update runs directly",
+        "onFinished runs once the update has run, with or without a transition",
+        "The hook forwards onFinished"
+      ],
       "testFiles": ["packages/ui/registry/ui/use-view-transition.test.tsx"],
       "coverage": {
         "source": "required",
@@ -88588,7 +91488,7 @@
         "@vegastack/diff-view",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/table-of-contents",
         "@vegastack/text-edit",
         "@vegastack/use-media-query",
@@ -89084,7 +91984,7 @@
         "@vegastack/page-header",
         "@vegastack/relative-time",
         "@vegastack/resizable",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/list-toolbar"
       ],
       "npmDependencies": [
@@ -89377,7 +92277,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/inbox",
         "@vegastack/page-header",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/shell",
@@ -91155,6 +94055,168 @@
         "vrt": "required"
       },
       "previewModule": "get-app-01",
+      "dataAttributes": {},
+      "status": "deprecated"
+    },
+    {
+      "registryType": "registry:block",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "download-01",
+      "title": "Download 01",
+      "summary": "The public download page: a moving hero that leads with the visitor's platform and one large button, every platform on two cards, a QR code, and a link by email for signed-in people.",
+      "family": "starter-block",
+      "wave": "Block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+        "packages/ui/registry/blocks/download-01/components/email-link.tsx",
+        "packages/ui/registry/blocks/download-01/components/app-picture.tsx",
+        "packages/ui/registry/blocks/download-01/page.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "AppPicture",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AppPictureProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DownloadPage",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DownloadPageProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailLink",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailLinkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Page",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PlatformRow",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PlatformRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["signed-in", "signed-out", "sending", "sent", "error"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html", "status-message"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The hero's own drift pauses off screen and under reduced motion."
+        }
+      },
+      "docsSlug": "/docs/blocks/download-01",
+      "previewModule": "download-01",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/hero-surface",
+        "@vegastack/kbd",
+        "@vegastack/qr-code",
+        "@vegastack/truncated-text"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
       "dataAttributes": {}
     }
   ],
@@ -91826,6 +94888,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CHART_CURRENCY_CHARS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_CURRENCY_ERROR",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartCurrencyFormat",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartFormatName",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isChartCurrencyFormat",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -92200,6 +95316,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChartCurrencyFormat",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFormat",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -92887,6 +96021,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatCurrency",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -94219,6 +97362,119 @@
         "Column resize steps and clamps by keyboard and commits once on drag release; summary picker reports changes"
       ],
       "testFiles": ["packages/ui/registry/ui/data-table-parts.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "server-label",
+      "registryType": "registry:lib",
+      "title": "Server Label",
+      "summary": "A control's accessible name before hydration: the label ids a Field and a Label write at render, and the hook that points a Base UI control at them until Base UI reads its label.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/server-label.ts"],
+      "publicSymbols": [
+        {
+          "name": "FieldScopeContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "useHydrated",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "useServerLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "FieldScope",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "labelIdFor",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns props; renders nothing."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-before-hydration"],
+          "evidence": "aria-labelledby to the label ids Label and FieldLabel write at render, until hydrated."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "invariants": [
+        "Before hydration a checkbox, switch, radio, input or textarea in a Field or beside a Label names itself by an id the server wrote",
+        "After hydration it adds nothing, and Base UI's own naming stands"
+      ],
+      "testFiles": ["packages/ui/registry/lib/server-label.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -95731,7 +98987,7 @@
         "risks": [],
         "rationale": "No DOM of its own; consumers own layout."
       },
-      "npmDependencies": [],
+      "npmDependencies": ["class-variance-authority@^0.7.1"],
       "coverage": {
         "source": "required",
         "test": "none",

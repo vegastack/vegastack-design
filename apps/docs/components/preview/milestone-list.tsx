@@ -137,3 +137,54 @@ export function milestoneListNarrow(): ReactNode {
     </Wrapper>
   );
 }
+
+function FormDemo() {
+  const [items, setItems] = React.useState<MilestoneListItem[]>([
+    {
+      id: "f1",
+      name: "Survey signed off",
+      state: "open",
+      date: "2027-01-15",
+    },
+    { id: "f2", name: "Samples approved", state: "open" },
+  ]);
+  return (
+    <MilestoneList
+      editable
+      items={items}
+      onRename={(id, name) =>
+        setItems((prev) => prev.map((m) => (m.id === id ? { ...m, name } : m)))
+      }
+      onDateChange={(id, date) =>
+        setItems((prev) =>
+          prev.map((m) =>
+            m.id === id ? { ...m, date: date ?? undefined } : m,
+          ),
+        )
+      }
+      onCreate={(milestone) =>
+        setItems((prev) => [
+          ...prev,
+          { id: `f${prev.length + 1}`, state: "open", ...milestone },
+        ])
+      }
+      getActions={(item) => [
+        {
+          label: "Remove",
+          destructive: true,
+          onSelect: () =>
+            setItems((prev) => prev.filter((m) => m.id !== item.id)),
+        },
+      ]}
+    />
+  );
+}
+
+/** A new project's milestones: names as fields, dates as chips, and a row to type the next one in. */
+export function milestoneListForm(): ReactNode {
+  return (
+    <Frame>
+      <FormDemo />
+    </Frame>
+  );
+}

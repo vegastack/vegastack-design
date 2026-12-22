@@ -2363,17 +2363,17 @@
   "hero-a": {
     "$type": "color",
     "$value": "{tag-blue}",
-    "$description": "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55% (38% in dark)."
+    "$description": "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 42% (34% in dark), and it tints the base."
   },
   "hero-b": {
     "$type": "color",
     "$value": "{tag-purple}",
-    "$description": "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45% (28% in dark), and it tints the base."
+    "$description": "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 16% (14% in dark), a hint of lilac."
   },
   "hero-c": {
     "$type": "color",
     "$value": "{tag-cyan}",
-    "$description": "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40% (28% in dark)."
+    "$description": "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 26% (24% in dark)."
   },
   "hero-ink": {
     "$type": "color",
@@ -2389,10 +2389,10 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.96, 0.022, 297.4],
+      "components": [0.843, 0.084, 295.2],
       "alpha": 1
     },
-    "$description": "DS-2.5: the lilac hero (`tone=lilac`)."
+    "$description": "DS-2.5: the lilac hero (`tone=lilac`), its deepest stop on the field that leads."
   },
   "hero-lilac-b": {
     "$type": "color",
@@ -2406,7 +2406,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [0.843, 0.084, 295.2],
+      "components": [0.96, 0.022, 297.4],
       "alpha": 1
     }
   },
@@ -2777,6 +2777,22 @@
       "unit": "ms"
     },
     "$description": "DS-2.6: a done row holds this long before it collapses."
+  },
+  "duration-draw": {
+    "$type": "duration",
+    "$value": {
+      "value": 800,
+      "unit": "ms"
+    },
+    "$description": "DS-3.7: a hand-drawn illustration drawing itself on, once (`Illustration`, `animate` draw). Pairs with `ease-standard`."
+  },
+  "duration-draw-exit": {
+    "$type": "duration",
+    "$value": {
+      "value": 400,
+      "unit": "ms"
+    },
+    "$description": "DS-3.7: the same drawing erasing itself (`animate` erase); an exit is never slower than its enter. Pairs with `ease-exit`."
   },
   "duration-stagger-step": {
     "$type": "duration",

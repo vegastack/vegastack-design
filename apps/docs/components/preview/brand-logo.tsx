@@ -26,9 +26,13 @@ const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "google-contacts", name: "Google Contacts" },
   { brand: "google-docs", name: "Google Docs" },
   { brand: "google-drive", name: "Google Drive" },
+  { brand: "google-meet", name: "Google Meet" },
   { brand: "google-sheets", name: "Google Sheets" },
   { brand: "google-slides", name: "Google Slides" },
   { brand: "outlook", name: "Outlook" },
+  { brand: "microsoft-teams", name: "Microsoft Teams" },
+  { brand: "onedrive", name: "OneDrive" },
+  { brand: "zoom", name: "Zoom" },
   { brand: "gemini", name: "Gemini" },
   { brand: "anthropic", name: "Anthropic" },
   { brand: "claude", name: "Claude" },
@@ -37,6 +41,7 @@ const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "codex", name: "Codex" },
   { brand: "copilot", name: "GitHub Copilot" },
   { brand: "cursor", name: "Cursor" },
+  { brand: "perplexity", name: "Perplexity" },
   { brand: "mcp", name: "MCP" },
 ];
 

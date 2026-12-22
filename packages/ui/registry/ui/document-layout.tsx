@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.183.0 sha256-i73lZU0yELGSUhpRqqqAtZ/NJAs8TITyz4hI5ciXaHs=
+// @vegastack document-layout@0.183.0 sha256-MVGC3zgObvNG37jj2AERVDSq0k0AXjKcuslyyQRz36I=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -84,15 +84,15 @@ export {
  *
  *   tier  width        gutters  text column                    rail  margin
  *   s     < 40rem      0        the full width                 —     — (the host's sheet)
- *   m     40–64rem     3rem     45rem (720px), or less         ✓     — (a popover)
- *   l     64–90rem     3rem     45rem (720px)                  ✓     20rem
- *   xl    90–120rem    4rem     45rem (720px)                  ✓     24rem
- *   2xl   ≥ 120rem     4rem     45rem (720px)                  ✓     24rem
+ *   m     40–64rem     3rem     42.5rem (680px), or less         ✓     — (a popover)
+ *   l     64–90rem     3rem     42.5rem (680px)                  ✓     20rem
+ *   xl    90–120rem    4rem     42.5rem (680px)                  ✓     24rem
+ *   2xl   ≥ 120rem     4rem     42.5rem (680px)                  ✓     24rem
  *
  * The tier bounds are the system's layout tiers (`tablet` 40rem, `laptop` 64rem, `wide` 90rem —
  * `LAYOUT_TIERS` in `page-layout`), plus a document-only 120rem step.
  *
- * The text column is a fixed 720px (45rem) reading width at every tier, the same as a prose page
+ * The text column is a fixed 680px (42.5rem) reading width at every tier, the same as a prose page
  * or a form (operator 17-11-2026); a narrower layout gives it what there is. Inside a record page
  * whose side panel docks, the layout narrows and the text re-centres in the room left (it slides to
  * the start). Wide (`measure="wide"`) is the whole width less the gutters (and the margin), up to 75rem
@@ -132,7 +132,7 @@ export interface DocumentLayoutProps extends React.ComponentPropsWithRef<"div"> 
    */
   margin?: boolean;
   /**
-   * The text column: `document` (a fixed 720px reading width, or what the layout has) or `wide` (the whole width less the gutters and the margin, up to 75rem — 1200px;
+   * The text column: `document` (a fixed 680px reading width, or what the layout has) or `wide` (the whole width less the gutters and the margin, up to 75rem — 1200px;
    * each reader's own choice, never the document's).
    * @default "document"
    */
@@ -153,11 +153,11 @@ const GRID = cn(
   "text-sm pointer-coarse:text-base max-sm:text-base",
   "[--document-layout-tier:s] @min-[40rem]/document-layout:[--document-layout-tier:m] @min-[64rem]/document-layout:[--document-layout-tier:l] @min-[90rem]/document-layout:[--document-layout-tier:xl] @min-[120rem]/document-layout:[--document-layout-tier:2xl]",
   "[--document-layout-gutter:0rem] @min-[40rem]/document-layout:[--document-layout-gutter:3rem] @min-[90rem]/document-layout:[--document-layout-gutter:4rem]",
-  // The text: one fixed reading width, 720px (45rem), at every tier (operator 17-11-2026, layout v2
-  // "Fix at 720 px"); narrower layouts give it the whole width (`cqw` is the layout's own width).
+  // The text: one fixed reading width, 680px (42.5rem, `max-w-document`), at every tier (design refresh
+  // DS-3.3); narrower layouts give it the whole width (`cqw` is the layout's own width).
   // Wide asks for the whole width, which the `minmax(0, …)` track caps at what the gutters and
   // margin leave.
-  "[--document-layout-text:min(100cqw,45rem)] data-[measure=wide]:[--document-layout-text:min(100cqw,75rem)]",
+  "[--document-layout-text:min(100cqw,42.5rem)] data-[measure=wide]:[--document-layout-text:min(100cqw,75rem)]",
   "[--document-layout-margin:0rem] data-margin:@min-[64rem]/document-layout:[--document-layout-margin:20rem] data-margin:@min-[90rem]/document-layout:[--document-layout-margin:24rem]",
   // The start track is the gutter (the contents rail's room, a fixed gap before the text). The
   // tracks are centred as one group, so the text sits centred in the room the comment margin
@@ -170,7 +170,7 @@ const GRID = cn(
 
 /**
  * `DocumentLayout` — the frame of a page read as a document: `DocumentLayoutHeader` (icon, title,
- * meta), `DocumentLayoutBody` (the text), `DocumentLayoutFoot` (what follows it) in one 720px
+ * meta), `DocumentLayoutBody` (the text), `DocumentLayoutFoot` (what follows it) in one 680px
  * column, `DocumentLayoutContents` (the contents rail) in the gutter before it and
  * `DocumentLayoutMargin` (the comment margin) after it. Put the parts in reading order: header,
  * contents, body, foot, margin. Prints as one column of header, body and foot.
@@ -259,7 +259,7 @@ export type DocumentLayoutTitleGroupProps = React.ComponentPropsWithRef<"div">;
  *
  * @example
  * <DocumentLayoutTitleGroup>
- *   <DocumentLayoutIcon>📘</DocumentLayoutIcon>
+ *   <DocumentLayoutIcon><IconTile icon={<FileText />} tone={fileTone("page")} size={32} /></DocumentLayoutIcon>
  *   <DocumentLayoutTitle>Pricing v2</DocumentLayoutTitle>
  * </DocumentLayoutTitleGroup>
  */
@@ -283,21 +283,21 @@ export function DocumentLayoutTitleGroup({
 export interface DocumentLayoutIconProps extends React.ComponentPropsWithRef<"div"> {
   /**
    * Hidden until the title group is hovered or holds focus (a fine pointer only; a coarse
-   * pointer always sees it) — for an "Add icon" control on a page that has none. It keeps its
-   * row, so showing it moves nothing.
+   * pointer always sees it). It keeps its row, so showing it moves nothing.
+   * @deprecated A page's icon is its kind's tile, set in the page's menu; there is no "Add icon"
+   * control over the title (ICO-12). Kept while an app still sets it.
    * @default false
    */
   reveal?: boolean;
 }
 
 /**
- * `DocumentLayoutIcon` — the page's icon above its title, in a 32px row: an emoji at 30px, or
- * the control that changes it. A `Button` inside fits the row: an icon button
- * hugs the emoji, a small text button ("Add icon") sits in it, flush with the title's text.
+ * `DocumentLayoutIcon` — the page's kind above its title, in a 32px row: an `IconTile` at 32
+ * (`fileTone`), never an emoji (ICO-12).
  *
  * @example
- * <DocumentLayoutIcon reveal>
- *   <Button variant="ghost" size="xs"><SmilePlus aria-hidden />Add icon</Button>
+ * <DocumentLayoutIcon>
+ *   <IconTile icon={<FileText />} tone={fileTone("page")} size={32} />
  * </DocumentLayoutIcon>
  */
 export function DocumentLayoutIcon({
@@ -329,8 +329,8 @@ export interface DocumentLayoutTitleProps extends React.ComponentPropsWithRef<"h
 }
 
 /**
- * `DocumentLayoutTitle` — the page's title in the reading role (TYP-22): Geist Serif 32/40
- * (`text-display-lg`, 34/42), above the text's `#` (24/32 in the heading face). Long words break rather
+ * `DocumentLayoutTitle` — the page's title in the reading role (TYP-22): Geist Serif
+ * 34/42 (`text-display-lg`), above the text's `#` (22/30 in the heading face). Long words break rather
  * than overflow. Put the title's own editor (`EditableCell variant="heading"`) inside it to rename in
  * place.
  *
@@ -356,7 +356,7 @@ export function DocumentLayoutTitle({
 }
 
 /**
- * `DocumentLayoutBody` — the 720px text column: a `MarkdownView` or `TextEdit`
+ * `DocumentLayoutBody` — the 680px text column: a `MarkdownView` or `TextEdit`
  * at `typeScale="document"`.
  *
  * @example
@@ -579,7 +579,7 @@ const LINE_WIDTHS = [
 /**
  * `DocumentLayoutSkeleton` — the page's loading state on the SAME grid and tier as the page: an
  * icon row (`icon`), a title line, `metaLines` meta lines and paragraphs of text bars at the
- * document line pitch (a 14px bar every 24px, 16 every 26 on a coarse pointer), 12px between
+ * document line pitch (a 16px bar every 28px), 16px between
  * paragraphs — so nothing moves when the page arrives. One `status` region, named by `label`.
  *
  * @example
@@ -633,7 +633,7 @@ export function DocumentLayoutSkeleton({
           </div>
         ))}
       </DocumentLayoutHeader>
-      <DocumentLayoutBody aria-hidden className="flex flex-col gap-3">
+      <DocumentLayoutBody aria-hidden className="flex flex-col gap-4">
         {paragraphs.map((count, index) => (
           <div key={index}>
             {Array.from({ length: count }, () => {
@@ -642,11 +642,9 @@ export function DocumentLayoutSkeleton({
                 <div
                   key={line}
                   data-slot="document-layout-skeleton-line"
-                  className="flex h-6 items-center pointer-coarse:h-6.5 max-sm:h-6.5"
+                  className="flex h-7 items-center"
                 >
-                  <Skeleton
-                    className={cn("h-3.5 pointer-coarse:h-4 max-sm:h-4", width)}
-                  />
+                  <Skeleton className={cn("h-4", width)} />
                 </div>
               );
             })}

@@ -1,4 +1,4 @@
-// @vegastack textarea@0.183.0 sha256-mNFuMb3QF7M8NwnxzMkPOKhQJZrRpeX06z80zbPkBvI=
+// @vegastack textarea@0.183.0 sha256-+yc3oc5641DfNnSzrlDsonkCcHzc9+WIvAvsfHPeH8g=
 
 "use client";
 
@@ -6,6 +6,8 @@ import * as React from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
+
+import { useServerLabel } from "@/lib/server-label";
 
 const textareaVariants = cva(
   "flex field-sizing-content w-full transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
@@ -94,6 +96,8 @@ function Textarea({
     <FieldPrimitive.Control
       render={<textarea />}
       ref={setRef}
+      // A11Y-16: named on the server too, before Base UI reads the label.
+      {...useServerLabel(props)}
       data-slot="textarea"
       data-variant={variant ?? "default"}
       data-size={size ?? "default"}

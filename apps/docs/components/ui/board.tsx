@@ -1,4 +1,4 @@
-// @vegastack board@0.183.0 sha256-kqJBlJfHQL07LId7MucWpyDqkdnHP4sbXHR97j8AmD4=
+// @vegastack board@0.183.0 sha256-jktbWx5T4wg0tS859ckTaK4KOOWJHvBh2gbD9STsQLw=
 
 "use client";
 
@@ -15,6 +15,7 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn, mergeRefs } from "@vegastack/design";
+import { BoardCardSkeleton } from "@/components/ui/board-card";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -63,7 +64,7 @@ collapse strip, empty drop zones, skeletons, paging, the add button, the lifted 
 
 Layout. By default the board FILLS the viewport below where it starts (`height="fill"`): lanes run
 to the bottom of the screen and their cards scroll inside them, so the page itself never scrolls.
-Lanes are 320px with a 12px gap and grow to share a wide screen. The board scrolls sideways with a
+Lanes are plain (no slab behind them), 320px with a 16px gap. The board scrolls sideways with a
 hidden scrollbar and edge fades. Below 768px it shows one lane at a time at full width: a swipe
 moves between lanes (scroll snap) and a lane strip above names each lane with its count.
 
@@ -89,7 +90,7 @@ Deliberately NOT done here:
 - No focus ring (FOC-13): the focus cue on a card is the system background tint.
 --- */
 
-/** The copy of an empty lane's design-system `Empty`. */
+/** The copy of an empty lane: a title alone is a plain box; a description or action adds an `Empty`. */
 export interface BoardEmpty {
   /**
    * The icon.
@@ -126,6 +127,16 @@ export interface BoardColumn<T> {
    */
   icon?: React.ReactNode;
   /**
+   * What the lane adds up to, muted at the end of its header ("₹1.8 Cr").
+   * @default undefined
+   */
+  total?: React.ReactNode;
+  /**
+   * A lane that asks for less attention: its header is muted.
+   * @default false
+   */
+  quiet?: boolean;
+  /**
    * Plain-text lane name — used in the lane's accessible name and every
    * announcement. Required when `title` is not a string (a
    * `Badge`, an icon + text): the board cannot read a name out of a node, and
@@ -149,13 +160,13 @@ export interface BoardColumn<T> {
    */
   loading?: boolean;
   /**
-   * An empty lane's copy: the design-system `Empty` it shows at rest ("Nothing here" by
-   * default). Pass only what this lane needs to say differently.
+   * An empty lane's copy: a plain 72px box with the title ("Nothing here" by default), or the
+   * design-system `Empty` when it has a description or an action. Pass only what this lane needs to say differently.
    * @default undefined
    */
   empty?: BoardEmpty;
   /**
-   * Replace the empty lane's `Empty` with your own node. Prefer `empty`, which keeps the
+   * Replace the empty lane's box with your own node. Prefer `empty`, which keeps the
    * standard look. While a card is being dragged an empty droppable lane always shows the
    * "Drop here" zone.
    * @default undefined
@@ -342,6 +353,13 @@ export interface BoardProps<T> {
    * @default "footer"
    */
   addPlacement?: "footer" | "header";
+  /**
+   * Content before the first lane, inside the sideways scroller and as wide as a lane — a
+   * `BoardLane` of suggestions. It is never a drop target. On a phone a `BoardLane` here gets the
+   * first tab of the lane strip, by its name.
+   * @default undefined
+   */
+  leading?: React.ReactNode;
   /**
    * Content after the last lane, inside the sideways scroller — a list of hidden lanes, an
    * "Add lane" button.
@@ -555,13 +573,128 @@ function BoardCardSurface({
   });
 }
 
-/** A card's ⋯ trigger: shown on hover, on the card's focus, while open, and always on touch. */
+/**
+ * A card's ⋯ trigger: shown on hover, on the card's focus, while open, and always on touch. It sits
+ * over the card's date (`BoardCard` names the anchor and fades the date), or at the card's top end
+ * when the card has no date or the browser has no anchor positioning.
+ */
 const CARD_MENU_CLASS =
-  "absolute end-3 top-2.5 z-10 opacity-0 transition-opacity group-hover/board-card:opacity-100 group-has-[[data-slot=board-card-surface]:focus-visible]/board-card:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
+  "absolute end-3 top-2 z-10 supports-[anchor-scope:all]:group-has-data-[slot=board-card-date]/board-card:end-[anchor(end)] supports-[anchor-scope:all]:group-has-data-[slot=board-card-date]/board-card:top-[calc(anchor(center)-0.75rem)] supports-[anchor-scope:all]:group-has-data-[slot=board-card-date]/board-card:[position-anchor:--board-card-date] opacity-0 transition-opacity duration-instant ease-standard group-hover/board-card:opacity-100 group-has-[[data-slot=board-card-surface]:focus-visible]/board-card:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
-  "group/board-card relative flex min-w-0 flex-col rounded-block bg-card p-3 shadow-xs text-start text-sm text-card-foreground transition-colors select-none [-webkit-touch-callout:none]";
+  "group/board-card relative flex min-w-0 flex-col rounded-block bg-surface px-3 py-2.5 text-start text-sm text-card-foreground [anchor-scope:--board-card-date] select-none [-webkit-touch-callout:none]";
+
+/** A lane's header row, shared by the board's lanes, `BoardLane` and the loading lanes. */
+const LANE_HEAD =
+  "flex h-8 min-w-0 shrink-0 items-center gap-2 px-1 text-small";
+
+/** An empty lane's plain box. */
+function LaneEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      data-slot="board-column-empty"
+      className="grid h-18 shrink-0 place-items-center rounded-block bg-foreground/[0.025] px-3 text-center text-xs text-muted-foreground"
+    >
+      {children}
+    </div>
+  );
+}
+
+/** How a `BoardLane` in the board's `leading` slot names its tab in a phone's lane strip. */
+const LeadingLaneContext = React.createContext<
+  ((lane: { name: string; count: number } | null) => void) | null
+>(null);
+
+/** Props accepted by `BoardLane`. */
+export interface BoardLaneProps extends React.ComponentProps<"section"> {
+  /** The lane's name; also the region's accessible name, with its count. */
+  name: string;
+  /** How many cards it holds. At 0 the lane shows `empty` in place of its children. */
+  count: number;
+  /**
+   * The mark before the name — a status glyph, a stage dot.
+   * @default undefined
+   */
+  mark?: React.ReactNode;
+  /**
+   * What the lane adds up to, muted at the header's end ("₹1.8 Cr").
+   * @default undefined
+   */
+  total?: React.ReactNode;
+  /**
+   * A lane that asks for less attention (Suggested): its header is muted.
+   * @default false
+   */
+  quiet?: boolean;
+  /**
+   * A control at the header's end — the button that folds the lane.
+   * @default undefined
+   */
+  action?: React.ReactNode;
+  /**
+   * What an empty lane says.
+   * @default "Nothing here"
+   */
+  empty?: React.ReactNode;
+}
+
+/**
+ * `BoardLane` — one plain lane on its own: a mark, a name, a count, an optional total and control,
+ * then its cards. It has no drag: the lanes a card moves between are the `Board`'s `columns`. Use
+ * it for the lane beside them (the board's `leading` slot) or a still board.
+ *
+ * @example
+ * <Board leading={<BoardLane name="Suggested" count={2} quiet action={<FoldButton />}>{cards}</BoardLane>} … />
+ */
+export function BoardLane({
+  name,
+  count,
+  mark,
+  total,
+  quiet = false,
+  action,
+  empty = "Nothing here",
+  children,
+  className,
+  ...props
+}: BoardLaneProps) {
+  const reportLane = React.useContext(LeadingLaneContext);
+  React.useEffect(() => {
+    reportLane?.({ name, count });
+    return () => reportLane?.(null);
+  }, [reportLane, name, count]);
+  return (
+    <section
+      data-slot="board-lane"
+      data-quiet={quiet ? "" : undefined}
+      aria-label={`${name}, ${cardCount(count)}`}
+      className={cn("flex w-full min-w-0 flex-col", className)}
+      {...props}
+    >
+      <header className={cn(LANE_HEAD, quiet && "text-muted-foreground")}>
+        {mark != null ? (
+          <span className="flex shrink-0 items-center [&>svg]:size-4">
+            {mark}
+          </span>
+        ) : null}
+        <span className="min-w-0 truncate font-medium">{name}</span>
+        <span aria-hidden="true" className="text-muted-foreground tabular-nums">
+          {displayCount(count)}
+        </span>
+        {total != null || action != null ? (
+          <span className="ms-auto flex shrink-0 items-center gap-1 text-muted-foreground tabular-nums">
+            {total}
+            {action}
+          </span>
+        ) : null}
+      </header>
+      <div className="mt-1 flex min-w-0 flex-col gap-2">
+        {count > 0 ? children : <LaneEmpty>{empty}</LaneEmpty>}
+      </div>
+    </section>
+  );
+}
 
 /**
  * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
@@ -583,7 +716,7 @@ function motionToken(
 
 /**
  * `Board` — kanban lanes: full-height lanes whose cards scroll inside them, sticky lane headers
- * with a collapse menu, "+ Add" after each lane's last card, empty lanes as a design-system `Empty` ("Nothing here") and a "Drop here" zone while dragging,
+ * with a collapse menu, "+ Add" after each lane's last card, empty lanes as a plain "Nothing here" box and a "Drop here" zone while dragging,
  * per-lane skeletons and load-on-scroll paging. Cards drag live (a mouse drag, or a 250ms touch
  * long-press) with lift, make-room and settle motion and edge auto-scroll; Space, the arrows,
  * Space and Escape move them from the keyboard; every card's ⋯ menu lists its actions. Moves are optimistic and roll back with a toast when `onMove` rejects. On a phone it
@@ -623,6 +756,7 @@ export function Board<T>({
   onAdd,
   addLabel = "Add card",
   addPlacement = "footer",
+  leading,
   trailing,
   collapsible = true,
   collapsedColumns,
@@ -1433,14 +1567,23 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  const [activeLane, setActiveLane] = React.useState(0);
+  // The lane a phone shows, by its place among the columns: the leading lane is -1.
+  const hasLeading = leading != null;
+  const [activeLane, setActiveLane] = React.useState(hasLeading ? -1 : 0);
+  const [leadingLane, setLeadingLane] = React.useState<{
+    name: string;
+    count: number;
+  } | null>(null);
   const onScrollerScroll = React.useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     const scrolled = Math.abs(scroller.scrollLeft);
     if (scroller.clientWidth > 0)
-      setActiveLane(Math.round(scrolled / (scroller.clientWidth + 12)));
-  }, []);
+      setActiveLane(
+        Math.round(scrolled / (scroller.clientWidth + 16)) -
+          (hasLeading ? 1 : 0),
+      );
+  }, [hasLeading]);
   React.useEffect(() => {
     onScrollerScroll();
     const scroller = scrollerRef.current;
@@ -1449,17 +1592,14 @@ export function Board<T>({
     observer.observe(scroller);
     return () => observer.disconnect();
   }, [onScrollerScroll, laneColumns.length]);
-  const showLane = (index: number) => {
-    const scroller = scrollerRef.current;
-    const lane =
-      scroller?.querySelectorAll<HTMLElement>("[data-board-lane]")[index];
-    if (!scroller || !lane) return;
-    lane.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-  };
+  const showLane = (selector: string, index = 0) =>
+    scrollerRef.current
+      ?.querySelectorAll<HTMLElement>(selector)
+      [index]?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "nearest",
+        inline: "start",
+      });
 
   const laneBodyRef = (id: string) => (node: HTMLElement | null) => {
     if (node) laneBodies.current.set(id, node);
@@ -1518,7 +1658,7 @@ export function Board<T>({
           "state-layer has-[[data-slot=board-card-surface]:focus-visible]:layer-focus data-peek-active:layer-selected",
           canDrag && "cursor-grab touch-manipulation",
           "data-drag-pending:animate-pulse",
-          "data-lifted:z-10 data-lifted:bg-card data-lifted:shadow-lg motion-safe:data-lifted:rotate-1",
+          "data-lifted:z-10 data-lifted:shadow-lg motion-safe:data-lifted:rotate-1",
         )}
       >
         <BoardCardSurface
@@ -1647,7 +1787,8 @@ export function Board<T>({
   // On a phone with more than one lane, the lane strip names each lane and its count, so the
   // lane's own header drops its title, icon and count (web app POL-17: "Todo 22" twice) and keeps
   // only its actions, in a slim row — gone entirely when the lane has none.
-  const laneTabsShown = isMobile && !boardLoading && laneColumns.length > 1;
+  const laneTabsShown =
+    isMobile && !boardLoading && laneColumns.length + (leadingLane ? 1 : 0) > 1;
   const renderLane = (column: BoardColumn<T>) => {
     const readOnly = isReadOnly(column);
     const receivable = canReceive(column);
@@ -1812,9 +1953,8 @@ export function Board<T>({
         data-no-value={column.noValue ? "" : undefined}
         data-compact={compact ? "" : undefined}
         className={cn(
-          // A top-down fade marks the lane (a translucent tile step, which reads on a light page where
-          // `muted`/50 did not); drop-over swaps it for a solid accent wash.
-          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent transition-colors data-drop-over:bg-state-selected data-drop-over:bg-none",
+          // A plain lane: its cards sit on the page; only a card held over it washes it.
+          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-block transition-colors data-drop-over:bg-state-selected",
           "max-md:basis-full max-md:snap-start max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
@@ -1824,11 +1964,12 @@ export function Board<T>({
           data-slot="board-column-header"
           data-tabbed={laneTabsShown ? "" : undefined}
           className={cn(
-            "flex min-w-0 shrink-0 items-center gap-2 px-3 pt-3 pb-2",
-            laneTabsShown && "pt-1 pb-1",
+            LANE_HEAD,
+            column.quiet && "text-muted-foreground",
             // Tabbed and with nothing to act on, the header has nothing left to show.
             laneTabsShown &&
               columnAction == null &&
+              column.total == null &&
               !canCollapse &&
               headerAdd == null &&
               !hasLaneMenu &&
@@ -1846,7 +1987,7 @@ export function Board<T>({
           {laneTabsShown ? null : (
             <span
               data-slot="board-column-title"
-              className="min-w-0 truncate text-sm font-medium"
+              className="min-w-0 truncate font-medium"
             >
               {column.title}
             </span>
@@ -1856,12 +1997,20 @@ export function Board<T>({
             <span
               aria-hidden="true"
               data-slot="board-column-count"
-              className="text-xs text-muted-foreground tabular-nums"
+              className="text-muted-foreground tabular-nums"
             >
               {displayCount(count)}
             </span>
           )}
           <div className="ms-auto flex shrink-0 items-center gap-0.5">
+            {column.total != null ? (
+              <span
+                data-slot="board-column-total"
+                className="px-1 text-muted-foreground tabular-nums"
+              >
+                {column.total}
+              </span>
+            ) : null}
             {columnAction}
             {canCollapse ? (
               <Tooltip>
@@ -1913,7 +2062,7 @@ export function Board<T>({
             // scroller; overscroll containment is vertical only for the same reason.
             // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
             // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
-            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 pb-2",
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-2",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
@@ -1951,12 +2100,20 @@ export function Board<T>({
               <div
                 data-slot="board-column-empty"
                 data-dragging=""
-                className="flex min-h-24 items-center justify-center rounded-block border border-dashed border-primary/40 text-sm text-foreground"
+                className="flex h-18 shrink-0 items-center justify-center rounded-block border border-dashed border-primary/40 text-xs text-foreground"
               >
                 Drop here
               </div>
             ) : column.emptyState !== undefined ? (
               column.emptyState
+            ) : column.empty?.action == null &&
+              column.empty?.description == null &&
+              !(column.droppable === false && column.lockedReason) ? (
+              // Nothing to explain: one plain box the height of a card.
+              <>
+                <LaneEmpty>{column.empty?.title ?? "Nothing here"}</LaneEmpty>
+                {addInEmpty ? addButton : null}
+              </>
             ) : (
               <Empty
                 tier="section"
@@ -1997,28 +2154,7 @@ export function Board<T>({
               className="flex flex-col gap-2"
             >
               {[0, 1, 2].map((key) => (
-                <div
-                  data-surface=""
-                  key={key}
-                  className="flex flex-col gap-2 rounded-block bg-card p-3"
-                >
-                  {/* The card's bands at their heights: the eyebrow over the status and
-                      title, a chip, then the footnote with the assignee at its end. */}
-                  <div className="flex flex-col gap-0.5">
-                    <div className="flex h-5 items-center pe-7">
-                      <Skeleton className="h-3 w-1/3" />
-                    </div>
-                    <div className="flex h-5 items-center gap-2">
-                      <Skeleton className="size-4 shrink-0 rounded-full" />
-                      <Skeleton className="h-3.5 w-3/4" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-6 w-16 rounded-chip" />
-                  <div className="flex h-6 items-center gap-1.5">
-                    <Skeleton className="h-3 w-20" />
-                    <Skeleton className="ms-auto size-6 rounded-full" />
-                  </div>
-                </div>
+                <BoardCardSkeleton key={key} />
               ))}
             </div>
           ) : null}
@@ -2056,11 +2192,31 @@ export function Board<T>({
         className,
       )}
     >
-      {isMobile && !boardLoading && laneColumns.length > 1 ? (
+      {laneTabsShown ? (
         <div
           data-slot="board-lane-tabs"
           className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
+          {leadingLane ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="board-lane-tab-leading"
+              aria-current={activeLane < 0 ? "true" : undefined}
+              data-active={activeLane < 0 ? "" : undefined}
+              onClick={() => showLane("[data-slot=board-leading]")}
+              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
+            >
+              {leadingLane.name}
+              <span
+                aria-hidden="true"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {displayCount(leadingLane.count)}
+              </span>
+              <span className="sr-only">, {countLabel(leadingLane.count)}</span>
+            </Button>
+          ) : null}
           {laneColumns.map((column, index) => (
             <Button
               key={column.id}
@@ -2068,7 +2224,7 @@ export function Board<T>({
               size="sm"
               aria-current={activeLane === index ? "true" : undefined}
               data-active={activeLane === index ? "" : undefined}
-              onClick={() => showLane(index)}
+              onClick={() => showLane("[data-board-lane]", index)}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
               {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
@@ -2102,17 +2258,7 @@ export function Board<T>({
                 activeLane >= laneColumns.length ? "true" : undefined
               }
               data-active={activeLane >= laneColumns.length ? "" : undefined}
-              onClick={() =>
-                scrollerRef.current
-                  ?.querySelector<HTMLElement>(
-                    "[data-slot=board-hidden-columns]",
-                  )
-                  ?.scrollIntoView({
-                    behavior: reducedMotion ? "auto" : "smooth",
-                    block: "nearest",
-                    inline: "start",
-                  })
-              }
+              onClick={() => showLane("[data-slot=board-hidden-columns]")}
               className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
             >
               {hiddenColumnsLabel}
@@ -2137,13 +2283,29 @@ export function Board<T>({
           className={cn(
             // touch-pan-x + touch-pan-y: a horizontal swipe that starts on a lane or card pans
             // the board; vertical stays with the lane body.
-            "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             // Side-by-side lanes fade at an edge only while lanes run past it (the shared scroll
             // fade, a mask, so it matches any surface); a phone shows one whole lane, its strip is the cue.
             "max-md:snap-x max-md:snap-mandatory md:scroll-fade-x",
             fill ? "h-full items-stretch" : "items-start",
           )}
         >
+          {hasLeading ? (
+            <div
+              data-slot="board-leading"
+              className={cn(
+                "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col has-data-[slot=suggested-rail]:basis-auto",
+                "max-md:basis-full max-md:snap-start max-md:snap-always",
+                fill
+                  ? "relative h-full overflow-y-auto scrollbar-none"
+                  : "self-start",
+              )}
+            >
+              <LeadingLaneContext.Provider value={setLeadingLane}>
+                {leading}
+              </LeadingLaneContext.Provider>
+            </div>
+          ) : null}
           {boardLoading
             ? Array.from({ length: Math.max(1, loadingLanes) }, (_, index) => (
                 <div
@@ -2151,12 +2313,12 @@ export function Board<T>({
                   aria-hidden="true"
                   data-slot="board-column-skeleton-lane"
                   className={cn(
-                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-card bg-linear-to-b from-state-tile to-transparent px-3 pt-3 pb-2",
+                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col",
                     "max-md:basis-full max-md:snap-start",
                     fill ? "h-full" : "h-48 self-start",
                   )}
                 >
-                  <div className="flex h-5 items-center gap-2">
+                  <div className={LANE_HEAD}>
                     <Skeleton className="size-4 shrink-0 rounded-full" />
                     <Skeleton
                       className={cn("h-3.5", index % 2 ? "w-16" : "w-24")}
@@ -2164,12 +2326,9 @@ export function Board<T>({
                   </div>
                   {/* Card placeholders under the header, so a loading lane reads as a lane of
                       cards, not an empty one (C21); lanes differ in length like real ones. */}
-                  <div className="mt-3 flex flex-col gap-2">
+                  <div className="mt-1 flex flex-col gap-2">
                     {Array.from({ length: index % 2 ? 1 : 2 }, (_, card) => (
-                      <Skeleton
-                        key={card}
-                        className="h-16 w-full rounded-card"
-                      />
+                      <BoardCardSkeleton key={card} />
                     ))}
                   </div>
                 </div>

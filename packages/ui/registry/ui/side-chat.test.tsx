@@ -56,11 +56,35 @@ test("Escape closes it and focus goes back to what opened it", async () => {
   await expect
     .element(screen.getByRole("dialog", { name: "Side thread" }))
     .toBeInTheDocument();
-  // Focus inside the panel (the composer's editor loads lazily here), then Escape.
+  // The composer takes focus as it opens (its read view, then the editor once that has loaded). In the
+  // text Escape only leaves the text, so move to ✕ and press it there. The editor coming in after that
+  // leaves focus on ✕ (`text-edit.test.tsx`), so there is nothing more to wait for.
+  await expect.element(screen.getByRole("textbox")).toHaveFocus();
   screen.container
     .querySelector<HTMLElement>('[aria-label="Close side thread"]')!
     .focus();
   await userEvent.keyboard("{Escape}");
-  expect(screen.container.querySelector('[data-slot="side-chat"]')).toBeNull();
+  await expect
+    .poll(() => screen.container.querySelector('[data-slot="side-chat"]'))
+    .toBeNull();
+  await expect.element(opener).toHaveFocus();
+});
+
+test("Escape in the composer leaves the text, not the side thread's keyboard: the next one closes it", async () => {
+  const screen = await render(<Opener />);
+  const opener = screen.getByRole("button", { name: "Open side thread" });
+  await opener.click();
+  const panel = () =>
+    screen.container.querySelector<HTMLElement>('[data-slot="side-chat"]');
+  const editor = () =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror");
+  await vi.waitFor(() => expect(editor()).toHaveFocus());
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(editor()).not.toHaveFocus());
+  await vi.waitFor(() =>
+    expect(panel()!.contains(document.activeElement)).toBe(true),
+  );
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(panel).toBeNull();
   await expect.element(opener).toHaveFocus();
 });

@@ -57,7 +57,7 @@ than one level deep.
 
 The primary action color is a **pure neutral ink**, not a brand hue. `--primary` is
 `oklch(0.205 0 0)` in light and `oklch(0.922 0 0)` in dark — shadcn's own achromatic `neutral` ramp.
-Default buttons, focus rings, key text, and every **selected / active** state all sit in this neutral
+Default buttons, key text, and every **selected / active** state all sit in this neutral
 register, so the interface stays quiet by default.
 
 **Color is rationed to a named role.** Beyond neutral ink, color belongs to status families
@@ -175,9 +175,9 @@ full spec is on [Motion](/docs/foundations/motion).
 
 Accessibility is a **build rule, not a review step**. Every component must pass `axe` and meet
 **WCAG 2.2 AA** without dropping existing 2.1 assertions, with every applicable UI state implemented — default, hover, focus, loading, empty,
-error, success, disabled. Interactive elements carry a visible `:focus-visible` ring: a
-**2px outline at 1px offset**, keyed off `--ring` (which mirrors the neutral `--primary` ink). There
-are no separate ring-width or offset tokens — the 2px / 1px convention is the ring.
+error, success, disabled. Keyboard focus is a **background tint** (`--state-focus`) laid over
+whatever fill the control has; nothing draws a focus ring (FOC-13). A text field darkens its border
+instead, and a region that only scrolls shows a line on its leading edge.
 
 <FocusRingSpecimen />
 
@@ -188,8 +188,8 @@ secondary copy. The full contract — axe gate, keyboard semantics, and reduced 
 [Accessibility](/docs/foundations/accessibility) page.
 
 <Callout type="warn" title="Focus is non-negotiable">
-  Never remove the focus outline to "clean up" a design. Keyboard users rely on
-  it, and the design-audit skill flags any interactive element that suppresses
+  Never remove the focus tint to "clean up" a design. Keyboard users rely on it,
+  and the design-audit skill flags any interactive element that suppresses
   `:focus-visible`.
 </Callout>
 

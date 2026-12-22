@@ -69,13 +69,14 @@ region of a page its own measure — both without a width class of their own.
 
 ## Named measures
 
-Three measures have names (LAY-27), so a page never spells the literal:
+Four measures have names (LAY-27), so a page never spells the literal:
 
-| Utility         | Value         | Use it for                                                 |
-| --------------- | ------------- | ---------------------------------------------------------- |
-| `max-w-reading` | 45rem (720px) | Prose, a record's main column, settings, a document's text |
-| `w-panel`       | 20rem (320px) | The record side panel, docked or overlaid                  |
-| `h-page-bar`    | 3rem (48px)   | The page bar (the same value as `--shell-topbar-height`)   |
+| Utility          | Value           | Use it for                                               |
+| ---------------- | --------------- | -------------------------------------------------------- |
+| `max-w-reading`  | 45rem (720px)   | Prose, a record's main column, settings                  |
+| `max-w-document` | 42.5rem (680px) | A Library page's text, about 72 characters a line        |
+| `w-panel`        | 20rem (320px)   | The record side panel, docked or overlaid                |
+| `h-page-bar`     | 3rem (48px)     | The page bar (the same value as `--shell-topbar-height`) |
 
 Full width is only for grids, boards and tables. Registry components may still spell the literal
 (a copied component never depends on this file's version); apps use the names.

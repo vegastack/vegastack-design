@@ -1,4 +1,4 @@
-// @vegastack meter@0.183.0 sha256-lVogY3unnEzgsPRSJht4dw9AUUh40QfsSyGJBp2I/po=
+// @vegastack meter@0.183.0 sha256-6x/tFPYDP+b8pqO6cFeUWviCFI/OleGGVOTB1m2S1Ck=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -18,9 +18,10 @@ import { formatPercent } from "@/lib/chart-format";
 /** A meter's tone. */
 export type MeterTone = "success" | "warning" | "danger";
 
+/** Both meters' bar, on the same track: blue while there is room, amber from 80%, red at 100%. */
 const FILL: Record<MeterTone, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
+  success: "bg-unread",
+  warning: "bg-tag-orange",
   danger: "bg-destructive",
 };
 
@@ -111,7 +112,7 @@ export function Meter({
         aria-valuemax={100}
         aria-valuenow={Math.min(100, pct)}
         aria-valuetext={valueText}
-        className="h-2 w-full overflow-hidden rounded-capsule bg-muted"
+        className="h-2 w-full overflow-hidden rounded-capsule bg-strength-track"
       >
         <div
           data-slot="meter-fill"
@@ -126,7 +127,7 @@ export function Meter({
               key={i}
               className="flex min-w-0 items-baseline justify-between gap-3"
             >
-              <dt className="min-w-0 truncate text-muted-foreground">
+              <dt className="min-w-0 wrap-anywhere text-muted-foreground">
                 {r.label}
               </dt>
               <dd className="shrink-0 tabular-nums">{r.value}</dd>
@@ -134,6 +135,91 @@ export function Meter({
           ))}
         </dl>
       ) : null}
+    </div>
+  );
+}
+
+/** Props for `MeterRow`. */
+export interface MeterRowProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** What is measured ("Monthly allowance", a person's or an agent's name). Names the meter. */
+  label: string;
+  /** The amount in words, at the end of the label's line ("62% used", "$45 of $100"). */
+  value: React.ReactNode;
+  /** Percent used, from the server's whole numbers (may pass 100). */
+  percent: number;
+  /** One quiet line under the bar ("Resets on 1 January"). @default undefined */
+  meta?: React.ReactNode;
+  /** A mark before the label: an avatar, a `Logo`. @default undefined */
+  lead?: React.ReactNode;
+  /** The bar's tone. @default allowanceTone(percent) */
+  tone?: MeterTone;
+}
+
+/**
+ * `MeterRow` — an allowance as one row of a settings card: the label, the amount, a thin bar that
+ * fills once, and a line under it.
+ *
+ * @example
+ * <SettingsCard>
+ *   <MeterRow label="Monthly allowance" value="62% used" percent={62} meta="Resets on 1 January" />
+ * </SettingsCard>
+ */
+export function MeterRow({
+  label,
+  value,
+  percent,
+  meta,
+  lead,
+  tone,
+  className,
+  ...props
+}: MeterRowProps) {
+  const pct = Number.isFinite(percent) ? Math.max(0, percent) : 0;
+  const shown = tone ?? allowanceTone(pct);
+  return (
+    <div
+      data-slot="meter-row"
+      data-divided=""
+      data-tone={shown}
+      className={cn("px-5", className)}
+      {...props}
+    >
+      <div className="row-divider py-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {lead}
+          <span className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">
+            {label}
+          </span>
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            {value}
+          </span>
+        </div>
+        <div
+          role="meter"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(100, pct)}
+          aria-valuetext={
+            typeof value === "string"
+              ? value
+              : `${formatPercent(pct / 100)} used`
+          }
+          className="mt-2.5 h-1.5 overflow-hidden rounded-capsule bg-strength-track"
+        >
+          <div
+            data-slot="meter-fill"
+            className={cn("meter-fill rounded-capsule", FILL[shown])}
+            style={{ "--meter": Math.min(100, pct) } as React.CSSProperties}
+          />
+        </div>
+        {meta != null ? (
+          <div className="mt-2 text-small text-muted-foreground">{meta}</div>
+        ) : null}
+      </div>
     </div>
   );
 }

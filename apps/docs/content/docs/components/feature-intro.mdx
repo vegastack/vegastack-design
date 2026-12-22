@@ -79,6 +79,18 @@ bottom edge, so the screenshot's first screen is what shows. Its alt text says w
 />
 ```
 
+### The start card of an empty place
+
+`compact` is the card at the top of a place with nothing in it yet, a new space say: the title, one
+line, and the three points as buttons side by side, stacked on a phone. A point goes somewhere
+(`href`, with `linkRender` for a router link) or does its step here (`onSelect`). `onDismiss` shows
+the × at the corner; the host remembers it. There is no stage, badge or primary action.
+
+<ComponentPreview
+  name="featureIntroCompact"
+  file="components/preview/feature-intro.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -86,9 +98,17 @@ bottom edge, so the screenshot's first screen is what shows. Its alt text says w
   name="FeatureIntroProps"
 />
 
+Each of `points`:
+
+<ApiTable
+  path="../../packages/ui/registry/ui/feature-intro.tsx"
+  name="FeatureIntroPoint"
+/>
+
 ## Accessibility
 
-- The title is the section's heading (`h1` by default; `headingLevel="h2"` inside a page that has its own).
+- The title is the section's heading (`h1` by default, `h2` when `compact`; `headingLevel="h2"` inside a page that has its own).
+- In a `compact` intro each point is one link or button named by its title, and × reads "Dismiss".
 - The three points are a list; their marks are decorative.
 - A screenshot on the stage carries alt text that says what it shows; a scene built for the stage is decorative (`aria-hidden`).
 

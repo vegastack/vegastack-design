@@ -61,6 +61,18 @@ the row's ⋯ menu, and `onAdd` shows the "Add milestone" row.
   file="components/preview/milestone-list.tsx"
 />
 
+### In a form
+
+`editable` is the list while a project is set up: each name is a field that saves on Enter or on
+leaving it (Escape puts it back), each date a chip that opens the calendar, and **Add milestone**
+opens a row to type the next one in (`onCreate`): Enter adds it and keeps the row open for another.
+The calendar loads with the first editable list.
+
+<ComponentPreview
+  name="milestoneListForm"
+  file="components/preview/milestone-list.tsx"
+/>
+
 ### Empty
 
 The empty words are yours (`emptyState`); the add row stays under them.
@@ -72,7 +84,9 @@ The empty words are yours (`emptyState`); the add row stays under them.
 
 ### Narrow
 
-Long names truncate with the whole name in a tooltip; the meta never shrinks.
+In a list narrower than 24rem the name takes the whole line and its facts (weight, tasks done, the
+warning, the date) move to the line under it. A name still too long truncates, with the whole name
+in a tooltip.
 
 <ComponentPreview
   name="milestoneListNarrow"
@@ -96,6 +110,8 @@ Long names truncate with the whole name in a tooltip; the meta never shrinks.
 - The diamond is named by its state (Done, Open, Late); as a toggle it reads "Mark … as done".
 - The weight chip reads "Weight 3" and the tasks "3 of 5 tasks done"; the ⚠ is named by its
   message.
+- In an `editable` list, Enter saves a name and stays in its field. Return a promise from `onRename`: a
+  name that couldn't be saved stays typed and is marked invalid.
 - Reorder from the grip: <kbd>Space</kbd> lifts, <kbd>↑</kbd>/<kbd>↓</kbd> move, <kbd>Escape</kbd>
   ends; every step is announced.
 - `labels` replaces every word it draws or speaks.

@@ -45,12 +45,13 @@ the table. Every row names its web twin; the few with none say _phone-only_.
 
 ## Actions, menus and sheets
 
-| Widget            | Web twin                          | Notes                                                                                                                                 |
-| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppButton`       | `Button`                          | pill; `primary` inverted, `secondary` grey; `sm` 32 (default), `standard` 36, `lg` 52 for the one hero CTA or a sheet's buttons (P56) |
-| `AppDropdownMenu` | `DropdownMenu`                    | glass pull-down: check on the current item, icons, a divider before the secondary action                                              |
-| `AppSheet`        | `ResponsiveDialog`, `AlertDialog` | illustration, display title, muted body, primary and secondary pills                                                                  |
-| `AppToast`        | `toast`                           | glass capsule, Undo in the accent                                                                                                     |
+| Widget            | Web twin                          | Notes                                                                                                                                                                                                              |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AppButton`       | `Button`                          | pill; `primary` inverted, `secondary` grey; `sm` 32 (default), `standard` 36, `lg` 52 for the one hero CTA or a sheet's buttons (P56)                                                                              |
+| `AppDropdownMenu` | `DropdownMenu`                    | glass pull-down: check on the current item, icons, a divider before the secondary action                                                                                                                           |
+| `AppSheet`        | `ResponsiveDialog`, `AlertDialog` | illustration, display title, muted body, primary and secondary pills                                                                                                                                               |
+| `AppFormDrawer`   | `Drawer`                          | every form and record editor, opened with `showAppFormDrawer`: a header and footer that stay, `dirty` asks before a swipe, a tap outside, Back, ✕ or Cancel loses changes; `Navigator.pop` after a save never asks |
+| `AppToast`        | `toast`                           | glass capsule, Undo in the accent                                                                                                                                                                                  |
 
 ## Typed items, people and status
 

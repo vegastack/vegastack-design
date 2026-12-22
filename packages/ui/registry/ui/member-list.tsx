@@ -1,11 +1,14 @@
-// @vegastack member-list@0.183.0 sha256-xMq37V81Cj80PsC9T0xoGDvAnWaJp8NDlIs/U6tV5hw=
+// @vegastack member-list@0.183.0 sha256-94A5XimSd8Pt9NnuqgxW4O8P465WifesNkVoFW9/0p8=
 
 "use client";
 
 import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "@vegastack/design";
+import type { IconValue } from "@/lib/icon-data";
+import type { AvatarHue } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +22,7 @@ import {
 } from "@/components/ui/permission-menu";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { agentOf, PersonName } from "@/components/ui/person-hover-card";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import { plainAgentName, plainName } from "@/lib/person-name";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,6 +71,39 @@ export interface MemberListMember {
   removable?: boolean;
 }
 
+/** A whole space on the list: everyone in it, as one row. */
+export interface MemberListSpaceRow {
+  type: "space";
+  /** The space: its name and mark. */
+  space: {
+    /** A stable key. @default its name */
+    id?: string;
+    name: string;
+    icon?: IconValue | null;
+    hue?: AvatarHue | null;
+    access?: "open" | "private" | "personal";
+  };
+  /** How many people that is. */
+  memberCount: number;
+  /** Their faces; the first five show. @default [] */
+  faces?: readonly Person[];
+}
+
+/**
+ * A person (a group, an agent) on the list by name. It takes everything a `MemberListMember` does,
+ * so roles, locks, Owner, Remove and Leave work the same.
+ */
+export interface MemberListPersonRow extends MemberListMember {
+  type: "person";
+  /** A muted fact at the row's end: where someone is from ("Purchase"), "Design". @default undefined */
+  meta?: React.ReactNode;
+  /** `members` — one of the space's own people; `also` — someone added by name. */
+  group: "members" | "also";
+}
+
+/** One entry of `MemberList`'s `rows`. */
+export type MemberListRow = MemberListSpaceRow | MemberListPersonRow;
+
 /** Every string a `MemberList` renders. */
 export interface MemberListLabels {
   /** The list's accessible name. */
@@ -83,6 +120,18 @@ export interface MemberListLabels {
   leave: string;
   /** Shown when there are no rows (and no `empty` node). */
   empty: string;
+  /** With `rows`: a space's row. */
+  everyoneIn: (space: string) => string;
+  /** With `rows`: over the people of the space ("Everyone in Sales"), when it is set or they can be ticked. */
+  membersGroup: string;
+  /** With `rows`: over the people added by name. */
+  alsoGroup: string;
+  /** With `selectable`: over the people added by name. */
+  addedGroup: string;
+  /** With `selectable`: how many of a group are ticked, after its label. */
+  ticked: (selected: number, total: number) => string;
+  /** A row's checkbox. */
+  select: (name: string) => string;
 }
 
 const defaultLabels: MemberListLabels = {
@@ -93,6 +142,12 @@ const defaultLabels: MemberListLabels = {
   remove: "Remove",
   leave: "Leave",
   empty: "No members yet",
+  everyoneIn: (space) => `Everyone in ${space}`,
+  membersGroup: "",
+  alsoGroup: "Also on this project",
+  addedGroup: "Added",
+  ticked: (selected, total) => `${selected} of ${total} ticked`,
+  select: (name) => name,
 };
 
 /** Props accepted by `MemberList`. */
@@ -100,8 +155,21 @@ export interface MemberListProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
-  /** The rows, in order. */
-  members: readonly MemberListMember[];
+  /** The rows, in order. @default [] */
+  members?: readonly MemberListMember[];
+  /**
+   * The people who can see something that belongs to a space, in place of `members`: the space
+   * itself as one row ("Everyone in Sales · 5"), then who was added by name under "Also on this
+   * project · 2". With `selectable`, a private list: the space's people ticked or not, then who was
+   * added. @default undefined
+   */
+  rows?: readonly MemberListRow[];
+  /** Each person of `rows` has a checkbox; the ticked ones are on it. @default false */
+  selectable?: boolean;
+  /** The ticked people's ids. @default [] */
+  selected?: readonly string[];
+  /** Called with the ticked ids after a change. @default undefined */
+  onSelectedChange?: (selected: string[]) => void;
   /**
    * The roles a row can have, most access first. With them each row's role is a chip menu;
    * without them a row's `role` is plain text. @default undefined
@@ -146,7 +214,17 @@ const ROW_HEIGHT_SPACING = 10;
  * row. 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯
  * menu); a long list scrolls inside itself after `maxRows`. Built-in rows are `locked`: the role
  * shows with a lock and a reason, and there is no ⋯. The ⋯ column keeps its width on every row,
- * so the role chips line up.
+ * so the role chips line up. `rows` is the list of a project inside a space: the space as one row
+ * and the people added by name, or, `selectable`, a private list picked from the space's people.
+ *
+ * @example
+ * <MemberList
+ *   rows={[
+ *     { type: "space", space: { name: "Sales", hue: "orange" }, memberCount: 5, faces },
+ *     { type: "person", id: "u9", person: { name: "Anu Joseph" }, meta: "Purchase", group: "also" },
+ *   ]}
+ *   onRemove={remove}
+ * />
  *
  * @example
  * <MemberList
@@ -161,7 +239,11 @@ const ROW_HEIGHT_SPACING = 10;
  * />
  */
 export function MemberList({
-  members,
+  members: membersProp = [],
+  rows: entries,
+  selectable = false,
+  selected = [],
+  onSelectedChange,
   roles,
   onRoleChange,
   onRemove,
@@ -178,10 +260,25 @@ export function MemberList({
   ...props
 }: MemberListProps) {
   const labels = { ...defaultLabels, ...labelsProp };
+  const people = entries?.filter((row) => row.type === "person");
+  const members: readonly (MemberListMember & {
+    meta?: React.ReactNode;
+    group?: "members" | "also";
+  })[] = people ?? membersProp;
+  const spaces = entries?.filter((row) => row.type === "space") ?? [];
+  const count = members.length + spaces.length;
+  const ticked = new Set(selected);
+  const toggle = (id: string, on: boolean) =>
+    onSelectedChange?.(
+      on
+        ? [...selected.filter((other) => other !== id), id]
+        : selected.filter((other) => other !== id),
+    );
+  const groupId = React.useId();
   const hasMenu =
     (canManage && (onRemove !== undefined || menuItems !== undefined)) ||
     (onLeave !== undefined && members.some((m) => m.you));
-  const scrolls = members.length > maxRows;
+  const scrolls = count > maxRows;
   const roleLabel = (value: string, options = roles) =>
     options?.find((option) => option.value === value)?.label ?? value;
 
@@ -202,7 +299,7 @@ export function MemberList({
         ))}
       </ul>
     );
-  } else if (members.length === 0) {
+  } else if (count === 0) {
     body =
       empty === null ? null : (
         <div
@@ -213,155 +310,277 @@ export function MemberList({
         </div>
       );
   } else {
-    const rows = (
+    const row = (member: (typeof members)[number]) => {
+      const name =
+        member.person.kind === "agent"
+          ? plainAgentName(agentOf(member.person), member.person.forPerson)
+          : plainName(member.person);
+      const locked = canManage && member.locked === true;
+      const leaves = member.you === true && onLeave !== undefined;
+      const removable =
+        !leaves &&
+        canManage &&
+        onRemove !== undefined &&
+        member.removable !== false &&
+        !locked;
+      const showMenu =
+        hasMenu &&
+        !locked &&
+        (leaves || removable || (canManage && menuItems !== undefined));
+      const extra = showMenu && canManage ? menuItems?.(member) : null;
+      const options = member.roles ?? roles;
+      const off = selectable && !ticked.has(member.id);
+      return (
+        <li
+          key={member.id}
+          data-slot="member-list-row"
+          className="flex min-h-10 min-w-0 items-center gap-2"
+        >
+          {selectable ? (
+            <Checkbox
+              checked={!off}
+              disabled={
+                member.locked === true ||
+                !canManage ||
+                onSelectedChange === undefined
+              }
+              onCheckedChange={(on) => toggle(member.id, on === true)}
+              aria-label={labels.select(name)}
+              className="me-1"
+            />
+          ) : null}
+          <PersonAvatar person={member.person} size="sm" />
+          {/* Name over its sub line (20px + 16px) in a 40px row: one- and two-line rows share one
+              rhythm. In a list under 384px the tag and `meta` join the sub line, so the name keeps
+              the room beside the role. */}
+          <span
+            data-slot="member-list-name"
+            className={cn(
+              "flex min-w-0 flex-1 flex-col",
+              member.meta != null &&
+                "@sm/member-list:grid @sm/member-list:grid-cols-[minmax(0,1fr)_auto] @sm/member-list:items-center @sm/member-list:gap-x-2",
+            )}
+          >
+            {/* The name gives way first: "(you)" and the tag stay whole. */}
+            <span className="flex min-w-0 items-baseline gap-x-1 text-sm whitespace-nowrap @max-sm/member-list:flex-wrap">
+              {/* The name's card trigger is a button, so the ellipsis is drawn on it. */}
+              <span
+                title={name}
+                className={cn(
+                  "flex min-w-0 [&_[data-slot=name-card-trigger]]:truncate [&>[data-slot=person-name]]:flex [&>[data-slot=person-name]]:truncate",
+                  off && "text-muted-foreground",
+                )}
+              >
+                <PersonName person={member.person} />
+              </span>
+              {member.you ? (
+                <span className="shrink-0 text-muted-foreground">
+                  {" "}
+                  {labels.you}
+                </span>
+              ) : null}
+              {member.tag != null ? (
+                <span
+                  data-slot="member-list-tag"
+                  className="shrink-0 text-xs text-muted-foreground @max-sm/member-list:basis-full"
+                >
+                  <span className="@max-sm/member-list:hidden">{" · "}</span>
+                  {member.tag}
+                </span>
+              ) : null}
+            </span>
+            {member.description != null ? (
+              <span
+                data-slot="member-list-description"
+                className="truncate text-xs text-muted-foreground"
+              >
+                {member.description}
+              </span>
+            ) : null}
+            {member.meta != null ? (
+              <span
+                data-slot="member-list-meta"
+                className={cn(
+                  "min-w-0 truncate text-xs text-muted-foreground @sm/member-list:col-start-2 @sm/member-list:row-start-1 @sm/member-list:max-w-40 @sm/member-list:text-small",
+                  member.description != null && "@sm/member-list:row-span-2",
+                )}
+              >
+                {member.meta}
+              </span>
+            ) : null}
+          </span>
+          {member.role !== undefined ? (
+            options ? (
+              <PermissionMenu
+                variant="chip"
+                value={member.role}
+                options={options}
+                // No handler, no menu: a role that cannot change reads as text.
+                readOnly={
+                  !canManage ||
+                  member.roleReadOnly === true ||
+                  onRoleChange === undefined
+                }
+                locked={locked}
+                lockedReason={member.lockedReason}
+                onValueChange={(role) => onRoleChange?.(member.id, role)}
+                aria-label={labels.roleFor(
+                  name,
+                  roleLabel(member.role, options),
+                )}
+              />
+            ) : (
+              <span
+                data-slot="member-list-role"
+                className="shrink-0 px-2 text-sm text-muted-foreground"
+              >
+                {member.role}
+              </span>
+            )
+          ) : null}
+          {showMenu ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    data-slot="member-list-more"
+                    aria-label={labels.more(name)}
+                    className="text-muted-foreground"
+                  />
+                }
+              >
+                <MoreHorizontal />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {extra}
+                {extra && (removable || leaves) ? (
+                  <DropdownMenuSeparator />
+                ) : null}
+                {leaves ? (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onLeave?.()}
+                  >
+                    {labels.leave}
+                  </DropdownMenuItem>
+                ) : null}
+                {removable ? (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => onRemove?.(member.id)}
+                  >
+                    {labels.remove}
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : hasMenu && !locked ? (
+            // Keeps the ⋯ column on a row without a menu, so every role chip lines up. A locked
+            // level is text with a lock, not a chip: it runs to the row's end instead, so a
+            // phone's owner row keeps its name whole ("Manoj Kumar (you)", C16).
+            <span
+              aria-hidden
+              data-slot="member-list-more-spacer"
+              className="size-7 shrink-0"
+            />
+          ) : null}
+        </li>
+      );
+    };
+    const list = (
+      shown: typeof members,
+      label: { id?: string; text?: string } = { text: labels.list },
+    ) => (
       <ul
-        aria-label={labels.list}
+        aria-label={label.id ? undefined : label.text}
+        aria-labelledby={label.id}
         data-slot="member-list-rows"
         className={cn("flex flex-col", scrolls && "pe-3")}
       >
-        {members.map((member) => {
-          const name =
-            member.person.kind === "agent"
-              ? plainAgentName(agentOf(member.person), member.person.forPerson)
-              : plainName(member.person);
-          const locked = canManage && member.locked === true;
-          const leaves = member.you === true && onLeave !== undefined;
-          const removable =
-            !leaves &&
-            canManage &&
-            onRemove !== undefined &&
-            member.removable !== false &&
-            !locked;
-          const showMenu =
-            hasMenu &&
-            !locked &&
-            (leaves || removable || (canManage && menuItems !== undefined));
-          const extra = showMenu && canManage ? menuItems?.(member) : null;
-          const options = member.roles ?? roles;
-          return (
-            <li
-              key={member.id}
-              data-slot="member-list-row"
-              className="flex h-10 min-w-0 items-center gap-2"
-            >
-              <PersonAvatar person={member.person} size="sm" />
-              {/* Name over its sub line (20px + 16px) in a 40px row: one- and two-line rows share one rhythm. */}
-              <span
-                data-slot="member-list-name"
-                className="flex min-w-0 flex-1 flex-col"
-              >
-                {/* The name gives way first: "(you)" and the tag stay whole. */}
-                <span className="flex min-w-0 items-baseline gap-1 text-sm whitespace-nowrap">
-                  {/* The name's card trigger is a button, so the ellipsis is drawn on it. */}
-                  <span className="flex min-w-0 [&_[data-slot=name-card-trigger]]:truncate [&>[data-slot=person-name]]:flex [&>[data-slot=person-name]]:truncate">
-                    <PersonName person={member.person} />
-                  </span>
-                  {member.you ? (
-                    <span className="shrink-0 text-muted-foreground">
-                      {" "}
-                      {labels.you}
-                    </span>
-                  ) : null}
-                  {member.tag != null ? (
-                    <span
-                      data-slot="member-list-tag"
-                      className="shrink-0 text-xs text-muted-foreground"
-                    >
-                      {" · "}
-                      {member.tag}
-                    </span>
-                  ) : null}
-                </span>
-                {member.description != null ? (
-                  <span
-                    data-slot="member-list-description"
-                    className="truncate text-xs text-muted-foreground"
-                  >
-                    {member.description}
-                  </span>
-                ) : null}
-              </span>
-              {member.role !== undefined ? (
-                options ? (
-                  <PermissionMenu
-                    variant="chip"
-                    value={member.role}
-                    options={options}
-                    // No handler, no menu: a role that cannot change reads as text.
-                    readOnly={
-                      !canManage ||
-                      member.roleReadOnly === true ||
-                      onRoleChange === undefined
-                    }
-                    locked={locked}
-                    lockedReason={member.lockedReason}
-                    onValueChange={(role) => onRoleChange?.(member.id, role)}
-                    aria-label={labels.roleFor(
-                      name,
-                      roleLabel(member.role, options),
-                    )}
-                  />
-                ) : (
-                  <span
-                    data-slot="member-list-role"
-                    className="shrink-0 px-2 text-sm text-muted-foreground"
-                  >
-                    {member.role}
-                  </span>
-                )
-              ) : null}
-              {showMenu ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        data-slot="member-list-more"
-                        aria-label={labels.more(name)}
-                        className="text-muted-foreground"
-                      />
-                    }
-                  >
-                    <MoreHorizontal />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {extra}
-                    {extra && (removable || leaves) ? (
-                      <DropdownMenuSeparator />
-                    ) : null}
-                    {leaves ? (
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onLeave?.()}
-                      >
-                        {labels.leave}
-                      </DropdownMenuItem>
-                    ) : null}
-                    {removable ? (
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => onRemove?.(member.id)}
-                      >
-                        {labels.remove}
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : hasMenu && !locked ? (
-                // Keeps the ⋯ column on a row without a menu, so every role chip lines up. A locked
-                // level is text with a lock, not a chip: it runs to the row's end instead, so a
-                // phone's owner row keeps its name whole ("Manoj Kumar (you)", C16).
-                <span
-                  aria-hidden
-                  data-slot="member-list-more-spacer"
-                  className="size-7 shrink-0"
-                />
-              ) : null}
-            </li>
-          );
-        })}
+        {shown.map(row)}
       </ul>
+    );
+    // Without `rows` it is one list; with them, the space, its people and who was added by name.
+    const group = (which: "members" | "also") => {
+      const shown = members.filter((member) => member.group === which);
+      if (shown.length === 0) return null;
+      const text =
+        which === "members"
+          ? labels.membersGroup
+          : selectable
+            ? labels.addedGroup
+            : labels.alsoGroup;
+      if (!text && !selectable) return list(shown);
+      const id = `${groupId}-${which}`;
+      return (
+        <div data-slot="member-list-group" data-group={which}>
+          <p
+            id={id}
+            className="pt-3 pb-1 text-xs text-muted-foreground tabular-nums"
+          >
+            {[
+              text,
+              selectable && which === "members"
+                ? labels.ticked(
+                    shown.filter((member) => ticked.has(member.id)).length,
+                    shown.length,
+                  )
+                : String(shown.length),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {list(shown, { id })}
+        </div>
+      );
+    };
+    const rows = entries ? (
+      <div className="flex min-w-0 flex-col">
+        {spaces.map(({ space, memberCount, faces = [] }) => (
+          <div
+            key={space.id ?? space.name}
+            data-slot="member-list-space"
+            className={cn(
+              "flex h-10 min-w-0 items-center gap-2 text-sm",
+              scrolls && "pe-3",
+            )}
+          >
+            <PlaceIcon
+              kind="space"
+              icon={space.icon}
+              hue={space.hue}
+              access={space.access}
+            />
+            <span className="min-w-0 flex-1 truncate">
+              {labels.everyoneIn(space.name)}
+            </span>
+            {faces.length > 0 ? (
+              <span aria-hidden className="flex shrink-0 -space-x-1">
+                {faces.slice(0, 5).map((face, i) => (
+                  <PersonAvatar
+                    key={face.id ?? i}
+                    person={face}
+                    size="xs"
+                    className="border-2 border-background"
+                  />
+                ))}
+              </span>
+            ) : null}
+            <span className="shrink-0 text-small text-muted-foreground tabular-nums">
+              {memberCount}
+              <span className="sr-only">
+                {memberCount === 1 ? " person" : " people"}
+              </span>
+            </span>
+          </div>
+        ))}
+        {group("members")}
+        {group("also")}
+      </div>
+    ) : (
+      list(members)
     );
     body = scrolls ? (
       <ScrollArea
@@ -382,7 +601,10 @@ export function MemberList({
     <div
       ref={ref}
       data-slot="member-list"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/member-list flex w-full min-w-0 flex-col gap-2",
+        className,
+      )}
       {...props}
     >
       {add}

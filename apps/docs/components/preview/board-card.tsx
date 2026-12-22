@@ -2,7 +2,13 @@
 
 import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
-import { BoardCard, BoardCardChip } from "@/components/ui/board-card";
+import { AgentFace } from "@/components/ui/agent-face";
+import {
+  BoardCard,
+  BoardCardChip,
+  BoardCardSkeleton,
+} from "@/components/ui/board-card";
+import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { CalendarDays, Tag } from "lucide-react";
@@ -52,7 +58,7 @@ export function boardCard(): ReactNode {
   );
 }
 
-/** The due chip: destructive when overdue, warning when due today, quiet otherwise. */
+/** The due date: red when overdue, amber when due today, muted otherwise. */
 export function boardCardDue(): ReactNode {
   return (
     <Wrapper className="grid max-w-xs gap-3">
@@ -75,7 +81,7 @@ export function boardCardPriority(): ReactNode {
   );
 }
 
-/** Done: the tick is filled and the title struck through; the due chip goes quiet. */
+/** Done: the tick is filled and the title struck through; the due date goes. */
 export function boardCardDone(): ReactNode {
   const [done, setDone] = useState(true);
   return (
@@ -257,6 +263,102 @@ export function boardCardEmptyChips(): ReactNode {
           </>
         }
       />
+    </Wrapper>
+  );
+}
+
+/** A deal: its company, its agent, a quiet line, the value, the close date and the owner. */
+export function boardCardDeal(): ReactNode {
+  return (
+    <Wrapper className="block max-w-xs">
+      <BoardCard
+        title="Halo Pune: lobby and rooms"
+        context="Halo Hotels"
+        agent={
+          <AgentFace
+            name="Sales agent"
+            state="working"
+            size={18}
+            label="Sales agent, working"
+          />
+        }
+        quiet="Quote sent 3 days ago"
+        figure="₹42.6 L"
+        due={at(3)}
+        assignee={{ name: "Priya Shah", hue: "purple" }}
+        actions={
+          <RowActionsMenu
+            label="Halo Pune: lobby and rooms"
+            actions={actions}
+          />
+        }
+      />
+    </Wrapper>
+  );
+}
+
+/** What a card waits on a person for: "Answer" opens the peek, or the ask is answered in place. */
+export function boardCardAsk(): ReactNode {
+  const [approved, setApproved] = useState(false);
+  return (
+    <Wrapper className="grid max-w-xs gap-3">
+      <BoardCard
+        title="Send Halo the lobby fixture schedule"
+        context="Halo Pune"
+        ask={{
+          text: "Which finish for the wall washers?",
+          moreCount: 2,
+          onOpen: () => {},
+        }}
+        due={at(0)}
+        assignee={{ name: "Alex Lee", hue: "green" }}
+      />
+      <BoardCard
+        title="Revised quote for the banquet hall"
+        context="Halo Pune"
+        ask={
+          approved
+            ? undefined
+            : {
+                text: "Approve the 12% discount",
+                action: (
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    shape="pill"
+                    onClick={() => setApproved(true)}
+                  >
+                    Approve
+                  </Button>
+                ),
+              }
+        }
+        figure="₹8.4 L"
+        due={at(-2)}
+        assignee={{ name: "Priya Shah", hue: "purple" }}
+      />
+    </Wrapper>
+  );
+}
+
+/** Faded by a filter, just landed, and loading. */
+export function boardCardStates(): ReactNode {
+  return (
+    <Wrapper className="grid max-w-xs gap-3">
+      <BoardCard
+        faded
+        title="Faded while Needs you is on"
+        context="Harbour Tower"
+        priority="medium"
+        due={at(5)}
+      />
+      <BoardCard
+        landed
+        title="Just started from a suggestion"
+        context="Harbour Tower"
+        due={at(5)}
+      />
+      <BoardCardSkeleton />
     </Wrapper>
   );
 }

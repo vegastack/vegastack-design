@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.183.0 sha256-wx0kP/+Tdymqf+5naM/LOkPBwjapobaOPvTX+Q4mr3c=
+// @vegastack record-brief@0.183.0 sha256-LQcculreG/D9F/ojCeShZmnnMVdqVr7tNWhUiUmBcm4=
 
 "use client";
 
@@ -27,7 +27,8 @@ import {
  * streams in word by word on its first generation (`stream-word`) and is still on every revisit.
  * Under it, one muted line: "Updated 2h ago" and regenerate; then at most two suggested next
  * actions as quiet chips, and, when an agent has just changed the record, one quiet `changes`
- * line with Undo. Sources wait behind the text: numbered citation pills that show on hover or
+ * line with Undo (also on its own, `RecordBriefChangeLine`, for the details panel). It sits on the
+ * page with no box: a 2px rule leads it. Sources wait behind the text: numbered citation pills that show on hover or
  * focus and open the source. It never invents a fact — every claim carries a source.
  *
  * States: `loading` (the bolt, two lines' room reserved), `generating` (words arriving),
@@ -259,13 +260,12 @@ export function RecordBrief({
 
   return (
     <section
-      data-surface=""
       data-slot="record-brief"
       data-state={state}
       aria-labelledby={headingId}
       aria-busy={busy || undefined}
       className={cn(
-        "group/record-brief @container/record-brief surface-grain flex min-w-0 flex-col gap-3 rounded-card bg-surface px-5 py-4",
+        "group/record-brief @container/record-brief relative flex min-w-0 flex-col gap-3 ps-4 before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:rounded-full before:bg-info",
         className,
       )}
       {...props}
@@ -307,7 +307,7 @@ export function RecordBrief({
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-10 max-w-[75ch] text-sm text-pretty text-foreground",
+            "min-h-10 max-w-[75ch] text-sm text-pretty wrap-anywhere text-foreground",
             state === "stale" && "text-foreground/75",
           )}
         >
@@ -408,14 +408,29 @@ export function RecordBrief({
   );
 }
 
-/** The agent's change, one quiet line: face, what it did, Undo or Redo, See changes, ×. */
-function RecordBriefChangeLine({
-  changes,
-  labels,
-}: {
+/** Props accepted by `RecordBriefChangeLine`. */
+export interface RecordBriefChangeLineProps extends React.ComponentProps<"div"> {
+  /** What the agent changed, and how to undo it. */
   changes: RecordBriefChanges;
-  labels: RecordBriefLabels;
-}) {
+  /** The line's words. @default English */
+  labels?: Partial<RecordBriefLabels>;
+}
+
+/**
+ * `RecordBriefChangeLine` — an agent's change to the record as a one-line notice: its face, what it
+ * did, Undo or Redo, See changes, ×. `RecordBrief` draws it from `changes`; use it on its own above
+ * a record's properties in the details panel.
+ *
+ * @example
+ * <RecordBriefChangeLine changes={{ agent: salesAgent, summary: "Sales agent filled 3 fields", onUndo: undo }} />
+ */
+export function RecordBriefChangeLine({
+  changes,
+  labels: labelsProp,
+  className,
+  ...props
+}: RecordBriefChangeLineProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const {
     agent,
     summary,
@@ -432,10 +447,14 @@ function RecordBriefChangeLine({
     <div
       data-slot="record-brief-changes"
       data-undone={undone ? "" : undefined}
-      className="flex min-w-0 items-start gap-2 text-xs text-muted-foreground"
+      className={cn(
+        "flex min-h-6 min-w-0 items-start gap-2 text-xs text-muted-foreground",
+        className,
+      )}
+      {...props}
     >
-      {/* The face sits on the first line (24px, the buttons' height); the words and their
-          actions wrap together in a narrow brief, and × stays at the line's end. */}
+      {/* One line where there is room: the words give way first, the buttons never do. In a narrow
+          panel the buttons drop under the words instead of taking theirs. */}
       <span className="flex h-6 min-w-5 shrink-0 items-center justify-center">
         {live ? (
           <AgentActivityMark state="working" />
@@ -447,40 +466,46 @@ function RecordBriefChangeLine({
           />
         )}
       </span>
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-        <span
-          role="status"
-          // MOT-19: while the agent is still changing the record its words carry the sweep.
-          className={cn("min-w-0 py-1", live && !undone && "shimmer-live")}
-        >
-          {undone ? undoneSummary : summary}
-        </span>
-        {/* The buttons keep 4px of padding and the row pulls back by it, so "Undo" starts where
-            the words do when it wraps under them, and every word sits 8px from the next. */}
-        <span className="-ms-1 flex items-center">
-          {reverse ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              data-slot="record-brief-undo"
-              className="px-1 text-foreground"
-              onClick={reverse}
-            >
-              {undone ? labels.redo : labels.undo}
-            </Button>
-          ) : null}
-          {changesHref ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              nativeButton={false}
-              render={<a href={changesHref} />}
-              data-slot="record-brief-see-changes"
-              className="px-1"
-            >
-              {labels.seeChanges}
-            </Button>
-          ) : null}
+      <span className="@container flex min-w-0 flex-1">
+        <span className="flex min-h-6 min-w-0 flex-1 items-center gap-x-2 @max-xs:flex-wrap">
+          <span
+            role="status"
+            title={!undone && typeof summary === "string" ? summary : undefined}
+            // MOT-19: while the agent is still changing the record its words carry the sweep.
+            className={cn(
+              "min-w-0 truncate",
+              live && !undone && "shimmer-live",
+            )}
+          >
+            {undone ? undoneSummary : summary}
+          </span>
+          {/* The buttons keep 4px of padding and the row pulls back by it, so every word sits 8px
+            from the next. */}
+          <span className="-ms-1 flex shrink-0 items-center">
+            {reverse ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                data-slot="record-brief-undo"
+                className="px-1 text-foreground"
+                onClick={reverse}
+              >
+                {undone ? labels.redo : labels.undo}
+              </Button>
+            ) : null}
+            {changesHref ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                nativeButton={false}
+                render={<a href={changesHref} />}
+                data-slot="record-brief-see-changes"
+                className="px-1"
+              >
+                {labels.seeChanges}
+              </Button>
+            ) : null}
+          </span>
         </span>
       </span>
       {onDismiss ? (

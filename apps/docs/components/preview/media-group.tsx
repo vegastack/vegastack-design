@@ -10,7 +10,15 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Download, FileText, Images, MailOpen, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Download,
+  FileText,
+  Images,
+  LibraryBig,
+  MailOpen,
+  Package,
+} from "lucide-react";
 
 const NAMES = [
   "render-lobby",
@@ -69,7 +77,7 @@ export function mediaGroupCarousel(): ReactNode {
 /** A video tile wears a play mark; the viewer plays it. */
 export function mediaGroupVideo(): ReactNode {
   return (
-    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-4 bg-background">
       <MediaGroup
         items={[
           picture("render-office"),
@@ -80,8 +88,31 @@ export function mediaGroupVideo(): ReactNode {
             src: "/preview/media-player-demo.mp4",
             downloadHref: "/preview/media-player-demo.mp4",
             thumb: { src: "/preview/render-dock.svg" },
+            duration: "0:12",
           },
         ]}
+      />
+      <MediaGroup
+        items={[
+          {
+            id: "walkthrough-single",
+            name: "walkthrough.mp4",
+            contentType: "video/mp4",
+            src: "/preview/media-player-demo.mp4",
+            downloadHref: "/preview/media-player-demo.mp4",
+            thumb: { src: "/preview/render-dock.svg" },
+            width: 1200,
+            height: 800,
+            duration: "0:12",
+            title: "Loading dock, evening scene",
+          },
+        ]}
+        viewerActions={(item) => (
+          <Button variant="ghost" aria-label={`Save ${item.name} to Library`}>
+            <LibraryBig aria-hidden />
+            <span>Save to Library</span>
+          </Button>
+        )}
       />
     </Wrapper>
   );

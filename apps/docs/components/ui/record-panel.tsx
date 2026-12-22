@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.183.0 sha256-LclG6w26/vvUuMuRVUKv7rjchluIt/pKiK9EG+vga18=
+// @vegastack record-layout@0.183.0 sha256-NIew8Anw8+Jw3YoN5hmT6++R15IbwilYTn3RbKiuR5Y=
 
 "use client";
 
@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { startViewTransition } from "@/components/ui/use-view-transition";
 import {
   formatShortcut,
   isEditableTarget,
@@ -82,7 +83,8 @@ import {
  * owns the remembered choice (`open`, `onOpenChange`) and each section's fold (`sections`,
  * `onSectionOpenChange`), so it can keep them per person and per record type; `useRecordPanel`
  * lets the page reveal a section from elsewhere (a menu's "Versions"). A docked panel that
- * is open on load is drawn by the server: nothing moves when the page hydrates.
+ * is open on load is drawn by the server: nothing moves when the page hydrates. Docked, a person's
+ * open and close animate the panel's width in a View Transition (DS-3.5), never a snap.
  * ----------------------------------------------------------------------------------------------*/
 
 const PHONE_QUERY = "(max-width: 639px)";
@@ -314,6 +316,41 @@ export function RecordPanelProvider({
   }, [mode]);
 
   /**
+   * A docked open or close: its width changes in a View Transition (base.css `.vs-record-panel`),
+   * never a snap. The panel is named for this transition only, so a route's never captures it.
+   * Where the browser has none, the open keeps its CSS motion and the close is immediate.
+   */
+  const transitionGeneration = React.useRef(0);
+  const dockedChange = React.useCallback(
+    (next: boolean) => {
+      const commit = () => {
+        setOwn(next);
+        latest.current?.(next);
+      };
+      const panel = document.getElementById(id);
+      if (!panel || typeof document.startViewTransition !== "function") {
+        if (next) setMotion(true);
+        commit();
+        return;
+      }
+      // A reopen while the close still animates starts a second transition, which skips the
+      // first: only the latest transition may take the name off, or the first's finish would strip
+      // it while the second is still capturing.
+      const generation = ++transitionGeneration.current;
+      panel.style.setProperty("view-transition-name", id);
+      panel.style.setProperty("view-transition-class", "vs-record-panel");
+      void startViewTransition(commit, {
+        onFinished: () => {
+          if (generation !== transitionGeneration.current) return;
+          panel.style.removeProperty("view-transition-name");
+          panel.style.removeProperty("view-transition-class");
+        },
+      });
+    },
+    [id],
+  );
+
+  /**
    * Hides the panel in its mode. `restoreFocus`: when focus was in the panel, it goes back to ▥
    * (a click elsewhere on the page keeps the focus it gave).
    */
@@ -325,10 +362,7 @@ export function RecordPanelProvider({
         !!panel && (panel.contains(active) || active === document.body);
       if (mode === "sheet") setSheet(false);
       else if (mode === "overlay") setOverlay(false);
-      else {
-        setOwn(false);
-        latest.current?.(false);
-      }
+      else dockedChange(false);
       if (!restoreFocus || !inside || mode === "sheet") return;
       requestAnimationFrame(() =>
         document
@@ -336,7 +370,7 @@ export function RecordPanelProvider({
           ?.focus({ preventScroll: true }),
       );
     },
-    [id, mode],
+    [id, mode, dockedChange],
   );
 
   const toggle = React.useCallback(() => {
@@ -348,14 +382,13 @@ export function RecordPanelProvider({
       setSheet(true);
       return;
     }
-    setMotion(true);
     if (mode === "overlay") {
+      setMotion(true);
       setOverlay(true);
       return;
     }
-    setOwn(true);
-    latest.current?.(true);
-  }, [mode, shown, dismiss]);
+    dockedChange(true);
+  }, [mode, shown, dismiss, dockedChange]);
 
   // A reveal asked before the record is measured (a `#comment-` link on load) waits for its mode:
   // a docked open on a record that turns out to float would show nothing.
@@ -371,11 +404,7 @@ export function RecordPanelProvider({
       else if (mode === "overlay") {
         setMotion(true);
         setOverlay(true);
-      } else if (!open) {
-        setMotion(true);
-        setOwn(true);
-        latest.current?.(true);
-      }
+      } else if (!open) dockedChange(true);
       // Once it is drawn (a sheet mounts its content as it opens), bring the section into view.
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
@@ -387,7 +416,7 @@ export function RecordPanelProvider({
         ),
       );
     },
-    [id, mode, docked, open, setSection],
+    [id, mode, docked, open, setSection, dockedChange],
   );
   React.useEffect(() => {
     if ((docked === null && mode !== "sheet") || !pendingReveal.current) return;
@@ -713,8 +742,9 @@ export function RecordPanel({
         // From `dockAt` of record width it docks: in the flow, as tall as the record, while open.
         // Narrower, ▥ floats it over the page, edge to edge under the bar, on the same ground with
         // its hairline and a shadow over the work it covers.
-        // A person's open: docked, it grows from nothing so the work beside it slides to stay
-        // centred; floating, it slides in from the edge. Never on load; reduced motion: none.
+        // A person's open or close: docked, its width grows from and shrinks to the edge in a View
+        // Transition (`dockedChange`; this CSS motion only where the browser has none); floating,
+        // it slides in from the edge. Never on load; reduced motion: none.
         "data-[motion=enter]:transition-[width,translate,opacity] data-[motion=enter]:duration-panel data-[motion=enter]:ease-enter data-[motion=enter]:starting:opacity-0",
         DOCK_CLASSES[ctx.dockAt],
         className,

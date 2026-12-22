@@ -1,0 +1,111 @@
+---
+title: Hero Band
+description: How a module's home opens — a soft moving ground, one line, one field that finds or makes, and what it holds peeking over the bottom edge.
+audience: public
+registry: hero-band
+status: stable
+since: 0.185.0
+a11y: a section with its heading; a labelled field
+preview: heroBand
+---
+
+## Install
+
+<InstallSteps name="hero-band" />
+
+## Usage
+
+```tsx
+import { HeroBand, HeroBandInput } from "@/components/ui/hero-band";
+
+<HeroBand
+  title="What are you working on?"
+  searching={query !== ""}
+  input={
+    <HeroBandInput
+      aria-label="Find or make something in the Library"
+      value={query}
+      onValueChange={setQuery}
+      examples={examples}
+      kinds={kinds}
+      kind={kind}
+      onKindChange={setKind}
+      onSubmit={({ value, kind, create }) => openOrCreate(value, kind, create)}
+    />
+  }
+/>;
+```
+
+Library's opening, and the pattern a module's home follows when it starts with one question: a
+[`HeroSurface`](/docs/components/hero-surface) ground (the lilac aurora), one line in the UI's own
+face (a prompt, not a document title), a 48px field, and the file kinds in their colours peeking
+over the bottom edge, so the band teaches the colour language before you scroll.
+
+**The band never changes its height.** While someone searches (`searching`) the drawing fades and
+the ground holds still; the line and the field stay where they are, so the results that take the
+page's place start exactly where its first section did, and nothing jumps.
+
+`HeroBandInput` finds as you type. The person's own example asks type themselves out while it is
+empty (reduced motion keeps the first, still). The chip at its start says what Enter makes when
+nothing matches; its menu picks another kind or **Search only**. ⌘ Enter makes it whatever matches.
+
+<ComponentPreview name="heroBand" file="components/preview/hero-band.tsx" />
+
+## Scope
+
+- Owns: the ground, the line, the field's chrome, the drawing, the constant height.
+- Does not own: searching, the results, or what a kind makes.
+- One per page: two moving grounds compete for the eye.
+
+## Anatomy
+
+<Anatomy name="hero-band" />
+
+## Examples
+
+### Searching
+
+<ComponentPreview
+  name="heroBandSearching"
+  file="components/preview/hero-band.tsx"
+/>
+
+### Loading
+
+<ComponentPreview
+  name="heroBandLoading"
+  file="components/preview/hero-band.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/hero-band.tsx"
+  name="HeroBandProps"
+/>
+
+### HeroBandInput
+
+<ApiTable
+  path="../../packages/ui/registry/ui/hero-band.tsx"
+  name="HeroBandInputProps"
+/>
+
+## Accessibility
+
+- The line is the band's heading (`h2`; `titleAs` continues the outline).
+- The field needs an `aria-label`; its typing examples are hidden from assistive tech and the first
+  is read once as its placeholder.
+- The kind chip is a menu button named with its choice ("Create with Enter: Page"). Escape in the
+  field clears it; Clear returns the caret to the field.
+- The ground stops moving off screen, under reduced motion and while searching. The drawing is
+  decorative.
+
+<StatesTested name="hero-band" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the band's height while searching, so the page under it holds still."
+  dont="Collapse the band as someone types, or put a second hero on the same page."
+/>

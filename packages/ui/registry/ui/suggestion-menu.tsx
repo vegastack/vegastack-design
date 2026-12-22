@@ -1,4 +1,4 @@
-// @vegastack suggestion-menu@0.183.0 sha256-VA8vGFlabL0UYhRuZcyMoAtp+z5wz57YdAgXcVdaWEU=
+// @vegastack suggestion-menu@0.183.0 sha256-q7+ps5N0LDZ9LLPjsN1SI7mKwCStfCdHygukS9u1aGs=
 
 "use client";
 
@@ -12,11 +12,11 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 
 /* ------------------------------------------------------------------------------------------------
  * SuggestionMenu — the caret-anchored list an editor opens while you type a trigger (`@`, `/`,
@@ -695,20 +695,21 @@ export function SuggestionMenu({
 
   if (sheet)
     return (
-      <Sheet
+      <Drawer
+        showSwipeHandle
         open
         onOpenChange={(next) => {
           if (!next) onClose?.();
         }}
       >
-        <SheetContent
-          side="bottom"
+        <DrawerContent
+          showCloseButton
           data-slot="suggestion-menu-sheet"
-          className="max-h-[70dvh] gap-0 rounded-t-overlay"
+          className="max-h-[70dvh]"
         >
-          <SheetHeader className="pb-2">
-            <SheetTitle>{ariaLabel}</SheetTitle>
-          </SheetHeader>
+          <DrawerHeader className="pb-2">
+            <DrawerTitle>{ariaLabel}</DrawerTitle>
+          </DrawerHeader>
           <PanelSearch className="mx-4 mb-2 h-11 shrink-0 rounded-control border px-3">
             <PanelSearchField
               data-slot="suggestion-menu-search"
@@ -750,8 +751,8 @@ export function SuggestionMenu({
           {list}
           {/* Inside the modal sheet: outside it, the page is inert and nothing is read out. */}
           <Announcer />
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     );
 
   return createPortal(
