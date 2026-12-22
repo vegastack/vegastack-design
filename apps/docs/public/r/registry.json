@@ -25117,7 +25117,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.186.0",
-        "integrity": "sha256-PjBMrKdUwHkAUm7A6cL2n6AjEEcriMzf6eyegjV1nxo="
+        "integrity": "sha256-OBvJ9Xowdi5K5yy8K7EXZzZz1JGdXkPTv4AMYqJyesU="
       }
     },
     {

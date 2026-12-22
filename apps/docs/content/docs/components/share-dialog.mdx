@@ -51,7 +51,7 @@ dialog. Every string is in `labels`.
 The [`share-01`](/docs/blocks/share-01) block is this dialog wired to sample state, with a page to
 try it on.
 
-`messageMaxLength` limits the invite message without cutting it: a count shows from 80% of the limit and, past it, `messageMaxLengthMessage` shows under the box and Give access waits.
+`messageMaxLength` limits the invite message without cutting it: a count shows from 80% of the limit and, past it, `messageMaxLengthMessage` shows under the box and Give access waits. While an invite is sending, the people and **Notify people** are locked.
 
 ## Scope
 
@@ -136,7 +136,8 @@ publishing on: confirm what it will expose in an `AlertDialog` ("Publish 13 page
 `false` to leave it off. `publishWarning` shows under the Publish row — what the item may reveal
 to anyone with the link, say a card number in a recording — and never disables or confirms anything;
 `onPublishShown` fires each time the Publish tab shows while the dialog is open (opening on it
-included), so the host loads that warning only when someone may publish. `audience` adds the "Who can see this" summary at the top of the Share tab,
+included), so the host loads that warning only when someone may publish. `onTabChange` reports
+which tab shows, `"share"` or `"publish"`, on opening and on every switch. `audience` adds the "Who can see this" summary at the top of the Share tab,
 closed at first; its heading takes `audienceCount` once known, and `onAudienceOpenChange` tells the
 host when to load its rows. `publicLinkOptions` adds the host's own settings for a published link
 as rows of the Publish tab's settings grid under Expires — each a label then its control, two

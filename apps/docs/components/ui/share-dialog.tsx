@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.186.0 sha256-PjBMrKdUwHkAUm7A6cL2n6AjEEcriMzf6eyegjV1nxo=
+// @vegastack share-dialog@0.186.0 sha256-OBvJ9Xowdi5K5yy8K7EXZzZz1JGdXkPTv4AMYqJyesU=
 
 "use client";
 
@@ -512,6 +512,11 @@ export interface ShareDialogProps {
    */
   onPublishShown?: () => void;
   /**
+   * Called with the tab that shows, each time that changes while the dialog is open (opening on
+   * it included): count or load what only a visible tab needs. @default undefined
+   */
+  onTabChange?: (tab: "share" | "publish") => void;
+  /**
    * "Who can see this": the summary at the top of the Share tab, a collapsible closed at first —
    * load its rows in `onAudienceOpenChange`. Its heading is `labels.audienceHeading(audienceCount)`.
    * @default undefined
@@ -647,6 +652,7 @@ export function ShareDialog({
   publishExposure,
   publishWarning,
   onPublishShown,
+  onTabChange,
   audience,
   audienceCount,
   onAudienceOpenChange,
@@ -681,15 +687,20 @@ export function ShareDialog({
   // Without public links there is no Publish tab: Share shows, whatever was chosen.
   const tab = publicLinkAvailable ? chosenTab : "share";
   const publishShown = open && tab === "publish";
-  // The latest callback, called only on the turn into "shown": an inline `onPublishShown` that
-  // changes each render never calls again while the Publish tab stays up.
+  // The latest callbacks, called only when a tab turns to "shown": an inline one that changes each
+  // render never calls again while the same tab stays up.
   const onPublishShownRef = React.useRef(onPublishShown);
+  const onTabChangeRef = React.useRef(onTabChange);
   React.useLayoutEffect(() => {
     onPublishShownRef.current = onPublishShown;
+    onTabChangeRef.current = onTabChange;
   });
   React.useEffect(() => {
     if (publishShown) onPublishShownRef.current?.();
   }, [publishShown]);
+  React.useEffect(() => {
+    if (open) onTabChangeRef.current?.(tab);
+  }, [open, tab]);
 
   // Each invite field is the host's when its value prop is set (a controlled input), else the
   // dialog's own; its `on…Change` is called either way.
@@ -856,6 +867,8 @@ export function ShareDialog({
       <label className="flex items-center gap-2 text-sm">
         <Checkbox
           checked={notify}
+          // The invite in flight already carries its answer: a change now would be lost.
+          disabled={inviting}
           onCheckedChange={(checked) => setNotify(checked === true)}
         />
         {labels.notify}
