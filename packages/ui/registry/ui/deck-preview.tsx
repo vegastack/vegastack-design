@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.192.0 sha256-mq/9Fq+lrMp3AYrW8HC8XqjtfxMOz4LUUSIKZV2CCDA=
+// @vegastack deck-preview@0.192.1 sha256-wW4FZM8zK9h5TKnn6xMOZ8FY08hG9onUSlHGOITFTB4=
 
 "use client";
 
@@ -275,7 +275,13 @@ export function DeckPresenter({
     if (open) setIndex(Math.max(0, Math.min(count - 1, startAt)));
   }
   const shownIndex = Math.max(0, Math.min(count - 1, index));
+  // State, not a ref alone: the portal mounts the popup a render after `open` turns true.
   const popup = React.useRef<HTMLDivElement | null>(null);
+  const [element, setElement] = React.useState<HTMLDivElement | null>(null);
+  const popupRef = React.useCallback((node: HTMLDivElement | null) => {
+    popup.current = node;
+    setElement(node);
+  }, []);
   const { announce, Announcer } = useAnnouncer();
   const changeRef = React.useRef(onOpenChange);
   React.useLayoutEffect(() => {
@@ -327,30 +333,33 @@ export function DeckPresenter({
 
   // Full screen where the browser allows it; leaving full screen ends the presentation.
   React.useEffect(() => {
-    if (!open) return;
-    const element = popup.current;
+    if (!open || !element) return;
     let entered = false;
     const left = () => {
       // Its own full screen: the viewer it started from may be holding one of its own under it.
-      if (element && document.fullscreenElement === element) entered = true;
+      if (document.fullscreenElement === element) entered = true;
       else if (entered) changeRef.current(false);
     };
     document.addEventListener("fullscreenchange", left);
-    void element?.requestFullscreen?.().catch(() => undefined);
+    void element.requestFullscreen?.().catch(() => {
+      // Refused while another part holds the full screen: that part would cover the presenter.
+      if (element.isConnected && document.fullscreenElement)
+        void document.exitFullscreen().catch(() => undefined);
+    });
     return () => {
       document.removeEventListener("fullscreenchange", left);
       // Only a full screen the presenter itself holds is left; another part's stays.
-      if (element && document.fullscreenElement === element)
+      if (document.fullscreenElement === element)
         void document.exitFullscreen().catch(() => undefined);
     };
-  }, [open]);
+  }, [open, element]);
 
   const slide = slides[shownIndex];
   return (
     <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogPortal>
         <DialogPrimitive.Popup
-          ref={popup}
+          ref={popupRef}
           data-slot="deck-presenter"
           initialFocus={popup}
           aria-label={`Presenting ${name}`}

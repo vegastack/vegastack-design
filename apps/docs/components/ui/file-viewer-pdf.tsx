@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.192.0 sha256-yvs710oTR/xKFjL6JI9ViqK1zBmTxZsWaBnsfmUvvcQ=
+// @vegastack file-viewer@0.192.1 sha256-VbMGWEP+Vpq+1nPP3fljB2PEsZ+Yy4CHNScMupsgjT8=
 
 "use client";
 
@@ -495,10 +495,21 @@ export function PdfPages({
     };
     const first = pageAt(el.scrollTop);
     const last = pageAt(el.scrollTop + el.clientHeight);
-    // The one being read: a third of the way down, or the last once there is nothing under it.
+    // The one being read: a third of the way down, or the last once there is nothing under it. No
+    // further than half a page, so slides that fit several to a view count from the top one.
+    const half =
+      (el.querySelector<HTMLElement>(`[data-page-number="${first}"]`)
+        ?.offsetHeight ?? 0) / 2;
     const ended =
       el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-    setPage(ended ? count : pageAt(el.scrollTop + el.clientHeight / 3));
+    setPage(
+      ended
+        ? count
+        : pageAt(
+            el.scrollTop +
+              Math.min(el.clientHeight / 3, half + PAD || Infinity),
+          ),
+    );
     setView((known) =>
       known.first === first && known.last === last ? known : { first, last },
     );

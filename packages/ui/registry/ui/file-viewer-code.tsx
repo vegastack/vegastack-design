@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.192.0 sha256-yvs710oTR/xKFjL6JI9ViqK1zBmTxZsWaBnsfmUvvcQ=
+// @vegastack file-viewer@0.192.1 sha256-VbMGWEP+Vpq+1nPP3fljB2PEsZ+Yy4CHNScMupsgjT8=
 
 "use client";
 
@@ -355,7 +355,12 @@ export function FileViewerCode({
     const match = open ? matches[current] : undefined;
     if (!match || !blocks || !scroller) return;
     const line = lineIn(blocks, match.at);
-    line?.scrollIntoView({ block: "center", inline: "nearest" });
+    // The scroller alone: `scrollIntoView` would also move a page this viewer sits in.
+    const row = line?.getBoundingClientRect();
+    if (row) {
+      const { top, height } = scroller.getBoundingClientRect();
+      scroller.scrollTop += row.top - top - (height - row.height) / 2;
+    }
     // Then along a long line, and down one that wraps past the view, to the words themselves.
     const box = rangeIn(line, match)?.getBoundingClientRect();
     const view = scroller.getBoundingClientRect();
