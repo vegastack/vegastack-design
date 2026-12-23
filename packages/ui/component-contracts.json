@@ -18332,7 +18332,8 @@
                 "comment-question",
                 "comment-replies",
                 "comment-reply",
-                "comment-resolve"
+                "comment-resolve",
+                "comment-time-control"
               ]
             },
             {
@@ -73479,7 +73480,8 @@
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/use-modal-inert"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",

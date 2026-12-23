@@ -41,7 +41,8 @@ field and one composer in the system: this is them, laid out for updates.
 
 The newest update shows its replies and its reply box. The ones under it fold their replies to one
 line ("2 replies · last 3h") and reply from that line. After `initialCount` updates the rest fold
-into "Earlier updates · 4". A link to a reply inside a fold (`highlightedId`) opens it.
+into "Earlier updates · 4". A link to a reply inside a fold (`highlightedId`) opens it. `renderMeta` puts
+a quiet control right after a comment's time, a reply's too.
 
 `UpdateComposer` writes the next one: "How is it going?" with a
 [`HealthPicker`](/docs/components/health-picker), then the text and **Post update**.

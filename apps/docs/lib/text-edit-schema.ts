@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.176.0 sha256-YtAgZ3dagycOLYwwrNCwBtLh0J0VTd9+o245vV8fJNI=
+// @vegastack text-edit-schema@0.176.0 sha256-Pryiqph3P5eV5jICCIx9aJQ48wq27VYNywoPI+dHjPQ=
 
 import {
   Extension,
@@ -544,6 +544,17 @@ const HardBreakMd = HardBreak.extend({
     singleLineDepth > 0 || ctx.parentType === "heading" ? "<br>" : "\\\n",
 });
 
+/**
+ * A link's label with each link inside it as its own words. marked nests them, and a target named
+ * `[x](https://…)` would otherwise lead wherever its name says.
+ */
+const withoutLinks = (tokens: MarkdownToken[]): MarkdownToken[] =>
+  tokens.flatMap((token) => {
+    if (!token.tokens) return [token];
+    const inner = withoutLinks(token.tokens);
+    return token.type === "link" ? inner : [{ ...token, tokens: inner }];
+  });
+
 /** Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. */
 const LinkMd = Link.extend({
   parseMarkdown: (token, helpers) => {
@@ -551,7 +562,7 @@ const LinkMd = Link.extend({
       href: decodeHtmlEntities(String(token.href ?? "")),
       title: token.title || null,
     };
-    const content = helpers.parseInline(token.tokens || []);
+    const content = helpers.parseInline(withoutLinks(token.tokens || []));
     // A link around a mention is a link inside a link — CommonMark makes the outer one text. Keep
     // it as its text, the destination included, rather than drop the URL.
     if (content.some((node) => node.type === "mention")) {

@@ -358,6 +358,18 @@ export function commentsThreadCard(): ReactNode {
         viewer={ME}
         thread={thread}
         onQuoteClick={() => {}}
+        // A control on a reply, after its time.
+        renderMeta={(comment) =>
+          comment.id === thread.replies[0]?.id ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Add to my calendar"
+            >
+              <CalendarDays />
+            </Button>
+          ) : null
+        }
         onReply={(body) =>
           setThread((current) => ({
             ...current,

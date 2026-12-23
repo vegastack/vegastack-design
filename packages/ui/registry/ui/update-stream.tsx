@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.192.0 sha256-eOYa4Gx2OIvLi2Cl7ymBHmzYkrJgN9NaPm1pcgDi02U=
+// @vegastack update-stream@0.193.0 sha256-qOfhqBYTxEzaqJdnN8olIJtam2ZlDkskexdt2iC1cQ4=
 
 "use client";
 
@@ -63,7 +63,12 @@ export interface UpdateStreamItem {
 /** Props accepted by `UpdateStream`. */
 export interface UpdateStreamProps extends Pick<
   CommentThreadProps,
-  "onReactionToggle" | "onCopyLink" | "highlightedId" | "agentMarkdown" | "now"
+  | "onReactionToggle"
+  | "onCopyLink"
+  | "highlightedId"
+  | "agentMarkdown"
+  | "now"
+  | "renderMeta"
 > {
   /** The updates, newest first. */
   updates: readonly UpdateStreamItem[];

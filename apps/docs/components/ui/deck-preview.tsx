@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.192.1 sha256-wW4FZM8zK9h5TKnn6xMOZ8FY08hG9onUSlHGOITFTB4=
+// @vegastack deck-preview@0.192.1 sha256-5J7pdjNXSmAYF3JgH7w6rRvaLSYTCA+QmS8LOcg3JZc=
 
 "use client";
 
@@ -18,6 +18,7 @@ import { Dialog, DialogPortal } from "@/components/ui/dialog";
 import { useShownText } from "@/components/ui/inline-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useModalInert } from "@/components/ui/use-modal-inert";
 
 /* ---
 A deck is shown from slides the HOST provides — this file never opens a .pptx. The host reads the
@@ -282,6 +283,8 @@ export function DeckPresenter({
     popup.current = node;
     setElement(node);
   }, []);
+  // As every dialog: while it closes, no key or press in it does anything.
+  const guardedRef = useModalInert<HTMLDivElement>({ ref: popupRef });
   const { announce, Announcer } = useAnnouncer();
   const changeRef = React.useRef(onOpenChange);
   React.useLayoutEffect(() => {
@@ -359,7 +362,7 @@ export function DeckPresenter({
     <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogPortal>
         <DialogPrimitive.Popup
-          ref={popupRef}
+          ref={guardedRef}
           data-slot="deck-presenter"
           initialFocus={popup}
           aria-label={`Presenting ${name}`}
