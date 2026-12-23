@@ -31,3 +31,22 @@ export function chatCard(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A card for something to open: no question, one action. */
+export function chatCardOpen(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <ChatCard
+        title="Supplier comparison"
+        meta="Sheet · 4 suppliers"
+        actions={
+          <Button size="sm" variant="outline">
+            Open
+          </Button>
+        }
+      >
+        Prices, lead times and minimum orders, side by side.
+      </ChatCard>
+    </Wrapper>
+  );
+}

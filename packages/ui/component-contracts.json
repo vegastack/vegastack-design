@@ -11954,8 +11954,7 @@
         "checkIn": "Check-in",
         "people": "People",
         "sharedBy": "Shared by",
-        "startedBy": "Started by",
-        "noThreadsYet": "No threads yet"
+        "startedBy": "Started by"
       },
       "registryType": "registry:ui",
       "title": "Thread Row",

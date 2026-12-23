@@ -5,7 +5,7 @@ audience: public
 registry: fill-value
 status: preview
 since: 0.183.0
-a11y: the lock and the alert icon are named; the reason describes its control
+a11y: the icons are named; the reason describes its control
 preview: fillValue
 ---
 
@@ -26,6 +26,14 @@ import { FillValue } from "@/components/ui/fill-value";
 `reason` is a workspace fact in a tooltip, never model prose. It opens for the pointer, for the keyboard when it reaches the control the value is in, and for a finger that holds that control: a tap still does what it did. A value outside any control is a tab stop of its own, and a tap opens it.
 
 <ComponentPreview name="fillValue" file="components/preview/fill-value.tsx" />
+
+## Anatomy
+
+<Anatomy name="fill-value" />
+
+- `FillValue` — a value drawn as text, with its marks and its reason.
+- `FillControl` — the same marks and reason around a control that draws its own value.
+- `FillReason` — the tooltip alone.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-// @vegastack fill-value@0.192.0 sha256-2pIfTJsx5muRPMabIxK6qm64ejZ22z9lmhxs59ecT9s=
+// @vegastack fill-value@0.192.0 sha256-2Q5LIz1QqrC9BSlAaxM34YzKYMBqpDuhF12l0otnW5M=
 
 "use client";
 
@@ -244,7 +244,10 @@ export function FillReason({
 
 /** Props accepted by `FillControl`. */
 export interface FillControlProps {
-  /** Who filled it: `sure` and `check` are marked, and the rest is the picker as it is. */
+  /**
+   * Who filled it: `sure` and `check` are marked, and the rest is the picker as it is.
+   * @default undefined
+   */
   fill?: Fill;
   /**
    * Why the value shows (a workspace fact). Never model prose.
