@@ -1,4 +1,4 @@
-// @vegastack comments@0.192.0 sha256-6TMv1tJe1kCr1xrtMe9TJua7IrZyup6PhUOpTCQr+Ic=
+// @vegastack comments@0.192.0 sha256-VxKFr8Rt+o6hI+4cAPAh/D19KGdYmKYQ0z+5jZNiMM8=
 
 "use client";
 
@@ -358,6 +358,8 @@ export interface CommentItemProps {
    * that plays from there). @default undefined
    */
   meta?: React.ReactNode;
+  /** A control right after the time, before `meta` (`CommentThread`'s `renderMeta`). @default undefined */
+  timeControl?: React.ReactNode;
   /** Classes for the item. @default undefined */
   className?: string;
 }
@@ -411,6 +413,7 @@ export function CommentItem({
   agentMarkdown,
   editHint,
   meta,
+  timeControl,
   className,
 }: CommentItemProps) {
   const [editingState, setEditingState] = React.useState(editingProp ?? false);
@@ -645,6 +648,14 @@ export function CommentItem({
                 </Tooltip>
               ) : null}
             </span>
+            {timeControl != null ? (
+              <span
+                data-slot="comment-time-control"
+                className="flex shrink-0 items-center text-xs text-muted-foreground"
+              >
+                {timeControl}
+              </span>
+            ) : null}
             {meta != null ? (
               <span
                 data-slot="comment-meta"
@@ -2366,8 +2377,8 @@ export interface CommentThreadProps {
   /** Quiet words at the end of the first comment's header, an update's health (`CommentItem`'s `meta`). @default undefined */
   meta?: React.ReactNode;
   /**
-   * Quiet controls after any comment's time, a reply's too (as in `CommentList`). On the first
-   * comment they sit after `meta`. Return `null` for a comment with none. @default undefined
+   * Quiet controls right after any comment's time, a reply's too, in both variants; `meta` stays
+   * the first comment's own. Return `null` for a comment with none. @default undefined
    */
   renderMeta?: (comment: CommentData) => React.ReactNode;
   /** Called from a collapsed thread's "N replies" (shown as a button when set). @default undefined */
@@ -2712,18 +2723,6 @@ export function CommentThread({
       openReply();
   }, [focusReply, canReply]);
 
-  const metaOf = (comment: CommentData, isRoot: boolean) => {
-    const own = renderMeta?.(comment);
-    if (!isRoot || meta == null) return own;
-    if (own == null) return meta;
-    return (
-      <span className="flex items-center gap-2">
-        {meta}
-        {own}
-      </span>
-    );
-  };
-
   const item = (comment: CommentData, isRoot: boolean, inset = false) => (
     <CommentItem
       key={comment.id}
@@ -2752,7 +2751,8 @@ export function CommentThread({
       editHint={editHint}
       now={now}
       time={timeOf(comment, isRoot)}
-      meta={metaOf(comment, isRoot)}
+      timeControl={renderMeta?.(comment)}
+      meta={isRoot ? meta : undefined}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
       // text (16px padding + 20px avatar + 8px), Linear style.
