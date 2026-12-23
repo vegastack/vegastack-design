@@ -194,6 +194,19 @@ export function threadMessageThread(): ReactNode {
           <DayLine date={Date.now() - DAY} time="16:40" />
           <ThreadMessage
             text="Is the 12% discount on Q-212 safe?"
+            files={[
+              {
+                url: "#q-212",
+                mediaType: "application/pdf",
+                filename: "Quote Q-212.pdf",
+              },
+              {
+                url: "#boq",
+                mediaType:
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                filename: "Halo Pune lobby fixture BOQ.xlsx",
+              },
+            ]}
             time="09:12"
             onEdit={() => {}}
           />
