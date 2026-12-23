@@ -366,3 +366,60 @@ test("the phone form asks about dirty input, and the drawer form honours every r
     .element(form.getByRole("dialog", { name: "New company" }))
     .toBeVisible();
 });
+
+test.each(["drawer", "dialog"] as const)(
+  "FormDialog: a %s on its way out submits nothing, by its button or Enter, and one opened again does",
+  async (layout) => {
+    await page.viewport(1280, 900);
+    // A long exit, so the press lands inside it.
+    const slow = document.createElement("style");
+    slow.textContent =
+      "[data-slot=form-dialog][data-ending-style]{transition:opacity 2s!important;opacity:0}";
+    document.head.append(slow);
+    const onSubmit = vi.fn();
+    try {
+      // Uncontrolled: only the dialog knows that it is closing.
+      const screen = await render(
+        <FormDialog
+          layout={layout}
+          title="New company"
+          trigger={<Button />}
+          triggerChildren="New"
+          onSubmit={onSubmit}
+        >
+          <input aria-label="Name" />
+        </FormDialog>,
+      );
+      const trigger = screen.getByRole("button", { name: "New", exact: true });
+      const popup = (state: string) =>
+        expect
+          .poll(() =>
+            document.querySelector(`[data-slot=form-dialog][${state}]`),
+          )
+          .not.toBeNull();
+      const field = () =>
+        document.querySelector<HTMLInputElement>("[aria-label=Name]")!;
+      const create = () =>
+        document.querySelector<HTMLElement>(
+          "[data-slot=form-dialog] [type=submit]",
+        )!;
+      await trigger.click();
+      await popup("data-open");
+      await userEvent.keyboard("{Escape}");
+      await popup("data-ending-style");
+      create().click();
+      field().focus();
+      await userEvent.keyboard("{Enter}");
+      expect(onSubmit).not.toHaveBeenCalled();
+      await popup("data-ending-style");
+      trigger
+        .element()
+        .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await popup("data-open");
+      create().click();
+      expect(onSubmit).toHaveBeenCalledOnce();
+    } finally {
+      slow.remove();
+    }
+  },
+);

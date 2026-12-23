@@ -2,7 +2,7 @@ import * as React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
 import { expect, test, vi } from "vitest";
@@ -483,6 +483,89 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
   await userEvent.keyboard("{Escape}{Escape}");
   await expect.poll(() => rowParts(host)).toEqual(closed);
 });
+
+/** The mouse's own events at the middle of `node`, one at a time: `userEvent` only has whole clicks. */
+async function mouse(type: "mousePressed" | "mouseReleased", at: DOMRect) {
+  const frame = window.frameElement!.getBoundingClientRect();
+  const scale = frame.width / window.innerWidth;
+  await (
+    cdp() as unknown as {
+      send: (method: string, params: object) => Promise<unknown>;
+    }
+  ).send("Input.dispatchMouseEvent", {
+    type,
+    x: frame.left + (at.left + at.width / 2) * scale,
+    y: frame.top + (at.top + at.height / 2) * scale,
+    button: "left",
+    clickCount: 1,
+  });
+}
+
+test.each(["New task", "Filter"])(
+  "a press on %s from an open, empty icon search is heard, then the search closes",
+  async (name) => {
+    const pressed = vi.fn();
+    const screen = await render(
+      <div style={{ width: 343 }} onClick={pressed}>
+        <ListToolbar
+          search={{
+            value: "",
+            onValueChange: () => {},
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{}}
+          filterRow={<FilterRow chips={[]} />}
+          sort={{ content: null }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>New task</Button>}
+        />
+      </div>,
+    );
+    const icon = screen.getByRole("button", { name: "Search tasks" });
+    const field = screen.getByRole("searchbox", { name: "Search tasks" });
+    const target = screen.getByRole("button", { name, exact: true });
+    const spot = () => target.element().getBoundingClientRect();
+    // Its place without the press's own scale.
+    const place = () => {
+      const box = spot();
+      return `${Math.round(box.left + box.width / 2)} ${Math.round(box.top + box.height / 2)}`;
+    };
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const closed = place();
+    await icon.click();
+    await expect.element(field).toHaveFocus();
+    pressed.mockClear();
+    await expect.poll(place).not.toBe(closed);
+    await settled();
+    const at = spot();
+    const held = place();
+    await mouse("mousePressed", at);
+    // A person holds the button for a moment; nothing moves under it.
+    await settled();
+    expect(place()).toBe(held);
+    await mouse("mouseReleased", at);
+    await expect.poll(() => pressed.mock.calls.length).toBe(1);
+    expect(target.element().contains(pressed.mock.calls[0]![0].target)).toBe(
+      true,
+    );
+    await expect.element(icon).toBeVisible();
+    expect(field.query()).toBeNull();
+
+    // Pressed, then let go elsewhere: no click comes, and it still closes.
+    await icon.click();
+    await expect.element(field).toHaveFocus();
+    await settled();
+    await mouse("mousePressed", spot());
+    await mouse("mouseReleased", new DOMRect(300, 500, 2, 2));
+    await expect.element(icon).toBeVisible();
+  },
+);
 
 function SuggestionHarness({
   onSelect,

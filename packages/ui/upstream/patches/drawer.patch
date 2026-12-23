@@ -81,7 +81,7 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..8909137 100644
+index 42d7186..0ba37b5 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,282 @@
@@ -491,7 +491,7 @@ index 42d7186..8909137 100644
  }
  
  function DrawerOverlay({
-@@ -69,134 +384,382 @@ function DrawerOverlay({
+@@ -69,134 +384,385 @@ function DrawerOverlay({
  }: DrawerPrimitive.Backdrop.Props) {
    return (
      <DrawerPrimitive.Backdrop
@@ -734,7 +734,10 @@ index 42d7186..8909137 100644
 +              <DrawerDismissContext.Provider
 +                value={phone && closeButton ? followWayOut : null}
 +              >
-+                {children}
++                {/* A drawer opened from another's footer is no part of that footer. */}
++                <DrawerWayOutContext.Provider value={null}>
++                  {children}
++                </DrawerWayOutContext.Provider>
 +              </DrawerDismissContext.Provider>
 +              {closeButton && (
 +                <DrawerPrimitive.Close
@@ -938,7 +941,7 @@ index 42d7186..8909137 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +772,105 @@ function DrawerDescription({
+@@ -209,11 +775,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -1045,7 +1048,7 @@ index 42d7186..8909137 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +878,13 @@ export {
+@@ -221,7 +881,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

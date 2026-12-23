@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.188.0 sha256-0IBlwZ0kZbckCuuGteGfClAHpRo8B1gd3fVP9CkSG40=
+// @vegastack confirm-dialog@0.188.0 sha256-l93ova8Ngz/V1xDXFv/e84bh4VHz6BeTPJdEJLfj+i8=
 
 "use client";
 
@@ -189,7 +189,8 @@ export function ConfirmDialog({
   };
 
   const confirm = async () => {
-    if (running.current) return;
+    // Also while it closes: its buttons are still there to press until the exit ends.
+    if (running.current || !openSeen.current) return;
     setError(null);
     if (!onConfirm) {
       setOpen(false);

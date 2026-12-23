@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-rb1WYWrGqVSbE16BhQxuK+plknm2qoMmkTrGhEFo37c=
+// @vegastack data-list@0.188.0 sha256-IEOuGjY4fSXT30X8kHeqvZdgj8GfqGkiNQPk0u+ABFU=
 
 "use client";
 
@@ -1777,6 +1777,34 @@ const PHONE_BOXES_EDGE_CLASS =
 /** A row's own box, in the list and on a card. */
 const ROW_BOXES =
   ':is([data-slot="data-table-selection-cell"], [data-slot="data-list-lead"], [data-slot="data-list-card-select"]) [role="checkbox"]';
+/** What the scrollers around `node` show of it, top and bottom, less what is stuck over them. */
+function shownBand(node: HTMLElement): { top: number; bottom: number } {
+  let top = 0;
+  let bottom = window.innerHeight;
+  const stuck: DOMRect[] = [];
+  for (let el = node; el.parentElement; el = el.parentElement) {
+    const parent = el.parentElement;
+    // Something stuck over `node` stands beside one of its ancestors: it never leaves its parent.
+    for (const beside of parent.children)
+      if (beside !== el && getComputedStyle(beside).position === "sticky")
+        stuck.push(beside.getBoundingClientRect());
+    if (parent === document.body) break;
+    if (getComputedStyle(parent).overflowY !== "visible") {
+      const box = parent.getBoundingClientRect();
+      const start = box.top + parent.clientTop;
+      top = Math.max(top, start);
+      bottom = Math.min(bottom, start + parent.clientHeight);
+    }
+  }
+  // Nearest the edge first, so bars that stack add up. One in its own place further in hides nothing.
+  for (const bar of [...stuck].sort((a, b) => a.top - b.top))
+    if (bar.top <= top + 1) top = Math.max(top, bar.bottom);
+  for (const bar of [...stuck].sort((a, b) => b.bottom - a.bottom))
+    if (bar.bottom >= bottom - 1 && bar.top > top)
+      bottom = Math.min(bottom, bar.top);
+  return { top, bottom };
+}
+
 /** Where focus is never taken from: the person is typing, or choosing, there. */
 const TYPING =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
@@ -2874,7 +2902,11 @@ export function DataList<T>({
     if (!started || !root || root.contains(from) || from?.matches(TYPING))
       return;
     const boxes = [...root.querySelectorAll<HTMLElement>(ROW_BOXES)];
-    const inView = boxes.find((box) => box.getBoundingClientRect().top >= 0);
+    const band = shownBand(root);
+    const inView = boxes.find((node) => {
+      const box = node.getBoundingClientRect();
+      return box.top >= band.top - 1 && box.bottom <= band.bottom + 1;
+    });
     (inView ?? boxes[0])?.focus({ preventScroll: true });
   }, [selectingProp]);
 

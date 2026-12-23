@@ -3151,7 +3151,8 @@ textarea, select, contenteditable) and an event already `defaultPrevented` — `
 rubber-bands at its vertical edge and an inner scroller at its end does not chain into the page
 (`overscroll-behavior-y: none` on `html, body`); horizontal stays free for swipe back/forward, and
 touch keeps pull-to-refresh (INT-12). On a touch pointer (`pointer: coarse`) every text-entry control
-renders at 16px at least, so iOS Safari never zooms on focus; desktop keeps 14px (INT-13).
+renders at 16px at least, and a larger one keeps its size, so iOS Safari never zooms on focus and a
+30px title stays 30px as it is typed; desktop keeps 14px (INT-13).
 
 Note what is **not** here, because it used to be: there is no disabled-cursor rule (base-nova
 decides it), the press is a sink to 97% (`active:scale-97`, DS-2.13 T3),

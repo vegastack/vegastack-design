@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-Z4lXlYWPBoqrfhW3GKM+1fRsO3E0Hp5Bhamu22CyffI="
+        "integrity": "sha256-iL5qApAkJnN1IuG2BMDHmPqalOYoc4IPoMPGwNTQ0RY="
       }
     },
     {
@@ -302,7 +302,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.188.0",
-        "integrity": "sha256-fhev3wyLL0zCHek4YWP0rYZSu5apLhmuajvarY/jQcw="
+        "integrity": "sha256-KE3mCk5TTn3CN047/g2m+f7yPA0uPlUAPzPGVBpmlik="
       }
     },
     {
@@ -1412,7 +1412,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.188.0",
-        "integrity": "sha256-6cMRlRLURF+DcEaet+DNezBpC3KsjE6E/3f0EOraxy4="
+        "integrity": "sha256-UbhVVFnLIjyUcCkxA2W1GJsuEBF2Gh9UBgYKMRrnAWk="
       }
     },
     {
@@ -2491,7 +2491,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-rb1WYWrGqVSbE16BhQxuK+plknm2qoMmkTrGhEFo37c="
+        "integrity": "sha256-IEOuGjY4fSXT30X8kHeqvZdgj8GfqGkiNQPk0u+ABFU="
       }
     },
     {
@@ -4031,7 +4031,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.188.0",
-        "integrity": "sha256-HmznW9W7lSGidyIr+kwKxQSDtXGqd21uDIC2y5S8blo="
+        "integrity": "sha256-q/xnHp8nHxrclxClBuzK3c6j/KasxH331D+Q57OUNJI="
       }
     },
     {
@@ -19376,7 +19376,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.188.0",
-        "integrity": "sha256-hiap1UDFElLnRcz0qWBIcMAmWHrudDX7hiBJBIF9CLI="
+        "integrity": "sha256-hqcbjG83tY2QFpJlHZL2o5Iw7NLQMb/ri3T0cXpfvfQ="
       }
     },
     {
@@ -20186,7 +20186,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.188.0",
-        "integrity": "sha256-C8IoA+Fwh355fDJ+h6yTzfKXtI6NcCVBoIJdCIdBonM="
+        "integrity": "sha256-ozVCrncxvlnvQ71El9JMuOxyqLMzb1CUFSH3SZUZlcM="
       }
     },
     {
@@ -27046,7 +27046,7 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.188.0",
-        "integrity": "sha256-/MAyF1wosrbuS1+gcrMgHxEXW0n1k24T/gyM3ilZkF0="
+        "integrity": "sha256-MR8HU24tadH0M5+XtXcRNXvqTLZKnfMoxh7QM/TwUgM="
       }
     },
     {
@@ -28320,7 +28320,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-0IBlwZ0kZbckCuuGteGfClAHpRo8B1gd3fVP9CkSG40="
+        "integrity": "sha256-l93ova8Ngz/V1xDXFv/e84bh4VHz6BeTPJdEJLfj+i8="
       }
     },
     {
@@ -28665,7 +28665,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.188.0",
-        "integrity": "sha256-cqZ5KIq+FTKY+xWQ2z6wezzubWFMdMxrPz5xkIrstD4="
+        "integrity": "sha256-pLZKrLS2KwFuSt0ndeWBwreWvD6/onuyOgqIfjZQvX8="
       }
     },
     {

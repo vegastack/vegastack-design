@@ -740,6 +740,38 @@ test("a phone's dots follow the lanes as they expand, collapse and finish loadin
   await expect.poll(dots).toBe(2);
 });
 
+test.each(["three", "five"])(
+  "`openOnFirstCard` goes past the empty lanes to the first with cards, the whole of it in view: lane %s of five",
+  async (full) => {
+    const style = document.createElement("style");
+    style.textContent = geometryCss;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    await render(
+      <Board<Deal>
+        openOnFirstCard
+        height="24rem"
+        onMove={() => {}}
+        columns={["one", "two", "three", "four", "five"].map((id) => ({
+          id,
+          title: id,
+          items: id === full ? [{ id: "acme", name: "Acme" }] : [],
+        }))}
+        getItemId={(deal) => deal.id}
+        renderCard={(deal) => <span>{deal.name}</span>}
+      />,
+    );
+    const area = document
+      .querySelector("[data-slot=board-scroller]")!
+      .getBoundingClientRect();
+    const lane = document
+      .querySelector(`[data-board-lane="${full}"]`)!
+      .getBoundingClientRect();
+    expect(lane.left).toBeGreaterThanOrEqual(area.left - 1);
+    expect(lane.right).toBeLessThanOrEqual(area.right + 1);
+  },
+);
+
 test("`openOnFirstCard` opens a phone's board on the first lane with cards, once, without taking focus", async () => {
   const style = document.createElement("style");
   style.textContent = geometryCss;

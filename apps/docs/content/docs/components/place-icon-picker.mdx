@@ -87,7 +87,7 @@ people for a group. A project or group gains the same picker when it gains a mar
 Search matches names and keywords ("money", "client", "goal"), ranked; Enter picks the first
 result. Typing while a cell has focus goes straight to the search. Recents take at most two rows,
 kept per `preferenceKey` (give it an account- or workspace-scoped namespace). The footer's swatches
-set the hue in one row — the first, No colour, is the muted tile — with Remove on the right when
+set the hue in one row (two in the compact size, never a sideways scroll) — the first, No colour, is the muted tile — with Remove on the right when
 `onRemove` is passed. An explicit `hue`, `null` included, beats the remembered one, and opening
 never commits a preference. Clicks inside the popup never reach the trigger's ancestors, so it can
 sit in an `InputGroupAddon` beside the name field. Use `closeOnSelect={false}` while editing.

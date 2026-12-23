@@ -120,7 +120,8 @@ putting `className="isolate"` on your `<body>` yourself. Without it, popups can 
 chrome or mis-position in stacking-context-heavy layouts.
 
 **Stop iOS focus zoom.** iOS Safari zooms into any focused field under 16px. `base.css` renders
-text-entry controls at 16px on touch pointers; also cap the viewport's scale, which stops focus zoom
+text-entry controls at 16px at least on touch pointers and keeps a larger size (give it with a
+`text-*` step, not a number); also cap the viewport's scale, which stops focus zoom
 while pinch-zoom keeps working on iOS. In Next.js, in the root layout:
 
 ```tsx

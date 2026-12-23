@@ -424,11 +424,24 @@
 /* INT-13 (ours) — NO iOS FOCUS ZOOM (MK 2026-09-26).
    iOS Safari zooms the page into any focused text control whose font-size is under 16px, and the
    system's controls are 14px. On a touch pointer every text-entry control renders at 16px at
-   least, so Safari never zooms; desktop keeps the 14px density. Deliberately OUTSIDE `@layer
-   base`: unlayered rules outrank the utilities layer, so a control's own `text-sm` cannot undo
-   it, and no `!important` is needed. Pair it with the viewport's `maximumScale: 1` (see the
-   consume guide), which stops focus zoom while pinch-zoom keeps working on iOS. */
+   least, so Safari never zooms; desktop keeps the 14px density. A floor, never a size of its own:
+   a 30px title typed into the page stays 30px (design refresh, 2026-12-23). CSS can't read a
+   control's own size to take the larger, so the floor sits where the small sizes come from: on the
+   control, every step under 16px is 16px, and the larger ones are left alone, a breakpoint's (`md:text-sm`) included. A control with no size of its own takes its parent's, or
+   16px, from the base layer; one that says `font: inherit` needs that outside the layers, as its
+   own class outranks them. What stands inside an editable region keeps its own small text. A size
+   written as a number (`text-[13px]`) is not raised: use the steps. Pair it with the viewport's
+   `maximumScale: 1` (see the consume guide), which stops focus zoom while pinch-zoom keeps working
+   on iOS. */
 @media (pointer: coarse) {
+  :root {
+    --text-2xs-rest: var(--text-2xs, 0.6875rem);
+    --text-xs-rest: var(--text-xs, 0.75rem);
+    --text-small-rest: var(--text-small, 0.8125rem);
+    --text-sm-rest: var(--text-sm, 0.875rem);
+    --text-chat-rest: var(--text-chat, 0.9375rem);
+  }
+
   input:not(
     [type="checkbox"],
     [type="radio"],
@@ -445,7 +458,49 @@
   [contenteditable="true"],
   [contenteditable=""],
   [contenteditable="plaintext-only"] {
-    font-size: max(16px, 1em);
+    --text-2xs: max(16px, var(--text-2xs-rest));
+    --text-xs: max(16px, var(--text-xs-rest));
+    --text-small: max(16px, var(--text-small-rest));
+    --text-sm: max(16px, var(--text-sm-rest));
+    --text-chat: max(16px, var(--text-chat-rest));
+
+    &:is([class*="[font:inherit]"], [class*="length:inherit"]) {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  :where(
+      [contenteditable="true"],
+      [contenteditable=""],
+      [contenteditable="plaintext-only"]
+    )
+    > :where(*) {
+    --text-2xs: var(--text-2xs-rest);
+    --text-xs: var(--text-xs-rest);
+    --text-small: var(--text-small-rest);
+    --text-sm: var(--text-sm-rest);
+    --text-chat: var(--text-chat-rest);
+  }
+
+  @layer base {
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="image"]
+    ),
+    textarea,
+    select,
+    [contenteditable="true"],
+    [contenteditable=""],
+    [contenteditable="plaintext-only"] {
+      font-size: max(16px, 1em);
+    }
   }
 }
 

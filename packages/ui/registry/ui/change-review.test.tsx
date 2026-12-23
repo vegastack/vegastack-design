@@ -404,6 +404,94 @@ test("typing goes on through a hold, and the last value is sent when it ends", a
   await expect.element(field).toHaveValue("80");
 });
 
+test.each([
+  ["as its row moves", false],
+  ["while the hold still runs", true],
+])(
+  "a value typed in a hold is sent once, to the host of then, when its field goes %s",
+  async (_name, early) => {
+    const old = vi.fn();
+    const now = vi.fn();
+    const row: ChangeReviewRow = {
+      id: "cri",
+      title: "CRI",
+      field: { kind: "number", label: "CRI", value: "80" },
+    };
+    const review = (
+      held: boolean,
+      moved: boolean,
+      onFieldChange: typeof old,
+    ) => (
+      <ChangeReview
+        held={held}
+        onFieldChange={onFieldChange}
+        tabs={[
+          tab("changing", "Changing", moved ? [] : [row], { keepOpen: true }),
+          tab("ready", "Ready", moved ? [row] : []),
+        ]}
+      />
+    );
+    const screen = await render(review(false, false, old));
+    const field = screen.getByRole("textbox", { name: "CRI" });
+    await field.fill("9");
+    await screen.rerender(review(true, false, old));
+    await userEvent.keyboard("5");
+    expect(old.mock.calls).toEqual([["cri", "9"]]);
+    if (early) {
+      await screen.rerender(review(true, true, old));
+      await expect.poll(() => field.query()).toBeNull();
+      expect(old).toHaveBeenCalledOnce();
+    }
+    await screen.rerender(review(false, true, now));
+    await expect.poll(() => now.mock.calls).toEqual([["cri", "95"]]);
+    await screen.rerender(review(false, true, now));
+    expect(now).toHaveBeenCalledOnce();
+    expect(old).toHaveBeenCalledOnce();
+  },
+);
+
+test("a row that moves inside its tab keeps the focus, and typing goes on in its new place", async () => {
+  function Host() {
+    const [value, setValue] = React.useState<string | null>(null);
+    const row: ChangeReviewRow = {
+      id: "cri",
+      title: "CRI",
+      field: { kind: "number", label: "CRI", value },
+    };
+    return (
+      <>
+        <ChangeReview
+          onFieldChange={(_, next) => setValue(next)}
+          tabs={[
+            {
+              id: "changing",
+              label: "Changing",
+              count: 1,
+              groups: [
+                { id: "todo", title: "To do", rows: value ? [] : [row] },
+                { id: "done", title: "Done", rows: value ? [row] : [] },
+              ],
+            },
+          ]}
+        />
+        <output>{value}</output>
+      </>
+    );
+  }
+  const screen = await render(<Host />);
+  const field = screen.getByRole("textbox", { name: "CRI" });
+  await field.click();
+  await userEvent.keyboard("9");
+  await expect.element(screen.getByText("Done")).toBeInTheDocument();
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("5");
+  await expect.element(field).toHaveValue("95");
+  // A press on empty ground is the person's own: a later read never brings the focus back.
+  (document.activeElement as HTMLElement).blur();
+  await screen.rerender(<Host />);
+  expect(document.activeElement).toBe(document.body);
+});
+
 test("the value sent as a hold ends goes to the host as it is then, not as it was before", async () => {
   const onChange = vi.fn();
   // The host skips a value it already holds, reading it from the render it was called in.

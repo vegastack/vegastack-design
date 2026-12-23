@@ -1,4 +1,4 @@
-// @vegastack search-input@0.188.0 sha256-C8IoA+Fwh355fDJ+h6yTzfKXtI6NcCVBoIJdCIdBonM=
+// @vegastack search-input@0.188.0 sha256-ozVCrncxvlnvQ71El9JMuOxyqLMzb1CUFSH3SZUZlcM=
 
 "use client";
 
@@ -56,6 +56,9 @@ export interface SearchInputProps extends Omit<
    */
   onExpandedChange?: (expanded: boolean) => void;
 }
+
+/** How long after a press ends a field waits for its click: a tap's comes a little later. */
+const CLICK_WAIT = 350;
 
 /**
  * Search field with a consistent, token-colored clear action.
@@ -124,6 +127,51 @@ function SearchInput({
     if (target === "field") inputNode.current?.focus();
     else toggleButton.current?.focus();
   }, [open, collapsible]);
+
+  // Folding moves what stands beside the field. When a press took the focus, that must wait for the
+  // press's click, or the pressed button is gone from under the pointer before it is released and
+  // hears nothing. A key takes focus with no press, so Tab folds the field at once.
+  const pressing = React.useRef(false);
+  const leaving = React.useRef(false);
+  React.useEffect(() => {
+    if (!collapsible || !open) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      pressing.current = false;
+      if (!leaving.current) return;
+      leaving.current = false;
+      setExpandedState(false);
+    };
+    const after = (wait: number) => () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, wait);
+    };
+    const onDown = () => {
+      clearTimeout(timer);
+      pressing.current = true;
+    };
+    // After every handler of the click; and for a press that never clicks (dragged off, a scroll).
+    const onClick = after(0);
+    const onEnd = after(CLICK_WAIT);
+    const onKey = () => {
+      clearTimeout(timer);
+      settle();
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointerup", onEnd, true);
+    window.addEventListener("pointercancel", onEnd, true);
+    window.addEventListener("click", onClick, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      clearTimeout(timer);
+      settle();
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointerup", onEnd, true);
+      window.removeEventListener("pointercancel", onEnd, true);
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [collapsible, open]);
 
   React.useEffect(() => {
     const form = input?.form;
@@ -220,7 +268,14 @@ function SearchInput({
       data-collapsible={collapsible ? "" : undefined}
       // A field reopened by its query is held open by its focus from here on: clearing it leaves the
       // person in it, not on nothing.
-      onFocus={collapsible ? () => setExpandedState(true) : undefined}
+      onFocus={
+        collapsible
+          ? () => {
+              leaving.current = false;
+              setExpandedState(true);
+            }
+          : undefined
+      }
       onBlur={
         collapsible
           ? (event: React.FocusEvent<HTMLDivElement>) => {
@@ -231,7 +286,8 @@ function SearchInput({
                 event.currentTarget.contains(event.relatedTarget)
               )
                 return;
-              setExpandedState(false);
+              if (pressing.current) leaving.current = true;
+              else setExpandedState(false);
             }
           : undefined
       }

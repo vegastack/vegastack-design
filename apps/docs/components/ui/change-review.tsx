@@ -1,4 +1,4 @@
-// @vegastack change-review@0.188.0 sha256-Z4lXlYWPBoqrfhW3GKM+1fRsO3E0Hp5Bhamu22CyffI=
+// @vegastack change-review@0.188.0 sha256-iL5qApAkJnN1IuG2BMDHmPqalOYoc4IPoMPGwNTQ0RY=
 
 "use client";
 
@@ -286,6 +286,8 @@ function same(a: unknown, b: unknown): boolean {
 interface RowHandlers {
   answer: (rowId: string, value: string) => void;
   field: (rowId: string, value: string | null) => void;
+  /** A value typed during a hold whose field went before the hold ended. */
+  keep: (rowId: string, value: string | null) => void;
 }
 
 /** The first rows, and more as `LoadMore`'s sentinel comes into reach; then the host's own `more`. */
@@ -459,6 +461,7 @@ const ReviewRow = React.memo(
                   describedBy={describedBy}
                   labels={labels}
                   onCommit={(value) => handlers.field(row.id, value)}
+                  onGone={(value) => handlers.keep(row.id, value)}
                 />
               ) : null}
               {row.fixed != null ? (
@@ -630,6 +633,7 @@ function ValueField({
   describedBy,
   labels,
   onCommit,
+  onGone,
 }: {
   field: ChangeReviewField;
   missing?: boolean;
@@ -638,6 +642,8 @@ function ValueField({
   describedBy?: string;
   labels: ChangeReviewLabels;
   onCommit: (value: string | null) => void;
+  /** The field left the page with a value the host doesn't have yet. */
+  onGone: (value: string | null) => void;
 }) {
   const id = React.useId();
   // What is being typed, until the field is left; null shows the host's value. The host gets it as it
@@ -667,8 +673,11 @@ function ValueField({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  // The value the host doesn't have yet, for a field that goes (its row moved) before it is sent.
+  const unsent = React.useRef<string | null>(null);
   const send = (text: string) => {
     const next = text.trim();
+    unsent.current = null;
     setSent(next);
     onCommit(next === "" ? null : next);
   };
@@ -676,8 +685,10 @@ function ValueField({
     const had = draft == null ? (field.value ?? "") : sent;
     setLeft(false);
     setDraft(text);
-    if (held || text.trim() === had) setSent(had);
-    else send(text);
+    if (held || text.trim() === had) {
+      setSent(had);
+      unsent.current = text.trim() === had ? null : text.trim();
+    } else send(text);
   };
   // Typed during a hold: it goes as the hold ends, before Apply can show ready without it.
   const waiting = !held && draft != null && draft.trim() !== sent;
@@ -685,6 +696,17 @@ function ValueField({
   React.useLayoutEffect(() => {
     if (waiting) sendWaiting();
   }, [waiting]);
+  const sendGone = React.useEffectEvent((value: string) =>
+    onGone(value === "" ? null : value),
+  );
+  React.useEffect(
+    () => () => {
+      const value = unsent.current;
+      unsent.current = null;
+      if (value != null) sendGone(value);
+    },
+    [],
+  );
   // Left, and the host has it: the host's value shows again. Text that isn't a number stays as
   // typed, whatever the host does with it.
   if (
@@ -880,6 +902,24 @@ function TabBody({
   );
 }
 
+/** Whether a control is in sight, in the window and in every scroller around it. */
+function onScreen(node: HTMLElement) {
+  const box = node.getBoundingClientRect();
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (
+    let el = node.parentElement;
+    el && el !== document.body;
+    el = el.parentElement
+  )
+    if (getComputedStyle(el).overflowY !== "visible") {
+      const area = el.getBoundingClientRect();
+      top = Math.max(top, area.top);
+      bottom = Math.min(bottom, area.bottom);
+    }
+  return box.height > 0 && box.top >= top - 1 && box.bottom <= bottom + 1;
+}
+
 /** A tab with something in it, whatever its count says: a row behind a disabled tab can't be answered. */
 const usable = (tab: ChangeReviewTab) =>
   tab.count > 0 ||
@@ -945,11 +985,19 @@ export function ChangeReview({
 
   const body = React.useRef<HTMLDivElement>(null);
   const answered = React.useRef<{ row: string; tab: string } | null>(null);
-  const latest = React.useRef({ onAnswer, onFieldChange, tab: active?.id });
+  const latest = React.useRef({
+    onAnswer,
+    onFieldChange,
+    held,
+    tab: active?.id,
+  });
+  /** Values whose field went during a hold, sent as it ends; at once when the review itself goes. */
+  const kept = React.useRef(new Map<string, string | null>());
+  const gone = React.useRef(false);
   // An insertion effect, not a layout one: a field sends what waited for a hold from its own layout
   // effect, which runs before its parent's and would reach the last render's handler.
   React.useInsertionEffect(() => {
-    latest.current = { onAnswer, onFieldChange, tab: active?.id };
+    latest.current = { onAnswer, onFieldChange, held, tab: active?.id };
   });
   // One stable pair for every row, so an answer re-renders its own row only.
   const [handlers] = React.useState<RowHandlers>(() => {
@@ -957,29 +1005,63 @@ export function ChangeReview({
       const tab = latest.current.tab;
       if (tab) answered.current = { row, tab };
     };
+    const field = (row: string, value: string | null) => {
+      note(row);
+      // A later value of the same row stands in for one still waiting.
+      kept.current.delete(row);
+      latest.current.onFieldChange?.(row, value);
+    };
     return {
       answer: (row, value) => {
         note(row);
         latest.current.onAnswer?.(row, value);
       },
-      field: (row, value) => {
-        note(row);
-        latest.current.onFieldChange?.(row, value);
+      field,
+      keep: (row, value) => {
+        if (latest.current.held && !gone.current) kept.current.set(row, value);
+        else field(row, value);
       },
     };
   });
+  React.useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+  React.useEffect(() => {
+    if (held) return;
+    for (const [row, value] of [...kept.current]) handlers.field(row, value);
+  }, [held, handlers]);
 
-  // The answered row left its tab: say where it went, and keep focus in the review.
+  // The answered row went elsewhere: say where, and keep focus in the review, on the row itself when
+  // its new place is on screen.
+  const focused = React.useRef<HTMLElement | null>(null);
   React.useEffect(() => {
     const last = answered.current;
     if (!last) return;
     const now = tabOfRow(tabs, last.row);
-    if (now?.id === last.tab) return;
+    const left = now?.id !== last.tab;
+    const nowhere =
+      !document.activeElement || document.activeElement === document.body;
+    // Its control had the focus and is gone; a press on empty ground takes focus too, but leaves it.
+    const lost = nowhere && focused.current?.isConnected === false;
+    if (!left && !lost) return;
     answered.current = null;
-    if (now) announce(labels.moved(now.label));
-    const focused = document.activeElement;
-    if (!focused || focused === document.body)
-      body.current?.focus({ preventScroll: true });
+    focused.current = null;
+    if (left && now) announce(labels.moved(now.label));
+    if (!nowhere) return;
+    const row = body.current?.querySelector(
+      `[data-row="${CSS.escape(last.row)}"]`,
+    );
+    const control =
+      row?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+      row?.querySelector<HTMLElement>("input, button");
+    const target = control && onScreen(control) ? control : body.current;
+    target?.focus({ preventScroll: true });
+    // Typing goes on where it stopped.
+    if (target instanceof HTMLInputElement)
+      target.setSelectionRange(target.value.length, target.value.length);
   }, [tabs, announce, labels]);
 
   const content = active ? (
@@ -1008,6 +1090,14 @@ export function ChangeReview({
       aria-busy={held || loading || undefined}
       className={cn("relative flex min-w-0 flex-col gap-4", className)}
       {...props}
+      onFocusCapture={(event) => {
+        focused.current = event.target as HTMLElement;
+        props.onFocusCapture?.(event);
+      }}
+      onBlurCapture={(event) => {
+        focused.current = null;
+        props.onBlurCapture?.(event);
+      }}
     >
       {notices?.map((notice) => (
         <Notice key={notice.id} notice={notice} />

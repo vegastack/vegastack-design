@@ -1,4 +1,4 @@
-// @vegastack picker-row@0.188.0 sha256-/MAyF1wosrbuS1+gcrMgHxEXW0n1k24T/gyM3ilZkF0=
+// @vegastack picker-row@0.188.0 sha256-MR8HU24tadH0M5+XtXcRNXvqTLZKnfMoxh7QM/TwUgM=
 
 "use client";
 import * as React from "react";
@@ -169,7 +169,7 @@ export function PickerRow({
           role="group"
           aria-label="Quick reactions"
           onKeyDown={quickNav.handleKeyDown}
-          className="relative flex items-center gap-0.5 overflow-x-auto border-b border-border p-1.5"
+          className="relative flex flex-wrap items-center gap-0.5 border-b border-border p-1.5"
         >
           {quick.map((key, index) => (
             <Button
@@ -218,7 +218,7 @@ export function PickerRow({
           role="toolbar"
           aria-label="Categories"
           onKeyDown={categoryNav.handleKeyDown}
-          className="relative flex shrink-0 items-center justify-between gap-0.5 overflow-x-auto border-b border-border px-1.5 py-1"
+          className="relative flex shrink-0 flex-wrap items-center justify-between gap-0.5 border-b border-border px-1.5 py-1"
         >
           {categories.map((section, index) => (
             <Button
@@ -264,7 +264,8 @@ export function PickerRow({
           nav.handleKeyDown(event);
         }}
         className={cn(
-          "relative min-h-0 overflow-y-auto overscroll-contain p-2",
+          // Down only: a cell's touch area reaches past the padding.
+          "relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain p-2",
           size === "sm" ? "max-h-52" : "max-h-64",
         )}
       >
