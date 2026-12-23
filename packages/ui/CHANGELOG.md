@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.194.1
+
+### Patch Changes
+
+- [#1278](https://github.com/vegastack/vegastack-design/pull/1278) [`543d8f5`](https://github.com/vegastack/vegastack-design/commit/543d8f5c2549eff3da14f3b4a7d1a0697983dd3b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 In `ThreadMessage`, an attached file shows its name beside its glyph. A picture stays a 56px thumbnail.
+
 ## 0.194.0
 
 ### Minor Changes
