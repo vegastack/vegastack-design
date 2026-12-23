@@ -402,6 +402,8 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   full `border` and a transparent bleed. `Drawer` takes `flush` (carried on upstream's own
   `DrawerContext`, marked `data-flush` on the popup), which restores upstream's inner-edge rounding
   and border with the inset at `0px`.
+- **LAY-17** — `DrawerHeader` wears `title-hint`: an info mark in or beside the title follows its last
+  word when it wraps. 23-12-2026.
 - **LAY-17** — the popup sets `wrap-break-word`, so a long unbroken word breaks inside the drawer
   rather than running past its edge. MK, 2026-10-13.
 - **LAY-24** — in the desktop app (`data-desktop-titlebar` on `<html>`) a side or top drawer starts

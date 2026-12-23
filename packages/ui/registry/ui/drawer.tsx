@@ -1,4 +1,4 @@
-// @vegastack drawer@0.192.0 sha256-/sxInz/Cb84NS4Du9FSZUoQbNGE+4YBm0PgNmjAhBww=
+// @vegastack drawer@0.192.0 sha256-il/7JqL/cn/7aJnBBOm9zQ1mP8VWq7AEWDmWZcy9khU=
 
 "use client";
 
@@ -615,6 +615,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
+        "title-hint",
         context?.phone
           ? cn(
               // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving

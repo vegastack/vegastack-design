@@ -1,4 +1,4 @@
-// @vegastack choice-card@0.192.0 sha256-S20A7tbrMii0WlSVfkyjRIpe/nzQP3bKSulF1NQnwl8=
+// @vegastack choice-card@0.192.0 sha256-UaxwVlws4EkRszHfOUflRQkqSnxABzcZHnpepOxSBmQ=
 
 "use client";
 
@@ -20,16 +20,29 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
  * `surface`. The radio itself is there for the keyboard and assistive technology and is not drawn,
  * since the fill and the check say it. A wrapper over the Field choice-card pattern (`FieldLabel`
  * around a `Field`), so the press, the hover and the disabled state are Field's and RadioGroup's
- * own. `ChoiceCardGroup` lays the cards out two across once its container is `@sm` wide, stacked
- * below that.
+ * own. `ChoiceCardGroup` lays the cards out two across, on a phone as well, and stacks them only
+ * where a card would be too narrow to read.
  * ----------------------------------------------------------------------------------------------*/
 
-/** Props for `ChoiceCardGroup` — `RadioGroup`'s own. */
-export type ChoiceCardGroupProps = React.ComponentProps<typeof RadioGroup>;
+/** Props for `ChoiceCardGroup` — `RadioGroup`'s own, and how many cards stand side by side. */
+export type ChoiceCardGroupProps = React.ComponentProps<typeof RadioGroup> & {
+  /**
+   * Cards side by side: `1` always stacks them (long descriptions), `3` is three where there is room
+   * and two on a phone, the third under them at full width.
+   * @default 2
+   */
+  columns?: 1 | 2 | 3;
+};
+
+const COLUMNS = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 @min-[18rem]/choice-cards:grid-cols-2",
+  3: "grid-cols-1 @min-[18rem]/choice-cards:grid-cols-2 @sm/choice-cards:grid-cols-3",
+} as const;
 
 /**
- * `ChoiceCardGroup` — the radio group holding `ChoiceCard`s: two across from `@sm` of its own
- * container, stacked below. Name it with `aria-label` or `aria-labelledby`.
+ * `ChoiceCardGroup` — the radio group holding `ChoiceCard`s: two across from 18rem of its own
+ * container (a phone's sheet), stacked below. Name it with `aria-label` or `aria-labelledby`.
  *
  * @example
  * <ChoiceCardGroup aria-label="Access" value={access} onValueChange={setAccess}>
@@ -37,7 +50,11 @@ export type ChoiceCardGroupProps = React.ComponentProps<typeof RadioGroup>;
  *   <ChoiceCard value="private" title="Private" description="Only members can find and open it" icon={<Lock />} />
  * </ChoiceCardGroup>
  */
-export function ChoiceCardGroup({ className, ...props }: ChoiceCardGroupProps) {
+export function ChoiceCardGroup({
+  className,
+  columns = 2,
+  ...props
+}: ChoiceCardGroupProps) {
   return (
     <div
       data-slot="choice-card-group-container"
@@ -46,7 +63,11 @@ export function ChoiceCardGroup({ className, ...props }: ChoiceCardGroupProps) {
       <RadioGroup
         data-slot="choice-card-group"
         className={cn(
-          "grid-cols-1 gap-2 @sm/choice-cards:grid-cols-2",
+          "gap-2",
+          COLUMNS[columns],
+          // Two across on a phone: an odd last card takes the whole row.
+          columns !== 1 &&
+            "@min-[18rem]/choice-cards:@max-sm/choice-cards:[&>:last-child:nth-child(odd)]:col-span-full",
           className,
         )}
         {...props}
@@ -130,12 +151,13 @@ export function ChoiceCard({
         >
           <Check className="size-3" strokeWidth={3} />
         </span>
-        {/* Not drawn: the fill and the check above are what it looks like. */}
+        {/* Not drawn: the fill and the check above are what it looks like. `absolute` because the
+            item's own `relative` wins over `sr-only`'s, and a radio in the flow keeps a 16px row. */}
         <RadioGroupItem
           value={value}
           id={id}
           disabled={disabled}
-          className="sr-only"
+          className="absolute sr-only"
         />
       </Field>
     </FieldLabel>

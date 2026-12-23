@@ -16145,7 +16145,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Choice Card",
-      "summary": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.",
+      "summary": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across, on a phone as well. A thin wrapper over the Field choice-card pattern.",
       "status": "stable",
       "since": "0.23.116",
       "family": "form",
@@ -16219,7 +16219,7 @@
       "responsive": {
         "status": "covered",
         "risks": ["container-query"],
-        "rationale": "Two across from @sm of its own container, stacked below."
+        "rationale": "Two across from 18rem of its own container, stacked below; `columns` sets one or three."
       },
       "motion": {
         "status": "not-applicable",

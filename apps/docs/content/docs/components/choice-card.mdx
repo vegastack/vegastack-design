@@ -1,6 +1,6 @@
 ---
 title: Choice Card
-description: Radio options drawn as cards — icon, title, description — two across from @sm.
+description: Radio options drawn as cards — icon, title, description — two across, on a phone as well.
 audience: public
 registry: choice-card
 status: stable
@@ -38,8 +38,10 @@ The icon sits over the title and its line. The chosen card is filled in blue, wi
 check in its corner; the others rest on `surface`. The radio is there for the keyboard and
 assistive technology and is not drawn, since the fill and the check say it. It is a wrapper over the
 Field choice-card pattern (`FieldLabel` around a `Field` with a `RadioGroupItem`), so the press, the
-hover and the disabled state are Field's and RadioGroup's own. The group lays the cards out two across once its own container is `@sm` wide, and
-stacks them below that.
+hover and the disabled state are Field's and RadioGroup's own. The group lays the cards out two
+across from 18rem of its own container, a phone's sheet included, and stacks them where they would be
+too narrow. `columns={3}` is three across where there is room and two on a phone, the third under them
+at full width; `columns={1}` always stacks them, for long descriptions.
 
 <ComponentPreview name="choiceCard" file="components/preview/choice-card.tsx" />
 

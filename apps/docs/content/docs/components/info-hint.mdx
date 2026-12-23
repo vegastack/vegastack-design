@@ -61,17 +61,21 @@ adds a link under it that opens in a new tab; `linkLabel` names it (default "Lea
 
 The hint never takes focus on its own, but `DialogContent` focuses the first focusable element when
 it opens — a hint in the title would be first. Point the dialog's `initialFocus` at the first field.
+In or right after the title of a `DialogHeader` or a `DrawerHeader`, the mark follows the title's last
+word when the title wraps; the page lays nothing out itself.
 
 ```tsx
 const nameRef = useRef<HTMLInputElement>(null);
 
 <DialogContent initialFocus={nameRef}>
-  <DialogTitle className="flex items-center gap-1">
-    New space
-    <InfoHint label="About spaces">
-      A space groups the people and records that work together.
-    </InfoHint>
-  </DialogTitle>
+  <DialogHeader>
+    <DialogTitle>
+      New space
+      <InfoHint label="About spaces">
+        A space groups the people and records that work together.
+      </InfoHint>
+    </DialogTitle>
+  </DialogHeader>
   <Input ref={nameRef} />
 </DialogContent>;
 ```

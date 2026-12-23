@@ -54,6 +54,8 @@
 #     `border` and a transparent bleed. `Drawer` takes `flush` (carried on upstream's own
 #     `DrawerContext`, marked `data-flush` on the popup), which restores upstream's per-direction
 #     inner-edge rounding and border with the inset at its `0px` default.
+#   LAY-17 (23-12-2026): `DrawerHeader` wears `title-hint`, so an info mark in or beside the title
+#     follows its last word when the title wraps.
 #   LAY-17 (MK 2026-10-13, Regent long-names review): the drawer popup sets `wrap-break-word`, so
 #     a long unbroken word breaks inside the drawer rather than running past its edge.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
@@ -81,7 +83,7 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..0ba37b5 100644
+index 42d7186..fe4afa4 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,282 @@
@@ -491,7 +493,7 @@ index 42d7186..0ba37b5 100644
  }
  
  function DrawerOverlay({
-@@ -69,134 +384,385 @@ function DrawerOverlay({
+@@ -69,134 +384,386 @@ function DrawerOverlay({
  }: DrawerPrimitive.Backdrop.Props) {
    return (
      <DrawerPrimitive.Backdrop
@@ -781,6 +783,7 @@ index 42d7186..0ba37b5 100644
        className={cn(
 -        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
 -        className
++        "title-hint",
 +        context?.phone
 +          ? cn(
 +              // OVL-33: the phone app's sheet header, 52px: the title centred on the sheet, moving
@@ -941,7 +944,7 @@ index 42d7186..0ba37b5 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +775,105 @@ function DrawerDescription({
+@@ -209,11 +776,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -1048,7 +1051,7 @@ index 42d7186..0ba37b5 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +881,13 @@ export {
+@@ -221,7 +882,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,
