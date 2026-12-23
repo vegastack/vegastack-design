@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.192.0 sha256-ocELqDk7edPLoBfvMJwKSCbPV3QlGmZSlkd6Bd2IA+c=
+// @vegastack mini-stages@0.192.0 sha256-kCiCnehuuQ7TZPHQSqlq9drPt9FuYJuM5vs7+ZgIOEk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,7 +10,8 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
  * passed at 55%, the current one full, the stages ahead a faint track. The current stage's name sits
  * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
  * stays for routes. `variant="names"` is the same track on a deal's own page: every stage's name
- * under its segment from 1024px, the current one in the ink; below that it reads like the default.
+ * under its segment from 1024px, the current one in the ink; below that, or where the names don't all
+ * fit whole, the current one keeps its place under its segment and the last is named if it fits too.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `MiniStages`. */
@@ -26,8 +27,9 @@ export interface MiniStagesProps extends Omit<
   /** The index of the current stage in `stages`; every stage before it is passed. */
   current: number;
   /**
-   * `names` puts every stage's name under its segment from 1024px (a record's page); `default`
-   * names the current and the last stage only (a preview card).
+   * `names` puts every stage's name under its segment from 1024px (a record's page), where they all
+   * fit whole; otherwise the current one stands under its segment, and the last at the end if both
+   * fit. `default` names the current and the last stage at the two ends (a preview card).
    * @default "default"
    */
   variant?: "default" | "names";
@@ -101,43 +103,82 @@ export function MiniStages({
       </div>
       {variant === "names" ? (
         <div
-          data-slot="mini-stages-names"
-          className="hidden min-w-0 gap-1 text-xs lg:flex"
+          data-slot="mini-stages-words"
+          // One line of words, picked by width alone. The row of every name takes the line while each
+          // fits its segment's share, and wraps out of sight when one doesn't. What stays is the current
+          // name behind a space as wide as the segments before it: the space gives way first, so a name
+          // that would run past the end stands against it. The last name wraps away in the same way.
+          // A container has no width of its own content: it states one for a box sized by it.
+          className="@container/words flex h-lh min-w-0 flex-wrap justify-end overflow-hidden text-xs [contain-intrinsic-inline-size:min(17.5rem,calc(100vw-4rem))]"
         >
-          {stages.map((stage, index) => (
-            <span
-              key={`${nameOf(stage)}-${index}`}
-              data-current={index === at ? "" : undefined}
-              className={cn(
-                "min-w-0 flex-1 truncate",
-                index === at
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground",
-              )}
-            >
-              {nameOf(stage)}
+          <div
+            data-slot="mini-stages-ends"
+            className="flex h-lh min-w-0 flex-[1_1_0] flex-wrap gap-x-3 overflow-hidden"
+          >
+            <span className="flex max-w-full min-w-0">
+              <span
+                aria-hidden="true"
+                className="w-(--before) shrink-[9999]"
+                style={
+                  {
+                    // A segment and the 4px gap after it, times the segments before the current one.
+                    "--before": `calc((100cqi + 4px) * ${at / Math.max(stages.length, 1)})`,
+                  } as React.CSSProperties
+                }
+              />
+              <span
+                data-slot="mini-stages-current"
+                className="min-w-0 truncate font-medium text-foreground"
+              >
+                {now !== undefined ? nameOf(now) : null}
+              </span>
             </span>
-          ))}
+            {at < stages.length - 1 && last !== undefined ? (
+              <span
+                data-slot="mini-stages-last"
+                className="ms-auto truncate text-muted-foreground"
+              >
+                {nameOf(last)}
+              </span>
+            ) : null}
+          </div>
+          <div
+            data-slot="mini-stages-names"
+            className="hidden flex-[9999_0_max-content] auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 whitespace-nowrap lg:grid"
+          >
+            {stages.map((stage, index) => (
+              <span
+                key={`${nameOf(stage)}-${index}`}
+                data-current={index === at ? "" : undefined}
+                className={
+                  index === at
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground"
+                }
+              >
+                {nameOf(stage)}
+              </span>
+            ))}
+          </div>
         </div>
-      ) : null}
-      <div
-        className={cn(
-          "flex min-w-0 items-baseline justify-between gap-3 text-xs",
-          variant === "names" && "lg:hidden",
-        )}
-      >
-        <span
-          data-slot="mini-stages-current"
-          className="min-w-0 truncate font-medium text-foreground"
+      ) : (
+        <div
+          data-slot="mini-stages-words"
+          className="flex min-w-0 items-baseline justify-between gap-3 text-xs"
         >
-          {stages[at] !== undefined ? nameOf(stages[at]) : null}
-        </span>
-        {at < stages.length - 1 && last !== undefined ? (
-          <span className="min-w-0 truncate text-muted-foreground">
-            {nameOf(last)}
+          <span
+            data-slot="mini-stages-current"
+            className="min-w-0 truncate font-medium text-foreground"
+          >
+            {now !== undefined ? nameOf(now) : null}
           </span>
-        ) : null}
-      </div>
+          {at < stages.length - 1 && last !== undefined ? (
+            <span className="min-w-0 truncate text-muted-foreground">
+              {nameOf(last)}
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

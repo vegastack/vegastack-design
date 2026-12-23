@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.194.0 sha256-I+T7degZIGcQByZ4G1VhQB5+K48nIDY7ZilGcSBRJHM=
+// @vegastack data-grid@0.194.0 sha256-zPFeqCs17nztc826fvr9wVfwhS+rVGG7BS31XcTj/N0=
 
 "use client";
 
@@ -59,6 +59,7 @@ import {
   useContainerWidth,
   useControlledState,
   useRowSelection,
+  useTouchRowSelect,
   type DataTableColumnLayout,
   type GridSummaryOption,
   type GroupState,
@@ -654,7 +655,7 @@ export interface DataGridProps<T> {
   /**
    * The summary row: a sticky footer of per-column functions (`summaryOptions`)
    * with the host's computed values. The grid computes nothing over its rows. As cards
-   * (`phoneLayout="cards"` on a phone-width grid) it is one read-only line above them: the
+   * (`phoneLayout` "cards" or "rows" on a phone-width grid) it is one read-only line above them: the
    * `label`, then "Column · Function result" for each summarised column, wrapping as it must.
    * @default undefined
    */
@@ -977,11 +978,20 @@ export interface DataGridProps<T> {
   /**
    * What the grid does on a phone-width container (under 40rem): `scroll` keeps the grid and
    * scrolls it sideways; `cards` shows each row as a card — its primary value as the title (it
-   * opens the row, with `onRowOpen`) and the next `cardFields` columns as labelled values. The
-   * grid decides by its own width, so a narrow pane gets cards too and a tablet keeps the grid.
+   * opens the row, with `onRowOpen`) and the next `cardFields` columns as labelled values; `rows`
+   * shows each as a flat row of a list — the primary value, a quiet line under it (`rowCode`, then
+   * the next column) and the column after that at the end — with no box and no labels, and on a
+   * touch screen no checkbox until a long press selects a row. The grid decides by its own width,
+   * so a narrow pane gets them too and a tablet keeps the grid.
    * @default "scroll"
    */
-  phoneLayout?: "scroll" | "cards";
+  phoneLayout?: "scroll" | "cards" | "rows";
+  /**
+   * `phoneLayout="rows"`: a row's short code ("PL7-12"), small and mono at the start of its quiet
+   * line. Leave it out of the primary column's value then, so it isn't said twice.
+   * @default undefined
+   */
+  rowCode?: (row: T) => string;
   /**
    * `phoneLayout="cards"`: how many columns after the primary each card shows.
    * @default 3
@@ -1059,7 +1069,7 @@ export interface DataGridActions {
   getRowOrder: () => string[];
 }
 
-/** The container width under which `phoneLayout="cards"` shows cards (40rem, the phone tier). */
+/** The container width under which `phoneLayout` shows cards or rows (40rem, the phone tier). */
 const PHONE_TIER_PX = 640;
 
 const EMPTY_KEYS: readonly string[] = [];
@@ -2845,13 +2855,6 @@ function GridBody<T>({
 }
 
 /**
- * `phoneLayout="cards"` on a phone-width container (RS-03): each row a card — its primary value
- * as the title and the next columns as labelled values — in the grid's own row order, groups and
- * paging. A card is one surface: an Open button stretched beneath its content opens the row (the
- * content's own links and the checkbox stay clickable above it). Cells don't edit here; the record
- * the card opens does.
- */
-/**
  * The summary row as one read-only line above the cards (`phoneLayout="cards"`): the count, then
  * "Column · Function result" for each summarised column — the footer's own values, read only.
  */
@@ -2905,7 +2908,139 @@ function GridCardsSummary<T>({
   );
 }
 
+/** What a card and a phone row share: an Open button stretched under the content opens the row. */
+function CardOpen({
+  label,
+  onOpen,
+}: {
+  label: string;
+  onOpen: (event: React.SyntheticEvent) => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      data-slot="data-grid-card-open"
+      aria-label={`Open ${label}`}
+      onClick={onOpen}
+      className="absolute inset-0 h-auto rounded-[inherit] p-0"
+    />
+  );
+}
+
+/** The content over `CardOpen`: only its own links and controls take a press. */
+const CARD_CONTENT =
+  "pointer-events-none relative [&_[data-slot=field-cell-mark]]:pointer-events-auto [&_[role=checkbox]]:pointer-events-auto [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
+
+/**
+ * One row of `phoneLayout="rows"`: the primary value, a quiet line under it (the row's code and the
+ * next column), the column after that at the end. Labels are for a screen reader alone.
+ */
+function PhoneRow<T>({
+  row,
+  columns,
+  context,
+  label,
+  code,
+  selectable,
+  picking,
+  onToggle,
+  onOpen,
+  active,
+  untitledLabel,
+}: {
+  row: T;
+  columns: readonly DataGridColumn<T>[];
+  context: { rowId: string; selected: boolean };
+  label: string;
+  code: string | undefined;
+  selectable: boolean;
+  picking: boolean;
+  onToggle: () => void;
+  onOpen: ((event: React.SyntheticEvent) => void) | undefined;
+  active: boolean;
+  untitledLabel: string;
+}) {
+  const [primary, second, third] = columns;
+  return (
+    <li
+      data-slot="data-grid-card"
+      data-row-id={context.rowId}
+      data-selected={context.selected ? "" : undefined}
+      data-peek-active={active ? "" : undefined}
+      className="relative -mx-2 flex min-h-15 min-w-0 items-center gap-3 rounded-item px-2 py-1.5 [-webkit-touch-callout:none] data-[selected]:layer-selected data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&]:data-[selected]:rounded-t-none pointer-fine:data-peek-active:layer-selected pointer-coarse:select-none"
+    >
+      {onOpen ? <CardOpen label={label} onOpen={onOpen} /> : null}
+      {selectable ? (
+        <Checkbox
+          checked={context.selected}
+          onCheckedChange={onToggle}
+          aria-label={`Select ${label}`}
+          // Out of sight on a touch screen until a row is selected, never out of reach.
+          className={cn(
+            "relative",
+            !picking && "pointer-coarse:not-focus-visible:sr-only",
+          )}
+        />
+      ) : null}
+      <div className={cn(CARD_CONTENT, "min-w-0 flex-1")}>
+        <div
+          data-slot="data-grid-card-title"
+          data-untitled={untitledLabel}
+          className="truncate text-base [&>[data-slot=field-cell-display]]:h-6 empty:before:text-muted-foreground empty:before:content-[attr(data-untitled)]"
+        >
+          {primary ? (
+            <Cell column={primary} row={row} context={context} />
+          ) : null}
+        </div>
+        {code || second ? (
+          <div
+            data-slot="data-grid-card-line"
+            className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+          >
+            {code ? <span className="shrink-0 font-mono">{code}</span> : null}
+            {second ? (
+              // An empty value takes its name with it. A typed value (a grid's 20px line) stands as
+              // tall as a tag, as a tag of the host's own does.
+              <span className="min-w-0 truncate [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden">
+                <span className="sr-only">{columnLabel(second)}</span>
+                <span>
+                  <Cell column={second} row={row} context={context} />
+                </span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {third ? (
+        <div
+          className={cn(
+            CARD_CONTENT,
+            "max-w-2/5 min-w-0 shrink-0 text-chat text-muted-foreground tabular-nums",
+          )}
+        >
+          <span className="sr-only">{columnLabel(third)}</span>
+          <div
+            data-slot="data-grid-card-end"
+            className="-my-px truncate py-px text-end empty:before:content-['—'] has-[>[data-slot=field-cell-display]:empty]:before:content-['—'] [&>[data-slot=field-cell-display]:empty]:hidden"
+          >
+            <Cell column={third} row={row} context={context} />
+          </div>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/**
+ * `phoneLayout="cards"` and `"rows"` on a phone-width container (RS-03): each row a card — its
+ * primary value as the title and the next columns as labelled values — or a flat row (`PhoneRow`),
+ * in the grid's own row order, groups and paging. A card is one surface: an Open button stretched
+ * beneath its content opens the row (the content's own links and the checkbox stay clickable above
+ * it). Cells don't edit here; the record the card opens does.
+ */
 function GridCards<T>({
+  flat,
+  rowCode,
   items,
   columns,
   fields,
@@ -2923,6 +3058,9 @@ function GridCards<T>({
   ariaLabel,
   untitledLabel,
 }: {
+  /** `phoneLayout="rows"`. */
+  flat: boolean;
+  rowCode: ((row: T) => string) | undefined;
   items: readonly GridItem<T>[];
   columns: readonly DataGridColumn<T>[];
   fields: number;
@@ -2940,6 +3078,14 @@ function GridCards<T>({
   ariaLabel: string;
   untitledLabel: string;
 }) {
+  const picking = selected.size > 0;
+  const touchSelect = useTouchRowSelect({
+    row: "data-grid-card",
+    opens: ["data-grid-card-open"],
+    enabled: flat && selectable,
+    selecting: picking,
+    toggle: onToggleRow,
+  });
   const primary = columns[0];
   const shown = columns.slice(1, 1 + Math.max(0, fields));
   if (loading)
@@ -2947,22 +3093,34 @@ function GridCards<T>({
       <div
         data-slot="data-grid-cards"
         aria-busy="true"
-        className="flex flex-col gap-2"
+        className={cn("flex flex-col", !flat && "gap-2")}
       >
-        {Array.from({ length: Math.min(loadingRows, 6) }, (_, index) => (
-          <div
-            data-surface=""
-            key={index}
-            aria-hidden="true"
-            data-slot="data-grid-card-skeleton"
-            className="flex flex-col gap-2 rounded-card bg-card p-3"
-          >
-            <Skeleton className="h-4 w-2/3" />
-            {shown.map((column) => (
-              <Skeleton key={column.key} className="h-3 w-1/2" />
-            ))}
-          </div>
-        ))}
+        {Array.from({ length: Math.min(loadingRows, 6) }, (_, index) =>
+          flat ? (
+            <div
+              key={index}
+              aria-hidden="true"
+              data-slot="data-grid-card-skeleton"
+              className="flex min-h-15 flex-col justify-center gap-2 py-2"
+            >
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-3 w-1/3" />
+            </div>
+          ) : (
+            <div
+              data-surface=""
+              key={index}
+              aria-hidden="true"
+              data-slot="data-grid-card-skeleton"
+              className="flex flex-col gap-2 rounded-card bg-card p-3"
+            >
+              <Skeleton className="h-4 w-2/3" />
+              {shown.map((column) => (
+                <Skeleton key={column.key} className="h-3 w-1/2" />
+              ))}
+            </div>
+          ),
+        )}
       </div>
     );
   if (items.length === 0)
@@ -2974,8 +3132,10 @@ function GridCards<T>({
   return (
     <ul
       data-slot="data-grid-cards"
+      data-layout={flat ? "rows" : "cards"}
       aria-label={ariaLabel}
-      className="flex flex-col gap-2"
+      className={cn("flex flex-col", !flat && "gap-2")}
+      {...touchSelect}
     >
       {items.map((item) => {
         if (item.kind === "group")
@@ -2983,7 +3143,7 @@ function GridCards<T>({
             <li
               key={item.id}
               data-slot="data-grid-card-group"
-              className="px-2 pt-2"
+              className={flat ? "pt-4 pb-1 first:pt-0" : "px-2 pt-2"}
             >
               <SectionToggle
                 label={item.label}
@@ -3003,6 +3163,23 @@ function GridCards<T>({
         const id = item.id;
         const label = getRowLabel?.(row) ?? `row ${rowNumbers.get(id) ?? 0}`;
         const context = { rowId: id, selected: selected.has(id) };
+        if (flat)
+          return (
+            <PhoneRow
+              key={id}
+              row={row}
+              columns={columns}
+              context={context}
+              label={label}
+              code={rowCode?.(row)}
+              selectable={selectable}
+              picking={picking}
+              onToggle={() => onToggleRow(id)}
+              onOpen={onOpen ? (event) => onOpen(id, event) : undefined}
+              active={activeRowId === id}
+              untitledLabel={untitledLabel}
+            />
+          );
         return (
           <li
             key={id}
@@ -3014,15 +3191,9 @@ function GridCards<T>({
             className="relative flex min-w-0 flex-col gap-2 rounded-card bg-card p-3 text-sm text-card-foreground data-[selected]:layer-selected data-peek-active:layer-selected"
           >
             {onOpen ? (
-              <Button
-                variant="ghost"
-                data-slot="data-grid-card-open"
-                aria-label={`Open ${label}`}
-                onClick={(event) => onOpen(id, event)}
-                className="absolute inset-0 h-auto rounded-[inherit] p-0"
-              />
+              <CardOpen label={label} onOpen={(event) => onOpen(id, event)} />
             ) : null}
-            <div className="pointer-events-none relative flex min-w-0 items-start gap-2 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_[role=checkbox]]:pointer-events-auto">
+            <div className={cn(CARD_CONTENT, "flex min-w-0 items-start gap-2")}>
               {selectable ? (
                 <Checkbox
                   checked={selected.has(id)}
@@ -3047,14 +3218,17 @@ function GridCards<T>({
                 data-slot="data-grid-card-fields"
                 // A field with no value is left out — label and all — and a card whose fields are
                 // all empty shows none, so a card never lists bare labels ("Notes", "Status").
-                className="pointer-events-none relative grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs [&:not(:has(dd:not(:empty)))]:hidden [&_[data-slot=field-cell-mark]]:pointer-events-auto [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+                className={cn(
+                  CARD_CONTENT,
+                  "grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-xs [&:not(:has(dd:not(:empty)))]:hidden",
+                )}
               >
                 {shown.map((column) => (
                   <React.Fragment key={column.key}>
-                    <dt className="truncate text-muted-foreground [&:has(+dd:empty)]:hidden">
+                    <dt className="truncate text-muted-foreground [&:has(+dd:empty)]:hidden [&:has(+dd>[data-slot=field-cell-display]:empty)]:hidden">
                       {columnLabel(column)}
                     </dt>
-                    <dd className="min-w-0 truncate empty:hidden">
+                    <dd className="-my-px min-w-0 truncate py-px empty:hidden has-[>[data-slot=field-cell-display]:empty]:hidden">
                       <Cell column={column} row={row} context={context} />
                     </dd>
                   </React.Fragment>
@@ -3343,6 +3517,7 @@ export function DataGrid<T>({
   selectionBarLabel,
   loadingRows = 5,
   phoneLayout = "scroll",
+  rowCode,
   cardFields = 3,
   embedded = false,
   bare = false,
@@ -3412,7 +3587,7 @@ export function DataGrid<T>({
     [ref, measureRoot],
   );
   const cardMode =
-    phoneLayout === "cards" && rootWidth != null && rootWidth < PHONE_TIER_PX;
+    phoneLayout !== "scroll" && rootWidth != null && rootWidth < PHONE_TIER_PX;
 
   // ---- the viewport (state, so the body's virtualiser sees it on mount) ----
   const [viewport, setViewportState] = React.useState<HTMLDivElement | null>(
@@ -5673,6 +5848,8 @@ export function DataGrid<T>({
               <GridCardsSummary summaryRow={summaryRow} columns={cardColumns} />
             ) : null}
             <GridCards
+              flat={phoneLayout === "rows"}
+              rowCode={rowCode}
               items={items}
               // Every shown column, before the table's revelation merged or dropped any: a card
               // has room for its fields whatever the grid would have fitted.

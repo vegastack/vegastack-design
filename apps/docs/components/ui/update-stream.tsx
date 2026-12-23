@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.193.0 sha256-qOfhqBYTxEzaqJdnN8olIJtam2ZlDkskexdt2iC1cQ4=
+// @vegastack update-stream@0.193.0 sha256-mGeE8GLL+5SrtdWoJV/5IJUjClT5iEnIo7G+eJTOom0=
 
 "use client";
 
@@ -65,6 +65,7 @@ export interface UpdateStreamProps extends Pick<
   CommentThreadProps,
   | "onReactionToggle"
   | "onCopyLink"
+  | "onCopyText"
   | "highlightedId"
   | "agentMarkdown"
   | "now"
@@ -194,6 +195,8 @@ export function UpdateStream({
                 <CommentThread
                   {...thread}
                   variant="plain"
+                  // An update's own replies hang from it on a hairline.
+                  className="[&_[data-slot=comment-thread-replies]]:border-s [&_[data-slot=comment-thread-replies]]:border-border/70 [&_[data-slot=comment-thread-replies]]:ps-4"
                   highlightedId={highlightedId}
                   foldReplies={i > 0}
                   meta={

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { beforeAll, expect, test, vi } from "vitest";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import {
   CommentComposer,
@@ -13,6 +13,7 @@ import {
   type CommentStreamEntry,
   type CommentStreamProps,
 } from "./comments";
+import geometryCss from "../../test/geometry.css?inline";
 import { agentFaceFor } from "./agent-face";
 import { Button } from "./button";
 import { preloadTextEdit } from "./text-edit";
@@ -1522,4 +1523,229 @@ test("focusReply opens the reply with the caret in it once, and never takes it f
   );
   await screen.rerender(view(true));
   expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull();
+});
+
+/** The components' real styles, for one test. */
+function withStyles() {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+}
+
+/** A touch screen: `(pointer: coarse)` matches. */
+function coarsePointer() {
+  const real = window.matchMedia.bind(window);
+  const spy = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query: string) => {
+      const list = real(query);
+      if (query === "(pointer: coarse)")
+        Object.defineProperty(list, "matches", { value: true });
+      return list;
+    });
+  onTestFinished(() => spy.mockRestore());
+}
+
+test("on touch a plain comment's actions are all in the ⋯ a long press opens, and Reply and Add reaction keep the focus they take", async () => {
+  coarsePointer();
+  const onReactionToggle = vi.fn();
+  const onResolve = vi.fn();
+  const screen = await render(
+    <CommentThread
+      variant="plain"
+      density="compact"
+      thread={{ id: "t1", root: rootComment, replies: [] }}
+      onReply={async () => {}}
+      onResolve={onResolve}
+      onReactionToggle={onReactionToggle}
+      now={0}
+    />,
+  );
+  const names = () =>
+    [...document.querySelectorAll('[role="menuitem"]')].map(
+      (item) => item.textContent,
+    );
+  const hold = async () => {
+    // The text itself stays the browser's while the ⋯ has no Copy text.
+    const body = document.querySelector('[data-slot="comment-header"]')!;
+    const init = {
+      bubbles: true,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: 10,
+      clientY: 10,
+    };
+    body.dispatchEvent(new PointerEvent("pointerdown", init));
+    await expect.poll(names).toEqual(["Reply", "Add reaction", "Resolve"]);
+    body.dispatchEvent(new PointerEvent("pointerup", init));
+    body.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+  };
+  expect(document.querySelector('[data-slot="comment-reply"]')).toBeNull();
+  await hold();
+  (
+    screen.getByRole("menuitem", { name: "Reply" }).element() as HTMLElement
+  ).click();
+  await expect.poll(names).toEqual([]);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await hold();
+  (
+    screen
+      .getByRole("menuitem", { name: "Add reaction" })
+      .element() as HTMLElement
+  ).click();
+  await expect.poll(names).toEqual([]);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(
+    document.querySelector('[data-slot="emoji-picker"][data-open]') ??
+      document.querySelector('[data-slot^="emoji-picker"]'),
+  ).not.toBeNull();
+});
+
+test("under a day label a folded run says when its last reply came, as that reply does", async () => {
+  const at = (hour: number, minute: number) =>
+    new Date(2026, 11, 14, hour, minute).getTime();
+  await render(
+    <CommentThread
+      foldReplies
+      time="clock"
+      thread={{
+        id: "t1",
+        root: { ...rootComment, createdAt: at(9, 12) },
+        replies: [{ ...reply("c2", "Yes"), createdAt: at(9, 34) }],
+      }}
+      now={at(20, 0)}
+    />,
+  );
+  expect(
+    document.querySelector('[data-slot="comment-replies-fold"]')!.textContent,
+  ).toMatch(/last 0?9:34/);
+  // The fold is one button: nothing in it takes focus of its own.
+  expect(
+    document.querySelector(
+      '[data-slot="comment-replies-fold"] :is(a, button, [tabindex])',
+    ),
+  ).toBeNull();
+});
+
+for (const variant of ["card", "plain"] as const)
+  for (const density of ["default", "compact"] as const)
+    test(`on touch, Reply in the ⋯ of a ${density} ${variant} thread leaves the caret in the reply box`, async () => {
+      coarsePointer();
+      // With the real styles the menu fades out, and hands focus on only then.
+      withStyles();
+      const screen = await render(
+        <CommentThread
+          variant={variant}
+          density={density}
+          thread={{ id: "t1", root: rootComment, replies: [] }}
+          onReply={async () => {}}
+          onCopyText={() => {}}
+          now={0}
+        />,
+      );
+      (
+        document.querySelector('[data-slot="comment-actions"]') as HTMLElement
+      ).click();
+      // A card's compact thread keeps Reply beside the name, outside the menu.
+      const inMenu = screen.getByRole("menuitem", { name: "Reply" });
+      await expect
+        .element(screen.getByRole("menuitem", { name: "Copy text" }))
+        .toBeVisible();
+      if (inMenu.query()) (inMenu.element() as HTMLElement).click();
+      else {
+        await userEvent.keyboard("{Escape}");
+        (
+          document.querySelector('[data-slot="comment-reply"]') as HTMLElement
+        ).click();
+      }
+      await expect
+        .poll(() => document.querySelector('[role="menuitem"]'))
+        .toBeNull();
+      await new Promise((r) => setTimeout(r, 200));
+      expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
+    });
+
+test("a plain comment on a touch device: a mouse over it shows the ⋯, and a press the browser answers opens nothing", async () => {
+  coarsePointer();
+  withStyles();
+  const thread = (onCopyText?: () => void) => (
+    <CommentThread
+      variant="plain"
+      thread={{
+        id: "t1",
+        root: { ...rootComment, body: "See [the sheet](https://example.com)" },
+        replies: [],
+      }}
+      onReply={async () => {}}
+      onCopyText={onCopyText}
+      now={0}
+    />
+  );
+  const screen = await render(thread(() => {}));
+  const card = document.querySelector('[data-slot="comment-card"]')!;
+  const body = () => document.querySelector('[data-slot="comment-body"]')!;
+  const action = () =>
+    getComputedStyle(
+      document.querySelector('[data-slot="item-trailing-action"]')!,
+    );
+  await userEvent.hover(body());
+  await expect.poll(() => action().opacity).toBe("1");
+  await userEvent.unhover(card);
+  const menuAfterHold = async (target: Element) => {
+    const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+    target.dispatchEvent(new PointerEvent("pointerdown", init));
+    await new Promise((r) => setTimeout(r, 650));
+    target.dispatchEvent(new PointerEvent("pointerup", init));
+    return !!document.querySelector('[role="menuitem"]');
+  };
+  // A link keeps the browser's own menu, whatever the ⋯ holds.
+  await expect.poll(() => body().querySelector("a")).not.toBeNull();
+  expect(await menuAfterHold(body().querySelector("a")!)).toBe(false);
+  // Without Copy text the text stays selectable; the line above it, beside the name, opens the ⋯.
+  await screen.rerender(thread());
+  expect(getComputedStyle(body()).userSelect).toBe("text");
+  expect(await menuAfterHold(body())).toBe(false);
+  expect(
+    await menuAfterHold(
+      document.querySelector('[data-slot="comment-header"]')!,
+    ),
+  ).toBe(true);
+});
+
+test("on touch a comment that is only a photo, or deleted, opens its ⋯ from its body", async () => {
+  coarsePointer();
+  withStyles();
+  const thread = (comment: object) => (
+    <CommentThread
+      variant="plain"
+      thread={{ id: "t1", root: { ...rootComment, ...comment }, replies: [] }}
+      onReply={async () => {}}
+      onResolve={async () => {}}
+      onCopyText={() => {}}
+      renderAttachments={() => <span>site.jpg</span>}
+      now={0}
+    />
+  );
+  const screen = await render(thread({ body: "" }));
+  const holdBody = async () => {
+    const body = document.querySelector('[data-slot="comment-body"]')!;
+    const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+    body.dispatchEvent(new PointerEvent("pointerdown", init));
+    await new Promise((r) => setTimeout(r, 650));
+    body.dispatchEvent(new PointerEvent("pointerup", init));
+    const opened = !!document.querySelector('[role="menuitem"]');
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .poll(() => document.querySelector('[role="menuitem"]'))
+      .toBeNull();
+    return opened;
+  };
+  expect(await holdBody()).toBe(true);
+  await screen.rerender(thread({ deleted: true }));
+  expect(await holdBody()).toBe(true);
 });

@@ -817,3 +817,37 @@ test("`openOnFirstCard` opens a phone's board on the first lane with cards, once
   await screen.rerender(board(lanes("three")));
   expect(scroller().scrollLeft).toBe(0);
 });
+
+test("`openOnFirstCard` stops a wide screen's lane clear of the faded edge", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  await page.viewport(1024, 768);
+  onTestFinished(async () => {
+    style.remove();
+    await page.viewport(414, 896);
+  });
+  await render(
+    <div style={{ width: 660 }}>
+      <Board<Deal>
+        openOnFirstCard
+        height="24rem"
+        onMove={() => {}}
+        columns={["one", "two", "three", "four", "five", "six"].map((id) => ({
+          id,
+          title: id,
+          items: id === "three" ? [{ id: "acme", name: "Acme" }] : [],
+        }))}
+        getItemId={(deal) => deal.id}
+        renderCard={(deal) => <span>{deal.name}</span>}
+      />
+    </div>,
+  );
+  const left = (selector: string) =>
+    document.querySelector(selector)!.getBoundingClientRect().left;
+  expect(
+    Math.round(
+      left('[data-board-lane="three"]') - left("[data-slot=board-scroller]"),
+    ),
+  ).toBe(40);
+});

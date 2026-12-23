@@ -1,4 +1,4 @@
-// @vegastack comments@0.193.0 sha256-M1rk7gmLAj01p6bNsQPGFcnC3sYU3/2Qn2CC7xqHq3g=
+// @vegastack comments@0.193.0 sha256-twT1XRBiOsRYbPl0EFADxcwLrBmYrZfqBLmv2S5BJCc=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   Paperclip,
   Pencil,
   Reply,
+  SmilePlus,
   Trash2,
   X,
   CircleAlert,
@@ -26,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { Input } from "@/components/ui/input";
+import { ItemTrailing } from "@/components/ui/item";
 import {
   markdownAsShown,
   useInlineChipResolver,
@@ -225,6 +227,15 @@ const AVATAR = "data-[size=sm]:size-5";
 
 /** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
 const PLAIN_AVATAR = "data-[size=sm]:size-6";
+
+/**
+ * The ⋯'s rows under a finger: 44px and a step larger, as the design draws a phone's menu. On touch a
+ * plain comment's menu is its only way to Reply.
+ */
+const TOUCH_MENU =
+  "pointer-coarse:[&_[role=menuitem]]:min-h-11 pointer-coarse:[&_[role=menuitem]]:gap-3 pointer-coarse:[&_[role=menuitem]]:px-3 pointer-coarse:[&_[role=menuitem]]:text-base";
+/** Where a reply was started, for focus to return to: Reply, or the ⋯ that holds it on touch. */
+const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 
 /** The hover actions (resolve, add reaction, ⋯): shown on hover or focus inside the comment, while their
  * popup is open, and always on a coarse pointer, where there is no hover. */
@@ -531,17 +542,162 @@ export function CommentItem({
 
   // A compact thread's Reply is a hover action on every pointer; otherwise a touch-screen menu item.
   // A deleted first comment keeps its thread's Reply: the host's `onReply` decides.
-  const canReplyAction = !!onReply && replyAction && !editing && !guest;
+  // On a touch screen a plain comment draws nothing beside its name: a long press opens the ⋯ with
+  // every action in it, as `ItemTrailing swap` rows do.
+  const quiet = plain && coarse;
+  const [picking, setPicking] = React.useState(false);
+  /** A mouse is over the comment, on a device whose first pointer is a finger: it hovers. */
+  const [mouseOver, setMouseOver] = React.useState(false);
+  /** The menu's item moved focus on (the reply box, the emoji picker): the ⋯ doesn't take it back. */
+  const leavingMenu = React.useRef(false);
+  const resolve = () => void Promise.resolve(onResolve?.()).catch(() => {});
+  /**
+   * A press the browser answers itself: on a link (its own menu), and on text the ⋯ can't copy
+   * (selecting it is then the one way to). `data-long-press` tells `ItemTrailing`.
+   */
+  const leaveNativePress = (event: React.PointerEvent<HTMLElement>) => {
+    const at = event.target instanceof Element ? event.target : null;
+    event.currentTarget.toggleAttribute(
+      "data-long-press",
+      !!at?.closest(
+        selectable ? 'a[href], [data-slot="comment-body"]' : "a[href]",
+      ),
+    );
+  };
+  const canReplyAction =
+    !!onReply && replyAction && !editing && !guest && !quiet;
   const canResolve = !!onResolve && !editing;
   const canReply =
-    !!onReply && !replyAction && coarse && !comment.deleted && !guest;
+    !!onReply && coarse && !guest && (replyAction ? quiet : !comment.deleted);
   const canCopy = !!onCopyLink && !comment.deleted;
   const canCopyText = !!onCopyText && !comment.deleted && !!comment.body.trim();
+  /** Text that only a selection can copy; a photo alone or a deleted comment has none. */
+  const selectable =
+    !canCopyText &&
+    !comment.deleted &&
+    !!(comment.body.trim() || comment.content);
   // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
   const hasShare = canReply || canCopy || canCopyText;
-  const hasMenu = (hasShare || canEditThis || canDeleteThis) && !editing;
+  const hasMenu =
+    (hasShare ||
+      canEditThis ||
+      canDeleteThis ||
+      (quiet && (canReact || canResolve))) &&
+    !editing;
+
+  const menu = hasMenu ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            data-slot="comment-actions"
+            aria-label={`Actions for comment by ${author.name}`}
+            className={cn("text-muted-foreground", HOVER_ACTION)}
+          />
+        }
+      >
+        <Ellipsis aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        data-slot="comment-actions-content"
+        className={cn("w-auto min-w-0 whitespace-nowrap", TOUCH_MENU)}
+        // Only where an item may keep focus: any function here overrides Base UI's own rule, which
+        // leaves focus with a field the menu's item opened.
+        finalFocus={
+          quiet
+            ? () => {
+                const back = !leavingMenu.current;
+                leavingMenu.current = false;
+                return back;
+              }
+            : undefined
+        }
+      >
+        {canReply ? (
+          <DropdownMenuItem
+            onClick={() => {
+              leavingMenu.current = quiet;
+              onReply?.();
+            }}
+          >
+            <Reply aria-hidden />
+            Reply
+          </DropdownMenuItem>
+        ) : null}
+        {quiet && canReact ? (
+          <DropdownMenuItem
+            onClick={() => {
+              leavingMenu.current = true;
+              setPicking(true);
+            }}
+          >
+            <SmilePlus aria-hidden />
+            Add reaction
+          </DropdownMenuItem>
+        ) : null}
+        {quiet && canResolve ? (
+          <DropdownMenuItem onClick={resolve}>
+            <Check aria-hidden />
+            Resolve
+          </DropdownMenuItem>
+        ) : null}
+        {canCopy ? (
+          <DropdownMenuItem onClick={() => onCopyLink?.(comment.id)}>
+            <Link aria-hidden />
+            Copy link
+          </DropdownMenuItem>
+        ) : null}
+        {canCopyText ? (
+          <DropdownMenuItem
+            onClick={() =>
+              onCopyText?.(
+                comment.id,
+                markdownAsShown(comment.body, chipResolver),
+              )
+            }
+          >
+            <Copy aria-hidden />
+            Copy text
+          </DropdownMenuItem>
+        ) : null}
+        {(canEditThis || canDeleteThis) && hasShare ? (
+          <DropdownMenuSeparator />
+        ) : null}
+        {canEditThis ? (
+          <DropdownMenuItem onClick={() => setEditing(true)}>
+            <Pencil aria-hidden />
+            Edit
+          </DropdownMenuItem>
+        ) : null}
+        {canDeleteThis ? (
+          <DropdownMenuItem variant="destructive" onClick={() => void remove()}>
+            <Trash2 aria-hidden />
+            Delete
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null;
+  const addReaction = canReact ? (
+    <ReactionAdd
+      onSelect={(emoji) => {
+        if (reactions.some((r) => r.emoji === emoji && r.reacted)) return;
+        void Promise.resolve(toggleReaction?.(emoji)).catch(() => {});
+      }}
+      size="icon-sm"
+      open={quiet ? picking : undefined}
+      onOpenChange={quiet ? setPicking : undefined}
+      className={cn(
+        "text-muted-foreground",
+        quiet ? "absolute end-7" : HOVER_ACTION,
+      )}
+    />
+  ) : null;
 
   return (
     <li
@@ -573,14 +729,27 @@ export function CommentItem({
           "group/comment flex min-w-0 flex-col rounded-item transition-colors data-[highlighted]:bg-state-hover",
           // A plain thread sits flush with the text around it; its highlight reaches 8px past.
           plain ? "-mx-2 px-2 py-1" : "m-1.25 px-3 py-2",
+          // `ItemTrailing`'s row: what its long press and its focus styles read.
+          quiet && "group/item",
         )}
+        {...(quiet
+          ? {
+              onPointerEnter: (event: React.PointerEvent) =>
+                setMouseOver(event.pointerType === "mouse"),
+              onPointerLeave: () => setMouseOver(false),
+              onPointerDownCapture: leaveNativePress,
+            }
+          : undefined)}
       >
         <div
           data-slot="comment-header"
           // Pinned to the first line: when the badge and time wrap under the name, the avatar and
           // the actions stay level with the name (C1), not centred on the two-line block. The avatar
           // (20px, an agent's face 24px) is centred in a box the height of the name's 24px line.
-          className="flex min-h-6 min-w-0 items-start gap-2"
+          className={cn(
+            "flex min-h-6 min-w-0 items-start",
+            plain ? "gap-3" : "gap-2",
+          )}
         >
           <span
             data-slot="comment-avatar"
@@ -588,7 +757,7 @@ export function CommentItem({
           >
             <PersonAvatar
               person={author}
-              className={plain ? PLAIN_AVATAR : AVATAR}
+              className={plain && variant === "root" ? PLAIN_AVATAR : AVATAR}
             />
           </span>
           {/* The row wraps, so the name keeps its own width and the badge and time drop to their own line when they
@@ -598,7 +767,7 @@ export function CommentItem({
               person={author}
               className={cn(
                 "-my-0.5 flex max-w-full min-w-0 items-center gap-2 py-1 text-sm [&>[data-slot=agent-name-for]]:-ms-2 [&>[data-slot=agent-name-for]]:whitespace-nowrap font-medium text-foreground [&>[data-slot^=name-card]]:min-w-0 [&>[data-slot^=name-card]]:truncate",
-                plain && "font-semibold",
+                plain && variant === "root" && "font-semibold",
               )}
             />
             {/* An agent's comment: its face and "for Manoj" say so; no label (U11). */}
@@ -711,7 +880,23 @@ export function CommentItem({
                 <TooltipContent>Save · {submitShortcut()}</TooltipContent>
               </Tooltip>
             </span>
-          ) : hasMenu || canReact || canReplyAction || canResolve ? (
+          ) : quiet && menu ? (
+            // The ⋯ comes first: a long press on the comment presses the first button here.
+            <ItemTrailing
+              swap
+              className={cn(
+                "relative -me-1",
+                mouseOver &&
+                  "[&>[data-slot=item-trailing-action]]:pointer-events-auto [&>[data-slot=item-trailing-action]]:opacity-100",
+              )}
+              action={
+                <>
+                  {menu}
+                  {addReaction}
+                </>
+              }
+            />
+          ) : menu || canReact || canReplyAction || canResolve ? (
             <span className="-me-1 flex shrink-0 items-center gap-0.5">
               {canResolve ? (
                 <Tooltip>
@@ -723,9 +908,7 @@ export function CommentItem({
                         data-slot="comment-resolve"
                         aria-label="Resolve"
                         className={cn("text-muted-foreground", HOVER_ACTION)}
-                        onClick={() =>
-                          void Promise.resolve(onResolve?.()).catch(() => {})
-                        }
+                        onClick={resolve}
                       />
                     }
                   >
@@ -753,99 +936,26 @@ export function CommentItem({
                   <TooltipContent>Reply</TooltipContent>
                 </Tooltip>
               ) : null}
-              {canReact ? (
-                <ReactionAdd
-                  onSelect={(emoji) => {
-                    if (reactions.some((r) => r.emoji === emoji && r.reacted))
-                      return;
-                    void Promise.resolve(toggleReaction?.(emoji)).catch(
-                      () => {},
-                    );
-                  }}
-                  size="icon-sm"
-                  className={cn("text-muted-foreground", HOVER_ACTION)}
-                />
-              ) : null}
-              {hasMenu ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        data-slot="comment-actions"
-                        aria-label={`Actions for comment by ${author.name}`}
-                        className={cn("text-muted-foreground", HOVER_ACTION)}
-                      />
-                    }
-                  >
-                    <Ellipsis aria-hidden />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    data-slot="comment-actions-content"
-                    className="w-auto min-w-0 whitespace-nowrap"
-                  >
-                    {canReply ? (
-                      <DropdownMenuItem onClick={onReply}>
-                        <Reply aria-hidden />
-                        Reply
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canCopy ? (
-                      <DropdownMenuItem
-                        onClick={() => onCopyLink?.(comment.id)}
-                      >
-                        <Link aria-hidden />
-                        Copy link
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canCopyText ? (
-                      <DropdownMenuItem
-                        onClick={() =>
-                          onCopyText?.(
-                            comment.id,
-                            markdownAsShown(comment.body, chipResolver),
-                          )
-                        }
-                      >
-                        <Copy aria-hidden />
-                        Copy text
-                      </DropdownMenuItem>
-                    ) : null}
-                    {(canEditThis || canDeleteThis) && hasShare ? (
-                      <DropdownMenuSeparator />
-                    ) : null}
-                    {canEditThis ? (
-                      <DropdownMenuItem onClick={() => setEditing(true)}>
-                        <Pencil aria-hidden />
-                        Edit
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canDeleteThis ? (
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => void remove()}
-                      >
-                        <Trash2 aria-hidden />
-                        Delete
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
+              {addReaction}
+              {menu}
             </span>
           ) : null}
         </div>
         {/* 4px under the header; a reply's body lines up with the name (20px avatar + 8px), and
-            every body of a plain thread does (24px + 8px). */}
+            every body of a plain thread does (24px + 12px, a reply's 20px + 12px). */}
         <div
           data-slot="comment-body"
           className={cn(
             "flex min-w-0 flex-col gap-1.5",
             plain
-              ? "mt-0.5 ps-8"
+              ? cn("mt-0.5", variant === "root" ? "ps-9" : "ps-8")
               : "mt-1 in-data-[variant=reply]:ps-7 in-data-[slot=comment-replies]:ps-7",
+            quiet &&
+              cn(
+                "[&_a]:[-webkit-touch-callout:default]",
+                (selectable || mouseOver) &&
+                  "select-text [-webkit-touch-callout:default]",
+              ),
           )}
         >
           {comment.deleted ? (
@@ -2098,12 +2208,12 @@ export function CommentWorkingRow({
     const row = own.current;
     return () => {
       if (!row?.contains(document.activeElement)) return;
-      row
-        .closest("[data-slot=comment-thread]")
-        ?.querySelector<HTMLElement>(
+      const thread = row.closest("[data-slot=comment-thread]");
+      (
+        thread?.querySelector<HTMLElement>(
           '[contenteditable=true],[data-slot="comment-reply"]',
-        )
-        ?.focus();
+        ) ?? thread?.querySelector<HTMLElement>('[data-slot="comment-actions"]')
+      )?.focus();
     };
   }, []);
   return (
@@ -2235,18 +2345,21 @@ function RepliesToggle({
 }
 
 /**
- * A folded run of replies: up to three faces, "2 replies" in the link ink and "· last Tue". One
- * button, 28px (36 on a coarse pointer).
+ * A folded run of replies: up to three faces, "2 replies" in the link ink and "· last Tue" ("· last
+ * 09:34" under a day label). One button, 28px (36 on a coarse pointer).
  */
 function RepliesFold({
   replies,
   count,
   now,
+  time,
   onOpen,
 }: {
   replies: CommentData[];
   count: number;
   now?: number;
+  /** How the last reply's time reads, as that reply's own header says it. */
+  time: "relative" | "clock";
   onOpen: () => void;
 }) {
   const faces = new Map(
@@ -2280,12 +2393,22 @@ function RepliesFold({
       {last ? (
         <span className="min-w-0 truncate text-muted-foreground">
           · last{" "}
-          <RelativeTime
-            date={last.createdAt}
-            now={now}
-            title={false}
-            focusable={false}
-          />
+          {time === "clock" ? (
+            <DateTime
+              date={last.createdAt}
+              variant="time"
+              options={now !== undefined ? { now } : undefined}
+              title={false}
+              focusable={false}
+            />
+          ) : (
+            <RelativeTime
+              date={last.createdAt}
+              now={now}
+              title={false}
+              focusable={false}
+            />
+          )}
         </span>
       ) : null}
     </Button>
@@ -2364,7 +2487,7 @@ export interface CommentThreadProps {
   density?: "default" | "compact";
   /**
    * `card` — one bordered card. `plain` — no card: the first comment sits flat on the page, its
-   * text under the name at the thread size (15/24), its replies in one column behind a hairline;
+   * text under the name at the thread size (15/24), its replies in one column under it;
    * a comment stream's and a posted update's look. @default "card"
    */
   variant?: "card" | "plain";
@@ -2642,9 +2765,7 @@ export function CommentThread({
     setDraft("");
     if (focusReply)
       requestAnimationFrame(() =>
-        card.current
-          ?.querySelector<HTMLElement>('[data-slot="comment-reply"]')
-          ?.focus(),
+        card.current?.querySelector<HTMLElement>(REPLY_FROM)?.focus(),
       );
   };
 
@@ -2834,6 +2955,7 @@ export function CommentThread({
       replies={thread.replies}
       count={replies}
       now={now}
+      time={timeOf(thread.replies.at(-1)!, false)}
       onOpen={() => {
         setRepliesOpen(true);
         // The fold leaves with the press: focus goes to the first reply, not to the page.
@@ -2909,7 +3031,7 @@ export function CommentThread({
           data-slot="comment-thread-header"
           className={cn(
             "flex min-w-0 items-start gap-2",
-            plain ? "ps-8 pb-1" : "px-4 pt-3",
+            plain ? "ps-9 pb-1" : "px-4 pt-3",
           )}
         >
           <div className="min-w-0 flex-1">
@@ -2988,21 +3110,19 @@ export function CommentThread({
             {plain ? (
               repliesFolded ? (
                 <>
-                  <li className="ps-8">{repliesFold}</li>
+                  <li className="ps-9">{repliesFold}</li>
                   {workingRow ? (
-                    <li className="mt-3 ps-8">
-                      <ul className="border-s border-border/70 ps-4">
-                        {workingRow}
-                      </ul>
+                    <li className="mt-3 ps-9">
+                      <ul>{workingRow}</ul>
                     </li>
                   ) : null}
                 </>
               ) : hasRepliesColumn ? (
-                <li className="mt-3 ps-8">
+                <li className="mt-3 ps-9">
                   <ul
                     aria-label="Replies"
                     data-slot="comment-thread-replies"
-                    className="flex flex-col gap-3 border-s border-border/70 ps-4"
+                    className="flex flex-col gap-3"
                   >
                     {repliesRows}
                   </ul>
@@ -3027,7 +3147,7 @@ export function CommentThread({
             "flex min-w-0 flex-col gap-1",
             // A plain thread's box is a field of its own: there is no card around it.
             plain
-              ? "ms-8 mt-3 rounded-control border border-border/70 px-3 py-1.5"
+              ? "ms-9 mt-3 rounded-control border border-border/70 px-3 py-1.5"
               : "border-t border-border/50 px-4 py-3",
           )}
           onFocus={() => setReplyOpen(true)}
@@ -3836,7 +3956,7 @@ export function CommentStream({
                     {day}
                     <div
                       data-slot="comment-stream-change"
-                      className="flex min-h-7 min-w-0 items-start gap-2 text-small text-muted-foreground"
+                      className="flex min-h-7 min-w-0 items-start gap-3 text-small text-muted-foreground"
                     >
                       <span
                         aria-hidden
@@ -3916,7 +4036,7 @@ export function CommentStreamSkeleton({
       className="flex flex-col gap-5"
     >
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex gap-2 py-1">
+        <div key={i} className="flex gap-3 py-1">
           <Skeleton className="size-6 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
             <Skeleton className="h-3.5 w-32" />

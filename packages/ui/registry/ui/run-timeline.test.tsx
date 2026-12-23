@@ -117,3 +117,55 @@ test("an opened fold stays open when a step in it turns live; a branch opens whe
     .element(page.getByRole("list", { name: "Steps of Supplier research" }))
     .toBeVisible();
 });
+
+test("a step's own `verb` takes the place of its kind's, and stays quiet when the step failed", async () => {
+  const screen = await render(
+    <RunTimeline
+      steps={[
+        tool("1", { verb: "Created", title: "a page" }),
+        tool("2", { verb: "Sent", title: "an email", status: "failed" }),
+        tool("3"),
+      ]}
+    />,
+  );
+  const verbs = [
+    ...screen.container.querySelectorAll('[data-slot="run-timeline-verb"]'),
+  ];
+  expect(verbs.map((verb) => verb.textContent)).toEqual([
+    "Created",
+    "Sent",
+    "Used",
+  ]);
+  expect(new Set(verbs.map((verb) => getComputedStyle(verb).color)).size).toBe(
+    1,
+  );
+});
+
+test("a step that didn't finish says so in words, and the hand is only for a step that waits for a person", async () => {
+  const screen = await render(
+    <RunTimeline
+      steps={[
+        tool("1", { status: "failed" }),
+        tool("2", { kind: "approval", status: "waiting" }),
+        tool("3", { kind: "ask", status: "waiting" }),
+        tool("4", { status: "waiting" }),
+      ]}
+    />,
+  );
+  const steps = [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="run-timeline-step"]',
+    ),
+  ];
+  expect(steps.map((step) => /Didn't finish/.test(step.innerText))).toEqual([
+    true,
+    false,
+    false,
+    false,
+  ]);
+  expect(
+    steps.map((step) => !!step.querySelector('[data-status="needs-you"]')),
+  ).toEqual([false, true, true, false]);
+  // The reader may not be that person: nothing says "Needs you".
+  expect(screen.container.querySelector('[aria-label="Needs you"]')).toBeNull();
+});

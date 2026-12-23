@@ -93,7 +93,10 @@ a task's files in one `AttachmentPreview` to page through them all); other files
 `Attachment` cards. A long name truncates. The card's border never changes on hover or focus. The
 hover actions sit at the header's end — add reaction and ⋯, identical ghost `icon-sm` buttons,
 shown on hover or focus inside the comment, kept while their popup is open, and always shown on
-touch screens.
+touch screens. In a plain thread (`variant="plain"`, `CommentStream`) a touch screen shows nothing beside the
+name: a long press on the comment opens the ⋯, which then holds Reply, Add reaction and Resolve too; a mouse on such a device shows the ⋯ on hover. Pass
+`onCopyText`: without it the text stays selectable, and a press on the comment's top line, beside the name, opens the ⋯. A link keeps the
+browser's own menu.
 
 Each comment is anchored at `#comment-<id>`. Pass that id as `highlightedId` (on `CommentList` or
 `CommentThread`) to tint it and scroll it into view. The ⋯ menu is sized to its content: Reply (on
@@ -388,9 +391,10 @@ also describes it, such as who sees replies here.
 ### Comments and changes in one stream
 
 `CommentStream` is a record's comments and changes in one column: a project's, a space's, a
-deal's Activity. Each thread is a plain `CommentThread` (`variant="plain"`: a 24px face, no card)
-with its replies folded to one line, and a run of changes sits close together as muted lines on the
-same leading column. A day label parts the days. **All · Comments · Changes** show with
+deal's Activity. Each thread is a plain `CommentThread` (`variant="plain"`: a 24px face, no card, no
+line beside its replies) with its replies folded to one line ("2 replies · last 09:34"), and a run of
+changes sits close together as muted lines on the same leading column. A host that lays out its own list
+gets the same look from `CommentThread` with `variant="plain" density="compact" foldReplies time="clock"`. A day label parts the days. **All · Comments · Changes** show with
 `onFilterChange`; the host keeps the filter. Older entries load as the top scrolls into view. A reply or
 a comment being written stays through a filter change and through `loading`, which shows the skeleton
 only while there are no entries.

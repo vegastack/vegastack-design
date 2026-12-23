@@ -1,4 +1,4 @@
-// @vegastack reactions@0.192.0 sha256-tgpEKHMsM2nUySL6XX8Bl//QYiWC6ffMiYQts6V7K9k=
+// @vegastack reactions@0.192.0 sha256-Pg8XLk7utcmDf0xfs48Q5N/MhqQihliL1q/fjNH/s/M=
 
 "use client";
 
@@ -212,6 +212,8 @@ export function ReactionAdd({
   quickReactions = QUICK_REACTIONS,
   label = "Add reaction",
   size = "icon-xs",
+  open,
+  onOpenChange,
   className,
 }: {
   /** Called with the picked emoji. */
@@ -222,6 +224,10 @@ export function ReactionAdd({
   label?: string;
   /** The button size — `icon-sm` beside another row action such as a ⋯ menu. @default "icon-xs" */
   size?: "icon-xs" | "icon-sm";
+  /** The picker's open state, when something else opens it (a menu's "Add reaction"). @default undefined */
+  open?: boolean;
+  /** Called when the picker opens or closes. @default undefined */
+  onOpenChange?: (open: boolean) => void;
   /** Classes for the button. @default undefined */
   className?: string;
 }) {
@@ -230,6 +236,8 @@ export function ReactionAdd({
       size="sm"
       quickEmoji={quickReactions}
       onValueChange={onSelect}
+      open={open}
+      onOpenChange={onOpenChange}
       trigger={
         <Button
           type="button"

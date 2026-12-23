@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.192.0 sha256-tHkveT2VlcB7xNxYyKiNlSceZB+V3G25NZpWdFTTHns=
+// @vegastack editable-cell@0.192.0 sha256-u4n54SDJWRP+OU724T8m2rsAh5KzgcW0FBQtJd+IAUA=
 
 "use client";
 
@@ -921,8 +921,9 @@ function InlineTextBody({
             : isEditing
               ? "overflow-hidden whitespace-pre"
               : // A squeezed DataList wraps its cells rather than clipping them, and a value in a
-                // `PropertyValue` wraps: a record's Details never cut a value.
-                "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+                // `PropertyValue` wraps: a record's Details never cut a value. The pixel above and
+                // below is a choice's 22px tag on the 20px line, which `truncate` would cut.
+                "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
           // While editing the text is the field's invisible sizer: it holds the draft.
           isEditing && "invisible",
           !isEditing && !hasDisplayValue && "text-muted-foreground",
@@ -1509,7 +1510,7 @@ const REST_CLASS = cn(
 );
 const REST_TEXT_CLASS = cn(
   "min-w-0",
-  "truncate in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+  "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
 

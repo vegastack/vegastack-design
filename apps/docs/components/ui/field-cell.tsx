@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.192.0 sha256-EDwUYnLcV3ZujJcEEboIKoUqJaqbeh/Peuym2YGJu1A=
+// @vegastack field-cell@0.192.0 sha256-OFjk5gCi8mL4o4Py8odMflmBeTJUweJz0ZrOsujHpng=
 
 "use client";
 
@@ -501,9 +501,9 @@ export function FieldChoiceBadge({
       // its contents to the accent ink but skips `data-icon-tone`, so the chip keeps its own.
       data-icon-tone=""
       // Shrinks with its cell (`min-w-0`); `overflow-visible` lets a clipped name's 24px
-      // disclosure target (`TruncatedText`) keep its whole box around the 20px pill.
+      // disclosure target (`TruncatedText`) keep its whole box around the 22px tag.
       className={cn(
-        "max-w-full min-w-0 shrink justify-start overflow-visible",
+        "h-5.5 max-w-full min-w-0 shrink justify-start overflow-visible px-1.5",
         CHOICE_HUE[hue],
         className,
       )}
@@ -1273,7 +1273,7 @@ export function FieldCellDisplay({
             tabIndex={tabIndex}
           />
         </>,
-        // A clipped name's 24px disclosure target (taller than the 20px badge) keeps its whole box
+        // A clipped name's 24px disclosure target (taller than the 22px badge) keeps its whole box
         // inside the row, so a clipping wrapper never cuts it. In a cell it overflows into the
         // cell's padding instead (`h-5` on the root), so it never grows the row.
         cell ? undefined : "min-h-6",

@@ -37,7 +37,7 @@ const STEPS: RunTimelineStep[] = [
     durationMs: 3200,
     cost: "₹0.31",
   },
-  tool("1", "Tables › Read open orders"),
+  tool("1", "open orders", { verb: "Read" }),
   tool("2", "Gmail › Search “delivery date” from acme.com"),
   tool("3", "Gmail › Send to ravi@acme.com", {
     cost: "₹0.12",

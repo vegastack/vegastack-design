@@ -44,7 +44,9 @@ A card with no cover takes the track in `Card`'s content, under the title, so th
 ### Every stage named
 
 `variant="names"` is for a deal's own page: each stage's name sits under its segment from 1024px, the
-current one in the ink. Narrower than that it names the current and the last stage, like the default.
+current one in the ink. Narrower than that, or when the names don't all fit whole, the current name keeps its
+place under its segment (or ends with the track, where it would run past it), and the last stage is named at the
+end when both fit: a name is never cut.
 
 <ComponentPreview
   name="miniStagesNames"

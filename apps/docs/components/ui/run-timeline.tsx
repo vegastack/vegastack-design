@@ -1,9 +1,10 @@
-// @vegastack run-timeline@0.192.0 sha256-x+PnSVM98vGeTpCw3FyhJ8LTuw0ktjwA4aOIURb4qiM=
+// @vegastack run-timeline@0.192.0 sha256-j7N5GA6M6c51x5tAqPrNVdxGsWWRp+P55KwVAxpQB5I=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { Circle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { formatThreadDuration } from "@/components/ui/thread-block-rows";
@@ -41,6 +42,12 @@ export type RunTimelineStep = {
   id: string;
   /** What it is; picks the muted verb before the title. */
   kind: RunStepKind;
+  /**
+   * The word before the title, when the kind's own ("Used") doesn't fit it: `verb: "Created"`,
+   * `title: "a page"`.
+   * @default the kind's word
+   */
+  verb?: string;
   /** The step's subject: "Searched “Acme supplier dates”", "Gmail › Send to ravi@acme.com". */
   title: string;
   /** Where it stands. */
@@ -103,6 +110,7 @@ const DECISION_WORDS: Record<
 };
 
 /** Words for the statuses a row states; a done step says nothing. */
+const FAILED_WORDS = "Didn't finish";
 const STATUS_WORDS: Partial<Record<RunStepStatus, string>> = {
   waiting: "Waiting",
   skipped: "Skipped",
@@ -212,7 +220,7 @@ function StepRow({
     setNestedOpen(true);
   const detailId = React.useId();
   const failed = step.status === "failed" || step.kind === "error";
-  const words = STATUS_WORDS[step.status];
+  const words = STATUS_WORDS[step.status] ?? (failed ? FAILED_WORDS : null);
   return (
     <li
       data-slot="run-timeline-step"
@@ -222,13 +230,22 @@ function StepRow({
     >
       <div className="flex min-h-7 min-w-0 items-center gap-2 text-sm">
         {failed ? (
-          <StatusGlyph status="needs-you" label="Didn't finish" />
+          // The chat work log's mark for the same thing; the words under it say it aloud.
+          <Circle
+            aria-hidden
+            data-slot="run-timeline-failed"
+            className="size-2.5 shrink-0 fill-current text-destructive"
+          />
+        ) : step.status === "waiting" &&
+          (step.kind === "approval" || step.kind === "ask") ? (
+          // No name: whoever reads the run may not be the one it waits for. "Waiting" is under it.
+          <StatusGlyph status="needs-you" label={null} />
         ) : null}
         <span
           data-slot="run-timeline-verb"
           className="shrink-0 text-muted-foreground"
         >
-          {KIND_VERB[step.kind]}
+          {step.verb ?? KIND_VERB[step.kind]}
         </span>{" "}
         <span
           data-slot="run-timeline-title"

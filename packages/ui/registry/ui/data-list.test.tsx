@@ -2381,3 +2381,59 @@ test("a menu open in a folded cell stays open while another row's words change",
   (document.activeElement as HTMLElement).blur();
   await expect.poll(list.heads).toBe(2);
 });
+
+test("in a phone's folded row the ⋯ stands on the title's line, level with the chevron", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <div style={{ width: 358 }}>
+      <DataList
+        aria-label="Agents"
+        columns={[
+          { key: "name", header: "Name" },
+          { key: "owner", header: "Maintained by", minWidth: 160 },
+          { key: "last", header: "Last active", minWidth: 160 },
+          rowActionsColumn<{ id: string; name: string }>({
+            getRowLabel: (row) => row.name,
+            actions: () => [
+              { label: "Settings", onSelect: () => {} },
+              { label: "Delete", onSelect: () => {} },
+            ],
+          }),
+          {
+            key: "open",
+            header: "",
+            minWidth: 32,
+            mobile: "visible",
+            render: () => (
+              <svg data-testid="chevron" className="block size-4" />
+            ),
+          },
+        ]}
+        data={[{ id: "a", name: "BOQ intake", owner: "Asha", last: "15 Dec" }]}
+        getRowId={(row) => row.id}
+      />
+    </div>,
+  );
+  await expect
+    .poll(() =>
+      screen.container.querySelector('[data-slot="data-list-merged"]'),
+    )
+    .not.toBeNull();
+  const middle = (selector: string) => {
+    const box = screen.container
+      .querySelector(selector)!
+      .getBoundingClientRect();
+    return box.top + box.height / 2;
+  };
+  await expect
+    .poll(() =>
+      Math.abs(
+        middle('[data-slot="row-actions-menu-trigger"]') -
+          middle('[data-testid="chevron"]'),
+      ),
+    )
+    .toBeLessThan(1);
+});

@@ -18316,7 +18316,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/inline-chip",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/item"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -18330,7 +18331,9 @@
         "Guest text stays plain; agent bodies stay untrusted and their links and images can't call this site",
         "A guest’s Send posts exactly once while onRequestName is pending",
         "A stream keeps its replies and composer through the Changes filter and a refetch; an agent at work shows while the replies are folded",
-        "focusReply opens the reply with the caret in it once, and never takes it from a field in use"
+        "focusReply opens the reply with the caret in it once, and never takes it from a field in use",
+        "On touch every action of a plain comment is in the ⋯ its long press opens; from any thread's ⋯, Reply leaves the caret in the box",
+        "A plain comment's text can always be copied on touch, and a mouse there reaches the ⋯"
       ],
       "testFiles": ["packages/ui/registry/ui/comments.test.tsx"],
       "coverage": {
@@ -19930,7 +19933,8 @@
         "Sorting, grouping, column order, manual sort and maxRows keep rows correct and in order",
         "Edits commit the typed value; paste, fill, delete and copy hit the right range as one batch",
         "Roving cells and headers; focus kept by row id across refetches; IME never moves or commits",
-        "Load-more fires once per page; a failed load keeps rows; readOnly never edits"
+        "Load-more fires once per page; a failed load keeps rows; readOnly never edits",
+        "Phone rows: a long press selects without opening, a tap toggles while selecting and opens otherwise"
       ],
       "testFiles": ["packages/ui/registry/ui/data-grid.test.tsx"],
       "coverage": {
@@ -20451,6 +20455,7 @@
       ],
       "invariants": [
         "At a phone's width a `line` list starts on the edge, keeps the ⋯ in view and never scrolls sideways under a long file name",
+        "In a row of several lines the ⋯ stands on the title's line, level with the chevron",
         "Sort cycles asc, desc, cleared; select-all keeps off-page selections and clears only the current page",
         "Row activation fires exactly once and never from checkboxes, nested controls or the row menu",
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
@@ -21417,6 +21422,24 @@
         {
           "name": "PHONE_FILE_CLASS",
           "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "INTERACTIVE_SELECTOR",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useTouchRowSelect",
+          "kind": "hook",
           "source": "packages/ui/registry/ui/data-table-parts.tsx",
           "ref": {
             "status": "not-applicable",
@@ -25733,6 +25756,7 @@
       "invariants": [
         "Typing in a menu input never drives the menu; only Escape and Tab (and arrows if asked) pass through",
         "A switch row toggles from the whole row; an at-point menu reports its close",
+        "An at-point menu stands at its point of the viewport, inside a drawer or a transformed dialog too",
         "An input error marks the field invalid without stealing focus"
       ],
       "testFiles": [
@@ -43369,7 +43393,8 @@
         "onChange follows each keystroke while onCommit fires once on blur or Enter",
         "Hue pick and remove commit at once; keyboard reorder emits the new order then one commit",
         "Typing never leaks to a surrounding menu; renamed and added names commit as typed",
-        "Locked options can't be deleted, the last of a minOne list stays, retired rows are read-only"
+        "Locked options can't be deleted, the last of a minOne list stays, retired rows are read-only",
+        "In a narrow row the usage goes under the name, which is never cut short by it"
       ],
       "testFiles": ["packages/ui/registry/ui/option-list-editor.test.tsx"],
       "coverage": {
@@ -43402,6 +43427,7 @@
                 "option-list-editor",
                 "option-list-editor-empty",
                 "option-list-editor-error",
+                "option-list-editor-facts",
                 "option-list-editor-heading",
                 "option-list-editor-loading",
                 "option-list-editor-marker",
@@ -50790,16 +50816,21 @@
         "@vegastack/button",
         "@vegastack/load-more",
         "@vegastack/skeleton",
-        "@vegastack/table"
+        "@vegastack/table",
+        "@vegastack/truncated-text"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
+      "invariants": [
+        "`titleLines` lets names that differ only at the end be read, the ↗ still beside them"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-list.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -52423,11 +52454,13 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
+        "@vegastack/design-tokens@^0.49.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Long runs stay within a small DOM budget until a fold is opened",
-        "An opened fold stays open when a step in it turns live; a branch opens when live"
+        "An opened fold stays open when a step in it turns live; a branch opens when live",
+        "A failed step says so in words; the hand is only for a step that waits for a person"
       ],
       "testFiles": ["packages/ui/registry/ui/run-timeline.test.tsx"],
       "coverage": {
@@ -54812,9 +54845,13 @@
       "status": "stable",
       "since": "0.177.0",
       "engines": [],
+      "invariants": [
+        "`names` shows every name whole, or the current one whole under its own segment and the last where both fit"
+      ],
+      "testFiles": ["packages/ui/registry/ui/mini-stages.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -54919,9 +54956,12 @@
               "values": [
                 "mini-stages",
                 "mini-stages-current",
+                "mini-stages-ends",
+                "mini-stages-last",
                 "mini-stages-names",
                 "mini-stages-segment",
-                "mini-stages-track"
+                "mini-stages-track",
+                "mini-stages-words"
               ]
             },
             {
@@ -54929,7 +54969,7 @@
               "values": []
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--before"]
         }
       }
     },
@@ -80468,6 +80508,7 @@
         "Live regions stay reachable, but a control-local announcer cannot punch through",
         "Overlapping owners are reference-counted; enabled=false leaves the page interactive",
         "Only what is behind a modal goes inert: a layer added or opened after it, a menu with its submenu open too, never does",
+        "Of two modals opened in one tick, side by side, the later one is on top and the first goes inert",
         "A popup that is closing takes no presses: nothing in it is clicked, submitted or started by a key until it is gone or open again, modal or not"
       ],
       "testFiles": [

@@ -4,12 +4,14 @@ import { userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { DataGrid } from "./data-grid";
+import { DataList } from "./data-list";
 import { InlineChipProvider } from "./inline-chip";
 import { TimeZoneProvider } from "./relative-time";
 import { PropertyList } from "./property-list";
 import {
   FieldCellDisplay,
   FieldCellEditor,
+  FieldChoiceBadge,
   FieldInput,
   FieldProperty,
   type FieldConfig,
@@ -2614,4 +2616,105 @@ test("an address in a popover commits on Enter, and when a press outside closes 
   await screen.getByRole("button", { name: "outside" }).click();
   await expect.poll(() => outside.mock.calls.length).toBe(1);
   expect(outside.mock.calls[0]![0]).toMatchObject({ city: "Delhi" });
+});
+
+test("in an editable grid cell and on a phone a choice's tag is never cut by the line it stands on", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const rows = [{ id: "r1", name: "Lumo", status: "req" }];
+  const face = (row: (typeof rows)[number]) => (
+    <FieldCellDisplay
+      type="single_choice"
+      variant="cell"
+      value={row.status}
+      config={{ options: OPTIONS }}
+    />
+  );
+  const grid = (width: number, phoneLayout: "rows" | "cards") => (
+    <div key={phoneLayout + width} style={{ width }}>
+      <DataGrid
+        aria-label={`Requests ${phoneLayout} ${width}`}
+        phoneLayout={phoneLayout}
+        columns={[
+          { key: "name", header: "Name" },
+          {
+            key: "status",
+            header: "Status",
+            render: face,
+            editable: {
+              type: "custom" as const,
+              render: () => null,
+            },
+          },
+          { key: "again", header: "Again", render: face },
+        ]}
+        data={rows}
+        getRowId={(row) => row.id}
+      />
+    </div>
+  );
+  const list = (width: number) => (
+    <div style={{ width }}>
+      <DataList
+        aria-label={`List ${width}`}
+        mergedLayout="line"
+        columns={[
+          { key: "name", header: "Name" },
+          { key: "id", header: "Id" },
+          { key: "status", header: "Status", minWidth: 300, render: face },
+          {
+            key: "tag",
+            header: "Tag",
+            minWidth: 300,
+            render: () => (
+              <FieldChoiceBadge hue="blue">Requested</FieldChoiceBadge>
+            ),
+          },
+        ]}
+        data={rows}
+        getRowId={(row) => row.id}
+      />
+    </div>
+  );
+  await render(
+    <>
+      {grid(700, "rows")}
+      {grid(358, "rows")}
+      {grid(358, "cards")}
+      {list(358)}
+      {list(500)}
+    </>,
+  );
+  await expect
+    .poll(
+      () => document.querySelectorAll('[data-slot="data-grid-card"]').length,
+    )
+    .toBe(2);
+  await expect
+    .poll(
+      () =>
+        document.querySelectorAll(
+          '[data-slot="data-list-merged"] [data-slot="badge"]',
+        ).length,
+    )
+    .toBe(4);
+  const tags = [...document.querySelectorAll('[data-slot="badge"]')];
+  expect(tags).toHaveLength(10);
+  const cut = tags.filter((tag) => {
+    const box = tag.getBoundingClientRect();
+    for (let at = tag.parentElement; at; at = at.parentElement) {
+      if (at.matches('[role="gridcell"], li, td')) return false;
+      const { display, overflowY } = getComputedStyle(at);
+      if (display === "inline" || overflowY === "visible") continue;
+      const line = at.getBoundingClientRect();
+      if (box.top < line.top - 0.1 || box.bottom > line.bottom + 0.1)
+        return true;
+    }
+    return false;
+  });
+  expect(cut.map((tag) => tag.parentElement!.outerHTML.slice(0, 120))).toEqual(
+    [],
+  );
 });
