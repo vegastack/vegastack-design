@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.192.0 sha256-k5sSxF7nrOhdeqq6tJsYAsQ8dyn4F4tjVHtcLeFXYIg=
+// @vegastack searchable-select@0.192.0 sha256-8QTb2KbhIiBFF5qs4pdsctmqOwwleP/mHRVJZbqTUaM=
 
 "use client";
 
@@ -480,8 +480,8 @@ function OptionSkeletons({
         <div
           key={i}
           className={cn(
-            "flex flex-col justify-center gap-1.5 px-1.5",
-            twoLine ? "h-11" : "h-7",
+            "flex flex-col justify-center gap-1.5 px-1.5 pointer-coarse:px-3",
+            twoLine ? "h-11 pointer-coarse:h-12.5" : "h-7 pointer-coarse:h-11",
           )}
         >
           <Skeleton className={cn("h-3.5", i % 2 === 0 ? "w-3/5" : "w-2/5")} />

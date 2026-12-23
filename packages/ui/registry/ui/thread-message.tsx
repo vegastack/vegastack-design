@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.194.1 sha256-uvdQRvAi/aARhVbMNbKMa1FvYCBM5ruBVZJs3okQ6y8=
+// @vegastack thread-message@0.194.1 sha256-S/4+l3x9+ShAZat6KS00wIw4pRGN6DtNwwRTi9Chfwg=
 
 "use client";
 
@@ -136,6 +136,10 @@ export interface ThreadMessageProps {
   clampLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
+  /** More actions in the message's own row, after Copy and Edit: `ReactionAdd`. The row gives each its size. @default undefined */
+  actions?: React.ReactNode;
+  /** The message's reactions (`Reactions showAdd={false}`): beside the row at the bubble's edge, and on touch under it. Nothing drawn takes no room. @default undefined */
+  reactions?: React.ReactNode;
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
   time?: React.ReactNode;
   /**
@@ -157,12 +161,16 @@ export interface ThreadMessageProps {
  * it (a picture as a 56px thumbnail, any other file named), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
- * bubble's own tint into "Show more", which opens it in place. On hover or focus (always on touch)
- * your own show the time, Copy and Edit 6 under the bubble, flush with its edge, without reserving
- * a row; others' show Copy. Its root carries `data-turn="you"` for the `thread-rhythm`.
+ * bubble's own tint into "Show more", which opens it in place. On hover or focus your own show the
+ * time, Copy and Edit 6 under the bubble, flush with its edge, without reserving a row; others' show
+ * Copy. On touch the row is always there and takes its room, so nothing under it is covered.
+ * `actions` puts more in that row (Add reaction) and `reactions` shows the pills; with either, the row
+ * keeps its room for a mouse too, so the next message never covers it. Its root carries `data-turn="you"` for the `thread-rhythm`.
  *
  * @example
- * <ThreadMessage text={message.text} time="14:02" onEdit={edit} />
+ * <ThreadMessage text={message.text} time="14:02" onEdit={edit}
+ *   actions={<ReactionAdd onSelect={react} />}
+ *   reactions={<Reactions reactions={message.reactions} onToggle={react} showAdd={false} />} />
  *
  * @example
  * <ThreadMessage side="other" author={priya} text="Can you add the Pune site?" time="14:05" />
@@ -176,6 +184,8 @@ function ThreadMessage({
   typeScale = "chat",
   clampLines = 9,
   onEdit,
+  actions,
+  reactions,
   time,
   queued = false,
   onTakeBack,
@@ -209,6 +219,44 @@ function ThreadMessage({
   const clipped = overflows && !open;
   const align = own ? "justify-end" : "justify-start";
 
+  const shares = Boolean(actions || reactions);
+  // The replies' own row: 6 under the bubble, its glyphs flush with its edge. For a mouse it shows in
+  // the turn gap and gives its 34px back, so it never reserves a row. On touch it is always in view, so
+  // it keeps its room, and 8px round it for its buttons' 44px targets.
+  const row =
+    text.trim() || actions || (own && (onEdit || time != null)) ? (
+      <ReplyRow
+        align={own ? "end" : "start"}
+        label="Message actions"
+        time={own ? time : undefined}
+        text={text}
+        className={cn(
+          "pointer-coarse:my-2",
+          shares ? "shrink-0" : "-mb-8.5",
+          // For this message alone: it may stand inside an answer, whose row shows for the answer.
+          "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
+        )}
+      >
+        {own && onEdit ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Edit message"
+                  onClick={onEdit}
+                />
+              }
+            >
+              <Pencil aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent>Edit</TooltipContent>
+          </Tooltip>
+        ) : null}
+        {actions}
+      </ReplyRow>
+    ) : null;
   return (
     <div
       data-slot="thread-message"
@@ -389,39 +437,34 @@ function ThreadMessage({
             </>
           ) : null}
         </p>
-      ) : text.trim() || (own && (onEdit || time != null)) ? (
-        // The replies' own row: 6 under the bubble, its glyphs flush with its edge. It shows in the
-        // turn gap and gives its 34px back, so it never reserves a row.
-        <ReplyRow
-          align={own ? "end" : "start"}
-          label="Message actions"
-          time={own ? time : undefined}
-          text={text}
+      ) : shares ? (
+        // With `actions` or `reactions` the row keeps its room for a mouse too: what follows may be 8px
+        // away. One line then: the pills flush with the bubble's edge, the row beside them on hover, so
+        // no hole shows. On touch the row is always in view and the pills go under it, 18px off, so no
+        // two 44px targets meet.
+        <div
+          data-slot="thread-message-foot"
           className={cn(
-            "-mb-8.5",
-            // For this message alone: it may stand inside an answer, whose row shows for the answer.
-            "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
+            "flex w-full min-w-0 items-start gap-3 pointer-coarse:flex-col pointer-coarse:gap-0",
+            own && "justify-end pointer-coarse:items-end",
           )}
         >
-          {own && onEdit ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Edit message"
-                    onClick={onEdit}
-                  />
-                }
-              >
-                <Pencil aria-hidden="true" />
-              </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
-            </Tooltip>
+          {row}
+          {reactions ? (
+            <div
+              data-slot="thread-message-reactions"
+              className={cn(
+                "mt-2 flex min-w-0 empty:hidden pointer-coarse:mt-2.5 pointer-coarse:mb-2 pointer-coarse:max-w-[82%]",
+                own ? "*:justify-end" : "order-first pointer-coarse:order-none",
+              )}
+            >
+              {reactions}
+            </div>
           ) : null}
-        </ReplyRow>
-      ) : null}
+        </div>
+      ) : (
+        row
+      )}
     </div>
   );
 }

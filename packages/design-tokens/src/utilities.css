@@ -3857,6 +3857,30 @@
   }
 }
 
+/* A row of a menu or a list of options under a finger (A11Y-24), as the design draws a phone's menu:
+   44px at least, 17/24 text over a 13/18 second line, a 20px glyph. Worn as
+   `pointer-coarse:touch-row`: the variant puts it after the row's own mouse sizes, which stay. */
+@utility touch-row {
+  gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 11);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+
+  /* Twice, to outrank the row's own `[&_svg:not([class*='size-'])]:size-4`, which sorts later. */
+  & svg:not([class*="size-"]):not([class*="size-"]) {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+  & :where([data-slot="item-title"]) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  & :where([data-slot="item-description"], [data-slot="person-option-email"]) {
+    font-size: var(--text-small, 0.8125rem);
+    line-height: 1.125rem;
+  }
+}
+
 /* Fades under floating chrome (the design's `.fade-top`, `.fade-x`): the scroll-driven fades, sized
    by the `scroll-edge` tokens. */
 @utility scroll-edge-t {

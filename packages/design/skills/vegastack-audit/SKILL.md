@@ -131,7 +131,8 @@ open each):
   set, pill, tile, avatar stack or empty state where a part exists: **warning**.
 - Icon-only control with no accessible name: **error**.
 - A control without a 44 × 44 hit area on a coarse pointer (no `hit-slop`, no DS part): **warning**
-  (A11Y-24). Never fix it by enlarging the visible control.
+  (A11Y-24). Never fix it by enlarging the visible control. The rows of a menu, select or combobox are
+  drawn 44 tall on touch by the parts themselves: an app rule that does it again is a **warning**.
 - A data surface with no loading, empty or error state: **warning**. A hand-sized `Skeleton` where the
   part exports its own skeleton: **warning**.
 - `truncate` on a flex element: **warning**.

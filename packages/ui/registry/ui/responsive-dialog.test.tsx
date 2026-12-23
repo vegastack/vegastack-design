@@ -469,3 +469,49 @@ test.each([
     expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
   },
 );
+
+test.each([
+  ["drawer", 1024],
+  ["dialog", 1024],
+  ["drawer", 390],
+  ["dialog", 390],
+] as const)(
+  "FormDialog closeDisabled: in a %s at %ipx neither the ✕ nor Cancel closes it; without it both do",
+  async (layout, width) => {
+    await page.viewport(width, 800);
+    const onOpenChange = vi.fn();
+    const form = (closeDisabled?: boolean) => (
+      <FormDialog
+        open
+        onOpenChange={(open) => onOpenChange(open)}
+        layout={layout}
+        title="New company"
+        onSubmit={() => {}}
+        closeDisabled={closeDisabled}
+      >
+        <input aria-label="Name" />
+      </FormDialog>
+    );
+    const screen = await render(form(true));
+    await expect
+      .element(screen.getByRole("textbox", { name: "Name" }))
+      .toBeVisible();
+    // On a phone the ✕ stands in for Cancel, which isn't drawn.
+    const ways = () =>
+      ["Close", "Cancel"].flatMap((name) =>
+        screen
+          .getByRole("button", { name, exact: true })
+          .elements()
+          .filter((way) => way.getClientRects().length > 0),
+      ) as HTMLElement[];
+    expect(ways().length).toBeGreaterThan(0);
+    for (const way of ways()) {
+      expect(way.getAttribute("aria-disabled")).toBe("true");
+      way.click();
+    }
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await screen.rerender(form());
+    for (const way of ways()) way.click();
+    expect(onOpenChange).toHaveBeenCalledTimes(ways().length);
+  },
+);

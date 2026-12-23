@@ -1,4 +1,4 @@
-// @vegastack comments@0.193.0 sha256-twT1XRBiOsRYbPl0EFADxcwLrBmYrZfqBLmv2S5BJCc=
+// @vegastack comments@0.193.0 sha256-oGp6OrKnGE1nh4Rk7HmeJLJiRiv1xc4i9meOSUjpXbU=
 
 "use client";
 
@@ -228,12 +228,6 @@ const AVATAR = "data-[size=sm]:size-5";
 /** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
 const PLAIN_AVATAR = "data-[size=sm]:size-6";
 
-/**
- * The ⋯'s rows under a finger: 44px and a step larger, as the design draws a phone's menu. On touch a
- * plain comment's menu is its only way to Reply.
- */
-const TOUCH_MENU =
-  "pointer-coarse:[&_[role=menuitem]]:min-h-11 pointer-coarse:[&_[role=menuitem]]:gap-3 pointer-coarse:[&_[role=menuitem]]:px-3 pointer-coarse:[&_[role=menuitem]]:text-base";
 /** Where a reply was started, for focus to return to: Reply, or the ⋯ that holds it on touch. */
 const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 
@@ -605,7 +599,7 @@ export function CommentItem({
       <DropdownMenuContent
         align="end"
         data-slot="comment-actions-content"
-        className={cn("w-auto min-w-0 whitespace-nowrap", TOUCH_MENU)}
+        className="w-auto min-w-0 whitespace-nowrap"
         // Only where an item may keep focus: any function here overrides Base UI's own rule, which
         // leaves focus with a field the menu's item opened.
         finalFocus={

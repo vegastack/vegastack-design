@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.192.0 sha256-YG9+U/9yGc3VgTEeGz8/97tKNAQccY3wObxuT5b+fmY=
+// @vegastack responsive-dialog@0.192.0 sha256-SySEhQ8Rr5eI05TRIJAOrweOjql1mKmVzxdBrNcD8x0=
 
 "use client";
 
@@ -29,6 +29,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { HELD_CLOSE } from "@/components/ui/use-modal-inert";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -394,6 +395,13 @@ export interface FormDialogProps extends Omit<
    */
   pending?: boolean;
   /**
+   * Holds the ways out it draws, its ✕ and its Cancel, for the moment a save may not be left: they
+   * look and read as unavailable, keep the focus and do nothing when pressed. Escape, a press outside
+   * and a swipe are yours to hold, in `onOpenChange`.
+   * @default false
+   */
+  closeDisabled?: boolean;
+  /**
    * Why the save failed, one line above the buttons, so it shows however far the body is scrolled.
    * What was typed stays. A field's own error goes on the field. @default undefined
    */
@@ -452,6 +460,7 @@ export function FormDialog({
   cancelLabel = "Cancel",
   onSubmit,
   pending = false,
+  closeDisabled = false,
   error,
   submitDisabled = false,
   noValidate = false,
@@ -520,7 +529,10 @@ export function FormDialog({
             {footerStart}
           </div>
         ) : null}
-        <parts.Close render={<Button variant="secondary" />}>
+        <parts.Close
+          {...(closeDisabled ? HELD_CLOSE : undefined)}
+          render={<Button variant="secondary" />}
+        >
           {cancelLabel}
         </parts.Close>
         <Button type="submit" loading={pending} disabled={submitDisabled}>
@@ -545,6 +557,7 @@ export function FormDialog({
         <DrawerContent
           size={size === "sm" ? "sm" : size === "default" ? "md" : "lg"}
           finalFocus={finalFocus}
+          closeDisabled={closeDisabled}
           data-slot="form-dialog"
         >
           {form(DRAWER_PARTS)}
@@ -563,6 +576,7 @@ export function FormDialog({
       <ResponsiveDialogContent
         size={size}
         finalFocus={finalFocus}
+        closeDisabled={closeDisabled}
         data-slot="form-dialog"
       >
         {form(DIALOG_PARTS)}

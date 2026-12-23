@@ -1,6 +1,9 @@
 # component: select
-# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32
+# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32, A11Y-24
 # hunks:
+#   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
+#     pointer every row wears `touch-row`, and the popup grows from the trigger's width to its longest
+#     row's, up to the window; a longer one wraps. A mouse's row and popup are as they were.
 #   LAY-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Centre them (Recommended)"): `SelectItem`'s `ItemText` is
 #     `items-center`, so a leading glyph (a status icon) centres on its label, not the row's top.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
@@ -83,7 +86,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..ce63dab 100644
+index e8a22e1..31783cd 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,342 @@
@@ -451,7 +454,7 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectContent({
-@@ -63,12 +358,43 @@ function SelectContent({
+@@ -63,12 +358,48 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -492,11 +495,16 @@ index e8a22e1..ce63dab 100644
 +    retryLabel?: string;
 +  }) {
 +  const themeScope = useInternalThemeScope();
++  // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with them
++  // (never past the screen), unless it was given a width.
++  const touchWidth = !(
++    typeof className === "string" && /(^|[\s:])w-/.test(className)
++  );
 +
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +403,61 @@ function SelectContent({
+@@ -77,21 +408,67 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -511,6 +519,8 @@ index e8a22e1..ce63dab 100644
 +          data-wrap={wrap ? "" : undefined}
 +          className={cn(
 +            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            touchWidth &&
++              "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
 +            className,
 +          )}
            {...props}
@@ -520,7 +530,11 @@ index e8a22e1..ce63dab 100644
 -          <SelectScrollDownButton />
 +          <SelectPrimitive.List
 +            data-slot="select-list"
-+            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25"
++            className={cn(
++              "relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25",
++              touchWidth &&
++                "pointer-coarse:min-w-[calc(var(--anchor-width)-2px)]",
++            )}
 +          >
 +            {children}
 +          </SelectPrimitive.List>
@@ -564,12 +578,15 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectLabel({
-@@ -101,10 +467,10 @@ function SelectLabel({
+@@ -101,10 +478,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
 -      className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
-+      className={cn("px-2 py-1 text-xs text-muted-foreground", className)}
++      className={cn(
++        "px-2 py-1 text-xs text-muted-foreground pointer-coarse:px-3 pointer-coarse:text-small",
++        className,
++      )}
        {...props}
      />
 -  )
@@ -577,7 +594,7 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectItem({
-@@ -112,27 +478,31 @@ function SelectItem({
+@@ -112,27 +492,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -603,7 +620,7 @@ index e8a22e1..ce63dab 100644
 +        data-slot="select-item"
 +        aria-describedby={description.id || undefined}
 +        className={cn(
-+          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        {...props}
@@ -612,15 +629,15 @@ index e8a22e1..ce63dab 100644
 -      </SelectPrimitive.ItemIndicator>
 -    </SelectPrimitive.Item>
 -  )
-+        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
++        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap pointer-coarse:shrink pointer-coarse:wrap-anywhere pointer-coarse:whitespace-normal group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
 +          {children}
 +        </SelectPrimitive.ItemText>
 +        <SelectPrimitive.ItemIndicator
 +          render={
-+            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
++            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
 +          }
 +        >
-+          <CheckIcon className="pointer-events-none" />
++          <CheckIcon className="pointer-events-none size-4" />
 +        </SelectPrimitive.ItemIndicator>
 +      </SelectPrimitive.Item>
 +    </ItemDescriptionContext.Provider>
@@ -628,7 +645,7 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +512,13 @@ function SelectSeparator({
+@@ -142,10 +526,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -644,7 +661,7 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +530,13 @@ function SelectScrollUpButton({
+@@ -157,14 +544,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -662,7 +679,7 @@ index e8a22e1..ce63dab 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +548,13 @@ function SelectScrollDownButton({
+@@ -176,14 +562,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -680,7 +697,7 @@ index e8a22e1..ce63dab 100644
  }
  
  export {
-@@ -197,4 +568,69 @@ export {
+@@ -197,4 +582,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,
@@ -742,7 +759,10 @@ index e8a22e1..ce63dab 100644
 +          <PersonBadge badge={badge} />
 +        </span>
 +        {email != null ? (
-+          <span className="truncate text-xs text-muted-foreground">
++          <span
++            data-slot="person-option-email"
++            className="truncate text-xs text-muted-foreground"
++          >
 +            {email}
 +          </span>
 +        ) : null}

@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.194.0 sha256-OfKALafkkXzCwN3SbPlCb6uUNjlkQiDOlwGH7VTpW2U=
+// @vegastack use-modal-inert@0.194.0 sha256-LRbVyufkNBgY/z+BzFSHwaH7gBc/qDAKhg/EH+bH3Co=
 
 "use client";
 
@@ -311,7 +311,7 @@ const UNREACHABLE =
 
 /**
  * Where focus lands when a modal opens: the first field or control in it that can take focus, never
- * its close button (`dismiss`), else the popup itself.
+ * its close button (`dismiss`), else the popup itself. `among` narrows what counts.
  *
  * @example
  * <BaseDialog.Popup initialFocus={() => firstFocusTarget(popup.current, '[data-slot="dialog-close"]')} />
@@ -319,10 +319,11 @@ const UNREACHABLE =
 export function firstFocusTarget(
   popup: HTMLElement | null,
   dismiss: string,
+  among = CONTROLS,
 ): HTMLElement | true {
   if (!popup) return true;
   return (
-    Array.from(popup.querySelectorAll<HTMLElement>(CONTROLS)).find(
+    Array.from(popup.querySelectorAll<HTMLElement>(among)).find(
       (el) =>
         !el.matches(UNREACHABLE) &&
         !el.closest(dismiss) &&

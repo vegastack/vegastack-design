@@ -1,4 +1,4 @@
-// @vegastack combobox@0.192.0 sha256-Kd5H/DfhEthWf5zmSczHCxiCfRIQJe/pRnI6YUqXnz4=
+// @vegastack combobox@0.192.0 sha256-2nj/APiTF7MQ3o4yBU+ntpZBfxG073x8amfKa7qazv4=
 
 "use client";
 
@@ -285,7 +285,7 @@ function ComboboxItem({
         data-slot="combobox-item"
         aria-describedby={description.id || undefined}
         className={cn(
-          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
@@ -293,10 +293,10 @@ function ComboboxItem({
         {children}
         <ComboboxPrimitive.ItemIndicator
           render={
-            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
+            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
           }
         >
-          <CheckIcon className="pointer-events-none" />
+          <CheckIcon className="pointer-events-none size-4" />
         </ComboboxPrimitive.ItemIndicator>
       </ComboboxPrimitive.Item>
     </ItemDescriptionContext.Provider>
@@ -320,7 +320,10 @@ function ComboboxLabel({
   return (
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
+      className={cn(
+        "px-2 py-1.5 text-xs text-muted-foreground pointer-coarse:px-3 pointer-coarse:text-small",
+        className,
+      )}
       {...props}
     />
   );

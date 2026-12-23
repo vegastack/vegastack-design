@@ -459,6 +459,20 @@
         "file": "packages/ui/test/touch-text.browser.test.tsx",
         "owners": ["input", "textarea"],
         "globalInputGroups": ["tokens"]
+      },
+      {
+        "file": "packages/ui/test/touch-targets.browser.test.tsx",
+        "owners": [
+          "dropdown-menu",
+          "dropdown-menu-form",
+          "context-menu",
+          "menubar",
+          "select",
+          "combobox",
+          "reactions",
+          "thread-message"
+        ],
+        "globalInputGroups": ["tokens"]
       }
     ]
   },
@@ -4118,7 +4132,8 @@
         "The action button never closes the alert dialog; Cancel and Escape close it",
         "An open alert dialog makes the background inert and restores it on close",
         "Title and buttons stay in view and only what is between them scrolls, read to its end by keyboard; where that leaves it under 5rem the whole question scrolls, so every word and both buttons can be reached at any size",
-        "On a phone the question sits on the keyboard"
+        "On a phone the question sits on the keyboard",
+        "It opens on the field it asks to fill in, else on Cancel, never on something in it that opens on focus"
       ],
       "testFiles": [
         "packages/ui/registry/ui/alert-dialog.test.tsx",
@@ -12428,7 +12443,8 @@
       ],
       "invariants": [
         "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token",
-        "With useStickToBottom’s atBottom, Jump to latest is inert at the end and goes there when pressed"
+        "With useStickToBottom’s atBottom, Jump to latest is inert at the end and goes there when pressed",
+        "With actions or reactions, a message's buttons, pills and files never lie on one another or under the next message; on touch their 44px targets neither"
       ],
       "testFiles": [
         "packages/ui/registry/ui/thread-message.test.tsx",
@@ -12485,8 +12501,10 @@
                 "thread-message-fade",
                 "thread-message-file",
                 "thread-message-files",
+                "thread-message-foot",
                 "thread-message-more",
                 "thread-message-queued",
+                "thread-message-reactions",
                 "thread-message-take-back"
               ]
             },
@@ -16904,7 +16922,8 @@
         "Clear-all removes every chip in one press; both clear controls are keyboard stops while closed",
         "Escape on a closed list keeps the value and the chips and reaches the dialog around the field",
         "The aria-hidden addon holds nothing tabbable yet still works by mouse",
-        "Empty and status live regions stay mounted so later messages are announced"
+        "Empty and status live regions stay mounted so later messages are announced",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/combobox.test.tsx"],
       "coverage": {
@@ -18967,7 +18986,8 @@
       ],
       "invariants": [
         "Escape closes; ArrowRight opens a submenu; checkbox items toggle, a radio item selects one and closes the menu",
-        "Arrow keys reach a disabled item and Enter on it does nothing"
+        "Arrow keys reach a disabled item and Enter on it does nothing",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/context-menu.test.tsx"],
       "coverage": {
@@ -25385,7 +25405,8 @@
       "invariants": [
         "Escape closes and returns focus to the trigger; ArrowRight opens a submenu",
         "Checkbox items toggle and stay open; a radio group keeps exactly one value and closes the menu unless `closeOnClick={false}`",
-        "Arrow keys reach a disabled item and Enter on it does nothing"
+        "Arrow keys reach a disabled item and Enter on it does nothing",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/dropdown-menu.test.tsx"],
       "coverage": {
@@ -39520,7 +39541,8 @@
       ],
       "invariants": [
         "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state, and a radio row closes the menu",
-        "Arrow keys reach disabled rows and Enter on them does nothing"
+        "Arrow keys reach disabled rows and Enter on them does nothing",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/menubar.test.tsx"],
       "coverage": {
@@ -52239,7 +52261,8 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/use-modal-inert"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -52250,7 +52273,8 @@
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
         "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer",
         "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing",
-        "closeDisabled holds the ✕ in both forms: read as unavailable, no press, the focus kept; Escape stays the host's"
+        "closeDisabled holds the ✕ in both forms: read as unavailable, no press, the focus kept; Escape stays the host's",
+        "FormDialog closeDisabled holds its ✕ and its Cancel in both layouts and on a phone"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -53553,7 +53577,8 @@
       "invariants": [
         "Choosing an option by keyboard closes the popup and reports that value",
         "A disabled Select does not open; Try again calls onRetry once",
-        "A searching select posts its value, holds required and keeps its label, ref, focus and click while its picker loads"
+        "A searching select posts its value, holds required and keeps its label, ref, focus and click while its picker loads",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": [
         "packages/ui/registry/ui/select-search-loading.test.tsx",
@@ -53678,7 +53703,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["person-option"]
+              "values": ["person-option", "person-option-email"]
             }
           ],
           "cssVariables": []

@@ -1,4 +1,4 @@
-// @vegastack menubar@0.194.0 sha256-oH41Oq+wFFt2pLttGXRF6qAWhEtX1Ny+9yZtwu4ZVNo=
+// @vegastack menubar@0.194.0 sha256-QFYKDiMpMl4CtdzAe0InnMdEAB/kbA1pZPQya0Wd2D8=
 
 "use client";
 
@@ -133,15 +133,15 @@ function MenubarCheckboxItem({
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         checked={checked}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.CheckboxItemIndicator>
-            <CheckIcon />
+            <CheckIcon className="size-4" />
           </MenuPrimitive.CheckboxItemIndicator>
         </span>
         {children}
@@ -183,14 +183,14 @@ function MenubarRadioItem({
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(
-          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
       >
-        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
           <MenuPrimitive.RadioItemIndicator>
-            <CheckIcon />
+            <CheckIcon className="size-4" />
           </MenuPrimitive.RadioItemIndicator>
         </span>
         {children}

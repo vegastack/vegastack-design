@@ -18,6 +18,7 @@ import {
   ThreadMessage,
 } from "@/components/ui/thread-message";
 import { ReplyRow } from "@/components/ui/message-parts";
+import { ReactionAdd, Reactions } from "@/components/ui/reactions";
 import {
   Composer,
   ComposerActions,
@@ -56,6 +57,21 @@ export function threadMessage(): ReactNode {
           text="@Scout count the downlights for the Pune site."
           time="2:02 PM"
           onEdit={() => {}}
+          actions={<ReactionAdd onSelect={() => {}} />}
+          reactions={
+            <Reactions
+              reactions={[
+                {
+                  emoji: "👍",
+                  count: 1,
+                  reacted: false,
+                  users: [{ id: "p1", name: "Priya Shah" }],
+                },
+              ]}
+              onToggle={() => {}}
+              showAdd={false}
+            />
+          }
         />
         <div className="group/thread-reply relative flex flex-col">
           <MarkdownView typeScale="compact">{REPLY}</MarkdownView>

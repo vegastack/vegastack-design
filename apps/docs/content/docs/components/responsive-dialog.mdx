@@ -231,6 +231,7 @@ const newButton = React.useRef<HTMLButtonElement>(null);
 />
 
 `ResponsiveDialogContent` takes `DialogContent`'s props (`size`, `showCloseButton`, `closeLabel`, `closeDisabled`).
+On a `FormDialog`, `closeDisabled` holds its ✕ and its Cancel together.
 `ResponsiveDialogTrigger`, `ResponsiveDialogClose`, `ResponsiveDialogHeader`,
 `ResponsiveDialogTitle`, `ResponsiveDialogDescription`, `ResponsiveDialogBody` and
 `ResponsiveDialogFooter` add no props of their own — each takes its `Dialog` part's props.

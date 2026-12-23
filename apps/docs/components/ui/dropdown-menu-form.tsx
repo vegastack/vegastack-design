@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.194.0 sha256-aDYL/+NHKDD1oM/gYk3zWeG+z3E1fLWjgR7ACltVS+8=
+// @vegastack dropdown-menu-form@0.194.0 sha256-5j060YyzfLA4jblQ3PjAdiw+TZFMBo22FvxVWcLoWWI=
 
 "use client";
 
@@ -150,7 +150,7 @@ export function DropdownMenuSwitchItem({
       data-slot="dropdown-menu-switch-item"
       checked={checked}
       className={cn(
-        "items-start pe-1.5 [&_[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden",
+        "items-start pe-1.5 pointer-coarse:items-center pointer-coarse:pe-3 [&_[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden",
         className,
       )}
       {...props}
@@ -162,7 +162,11 @@ export function DropdownMenuSwitchItem({
         ) : null}
       </span>
       {/* Inert: the row is the control, so the switch is neither focusable nor read. */}
-      <span inert aria-hidden className="mt-0.5 flex shrink-0">
+      <span
+        inert
+        aria-hidden
+        className="mt-0.5 flex shrink-0 pointer-coarse:mt-0"
+      >
         <Switch size="sm" checked={checked} className="pointer-events-none" />
       </span>
     </DropdownMenuCheckboxItem>
@@ -296,7 +300,7 @@ export function DropdownMenuIdentity({
       role="group"
       data-slot="dropdown-menu-identity"
       className={cn(
-        "flex min-w-52 items-center gap-2 px-1.5 py-1 text-sm text-foreground",
+        "flex min-w-52 items-center gap-2 px-1.5 py-1 text-sm text-foreground pointer-coarse:px-3",
         className,
       )}
       {...props}

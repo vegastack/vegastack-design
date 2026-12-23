@@ -1,0 +1,281 @@
+// A11Y-24: under a finger every row of a menu or a list of options is 44px at least, by the pointer
+// and never the width; under a mouse it keeps its 28px. A message's own buttons never overlap. Real
+// layout, from the compiled token CSS.
+import type * as React from "react";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { beforeEach, expect, test } from "vitest";
+import geometryCss from "./geometry.css?inline";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "../registry/ui/combobox";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "../registry/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "../registry/ui/dropdown-menu";
+import {
+  DropdownMenuAtPoint,
+  DropdownMenuSwitchItem,
+} from "../registry/ui/dropdown-menu-form";
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "../registry/ui/menubar";
+import { ReactionAdd, Reactions } from "../registry/ui/reactions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../registry/ui/select";
+import { ThreadMessage } from "../registry/ui/thread-message";
+
+const sheet = document.createElement("style");
+document.head.append(sheet);
+const pointer = (kind: "mouse" | "finger") => {
+  sheet.textContent =
+    kind === "finger"
+      ? geometryCss.replace(/\(pointer:\s*coarse\)/g, "all")
+      : geometryCss;
+};
+beforeEach(() => page.viewport(390, 844));
+
+const menus: Record<string, React.ReactElement> = {
+  DropdownMenu: (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Rename</DropdownMenuItem>
+        <DropdownMenuCheckboxItem checked>Pinned</DropdownMenuCheckboxItem>
+        <DropdownMenuSwitchItem label="Required" checked />
+        <DropdownMenuRadioGroup value="a">
+          <DropdownMenuRadioItem value="a">Newest</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSub defaultOpen>
+          <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>Product</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+  "a compact DropdownMenu": (
+    <DropdownMenu density="compact" defaultOpen>
+      <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Rename</DropdownMenuItem>
+        <DropdownMenuRadioGroup value="a">
+          <DropdownMenuRadioItem value="a">Newest</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+  DropdownMenuAtPoint: (
+    <DropdownMenuAtPoint point={{ x: 40, y: 40 }} onClose={() => {}}>
+      <DropdownMenuItem>Insert left</DropdownMenuItem>
+    </DropdownMenuAtPoint>
+  ),
+  ContextMenu: (
+    <ContextMenu defaultOpen>
+      <ContextMenuTrigger>Page</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>Rename</ContextMenuItem>
+        <ContextMenuCheckboxItem checked>Pinned</ContextMenuCheckboxItem>
+        <ContextMenuRadioGroup value="a">
+          <ContextMenuRadioItem value="a">Newest</ContextMenuRadioItem>
+        </ContextMenuRadioGroup>
+        <ContextMenuSub defaultOpen>
+          <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuItem>Product</ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+  Menubar: (
+    <Menubar>
+      <MenubarMenu defaultOpen>
+        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem>Rename</MenubarItem>
+          <MenubarCheckboxItem checked>Pinned</MenubarCheckboxItem>
+          <MenubarRadioGroup value="a">
+            <MenubarRadioItem value="a">Newest</MenubarRadioItem>
+          </MenubarRadioGroup>
+          <MenubarSub defaultOpen>
+            <MenubarSubTrigger>Move to</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarItem>Product</MenubarItem>
+            </MenubarSubContent>
+          </MenubarSub>
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  ),
+  Select: (
+    <Select defaultOpen defaultValue="view">
+      <SelectTrigger variant="ghost">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="view">Can view</SelectItem>
+        <SelectItem value="full">Can manage people and access</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+  Combobox: (
+    <Combobox items={["Acme", "Globex"]} defaultOpen>
+      <ComboboxInput aria-label="Company" />
+      <ComboboxContent>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  ),
+};
+
+/** So that a menu that never opened, or lost a kind of row, isn't a pass. */
+const ROWS: Record<string, number> = {
+  DropdownMenu: 6,
+  "a compact DropdownMenu": 2,
+  DropdownMenuAtPoint: 1,
+  ContextMenu: 5,
+  Menubar: 5,
+  Select: 2,
+  Combobox: 2,
+};
+
+/** Every row in the open popups; the bar's own triggers are no rows. */
+const rows = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      ':is([role^="menuitem"], [role="option"]):not([data-slot="menubar-trigger"])',
+    ),
+  ].map((row) => ({
+    row: row.textContent,
+    height: Math.round(row.offsetHeight),
+    cut: row.scrollWidth > row.clientWidth,
+  }));
+
+test.each(Object.entries(menus))(
+  "%s: a finger's rows are 44px at least and show their words; a mouse's are as they were",
+  async (name, menu) => {
+    pointer("mouse");
+    await render(menu);
+    await expect.poll(() => rows().length).toBe(ROWS[name]);
+    const mouse = name.startsWith("a compact") ? 32 : 28;
+    await expect
+      .poll(() => rows().filter((r) => r.height !== mouse))
+      .toEqual([]);
+    pointer("finger");
+    await expect
+      .poll(() => rows().filter((r) => r.height < 44 || r.cut))
+      .toEqual([]);
+  },
+);
+
+test.each([
+  ["finger", [-21, 0, 21]],
+  ["mouse", [-11, 0, 11]],
+] as const)(
+  "under a %s no button of your own message lies on another or under the next message",
+  async (kind, steps) => {
+    pointer(kind);
+    const nothing = () => {};
+    const actions = <ReactionAdd onSelect={nothing} />;
+    const image = { url: "/plan.png", mediaType: "image/png" };
+    const screen = await render(
+      <div className="thread-rhythm p-4">
+        <ThreadMessage
+          text="Check these"
+          time="8m"
+          onEdit={nothing}
+          actions={actions}
+          reactions={
+            <Reactions
+              reactions={[
+                { emoji: "👍", count: 2, users: [], reacted: true },
+                { emoji: "🎉", count: 1, users: [], reacted: false },
+              ]}
+              onToggle={nothing}
+              showAdd={false}
+            />
+          }
+        />
+        <ThreadMessage
+          text="And the lobby"
+          time="8m"
+          onEdit={nothing}
+          actions={actions}
+          files={[image]}
+        />
+        <ThreadMessage
+          text="And this"
+          files={[{ ...image, url: "/two.png" }]}
+          actions={actions}
+        />
+      </div>,
+    );
+    const hit = (button: Element) => {
+      const box = button.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      return steps.every(
+        (step) =>
+          document.elementFromPoint(x, y + step)?.closest("button") === button,
+      );
+    };
+    // Three rows (8 buttons), two pills, two pictures.
+    await expect
+      .poll(() => screen.container.querySelectorAll("button").length)
+      .toBe(12);
+    await expect
+      .poll(() =>
+        [...screen.container.querySelectorAll("button")]
+          .filter((button) => !hit(button))
+          .map((button) => button.ariaLabel),
+      )
+      .toEqual([]);
+  },
+);

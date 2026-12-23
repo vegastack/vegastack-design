@@ -15784,7 +15784,8 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/use-modal-inert"
       ],
       "files": [
         {

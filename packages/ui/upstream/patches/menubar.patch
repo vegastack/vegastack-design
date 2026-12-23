@@ -1,6 +1,9 @@
 # component: menubar
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-13, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24, COL-25
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-13, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24, COL-25, A11Y-24
 # hunks:
+#   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
+#     pointer its checkbox and radio rows wear `touch-row`, their ✓ on the left; the other rows are
+#     `dropdown-menu`'s. A mouse's row is as it was.
 #   COL-25: `MenubarRadioItem` closes the menu when picked (`closeOnClick = true`; Base UI's default is
 #     false), as `DropdownMenuRadioItem` does. A menu with several settings passes `false`.
 #   OVL-24 (Regent operator 2026-12-15, polish L16): `MenubarShortcut` inherits
@@ -51,7 +54,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/menubar.tsx b/menubar.tsx
-index de8698e..aa71989 100644
+index de8698e..891a4d9 100644
 --- a/menubar.tsx
 +++ b/menubar.tsx
 @@ -1,9 +1,9 @@
@@ -201,15 +204,15 @@ index de8698e..aa71989 100644
 +        aria-describedby={description.id || undefined}
 +        data-inset={inset}
 +        className={cn(
-+          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        checked={checked}
 +        {...props}
 +      >
-+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
++        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
 +          <MenuPrimitive.CheckboxItemIndicator>
-+            <CheckIcon />
++            <CheckIcon className="size-4" />
 +          </MenuPrimitive.CheckboxItemIndicator>
 +        </span>
 +        {children}
@@ -271,14 +274,14 @@ index de8698e..aa71989 100644
 +        aria-describedby={description.id || undefined}
 +        data-inset={inset}
 +        className={cn(
-+          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex items-center gap-1.5 rounded-item py-1 pe-1.5 ps-7 text-sm pointer-coarse:touch-row pointer-coarse:ps-11 pointer-coarse:pe-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        {...props}
 +      >
-+        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
++        <span className="pointer-events-none absolute start-1.5 top-1.5 flex size-4 items-center justify-center pointer-coarse:inset-y-0 pointer-coarse:start-3.5 pointer-coarse:my-auto [&_svg:not([class*='size-'])]:size-4">
 +          <MenuPrimitive.RadioItemIndicator>
-+            <CheckIcon />
++            <CheckIcon className="size-4" />
 +          </MenuPrimitive.RadioItemIndicator>
 +        </span>
 +        {children}

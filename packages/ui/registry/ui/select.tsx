@@ -1,4 +1,4 @@
-// @vegastack select@0.192.0 sha256-1oidI6c3Zfz9qswbpCJbGCXPFRyOB964b2YWDq+D/0c=
+// @vegastack select@0.192.0 sha256-haawIHuKYtuNyYFeS1MmHPyYJ7lobwg4EXS5OKnBDXI=
 
 "use client";
 
@@ -396,6 +396,11 @@ function SelectContent({
     retryLabel?: string;
   }) {
   const themeScope = useInternalThemeScope();
+  // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with them
+  // (never past the screen), unless it was given a width.
+  const touchWidth = !(
+    typeof className === "string" && /(^|[\s:])w-/.test(className)
+  );
 
   return (
     <SelectPrimitive.Portal>
@@ -414,13 +419,19 @@ function SelectContent({
           data-wrap={wrap ? "" : undefined}
           className={cn(
             "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            touchWidth &&
+              "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
             className,
           )}
           {...props}
         >
           <SelectPrimitive.List
             data-slot="select-list"
-            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25"
+            className={cn(
+              "relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25",
+              touchWidth &&
+                "pointer-coarse:min-w-[calc(var(--anchor-width)-2px)]",
+            )}
           >
             {children}
           </SelectPrimitive.List>
@@ -469,7 +480,10 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-2 py-1 text-xs text-muted-foreground", className)}
+      className={cn(
+        "px-2 py-1 text-xs text-muted-foreground pointer-coarse:px-3 pointer-coarse:text-small",
+        className,
+      )}
       {...props}
     />
   );
@@ -487,20 +501,20 @@ function SelectItem({
         data-slot="select-item"
         aria-describedby={description.id || undefined}
         className={cn(
-          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
       >
-        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
+        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap pointer-coarse:shrink pointer-coarse:wrap-anywhere pointer-coarse:whitespace-normal group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
           {children}
         </SelectPrimitive.ItemText>
         <SelectPrimitive.ItemIndicator
           render={
-            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
+            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
           }
         >
-          <CheckIcon className="pointer-events-none" />
+          <CheckIcon className="pointer-events-none size-4" />
         </SelectPrimitive.ItemIndicator>
       </SelectPrimitive.Item>
     </ItemDescriptionContext.Provider>
@@ -628,7 +642,10 @@ export function PersonOption({
           <PersonBadge badge={badge} />
         </span>
         {email != null ? (
-          <span className="truncate text-xs text-muted-foreground">
+          <span
+            data-slot="person-option-email"
+            className="truncate text-xs text-muted-foreground"
+          >
             {email}
           </span>
         ) : null}
