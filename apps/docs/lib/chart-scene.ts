@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.188.0 sha256-PvpPlGfq8O2xmPS/y1vYYm40hks0nh/I2jARIOMIB88=
+// @vegastack chart-scene@0.188.0 sha256-dLt9aBv81vWZ8F1hO7eRYyp8ndPRxzQ8tQwacjKIc1w=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -605,6 +605,47 @@ export function chartTable(
 
 // ---------- cartesian: bar, stacked-bar, line, area ----------
 
+/** The room "Since <date>" takes above the plot, in px. */
+const SINCE_STRIP = 18;
+
+/**
+ * Where the number starts (`meta.countsFrom`): the first bucket it covers and "Since <date>". Null
+ * when it covers every bucket, or the x axis isn't dates.
+ */
+function countsStart(
+  ctx: Ctx,
+  x: string,
+): { first: number; text: string } | null {
+  const since = ctx.payload.meta.countsFrom;
+  if (!since || ctx.columns.get(x)?.type !== "date") return null;
+  const rows = ctx.payload.rows;
+  const day = (i: number) =>
+    typeof rows[i]?.[x] === "string"
+      ? (rows[i]![x] as string).slice(0, 10)
+      : null;
+  // A bucket ends where the next begins; the last ends a step after its start.
+  const unit = bucketUnit(ctx, x);
+  const step = (d: string) => {
+    const t = new Date(`${d}T00:00:00Z`);
+    if (unit === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
+    else t.setUTCDate(t.getUTCDate() + (unit === "date:week" ? 7 : 1));
+    return t.toISOString().slice(0, 10);
+  };
+  let first = 0;
+  while (first < rows.length) {
+    const start = day(first);
+    if (start === null) break;
+    const end = day(first + 1) ?? step(start);
+    if (end > since) break;
+    first++;
+  }
+  if (first === 0) return null;
+  return {
+    first,
+    text: `Since ${formatChartDate(since, "date:day", { dateFormat: ctx.dateFormat })}`,
+  };
+}
+
 function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   const spec = ctx.spec as Extract<
     ChartSpec,
@@ -672,7 +713,15 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
     28,
     Math.ceil(Math.max(...tickLabels.map((t) => textWidth(t, 11)))) + 10,
   );
-  const plot = { x: axisW, y: 8, w: ctx.width - axisW - 8, h: height - 8 - 24 };
+  const start = countsStart(ctx, spec.x);
+  // "Since <date>" takes a strip of its own, so a tall bar never runs over it.
+  const top = start ? 8 + SINCE_STRIP : 8;
+  const plot = {
+    x: axisW,
+    y: top,
+    w: ctx.width - axisW - 8,
+    h: height - top - 24,
+  };
   const yOf = (v: number) =>
     plot.y + plot.h - ((v - scale.lo) / (scale.hi - scale.lo)) * plot.h;
   const n = Math.max(rows.length, 1);
@@ -736,82 +785,41 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
     });
   });
 
-  // Before the number existed: buckets that end on or before its first day are hatched, a dashed
-  // line marks the boundary, and "Since <date>" sits just right of it on the card's colour.
-  const since = ctx.payload.meta.countsFrom;
-  const xCol = ctx.columns.get(spec.x);
-  if (since && xCol?.type === "date") {
-    const day = (i: number) =>
-      typeof rows[i]?.[spec.x] === "string"
-        ? (rows[i]![spec.x] as string).slice(0, 10)
-        : null;
-    // A bucket ends where the next begins; the last ends a step after its start.
-    const unit = bucketUnit(ctx, spec.x);
-    const step = (d: string) => {
-      const t = new Date(`${d}T00:00:00Z`);
-      if (unit === "date:month") t.setUTCMonth(t.getUTCMonth() + 1);
-      else t.setUTCDate(t.getUTCDate() + (unit === "date:week" ? 7 : 1));
-      return t.toISOString().slice(0, 10);
-    };
-    let first = 0;
-    while (first < rows.length) {
-      const start = day(first);
-      if (start === null) break;
-      const end = day(first + 1) ?? step(start);
-      if (end > since) break;
-      first++;
-    }
-    if (first > 0) {
-      const x1 = plot.x + band * first;
+  // Before the number existed: the buckets are hatched, and a dashed line marks where it starts,
+  // running up to "Since <date>" in the strip above the plot.
+  if (start) {
+    const x1 = plot.x + band * start.first;
+    marks.push({
+      t: "rect",
+      x: plot.x,
+      y: plot.y,
+      w: round1(x1 - plot.x),
+      h: plot.h,
+      fill: "url(#chart-hatch)",
+    });
+    if (start.first < rows.length)
       marks.push({
-        t: "rect",
-        x: plot.x,
-        y: plot.y,
-        w: round1(x1 - plot.x),
-        h: plot.h,
-        fill: "url(#chart-hatch)",
+        t: "line",
+        x1: round1(x1),
+        y1: plot.y - SINCE_STRIP,
+        x2: round1(x1),
+        y2: plot.y + plot.h,
+        stroke: MUTED_INK,
+        dash: "3 3",
+        width: 1,
       });
-      if (first < rows.length)
-        marks.push({
-          t: "line",
-          x1: round1(x1),
-          y1: plot.y,
-          x2: round1(x1),
-          y2: plot.y + plot.h,
-          stroke: MUTED_INK,
-          dash: "3 3",
-          width: 1,
-        });
-      const text = `Since ${formatChartDate(since, "date:day", { dateFormat: ctx.dateFormat })}`;
-      const w = textWidth(text, 11) + 12;
-      // Right of the boundary when it fits, else left of it, else nothing.
-      const lx =
-        x1 + 6 + w <= plot.x + plot.w
-          ? x1 + 6
-          : x1 - 6 - w >= plot.x
-            ? x1 - 6 - w
-            : null;
-      if (lx !== null) {
-        marks.push({
-          t: "rect",
-          x: round1(lx),
-          y: plot.y + 2,
-          w: round1(w),
-          h: 16,
-          fill: CARD,
-          r: 8,
-          round: "all",
-        });
-        marks.push({
-          t: "text",
-          x: round1(lx + 6),
-          y: plot.y + 14,
-          text,
-          size: 11,
-          fill: MUTED_INK,
-        });
-      }
-    }
+    // Right of the line when it fits, else left of it.
+    const w = textWidth(start.text, 11);
+    const right = x1 + 6 + w <= ctx.width;
+    marks.push({
+      t: "text",
+      x: round1(right ? x1 + 6 : Math.max(w, x1 - 6)),
+      y: plot.y - 8,
+      text: start.text,
+      anchor: right ? "start" : "end",
+      size: 11,
+      fill: MUTED_INK,
+    });
   }
 
   const zero = yOf(Math.max(scale.lo, 0));

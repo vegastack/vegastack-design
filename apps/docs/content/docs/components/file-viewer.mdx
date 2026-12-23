@@ -1,6 +1,6 @@
 ---
 title: File Viewer
-description: "A viewer for stored files as a dark lightbox, a side drawer or a page: images, PDFs, media, text, CSV, Markdown and Office, saying why a preview fails."
+description: "A viewer for stored files as a dark lightbox, a side drawer or a page: images, PDFs, media, text, spreadsheets, documents and decks, as they were made."
 audience: public
 registry: file-viewer
 status: stable
@@ -18,6 +18,14 @@ that never passes `pdfSrc` never downloads pdf.js. The worker is served from you
 PDF part creates it with `new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), { type: "module" })`,
 which Next.js and Vite emit as a same-origin asset. Markdown and HTML previews load
 [`MarkdownView`](/docs/components/markdown-view) the same way — lazily, the first time one shows.
+
+pdf.js also fetches files of its own when a PDF needs them: decoders for JPEG 2000 and JBIG2
+pictures (most scans), character maps for Chinese, Japanese and Korean text, the standard fonts
+and colour profiles. Serve them from your origin at `/vendor/pdfjs/<version>/`, where `<version>` is
+the installed `pdfjs-dist` version: at install, copy the `cmaps`, `standard_fonts`, `wasm` and
+`iccs` folders of `node_modules/pdfjs-dist` there. Without them those pictures and that text stay
+blank. An app that opens PDFs itself calls `openPdf` (in `open-pdf`), so every PDF on the
+page shares one worker and these addresses.
 
 ## Usage
 
@@ -45,7 +53,9 @@ const item: FileViewerItem = {
   thumb: { src: file.url480, srcSet: file.srcset, blur: file.blur },
   src: file.url1920, // full-size image; falls back to thumb.src
   srcSet: file.srcsetFull, // falls back to thumb.srcSet
-  pdfSrc: file.inlineUrl, // PDFs: inline disposition, range requests
+  pdfSrc: file.contentUrl, // PDFs: your own origin, inline, range requests
+  viewSrc: file.viewUrl, // Word, PowerPoint, Excel: the viewing copy your server makes
+  meta: "Halo Hotels · Priya Nair, 09:12", // what the header adds after the type and size
   downloadHref: file.downloadUrl,
   refreshSrc: () => renewUrl(file.id), // video/audio: an expired signed URL
   peaks: file.peaks, // audio: a stored waveform
@@ -63,8 +73,8 @@ expose `Content-Range` (a single-range request is CORS-safelisted in current bro
 | Which file is open, and closing | Host — `index` is controlled; `onOpenChange(false)` means set it to null                                              |
 | Signing or resolving URLs       | Host — pass `src`, `srcSet`, `pdfSrc` and `downloadHref` ready to use                                                 |
 | Video and audio playback        | [`VideoPlayer`](/docs/components/video-player) / [`AudioPlayer`](/docs/components/audio-player), mounted on the stage |
-| Excel and Word files            | Built in — SheetJS and mammoth, imported only when such a file opens (up to 20 MB); `loadPreview` overrides it        |
-| Parsing other Office files      | Host — `loadPreview` returns a table, a workbook, HTML, text or a card                                                |
+| Word, PowerPoint, Excel files   | Host — makes a viewing copy and gives its address as `viewSrc`; the viewer draws it                                   |
+| Without a viewing copy          | Built in — SheetJS and mammoth, imported only when such a file opens (up to 20 MB); `loadPreview` overrides it        |
 | Posters, peaks, Office pictures | Host, at upload — `probeVideo`, `probeAudio`, `extractPptxThumbnail` from the `media-probe` lib                       |
 | The tiles that open it          | [`Attachment`](/docs/components/attachment), a thumbnail grid, any button                                             |
 | The desktop app's title row     | Built in — with `data-desktop-titlebar` on `<html>` the viewer starts below the window's title row (LAY-24)           |
@@ -73,8 +83,12 @@ expose `Content-Range` (a single-range request is CORS-safelisted in current bro
 
 <Anatomy name="file-viewer" />
 
-`FileViewerPdf` is the lazily loaded PDF stage `FileViewer` renders for a PDF item; it ships in
-the same item and is not used on its own.
+`FileViewerPdf`, the lazily loaded PDF stage, and the parts named `file-viewer-*` ship in the same
+item and are not used on their own.
+
+The header names the file, its type, what it holds ("12 slides, 1 hidden"), its size and the item's
+`meta`. Below it, one floating bar holds the page and the zoom. <kbd>F</kbd> or the header's button
+fills the screen; <kbd>Esc</kbd> comes back.
 
 ## Examples
 
@@ -93,11 +107,14 @@ phone a swipe left or right pages and a swipe down closes.
 ### PDF
 
 A PDF with a `pdfSrc` renders with pdf.js, loaded the first time a PDF is shown. It loads with
-range requests (64 KB chunks, no background fetch), so a large file opens at page 1 without
+range requests (256 KB chunks, no background fetch), so a large file opens at page 1 without
 downloading the rest. Pages render into canvases at the screen's pixel ratio, fit to the width
 up to a reader's page width (920px) — on a wide screen the page sits centred on the dark stage,
 on a phone it fills the width — in a vertical scroller; only the current page and two either
-side hold a canvas. The toolbar zooms out, in and back to fit width, and shows "Page 2 of 3". While the document loads, the
+side hold a canvas. The toolbar zooms out, in and back to fit width, shows "Page 2 of 3", rotates and finds. The
+page's words select, copy and are read aloud, and its links work: one to a website opens a new tab,
+one inside the file goes to its page. <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>F</kbd> finds in every
+page. A locked PDF asks for its password in the viewer, which keeps it nowhere. While the document loads, the
 item's thumb (a PDF's preview image) or a spinner shows; if it cannot load, the file card below
 takes its place.
 
@@ -177,14 +194,41 @@ list to pick from reads; a file's own Details stay at the end. Relabel the tab w
   file="components/preview/file-viewer.tsx"
 />
 
-### Decks and Present
+### Word, PowerPoint and Excel
 
-The viewer never opens a .pptx: the host reads the deck and `loadPreview` returns
-`{ kind: "deck", slides }` — each slide's title and lines, or a picture of a page the host
-rendered. The slides read one after another, every word shown, and the header gains **Present**,
-which shows the deck full screen from the slide in view (`DeckPresenter`, from
-[Deck Preview](/docs/components/deck-preview)). An item's `slide` opens the deck at that slide. A
-deck the host can't read returns `{ kind: "card" }`: the file card with Download.
+Office files show as they were made, from a viewing copy the host makes once on its server and
+gives as `viewSrc`. The viewer asks that address how the copy stands and draws what comes back:
+
+```ts
+// GET viewSrc
+{ "state": "ready", "stem": "3f9c", "info": { "kind": "slides", "pages": 12 } } // its parts: viewSrc/3f9c.pdf
+{ "state": "preparing" } // asked again at 1 s, 3 s, then every 10 s
+{ "state": "none", "reason": "locked" } // or damaged, too_large, empty, failed
+{ "state": "none" } // no converter here: the built-in reading takes over
+```
+
+A document reads like a PDF. A deck has its slides down the side, the slide in view with its notes,
+and **Present**, which shows it full screen from that slide. A spreadsheet keeps its number formats,
+colours, borders, merged and frozen cells, conditional rules, charts and pictures; the line above
+the grid shows the chosen cell's full value and formula, and <kbd>⌘</kbd>/<kbd>Ctrl</kbd> +
+
+<kbd>C</kbd> copies it. Only the cells on screen are drawn, so a sheet of
+100,000 rows scrolls like a short one. Hidden sheets and slides are counted,
+never shown.
+
+A document that is still being prepared shows its shape and says so after two seconds.
+
+<ComponentPreview
+  name="fileViewerOffice"
+  file="components/preview/file-viewer.tsx"
+/>
+
+### A deck the app reads itself
+
+`loadPreview` can return `{ kind: "deck", slides }` — each slide's title and lines, or a picture of
+a page. The slides read one after another, and the header gains **Present**
+(`DeckPresenter`, from [Deck Preview](/docs/components/deck-preview)). An item's `slide` opens the
+deck at that slide.
 
 `onPresent(item)` runs when Present is pressed, before the deck goes full screen: read the deck
 afresh (checking the reader may still see it) and resolve with the slides to present, or resolve
@@ -266,10 +310,17 @@ ground. An image still opens in the dark lightbox.
 
 ### When a preview can't load
 
-A file that can't be read — gone, refused, a dropped connection, a damaged PDF, an image that
-didn't load — says why instead of falling back silently: "Couldn't load the preview: the file is
-no longer there.", with Try again (it reads again) and Download. A file too large to preview is not a
-failure: it shows its card with Download.
+A file that can't be read says what happened, why, and leads with the one next step that can work:
+
+| What happened                             | Main button | Beside it |
+| ----------------------------------------- | ----------- | --------- |
+| The connection dropped, or a server error | Try again   | Download  |
+| A damaged file, or one with nothing in it | Download    |           |
+| An Office file with a password            | Download    |           |
+| A file too large to preview               | Download    |           |
+| The file is gone, or closed to the reader |             |           |
+
+A locked PDF asks for its password.
 
 <ComponentPreview
   name="fileViewerError"
@@ -279,9 +330,14 @@ failure: it shows its card with Download.
 ### Text and code
 
 A text or code file with a `src` (`.txt`, `.log`, `.json`, `.yaml`, `.xml`, source files) shows
-its first megabyte, monospaced and wrapped, in a sheet you can scroll and focus. A longer file ends
-at its last whole line and says "Showing the first 1 MB. Download the file to see all of it." There
-is no syntax highlighting.
+its first megabyte in a sheet you can scroll, search and copy. Code has line numbers (never part of
+a copy) and, up to 200 KB, the design tokens' syntax colours; its lines keep their shape and scroll
+sideways, or wrap with the switch — on from the start on a phone or when a line is very long. Plain
+text wraps. JSON saved on one line opens formatted, with a switch to the original: only white space
+changes. An HTML file shows its source and never runs. A longer file ends at its last whole line and
+says "Showing the first 1 MB. Download the file to see all of it."
+
+Text is read in the encoding it was saved in: UTF-8, UTF-16 or Windows-1252.
 
 <ComponentPreview
   name="fileViewerText"
@@ -290,10 +346,12 @@ is no syntax highlighting.
 
 ### CSV
 
-A `.csv` or `.tsv` is a table. A small built-in parser (`parseCsv`, exported) reads quoted fields
-with commas, line breaks and `""` escapes, CRLF rows and a byte-order mark, and sniffs `,`, `;` or a
-tab. The first row is the header, which stays in view while you scroll; at most 500 rows show,
-with "Showing first 500 rows" under the table.
+A `.csv` or `.tsv` opens in the same grid as a spreadsheet, up to 20 MB and 100,000 rows; a longer
+one says "Showing the first 100,000 of 120,000 rows" beside **Download all**. The first row stays in
+view, and a column of numbers sits to the right. A small built-in parser (`parseCsv`, exported)
+reads quoted fields with commas, line breaks and `""` escapes, CRLF rows and a byte-order mark. It
+takes the delimiter an Excel `sep=;` first line names, or finds which of `,`, `;`, a tab and `|`
+splits the rows evenly.
 
 <ComponentPreview
   name="fileViewerCsv"
@@ -311,19 +369,17 @@ they show as text.
   file="components/preview/file-viewer.tsx"
 />
 
-### Excel and Word
+### Office files without a viewing copy
 
-An Excel workbook (`.xlsx`, `.xlsm`, `.xls`, `.ods`) or a Word document (`.docx`) with a `src` is
-read in the viewer. The reader, and SheetJS or mammoth inside it, is imported the first time such a
-file opens, so a page that never opens one never loads either. A workbook shows a tab per sheet over
-the same table as a CSV, each sheet cut at its first 500 rows with "Showing the first 500 rows ·
-Download". A document shows mammoth's HTML in the document surface, rebuilt through
-`MarkdownView`'s allowlist, so no script, handler or style from the file survives. A file over
-20 MB, or one that fails to read, shows the Download card.
+An app with no converter still opens an Excel workbook (`.xlsx`, `.xlsm`, `.xls`, `.ods`) or a Word
+document (`.docx`) with a `src`, more plainly. The reader, and SheetJS or mammoth inside it, is
+imported the first time such a file opens. A workbook shows its values in the grid. A document shows
+mammoth's HTML, rebuilt through `MarkdownView`'s allowlist, so no script, handler or style from the
+file survives. A file over 20 MB, or one that fails to read, shows the Download card.
 
-### Office and other files
+### Other files
 
-Anything the viewer cannot read — a slide deck, an archive, a file with no URL — gets a card: the
+Anything the viewer cannot read — an archive, a drawing, a file with no URL — gets a card: the
 file's own picture when `thumb` has one (PowerPoint saves a first-slide thumbnail inside the file;
 read it at upload with `extractPptxThumbnail`), else its type icon, then the name, the size and a
 primary Download button.
@@ -342,7 +398,7 @@ primary Download button.
 
 `loadPreview` is called for every file that is not an image, PDF, video or audio, with an
 `AbortSignal` that fires when the user pages away. Return a `FileViewerPreview` — `text`, a
-`table` (the first row is the header; `totalRows` makes the note "Showing first 500 of 12,400
+`table` (the first row is the header; `totalRows` makes the note "Showing the first 500 of 12,400
 rows"), `markdown`, `html` (rebuilt through `MarkdownView`'s allowlist, never injected) or a `card`
 with a picture and facts ("12 slides") — or `null` to keep the built-in reading. A spinner shows
 while it runs; a rejection falls back to the built-in reading. Use it for a format the viewer does

@@ -272,6 +272,32 @@ const TEXT: FileViewerItem = {
   downloadHref: "/preview/spec-sheet.pdf",
 };
 
+const CODE: FileViewerItem = {
+  id: "scene",
+  name: "fade-scene.ts",
+  contentType: "text/typescript",
+  size: 610,
+  src: textUrl(
+    [
+      'import { fixtures, type Fixture } from "./site";',
+      "",
+      "/** Fades every fixture in a room to a level, in steps the driver can hold. */",
+      "export async function fadeRoom(room: string, level: number, ms = 1200) {",
+      "  const lights: Fixture[] = fixtures.filter((each) => each.room === room);",
+      "  if (!lights.length) throw new Error(`No fixtures in ${room}`);",
+      "  const steps = Math.max(1, Math.round(ms / 40));",
+      "  for (let step = 1; step <= steps; step++) {",
+      "    const share = step / steps;",
+      "    await Promise.all(lights.map((light) => light.set(level * share)));",
+      "  }",
+      "  return lights.length; // how many moved",
+      "}",
+    ].join("\n"),
+    "text/typescript",
+  ),
+  downloadHref: "/preview/spec-sheet.pdf",
+};
+
 const CSV_ROWS = [
   "Room,Fixture,Qty,Notes",
   'Kitchen,"Nova pendant, brass",3,"Hang at 750 mm above the island"',
@@ -337,12 +363,12 @@ export function fileViewerText(): ReactNode {
         <FileCodeIcon data-icon="inline-start" />
         Open site-survey.json
       </Button>
-      <FileViewer items={[TEXT]} {...viewer.props} />
+      <FileViewer items={[CODE, TEXT]} {...viewer.props} />
     </Wrapper>
   );
 }
 
-/** A CSV is a table: the first row is the header, and at most 500 rows show. */
+/** A CSV opens in the grid a spreadsheet uses, its first row in view. */
 export function fileViewerCsv(): ReactNode {
   const viewer = useViewer();
   return (
@@ -603,6 +629,61 @@ export function fileViewerError(): ReactNode {
         Open notes.md
       </Button>
       <FileViewer mode="side" items={[GONE]} {...viewer.props} />
+    </Wrapper>
+  );
+}
+
+/** A viewing copy as files: a host's `viewSrc` answers these from its own server. */
+const OFFICE: FileViewerItem[] = [
+  {
+    id: "office-deck",
+    name: "Lobby lighting refresh.pptx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    size: 47_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/deck.json",
+    downloadHref: "/preview/office/deck.pptx",
+  },
+  {
+    id: "office-schedule",
+    name: "Fixture schedule.xlsx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    size: 9_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/schedule.json",
+    downloadHref: "/preview/office/schedule.xlsx",
+  },
+  {
+    id: "office-survey",
+    name: "Site survey.docx",
+    contentType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    size: 12_000,
+    meta: "Ada Lovelace, 09:12",
+    viewSrc: "/preview/office/survey.json",
+    downloadHref: "/preview/office/survey.docx",
+  },
+];
+
+/** Word, PowerPoint and Excel as they were made, from the host's viewing copy. */
+export function fileViewerOffice(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <div className="flex flex-wrap gap-2">
+        {OFFICE.map((item, i) => (
+          <Button
+            key={item.id}
+            variant="outline"
+            onClick={() => viewer.open(i)}
+          >
+            Open {item.name}
+          </Button>
+        ))}
+      </div>
+      <FileViewer items={OFFICE} {...viewer.props} />
     </Wrapper>
   );
 }

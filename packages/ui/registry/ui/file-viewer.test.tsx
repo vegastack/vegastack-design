@@ -7,10 +7,12 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   FileViewer,
   parseCsv,
+  readFileHead,
   type FileViewerItem,
   type FileViewerProps,
   type FileViewerRailTab,
 } from "./file-viewer";
+import { formatJson } from "./file-viewer-code";
 import { formatBytes } from "../lib/file-kind";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
@@ -209,6 +211,46 @@ const kindShown = () =>
     .querySelector('[data-slot="file-viewer"]')
     ?.getAttribute("data-kind");
 
+describe("readFileHead", () => {
+  const read = async (bytes: number[]) => {
+    const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
+    try {
+      return (await readFileHead(url)).text;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+  const utf16 = (text: string, little: boolean) =>
+    [...text].flatMap((char) => {
+      const code = char.charCodeAt(0);
+      return little ? [code & 255, code >> 8] : [code >> 8, code & 255];
+    });
+  test("reads a file in the encoding it was saved in", async () => {
+    const text = "Größe;Café\n12;“5”";
+    expect(await read([...new TextEncoder().encode(text)])).toBe(text);
+    expect(await read([0xff, 0xfe, ...utf16(text, true)])).toBe(text);
+    expect(await read([0xfe, 0xff, ...utf16(text, false)])).toBe(text);
+    expect(await read(utf16(text, true))).toBe(text);
+    // Windows-1252: ö ß é and the curly quotes are one byte each.
+    const ansi: Record<string, number> = { "“": 0x93, "”": 0x94 };
+    expect(
+      await read([...text].map((char) => ansi[char] ?? char.charCodeAt(0))),
+    ).toBe(text);
+  });
+});
+
+test("formatting packed JSON changes white space only", () => {
+  const packed =
+    '{"id":12345678901234567890,"id":1.10,"s":"a: {b}, \\"c\\"","e":[],"n":[1,{"x":null}]}';
+  const formatted = formatJson(packed)!;
+  expect(formatted.split("\n").length).toBeGreaterThan(8);
+  expect(formatted.replace(/\n */g, "").replaceAll('": ', '":')).toBe(packed);
+  expect(formatJson('{"a":1}\n{"a":2}')).toBe('{\n  "a": 1\n}\n{\n  "a": 2\n}');
+  expect(formatJson("{// not json\n}")).toBeNull();
+  expect(formatJson('{"unfinished":')).toBeNull();
+  expect(formatJson('{"unfinished":', { cut: true })).not.toBeNull();
+});
+
 describe("parseCsv", () => {
   test("reads quotes, escaped quotes, delimiters and line breaks inside quotes", () => {
     const text =
@@ -231,17 +273,30 @@ describe("parseCsv", () => {
     expect(parseCsv("a\tb\n1\t2").rows[1]).toEqual(["1", "2"]);
     expect(parseCsv("a|b", { delimiter: "|" }).rows[0]).toEqual(["a", "b"]);
   });
+  test("takes the delimiter Excel names, and a semicolon file whose numbers have commas", () => {
+    expect(parseCsv("sep=|\r\na|b\r\n1;2|3").rows).toEqual([
+      ["a", "b"],
+      ["1;2", "3"],
+    ]);
+    expect(
+      parseCsv("Fixture;Price\nLamp, brass;1,50\nRail;2,75").rows[1],
+    ).toEqual(["Lamp, brass", "1,50"]);
+  });
   test("stops at maxRows and reports that more followed", () => {
     expect(parseCsv("h\n1\n2\n3\n", { maxRows: 2 })).toEqual({
       rows: [["h"], ["1"]],
       truncated: true,
     });
     expect(parseCsv("h\n1\n", { maxRows: 2 }).truncated).toBe(false);
+    // The start of a longer file, cut inside a quoted cell: half a row isn't a row.
+    expect(parseCsv('h,n\n1,"a\nb', { cut: true }).rows).toEqual([["h", "n"]]);
   });
 });
 
-test("a file that cannot be read says why, with Retry and Download, and Retry reads again", async () => {
-  const fetchSpy = vi.spyOn(window, "fetch");
+test("a file that did not load says why, and Try again reads it again", async () => {
+  const fetchSpy = vi
+    .spyOn(window, "fetch")
+    .mockImplementation(async () => new Response(null, { status: 503 }));
   onTestFinished(() => fetchSpy.mockRestore());
   const screen = await render(
     <Viewer
@@ -259,7 +314,7 @@ test("a file that cannot be read says why, with Retry and Download, and Retry re
   await expect.poll(kindShown).toBe("error");
   expect(
     document.querySelector('[data-slot="file-viewer-error"]')?.textContent,
-  ).toMatch(/Couldn.t load the preview: the file is no longer there\./);
+  ).toMatch(/This file didn.t load.*HTTP 503/);
   await expect
     .element(screen.getByRole("link", { name: "Download", exact: true }))
     .toHaveAttribute("href", "/download/gone");
@@ -351,6 +406,107 @@ test("a Word document loads mammoth only when it opens and shows its sanitised H
     document.querySelector('[data-slot="file-viewer-html"] script'),
   ).toBeNull();
   await expect.poll(kindShown).toBe("html");
+});
+
+/* ── Office files from the host's viewing copy ─────────────────────────────────────────────── */
+
+const SCHEDULE: FileViewerItem = {
+  id: "schedule",
+  name: "schedule.xlsx",
+  contentType:
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  viewSrc: "/view/schedule",
+  downloadHref: "/d/schedule",
+};
+
+/** Answers the viewing copy's addresses from a list, in turn, and records what was asked. */
+function serveCopy(answers: Record<string, unknown[]>) {
+  const asked: string[] = [];
+  const spy = vi.spyOn(window, "fetch").mockImplementation(async (input) => {
+    const url = new URL(String(input), location.href).pathname;
+    asked.push(url);
+    const left = answers[url];
+    const next = left && left.length > 1 ? left.shift() : left?.[0];
+    if (next === undefined) return new Response(null, { status: 404 });
+    return typeof next === "number"
+      ? new Response(null, { status: next })
+      : Response.json(next);
+  });
+  onTestFinished(() => spy.mockRestore());
+  return asked;
+}
+
+test("an Office file waits for its viewing copy, then shows it with each cell's formula", async () => {
+  mockPhone(false);
+  const asked = serveCopy({
+    "/view/schedule": [
+      { state: "preparing" },
+      {
+        state: "ready",
+        stem: "c1",
+        info: {
+          v: 1,
+          kind: "sheets",
+          active: 0,
+          hidden: 1,
+          sheets: [
+            {
+              id: "s1",
+              name: "Quote",
+              tab: null,
+              rows: 1,
+              columns: 2,
+              total: 1,
+              blocks: 1,
+            },
+          ],
+        },
+      },
+    ],
+    "/view/schedule/c1-s1.json": [
+      {
+        widths: [[2, 104]],
+        heights: [[1, 20]],
+        merges: [],
+        freeze: [0, 0],
+        gridlines: true,
+        rtl: false,
+        styles: [{}],
+        pictures: [],
+      },
+    ],
+    "/view/schedule/c1-s1-b1.json": [
+      { rows: [[0, [[1, "₹2,350.50", 1, "=A1*2"]]]], areas: [] },
+    ],
+  });
+  await render(<Viewer items={[SCHEDULE]} />);
+  const cell = page.getByRole("gridcell", { name: "₹2,350.50" });
+  await expect.element(cell).toBeVisible();
+  expect(asked.filter((url) => url === "/view/schedule")).toHaveLength(2);
+  await cell.click();
+  await expect
+    .poll(() => slotOf("file-viewer-cell")?.textContent)
+    .toContain("=A1*2");
+  // A hidden sheet is counted and named nowhere.
+  expect(slotOf("file-viewer-meta")?.textContent).toContain("1 hidden");
+});
+
+test("no viewing copy here: the built-in reading takes over; a closed file never does", async () => {
+  mockPhone(false);
+  const asked = serveCopy({
+    "/view/schedule": [{ state: "none" }],
+    "/view/closed": [403],
+  });
+  const src = "/src/schedule.xlsx";
+  const first = await render(<Viewer items={[{ ...SCHEDULE, src }]} />);
+  await expect.poll(() => asked.includes(src)).toBe(true);
+  await first.unmount();
+  asked.length = 0;
+  await render(
+    <Viewer items={[{ ...SCHEDULE, viewSrc: "/view/closed", src }]} />,
+  );
+  await expect.poll(kindShown).toBe("error");
+  expect(asked).toEqual(["/view/closed"]);
 });
 
 /* ── Rail, header slots and page mode (W1-DS3 item 2) ──────────────────────────────────────── */

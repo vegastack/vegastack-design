@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6743d8c73dde712fa40a807f9e7f201b8b8231d7fa351a43a33caccd1892ef46",
+  "contractSha256": "590033fbc24a17a0519ef023d227ed0ffe4c18c12864ec3d518ca3bfcf0938cd",
   "expectedCounts": {
-    "totalRegistryItems": 960,
-    "components": 347,
+    "totalRegistryItems": 963,
+    "components": 350,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -21,7 +21,6 @@
       "sourceFiles": [
         "packages/ui/registry/ui/accent-scope.tsx",
         "packages/ui/registry/ui/accent-picker.tsx",
-        "packages/ui/registry/ui/accent-preview.tsx",
         "packages/ui/registry/ui/accent-script.tsx"
       ],
       "docsSlug": "/docs/components/accent-scope",
@@ -1288,7 +1287,14 @@
       "sourceFiles": [
         "packages/ui/registry/ui/file-viewer-office.ts",
         "packages/ui/registry/ui/file-viewer-pdf.tsx",
-        "packages/ui/registry/ui/file-viewer.tsx"
+        "packages/ui/registry/ui/file-viewer.tsx",
+        "packages/ui/registry/ui/open-pdf.ts",
+        "packages/ui/registry/ui/file-viewer-find.tsx",
+        "packages/ui/registry/ui/file-viewer-code.tsx",
+        "packages/ui/registry/ui/file-viewer-stage.tsx",
+        "packages/ui/registry/ui/file-viewer-copy.tsx",
+        "packages/ui/registry/ui/file-viewer-slides.tsx",
+        "packages/ui/registry/ui/file-viewer-grid.tsx"
       ],
       "docsSlug": "/docs/components/file-viewer",
       "contractStatus": "reconciled"
@@ -3914,6 +3920,39 @@
         "packages/ui/registry/ui/signed-out-step-title.tsx"
       ],
       "docsSlug": "/docs/components/signed-out-frame",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "choice-chip",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/choice-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/choice-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "image-tile",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/image-tile.tsx"
+      ],
+      "docsSlug": "/docs/components/image-tile",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "theme-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/theme-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/theme-picker",
       "contractStatus": "reconciled"
     },
     {

@@ -1,0 +1,81 @@
+---
+title: Choice Chip
+description: A radio option drawn as a chip — one of a few short words in a form, the chosen one filled.
+audience: public
+registry: choice-chip
+status: stable
+since: 0.187.0
+a11y: radio group; each chip named by its words; arrows move
+preview: choiceChip
+---
+
+## Install
+
+<InstallSteps name="choice-chip" />
+
+## Usage
+
+```tsx
+import { ChoiceChip, ChoiceChipGroup } from "@/components/ui/choice-chip";
+
+<Field>
+  <FieldLabel>Category</FieldLabel>
+  <ChoiceChipGroup value={category} onValueChange={setCategory}>
+    <ChoiceChip value="broken">Something's broken</ChoiceChip>
+    <ChoiceChip value="idea">Idea</ChoiceChip>
+  </ChoiceChipGroup>
+</Field>;
+```
+
+Every option is in view and one is chosen: filled in the primary colour, `Toggle variant="solid"`'s
+own look, while the others are outlined. Chips wrap, and are 32px tall, 36 on a phone.
+
+<ComponentPreview name="choiceChip" file="components/preview/choice-chip.tsx" />
+
+## Scope
+
+- Owns: the chip's look and the wrapping row.
+- Does not own: the radio behaviour (`RadioGroup`).
+- Compose with: `Field`, whose label names the group.
+
+## Anatomy
+
+<Anatomy name="choice-chip" />
+
+## Examples
+
+### Disabled
+
+<ComponentPreview
+  name="choiceChipDisabled"
+  file="components/preview/choice-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/choice-chip.tsx"
+  name="ChoiceChipProps"
+/>
+
+`ChoiceChipGroup` takes `RadioGroup`'s props (`value`, `defaultValue`, `onValueChange`, `disabled`,
+`name`).
+
+## Accessibility
+
+- A radio group, named by its `Field`'s label, or by `aria-label` outside one. Each chip is a radio
+  named by its own words.
+
+| Key                                                 | Action                    |
+| --------------------------------------------------- | ------------------------- |
+| <kbd>Tab</kbd>                                      | Into and out of the group |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Move and choose           |
+
+<StatesTested name="choice-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Use choice chips for three to six options of a word or two that belong in view."
+  dont="Use them to switch a view or filter a list (ToggleGroup, ScopeTabs), or where each option needs a sentence (ChoiceCard)."
+/>

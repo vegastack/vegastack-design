@@ -28,6 +28,7 @@ import {
 import { DirectionProvider } from "@/components/ui/direction";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /*
@@ -355,6 +356,34 @@ export function collapsibleDisclosure(): ReactNode {
           <p className="text-sm">22 x Downlight 90 mm, 3000 K</p>
         </CollapsibleContent>
       </Collapsible>
+    </Wrapper>
+  );
+}
+
+/** Under a form's own switch row: the label and the chevron keep the row's edges. */
+export function collapsibleRow(): ReactNode {
+  return (
+    <Wrapper className="bg-background">
+      <div className="flex w-full max-w-sm flex-col gap-2">
+        <Field orientation="horizontal">
+          <FieldLabel htmlFor="collapsible-row-details">
+            Include technical details
+          </FieldLabel>
+          <Switch id="collapsible-row-details" defaultChecked />
+        </Field>
+        <Collapsible defaultOpen>
+          <CollapsibleTrigger variant="row">
+            What&apos;s included
+          </CollapsibleTrigger>
+          <CollapsibleContent
+            gap={2}
+            className="pt-1 text-sm text-muted-foreground"
+          >
+            <p>The app version and the page you were on</p>
+            <p>Your browser, screen, language and time zone</p>
+          </CollapsibleContent>
+        </Collapsible>
+      </div>
     </Wrapper>
   );
 }

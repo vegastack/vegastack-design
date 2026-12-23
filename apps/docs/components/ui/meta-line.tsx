@@ -1,4 +1,4 @@
-// @vegastack meta-line@0.188.0 sha256-ZaXFpEGyTEwIB9++lVqXkzYKYVBAGI+ITdvG3QXpoXI=
+// @vegastack meta-line@0.188.0 sha256-ud4uucqrSdEfKH/6CgoSUAynN+vX/9pz27W7djqZ4Ho=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -57,9 +57,20 @@ export function metaStatusInk(
     : STATE_INK[status.state ?? "muted"];
 }
 
+/** Props accepted by `MetaStatus`. */
+export interface MetaStatusProps
+  extends MetaLineStatus, Omit<React.ComponentProps<"span">, "children"> {
+  /**
+   * Let the words take the lines they need instead of ending in an ellipsis on one.
+   * @default false
+   */
+  wrap?: boolean;
+}
+
 /**
  * `MetaStatus` — a status said in words: an optional glyph, the word in its colour, and the reason
  * after a dot, on one truncating line. `MetaLine`'s `status` and `StatusChip variant="meta"` draw it.
+ * `wrap` lets a reason that has to be read whole take the lines it needs.
  *
  * @example
  * <MetaStatus state="needs" word="Needs you" reason="Should I hold the reply?" />
@@ -70,25 +81,33 @@ export function MetaStatus({
   reason,
   tone,
   icon,
+  wrap = false,
   className,
   ...props
-}: MetaLineStatus & Omit<React.ComponentProps<"span">, "children">) {
+}: MetaStatusProps) {
   return (
     <span
       data-slot="meta-status"
       data-state={state ?? "muted"}
       {...props}
       className={cn(
-        "flex h-5 min-w-0 items-center gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "flex min-w-0 gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        wrap ? "min-h-5 items-start" : "h-5 items-center",
         className,
       )}
     >
       {icon ? (
-        <span aria-hidden className="flex shrink-0 items-center">
+        // One line tall, so it stays level with the first line of a status that wraps.
+        <span aria-hidden className="flex h-5 shrink-0 items-center">
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 truncate leading-5">
+      <span
+        className={cn(
+          "min-w-0 leading-5",
+          wrap ? "text-pretty wrap-break-word" : "truncate",
+        )}
+      >
         <span className={cn("font-medium", metaStatusInk({ state, tone }))}>
           {word}
         </span>

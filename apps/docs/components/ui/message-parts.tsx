@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.188.0 sha256-AxVhaRS47TYGwZeLijYEpW5hCea7Aj5mzZzb52uZOno=
+// @vegastack message-parts@0.188.0 sha256-Hf/fsFFpTW4IMQUQg6H1ZeUGAnrLGPf1jT6wkFuGutw=
 
 "use client";
 
@@ -1904,8 +1904,20 @@ export interface ChatDataPart extends ChatPart {
   readonly data: unknown;
 }
 
+/** What a {@link ChatDataRenderer} is told about the turn around its part. */
+export interface ChatDataContext {
+  /**
+   * The turn's one progress line shows (or is about to), with the last `data-status`'s words: a
+   * card that reports the same progress leaves it to that line.
+   */
+  liveLine: boolean;
+}
+
 /** Draws one kind of data part (a plan, a request, a question, memory…). */
-export type ChatDataRenderer = (part: ChatDataPart) => React.ReactNode;
+export type ChatDataRenderer = (
+  part: ChatDataPart,
+  context: ChatDataContext,
+) => React.ReactNode;
 
 /** Props accepted by `MessageParts`. */
 export interface MessagePartsProps {
@@ -2042,6 +2054,23 @@ function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
   }
 }
 
+/** How long the model must have been thinking again before the live line comes back. */
+const THINKING_AGAIN_MS = 300;
+
+/** Whether `on` has held for `ms` without a break; false the moment it stops. */
+function useHeldFor(on: boolean, ms: number): boolean {
+  const [held, setHeld] = React.useState(false);
+  React.useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => setHeld(true), ms);
+    return () => {
+      clearTimeout(timer);
+      setHeld(false);
+    };
+  }, [on, ms]);
+  return on && held;
+}
+
 /**
  * One agent turn from its AI SDK parts: the task list, one live line (or its settled sentence) over
  * the work log, the Subagents block, the answer (never folded), files and the app's cards. At most
@@ -2095,12 +2124,35 @@ function MessageParts({
   }
   const open = manual ?? auto;
 
+  // With interleaved thinking the model can think again after some of its reply: the turn is live,
+  // its last text is done and nothing runs. Not while it waits on a person or a limit, and not once
+  // the turn itself says it's over: a host's stream closes a while after that (its own records still
+  // landing), so `live` alone would end every reply on "Thinking". The delay covers a host that
+  // sends no `turn.state`.
+  const lastText = parts.filter((part) => part.type === "text").at(-1) as
+    { state?: string } | undefined;
+  const thinkingAgain =
+    live &&
+    answerStarted &&
+    (turn.state ?? "running") === "running" &&
+    (turn.waitingOn ?? "model") === "model" &&
+    lastText?.state !== "streaming" &&
+    !parts.some(
+      (part) =>
+        isToolPart(part) &&
+        (isToolRunning(part) || part.state === "approval-requested"),
+    );
+  const thinkingHeld = useHeldFor(thinkingAgain, THINKING_AGAIN_MS);
+  const dataContext: ChatDataContext = {
+    liveLine: live && (!answerStarted || thinkingAgain),
+  };
+
   const taskList = parts.find((part) => part.type === "data-tasklist") as
     ChatDataPart | undefined;
   // The host may draw the task list itself (`renderData["data-tasklist"]`); otherwise its tasks are
   // the work log's steps.
   const taskListNode = taskList
-    ? (renderData?.["data-tasklist"]?.(taskList) ?? null)
+    ? (renderData?.["data-tasklist"]?.(taskList, dataContext) ?? null)
     : null;
   const logParts = taskListNode
     ? workParts
@@ -2108,7 +2160,7 @@ function MessageParts({
       ? [...workParts, taskList]
       : workParts;
   // The log is live while the turn works; once the answer starts it settles into its summary.
-  const showLive = live && !answerStarted;
+  const showLive = live && (!answerStarted || thinkingHeld);
   const liveLine = liveLineOf(parts);
   // The settled line fades in only when it replaces a live line, never on a history load.
   const [wasLive, setWasLive] = React.useState(showLive);
@@ -2163,7 +2215,7 @@ function MessageParts({
             // New blocks of prose fade in while the answer streams; code and tables appear as they
             // are, and nothing fades on a history load.
             streaming &&
-              "[&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:animate-in [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:duration-stream-word [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:fade-in-0",
+              "[&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:animate-in [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:duration-(--duration-stream-word) [&>:is(p,ul,ol,blockquote,h1,h2,h3,h4,h5,h6)]:fade-in-0",
             markdownProps?.className,
           )}
         >
@@ -2201,7 +2253,7 @@ function MessageParts({
     if (part.type.startsWith("data-")) {
       if (part.type === "data-status") return;
       const render = renderData?.[part.type as `data-${string}`];
-      const node = render?.(part as ChatDataPart);
+      const node = render?.(part as ChatDataPart, dataContext);
       if (node != null)
         body.push(<React.Fragment key={key}>{node}</React.Fragment>);
       return;
@@ -2227,7 +2279,7 @@ function MessageParts({
           parts={logParts}
           live={showLive}
           waiting={showLive && turn.waitingOn === "person" ? true : undefined}
-          label={liveLine.started ? liveLine.words : undefined}
+          label={liveLine.started || thinkingAgain ? liveLine.words : undefined}
           summary={summary}
           startedAt={Number.isFinite(startedAt) ? startedAt : undefined}
           workedMs={turn.workedMs}

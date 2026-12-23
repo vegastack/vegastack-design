@@ -152,6 +152,16 @@ Subagents line alone, which then carries the turn's summary); then the Subagents
 new prose fading in while it streams), files and the cards the app draws for data parts; last, an
 error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
 
+The live line steps aside while the answer streams. A model can think again after some of its reply:
+while the turn is live, its last text is done and no call runs, the line comes back ("Thinking", or
+the server's status) until the next text or step arrives. It stays away once `metadata.turn.state`
+says the turn is over, or `waitingOn` that a person or a limit holds it, even while your stream is
+still open: send both.
+
+A `renderData` card that reports progress too (a compaction, say) reads `liveLine` from its second
+argument: when it is true the live line shows the latest `data-status` words, so the card draws
+nothing.
+
 The reader setting decides how much work shows: **Summary** (the default) keeps the log closed;
 **Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
 the thinking notes and each call's input. A person's own toggle wins until the setting changes.
@@ -350,6 +360,15 @@ The default reader setting: one live line, the log closed.
 
 <ComponentPreview
   name="messagePartsTurnSummary"
+  file="components/preview/message-parts.tsx"
+/>
+
+#### Thinking again
+
+Part of the reply is written and the model is thinking again, so the live line is back above it.
+
+<ComponentPreview
+  name="messagePartsTurnThinkingAgain"
   file="components/preview/message-parts.tsx"
 />
 

@@ -9,6 +9,32 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.191.0] — December 22, 2026
+
+<!-- assembled from 1 changeset: c8073315d47f -->
+
+### 🔧 Changed components
+
+- `FileViewer` shows Word, PowerPoint and Excel files as they were made. Give an item `viewSrc`, the address of the viewing copy your server makes: documents read like PDFs, decks have a strip of slides, notes and Present, and spreadsheets keep their formats, colours, merged and frozen cells, conditional rules, charts and pictures, with each cell's formula above the grid. A file still being prepared shows its shape; one with a password, damaged or too large says so. CSVs open in the same grid, up to 100,000 rows. Every file gets Full screen (`F`), and the header says what the file holds, its size and the item's new `meta`. Without `viewSrc` nothing changes for an app beyond the header and the grid.
+  [`681fada`](https://github.com/VegaStack/vegastack-design/commit/681fada)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.190.0 → 0.191.0.
+
+## [0.190.0] — December 22, 2026
+
+<!-- assembled from 1 changeset: 82c2d7e4b7ac -->
+
+### 🔧 Changed components
+
+- `FileViewer` reads PDFs, code and CSVs properly. A PDF's words select, copy and are found (⌘/Ctrl+F), its links work, it rotates, pages of mixed sizes keep their own, and a locked one asks for its password. Code and text show line numbers, syntax colours, Wrap, Find and Copy; JSON saved on one line opens formatted, with a button for the original. Text files read in the encoding they were saved in (UTF-8, UTF-16, Windows-1252), and `parseCsv` takes Excel's `sep=;` line and finds `|`. A file that can't open says why with one main button: Try again when it can work, Download when only another app can help. Serve pdf.js's own files at `/vendor/pdfjs/<version>/` so scans and Chinese, Japanese and Korean text draw; an app that opens PDFs itself uses the new `openPdf`.
+  [`73ea6c2`](https://github.com/VegaStack/vegastack-design/commit/73ea6c2)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.189.0 → 0.190.0.
+
 ## [0.189.0] — December 22, 2026
 
 <!-- assembled from 2 changesets: dcc912df87b4 -->

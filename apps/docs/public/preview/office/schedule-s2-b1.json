@@ -1,0 +1,74 @@
+{
+  "rows": [
+    [
+      0,
+      [
+        [0, "Zone", 0],
+        [1, "Watts", 0]
+      ]
+    ],
+    [
+      1,
+      [
+        [0, "Reception", 0],
+        [
+          1,
+          "720",
+          1,
+          "=SUMPRODUCT((Schedule!A3:A10=\"Reception\")*Schedule!C3:C10*Schedule!D3:D10)"
+        ]
+      ]
+    ],
+    [
+      2,
+      [
+        [0, "Lift lobby", 0],
+        [
+          1,
+          "576",
+          1,
+          "=SUMPRODUCT((Schedule!A3:A10=\"Lift lobby\")*Schedule!C3:C10*Schedule!D3:D10)"
+        ]
+      ]
+    ],
+    [
+      3,
+      [
+        [0, "Canopy", 0],
+        [
+          1,
+          "150",
+          1,
+          "=SUMPRODUCT((Schedule!A3:A10=\"Canopy\")*Schedule!C3:C10*Schedule!D3:D10)"
+        ]
+      ]
+    ],
+    [
+      4,
+      [
+        [0, "Stairs", 0],
+        [
+          1,
+          "154",
+          1,
+          "=SUMPRODUCT((Schedule!A3:A10=\"Stairs\")*Schedule!C3:C10*Schedule!D3:D10)"
+        ]
+      ]
+    ],
+    [
+      5,
+      [
+        [0, "Lounge", 0],
+        [
+          1,
+          "344",
+          1,
+          "=SUMPRODUCT((Schedule!A3:A10=\"Lounge\")*Schedule!C3:C10*Schedule!D3:D10)"
+        ]
+      ]
+    ]
+  ],
+  "areas": [[0, 0, 0, 5, 1]],
+  "bars": [],
+  "icons": []
+}
