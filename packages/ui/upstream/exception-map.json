@@ -247,7 +247,19 @@
     "API-37": ["item"],
     "FRM-17": ["input"],
     "API-38": ["select", "combobox"],
-    "A11Y-24": ["button", "checkbox", "radio-group", "switch", "tabs"],
+    "A11Y-24": [
+      "button",
+      "checkbox",
+      "combobox",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "menubar",
+      "radio-group",
+      "select",
+      "switch",
+      "tabs"
+    ],
     "COL-24": [
       "attachment",
       "badge",

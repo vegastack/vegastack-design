@@ -10,6 +10,8 @@
 #     stands between header and footer, or a long description, scrolls; the rest keeps its size.
 #     `AlertDialogViewport` measures the phone's keyboard and the popup sits on it, and marks the
 #     popup `data-cramped` where a part that is cut off would show under 5rem: then all of it scrolls.
+#     It opens on the field it asks to fill in, else on Cancel, and by touch on the popup
+#     (`questionFocus`): upstream focuses its first control, whose hover card then opens over it.
 #   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)";
 #     amended 16-12-2026: "action last also when stacked"): `AlertDialogFooter` stacks `flex-col`
 #     below `sm` (upstream's `flex-col-reverse`), so Cancel sits above and the action last.
@@ -48,10 +50,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/alert-dialog.tsx b/alert-dialog.tsx
-index a3d2ec0..a7fc0d7 100644
+index a3d2ec0..c9e52d6 100644
 --- a/alert-dialog.tsx
 +++ b/alert-dialog.tsx
-@@ -1,25 +1,112 @@
+@@ -1,25 +1,117 @@
 -"use client"
 +"use client";
  
@@ -129,20 +131,25 @@ index a3d2ec0..a7fc0d7 100644
 +  return cramped;
 +}
 +
++/** What a person types in. A field that opens a list is none: focus may open it. */
++const TYPED =
++  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="submit"],[type="button"],[type="reset"],[type="image"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
++
 +/**
-+ * `questionFocus` — where a question opens: its first field or button, or by touch the popup itself,
-+ * so no keyboard comes up and nothing lights up. One that scrolls as a whole opens on the popup too,
-+ * at its title. For a popup of your own (`alertDialogSheet`).
++ * `questionFocus` — where a question opens: the field it asks to fill in, else Cancel, else the popup
++ * itself. Never on what else it shows, which may open something on focus: a name in it has a card. By
++ * touch it is the popup, so no keyboard comes up and nothing lights up. One that scrolls as a whole
++ * opens on the popup too, at its title. For a popup of your own (`alertDialogSheet`).
 + *
 + * @example
 + * <AlertDialogPrimitive.Popup initialFocus={(openedBy) => questionFocus(popup.current, openedBy)} />
 + */
 +function questionFocus(popup: HTMLElement | null, openedBy: string) {
 +  if (!popup) return true;
-+  // A part that scrolls is a tab stop, and no place to open on.
-+  return openedBy === "touch" || fitQuestion(popup)
-+    ? popup
-+    : firstFocusTarget(popup, `${SCROLLERS}[tabindex="0"]`);
++  if (openedBy === "touch" || fitQuestion(popup)) return popup;
++  const wayOut = '[data-slot$="-cancel"]';
++  const field = firstFocusTarget(popup, wayOut, TYPED);
++  return field === popup ? firstFocusTarget(popup, SCROLLERS, wayOut) : field;
 +}
  
  function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -174,7 +181,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogOverlay({
-@@ -28,37 +115,249 @@ function AlertDialogOverlay({
+@@ -28,37 +120,249 @@ function AlertDialogOverlay({
  }: AlertDialogPrimitive.Backdrop.Props) {
    return (
      <AlertDialogPrimitive.Backdrop
@@ -437,7 +444,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogHeader({
-@@ -69,12 +368,51 @@ function AlertDialogHeader({
+@@ -69,12 +373,51 @@ function AlertDialogHeader({
      <div
        data-slot="alert-dialog-header"
        className={cn(
@@ -492,7 +499,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogFooter({
-@@ -85,12 +423,13 @@ function AlertDialogFooter({
+@@ -85,12 +428,13 @@ function AlertDialogFooter({
      <div
        data-slot="alert-dialog-footer"
        className={cn(
@@ -509,7 +516,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogMedia({
-@@ -101,12 +440,12 @@ function AlertDialogMedia({
+@@ -101,12 +445,12 @@ function AlertDialogMedia({
      <div
        data-slot="alert-dialog-media"
        className={cn(
@@ -525,7 +532,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogTitle({
-@@ -118,27 +457,37 @@ function AlertDialogTitle({
+@@ -118,27 +462,37 @@ function AlertDialogTitle({
        data-slot="alert-dialog-title"
        className={cn(
          "font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
@@ -567,7 +574,7 @@ index a3d2ec0..a7fc0d7 100644
  }
  
  function AlertDialogAction({
-@@ -151,12 +500,12 @@ function AlertDialogAction({
+@@ -151,12 +505,12 @@ function AlertDialogAction({
        className={cn(className)}
        {...props}
      />
@@ -582,7 +589,7 @@ index a3d2ec0..a7fc0d7 100644
    size = "default",
    ...props
  }: AlertDialogPrimitive.Close.Props &
-@@ -168,20 +517,25 @@ function AlertDialogCancel({
+@@ -168,20 +522,25 @@ function AlertDialogCancel({
        render={<Button variant={variant} size={size} />}
        {...props}
      />

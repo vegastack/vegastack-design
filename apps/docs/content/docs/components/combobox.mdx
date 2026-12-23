@@ -361,6 +361,7 @@ Upstream's file plus `packages/ui/upstream/patches/combobox.patch`. Every hunk:
   polite status region for an asynchronously loaded list. It carries `data-slot="combobox-status"`,
   is `sr-only` unless `visible`, and is never hidden with `display: none`, so it stays mounted as a
   sibling of `ComboboxList` and only its children change.
+- **A11Y-24** — every row is at least 44px tall with 17px text on a touch pointer, whatever the width; a mouse keeps 28px. Rewritten 23-12-2026 (coordinator, from the design file).
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header the three-copy model
   needs; no decision of its own.

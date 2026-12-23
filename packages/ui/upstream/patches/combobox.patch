@@ -1,6 +1,8 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, FOC-18, COL-34, OVL-19
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, FOC-18, COL-34, OVL-19, A11Y-24
 # hunks:
+#   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
+#     pointer every row wears `touch-row`; the ✓ and the label move in with it. A mouse's row is as it was.
 #   API-34 (amended 22-12-2026, live review M6): `ComboboxInput` and `ComboboxChipsInput` keep Escape on
 #     a closed list from Base UI, which would clear the value (every chip) and stop the key: the value
 #     stays and the dialog around the field hears it. Open, Escape closes the list as before.
@@ -132,7 +134,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/combobox.tsx b/combobox.tsx
-index 39e776a..77d5404 100644
+index 39e776a..f2b5d03 100644
 --- a/combobox.tsx
 +++ b/combobox.tsx
 @@ -1,22 +1,29 @@
@@ -444,7 +446,7 @@ index 39e776a..77d5404 100644
 +        data-slot="combobox-item"
 +        aria-describedby={description.id || undefined}
 +        className={cn(
-+          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
++          "relative flex w-full items-center gap-2 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none data-highlighted:bg-state-hover data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:[&:not([data-icon-tone],[data-icon-tone]_*,[data-slot=item-description],[data-slot=item-description]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
 +          className,
 +        )}
 +        {...props}
@@ -456,10 +458,10 @@ index 39e776a..77d5404 100644
 +        {children}
 +        <ComboboxPrimitive.ItemIndicator
 +          render={
-+            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
++            <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center pointer-coarse:end-3" />
 +          }
 +        >
-+          <CheckIcon className="pointer-events-none" />
++          <CheckIcon className="pointer-events-none size-4" />
 +        </ComboboxPrimitive.ItemIndicator>
 +      </ComboboxPrimitive.Item>
 +    </ItemDescriptionContext.Provider>
@@ -476,8 +478,15 @@ index 39e776a..77d5404 100644
  }
  
  function ComboboxLabel({
-@@ -177,13 +321,13 @@ function ComboboxLabel({
-       className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
+@@ -174,16 +318,19 @@ function ComboboxLabel({
+   return (
+     <ComboboxPrimitive.GroupLabel
+       data-slot="combobox-label"
+-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
++      className={cn(
++        "px-2 py-1.5 text-xs text-muted-foreground pointer-coarse:px-3 pointer-coarse:text-small",
++        className,
++      )}
        {...props}
      />
 -  )
@@ -492,7 +501,7 @@ index 39e776a..77d5404 100644
  }
  
  function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-@@ -191,12 +335,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+@@ -191,12 +338,32 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
      <ComboboxPrimitive.Empty
        data-slot="combobox-empty"
        className={cn(
@@ -528,7 +537,7 @@ index 39e776a..77d5404 100644
  }
  
  function ComboboxSeparator({
-@@ -206,27 +370,47 @@ function ComboboxSeparator({
+@@ -206,27 +373,47 @@ function ComboboxSeparator({
    return (
      <ComboboxPrimitive.Separator
        data-slot="combobox-separator"
@@ -583,7 +592,7 @@ index 39e776a..77d5404 100644
  }
  
  function ComboboxChip({
-@@ -235,21 +419,28 @@ function ComboboxChip({
+@@ -235,21 +422,28 @@ function ComboboxChip({
    showRemove = true,
    ...props
  }: ComboboxPrimitive.Chip.Props & {
@@ -616,7 +625,7 @@ index 39e776a..77d5404 100644
            className="-ms-1 opacity-50 hover:opacity-100"
            data-slot="combobox-chip-remove"
          >
-@@ -257,24 +448,29 @@ function ComboboxChip({
+@@ -257,24 +451,29 @@ function ComboboxChip({
          </ComboboxPrimitive.ChipRemove>
        )}
      </ComboboxPrimitive.Chip>
@@ -650,7 +659,7 @@ index 39e776a..77d5404 100644
  }
  
  export {
-@@ -287,6 +483,7 @@ export {
+@@ -287,6 +486,7 @@ export {
    ComboboxLabel,
    ComboboxCollection,
    ComboboxEmpty,
@@ -658,7 +667,7 @@ index 39e776a..77d5404 100644
    ComboboxSeparator,
    ComboboxChips,
    ComboboxChip,
-@@ -294,4 +491,4 @@ export {
+@@ -294,4 +494,4 @@ export {
    ComboboxTrigger,
    ComboboxValue,
    useComboboxAnchor,

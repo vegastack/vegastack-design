@@ -3176,6 +3176,9 @@ A11Y-26 · FRM-4 · FRM-15`
   `pointer-coarse:` `::after` hit area, inset per size from the padding box, so nothing moves
   visually. It never grows into an interactive neighbour — beside a sibling control that side stays
   flush — so a dense row never overlaps; the geometry lane probes every pixel of a 2px-gap row.
+  A row of a menu, a select, a combobox or a command list is drawn at least 44px tall instead, with 17px text (the
+  `touch-row` utility; the design file's phone menu, coordinator, 2026-12-23): by the pointer, never
+  the width. A mouse keeps its 28px.
 - **A11Y-26** (coordinator ruling, 2026-12-15) — a disabled or booked calendar day carries
   `aria-disabled`, so it is announced as unavailable and its dimmed digits are an inactive
   control's, not body text under the contrast floor.

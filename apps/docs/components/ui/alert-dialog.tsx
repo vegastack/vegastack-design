@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.194.0 sha256-I7Xj94JAOV1lpDGY5VA5a5QUjSU+wtDtipD9pnvW7+o=
+// @vegastack alert-dialog@0.194.0 sha256-J0Yut4Eabex/JQ+jAen72wRpea7u7SQDTPmSaZS3aVc=
 
 "use client";
 
@@ -72,20 +72,25 @@ function fitQuestion(popup: HTMLElement) {
   return cramped;
 }
 
+/** What a person types in. A field that opens a list is none: focus may open it. */
+const TYPED =
+  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="submit"],[type="button"],[type="reset"],[type="image"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
+
 /**
- * `questionFocus` — where a question opens: its first field or button, or by touch the popup itself,
- * so no keyboard comes up and nothing lights up. One that scrolls as a whole opens on the popup too,
- * at its title. For a popup of your own (`alertDialogSheet`).
+ * `questionFocus` — where a question opens: the field it asks to fill in, else Cancel, else the popup
+ * itself. Never on what else it shows, which may open something on focus: a name in it has a card. By
+ * touch it is the popup, so no keyboard comes up and nothing lights up. One that scrolls as a whole
+ * opens on the popup too, at its title. For a popup of your own (`alertDialogSheet`).
  *
  * @example
  * <AlertDialogPrimitive.Popup initialFocus={(openedBy) => questionFocus(popup.current, openedBy)} />
  */
 function questionFocus(popup: HTMLElement | null, openedBy: string) {
   if (!popup) return true;
-  // A part that scrolls is a tab stop, and no place to open on.
-  return openedBy === "touch" || fitQuestion(popup)
-    ? popup
-    : firstFocusTarget(popup, `${SCROLLERS}[tabindex="0"]`);
+  if (openedBy === "touch" || fitQuestion(popup)) return popup;
+  const wayOut = '[data-slot$="-cancel"]';
+  const field = firstFocusTarget(popup, wayOut, TYPED);
+  return field === popup ? firstFocusTarget(popup, SCROLLERS, wayOut) : field;
 }
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {

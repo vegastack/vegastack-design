@@ -38,7 +38,8 @@ another part. A missing variant is a design-system change, not an app override.
   and tiles follow the field's curve through `corner-scope` (BRD-9); elsewhere chips keep
   their small corner.
 - Every control gets a 44 × 44 hit area on a coarse pointer through `hit-slop` (A11Y-2, A11Y-24); the
-  visible size stays compact. Never enlarge a visible control to reach 44.
+  visible size stays compact. Never enlarge a visible control to reach 44. Menu, select and combobox
+  rows are drawn 44 tall on touch by the parts; add nothing.
 
 **Rows, lists and tables**
 

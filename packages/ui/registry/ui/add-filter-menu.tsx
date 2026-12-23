@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.192.0 sha256-TSpTmgbUEPJAWo4l6/UiW8NmxEF8PqAhT6Qr5mb+Cog=
+// @vegastack add-filter-menu@0.192.0 sha256-ktu03WrRn6Swzpy7VqcRBtGx7G6DIMjeMQqpR9EjLbQ=
 
 "use client";
 
@@ -529,11 +529,11 @@ export function AddFilterMenu({
                 data-highlighted={index === active ? "" : undefined}
                 onPointerMove={() => setActive(index)}
                 onClick={() => choose(option)}
-                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover"
+                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row"
               >
                 <Sparkles
                   aria-hidden
-                  className="size-4 shrink-0 text-muted-foreground"
+                  className="size-4 shrink-0 text-muted-foreground pointer-coarse:size-5"
                 />
                 <span className="min-w-0 truncate">
                   {pending ? labels.working : labels.withAi(text)}
@@ -549,14 +549,14 @@ export function AddFilterMenu({
                 data-highlighted={index === active ? "" : undefined}
                 onPointerMove={() => setActive(index)}
                 onClick={() => choose(option)}
-                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+                className="flex h-7 min-w-0 cursor-default items-center gap-1.5 rounded-item px-2 text-sm data-highlighted:bg-state-hover pointer-coarse:touch-row [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
               >
                 {option.field.icon}
                 <span className="min-w-0 flex-1 truncate">
                   {option.field.label}
                 </span>
                 {option.field.editor != null ? (
-                  <ChevronRight aria-hidden />
+                  <ChevronRight aria-hidden className="size-4" />
                 ) : null}
               </div>
             ),
@@ -581,11 +581,11 @@ export function AddFilterMenu({
             <Button
               variant="ghost"
               data-slot="add-filter-menu-advanced"
-              className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-2 text-sm font-normal [&_svg]:text-muted-foreground"
+              className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-2 text-sm font-normal pointer-coarse:touch-row [&_svg]:text-muted-foreground"
               onClick={() => setPage(ADVANCED)}
             >
               <span className="min-w-0 truncate">{labels.advanced}</span>
-              <ChevronRight aria-hidden />
+              <ChevronRight aria-hidden className="size-4" />
             </Button>
           </>
         ) : null}

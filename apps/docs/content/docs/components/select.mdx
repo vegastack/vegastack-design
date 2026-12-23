@@ -265,6 +265,7 @@ focus-visible:ring-3 focus-visible:ring-ring/50` is removed outright, `outline-n
   `min-h-*` and the value wraps (`whitespace-normal wrap-anywhere`). `SelectContent` takes `wrap`
   too, and under it `SelectItem`'s text drops `whitespace-nowrap` and `shrink-0`
   ([Long values](#long-values)). MK, 2026-10-13.
+- **A11Y-24** — every row is at least 44px tall with 17px text on a touch pointer, and the list is as wide as its longest row where the trigger is narrower; a mouse keeps 28px and the trigger's width. Rewritten 23-12-2026 (coordinator, from the design file).
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **API-38** — `SelectContent` takes `loading`, `error` and `onRetry`: a status row after the list —
   a spinner, or the failure with Try again. MK, 2026-10-26.

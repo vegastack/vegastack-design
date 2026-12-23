@@ -228,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.194.0",
-        "integrity": "sha256-I7Xj94JAOV1lpDGY5VA5a5QUjSU+wtDtipD9pnvW7+o="
+        "integrity": "sha256-J0Yut4Eabex/JQ+jAen72wRpea7u7SQDTPmSaZS3aVc="
       }
     },
     {
@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.195.0",
-        "integrity": "sha256-wH84zNVuLvjk3cxuaf44aOI+MsUXBvyJ9OwlIR7n06A="
+        "integrity": "sha256-26yGJllEuAznQc2oihyc3DRzdaJdlUgUl5ZJ7c5zlMQ="
       }
     },
     {
@@ -1092,7 +1092,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.195.0",
-        "integrity": "sha256-pCNKZgHLehP0pIl5czLRE8fbZQBgh0kTdB0aYMk1un8="
+        "integrity": "sha256-KM0Zj9An0a5ytZ1q/8IiagT/s1+Oy1VgndtuXydCKIc="
       }
     },
     {
@@ -2120,7 +2120,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.192.0",
-        "integrity": "sha256-Kd5H/DfhEthWf5zmSczHCxiCfRIQJe/pRnI6YUqXnz4="
+        "integrity": "sha256-2nj/APiTF7MQ3o4yBU+ntpZBfxG073x8amfKa7qazv4="
       }
     },
     {
@@ -2158,7 +2158,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.192.0",
-        "integrity": "sha256-KioFLmdYJsHMC4MzdFSINIA776ktiUKA5YSDAuNEVkQ="
+        "integrity": "sha256-3Fw7LMkB5Y70vghTLA5w1vU19BHAumQ8HuA5XtbKVnU="
       }
     },
     {
@@ -2191,7 +2191,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.194.0",
-        "integrity": "sha256-g/dXB7uk7LxqoKwS/xaPxnbujOqCJrT7qqyTinDBa7M="
+        "integrity": "sha256-jlreLDnQEpLUH/n0xMxiNjxvs2v04p5jQTzbtiYbOhE="
       }
     },
     {
@@ -2333,7 +2333,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.195.0",
-        "integrity": "sha256-jZyZffekSAHbKMbYcN3eB9HeHpgTD9g9+Rs28ZqW6TU="
+        "integrity": "sha256-L2cLhOy+i5/OzXnWPLgFiR9zJdMBynyPY052UVoWcQU="
       }
     },
     {
@@ -2771,7 +2771,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.192.0",
-        "integrity": "sha256-TSpTmgbUEPJAWo4l6/UiW8NmxEF8PqAhT6Qr5mb+Cog="
+        "integrity": "sha256-ktu03WrRn6Swzpy7VqcRBtGx7G6DIMjeMQqpR9EjLbQ="
       }
     },
     {
@@ -3997,7 +3997,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.194.0",
-        "integrity": "sha256-eQpEGsrlzbD7i4sEqt5I+T8mXLNN7cv7RS4TDWIRWfU="
+        "integrity": "sha256-DZXbQHWkXpitMc461RTcJHZuCbRwXOZTNgL8I7EkuO0="
       }
     },
     {
@@ -18176,7 +18176,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.194.0",
-        "integrity": "sha256-oH41Oq+wFFt2pLttGXRF6qAWhEtX1Ny+9yZtwu4ZVNo="
+        "integrity": "sha256-QFYKDiMpMl4CtdzAe0InnMdEAB/kbA1pZPQya0Wd2D8="
       }
     },
     {
@@ -19249,7 +19249,7 @@
         "whenToUse": "Choose or show the access level of one person, team or group on a sharing or membership row.",
         "whenNotToUse": "A form field choosing a value (Select), or a row's general actions (DropdownMenu or RowActionMenu).",
         "version": "0.192.0",
-        "integrity": "sha256-FGnB+ajvgZw5iJANsNQKMkiwjXbm/ymNeV+SnOSyDaY="
+        "integrity": "sha256-2TXi5ic0eRzLLsoSZqawRF0ho/IovHlcldm1tYpi6+o="
       }
     },
     {
@@ -19271,7 +19271,8 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/use-modal-inert"
       ],
       "files": [
         {
@@ -19284,7 +19285,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.192.0",
-        "integrity": "sha256-YG9+U/9yGc3VgTEeGz8/97tKNAQccY3wObxuT5b+fmY="
+        "integrity": "sha256-SySEhQ8Rr5eI05TRIJAOrweOjql1mKmVzxdBrNcD8x0="
       }
     },
     {
@@ -19960,7 +19961,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.192.0",
-        "integrity": "sha256-k5sSxF7nrOhdeqq6tJsYAsQ8dyn4F4tjVHtcLeFXYIg="
+        "integrity": "sha256-8QTb2KbhIiBFF5qs4pdsctmqOwwleP/mHRVJZbqTUaM="
       }
     },
     {
@@ -20058,7 +20059,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.192.0",
-        "integrity": "sha256-1oidI6c3Zfz9qswbpCJbGCXPFRyOB964b2YWDq+D/0c="
+        "integrity": "sha256-bqHbeBHepjRNYwivPDJJH7NHVHxbMGCltrgDntbA5ZI="
       }
     },
     {
@@ -22514,7 +22515,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.194.1",
-        "integrity": "sha256-uvdQRvAi/aARhVbMNbKMa1FvYCBM5ruBVZJs3okQ6y8="
+        "integrity": "sha256-S/4+l3x9+ShAZat6KS00wIw4pRGN6DtNwwRTi9Chfwg="
       }
     },
     {
@@ -23504,7 +23505,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.195.0",
-        "integrity": "sha256-Un4TNdHSsMl0SCOIi4t7q8mxkrheNXl1OfliHDfzDtU="
+        "integrity": "sha256-4kjPITsbdRPRo0IZUqojSQuaQ9lO5sKsMWXS8mJUCfs="
       }
     },
     {

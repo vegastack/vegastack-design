@@ -32,7 +32,13 @@ import { ReplyRow } from "@/components/ui/message-parts";
 
 <ThreadDayDivider date={day} />
 <ThreadMessage side="other" author={priya} text={message.text} time="1:58 PM" />
-<ThreadMessage text={mine.text} time="2:02 PM" onEdit={edit} />
+<ThreadMessage
+  text={mine.text}
+  time="2:02 PM"
+  onEdit={edit}
+  actions={<ReactionAdd onSelect={react} />}
+  reactions={<Reactions reactions={mine.reactions} onToggle={react} showAdd={false} />}
+/>
 <ReplyRow text={reply.text} onRetry={retry} onRate={rate} onQuote={quote} onReact={react} />
 ```
 
@@ -45,7 +51,11 @@ is padded 16 × 10 with 20 px corners and at most 82% wide. A long message clamp
 the agent works is a transparent bubble with a hairline and "Read at its next step · Take back".
 The actions are the replies' own [`ReplyRow`](/docs/components/message-parts): your own show the time,
 Copy and Edit 6 under the bubble on hover, the last glyph flush with its edge, inside the turn gap;
-others' show Copy. They show for their own message alone, inside an agent's answer too. Put the thread's items in a `thread-rhythm` list: each says what
+others' show Copy. They show for their own message alone, inside an agent's answer too. On a touch
+screen the row is always in view and takes its room.
+`actions` puts more in that row, after Copy and Edit, and `reactions` shows the pills: with a mouse
+beside the row at the bubble's edge, on touch under it, clear of its 44px targets. With either, the row
+keeps its room for a mouse too, so give it no second row of your own. Put the thread's items in a `thread-rhythm` list: each says what
 it is (`data-turn`) and the list spaces the turns (40 between turns, 8 between your messages, 14
 between the agent's, 16 under a `DayLine`). An agent's reply is plain full-width text with
 one `ReplyRow` under its last message: Copy · Try again · 👍 · 👎

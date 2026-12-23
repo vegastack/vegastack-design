@@ -1,4 +1,4 @@
-// @vegastack permission-menu@0.192.0 sha256-FGnB+ajvgZw5iJANsNQKMkiwjXbm/ymNeV+SnOSyDaY=
+// @vegastack permission-menu@0.192.0 sha256-2TXi5ic0eRzLLsoSZqawRF0ho/IovHlcldm1tYpi6+o=
 
 import * as React from "react";
 import { ChevronDownIcon, LockIcon } from "lucide-react";
@@ -273,7 +273,7 @@ export function PermissionMenu<Value extends string = string>({
             <DropdownMenuItem
               data-permission-menu-reset=""
               // Room for the levels' check column, so the reset's text lines up with theirs.
-              className="pe-8"
+              className="pe-8 pointer-coarse:pe-10"
               onClick={onReset}
             >
               {resetDescription ? (

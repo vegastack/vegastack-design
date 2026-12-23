@@ -184,8 +184,8 @@ through its pull; never keep the old name as an alias.
   `AppName` is "App" + the web name in the phone's `lib/ds`; `verify-component-contracts` checks it
   and `contract.g.dart` is generated from it. Changing the variants, sizes, states or copy keys of a
   part with a phone twin changes the phone contract: say so in the PR.
-- **Hit areas and insets.** `hit-slop` on every control (A11Y-24); rows and row fills wear
-  `row-surface` (LAY-20); nested corners use `corner-scope` (BRD-9).
+- **Hit areas and insets.** `hit-slop` on every control; `touch-row` on menu and option rows
+  (A11Y-24); row fills wear `row-surface` (LAY-20); nested corners use `corner-scope` (BRD-9).
 
 ## 4. API canon
 

@@ -344,6 +344,7 @@ describe("path classification", () => {
     const result = plan(change("packages/design-tokens/src/base.css"));
     expect(result.broadImpactGroups).toEqual(["tokens"]);
     expect(result.crossCuttingTestFiles).toEqual([
+      "packages/ui/test/touch-targets.browser.test.tsx",
       "packages/ui/test/touch-text.browser.test.tsx",
     ]);
     expect(result.broadImpactWarning).toMatch(/manual full-component suite/);

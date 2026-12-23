@@ -1,4 +1,4 @@
-// @vegastack reactions@0.195.0 sha256-pCNKZgHLehP0pIl5czLRE8fbZQBgh0kTdB0aYMk1un8=
+// @vegastack reactions@0.195.0 sha256-KM0Zj9An0a5ytZ1q/8IiagT/s1+Oy1VgndtuXydCKIc=
 
 "use client";
 
@@ -284,7 +284,12 @@ export function Reactions({
       role="group"
       aria-label="Reactions"
       data-slot="reactions"
-      className={cn("flex flex-wrap items-center gap-1", className)}
+      className={cn(
+        // Under a finger a pill is hit up to 11px above and below it: lines that wrap
+        // stand 22px apart, so two areas meet and never overlap.
+        "flex flex-wrap items-center gap-1 pointer-coarse:gap-y-5.5",
+        className,
+      )}
     >
       {shown.map((reaction) => (
         <ReactionPill

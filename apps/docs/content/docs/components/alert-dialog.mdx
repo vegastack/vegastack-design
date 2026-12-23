@@ -179,8 +179,10 @@ The root takes no `modal` prop: Base UI's AlertDialog omits it, so an alert dial
 
 - Renders Base UI's AlertDialog: the popup is `role="alertdialog"` with `aria-modal`, named by
   `AlertDialogTitle` through `aria-labelledby` and described by `AlertDialogDescription` through
-  `aria-describedby`. Focus moves into the popup and returns to the trigger on close.
-- It opens on its first field or button. A text that scrolls is a tab stop, so a keyboard reads it to
+  `aria-describedby`. Focus opens on the field it asks
+  to fill in, else on Cancel (by touch, on the question itself), so a name in it never opens its card,
+  and returns to the trigger on close.
+- A text that scrolls is a tab stop, so a keyboard reads it to
   the end.
 - Dismissal is deliberate: clicking the backdrop does not close an alert dialog. <kbd>Esc</kbd>
   still does, and it is treated as a cancel, so give it a real `AlertDialogCancel` to land on.

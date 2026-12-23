@@ -247,6 +247,7 @@ force-mounted, so cmdk leaves them out of the filter, the ranking and the result
 
 Upstream's file plus `packages/ui/upstream/patches/command.patch`. Every hunk:
 
+- **A11Y-24** — every row is at least 44px tall with 17px text on a touch pointer, whatever the width; a mouse keeps 32px. Rewritten 23-12-2026 (coordinator, from the design file).
 - **A11Y-2** — `CommandInput` gains `min-h-6`. cmdk's input carries no height of its own, so it
   measures its line box — 20px inside the 32px `InputGroup`, under the 24px target floor. Its focus
   affordance needed the matching half in `input-group`: upstream names this slot `command-input`,

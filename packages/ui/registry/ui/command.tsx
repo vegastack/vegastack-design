@@ -1,4 +1,4 @@
-// @vegastack command@0.192.0 sha256-KioFLmdYJsHMC4MzdFSINIA776ktiUKA5YSDAuNEVkQ=
+// @vegastack command@0.192.0 sha256-3Fw7LMkB5Y70vghTLA5w1vU19BHAumQ8HuA5XtbKVnU=
 
 "use client";
 
@@ -711,7 +711,7 @@ function CommandItem({
       keywords={keywords}
       aria-describedby={description.id || undefined}
       className={cn(
-        "group/command-item relative flex items-center gap-2 rounded-item px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-state-hover data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-selected:**:[svg:not([data-icon-tone])]:text-foreground",
+        "group/command-item relative flex items-center gap-2 rounded-item px-2 py-1.5 text-sm pointer-coarse:touch-row outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-state-hover data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground data-selected:**:[svg:not([data-icon-tone])]:text-foreground",
         className,
       )}
       {...props}
@@ -723,7 +723,7 @@ function CommandItem({
           checkable list) without a shortcut keeps it, so a plain row's trailing text reaches the row's end. */}
       <CheckIcon
         data-slot="command-item-check"
-        className="ms-auto hidden opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
+        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
       />
     </CommandPrimitive.Item>
   );
