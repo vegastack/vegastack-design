@@ -20059,7 +20059,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.196.0",
-        "integrity": "sha256-TAup2UJ7srznPR667XVb5feCxzXJV5sPx+aUXEE3b40="
+        "integrity": "sha256-M248rmVDHE9522vVMUeyWON61KNLXkgxC+SDIXM+3rw="
       }
     },
     {
@@ -21523,7 +21523,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.196.0",
-        "integrity": "sha256-PwJmUF14E4+ayWn0sJtMXucsUKDoP4xI2kJCaEwI3eI="
+        "integrity": "sha256-ZdXDcVGsVCKwuzwbWKYJZGj1eSNsqYnZrY88GIQGpRs="
       }
     },
     {
@@ -23011,7 +23011,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.196.0",
-        "integrity": "sha256-njAiYW1ic48sZGXkXD9hrJ4Y0+jKjPhZztNWlNZAEaI="
+        "integrity": "sha256-qN9cBGMZyLWB01dTIpxBk84/OQHBBYk1QKziBUzRqQ0="
       }
     },
     {
