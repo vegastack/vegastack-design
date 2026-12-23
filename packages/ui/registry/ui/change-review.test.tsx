@@ -697,3 +697,71 @@ test("with `maxHeight` the rows scroll under the tabs, and still arrive a page a
     })
     .toBe(120);
 });
+
+test.each([0, 1, 2, 3, 4, 5])("probe %s", async (run) => {
+  const rows = Array.from({ length: 120 }, (_, n) => ({
+    id: `v${n}`,
+    title: `Version ${n}`,
+  }));
+  const screen = await render(
+    <ChangeReview
+      ref={styled}
+      maxHeight="12rem"
+      tabs={[tab("new", "New", rows), tab("same", "Unchanged", rows)]}
+    />,
+  );
+  const region = screen.getByRole("region", { name: "New" }).element();
+  const t0 = performance.now();
+  const at = () => Math.round(performance.now() - t0);
+  const log: string[] = [];
+  let frames = 0;
+  let live = true;
+  const tick = () => {
+    frames++;
+    if (live) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const tail = region.querySelector('[data-slot="load-more"]');
+  log.push(
+    `tail=${tail?.outerHTML.slice(0, 200)} overflow=${getComputedStyle(region).overflowY} client=${region.clientHeight} scroll=${region.scrollHeight} hidden=${document.hidden} win=${innerWidth}x${innerHeight}`,
+  );
+  const watch = (name: string, root: Element | null, rootMargin: string) => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) =>
+          log.push(
+            `${name}@${at()}:${e.isIntersecting} top=${Math.round(e.boundingClientRect.top)} root=${Math.round(e.rootBounds?.top ?? -1)}-${Math.round(e.rootBounds?.bottom ?? -1)}`,
+          ),
+        ),
+      { root, rootMargin },
+    );
+    if (tail) io.observe(tail);
+    return io;
+  };
+  const all = [
+    watch("own", region, "0px 0px 320px 0px"),
+    watch("plain", region, "0px"),
+    watch("view", null, "0px"),
+  ];
+  let last = 0;
+  const once = run % 2 === 1;
+  let scrolled = false;
+  while (at() < 6000) {
+    if (!once || !scrolled) region.scrollTop = region.scrollHeight;
+    scrolled = true;
+    const n = region.querySelectorAll('[data-slot="change-review-row"]').length;
+    if (n !== last) {
+      last = n;
+      log.push(`rows=${n}@${at()} frames=${frames} top=${region.scrollTop}`);
+      scrolled = false;
+    }
+    if (n === 120) break;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  live = false;
+  all.forEach((io) => io.disconnect());
+  console.log(
+    `PROBE ${run} end=${at()} frames=${frames} rows=${last}\n  ` +
+      log.join("\n  "),
+  );
+});
