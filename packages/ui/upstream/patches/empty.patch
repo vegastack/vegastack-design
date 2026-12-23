@@ -8,6 +8,9 @@
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-29: `Empty` takes `size="sm"` (`data-size`), the compact inline empty: a 16px padding, an
 #     8px gap and no media margin.
+#   API-29 (the design's `Empty`, 23-12-2026): the parts stand as far apart as in the one-part empty:
+#     20px from the art to the title and from the text to the action, 6px from the title to the text
+#     (12px and 6px at `size="sm"`), composed inside a `tier` too.
 #   API-29: `Empty` always renders an icon — an `icon` prop, lucide `Inbox` by default — as a
 #     leading `EmptyMedia variant="icon"` marked `data-default`, hidden by a `:has()` rule when the
 #     composition brings its own `EmptyMedia`. `React` types and the lucide import come with it.
@@ -30,10 +33,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/empty.tsx b/empty.tsx
-index e11ce34..437c611 100644
+index e11ce34..14a7323 100644
 --- a/empty.tsx
 +++ b/empty.tsx
-@@ -1,17 +1,199 @@
+@@ -1,43 +1,233 @@
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
 +"use client";
@@ -162,6 +165,10 @@ index e11ce34..437c611 100644
 +        className={cn(
 +          "flex w-full min-w-0 flex-col text-balance",
 +          tier !== "inline" && "items-center justify-center text-center",
++          // Composed from the parts: the same distances as the one-part empty.
++          "[&>[data-slot=empty-header]]:gap-1.5 [&>*+[data-slot=empty-content]]:mt-5",
++          tier === "inline" &&
++            "[&>*+[data-slot=empty-content]]:mt-2 [&>[data-slot=empty-content]]:items-start [&>[data-slot=empty-header]]:items-start",
 +          t.root,
 +          className,
 +        )}
@@ -219,12 +226,12 @@ index e11ce34..437c611 100644
        className={cn(
 -        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance",
 -        className
-+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-card border-dashed p-6 text-center text-balance",
++        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-card border-dashed p-6 text-center text-balance",
 +        // An empty state always shows an icon: the default one stands down when the
 +        // composition brings its own `EmptyMedia`.
 +        "has-[[data-slot=empty-icon]:not([data-default])]:[&>[data-default]]:hidden",
 +        // The compact size for a small inline empty — "No tasks yet" inside a card.
-+        "data-[size=sm]:gap-2 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
++        "data-[size=sm]:gap-3 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
 +        className,
        )}
        {...props}
@@ -240,8 +247,11 @@ index e11ce34..437c611 100644
  }
  
  function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -21,7 +203,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-       className={cn("flex max-w-sm flex-col items-center gap-2", className)}
+   return (
+     <div
+       data-slot="empty-header"
+-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
++      className={cn("flex max-w-sm flex-col items-center gap-1.5", className)}
        {...props}
      />
 -  )
@@ -249,7 +259,9 @@ index e11ce34..437c611 100644
  }
  
  const emptyMediaVariants = cva(
-@@ -30,14 +212,18 @@ const emptyMediaVariants = cva(
+-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
++  "mb-3.5 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+   {
      variants: {
        variant: {
          default: "bg-transparent",
@@ -271,7 +283,7 @@ index e11ce34..437c611 100644
  
  function EmptyMedia({
    className,
-@@ -51,20 +237,30 @@ function EmptyMedia({
+@@ -51,20 +241,30 @@ function EmptyMedia({
        className={cn(emptyMediaVariants({ variant, className }))}
        {...props}
      />
@@ -314,7 +326,7 @@ index e11ce34..437c611 100644
  }
  
  function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-@@ -72,12 +268,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+@@ -72,12 +272,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
      <div
        data-slot="empty-description"
        className={cn(
@@ -330,7 +342,7 @@ index e11ce34..437c611 100644
  }
  
  function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -86,13 +282,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -86,13 +286,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="empty-content"
        className={cn(
          "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
@@ -348,7 +360,7 @@ index e11ce34..437c611 100644
  export {
    Empty,
    EmptyHeader,
-@@ -100,4 +298,4 @@ export {
+@@ -100,4 +302,4 @@ export {
    EmptyDescription,
    EmptyContent,
    EmptyMedia,
