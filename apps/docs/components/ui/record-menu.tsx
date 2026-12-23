@@ -1,4 +1,4 @@
-// @vegastack record-menu@0.188.0 sha256-TM4D9idAE6yuimp+wiVrTdW6LeobznFceVQ6JjT33sA=
+// @vegastack record-menu@0.192.0 sha256-7BwkA4eDxN0MTG3kq3iWi/ConsSXwPkHOHyGpFH1Iyc=
 
 "use client";
 

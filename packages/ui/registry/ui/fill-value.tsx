@@ -1,4 +1,4 @@
-// @vegastack fill-value@0.188.0 sha256-2oZJYFjknl3jZ7LN7f6jPozlmZlJtr+LPystNkVlc7M=
+// @vegastack fill-value@0.192.0 sha256-YndqeNqfIPuj7LRf5Iuk6+fB6IatrR0lbcsijLOv3i4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

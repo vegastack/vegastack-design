@@ -1,4 +1,4 @@
-// @vegastack video-player@0.188.0 sha256-xV7Oxn9qYMj16XQbxNxDlr9vD8Hk3dGDYT3OMPAMm1M=
+// @vegastack video-player@0.192.0 sha256-+A3DVp/54aivpCBGtpz8YDwvTu2D66s4mxVoZduwPlY=
 
 "use client";
 

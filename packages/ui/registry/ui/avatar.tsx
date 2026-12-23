@@ -1,4 +1,4 @@
-// @vegastack avatar@0.188.0 sha256-zbPD+qVLcls/TdM8PU/8fopHC54lnmo+/0U4PZVHM4k=
+// @vegastack avatar@0.192.0 sha256-p4djXoMItz3Uv1PRSyQ2PlvMrB5IZF8kCMX05keD/f8=
 
 "use client";
 

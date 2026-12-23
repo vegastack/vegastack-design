@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.188.0 sha256-qNnQRwg99p3U0v5/EDTq2NHdGRG2jWxZg+hHaS/Dotw=
+// @vegastack thread-block@0.192.0 sha256-J8HWi7aOY3MGNv8jYV9nXzOnwu8Ov4Swo5bL02TiJQU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

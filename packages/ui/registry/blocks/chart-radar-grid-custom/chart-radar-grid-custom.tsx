@@ -1,4 +1,4 @@
-// @vegastack chart-radar-grid-custom@0.188.0 sha256-CaECBUTINLK9yMOfLLmR/yboHi323ldjLlEqfC9sTNc=
+// @vegastack chart-radar-grid-custom@0.192.0 sha256-CTVo0BnOTpnuQo0h2sR/Lc681k621NofMEOy8t0SSLs=
 
 "use client";
 

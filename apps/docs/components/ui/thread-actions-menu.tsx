@@ -1,4 +1,4 @@
-// @vegastack thread-actions-menu@0.188.0 sha256-5/bnpYDEgmAyM4v9Ty8JdjFUgrx5i5cQluZIquegzWc=
+// @vegastack thread-actions-menu@0.192.0 sha256-1NGFbOc4vz57CDl1FHVG4bCHUy8wl8P1ywJ9otlzUR8=
 
 "use client";
 

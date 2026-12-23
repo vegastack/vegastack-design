@@ -1,4 +1,4 @@
-// @vegastack source-mark@0.188.0 sha256-h42iTNAZg5pgRsJ66vwFg90Pebgx6Yf+/Thsgj/yRFk=
+// @vegastack source-mark@0.192.0 sha256-cQBt8ED11bKfh2lR4rfCmP0xGM9/DLEH4r8lRdjNVtg=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack sort-menu@0.188.0 sha256-TQNMlfDoxTuLTvauVDMcu6EBbyZUXr+aJge/Hon3gIw=
+// @vegastack sort-menu@0.192.0 sha256-CP9aS5ESgYJIOHDUBBwKAUVfX5sRjxioXLMK0e7Srb0=
 
 "use client";
 

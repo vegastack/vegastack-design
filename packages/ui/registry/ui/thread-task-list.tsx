@@ -1,4 +1,4 @@
-// @vegastack thread-task-list@0.188.0 sha256-75Dw0/ueQNYzX3r9FuvtL2oD3QzMOF4sx6cmVosdoak=
+// @vegastack thread-task-list@0.192.0 sha256-vtZizsRdRt75n+S8xsM2ZbgUas8Q9AEOA2+FHvF0rXY=
 
 "use client";
 

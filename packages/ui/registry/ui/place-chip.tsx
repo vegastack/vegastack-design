@@ -1,4 +1,4 @@
-// @vegastack place-chip@0.188.0 sha256-OV5hnYCJTzU/B9sy2XdXlLFx1ZwcV8ylY0HI3HzeJFs=
+// @vegastack place-chip@0.192.0 sha256-OF3zH1wtG9+i45j6QtQv18S54j530Iz+HGqfcxd4xc0=
 
 "use client";
 

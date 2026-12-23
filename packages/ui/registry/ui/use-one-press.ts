@@ -1,4 +1,4 @@
-// @vegastack use-one-press@0.189.0 sha256-L5Nit5f/7OQpLcLXy+UJ1qjZfaVh8KljsC0hrqk6D2A=
+// @vegastack use-one-press@0.192.0 sha256-+SNMNOXCLkTtcqIL6KsOPa76Fbdb4WNxq3DwLXHzoPw=
 
 "use client";
 

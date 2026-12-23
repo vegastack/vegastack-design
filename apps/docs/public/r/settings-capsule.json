@@ -4,8 +4,8 @@
   "title": "Settings Capsule",
   "description": "A settings group of one row, with round ends: Sign out, Delete account, a status line. A SettingsCard with the overlay corner.",
   "dependencies": [
-    "@vegastack/design@^0.48.0",
-    "@vegastack/design-tokens@^0.48.0"
+    "@vegastack/design@^0.49.0",
+    "@vegastack/design-tokens@^0.49.0"
   ],
   "registryDependencies": [
     "@vegastack/settings-row"
@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/settings-capsule.tsx",
-      "content": "// @vegastack settings-capsule@0.188.0 sha256-zQxqCaWg59Nidf4R3YT4Hs34yI7NybDmiHtUCODQYw4=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport {\n  SettingsCard,\n  type SettingsCardProps,\n} from \"@/components/ui/settings-row\";\n\n/* ------------------------------------------------------------------------------------------------\n * SettingsCapsule — a settings group of one row, with round ends (DS-3.7): Sign out, Delete account,\n * the Agents status line. It is a `SettingsCard` with the overlay corner and a tighter row, so a\n * single line reads as one capsule; the row's hover fill keeps the concentric corner.\n *\n * Server-safe.\n * ----------------------------------------------------------------------------------------------*/\n\n/** Props accepted by `SettingsCapsule`: a `SettingsCard`'s, holding one `SettingsRow`. */\nexport type SettingsCapsuleProps = SettingsCardProps;\n\n/**\n * `SettingsCapsule` — one `SettingsRow` in a card with round ends. Two rows or more belong in a\n * `SettingsCard`.\n *\n * @example\n * <SettingsCapsule>\n *   <SettingsRow tone=\"destructive\" label=\"Delete account\" render={<button type=\"button\" onClick={open} />} />\n * </SettingsCapsule>\n */\nexport function SettingsCapsule({ className, ...props }: SettingsCapsuleProps) {\n  return (\n    <SettingsCard\n      data-slot=\"settings-capsule\"\n      className={cn(\"rounded-overlay\", className)}\n      {...props}\n    />\n  );\n}\n",
+      "content": "// @vegastack settings-capsule@0.192.0 sha256-0JeAoB+cF+N3/7p6mP7PZA04crgfxUb+IqujIp41+9w=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport {\n  SettingsCard,\n  type SettingsCardProps,\n} from \"@/components/ui/settings-row\";\n\n/* ------------------------------------------------------------------------------------------------\n * SettingsCapsule — a settings group of one row, with round ends (DS-3.7): Sign out, Delete account,\n * the Agents status line. It is a `SettingsCard` with the overlay corner and a tighter row, so a\n * single line reads as one capsule; the row's hover fill keeps the concentric corner.\n *\n * Server-safe.\n * ----------------------------------------------------------------------------------------------*/\n\n/** Props accepted by `SettingsCapsule`: a `SettingsCard`'s, holding one `SettingsRow`. */\nexport type SettingsCapsuleProps = SettingsCardProps;\n\n/**\n * `SettingsCapsule` — one `SettingsRow` in a card with round ends. Two rows or more belong in a\n * `SettingsCard`.\n *\n * @example\n * <SettingsCapsule>\n *   <SettingsRow tone=\"destructive\" label=\"Delete account\" render={<button type=\"button\" onClick={open} />} />\n * </SettingsCapsule>\n */\nexport function SettingsCapsule({ className, ...props }: SettingsCapsuleProps) {\n  return (\n    <SettingsCard\n      data-slot=\"settings-capsule\"\n      className={cn(\"rounded-overlay\", className)}\n      {...props}\n    />\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/settings-capsule.tsx"
     }
@@ -21,8 +21,8 @@
   "meta": {
     "whenToUse": "One settings row that stands alone at the end of a page.",
     "whenNotToUse": "Two rows or more (SettingsCard).",
-    "version": "0.188.0",
-    "integrity": "sha256-zQxqCaWg59Nidf4R3YT4Hs34yI7NybDmiHtUCODQYw4="
+    "version": "0.192.0",
+    "integrity": "sha256-0JeAoB+cF+N3/7p6mP7PZA04crgfxUb+IqujIp41+9w="
   },
   "categories": [
     "layout"

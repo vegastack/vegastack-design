@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.188.0 sha256-RNKo2Ze5mrKjuY3ZFu7bNq+4CbqNJKL2xNbwvl8Q/24=
+// @vegastack shortcut-overlay@0.192.0 sha256-t1DH0IACbquvotJ28IDyeDqTKT53D+wNWvhmYIfgSjc=
 
 "use client";
 

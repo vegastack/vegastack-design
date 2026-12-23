@@ -1,5 +1,61 @@
 # @vegastack/design-tokens
 
+## 0.49.0
+
+### Minor Changes
+
+- [#1271](https://github.com/vegastack/vegastack-design/pull/1271) [`8933453`](https://github.com/vegastack/vegastack-design/commit/8933453347f1fadee9db04cef9bc97533fbb0ffa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **A large field keeps its size on a phone.** Under a finger every text field was set to 16px, which stops iOS from zooming in, but also shrank a 30px title as soon as it was typed. 16px is now only the least size: a field in a smaller step (`text-sm`, `text-chat`) is 16px, larger ones stay as they are, in inputs, text areas and editable text, at larger text settings too. The app changes nothing. A size written as a number (`text-[13px]`) is not raised, so use the steps.
+
+  **The phone's tab bar has no box.** `ShellBottomBar` drops its fill and its line, which showed as a flat grey band in dark. The tabs stand on one soft layer that starts 32px above them, blurs the page and fades in to its colour, and the current tab's pill holds its icon and its name. The app can delete its own fade above the bar (`[data-slot="shell-bottombar"]::before`). An app that styles the bar's `border-t` or `surface-chrome` finds them gone; the layer is the new `tabbar-veil` utility.
+
+  **The icon and emoji pickers no longer scroll sideways** on a phone: categories, colours and quick picks take a second row when they don't fit.
+
+### Patch Changes
+
+- [#1271](https://github.com/vegastack/vegastack-design/pull/1271) [`8933453`](https://github.com/vegastack/vegastack-design/commit/8933453347f1fadee9db04cef9bc97533fbb0ffa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **`RecordChip` is filled.** The default chip is 28px of light fill (32px under a finger) with 13px text: no border, no ▾ and no dashed edge while empty, where the placeholder is muted instead. A chip with no ↗ link is one button and tints whole. `SplitChip`, `SuggestionChip` and `variant="ghost"` look as before. `StatusPicker variant="outline"` is this chip, so it is filled too: no border, no ▾. The app can delete any classes that take the border or the ▾ off a chip.
+
+  **A list's row is right from the first paint.** `ListToolbar` now folds in CSS until the page is live, so a phone's first paint shows the phone's row: the search as an icon, Sort and Layout inside Display, the primary button on screen. Nothing moves when the page comes alive, at any width, and a folded search icon or undo/redo's ⋯ reached before then keeps the focus. It answers a tap too, except in Safari, which doesn't focus a tapped button. A tap on any other tool before the page is live is still lost. The row keeps 160px for `state`; pass `stateWidth` for a wider one. The primary button now sits beside `list-toolbar-tools`, not inside it, for anyone who selects on that slot.
+
+  **`Board` shows more lanes.** Lanes share the board's width: 320px each while there is room, giving way together to 212px, then scrolling. Four lanes and the hidden list, now 160px, stand side by side on a laptop. `columnWidth` still fixes every lane at one width; before, leaving it out meant 320px always. A card's status glyph has its place already: pass `status` to `BoardCard` and it leads the title's line, with `titleWeight="medium"` for the design's weight.
+
+  **Decisions open their own picker.** `DecisionLine onAccept` and the new `DecisionsSent onSelect` are called with the decision's `id` and the pressed phrase, so a picker can open under it. The app can delete the click capture around `DecisionLine` and the link `Button` it puts in each `DecisionsSent` sentence. `underlineValueClass` dots the value inside a phrase of your own.
+
+  **`MultiStepForm` takes one press as one move.** A double click on Next, a second Enter or a held key could pass the next step, or press the finish button that took the arrow's place. For half a second after a move or a finish the form now ignores another, from any control that moves it, and a held key counts once. Going back straight after Next still works, and so does Enter after a newly typed answer. The keyboard's focus stays as the arrow becomes the finish button. An app test that presses Next twice in a row waits for that moment first. `Questionnaire` and `AgentQuestionForm` do the same: a double click on Next or Review no longer submits or sends, and Submit, Send all or a compact form's option pressed twice sends once. A flow of your own can take the rule from the new `use-one-press` (`useOnePress`).
+
+  **Two drawings:** `sketch-space-home` for a space's empty page and `sketch-trash` for an empty Trash, on the web and in the phone's assets.
+
+  **Smaller**
+
+  - `PriorityIcon`: Urgent is the solid red and High the solid orange, no longer a dark red and a brown.
+  - The row open beside a `DataList` or `DataGrid` (`PEEK_ACTIVE_ROW_CLASS`) is the tint alone, with no dark bar at its start.
+  - `Empty`: the icon's tile has its rounded corner back (`rounded-tile`); it was a sharp square.
+  - `download-01` keeps to the 1200px page width, and a brief's words and a streamed reply's blocks fade in over 180ms, as designed: all named a token as if it were a class.
+  - `SignedOutFrame`, its moment, panel and skeleton work in a server component; only a step's title, the ground and the form controls are client parts. Imports stay the same; the copy has a second file, `signed-out-step-title.tsx`.
+  - `BrandLogo`: a site icon has no ground until it has loaded, then the soft tile `Logo` uses, so dark mode no longer shows a white block or a white plate. `BrandFavicon` takes `known` for a service named by `isServiceSite`; without it an unknown site's icon keeps a dimmed light ground in dark. Where the app draws `BrandFavicon` itself (the consent card), pass `known={isServiceSite(host)}`.
+
+- [#1271](https://github.com/vegastack/vegastack-design/pull/1271) [`8933453`](https://github.com/vegastack/vegastack-design/commit/8933453347f1fadee9db04cef9bc97533fbb0ffa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **`ThemePicker`, and `AccentPicker` as one line.** `ThemePicker` is System, Light and Dark as three small pictures of the app; `value={null}` marks nothing until the browser's theme is known. In a `SettingsRow` it goes under the row's words by itself. `AccentPicker` is one line of 24px dots named by their tooltips, the workspace's marked with a building, at a settings row's end and spread under its words on a phone; `AccentPickerSkeleton` holds its place. Same props. Inside a `Field` both take the field's own label. `AccentPreview` is gone: nothing used it.
+
+  **`ChoiceChip`.** One of a few short words in a form, as chips: `ChoiceChipGroup` and `ChoiceChip` are radios, one tab stop, named by their own words inside a `Field`, and 36px tall on a phone.
+
+  **`ImageTile`.** An image picked for a form, as a square with its ✕ always in the corner. `position="left top"` shows a screenshot by its top. `ImageTileGroup` moves focus to the next tile's ✕ when one goes, and to `finalFocus` after the last; a tile that goes later never takes focus from another tile's ✕.
+
+  **`DataList` keeps its column fit.** Columns and rows written inline no longer make the list fit its columns again on every render. The fit follows what the columns say and how wide the cells are, so a list folded by a long value unfolds when it gets short again. New words or new rows alone never mount a folded cell again: a half-typed field, an open menu and a loaded photo stay, and while someone is in the table the list waits to refit. No `useMemo` needed around `columns`.
+
+  **Settings lists sit in one card**
+
+  - `SortableList layout="settings"` draws its rows as `SettingsRow`s in a `SettingsCard`: a row drags by its whole self, one that opens a link included, and its ⋯ has Move up and Move down. `renderItem` gets those as its second argument for a menu of your own; `footer` is the card's last row.
+  - `StatusGroupEditor`: each group is a heading over its card, the count sits under the status's name, and Add status is the last row. Drop a section title of your own above it, and pass `usage` in words ("22 tasks").
+  - `OptionListEditor variant="page"` is the same card. `onAdd` opens your own dialog instead of adding an empty option.
+
+  **Smaller**
+
+  - `InboxSplit open` lets the opened item cover the list where only one pane fits, and `InboxDetailPane header="beside"` leaves its header out there.
+  - `CollapsibleTrigger variant="row"`: the quiet toggle across the whole line, its chevron at the end.
+  - `FieldCounter last={200}` shows the count for the last 200 characters of a long limit.
+  - `MessageParts`: the live line comes back when the model thinks again after some of its reply, never once `turn.state` says the turn is over or while it waits on a person. A `renderData` card gets `{ liveLine }` as its second argument: a card with progress of its own (a compaction row) draws it only when that is false. An app that works this out from the parts will show the progress twice until it reads `liveLine`.
+  - `ChartCard`: "Since 3 Dec" stands above the plot, never over the first bar.
+  - `AnswerBar`: at the top of a record the question wraps and is read whole on a phone, and answers that don't fit wrap inside the bar. The floating bar keeps one line. `MetaStatus wrap` does the same for a bar of your own.
+
 ## 0.48.0
 
 ### Minor Changes

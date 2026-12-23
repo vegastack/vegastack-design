@@ -1,4 +1,4 @@
-// @vegastack spinner@0.188.0 sha256-j6EIzQo7N4HzY2nS9t1eo8S/mvHU6mtzfO+SDSZFnpU=
+// @vegastack spinner@0.192.0 sha256-Fpawkuf4KJiZWFHd/Aj/Q5jrfV+FKRkYPz0BAOWYU88=
 
 import { cn } from "@vegastack/design";
 import { LoaderIcon } from "lucide-react";
