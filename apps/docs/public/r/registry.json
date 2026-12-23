@@ -17698,8 +17698,8 @@
       "meta": {
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.191.0",
-        "integrity": "sha256-tbnozFpWAMLCw1MIDKAVbuT9ZRBYv48zpGBQq8sO/qE="
+        "version": "0.191.1",
+        "integrity": "sha256-KqKkWEKkkG0rU4TR3qVBsiRj47t2jUllcl/vSHMVd/c="
       }
     },
     {
