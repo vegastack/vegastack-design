@@ -534,7 +534,7 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.192.0"
+        "version": "0.193.0"
       }
     },
     {
@@ -24830,7 +24830,7 @@
       "meta": {
         "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
         "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
-        "version": "0.192.0"
+        "version": "0.193.0"
       }
     },
     {

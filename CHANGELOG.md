@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.193.0] — December 23, 2026
+
+<!-- assembled from 1 changeset: 9b11eb7a3995 -->
+
+### 🧩 New components
+
+- `CommentThread`, `CommentStream` and `UpdateStream` take `renderMeta`: a quiet control right after any comment's time, a reply's too, as `CommentList` already had. `CommentItem` takes the same as `timeControl`. `meta` stays the first comment's own.
+  [`517dc4e`](https://github.com/VegaStack/vegastack-design/commit/517dc4e)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.192.1 → 0.193.0.
+
 ## [0.192.1] — December 23, 2026
 
 <!-- assembled from 1 changeset: c55f927fbd03 -->
