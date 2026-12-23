@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.192.1 sha256-PSiy8x9h/mVbiLCF6KwjIyMCtU+qCZpi41XAfAOobZg=
+// @vegastack file-viewer@0.193.1 sha256-j7unDKVSFKF70PklJ+3EtpQNFOQMGLMbPMmt2H4/WdI=
 
 import type { PDFDocumentLoadingTask, PDFWorker } from "pdfjs-dist";
 
