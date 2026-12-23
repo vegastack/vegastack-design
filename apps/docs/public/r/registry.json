@@ -3568,7 +3568,7 @@
         "version": "0.176.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-YtAgZ3dagycOLYwwrNCwBtLh0J0VTd9+o245vV8fJNI="
+        "integrity": "sha256-Pryiqph3P5eV5jICCIx9aJQ48wq27VYNywoPI+dHjPQ="
       }
     },
     {
@@ -17656,7 +17656,8 @@
         "@vegastack/dialog",
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/use-modal-inert"
       ],
       "files": [
         {
@@ -17669,7 +17670,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.192.1",
-        "integrity": "sha256-wW4FZM8zK9h5TKnn6xMOZ8FY08hG9onUSlHGOITFTB4="
+        "integrity": "sha256-5J7pdjNXSmAYF3JgH7w6rRvaLSYTCA+QmS8LOcg3JZc="
       }
     },
     {
@@ -18076,7 +18077,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.192.0",
-        "integrity": "sha256-i6DmQemUNEyjnVovV6OU3T4sRU+a5ENTa+UTxd0+ZmM="
+        "integrity": "sha256-6qUG/gcyoCqt6V8qcngwuQPDbObt5dc7tCAqpRNXV8Y="
       }
     },
     {
@@ -22623,7 +22624,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.192.0",
-        "integrity": "sha256-fDOTT3XBBF9h9K9XazAIFDUyif6mJGJnL/e6ak+Vs48="
+        "integrity": "sha256-Wo+A/E6s9m5bgrLY+Mar/rSJqnXyzFk20GgLwNBqk3E="
       }
     },
     {
@@ -26342,7 +26343,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.186.0",
-        "integrity": "sha256-aaEK4dcu603Tzzqozz09Fm5efwa2UxUnYf6ZKqB56cc="
+        "integrity": "sha256-EJcUj3YbyIdtDwkI1YBJQ1RwM2rTq+dpReVCRSFfCZI="
       }
     },
     {

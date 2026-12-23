@@ -22,7 +22,9 @@
 
 **A `Kbd` on a primary or a destructive `Button`** takes the button's own colour, and **`RecordingDot`** shows in a forced-colours theme. An app can delete the colours it set on the key by hand.
 
-**A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.
+**`DraftBlock`** takes `sendLabel` ("Schedule") and `sendingLabel` for its main button. While it sends, a screen reader hears "Sending", no longer "Send Sending".
+
+**A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing. The slides full screen (`DeckPresenter`) now take no presses while they close either.
 
 **Parts no app uses are gone.** Delete the app's own copies; nothing else imports them.
 
