@@ -1,4 +1,4 @@
-// @vegastack change-review@0.188.0 sha256-cX+lJf0tu0Fc/6+T5ZorsbmDPd/snF8lpjMSi1qNixI=
+// @vegastack change-review@0.188.0 sha256-XATycDQxVRml6+KbtARea7Hnv2YPBAbBbj7bTlo8RbA=
 
 "use client";
 
@@ -509,7 +509,7 @@ function ChoiceSelect({
   held: boolean;
   onPick: (value: string) => void;
   placeholder: string;
-} & React.ComponentProps<typeof SelectTrigger>) {
+} & Omit<React.ComponentProps<typeof SelectTrigger>, "value">) {
   const picked = items.find((item) => item.value === value);
   return (
     <Select

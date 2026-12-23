@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-cX+lJf0tu0Fc/6+T5ZorsbmDPd/snF8lpjMSi1qNixI="
+        "integrity": "sha256-XATycDQxVRml6+KbtARea7Hnv2YPBAbBbj7bTlo8RbA="
       }
     },
     {
