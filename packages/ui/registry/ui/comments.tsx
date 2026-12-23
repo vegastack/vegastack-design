@@ -1,4 +1,4 @@
-// @vegastack comments@0.196.0 sha256-giBLugwCd8HcX9xPr9MYlyIDL9VwT2dZdYYbe/rhXks=
+// @vegastack comments@0.196.0 sha256-RZd9RHAshUC2UH3xxeeatXIatxJmBb5in5D8i59+qEM=
 
 "use client";
 
@@ -436,11 +436,6 @@ export function CommentItem({
       onEditingChange?.(false);
     }
   }, [canEditThis, editingRequested, onEditingChange]);
-  const holdReplies = React.useContext(HoldRepliesContext);
-  React.useLayoutEffect(
-    () => (editing ? holdReplies?.() : undefined),
-    [editing, holdReplies],
-  );
   const setEditing = (next: boolean) => {
     setEditingState(next);
     onEditingChange?.(next);
@@ -472,6 +467,14 @@ export function CommentItem({
   const agentWritten = agent || comment.agentWritten === true;
   const question = comment.tone === "question";
   const [choosing, setChoosing] = React.useState<string | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
+  // In use, waiting for an answer or saying what failed: a fold never takes it away.
+  const holdReplies = React.useContext(HoldRepliesContext);
+  const inUse = editing || choosing !== null || deleting || error !== null;
+  React.useLayoutEffect(
+    () => (inUse ? holdReplies?.() : undefined),
+    [inUse, holdReplies],
+  );
   const reactions = comment.reactions?.filter((r) => r.count > 0) ?? [];
   const toggleReaction = onReactionToggle
     ? (emoji: string) => onReactionToggle(comment.id, emoji)
@@ -513,10 +516,13 @@ export function CommentItem({
   const remove = async () => {
     if (!onDelete || !comment.canDelete || comment.deleted) return;
     setError(null);
+    setDeleting(true);
     try {
       await onDelete?.(comment.id);
     } catch (e) {
       setError(errorMessage(e, "Couldn't delete the comment."));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -2433,8 +2439,8 @@ function RepliesFold({
 const REPLIES_FOLD = "mt-1 h-7 pointer-coarse:h-9";
 
 /**
- * A thread whose replies fold: a reply says while it is being edited, so they stay open. Returns
- * what ends it.
+ * A thread whose replies fold: a reply says while it is being edited, waits for an answer or shows
+ * an error, so they stay open. Returns what ends it.
  */
 const HoldRepliesContext = React.createContext<(() => () => void) | null>(null);
 
@@ -2518,13 +2524,15 @@ export interface CommentThreadProps {
    * The replies start folded to one line, "2 replies · last Tue": the faces, the count and the
    * last reply's day. A press opens them (`aria-expanded`), and so do starting a reply and a link
    * to one (`highlightedId`). Open, the line reads "Hide replies" and folds them again; it isn't
-   * there while a reply is edited, has the focus or is being written, when they stay open.
+   * there while a reply is edited, has the focus, is being written, waits for an answer or shows an
+   * error, when they stay open.
    * @default false
    */
   foldReplies?: boolean;
   /**
    * With `foldReplies`: whether the replies are open, kept by the host. Without it the thread
-   * keeps its own. @default undefined
+   * keeps its own, and a link to a reply (`highlightedId`) opens them once: a host whose link can
+   * be followed twice sets this each time. @default undefined
    */
   repliesOpen?: boolean;
   /**
@@ -2780,14 +2788,27 @@ export function CommentThread({
     setOwnRepliesOpen(open);
     onRepliesOpenChange?.(open);
   };
-  const openedFor = React.useRef<string>(undefined);
-  const openLinked = React.useEffectEvent(() => changeReplies(true));
-  React.useLayoutEffect(() => {
-    if (openedFor.current !== highlightedId) openedFor.current = undefined;
-    if (!linkedReply || openedFor.current === linkedReply) return;
-    openedFor.current = linkedReply;
-    openLinked();
-  }, [highlightedId, linkedReply]);
+  // In this render, so the reply is there for whoever scrolls to it. A refresh that drops the
+  // replies for a moment is no new link.
+  const [openedFor, setOpenedFor] = React.useState(linkedReply);
+  const openFor =
+    linkedReply ?? (openedFor === highlightedId ? openedFor : undefined);
+  if (openedFor !== openFor) {
+    setOpenedFor(openFor);
+    if (linkedReply) setOwnRepliesOpen(true);
+  }
+  const wasOpen = React.useRef(repliesOpen);
+  const toldFor = React.useRef<string>(undefined);
+  const tellLinked = React.useEffectEvent(() => {
+    if (!(repliesOpenProp ?? wasOpen.current)) onRepliesOpenChange?.(true);
+  });
+  React.useEffect(() => {
+    if (openedFor && toldFor.current !== openedFor) tellLinked();
+    toldFor.current = openedFor;
+  }, [openedFor]);
+  React.useEffect(() => {
+    wasOpen.current = repliesOpen;
+  });
   // `compact`: the reply row opens on demand; a restored draft keeps it open. Being in the box or
   // leaving text in it counts as open in either density, so a thread that turns compact (a newer
   // update above it) keeps the reply being written.
@@ -2802,21 +2823,33 @@ export function CommentThread({
     !posting &&
     uploading === 0 &&
     !error;
-  // The replies stay open while one is edited, has the focus, or is being written.
-  const [edits, setEdits] = React.useState(0);
+  // The replies stay open while one is in use, has the focus, or is being written.
+  const [holds, setHolds] = React.useState(0);
   const holdReplies = React.useCallback(() => {
-    setEdits((n) => n + 1);
-    return () => setEdits((n) => n - 1);
+    setHolds((n) => n + 1);
+    return () => setHolds((n) => n - 1);
   }, []);
   const [focusInside, setFocusInside] = React.useState(false);
   const lastFocusInside = React.useRef(false);
+  const lineFocused = React.useRef(false);
+  React.useLayoutEffect(() => {
+    // The host took the line away under the focus: the first reply takes it, not the page.
+    if (!lineFocused.current || document.activeElement !== document.body)
+      return;
+    lineFocused.current = false;
+    const first = card.current?.querySelector<HTMLElement>(
+      "[data-slot=comment-item][data-variant=reply]",
+    );
+    first?.setAttribute("tabindex", "-1");
+    first?.focus({ preventScroll: true });
+  });
   React.useEffect(() => {
     // What had the focus is gone (a deleted reply): no blur says so.
     if (focusInside && document.activeElement === document.body)
       setFocusInside(false);
   });
   const repliesHeld =
-    edits > 0 ||
+    holds > 0 ||
     focusInside ||
     (canReply && (compact ? replyOpen : !idle)) ||
     (!!onEditingIdChange &&
@@ -2824,6 +2857,8 @@ export function CommentThread({
   const repliesFold = foldReplies && !collapsed && thread.replies.length > 0;
   const repliesFolded = repliesFold && !repliesOpen && !repliesHeld;
   const showReplyRow = canReply && (compact ? replyOpen : !repliesFolded);
+  // The caret is for the box that opened for a reply: one that comes back with the replies has none.
+  if (openedHere && !showReplyRow) setOpenedHere(false);
   const closeReply = (focusReply: boolean) => {
     setReplyOpen(false);
     setOpenedHere(false);
@@ -2871,6 +2906,7 @@ export function CommentThread({
     try {
       await onReply?.(body);
       setGeneration((g) => g + 1);
+      setOpenedHere(true);
       setDraft("");
       changeReplies(true);
       composer?.onValueChange?.("");
@@ -3088,10 +3124,19 @@ export function CommentThread({
             '[data-slot="comment-item"][data-variant="reply"], [data-slot="comment-thread-reply"]',
           );
         setFocusInside(lastFocusInside.current);
+        lineFocused.current = !!event.target.closest(
+          '[data-slot="comment-replies-fold"]',
+        );
       }}
       onBlur={(event) => {
         // Another window took the focus: it comes back to the same place.
-        if (event.relatedTarget || document.hasFocus()) setFocusInside(false);
+        if (!event.relatedTarget && !document.hasFocus()) return;
+        setFocusInside(false);
+        lineFocused.current = false;
+      }}
+      onKeyDown={(event) => {
+        // Back from the first reply is the line: it is there again before the focus moves.
+        if (event.key === "Tab" && event.shiftKey) setFocusInside(false);
       }}
       className={cn(
         // One card: a hairline border and the light fill; its comments are rows (a descendant
@@ -3257,7 +3302,7 @@ export function CommentThread({
             <CommentBox
               key={generation}
               layout="inline"
-              autoFocus={generation > 0 || openedHere}
+              autoFocus={openedHere}
               label="Reply"
               defaultValue={
                 generation === 0 ? composer?.defaultValue : undefined

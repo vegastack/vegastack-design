@@ -2059,3 +2059,233 @@ test("a thread a link opened folds, and stays folded until another link", async 
     [true],
   ]);
 });
+
+const settle = () => new Promise((r) => setTimeout(r, 100));
+const inWindow = (id: string) => {
+  const box = document.getElementById(`comment-${id}`)?.getBoundingClientRect();
+  return !!box && box.top >= 0 && box.bottom <= window.innerHeight;
+};
+const manyThreads = Array.from({ length: 12 }, (_, i) => ({
+  id: `t${i}`,
+  root: { ...rootComment, id: `root${i}` },
+  replies: [reply(`r${i}a`, "First answer"), reply(`r${i}b`, "Second answer")],
+}));
+
+/** A host that lays out its own list and scrolls to the linked comment itself. */
+function OwnList({
+  link,
+  controlled,
+}: {
+  link?: string;
+  controlled?: boolean;
+}) {
+  React.useEffect(() => {
+    if (link)
+      document
+        .getElementById(`comment-${link}`)
+        ?.scrollIntoView({ block: "center" });
+  }, [link]);
+  return manyThreads.map((thread) => (
+    <CommentThread
+      key={thread.id}
+      variant="plain"
+      density="compact"
+      foldReplies
+      repliesOpen={
+        controlled ? thread.replies.some((r) => r.id === link) : undefined
+      }
+      highlightedId={link}
+      thread={thread}
+      now={0}
+    />
+  ));
+}
+
+for (const [where, view] of [
+  [
+    "a stream",
+    (link?: string) => (
+      <CommentStream
+        entries={manyThreads.map((thread) => ({ type: "comment", thread }))}
+        highlightedId={link}
+        now={0}
+      />
+    ),
+  ],
+  ["a host's own list", (link?: string) => <OwnList link={link} />],
+  [
+    "a host that keeps the replies",
+    (link?: string) => <OwnList link={link} controlled />,
+  ],
+] as const)
+  test(`a link to a folded reply is scrolled to, in ${where}`, async () => {
+    withStyles();
+    await page.viewport(800, 600);
+    onTestFinished(() => window.scrollTo(0, 0));
+    const screen = await render(view());
+    window.scrollTo(0, 0);
+    expect(document.getElementById("comment-r9b")).toBeNull();
+    await screen.rerender(view("r9b"));
+    await expect.poll(() => inWindow("r9b")).toBe(true);
+    expect(window.scrollY).toBeGreaterThan(0);
+  });
+
+test("a host that keeps the replies opens them again for the same link, in the render it says so", async () => {
+  withStyles();
+  await page.viewport(800, 600);
+  onTestFinished(() => window.scrollTo(0, 0));
+  function Host() {
+    const [open, setOpen] = React.useState(false);
+    const [jump, setJump] = React.useState(0);
+    React.useEffect(() => {
+      if (jump)
+        document
+          .getElementById("comment-c3")
+          ?.scrollIntoView({ block: "center" });
+    }, [jump]);
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            setJump((n) => n + 1);
+          }}
+        >
+          Follow the link
+        </button>
+        <div style={{ height: 1500 }} />
+        <CommentThread
+          foldReplies
+          repliesOpen={open}
+          onRepliesOpenChange={setOpen}
+          highlightedId={jump ? "c3" : undefined}
+          thread={twoReplies}
+          now={0}
+        />
+        <div style={{ height: 1500 }} />
+      </>
+    );
+  }
+  const screen = await render(<Host />);
+  const follow = () =>
+    (
+      screen
+        .getByRole("button", { name: "Follow the link" })
+        .element() as HTMLElement
+    ).click();
+  follow();
+  await expect.poll(() => inWindow("c3")).toBe(true);
+  foldLine()!.click();
+  await expect.poll(repliesShown).toBe(0);
+  window.scrollTo(0, 0);
+  follow();
+  await expect.poll(() => inWindow("c3")).toBe(true);
+});
+
+test("after a sent reply the box has the caret; hidden and opened again, the line keeps the focus", async () => {
+  const screen = await render(
+    <CommentThread
+      foldReplies
+      thread={twoReplies}
+      onReply={async () => {}}
+      now={0}
+    />,
+  );
+  await userEvent.click(foldLine()!);
+  for (const words of ["One", "Two"]) {
+    await userEvent.click(surfaceOf(screen));
+    await userEvent.keyboard(words);
+    await userEvent.click(screen.getByRole("button", { name: "Send reply" }));
+    await expect.poll(() => surfaceOf(screen)?.textContent).toBe("");
+    await expect
+      .poll(() => surfaceOf(screen).contains(document.activeElement))
+      .toBe(true);
+  }
+  (document.activeElement as HTMLElement).blur();
+  await expect.poll(foldLine).not.toBeNull();
+  const line = foldLine()!;
+  await userEvent.click(line);
+  await userEvent.click(line);
+  await settle();
+  expect(repliesShown()).toBe(2);
+  expect(document.activeElement).toBe(line);
+  expect(line.textContent).toBe("Hide replies");
+});
+
+test("replies stay open while one waits for an answer or a delete, and while it says what failed", async () => {
+  // The line's place keeps its height only with the real styles: the press lands where it was aimed.
+  withStyles();
+  for (const act of ["answer", "delete"] as const) {
+    const call = deferred();
+    const screen = await render(
+      <>
+        <CommentThread
+          foldReplies
+          thread={{
+            ...twoReplies,
+            replies: [
+              {
+                ...reply("c2", "Order both finishes?"),
+                tone: "question",
+                choices: [{ id: "yes", label: "Order both" }],
+                canDelete: true,
+              },
+            ],
+          }}
+          onChoose={() => call.promise}
+          onDelete={() => call.promise}
+          now={0}
+        />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+    await userEvent.click(foldLine()!);
+    if (act === "answer")
+      await userEvent.click(screen.getByRole("button", { name: "Order both" }));
+    else {
+      await userEvent.click(
+        document.querySelector<HTMLElement>(
+          '[data-variant="reply"] [data-slot="comment-actions"]',
+        )!,
+      );
+      await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    }
+    const leave = () =>
+      userEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
+    await leave();
+    await settle();
+    expect(foldLine()).toBeNull();
+    call.reject(new Error("No connection"));
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("No connection");
+    await leave();
+    await settle();
+    expect(foldLine()).toBeNull();
+    expect(repliesShown()).toBe(1);
+    await screen.unmount();
+  }
+});
+
+test("a host that takes the line away under the focus leaves it on the first reply", async () => {
+  const view = (foldReplies: boolean) => (
+    <CommentThread foldReplies={foldReplies} thread={twoReplies} now={0} />
+  );
+  const screen = await render(view(true));
+  await userEvent.click(foldLine()!);
+  await screen.rerender(view(false));
+  expect(document.activeElement).toBe(document.getElementById("comment-c2"));
+});
+
+test("Shift+Tab from the first reply is the line", async () => {
+  await render(
+    <CommentThread foldReplies thread={twoReplies} onEdit={async () => {}} />,
+  );
+  await userEvent.click(foldLine()!);
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(foldLine).toBeNull();
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(foldLine()).not.toBeNull();
+  expect(document.activeElement).toBe(foldLine());
+});
