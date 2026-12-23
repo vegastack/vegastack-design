@@ -18842,7 +18842,8 @@
                 "comment-question",
                 "comment-replies",
                 "comment-reply",
-                "comment-resolve"
+                "comment-resolve",
+                "comment-time-control"
               ]
             },
             {
