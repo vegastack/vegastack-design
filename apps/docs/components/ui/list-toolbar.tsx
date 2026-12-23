@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-L7rBgLYvLBO6HBS0FBU5XMkva6QFdtV+RiFO/xOdzI4=
+// @vegastack list-toolbar@0.188.0 sha256-/8Um3zFiq1oexe04Fx04ByY4zVjB6MBFmR0aEUvhvZA=
 
 "use client";
 
@@ -1184,7 +1184,9 @@ export function ListToolbar({
   }, [measure, level, searchHeld]);
 
   // A stand-in the person reached before the page was live is gone now: the tool it stood for takes
-  // its focus, and the tap it could not answer. After the tools' own effects, so they are ready for it.
+  // its focus, and the tap it could not answer (Safari focuses no tapped button, so its tap is lost).
+  // A tool that stays is not tapped again: no code ran to say when, or whether the page answered.
+  // After the tools' own effects, so they are ready for it.
   React.useEffect(() => {
     if (!live) return;
     const reached = early.current;

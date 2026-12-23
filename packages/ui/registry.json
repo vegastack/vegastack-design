@@ -22390,7 +22390,7 @@
       "name": "use-one-press",
       "type": "registry:hook",
       "title": "useOnePress",
-      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held Enter or Space counts once, so a double click on Next never presses the Submit that took its place.",
       "categories": ["hook"],
       "dependencies": [],
       "registryDependencies": [],

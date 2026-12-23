@@ -322,3 +322,25 @@ test("compact: a double click on an option sends once, even when the send fails 
   await userEvent.click(option);
   await expect.poll(() => onSubmit.mock.calls.length).toBe(2);
 });
+
+test("answers typed at speed land on their own question", async () => {
+  const onSubmit = vi.fn(async () => null);
+  const { container } = await render(
+    <AgentQuestionForm
+      questions={[one[0]!, one[0]!, one[0]!]}
+      onSubmit={onSubmit}
+    />,
+  );
+  inputs(container)[0]!.focus();
+  for (const key of ["1", "{Enter}", "2", "{Enter}", "1", "{Enter}"]) {
+    await userEvent.keyboard(key);
+    await new Promise((resolve) => setTimeout(resolve, 160));
+  }
+  await settle();
+  await userEvent.click(slot(container, "agent-question-form-submit")!);
+  expect(onSubmit).toHaveBeenCalledExactlyOnceWith([
+    { selected: ["4000 K"] },
+    { selected: ["3000 K"] },
+    { selected: ["4000 K"] },
+  ]);
+});

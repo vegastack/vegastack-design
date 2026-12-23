@@ -2760,7 +2760,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.188.0",
-        "integrity": "sha256-L7rBgLYvLBO6HBS0FBU5XMkva6QFdtV+RiFO/xOdzI4="
+        "integrity": "sha256-/8Um3zFiq1oexe04Fx04ByY4zVjB6MBFmR0aEUvhvZA="
       }
     },
     {
@@ -19042,7 +19042,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.188.0",
-        "integrity": "sha256-fteTmNVAIvCFtQH8YWcGnBpRVTc7nYgu5WOg09FV16I="
+        "integrity": "sha256-6MYQAXRmsAmjQ7XSBUZfa7WrOo5TS8qRgOJ/L7sag54="
       }
     },
     {
@@ -21373,7 +21373,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.188.0",
-        "integrity": "sha256-JdWxGuAe8ryndF3gIe7bpFKh9Tr2jP6Wp1zL7NJpGqU="
+        "integrity": "sha256-E25rqEOFb+zlZUi5ErLLJ5h1blnv3wJdhyyfcvORu/A="
       }
     },
     {
@@ -27006,7 +27006,7 @@
       "name": "use-one-press",
       "type": "registry:hook",
       "title": "useOnePress",
-      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held Enter or Space counts once, so a double click on Next never presses the Submit that took its place.",
       "categories": [
         "hook"
       ],
@@ -27023,7 +27023,7 @@
         "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
         "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
         "version": "0.189.0",
-        "integrity": "sha256-dT/IlmvYn6DRTt0n3lTiM3H4N3zDAkfFC+fxL1/ZOCQ="
+        "integrity": "sha256-L5Nit5f/7OQpLcLXy+UJ1qjZfaVh8KljsC0hrqk6D2A="
       }
     },
     {

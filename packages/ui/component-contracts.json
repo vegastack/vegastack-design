@@ -42281,7 +42281,7 @@
       ],
       "invariants": [
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
-        "One press is one move: a double click, a second Enter or a held key never moves twice or finishes, and the arrow keeps the focus as it becomes the finish button",
+        "One press is one move: a double click, a second Enter or a held key never moves twice or finishes, however slow the next step; Back straight after Next goes back, and the arrow keeps the focus as it becomes the finish button",
         "Reachability, URL hash and persisted state can't bypass a gate; push/replace is reported right",
         "A dirty flow asks before leaving or refreshing; visited steps stay mounted so entries survive",
         "Each transition moves focus exactly once; a part outside the root fails loudly",
@@ -48002,7 +48002,8 @@
         "Multiple choices answer as an array; a typed freeform answer replaces the fixed choice",
         "Skip reports skipped with no answer; shortcuts pick choices; defaults restore a saved answer",
         "Only the active item is interactive; the rest are hidden and inert",
-        "One press is one move: a double press never lands on Submit, and Submit twice submits once"
+        "One press is one move: a double press never lands on Submit, however slow the next question, and Submit twice submits once",
+        "Answers typed at speed land on their own question; Previous straight after Next goes back"
       ],
       "testFiles": ["packages/ui/registry/ui/questionnaire.test.tsx"],
       "coverage": {
@@ -83484,7 +83485,7 @@
         "behavior": {
           "status": "observed",
           "values": ["free", "repeated"],
-          "evidence": "repeated() is true within 500 ms of commit() or of a new step on the page, and while a key is held."
+          "evidence": "repeated() is true for a press made within 500 ms of commit() or of a new step on the page, and while Enter or Space is held; not for a step back after a step on, nor after clear() or another typed key."
         },
         "accessibility": {
           "status": "not-applicable",
