@@ -1,4 +1,4 @@
-// @vegastack recording-icon@0.192.0 sha256-z6Yh/Jidtefm8Za0PCnYxX6qHGW5JSkG8SrY8/2x3V4=
+// @vegastack recording-icon@0.192.0 sha256-fxqePVdHlENaAG85gOWWBHvyiOZ+Jj6abfeiCVIvBNs=
 
 import * as React from "react";
 import {
@@ -235,6 +235,9 @@ export function RecordingDot({
         state === "live" && "bg-destructive motion-safe:animate-pulse",
         state === "warning" && "bg-warning",
         state === "paused" && "bg-muted-foreground",
+        // Forced colours drop a fill: a dot while it records, a ring while it is paused.
+        "forced-colors:border forced-colors:border-[CanvasText]",
+        state !== "paused" && "forced-colors:bg-[CanvasText]",
         className,
       )}
       {...props}
