@@ -491,6 +491,85 @@ test("an Office file waits for its viewing copy, then shows it with each cell's 
   expect(slotOf("file-viewer-meta")?.textContent).toContain("1 hidden");
 });
 
+test("a number in a narrow column is whole or hashes, never the part of it that fits", async () => {
+  mockPhone(false);
+  const negative = "-12,345,678,901.23";
+  const pen = document.createElement("canvas").getContext("2d")!;
+  pen.font = `${(11 * 96) / 72}px Arial`;
+  // Drawn a little wider than its room: closed up, its sign with it.
+  const tight = Math.round(pen.measureText(negative).width / 1.04) + 6;
+  serveCopy({
+    "/view/schedule": [
+      {
+        state: "ready",
+        stem: "c1",
+        info: {
+          v: 1,
+          kind: "sheets",
+          active: 0,
+          hidden: 0,
+          sheets: [
+            {
+              id: "s1",
+              name: "Quote",
+              tab: null,
+              rows: 1,
+              columns: 2,
+              total: 1,
+              blocks: 1,
+            },
+          ],
+        },
+      },
+    ],
+    "/view/schedule/c1-s1.json": [
+      {
+        widths: [
+          [1, tight],
+          [1, 64],
+        ],
+        heights: [[1, 20]],
+        merges: [],
+        freeze: [0, 0],
+        gridlines: true,
+        rtl: false,
+        styles: [
+          { font: "Arial", size: 11 },
+          { font: "Arial", size: 11, wrap: 1 },
+        ],
+        pictures: [],
+      },
+    ],
+    "/view/schedule/c1-s1-b1.json": [
+      {
+        rows: [
+          [
+            0,
+            [
+              [0, negative, 1],
+              [1, "123,456,789.12", 1],
+            ],
+          ],
+        ],
+        areas: [
+          [0, 0, 0, 0, 0],
+          [1, 0, 1, 0, 1],
+        ],
+      },
+    ],
+  });
+  await render(<Viewer items={[SCHEDULE]} />);
+  const cell = page.getByRole("gridcell", { name: negative });
+  await expect.element(cell).toBeVisible();
+  const words = cell.element().querySelector("span")!.getBoundingClientRect();
+  expect(words.left).toBeGreaterThanOrEqual(
+    cell.element().getBoundingClientRect().left,
+  );
+  await expect
+    .element(page.getByRole("gridcell", { name: /^#+$/ }))
+    .toBeVisible();
+});
+
 test("no viewing copy here: the built-in reading takes over; a closed file never does", async () => {
   mockPhone(false);
   const asked = serveCopy({

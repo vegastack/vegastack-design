@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.191.0 sha256-CbY62+ADkex47tehq89GMAVCQb3urmRk8Ggi4WxgI7A=
+// @vegastack file-viewer@0.191.0 sha256-tbnozFpWAMLCw1MIDKAVbuT9ZRBYv48zpGBQq8sO/qE=
 
 "use client";
 
@@ -8,6 +8,7 @@ import {
   type GridCopy,
   type GridSheetInfo,
 } from "@/components/ui/file-viewer-grid";
+import { isRefusal } from "@/components/ui/file-viewer-stage";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ---
@@ -170,8 +171,8 @@ export function FileViewerCopy({
       } catch (error) {
         if (signal.aborted) return;
         // A dropped request while the copy is made isn't the end of it; a refusal is.
-        const refused = /^HTTP 4/.test((error as Error).message);
-        if (refused || ++failures >= TRIES) return tell.current.onError(error);
+        if (isRefusal(error) || ++failures >= TRIES)
+          return tell.current.onError(error);
         next = { state: "preparing" };
       }
       if (signal.aborted) return;
