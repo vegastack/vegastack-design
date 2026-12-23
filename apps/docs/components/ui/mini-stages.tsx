@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.195.0 sha256-Age7gEkyjP9CE7CwyzSOGLdE0WaUD9B50rr6LN9j12k=
+// @vegastack mini-stages@0.196.0 sha256-Fg6hkqVkuxocAs+LSjnwSB3NXhVnqwPOn0TzFxXnH9k=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

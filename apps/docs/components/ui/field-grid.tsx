@@ -1,4 +1,4 @@
-// @vegastack field-grid@0.192.0 sha256-0Evhki9p9j/qiY/DGiHnYZvIxGn+i8A6Npzjof1iKJk=
+// @vegastack field-grid@0.196.0 sha256-2Ah08SToxbZIMRh7paF8HkWJgjlIjNgH/0b0hLVvjUA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

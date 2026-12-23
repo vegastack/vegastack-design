@@ -1,4 +1,4 @@
-// @vegastack version-list@0.192.0 sha256-lxmjqq4thuLCVW3725EPzDer/amYJROEg41x5++7cbs=
+// @vegastack version-list@0.196.0 sha256-rOuTjUGe+Ul8JjR6PTXrw8Az+DC36a9KopBB7UNF3Ek=
 
 "use client";
 

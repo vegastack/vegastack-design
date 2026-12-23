@@ -1,4 +1,4 @@
-// @vegastack file-tile@0.192.0 sha256-ABwNx4gncuvAYX9IO31XUhfSnXaL0C+kbRaUsAoLB9A=
+// @vegastack file-tile@0.196.0 sha256-AAVbt06oXDbz/1+mgSF5saPD2EIxPLZZfDsVF/fu8PI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

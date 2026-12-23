@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.194.0 sha256-+fAYSzEq7JEfTbPYHlTHAimTpDQpXSNdnwbpC7PZucM=
+// @vegastack message-parts@0.196.0 sha256-7P2RmJEsHsLch1gSKRJG7mVuyBGBc+LYscToIW/h3FE=
 
 "use client";
 

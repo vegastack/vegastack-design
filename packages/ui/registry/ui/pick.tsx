@@ -1,4 +1,4 @@
-// @vegastack pick@0.192.0 sha256-ZCZuZm1NdI9sBFn6TOoNBoSlE4GKZBXRPwy46UlcXJ0=
+// @vegastack pick@0.196.0 sha256-t4nSoMFI6Jqyxqem2YeYcI1PZ2TUPdyRiuH/ZWSAC6s=
 
 "use client";
 

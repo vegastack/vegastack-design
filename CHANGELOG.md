@@ -9,6 +9,41 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.196.0] — December 23, 2026
+
+<!-- assembled from 4 changesets: c76550378dc2 -->
+
+### 🔧 Changed components
+
+- **`FormDialog` takes `closeDisabled`.** It holds the ✕ and Cancel together while the form is not to be left, as the other dialogs hold theirs. They read as unavailable and keep the focus. Escape and a press outside stay with your `onOpenChange`.
+  [`c3b9314`](https://github.com/VegaStack/vegastack-design/commit/c3b9314)
+- **Menu rows are at least 44px on touch.** `DropdownMenu` with its sub-menus, checkbox, radio and switch rows, `ContextMenu`, `Menubar`, `Select`, `Combobox`, `CommandItem` and `AddFilterMenu`, and what is built on them.
+
+  - By the pointer, never the width: 44px or taller, 17px text, 20px icons. With a mouse nothing changes.
+  - A `Select` opened from a narrow trigger is as wide on touch as its longest option, so no option is cut.
+  - The new `touch-row` utility holds the size; wear it as `pointer-coarse:touch-row` on a menu row of your own.
+  - A row of yours with two lines and `flex-col` adds `justify-center`, so a single line stands in the middle of its 44px.
+  - Delete an app's own rule that makes these rows 44px on touch.
+    [`c3b9314`](https://github.com/VegaStack/vegastack-design/commit/c3b9314)
+
+- **A message's own buttons no longer lie on each other.** `ThreadMessage` takes `actions`, shown in its row after Copy and Edit, and `reactions`, the pills.
+
+  - With a mouse the pills sit at the bubble's edge and the row shows beside them. On touch the pills are under the row, and no two touch targets overlap, also where `Reactions` wrap onto a second line.
+  - On touch the row now takes its room, so whatever follows the message is never covered.
+  - An app that put Add reaction in a second row under the message passes it as `actions` and its pills as `reactions`, and deletes that row.
+    [`c3b9314`](https://github.com/VegaStack/vegastack-design/commit/c3b9314)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.50.0`** (was `0.49.1`).
+- **`@vegastack/design-tokens`** → **`0.50.0`** (was `0.49.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.195.0 → 0.196.0.
+
+### 🐛 Fixed
+
+- **A question opens on Cancel, not on the first name in it.** `AlertDialog` and `ConfirmDialog` focused the first control inside, so a list of people opened the first person's card over itself. A question that asks for text still opens on its field; an `<input type="submit">` is a button, not a field.
+  [`c3b9314`](https://github.com/VegaStack/vegastack-design/commit/c3b9314)
+
 ## [0.195.0] — December 23, 2026
 
 <!-- assembled from 3 changesets: d48af234ae0d -->

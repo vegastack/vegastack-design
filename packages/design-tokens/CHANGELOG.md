@@ -1,5 +1,17 @@
 # @vegastack/design-tokens
 
+## 0.50.0
+
+### Minor Changes
+
+- [#1280](https://github.com/vegastack/vegastack-design/pull/1280) [`c3b9314`](https://github.com/vegastack/vegastack-design/commit/c3b9314a67858262b16122f0b3ad322c0fc36ec3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Menu rows are at least 44px on touch.** `DropdownMenu` with its sub-menus, checkbox, radio and switch rows, `ContextMenu`, `Menubar`, `Select`, `Combobox`, `CommandItem` and `AddFilterMenu`, and what is built on them.
+
+  - By the pointer, never the width: 44px or taller, 17px text, 20px icons. With a mouse nothing changes.
+  - A `Select` opened from a narrow trigger is as wide on touch as its longest option, so no option is cut.
+  - The new `touch-row` utility holds the size; wear it as `pointer-coarse:touch-row` on a menu row of your own.
+  - A row of yours with two lines and `flex-col` adds `justify-center`, so a single line stands in the middle of its 44px.
+  - Delete an app's own rule that makes these rows 44px on touch.
+
 ## 0.49.1
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-// @vegastack tabs@0.192.0 sha256-zKTQP8WygnVm/Xa5Fz2g+bFXXEXb5/lFfJZIFtHWZ0g=
+// @vegastack tabs@0.196.0 sha256-fpVXYuCe3Ai08W4YhWpDi6cyMj+aXX+flF5Ao0XxTqA=
 
 "use client";
 
