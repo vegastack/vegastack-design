@@ -47,6 +47,9 @@ import { DecisionLine } from "@/components/ui/decision-line";
 With `onAccept`, each value is a button that puts it in its field. It gets the decision's `id` and the
 button, for a picker that opens under the phrase; `onDismiss` adds a ✕.
 
+A decision's `reason` says why it was suggested, in a tooltip for the pointer, the keyboard and a
+finger that holds the value; a tap still accepts it.
+
 <ComponentPreview
   name="decisionLineAccept"
   file="components/preview/decision-line.tsx"
@@ -61,7 +64,7 @@ button, for a picker that opens under the phrase; `onDismiss` adds a ✕.
 
 ## Accessibility
 
-- The line is a named group; each value with `onAccept` is a button.
+- The line is a named group; each value with `onAccept` is a button, described by its `reason`.
 
 <StatesTested name="decision-line" />
 

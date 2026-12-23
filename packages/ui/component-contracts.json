@@ -77369,12 +77369,12 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default"],
+          "values": ["default", "reason-open"],
           "evidence": "packages/ui/registry/ui/fill-value.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["labeled"],
+          "values": ["labeled", "described"],
           "evidence": "packages/ui/registry/ui/fill-value.tsx"
         },
         "visual": {
@@ -77412,9 +77412,14 @@
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
+      "invariants": [
+        "A value's reason opens by hover, by keyboard focus and by touch, and a held control isn't pressed",
+        "FillControl keeps its picker mounted when the mark goes"
+      ],
+      "testFiles": ["packages/ui/registry/ui/fill-value.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -77481,7 +77486,13 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["collapsed", "expanded", "accept", "dismiss"],
+          "values": [
+            "collapsed",
+            "expanded",
+            "accept",
+            "dismiss",
+            "reason-open"
+          ],
           "evidence": "packages/ui/registry/ui/decision-line.tsx"
         },
         "accessibility": {
@@ -77520,9 +77531,13 @@
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
+      "invariants": [
+        "A decision's reason opens by hover, by keyboard focus and by a held touch, and holding it accepts nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/fill-value.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",

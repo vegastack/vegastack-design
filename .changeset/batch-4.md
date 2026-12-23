@@ -15,4 +15,6 @@
 
 **`SortableList orderLocked`** stops the reordering alone, as while a search is typed: rows keep their × and their own menu. `disabled` still takes those away too, so an app that used it to hold the order moves to `orderLocked` and drops the menu it drew itself.
 
+**Why a value was filled in** opens for the pointer, the keyboard and touch (hold the control; a tap still does its work), and describes the control. `Decision` takes `reason`; the new `FillControl` marks a picker that draws its own value.
+
 **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.

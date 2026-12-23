@@ -15,6 +15,8 @@
 #     inside the Portal. A portaled popup leaves its theme subtree, so a nested scope
 #     (`.dark`, a scoped surface) is lost by inheritance unless the host re-applies it.
 #     `tooling/verify-portal-theme-scope.mjs` inventories this host.
+#   OVL-14 (23-12-2026): `TooltipContent` forwards `anchor` to its Positioner, as `PopoverContent`
+#     does, for a trigger that draws no box (`FillControl`'s `contents` wrapper).
 #   OVL-14: `TooltipContent` forwards a `container` to its Portal. Upstream forwards none, and a
 #     portal defaults to `document.body` — which the Fullscreen API paints the fullscreen element
 #     OVER, so a fullscreen player's control tooltips render invisibly behind it. The prop is
@@ -28,10 +30,10 @@
 #   OVL-24: the tooltip sits on the Popover surface (`bg-popover`, hairline border, `shadow-md`,
 #     `rounded-lg`, one-liner padding) and draws no arrow.
 diff --git a/tooltip.tsx b/tooltip.tsx
-index d980105..0240892 100644
+index d980105..3e7c53c 100644
 --- a/tooltip.tsx
 +++ b/tooltip.tsx
-@@ -1,65 +1,99 @@
+@@ -1,65 +1,101 @@
 -"use client"
 +"use client";
  
@@ -81,6 +83,7 @@ index d980105..0240892 100644
  
  function TooltipContent({
    className,
++  anchor,
 +  container,
    side = "top",
    sideOffset = 4,
@@ -92,8 +95,9 @@ index d980105..0240892 100644
  }: TooltipPrimitive.Popup.Props &
    Pick<
      TooltipPrimitive.Positioner.Props,
-     "align" | "alignOffset" | "side" | "sideOffset"
+-    "align" | "alignOffset" | "side" | "sideOffset"
 -  >) {
++    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
 +  > &
 +  Pick<TooltipPrimitive.Portal.Props, "container"> & {
 +    /**
@@ -111,6 +115,7 @@ index d980105..0240892 100644
 -      <TooltipPrimitive.Positioner
 +    <TooltipPortal container={container}>
 +      <TooltipPositioner
++        anchor={anchor}
          align={align}
          alignOffset={alignOffset}
          side={side}
