@@ -120,6 +120,28 @@ with a `sort` tool) keeps its header. Pair it with
   file="components/preview/data-list.tsx"
 />
 
+### Selection on demand
+
+`selectionPlacement="lead"` keeps no column for the boxes. A row's box takes the place of the first
+column's `leading` or `thumbnail`: under the pointer, at a keyboard's focus, and on every row once
+anything is ticked, when Select all joins the first header. The boxes are always there for a keyboard
+and a screen reader. On touch, a long press starts it, as everywhere.
+
+- **From a menu.** `selecting` shows every box with nothing ticked yet: "Select tasks" in the list's ⋯.
+  Escape and clearing the selection call `onSelectingChange(false)`. Offer the way out where you
+  offered the way in.
+- **A lead that is a control** (a status you press to change) keeps its place under the pointer, so
+  give that list `selecting`.
+- **Rows that can't be selected.** `canSelectRow` leaves a row without a box, and Select all, a range
+  and ⌘A step over it.
+
+Without a `leading` or `thumbnail` on the first column the boxes keep their own column.
+
+<ComponentPreview
+  name="dataListLeadSelection"
+  file="components/preview/data-list.tsx"
+/>
+
 ### Range and keyboard selection
 
 Shift-click a checkbox to select — or clear — everything between it and the last checkbox toggled,
@@ -583,6 +605,10 @@ follow without a header, and select-all covers every loaded row. The collapsed s
   name="dataListSections"
   file="components/preview/data-list.tsx"
 />
+
+**Quiet groups.** A section's `groups` with `getRowGroup` order its rows under small muted labels
+("Overdue", "This week") with no count and no fold. Rows in no group come first. The preview in
+[Selection on demand](#selection-on-demand) shows them. List view only.
 
 ### Nested rows
 

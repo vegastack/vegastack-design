@@ -8,6 +8,11 @@ import {
   type DisplayMenuColumn,
 } from "@/components/ui/display-menu";
 import { GroupByPicker } from "@/components/ui/filter-builder";
+import {
+  SortMenu,
+  sortSummary,
+  type SortMenuValue,
+} from "@/components/ui/sort-menu";
 
 export function displayMenu(): ReactNode {
   const [height, setHeight] = React.useState("comfortable");
@@ -119,6 +124,49 @@ export function displayMenuTable(): ReactNode {
           setHeight("medium");
         }}
         resetLabel="Reset to saved view"
+      />
+    </Wrapper>
+  );
+}
+
+const SORT_FIELDS = [
+  { key: "due", label: "Due date", type: "date" as const },
+  { key: "priority", label: "Priority", type: "enum" as const },
+  { key: "title", label: "Title", type: "text" as const },
+];
+const SORT_DEFAULT: SortMenuValue = { key: "due", direction: "asc" };
+
+/** `sort`: the order lives in Display at every width, with no Sort tool of its own. */
+export function displayMenuSort(): ReactNode {
+  const [sort, setSort] = React.useState(SORT_DEFAULT);
+  const [subtasks, setSubtasks] = React.useState(true);
+  return (
+    <Wrapper>
+      <DisplayMenu
+        sort={{
+          content: (
+            <SortMenu
+              fields={SORT_FIELDS}
+              value={sort}
+              defaultValue={SORT_DEFAULT}
+              onValueChange={setSort}
+            />
+          ),
+          summary: sortSummary(SORT_FIELDS, sort),
+          isDefault:
+            sort.key === SORT_DEFAULT.key &&
+            sort.direction === SORT_DEFAULT.direction,
+        }}
+        toggles={[
+          {
+            id: "subtasks",
+            label: "Show subtasks",
+            checked: subtasks,
+            onCheckedChange: setSubtasks,
+          },
+        ]}
+        isDefault={subtasks}
+        onReset={() => setSubtasks(true)}
       />
     </Wrapper>
   );

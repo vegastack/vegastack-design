@@ -1740,3 +1740,160 @@ test("at 200% text a phone-width list of files never scrolls sideways, with the 
     await screen.unmount();
   }
 });
+
+const leadColumns = (
+  leading: DataListColumn<Row>["leading"],
+): DataListColumn<Row>[] => [
+  { key: "name", header: "Name", leading },
+  { key: "role", header: "Role" },
+];
+
+/** A press on a box, with Shift for a range (no stylesheet here, so no pointer target). */
+const press = (box: Element, shiftKey = false) => {
+  box.dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true, shiftKey }),
+  );
+  (box as HTMLElement).click();
+};
+
+test("lead boxes: named, reached by Tab with nothing selected, Space and Shift+click select, Select all follows", async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <DataList
+      columns={leadColumns(() => (
+        <svg aria-hidden />
+      ))}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      selectionPlacement="lead"
+      onSelectionChange={onSelectionChange}
+    />,
+  );
+  expect(
+    screen.container.querySelector("[data-slot=data-table-selection-cell]"),
+  ).toBeNull();
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` }).element();
+  await userEvent.tab();
+  expect(document.activeElement?.getAttribute("aria-label")).toBe(
+    "Select all rows",
+  );
+  await userEvent.tab();
+  expect(document.activeElement).toBe(box("Ada"));
+  await userEvent.keyboard(" ");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a"]));
+  press(box("Cole"), true);
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "b", "c"]));
+  press(screen.getByRole("checkbox", { name: "Select all rows" }).element());
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set());
+});
+
+test("a lead that is a control stays the control under the pointer until `selecting`", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const change = vi.fn();
+  const onSelectionChange = vi.fn();
+  const onSelectingChange = vi.fn();
+  const list = (selecting: boolean) => (
+    <DataList
+      columns={leadColumns((r) => (
+        <button type="button" onClick={() => change(r.id)}>
+          {`Status of ${r.name}`}
+        </button>
+      ))}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      selectable
+      selectionPlacement="lead"
+      selecting={selecting}
+      onSelectingChange={onSelectingChange}
+      onSelectionChange={onSelectionChange}
+    />
+  );
+  const screen = await render(list(false));
+  await screen.getByRole("button", { name: "Status of Ada" }).click();
+  expect(change).toHaveBeenCalledExactlyOnceWith("a");
+  expect(onSelectionChange).not.toHaveBeenCalled();
+
+  await screen.rerender(list(true));
+  const box = screen.getByRole("checkbox", { name: "Select Ada" });
+  await box.click();
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a"]));
+  expect(change).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard("{Escape}");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set());
+  expect(onSelectingChange).toHaveBeenLastCalledWith(false);
+});
+
+test("canSelectRow: a row that can't be selected has no box and is never selected; quiet groups keep every row", async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <DataList
+      columns={columns}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      canSelectRow={(r) => r.id !== "b"}
+      onSelectionChange={onSelectionChange}
+      sections={[
+        {
+          id: "all",
+          label: "People",
+          groups: [
+            { id: "late", label: "Overdue" },
+            { id: "none", label: "Nobody" },
+            { id: "week", label: "This week" },
+          ],
+        },
+      ]}
+      getRowSection={() => "all"}
+      getRowGroup={(r) => ({ a: "week", b: "late" })[r.id]}
+    />,
+  );
+  const lines = () =>
+    [
+      ...screen.container.querySelectorAll(
+        "[data-slot=data-list-group-label], [data-slot=data-list-row]",
+      ),
+    ].map((row) => row.textContent);
+  expect(lines()).toEqual([
+    "ColeManager",
+    "Overdue",
+    "BeaDesigner",
+    "This week",
+    "AdaEngineer",
+  ]);
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` });
+  expect(box("Bea").query()).toBeNull();
+
+  const all = () =>
+    screen.getByRole("checkbox", { name: "Select all rows" }).element();
+  press(all());
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "c"]));
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("true");
+  press(all());
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("false");
+
+  // A range from the first row to the last steps over it.
+  press(box("Cole").element());
+  await expect
+    .poll(() => box("Cole").element().getAttribute("aria-checked"))
+    .toBe("true");
+  press(box("Ada").element(), true);
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["c", "a"]));
+
+  await userEvent.keyboard("{Escape}");
+  (screen.getByRole("link", { name: "Bea" }).element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "c"]));
+});

@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.188.0 sha256-C16/TUE0tVzkpkX28dIYo3ICszCKfgs+1URLp63+xq0=
+// @vegastack display-menu@0.188.0 sha256-OTOolFcpb8tEC+NXm/1xS/JFMErsO11cF8cpUiGc6Ok=
 
 "use client";
 
@@ -22,6 +22,7 @@ import {
   useListToolbar,
   type ListToolbarLayout,
   type ListToolbarLayoutValue,
+  type ListToolbarSort,
 } from "@/components/ui/list-toolbar";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
@@ -151,6 +152,12 @@ export interface DisplayMenuProps {
    * @default undefined
    */
   layout?: ListToolbarLayout;
+  /**
+   * The order, as a row that opens it. The toolbar fills it once Sort folds into Display; pass it
+   * yourself, instead of to the toolbar, to keep the sort in Display at every width.
+   * @default undefined
+   */
+  sort?: ListToolbarSort;
   /**
    * Row height, as text-labelled options.
    * @default undefined
@@ -294,6 +301,7 @@ function DrillRow({
  */
 export function DisplayMenu({
   layout: layoutProp,
+  sort: sortProp,
   rowHeight,
   groupBy,
   columns,
@@ -306,7 +314,7 @@ export function DisplayMenu({
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const toolbar = useListToolbar();
   const layout = layoutProp ?? toolbar?.foldedLayout ?? null;
-  const sort = toolbar?.foldedSort ?? null;
+  const sort = sortProp ?? toolbar?.foldedSort ?? null;
   const [page, setPage] = React.useState<"main" | "columns" | "sort">("main");
   const [open, setOpen] = React.useState(false);
   const rowHeightId = React.useId();
