@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.176.0 sha256-105V5LUQSQIZLdQkusn/3zg3oJ8jlJ3ZoNtMSKfoFSI=
+// @vegastack text-edit-schema@0.176.0 sha256-8Y4NAj40n9uBgbkNwGwan5vfH3YRtZBwNuhTnR1Cjdk=
 
 import {
   Extension,
@@ -545,13 +545,25 @@ const HardBreakMd = HardBreak.extend({
     singleLineDepth > 0 || ctx.parentType === "heading" ? "<br>" : "\\\n",
 });
 
+/** The mention a link not written as one points at (`mentionFromLink`). */
+const linkMention = (token: MarkdownToken) =>
+  mentionFromLink(
+    decodeHtmlEntities(String(token.href ?? "")),
+    String(token.text ?? ""),
+  );
+
 /**
  * A link's label with each link inside it as its own words. marked nests them, and a target named
- * `[x](https://…)` would otherwise lead wherever its name says.
+ * `[x](https://…)` would otherwise lead wherever its name says. One to a target the reader may not
+ * open stays a link: read as such it is a mention, and as words it would be the target's name.
  */
 const withoutLinks = (tokens: MarkdownToken[]): MarkdownToken[] =>
   tokens.flatMap((token) => {
-    if (!token.tokens) return [token];
+    if (
+      !token.tokens ||
+      (token.type === "link" && linkMention(token)?.restricted)
+    )
+      return [token];
     const inner = withoutLinks(token.tokens);
     return token.type === "link" ? inner : [{ ...token, tokens: inner }];
   });
@@ -565,7 +577,7 @@ const LinkMd = Link.extend({
     };
     // A target the reader may not open, its label not written as a mention's is: the words of its
     // kind, as a mention would read (`mentionToken`).
-    const mention = mentionFromLink(attrs.href, String(token.text ?? ""));
+    const mention = linkMention(token);
     if (mention?.restricted)
       return helpers.createNode("mention", {
         kind: mention.kind,

@@ -100,6 +100,18 @@ test("a restricted mention with a bare bracket in its label never keeps its stor
   );
 });
 
+test("a restricted link in another link's label stays restricted, however it is written", () => {
+  for (const inner of ["[Board plan]", "[@Board [plan]]", "[**Board** plan]"]) {
+    const read = markdownToDoc(
+      `[see ${inner}(mention://page/restricted:p9) now](https://real.example)`,
+    );
+    expect(JSON.stringify(read.toJSON())).not.toContain("Board");
+    expect(docToMarkdown(read)).toContain(
+      "see [@Restricted item](mention://page/restricted:p9) now",
+    );
+  }
+});
+
 test("each manager has its own marked: building one leaves the global instance untouched", async () => {
   const { marked } = await import("marked");
   const before = marked.defaults.extensions;

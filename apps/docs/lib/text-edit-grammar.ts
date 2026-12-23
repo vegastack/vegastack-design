@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.178.0 sha256-8rx8kP80m9PuQhHAT4u0x58Zx9XU8okS1us1Xnb7fR0=
+// @vegastack text-edit-grammar@0.178.0 sha256-nlMAiFMqduHEdZsDrmPqFrO1iU/FOHGQZipyUcXhKmo=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -1119,6 +1119,66 @@ export function mentionLabels(text: string): string {
     .join("");
 }
 
+/** From a label's `]`: the destination of a link to a target the reader may not open. */
+const RESTRICTED_DESTINATION =
+  /\]\([ \t]*<?(mention:\/\/[^\s()<>]*\/restricted:[^\s()<>]+)>?(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/y;
+
+/**
+ * A text whose links to a restricted target are all written as a mention is. A label with a bracket
+ * left bare, or with no `@`, is no `MENTION_LINK`, so a plain-text reader took it for text, the
+ * stored name in it. Read once, a stack holding each open bracket; a code span stays as written.
+ */
+function redactLooseMentions(text: string): string {
+  if (!text.includes("/restricted:")) return text;
+  // Where each run of backticks closes: at the end of the next run of its length.
+  const closes = new Map<number, number>();
+  const next = new Map<number, number>();
+  for (const run of Array.from(text.matchAll(/`+/g)).reverse()) {
+    const { length } = run[0];
+    const close = next.get(length);
+    if (close !== undefined) closes.set(run.index, close + length);
+    next.set(length, run.index);
+  }
+  const open: number[] = [];
+  const found: { from: number; to: number; as: string }[] = [];
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === "\\") at += 1;
+    else if (char === "`") {
+      const end = closes.get(at);
+      if (end !== undefined) at = end - 1;
+      else while (text[at + 1] === "`") at += 1;
+    } else if (char === "\n" && /^\n[ \t]*\n/.test(text.slice(at, at + 80)))
+      open.length = 0; // A label ends with its paragraph.
+    else if (char === "[") open.push(at);
+    else if (char === "]") {
+      const from = open.pop();
+      if (from === undefined) continue;
+      RESTRICTED_DESTINATION.lastIndex = at;
+      const link = RESTRICTED_DESTINATION.exec(text);
+      const mention = link && mentionFromLink(link[1]!, "");
+      if (!mention) continue;
+      // The links inside its label go with it.
+      while (found.length > 0 && found[found.length - 1]!.from > from)
+        found.pop();
+      const to = at + link[0].length;
+      found.push({
+        from,
+        to,
+        as: mentionMarkdown(mention.kind, mention.id, mention.label),
+      });
+      at = to - 1;
+    }
+  }
+  let out = "";
+  let from = 0;
+  for (const link of found) {
+    out += text.slice(from, link.from) + link.as;
+    from = link.to;
+  }
+  return out + text.slice(from);
+}
+
 /** A run of text, or a mention in it as its token (`mentionParts`). */
 export type MentionPart = string | MentionToken;
 
@@ -1137,10 +1197,11 @@ export function mapMentionLinks(
   map: (token: MentionToken) => MentionToken = (token) => token,
 ): string {
   if (!text.includes("mention://")) return text;
-  return text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw, ...rest) => {
+  const read = redactLooseMentions(text);
+  return read.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw, ...rest) => {
     const offset = rest[rest.length - 2] as number;
     let slashes = 0;
-    while (text[offset - 1 - slashes] === "\\") slashes++;
+    while (read[offset - 1 - slashes] === "\\") slashes++;
     if (slashes % 2 === 1) return raw;
     const mention = parseMentionLink(raw);
     if (!mention) return raw;
@@ -1152,8 +1213,8 @@ export function mapMentionLinks(
 /**
  * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
  * an empty label reads "Untitled"). Each mention is its token (`mentionToken`): a restricted one
- * reads "Restricted item", never its stored label. Text inside a code span and a link whose `[` is
- * escaped (literal text the reader typed) stay text.
+ * reads "Restricted item", never its stored label, however that is written. Text inside a code span
+ * and a link whose `[` is escaped (literal text the reader typed) stay text.
  */
 export function mentionParts(text: string): MentionPart[] {
   if (!text.includes("mention://")) return text ? [text] : [];
@@ -1166,7 +1227,8 @@ export function mentionParts(text: string): MentionPart[] {
     else out.push(part);
   };
   // Code spans (a backtick run to the next run of the same length) are left alone.
-  text.split(/(?<!\\)(`+)([\s\S]*?)\1/).forEach((part, index, parts) => {
+  const read = redactLooseMentions(text);
+  read.split(/(?<!\\)(`+)([\s\S]*?)\1/).forEach((part, index, parts) => {
     // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
     if (index % 3 === 1) return push(part + parts[index + 1] + part);
     if (index % 3 === 2) return;

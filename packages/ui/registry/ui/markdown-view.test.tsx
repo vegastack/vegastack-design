@@ -197,6 +197,7 @@ test("a mention with a bare bracket in its label is still a mention: a restricte
         "[@Board [secret] plan](mention://page/restricted:p9)",
         "[[Secret]](mention://page/restricted:p8)",
         "[@Board [open] plan](mention://page/p1)",
+        "[see [Secret](mention://page/restricted:p7)](https://real.example)",
       ].join("\n\n")}
     </MarkdownView>,
   );
@@ -207,13 +208,14 @@ test("a mention with a bare bracket in its label is still a mention: a restricte
     "Restricted item",
     "Restricted item",
     "Board [open] plan",
+    "Restricted item",
   ]);
   expect(screen.container.innerHTML).not.toContain("ecret");
   expect(
     [...screen.container.querySelectorAll("a")].map((a) =>
       a.getAttribute("href"),
     ),
-  ).toEqual(["/go/page/p1"]);
+  ).toEqual(["/go/page/p1", "https://real.example"]);
 });
 
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
