@@ -1,4 +1,4 @@
-// @vegastack composer@0.196.0 sha256-njAiYW1ic48sZGXkXD9hrJ4Y0+jKjPhZztNWlNZAEaI=
+// @vegastack composer@0.196.0 sha256-qN9cBGMZyLWB01dTIpxBk84/OQHBBYk1QKziBUzRqQ0=
 
 "use client";
 
@@ -137,7 +137,8 @@ export interface ComposerHandle {
   focus: () => void;
   /**
    * Replace the text: a starter prompt, a message brought back to edit, a draft that arrived after
-   * the box mounted. Focuses the box unless `focus` is false.
+   * the box mounted. Focuses the box; with `focus: false` the focus stays where it is, in the box too.
+   * A Send that still waits for the mic is dropped with the text it was for.
    */
   setValue: (value: string, options?: { focus?: boolean }) => void;
   /** Open the `@` list at the caret, as typing `@` would; close it when it is open. Never a second `@`. */
@@ -210,7 +211,8 @@ interface ComposerContextValue {
   body: string;
   draft: { generation: number; value: string | undefined };
   box: React.RefObject<TextEditHandle | null>;
-  onEditorChange: (value: string) => void;
+  onEditorChange: (value: string, generation: number) => void;
+  onEditorSubmit: (value: string, generation: number) => void;
   submit: (text: string) => Promise<void>;
   canSend: boolean;
   /** A send may go now, whatever the box holds. */
@@ -571,6 +573,8 @@ export function Composer({
     value: defaultValue,
     focus: autoFocus,
   });
+  // The newest one, known before React draws it: an older editor, still going, says nothing more.
+  const generation = React.useRef(0);
   const box = React.useRef<TextEditHandle>(null);
   // Dictation: what the mic says it is doing, whether its unsettled words show, and a Send waiting
   // for the last of them.
@@ -581,6 +585,7 @@ export function Composer({
   const [hearing, setHearing] = React.useState(false);
   const [thrown, setThrown] = React.useState(false);
   const [settling, setSettling] = React.useState(false);
+  const waits = React.useRef(false);
   // The same facts for the host's calls, which come between renders.
   const spokenFromRest = React.useRef(false);
   const wasResting = React.useRef(false);
@@ -625,12 +630,10 @@ export function Composer({
       // to take the text (the page is hidden), the next one opens on it.
       if (box.current?.setValue(value)) {
         if (focus) box.current.focus("end");
-      } else
-        setDraft((current) => ({
-          generation: current.generation + 1,
-          value,
-          focus,
-        }));
+      } else {
+        generation.current += 1;
+        setDraft({ generation: generation.current, value, focus });
+      }
       onValueChange?.(value);
     },
     [onValueChange],
@@ -640,7 +643,12 @@ export function Composer({
     handleRef,
     () => ({
       focus: () => box.current?.focus("end"),
-      setValue: (value, options) => replace(value, options?.focus ?? true),
+      setValue: (value, options) => {
+        // A Send still waiting for the mic was for the text that goes.
+        waits.current = false;
+        setSettling(false);
+        replace(value, options?.focus ?? true);
+      },
       openMentionMenu: () => box.current?.openMentionMenu(),
       // Words that settle after ✕ are thrown away with the rest.
       setInterim: (text) => {
@@ -709,6 +717,7 @@ export function Composer({
       // ✕ it waits too: a mic still stopping could hand the host the words thrown away.
       if (!sendOpen || settling) return;
       if (thrown && !sendable(text) && !hasAttachments) return;
+      waits.current = true;
       setSettling(true);
       if (!thrown && micState !== "stopping") mic.current?.toggle();
       return;
@@ -751,7 +760,8 @@ export function Composer({
     let gone = false;
     void (async () => {
       await box.current?.flush();
-      if (gone) return;
+      if (gone || !waits.current) return;
+      waits.current = false;
       setSettling(false);
       const { thrown, heard, finished } = said.current;
       if (thrown || finished || !heard)
@@ -762,12 +772,15 @@ export function Composer({
     };
   }, [speaking, settling]);
 
-  const onEditorChange = (value: string) => {
-    if (value === latest.current) return;
+  const onEditorChange = (value: string, from: number) => {
+    if (from !== generation.current || value === latest.current) return;
     latest.current = value;
     setBody(value);
     setFailed(false);
     onValueChange?.(value);
+  };
+  const onEditorSubmit = (value: string, from: number) => {
+    if (from === generation.current) void submit(value);
   };
 
   // At rest: the card is empty, nothing in it has focus and nothing in it is to be kept in view.
@@ -873,6 +886,7 @@ export function Composer({
     draft,
     box,
     onEditorChange,
+    onEditorSubmit,
     submit,
     canSend,
     sendOpen,
@@ -2063,8 +2077,12 @@ export function ComposerInput({
           placeholder={shownPlaceholder}
           aria-label={composer.labels?.message ?? "Message"}
           aria-describedby={composer.errorId}
-          onValueChange={composer.onEditorChange}
-          onSubmit={(value) => void composer.submit(value)}
+          onValueChange={(value) =>
+            composer.onEditorChange(value, composer.draft.generation)
+          }
+          onSubmit={(value) =>
+            composer.onEditorSubmit(value, composer.draft.generation)
+          }
           submitOnEnter
           escapeBehavior="blur"
           slashCommands={[]}

@@ -2485,6 +2485,48 @@ test("annotation counts: the pill never reaches the document, its Markdown, the 
 
 // ---- Hidden and shown again; table cells take no block commands ------------------------------
 
+test.each([
+  ["emoji", ":smil"],
+  ["slash", "/head"],
+])(
+  "a click still waiting on the old text's %s menu writes nothing into the text `setValue` puts in",
+  async (menu, typed) => {
+    const thrown = vi.fn();
+    window.addEventListener("error", thrown);
+    onTestFinished(() => window.removeEventListener("error", thrown));
+    const handleRef = React.createRef<TextEditHandle>();
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Notes"
+        emoji
+        handleRef={handleRef}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const editor = screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+    await userEvent.click(editor);
+    await userEvent.keyboard(typed);
+    const row = () =>
+      document.querySelector<HTMLElement>(
+        `[data-menu="text-edit-${menu}"] [role="option"]`,
+      );
+    await vi.waitFor(() => expect(row()).not.toBeNull());
+    const old = row()!;
+    handleRef.current!.setValue("Another note, longer");
+    // The pointer still over the old list keeps its row the active one.
+    old.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    old.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    old.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(editor.innerHTML).toBe("<p>Another note, longer</p>");
+    expect(row()).toBeNull();
+    expect(thrown).not.toHaveBeenCalled();
+  },
+);
+
 test("hidden and shown again (React Activity): the live document survives, and an upload still lands", async () => {
   const onImageUpload = vi.fn(async () => ({ src: "/api/files/f2" }));
   const onCommit = vi.fn();
