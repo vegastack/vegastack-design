@@ -27,4 +27,5 @@
 - `DocumentLayout`'s "Pages inside" leads each page with its tile and has no lines between them.
 - `CardHeader` in a narrow card: the text runs under the action, not in a thin column beside it.
 - `DataList` with `headerHidden` keeps every column that fits. It measured its hidden headings, so on a wide screen it folded them into the title; an app that styled around that can delete the workaround.
+- `TextEdit` passes its type check with `prosemirror-view` 1.45 (22 December), which a fresh install now gets; `handlePaste` also receives that version's new argument.
 - `NavTree` scrolls its current row clear of the faded edge. A phone's `Shell` bar hides the text that scrolls under its title.

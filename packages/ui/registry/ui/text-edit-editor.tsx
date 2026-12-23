@@ -14825,12 +14825,12 @@ export function TextEditEditor({
     transformPasted: (slice, view, plain) =>
       livePropsRef.current.transformPasted?.call(view, slice, view, plain) ??
       slice,
-    handlePaste: (view, event, slice) => {
+    // All of them, whatever the installed prosemirror-view passes: 1.45 added a fourth.
+    handlePaste: (...args) => {
       pastingRef.current = true;
       try {
         return (
-          livePropsRef.current.handlePaste?.call(view, view, event, slice) ??
-          false
+          livePropsRef.current.handlePaste?.call(args[0], ...args) ?? false
         );
       } finally {
         pastingRef.current = false;
