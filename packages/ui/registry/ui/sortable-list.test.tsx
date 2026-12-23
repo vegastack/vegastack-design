@@ -34,6 +34,7 @@ function Controlled({
     | "getItemActions"
     | "onRemove"
     | "handle"
+    | "orderLocked"
   >
 >) {
   const [items, setItems] = React.useState<SortableListItem[]>(
@@ -476,3 +477,46 @@ test.for([
     expect(lifted).not.toContain("A");
   },
 );
+
+test("orderLocked stops the moves alone: a row keeps its own menu and its ×", async () => {
+  const onDelete = vi.fn();
+  const getItemActions = (item: SortableListItem) => [
+    { label: "Delete", destructive: true, onSelect: () => onDelete(item.id) },
+  ];
+  const screen = await render(
+    <Controlled
+      orderLocked
+      onRemove={() => {}}
+      getItemActions={getItemActions}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Remove Alpha" }))
+    .toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Reorder/ }).elements()).toEqual(
+    [],
+  );
+
+  await screen.rerender(
+    <Controlled
+      orderLocked
+      layout="settings"
+      getItemActions={getItemActions}
+      renderItem={(item, actions) => (
+        <SettingsRow label={item.label}>{actions}</SettingsRow>
+      )}
+    />,
+  );
+  await screen.getByRole("button", { name: "Actions for Beta" }).click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Delete" }))
+    .toBeInTheDocument();
+  expect(
+    screen
+      .getByRole("menuitem")
+      .elements()
+      .map((item) => item.textContent),
+  ).toEqual(["Delete"]);
+  await screen.getByRole("menuitem", { name: "Delete" }).click();
+  expect(onDelete).toHaveBeenCalledWith("beta");
+});

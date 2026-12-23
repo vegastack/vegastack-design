@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.192.0 sha256-DzYKz7UvS22MUNJQUIb6YrbYKBCMAQ2beCldW3E73Is=
+// @vegastack option-list-editor@0.192.0 sha256-uyn0rmSTWPU3/mfYOcz/fzq3oTdZeAMGKUhqVhLQkjA=
 
 "use client";
 
@@ -907,7 +907,7 @@ export function OptionListEditor({
               ? { layout: "settings" as const, footer: addRow }
               : { flush: true, handle: "auto" as const })}
             moveLabels={{ up: labels.moveUp, down: labels.moveDown }}
-            disabled={!reorderable}
+            orderLocked={!reorderable}
             onReorder={({ id, to }) => {
               const ids = selectable.map((o) => o.id).filter((x) => x !== id);
               ids.splice(to.index, 0, id);

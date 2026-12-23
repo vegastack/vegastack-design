@@ -13,4 +13,6 @@
 
 **`MemberListAdd`**, where it stacks, ends in a full-width button 44px high.
 
+**`SortableList orderLocked`** stops the reordering alone, as while a search is typed: rows keep their × and their own menu. `disabled` still takes those away too, so an app that used it to hold the order moves to `orderLocked` and drops the menu it drew itself.
+
 **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.
