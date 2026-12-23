@@ -3151,7 +3151,8 @@ textarea, select, contenteditable) and an event already `defaultPrevented` — `
 rubber-bands at its vertical edge and an inner scroller at its end does not chain into the page
 (`overscroll-behavior-y: none` on `html, body`); horizontal stays free for swipe back/forward, and
 touch keeps pull-to-refresh (INT-12). On a touch pointer (`pointer: coarse`) every text-entry control
-renders at 16px at least, so iOS Safari never zooms on focus; desktop keeps 14px (INT-13).
+renders at 16px at least, and a larger one keeps its size, so iOS Safari never zooms on focus and a
+30px title stays 30px as it is typed; desktop keeps 14px (INT-13).
 
 Note what is **not** here, because it used to be: there is no disabled-cursor rule (base-nova
 decides it), the press is a sink to 97% (`active:scale-97`, DS-2.13 T3),
@@ -3348,7 +3349,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   floating one its hairline, each line ΔL ≥ 0.025 from both sides. State fills step ≥ 0.03 over
   every tone, in order, and every ink holds AA on every tone and fill (the focus wash is 13%/18%
   for it). Nesting is two levels: `data-surface="nested"` on `bg-raised`, nothing tonal inside
-  (`design-lint` `surface-edge`, `surface-depth`).
+  (`design-lint` `surface-edge`, `surface-depth`). One exception, from the design file: a `Board`'s cards
+  are `data-surface="flat"`, their fill alone with no edge, so a board stands on the page's ground.
 - **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
   `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
   720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
@@ -3456,7 +3458,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   over a page: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`/`xl`,
   a sticky header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky
   Cancel-then-action footer, and a bottom drawer with the handle below 640px that sits on the phone
-  keyboard. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
+  keyboard and whose × is its one Cancel: the footer's own goes while another action stands beside it. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
   `FormDialog` writes one for a plain form. A Dialog is for a short confirmation or choice, a menu or
   Popover for a quick pick. `Sheet` is Drawer's deprecated old name (OVL-33). The
   modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog
@@ -3720,7 +3722,7 @@ components painted before, and `verify-theme-parity` holds it. Each use names it
 Status, charts, tags, mentions, focus and destructive never take it; print is neutral. A hover or
 press is a real shade, never an opacity, so a coloured label keeps AA (`design-lint` `accent-role`).
 `contrast-check.mjs` measures all seven in both modes. `setAccent`, `useAccent`, `AccentScript`,
-`AccentScope`, `AccentPicker` and `AccentPreview` are the `accent` component; in the product it is called
+`AccentScope` and `AccentPicker` are the `accent-scope` component; in the product it is called
 "Colour", never "accent", and the option that follows the workspace is "Workspace theme"; Foundations › Accent has the values.
 
 A rest fill never carries state, and no part swaps an inner tile's fill on its row's hover. A row's

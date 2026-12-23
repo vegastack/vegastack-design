@@ -1,4 +1,4 @@
-// @vegastack decision-line@0.188.0 sha256-OigIZfmxrfzto0/nrbxpsPNLHO1K+Wro59iNnw5jfZY=
+// @vegastack decision-line@0.188.0 sha256-NGkuJTmTgpoE/uh9X45DWS2A1yhaTHwNTM16RMBM/QE=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { cn } from "@vegastack/design";
 import { CircleAlert, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Fill } from "@/components/ui/fill-value";
+import { underlineValueClass } from "@/components/ui/underline";
 
 /* ---
 `DecisionLine` is one quiet line of what smart input decided, under the sentence (a dialog) or
@@ -38,8 +39,12 @@ export interface DecisionLineProps extends Omit<
   max?: number;
   /** A word before the decisions ("Suggested:"). @default undefined */
   label?: React.ReactNode;
-  /** Put a decision in its field: each value becomes a button. @default undefined */
-  onAccept?: (id: string) => void;
+  /**
+   * Put a decision in its field: each value becomes a button. The second argument is that button, so
+   * a picker opened from it can hang under the value.
+   * @default undefined
+   */
+  onAccept?: (id: string, element: HTMLElement) => void;
   /** Dismiss every waiting decision: a ✕ ends the line. @default undefined */
   onDismiss?: () => void;
 }
@@ -137,17 +142,11 @@ function DecisionPhrase({
   onAccept,
 }: {
   decision: Decision;
-  onAccept?: (id: string) => void;
+  onAccept?: DecisionLineProps["onAccept"];
 }) {
-  const mark =
-    decision.fill === "check"
-      ? "check"
-      : decision.fill === "set"
-        ? "set"
-        : "sure";
   const look = cn(
     "[&_b]:font-medium [&_strong]:font-medium",
-    mark === "check"
+    decision.fill === "check"
       ? "[&_b]:text-tag-orange-text [&_strong]:text-tag-orange-text"
       : "[&_b]:text-foreground [&_strong]:text-foreground",
   );
@@ -161,7 +160,16 @@ function DecisionPhrase({
           {decision.glyph}
         </span>
       ) : null}
-      <span className={cn(look, underlineClassFor(mark))}>
+      <span
+        className={cn(
+          look,
+          underlineValueClass(
+            decision.fill === "check" || decision.fill === "set"
+              ? decision.fill
+              : "sure",
+          ),
+        )}
+      >
         {decision.sentence}
       </span>
     </>
@@ -171,19 +179,10 @@ function DecisionPhrase({
     <button
       type="button"
       data-fill={decision.fill}
-      onClick={() => onAccept(decision.id)}
+      onClick={(event) => onAccept(decision.id, event.currentTarget)}
       className="inline rounded-inline p-0 text-start align-baseline [font:inherit]"
     >
       {inner}
     </button>
   );
-}
-
-// The dotted underline sits on the value only: the phrase's `<b>` when it has one.
-function underlineClassFor(mark: "sure" | "check" | "set") {
-  return mark === "set"
-    ? ""
-    : mark === "check"
-      ? "[&_b]:underline [&_b]:decoration-dotted [&_b]:decoration-tag-orange [&_b]:underline-offset-[0.3em] [&_b]:decoration-[1.5px]"
-      : "[&_b]:underline [&_b]:decoration-dotted [&_b]:decoration-foreground/45 [&_b]:underline-offset-[0.3em] [&_b]:decoration-[1.5px]";
 }

@@ -1,4 +1,4 @@
-// @vegastack textarea@0.188.0 sha256-C+Loiy0K3n6QqkjF5JahQkAFC03YhV2kOBm+gLAzE5I=
+// @vegastack textarea@0.188.0 sha256-0AJdCIgmYhGk1xM39uNcwVBRGkQNGOv0xyr4l0y2lbU=
 
 "use client";
 
@@ -23,7 +23,7 @@ const textareaVariants = cva(
           "min-h-0 resize-none rounded-item border-0 bg-transparent px-0 py-0 aria-invalid:placeholder:text-destructive/70",
       },
       size: {
-        default: "text-base md:text-sm",
+        default: "text-sm",
         lg: "font-heading text-xl font-semibold md:text-xl",
       },
     },

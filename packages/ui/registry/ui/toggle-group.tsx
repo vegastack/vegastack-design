@@ -1,4 +1,4 @@
-// @vegastack toggle-group@0.188.0 sha256-hHUN8fxnNeAAs78KgsXIcyyCA7qNwpJ43DO/u8ZTLs8=
+// @vegastack toggle-group@0.188.0 sha256-U0yJZVzH5ppqvd1qY0EsQFFK5z7tgYa+OOHWTZmMU9o=
 
 "use client";
 
@@ -14,12 +14,14 @@ const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
+    layout?: "inline" | "stacked";
   }
 >({
   size: "default",
   variant: "default",
   spacing: 2,
   orientation: "horizontal",
+  layout: "inline",
 });
 
 /**
@@ -76,6 +78,7 @@ function ToggleGroup({
   deselectable = true,
   wrap = false,
   shape = "rect",
+  layout = "inline",
   multiple,
   onValueChange,
   ref,
@@ -94,6 +97,12 @@ function ToggleGroup({
      * @default 'rect'
      */
     shape?: "rect" | "pill";
+    /**
+     * `inline` puts an item's icon before its label; `stacked` puts the icon over the label, for a
+     * few choices worth a picture (Screen · Window · Area).
+     * @default 'inline'
+     */
+    layout?: "inline" | "stacked";
   }) {
   const [group, setGroup] = React.useState<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(() => mergeRefs(setGroup, ref), [ref]);
@@ -111,6 +120,7 @@ function ToggleGroup({
       orientation={orientation}
       data-wrap={wrap ? "" : undefined}
       data-shape={shape === "pill" ? "pill" : undefined}
+      data-layout={layout}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-control data-vertical:rounded-card data-vertical:flex-col data-vertical:items-stretch",
@@ -132,7 +142,7 @@ function ToggleGroup({
       {...props}
     >
       <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
+        value={{ variant, size, spacing, orientation, layout }}
       >
         {children}
       </ToggleGroupContext.Provider>
@@ -162,6 +172,12 @@ function ToggleGroupItem({
           variant: context.variant || variant,
           size: context.size || size,
         }),
+        // Over the label: the icon a step larger, the words a step smaller, a target 56px tall
+        // (48px at `sm`).
+        context.layout === "stacked" &&
+          (context.size === "sm"
+            ? "h-auto min-h-12 flex-col gap-1 px-3 py-1.5 text-xs"
+            : "h-auto min-h-14 flex-col gap-1 px-3 py-2 text-xs [&_svg:not([class*='size-'])]:size-5"),
         className,
       )}
       {...props}

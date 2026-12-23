@@ -120,6 +120,31 @@ with a `sort` tool) keeps its header. Pair it with
   file="components/preview/data-list.tsx"
 />
 
+### Selection on demand
+
+`selectionPlacement="lead"` keeps no column for the boxes. A row's box takes the place of the first
+column's `leading` or `thumbnail`: under the pointer, at a keyboard's focus, and on every row once
+anything is ticked, when Select all joins the first header. The boxes are always there for a keyboard
+and a screen reader. On touch, a long press starts it, as everywhere.
+
+- **From a menu.** `selecting` shows every box with nothing ticked yet: "Select tasks" in the list's ⋯.
+  Focus moves to the first box in sight (one behind a bar that stays on top is not), unless the person is typing in a field, so
+  <kbd>Space</kbd> and <kbd>Esc</kbd> work at once. Escape and clearing the
+  selection call `onSelectingChange(false)`. Offer the way out where you offered
+  the way in.
+- **A lead that is a control** (a status you press to change) keeps its place under the pointer, so
+  give that list `selecting`.
+- **Rows that can't be selected.** `canSelectRow` leaves a row without a box, and Select all, a range
+  and ⌘A step over it. A row already ticked when it stops being selectable keeps its box until it is
+  cleared.
+
+Without a `leading` or `thumbnail` on the first column the boxes keep their own column.
+
+<ComponentPreview
+  name="dataListLeadSelection"
+  file="components/preview/data-list.tsx"
+/>
+
 ### Range and keyboard selection
 
 Shift-click a checkbox to select — or clear — everything between it and the last checkbox toggled,
@@ -584,6 +609,10 @@ follow without a header, and select-all covers every loaded row. The collapsed s
   file="components/preview/data-list.tsx"
 />
 
+**Quiet groups.** A section's `groups` with `getRowGroup` order its rows under small muted labels
+("Overdue", "This week") with no count and no fold. Rows in no group come first. The preview in
+[Selection on demand](#selection-on-demand) shows them. List view only.
+
 ### Nested rows
 
 `getRowParentId` nests a row under another, one level deep — a sub-task under its task. A row
@@ -807,8 +836,9 @@ same for one lane.
   file="components/preview/data-list.tsx"
 />
 
-**On a phone** (below 768px) the board shows one lane at a time at full width: swipe between
-lanes, or tap one in the lane strip above, which shows each lane's count. Hold a card for a
+**On a phone** (below 768px) a lane fills most of the width with the next one's edge in sight: swipe
+between lanes. Each keeps its own header, with its name and count, and dots under the board show which
+one it stands on. Hold a card for a
 quarter of a second to pick it up (a swipe still scrolls), and drag it to the screen's edge to
 turn to the next lane; the card's ⋯ menu is the one-tap path. The grid drops to one column and
 the list keeps its merged columns.
@@ -894,8 +924,15 @@ cells and headers are never squeezed. If it **still** overflows, or the fit colu
 column narrower than its own `minWidth`, one more column merges into the primary cell, from the
 right, until it fits. Only when nothing is left to merge — the primary and `"visible"` columns —
 and it still overflows is it **strained** (`data-strained`): the fit cells release as well, and a
-header wraps between its words, never inside one. The checks run before paint and are re-taken
-only when the width, the columns or the data change.
+header wraps between its words, never inside one. The checks run before paint, and start again from
+nothing only when the width or the columns change. Columns written inline cost nothing, and a cell
+drawn from your own state (an editor open in one row, a unit switched) folds and unfolds the list by
+itself.
+
+A value that moves between its own cell and the primary one is mounted again, so new words alone
+never move it: a folded column comes back once its values are narrower than when it folded and there
+is room for it. Neither way moves a value under someone: while focus or an open menu is in the table,
+the list waits until it leaves.
 
 The squeeze reaches inside a custom `render` too: the text in the fill cell wraps, whatever it says for
 itself, so a `whitespace-nowrap` row breaks across lines (an auto-layout table cannot truncate a

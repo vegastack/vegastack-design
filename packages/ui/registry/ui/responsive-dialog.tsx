@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.188.0 sha256-+k2AedVTkmV9mNrTFmT4dul//FCjAbivDZlrDKc/Je4=
+// @vegastack responsive-dialog@0.188.0 sha256-hiap1UDFElLnRcz0qWBIcMAmWHrudDX7hiBJBIF9CLI=
 
 "use client";
 
@@ -172,10 +172,14 @@ export type ResponsiveDialogCloseProps = React.ComponentProps<
 >;
 
 /**
- * `ResponsiveDialogClose` — closes it, in either form.
+ * `ResponsiveDialogClose` — closes it, in either form. Write every Cancel and Close with it, not as
+ * a `Button` that sets `open`: only this asks about unsaved changes, and on a phone gives way to the
+ * drawer's × (`DrawerClose`). Its `disabled` and `onClick` then hold for the × too.
  *
  * @example
- * <ResponsiveDialogClose render={<Button variant="secondary" />}>Cancel</ResponsiveDialogClose>
+ * <ResponsiveDialogClose render={<Button variant="secondary" />} disabled={saving}>
+ *   Cancel
+ * </ResponsiveDialogClose>
  */
 export function ResponsiveDialogClose(props: ResponsiveDialogCloseProps) {
   return useResponsiveMobile() ? (
@@ -325,8 +329,10 @@ const DIALOG_BODY_GAP = {
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the drawer's bottom and clears
- * the home indicator, in the drawer's one phone anatomy (L14), full-width capsules: the close
- * ("Cancel", "Not now") on top in quiet grey, and the primary last (OVL-31). The field above sits one header-step (12px) away.
+ * the home indicator, in the drawer's one phone anatomy (L14), full-width capsules, the primary last
+ * (OVL-31). A quiet `ResponsiveDialogClose` that says "Cancel" or "Close" gives way to the drawer's
+ * × there while another button stands beside it; one that says more ("Not now", "Done") stays, in
+ * quiet grey above. The field above sits one header-step (12px) away.
  *
  * @example
  * <ResponsiveDialogFooter><Button>Add</Button></ResponsiveDialogFooter>

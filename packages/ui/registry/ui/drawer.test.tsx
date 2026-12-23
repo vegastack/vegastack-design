@@ -338,6 +338,38 @@ const WAYS_OUT: Array<[string, () => Promise<unknown> | void]> = [
   ["a swipe", () => swipeAway()],
 ];
 
+test("a drawer swiped away takes no presses while it slides out", async () => {
+  const slow = document.createElement("style");
+  slow.textContent = `@keyframes slow-exit { to { opacity: 0.5 } }
+    [role="dialog"][data-closed] { animation: slow-exit 30s !important }`;
+  document.head.append(slow);
+  onTestFinished(() => slow.remove());
+  const run = vi.fn();
+  await render(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Settings</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button onClick={run}>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  const save = page
+    .getByRole("button", { name: "Save" })
+    .element() as HTMLElement;
+  await swipeAway();
+  await expect
+    .poll(() => popup()?.hasAttribute("data-closed") ?? false)
+    .toBe(true);
+  save.click();
+  save.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(run).not.toHaveBeenCalled();
+});
+
 test.each(WAYS_OUT)(
   "OVL-33: %s on a dirty drawer asks, and Keep editing keeps what was typed",
   async (_way, leave) => {
@@ -606,7 +638,7 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
         </DrawerBody>
         <DrawerFooter>
           <DrawerClose render={<Button variant="secondary" />}>
-            Cancel
+            Not now
           </DrawerClose>
           <Button data-testid="save">Save</Button>
         </DrawerFooter>
@@ -623,14 +655,206 @@ test("OVL-33: on a phone the × starts the header, the title is centred on the s
   expect(middle(title)).toBeCloseTo(middle(sheet), 0);
   expect(close.top).toBeLessThan(title.bottom);
   expect(close.bottom).toBeGreaterThan(title.top);
-  // Cancel over the action, both as wide as the footer.
-  const cancel = boxOf('[data-slot="drawer-close"]');
+  // The quiet choice over the action, both as wide as the footer.
+  const notNow = boxOf('[data-slot="drawer-close"]');
   const save = boxOf('[data-testid="save"]');
-  expect(cancel.bottom).toBeLessThanOrEqual(save.top);
-  expect(save.width).toBe(cancel.width);
+  expect(notNow.bottom).toBeLessThanOrEqual(save.top);
+  expect(save.width).toBe(notNow.width);
   expect(save.width).toBeGreaterThan(sheet.width - 40);
   expect(save.bottom).toBeLessThanOrEqual(sheet.bottom);
 });
+
+const quiet = <Button variant="secondary" />;
+test.each<[string, boolean, React.ReactNode, { wide?: true; bare?: true }?]>([
+  [
+    "Cancel beside the action",
+    false,
+    <>
+      <DrawerClose render={quiet}>Cancel</DrawerClose>
+      <Button>Save</Button>
+    </>,
+  ],
+  [
+    "Close beside a link drawn as a button",
+    false,
+    <>
+      <DrawerClose render={quiet}>Close</DrawerClose>
+      <Button nativeButton={false} render={<a href="#app" />}>
+        Get the app
+      </Button>
+    </>,
+  ],
+  ["Cancel alone", true, <DrawerClose render={quiet}>Cancel</DrawerClose>],
+  [
+    "Close beside a line with a link",
+    true,
+    <>
+      <a href="#more">Learn more</a>
+      <DrawerClose render={quiet}>Close</DrawerClose>
+    </>,
+  ],
+  [
+    "words that say more",
+    true,
+    <>
+      <DrawerClose render={quiet}>Not now</DrawerClose>
+      <Button>Turn on</Button>
+    </>,
+  ],
+  [
+    "Close as the footer's action",
+    true,
+    <>
+      <Button variant="secondary">Copy</Button>
+      <DrawerClose render={<Button />}>Close</DrawerClose>
+    </>,
+  ],
+  [
+    "a sheet without a ×",
+    true,
+    <>
+      <DrawerClose render={quiet}>Cancel</DrawerClose>
+      <Button>Save</Button>
+    </>,
+    { bare: true },
+  ],
+  [
+    "a wide window",
+    true,
+    <>
+      <DrawerClose render={quiet}>Cancel</DrawerClose>
+      <Button>Save</Button>
+    </>,
+    { wide: true },
+  ],
+])(
+  "OVL-33: a phone's sheet has one way out, its ×: %s, footer close shown %s",
+  async (_name, shown, footer, { wide, bare } = {}) => {
+    await page.viewport(wide ? 1280 : 390, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const screen = await render(
+      <Drawer swipeDirection="right">
+        <DrawerTrigger>Open Drawer</DrawerTrigger>
+        <DrawerContent showCloseButton={bare ? false : undefined}>
+          <DrawerHeader>
+            <DrawerTitle>New task</DrawerTitle>
+          </DrawerHeader>
+          <DrawerFooter>{footer}</DrawerFooter>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await openDrawer(screen);
+    expect(boxOf('[data-slot="drawer-close"]').height > 0).toBe(shown);
+    // It opens on something in sight.
+    await expect
+      .poll(() => popup()!.contains(document.activeElement))
+      .toBe(true);
+    expect(document.activeElement!.getClientRects().length).toBeGreaterThan(0);
+  },
+);
+
+test("OVL-33: a drawer opened from the footer leaves the sheet's × with the guard of its own Cancel", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const cancelled = vi.fn();
+  const inner = vi.fn();
+  const sheet = (more: boolean) => (
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerTitle>New company</DrawerTitle>
+        <DrawerFooter>
+          <DrawerClose
+            render={<Button variant="secondary" />}
+            onClick={cancelled}
+          >
+            Cancel
+          </DrawerClose>
+          <Drawer swipeDirection="right" open={more}>
+            <DrawerContent>
+              <DrawerTitle>More</DrawerTitle>
+              <DrawerClose onClick={inner} disabled>
+                Close
+              </DrawerClose>
+            </DrawerContent>
+          </Drawer>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+  const screen = await render(sheet(true));
+  const dismiss = () =>
+    document.querySelector<HTMLButtonElement>('[data-slot="drawer-dismiss"]')!;
+  await expect.poll(dismiss).not.toBeNull();
+  await expect.element(screen.getByText("More")).toBeInTheDocument();
+  expect(dismiss().ariaDisabled).not.toBe("true");
+  await screen.rerender(sheet(false));
+  await expect.poll(() => screen.getByText("More").query()).toBeNull();
+  dismiss().click();
+  expect(cancelled).toHaveBeenCalledOnce();
+  expect(inner).not.toHaveBeenCalled();
+});
+
+test.each(["the close", "the button it draws"])(
+  "OVL-33: a phone's × runs the guard of the Cancel it stands in for, set on %s",
+  async (where) => {
+    await page.viewport(390, 844);
+    onTestFinished(() => page.viewport(414, 896));
+    const cancelled = vi.fn();
+    const heard = vi.fn();
+    function Form({ saving, dirty }: { saving: boolean; dirty: boolean }) {
+      const guard = { disabled: saving, onClick: cancelled };
+      const own = where === "the close";
+      return (
+        <Drawer
+          swipeDirection="right"
+          defaultOpen
+          dirty={dirty}
+          onOpenChange={heard}
+        >
+          <DrawerContent>
+            <DrawerTitle>New company</DrawerTitle>
+            <DrawerFooter>
+              <DrawerClose
+                render={<Button variant="secondary" {...(own ? {} : guard)} />}
+                {...(own ? guard : {})}
+              >
+                Cancel
+              </DrawerClose>
+              <Button loading={saving}>Save</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+    const screen = await render(<Form saving dirty />);
+    const dismiss = () =>
+      document.querySelector<HTMLButtonElement>(
+        '[data-slot="drawer-dismiss"]',
+      )!;
+    const off = () => dismiss().ariaDisabled;
+    // A save on its way: Cancel is off, so the × is.
+    await expect.poll(off).toBe("true");
+    dismiss().click();
+    expect(cancelled).not.toHaveBeenCalled();
+    expect(question()).toBeNull();
+    // It failed: unsaved changes ask, as Cancel's press would.
+    await screen.rerender(<Form saving={false} dirty />);
+    await expect.poll(off).not.toBe("true");
+    dismiss().click();
+    await expect.poll(question).not.toBeNull();
+    expect(cancelled).toHaveBeenCalledOnce();
+    expect(heard).not.toHaveBeenCalled();
+    pressInQuestion("Keep editing");
+    await expect.poll(question).toBeNull();
+    // Nothing to lose: it closes, Cancel's own handler run first.
+    await screen.rerender(<Form saving={false} dirty={false} />);
+    dismiss().click();
+    await expect.poll(popup).toBeNull();
+    expect(cancelled).toHaveBeenCalledTimes(2);
+    expect(heard).toHaveBeenCalledOnce();
+  },
+);
 
 test("OVL-33: on a phone an avatar in the header stands beside the name, not over it", async () => {
   await page.viewport(390, 844);

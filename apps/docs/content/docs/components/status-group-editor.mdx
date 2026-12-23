@@ -33,23 +33,22 @@ import {
 />;
 ```
 
-Each group is a card with one inline padding on both sides: its name, **Add status**, and its
-statuses as an `OptionListEditor` page list (glyph, name, hint, usage, ⋯). A row is dragged whole, with
-no handle, so every status glyph
-sits on its group name's left edge and the ⋯ ends as far from the right edge as the glyph starts
-from the left. A row's hint says once what the status is for: **Default on create** (one per binding
-that points at it), **Reserved** in a `single` group, the semantic key's role when no binding says
-it (its word, or **System** when the name already is that word), then the host's own `note`
-("Offers Open project"). There is no pill beside the name. Statuses are renamed, recoloured, moved
-within their group and deleted — never deactivated or merged. A group keeps at least one status: its
-last one's Delete is disabled. A `single` group (Triage) holds exactly one: no Add, no Delete. A
-`locked` (built-in) status has no Delete.
+Each group is its name over a settings card: one row a status (glyph, name, a quiet line, ⋯), then
+**Add status** as the card's last row. The quiet line starts with the status's `usage`, worded by the
+host ("22 tasks"), and then says once what the status is for: **Default on create** (one per binding
+that points at it), **Reserved** in a `single` group, the semantic key's role when no binding says it
+(its word, or **System** when the name already is that word), then the host's own `note`. There is no
+pill beside the name. A row is dragged whole. Statuses are renamed, recoloured, moved within their
+group and deleted — never deactivated or merged. A group keeps at least one status: its last one's
+Delete is disabled. A `single` group (Triage) holds exactly one: no Add, no Delete. A `locked`
+(built-in) status has no Delete.
 
-**Defaults** binds each moment of the list to a status (**On create**, **On start**, **On review**,
-**On complete**, **On cancel**), each picker showing the status's glyph. Its labels take a column as
-wide as the longest, so none wraps, even at 390; the pickers take the rest. The editor is a
-container: from 42rem wide the bindings are a card beside the groups, styled like them; below that
-(a phone, a narrow pane) they follow the groups.
+**Defaults** is the last card. It binds each moment of the list to a status (**On create**, **On
+start**, **On review**, **On complete**, **On cancel**), one row and one picker each, the picker
+showing the status's glyph.
+
+The groups carry the page's section headings, so a page that shows one list needs no title of its own
+above them.
 
 Delete hands the status to the host, which opens `StatusDeleteDialog`: where its records move (the
 same group) and, for each binding that points at it, the status that takes its place.
@@ -70,7 +69,7 @@ same group) and, for each binding that points at it, the status that takes its p
 ### Deal stages
 
 With `hues`, each row keeps its group glyph (the group says what the stage means) and its colour is
-an outlined swatch with a chevron before the usage.
+an outlined swatch with a chevron before the ⋯.
 
 <ComponentPreview
   name="statusGroupEditorStages"

@@ -515,3 +515,35 @@ export function alertMatrix(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `placement="end"`: a short action stays beside the text at every width. */
+export function alertActionEnd(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="grid w-full max-w-xs items-start gap-3">
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>No sound yet</AlertTitle>
+          <AlertDescription>Your microphone may be muted.</AlertDescription>
+          <AlertAction placement="end">
+            <Button size="xs" variant="outline">
+              Check
+            </Button>
+          </AlertAction>
+        </Alert>
+        <Alert variant="destructive">
+          <OctagonXIcon />
+          <AlertTitle>The recording stopped</AlertTitle>
+          <AlertDescription>
+            The disk is full. What you recorded is saved.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="xs" variant="outline">
+              Free up space
+            </Button>
+          </AlertAction>
+        </Alert>
+      </div>
+    </Wrapper>
+  );
+}

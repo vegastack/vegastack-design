@@ -2,6 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { Board, BoardLane, type BoardColumn, type BoardProps } from "./board";
 import { BoardCard } from "./board-card";
 import { useTruncationFocusable } from "./truncated-text";
@@ -107,8 +108,8 @@ function announcement(): string {
     .join(" ");
 }
 
-/** A desktop-width board: the lane headers carry their titles and counts (a phone's lane strip
- * names the lanes instead). The browser lane's default viewport is a phone's. */
+/** A desktop-width board: its lanes stand side by side. The browser lane's default viewport is a
+ * phone's, where they are swiped past. */
 async function onDesktop() {
   await page.viewport(1280, 800);
   onTestFinished(() => page.viewport(414, 896));
@@ -683,9 +684,10 @@ test("a leading lane is never a place a card can move to", async () => {
   expect(laneCards("lead")).toContain("d1");
 });
 
-test("a phone's lane strip names the leading lane, and one tab is always the current one", async () => {
+test("on a phone every lane keeps its name, count and controls in its own header", async () => {
   await render(
     <Controlled
+      collapsible
       leading={
         <BoardLane name="Suggested" count={1} quiet>
           <BoardCard title="From a site walk" />
@@ -693,14 +695,125 @@ test("a phone's lane strip names the leading lane, and one tab is always the cur
       }
     />,
   );
-  const tabs = () =>
-    Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '[data-slot="board-lane-tabs"] button',
-      ),
+  const lanes = [
+    ...document.querySelectorAll<HTMLElement>("[data-board-lane]"),
+  ];
+  expect(lanes.length).toBeGreaterThan(1);
+  for (const lane of lanes) {
+    const head = lane.querySelector("[data-slot=board-column-header]")!;
+    expect(
+      head.querySelector("[data-slot=board-column-title]")!.textContent,
+    ).toBeTruthy();
+    expect(head.querySelector("button")).not.toBeNull();
+  }
+});
+
+test("a phone's dots follow the lanes as they expand, collapse and finish loading", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const board = (loading: boolean) => (
+    <Controlled
+      collapsible
+      loading={loading}
+      loadingLanes={4}
+      initial={makeColumns()
+        .slice(0, 2)
+        .map((column) => ({ ...column, defaultCollapsed: true }))}
+    />
+  );
+  const screen = await render(board(true));
+  const dots = () =>
+    document.querySelectorAll("[data-slot=board-dots] > *").length;
+  await expect.poll(dots).toBe(4);
+  // Two collapsed lanes fit: nothing to swipe past.
+  await screen.rerender(board(false));
+  await expect.poll(dots).toBe(0);
+  const lanes = () =>
+    document.querySelectorAll<HTMLElement>(
+      "[data-slot=board-column-collapsed]",
     );
-  const current = () =>
-    tabs().filter((tab) => tab.hasAttribute("aria-current"));
-  await vi.waitFor(() => expect(tabs()[0]!.textContent).toContain("Suggested"));
-  expect(current()).toEqual([tabs()[0]]);
+  lanes()[0]!.click();
+  await expect.poll(() => lanes().length).toBe(1);
+  lanes()[0]!.click();
+  await expect.poll(dots).toBe(2);
+});
+
+test.each(["three", "five"])(
+  "`openOnFirstCard` goes past the empty lanes to the first with cards, the whole of it in view: lane %s of five",
+  async (full) => {
+    const style = document.createElement("style");
+    style.textContent = geometryCss;
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    await render(
+      <Board<Deal>
+        openOnFirstCard
+        height="24rem"
+        onMove={() => {}}
+        columns={["one", "two", "three", "four", "five"].map((id) => ({
+          id,
+          title: id,
+          items: id === full ? [{ id: "acme", name: "Acme" }] : [],
+        }))}
+        getItemId={(deal) => deal.id}
+        renderCard={(deal) => <span>{deal.name}</span>}
+      />,
+    );
+    const area = document
+      .querySelector("[data-slot=board-scroller]")!
+      .getBoundingClientRect();
+    const lane = document
+      .querySelector(`[data-board-lane="${full}"]`)!
+      .getBoundingClientRect();
+    expect(lane.left).toBeGreaterThanOrEqual(area.left - 1);
+    expect(lane.right).toBeLessThanOrEqual(area.right + 1);
+  },
+);
+
+test("`openOnFirstCard` opens a phone's board on the first lane with cards, once, without taking focus", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const lanes = (full: string | null, loading = false) =>
+    ["one", "two", "three"].map((id) => ({
+      id,
+      title: id,
+      loading,
+      items: id === full ? [{ id: `card-${id}`, name: "Acme" }] : [],
+    }));
+  const board = (columns: BoardColumn<Deal>[]) => (
+    <>
+      <input aria-label="Search" />
+      <Board<Deal>
+        openOnFirstCard
+        height="24rem"
+        onMove={() => {}}
+        columns={columns}
+        getItemId={(deal) => deal.id}
+        renderCard={(deal) => <span>{deal.name}</span>}
+      />
+    </>
+  );
+  const screen = await render(board(lanes(null, true)));
+  const search = screen.getByRole("textbox", { name: "Search" });
+  (search.element() as HTMLElement).focus();
+  const scroller = () =>
+    document.querySelector<HTMLElement>("[data-slot=board-scroller]")!;
+  const start = (id: string) =>
+    Math.round(
+      document
+        .querySelector(`[data-board-lane="${id}"]`)!
+        .getBoundingClientRect().left - scroller().getBoundingClientRect().left,
+    );
+  expect(scroller().scrollLeft).toBe(0);
+  await screen.rerender(board(lanes("two")));
+  expect(start("two")).toBe(0);
+  await expect.element(search).toHaveFocus();
+  // Once: where the person goes next is theirs, whatever the lanes hold then.
+  scroller().scrollTo({ left: 0, behavior: "instant" });
+  await screen.rerender(board(lanes("three")));
+  expect(scroller().scrollLeft).toBe(0);
 });

@@ -86,9 +86,9 @@ Apple publishes; it is checked on macOS and Windows hardware before the desktop 
 
 ## Phone
 
-What floats over a phone screen shares one translucent material: the drawer, the tab bar, floating
-search, the round buttons and capsules, menus and toasts. The phone app draws it with `AppGlass`; the
-web app draws it with `surface-chrome`: at phone width on the bottom bar, the chat composer and, with
+What floats over a phone screen shares one translucent material: the drawer, floating search, the
+round buttons and capsules, menus and toasts. The phone app draws it with `AppGlass`; the
+web app draws it with `surface-chrome`: at phone width on the chat composer and, with
 `chrome-float` (the edge, the top light and the drop), the top bar's circle and capsule; at every width
 on a thread's jump button (`MessageScrollerButton`, `ThreadJumpToLatest`), which floats over whatever
 message is under it. A composer in a side panel under 24rem is glass too. Both read the same tokens
@@ -108,14 +108,18 @@ message is under it. A composer in a side panel under 24rem is glass too. Both r
 | `glass-solid`      | `popover`                  | `popover`            |
 
 ```tsx
-<nav className="fixed inset-x-0 bottom-0 border-t border-glass-edge surface-chrome">
-  <span className="text-glass-ink-muted">Inbox</span>
-</nav>
+<div className="rounded-capsule surface-chrome chrome-float">
+  <span className="text-glass-ink-muted">Search</span>
+</div>
 ```
+
+**The tab bar has no box.** `ShellBottomBar` stands on `tabbar-veil`: one layer behind the tabs that
+starts 32px above them, blurs what scrolls under and fades in to the page's own colour. There is no
+band and no line in either theme, and it keeps at least 75% of the page's colour behind the tabs.
 
 **Readable over anything.** `tooling/contrast-check.mjs` puts white, black, every corner of what a
 photo can hold and all eleven tag hues under the glass, saturates them, lays the fill on top and holds
-both inks to 4.5:1 in both themes. So secondary text on glass is `glass-ink-muted`, never
+both inks to 4.5:1 in both themes, on the glass and on the tab bar's veil. So secondary text on glass is `glass-ink-muted`, never
 `muted-foreground`.
 
 With **Reduce Transparency** or **Increase Contrast** on, the fill is `glass-solid` and the blur is

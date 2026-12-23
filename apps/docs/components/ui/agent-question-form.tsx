@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.188.0 sha256-E2f+/WbjnbFC2VxljY6MDa6kv2hWDFil71EMmPLeOIc=
+// @vegastack agent-question-form@0.188.0 sha256-TaUSRK3z7R2US5kcADsPvbtQqvzs9LzGBfl0KYc88so=
 
 "use client";
 
@@ -21,6 +21,7 @@ import {
   QuestionnaireTitle,
 } from "@/components/ui/questionnaire";
 import { Textarea } from "@/components/ui/textarea";
+import { useOnePress } from "@/components/ui/use-one-press";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentQuestionForm — an agent asks a person one to five questions at once and waits for the
@@ -212,10 +213,13 @@ function useSubmission(onSubmit: AgentQuestionFormProps["onSubmit"]): {
   );
   const [error, setError] = React.useState<string | null>(null);
   const busy = React.useRef(false);
+  // A send that fails at once is over before the second half of a double press lands.
+  const press = useOnePress();
 
   const submit = React.useCallback(
     async (answers: AgentQuestionFormAnswer[]) => {
-      if (busy.current) return;
+      if (busy.current || press.repeated()) return;
+      press.commit();
       busy.current = true;
       setStatus("submitting");
       setError(null);
@@ -234,7 +238,7 @@ function useSubmission(onSubmit: AgentQuestionFormProps["onSubmit"]): {
         busy.current = false;
       }
     },
-    [onSubmit],
+    [onSubmit, press],
   );
 
   return { status, error, submit };

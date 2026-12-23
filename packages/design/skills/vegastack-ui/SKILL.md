@@ -103,9 +103,10 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   an agent's first run, voice.
 - A picture on a space, project, collection or product is `Cover` (`shape` `tile · band`, `src`, `hue`
   - `seed`, `art`): one crop, no words on it, no hover movement.
-- Glass is only for floating chrome. Desktop windows use `surface-glass`; the phone-width
-  bottom bar and what floats beside it, the chat composer there, and a thread's jump button at every
-  width, use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
+- Glass is only for floating chrome. Desktop windows use `surface-glass`; what floats
+  over a page at phone width, the chat composer there, and a thread's jump button at every
+  width, use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`). The phone's tab bar has no box:
+  `ShellBottomBar` draws its own soft veil, so add no fill, line or fade to it;
   a web page never uses a `backdrop-blur-*` "glass".
 - Content under a floating header fades: `scroll-edge-t` (sideways strips: `scroll-edge-x`). Never a
   hard line under a header.
@@ -128,7 +129,7 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   never wrap it in a styled `Input`.
 - **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer
   on a phone; `size` `sm · md · lg · xl`, never a width class) or a `FormDialog`, which writes one. Pass
-  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
+  `dirty` while there are unsaved changes and make Cancel a `DrawerClose` (`ResponsiveDialogClose` in a `ResponsiveDialog`), never a `Button` that sets `open`: it asks before losing them, and on a phone it gives way to the ×, which takes over its `disabled` and `onClick`. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
   `ResponsiveDialog` only for a short choice, `ConfirmDialog` for a confirmation; menus and popovers
   only for quick picks. Never `Sheet` (deprecated: `npx vegastack-design rename --map r2`). Footers:
   right-aligned, primary last, every secondary action `variant="secondary"`.
@@ -147,7 +148,8 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   `UpdateStream` with `UpdateComposer` and `HealthPicker`; comments and changes `CommentStream`; who
   can see it `MemberList` (`rows` for a project in a space, `selectable` for a private list); a
   project form's milestones `MilestoneList editable`; an empty space's start card
-  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`.
+  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`, a few of
+  a word or two `ChoiceChip`; images picked in a form `ImageTile`.
 - **Library:** `HeroBand` with `HeroBandInput` opens the home, `TemplateCard preview` starts a page;
   a page is `DocumentLayout` with `typeScale="document"` (16/28 in 680px, TYP-20, LAY-27),
   `VersionList` for its history, comments anchored in `RecordPanel`; a table that is the page is
@@ -192,7 +194,7 @@ the utility, never a raw value (COL-20).
   Never an opaque `hover:bg-muted`. A selected or active part keeps its accent through hover, press
   and animation in every accent theme (slop 7).
 - **Accents** (COL-27): seven colours, set by `AccentScript`, `setAccent`, `AccentPicker`,
-  `AccentScope` (from `accent-scope`). Name the role, never `text-primary`: `text-link`,
+  `AccentScope` (from `accent-scope`); light and dark are `ThemePicker`. Name the role, never `text-primary`: `text-link`,
   `text-primary-text`, `bg-unread`, `text-check`, `bg-mark`, `bg-ink`. Status, charts, tags, mentions
   and focus never take the accent.
 - **Status inks:** `-foreground` on the solid, `-text` on the page and on the family's `/10`–`/30`

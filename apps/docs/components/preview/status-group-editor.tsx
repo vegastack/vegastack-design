@@ -26,51 +26,60 @@ const TASK_GROUPS: StatusGroupEditorGroup[] = [
     label: "Triage",
     caption: "Exactly one status",
     single: true,
-    statuses: [{ id: "triage", label: "Triage", locked: true, usage: "3" }],
+    statuses: [
+      { id: "triage", label: "Triage", locked: true, usage: "3 tasks" },
+    ],
   },
   {
     key: "backlog",
     label: "Backlog",
-    statuses: [{ id: "backlog", label: "Backlog", locked: true, usage: "41" }],
+    statuses: [
+      { id: "backlog", label: "Backlog", locked: true, usage: "41 tasks" },
+    ],
   },
   {
     key: "unstarted",
     label: "Unstarted",
-    statuses: [{ id: "todo", label: "Todo", locked: true, usage: "18" }],
+    statuses: [{ id: "todo", label: "Todo", locked: true, usage: "18 tasks" }],
   },
   {
     key: "started",
     label: "Started",
     statuses: [
-      { id: "progress", label: "In progress", locked: true, usage: "9" },
+      { id: "progress", label: "In progress", locked: true, usage: "9 tasks" },
       {
         id: "review",
         label: "In review",
         semanticKey: "in_review",
         locked: true,
-        usage: "4",
+        usage: "4 tasks",
       },
-      { id: "waiting", label: "Waiting on client", hue: "orange", usage: "2" },
+      {
+        id: "waiting",
+        label: "Waiting on client",
+        hue: "orange",
+        usage: "2 tasks",
+      },
     ],
   },
   {
     key: "completed",
     label: "Completed",
     caption: "Closes the task",
-    statuses: [{ id: "done", label: "Done", locked: true, usage: "212" }],
+    statuses: [{ id: "done", label: "Done", locked: true, usage: "212 tasks" }],
   },
   {
     key: "canceled",
     label: "Canceled",
     caption: "Closes the task",
     statuses: [
-      { id: "canceled", label: "Canceled", locked: true, usage: "17" },
+      { id: "canceled", label: "Canceled", locked: true, usage: "17 tasks" },
       {
         id: "duplicate",
         label: "Duplicate",
         semanticKey: "duplicate",
         locked: true,
-        usage: "5",
+        usage: "5 tasks",
       },
     ],
   },
@@ -113,12 +122,13 @@ function Demo({ hues = false, initial = TASK_GROUPS, withBindings = true }) {
     }),
   );
   return (
-    <Wrapper className="block">
-      <div className="mx-auto w-full max-w-4xl">
+    <Wrapper className="block bg-background">
+      <div className="mx-auto w-full max-w-180">
         <StatusGroupEditor
           groups={groups}
           bindings={withBindings ? bindings : undefined}
           hues={hues}
+          labels={hues ? { add: "Add stage" } : undefined}
           semanticKeyLabels={KEY_LABELS}
           onAdd={(key) =>
             setGroups((prev) =>
@@ -150,7 +160,7 @@ function Demo({ hues = false, initial = TASK_GROUPS, withBindings = true }) {
             if (!open) setDeleting(null);
           }}
           status={{ label: deletingStatus.label, group: deletingGroup.key }}
-          count={Number(deletingStatus.usage ?? 0)}
+          count={Number.parseInt(String(deletingStatus.usage ?? 0), 10)}
           targets={deletingGroup.statuses
             .filter((s) => s.id !== deleting)
             .map((s) => ({ id: s.id, label: s.label, hue: s.hue }))}
@@ -187,10 +197,15 @@ const DEAL_GROUPS: StatusGroupEditorGroup[] = [
     key: "open",
     label: "Open",
     statuses: [
-      { id: "enquiry", label: "Enquiry", hue: "gray", usage: "14" },
-      { id: "qualified", label: "Qualified", hue: "blue", usage: "9" },
-      { id: "proposal", label: "Proposal", hue: "purple", usage: "6" },
-      { id: "negotiation", label: "Negotiation", hue: "orange", usage: "3" },
+      { id: "enquiry", label: "Enquiry", hue: "gray", usage: "14 deals" },
+      { id: "qualified", label: "Qualified", hue: "blue", usage: "9 deals" },
+      { id: "proposal", label: "Proposal", hue: "purple", usage: "6 deals" },
+      {
+        id: "negotiation",
+        label: "Negotiation",
+        hue: "orange",
+        usage: "3 deals",
+      },
     ],
   },
   {
@@ -204,7 +219,7 @@ const DEAL_GROUPS: StatusGroupEditorGroup[] = [
         semanticKey: "won",
         locked: true,
         note: "Offers Open project",
-        usage: "28",
+        usage: "28 deals",
       },
     ],
   },
@@ -212,8 +227,19 @@ const DEAL_GROUPS: StatusGroupEditorGroup[] = [
     key: "lost",
     label: "Lost",
     statuses: [
-      { id: "lost", label: "Lost", hue: "red", locked: true, usage: "11" },
-      { id: "no-decision", label: "No decision", hue: "gray", usage: "4" },
+      {
+        id: "lost",
+        label: "Lost",
+        hue: "red",
+        locked: true,
+        usage: "11 deals",
+      },
+      {
+        id: "no-decision",
+        label: "No decision",
+        hue: "gray",
+        usage: "4 deals",
+      },
     ],
   },
 ];
@@ -226,7 +252,7 @@ export function statusGroupEditorStages(): ReactNode {
 /** Loading, then read only. */
 export function statusGroupEditorStates(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <StatusGroupEditor
           groups={[]}

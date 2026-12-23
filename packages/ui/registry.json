@@ -125,6 +125,7 @@
         "@vegastack/input",
         "@vegastack/link-provider",
         "@vegastack/load-more",
+        "@vegastack/scroll-area",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
@@ -369,6 +370,7 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/file-tile",
         "@vegastack/input-group",
         "@vegastack/item",
         "@vegastack/section-header",
@@ -2085,6 +2087,7 @@
       "description": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — in a field panel (compact) or on a settings page, with inactive and retired options; holds no data.",
       "categories": ["form"],
       "dependencies": [
+        "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
@@ -2098,6 +2101,7 @@
         "@vegastack/dropdown-menu-form",
         "@vegastack/empty",
         "@vegastack/input",
+        "@vegastack/settings-row",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/stage-dot"
@@ -2119,15 +2123,13 @@
       "name": "status-group-editor",
       "type": "registry:ui",
       "title": "Status Group Editor",
-      "description": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "description": "A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.",
       "categories": ["form"],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2135,7 +2137,7 @@
         "@vegastack/option-list-editor",
         "@vegastack/responsive-dialog",
         "@vegastack/select",
-        "@vegastack/skeleton",
+        "@vegastack/settings-row",
         "@vegastack/workflow-icon"
       ],
       "files": [
@@ -15111,7 +15113,7 @@
       "name": "record-chip",
       "type": "registry:ui",
       "title": "Record Chip",
-      "description": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
+      "description": "A filled chip that shows the record something belongs to and picks another: icon and name, plus an arrow link to the record — or, as the ghost variant, a property value that reads as plain text.",
       "categories": ["forms"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15601,7 +15603,7 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/use-one-press"],
       "files": [
         {
           "path": "packages/ui/registry/ui/questionnaire.tsx",
@@ -17068,7 +17070,7 @@
       "name": "sortable-list",
       "type": "registry:ui",
       "title": "Sortable List",
-      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
+      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.",
       "categories": ["data"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17286,6 +17288,30 @@
         "version": "0.188.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
+      }
+    },
+    {
+      "name": "level-meter",
+      "type": "registry:ui",
+      "title": "Level Meter",
+      "description": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/level-meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/level-meter.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.188.0",
+        "whenToUse": "A live sound level: the microphone while recording, a call's sound, a device test.",
+        "whenNotToUse": "An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform)."
       }
     },
     {
@@ -17670,7 +17696,8 @@
         "@vegastack/button",
         "@vegastack/stepper",
         "@vegastack/use-media-query",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -22428,6 +22455,27 @@
       }
     },
     {
+      "name": "use-one-press",
+      "type": "registry:hook",
+      "title": "useOnePress",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held Enter or Space counts once, so a double click on Next never presses the Submit that took its place.",
+      "categories": ["hook"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-one-press.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-one-press.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
+        "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
+        "version": "0.189.0"
+      }
+    },
+    {
       "name": "use-delayed-pending",
       "type": "registry:hook",
       "title": "useDelayedPending",
@@ -22569,7 +22617,8 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/questionnaire",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/use-one-press"
       ],
       "files": [
         {
@@ -22821,7 +22870,7 @@
       "name": "accent-scope",
       "type": "registry:ui",
       "title": "Accent Scope",
-      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
+      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.",
       "categories": ["form", "settings"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -22829,16 +22878,7 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/checkbox",
-        "@vegastack/nav-tree",
-        "@vegastack/notification-dot",
-        "@vegastack/radio-group",
-        "@vegastack/workflow-icon",
-        "@vegastack/switch"
-      ],
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/tooltip"],
       "files": [
         {
           "path": "packages/ui/registry/ui/accent-scope.tsx",
@@ -22849,11 +22889,6 @@
           "path": "packages/ui/registry/ui/accent-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/accent-picker.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/accent-preview.tsx",
-          "type": "registry:ui",
-          "target": "@ui/accent-preview.tsx"
         },
         {
           "path": "packages/ui/registry/ui/accent-script.tsx",
@@ -23619,6 +23654,11 @@
           "path": "packages/ui/registry/ui/signed-out-frame.tsx",
           "type": "registry:ui",
           "target": "@ui/signed-out-frame.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/signed-out-step-title.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-step-title.tsx"
         }
       ],
       "meta": {
@@ -24252,6 +24292,16 @@
           "target": "@ui/illustration-art/sketch-door.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-space-home.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-trash.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
           "type": "registry:ui",
           "target": "@ui/illustration-art/checkin-morning.tsx"
@@ -24460,7 +24510,11 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/button", "@vegastack/fill-value"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/fill-value",
+        "@vegastack/underline"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/decision-line.tsx",
@@ -24611,7 +24665,11 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/decision-line"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/decision-line",
+        "@vegastack/underline"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/decisions-sent.tsx",
@@ -24701,7 +24759,6 @@
         "@vegastack/place-icon",
         "@vegastack/project-ring",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],
@@ -24829,6 +24886,86 @@
         "whenToUse": "A row of logos beside a first connection.",
         "whenNotToUse": "Content someone must read in order, or a list to pick from (a grid).",
         "version": "0.188.0"
+      }
+    },
+    {
+      "name": "choice-chip",
+      "type": "registry:ui",
+      "title": "Choice Chip",
+      "description": "A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.",
+      "categories": ["form"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/toggle"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/choice-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choice-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One of three to six options of a word or two in a form, all in view: a report's category.",
+        "whenNotToUse": "Options that each need a sentence (ChoiceCard), switching a view (ToggleGroup, ScopeTabs), many options (Select), or several at once (ToggleGroup multiple).",
+        "version": "0.186.0"
+      }
+    },
+    {
+      "name": "image-tile",
+      "type": "registry:ui",
+      "title": "Image Tile",
+      "description": "An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.",
+      "categories": ["form"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/image",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/image-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Images picked for a form, a report or a message before it is sent, told apart by the picture alone.",
+        "whenNotToUse": "A file with a name or a state (Attachment), a record's image in a list (Thumbnail), or a gallery to reorder (SortableList grid).",
+        "version": "0.186.0"
+      }
+    },
+    {
+      "name": "theme-picker",
+      "type": "registry:ui",
+      "title": "Theme Picker",
+      "description": "System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.",
+      "categories": ["form", "settings"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": ["@vegastack/radio-group"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/theme-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/theme-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Theme setting on a preferences page.",
+        "whenNotToUse": "The theme in a user menu (DropdownMenuRadioGroup), the person's colour (AccentPicker), or options that aren't themes (ChoiceCard).",
+        "version": "0.186.0"
       }
     }
   ]

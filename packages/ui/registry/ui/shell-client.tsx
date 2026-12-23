@@ -1,4 +1,4 @@
-// @vegastack shell@0.188.0 sha256-bOvgXtO8eeJqK7neIOwmQkhvbANK5k6wfNqHkeN3R/8=
+// @vegastack shell@0.188.0 sha256-KE3mCk5TTn3CN047/g2m+f7yPA0uPlUAPzPGVBpmlik=
 
 "use client";
 
@@ -947,7 +947,7 @@ export function ShellBottomBar({
       data-slot="shell-bottombar"
       aria-label={label}
       className={cn(
-        "@container/bottombar fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom))] items-start justify-around surface-chrome border-t border-glass-edge px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] transition-transform duration-layout ease-standard data-hidden:translate-y-full in-data-[fill=parent]:absolute",
+        "@container/bottombar fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom))] items-start justify-between px-2 pt-0.75 pb-[env(safe-area-inset-bottom)] text-glass-ink transition-transform duration-layout ease-standard after:pointer-events-none after:absolute after:inset-x-0 after:-top-8 after:bottom-0 after:-z-1 after:tabbar-veil data-hidden:translate-y-[calc(100%+--spacing(8))] in-data-[fill=parent]:absolute",
         className,
       )}
       {...props}

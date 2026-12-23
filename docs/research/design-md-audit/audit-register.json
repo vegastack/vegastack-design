@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "98ba812796d0351b1077c88dc05dd0ce9c71897687dd988d4c69f415cab17e30",
+  "contractSha256": "81c79c3320e3e1667b5b3b455567bc5f8055d9687ecc49115674a8b8d907ea8d",
   "expectedCounts": {
-    "totalRegistryItems": 959,
-    "components": 347,
+    "totalRegistryItems": 964,
+    "components": 351,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 18,
     "libs": 43,
     "chartBlocks": 68
@@ -21,7 +21,6 @@
       "sourceFiles": [
         "packages/ui/registry/ui/accent-scope.tsx",
         "packages/ui/registry/ui/accent-picker.tsx",
-        "packages/ui/registry/ui/accent-preview.tsx",
         "packages/ui/registry/ui/accent-script.tsx"
       ],
       "docsSlug": "/docs/components/accent-scope",
@@ -1387,6 +1386,17 @@
         "packages/ui/registry/ui/chart-card.tsx"
       ],
       "docsSlug": "/docs/components/chart-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "level-meter",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/level-meter.tsx"
+      ],
+      "docsSlug": "/docs/components/level-meter",
       "contractStatus": "reconciled"
     },
     {
@@ -3678,6 +3688,8 @@
         "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-done.tsx",
@@ -3915,9 +3927,43 @@
       "wave": "Navigation/layout",
       "family": "layout",
       "sourceFiles": [
-        "packages/ui/registry/ui/signed-out-frame.tsx"
+        "packages/ui/registry/ui/signed-out-frame.tsx",
+        "packages/ui/registry/ui/signed-out-step-title.tsx"
       ],
       "docsSlug": "/docs/components/signed-out-frame",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "choice-chip",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/choice-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/choice-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "image-tile",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/image-tile.tsx"
+      ],
+      "docsSlug": "/docs/components/image-tile",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "theme-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/theme-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/theme-picker",
       "contractStatus": "reconciled"
     },
     {
@@ -9207,6 +9253,17 @@
       "family": "hook",
       "sourceFiles": [
         "packages/ui/registry/ui/use-view-transition.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "use-one-press",
+      "inventoryClass": "hook",
+      "wave": "Hooks",
+      "family": "hook",
+      "sourceFiles": [
+        "packages/ui/registry/ui/use-one-press.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

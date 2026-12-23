@@ -1,0 +1,88 @@
+---
+title: Theme Picker
+description: System, Light and Dark as three small pictures of the app, one of them chosen.
+audience: public
+registry: theme-picker
+status: stable
+since: 0.187.0
+a11y: radio group; each picture named by its theme; arrows move
+preview: themePicker
+---
+
+## Install
+
+<InstallSteps name="theme-picker" />
+
+## Usage
+
+```tsx
+import { ThemePicker, type ThemeChoice } from "@/components/ui/theme-picker";
+import { useVegaStackTheme } from "@/components/ui/provider";
+
+const { theme, setTheme } = useVegaStackTheme();
+
+<SettingsRow label="Theme">
+  <ThemePicker
+    value={hydrated ? (theme as ThemeChoice) : null}
+    onValueChange={setTheme}
+  />
+</SettingsRow>;
+```
+
+Each picture is drawn with the theme's own tokens, whatever theme the page is in, and System is half
+of each. The chosen one has a blue edge and a check. The three share a phone's width, and stand 136px
+wide each on a wide row. In a `SettingsRow` they go under the row's words at every width.
+
+<ComponentPreview
+  name="themePicker"
+  file="components/preview/theme-picker.tsx"
+/>
+
+## Scope
+
+- Owns: the pictures and the choice between them.
+- Does not own: applying or saving the theme (`useVegaStackTheme`, which knows it only in the browser).
+- In a user menu the theme is a `DropdownMenuRadioGroup`, not pictures.
+
+## Anatomy
+
+<Anatomy name="theme-picker" />
+
+## Examples
+
+### Before the choice is known
+
+The server can't know the browser's theme. Pass `null` until it does: nothing is marked, and nothing
+moves when it is.
+
+<ComponentPreview
+  name="themePickerUnknown"
+  file="components/preview/theme-picker.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/theme-picker.tsx"
+  name="ThemePickerProps"
+/>
+
+## Accessibility
+
+- A radio group, named by its row's label, or "Theme" on its own. Each picture is a radio named
+  System, Light or Dark.
+- The chosen picture has a check, so it survives without colour.
+
+| Key                       | Action                    |
+| ------------------------- | ------------------------- |
+| <kbd>Tab</kbd>            | Into and out of the group |
+| <kbd>←</kbd> <kbd>→</kbd> | Move and choose           |
+
+<StatesTested name="theme-picker" />
+
+## Do / Don't
+
+<DoDont
+  do="Put it first in Settings › Appearance, over the colour."
+  dont="Use it in a menu or a toolbar, or for choices that aren't the three themes."
+/>

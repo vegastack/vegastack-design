@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "98ba812796d0351b1077c88dc05dd0ce9c71897687dd988d4c69f415cab17e30",
+  "contractSha256": "81c79c3320e3e1667b5b3b455567bc5f8055d9687ecc49115674a8b8d907ea8d",
   "inventory": {
-    "expected": 959,
-    "actual": 959,
-    "unique": 959
+    "expected": 964,
+    "actual": 964,
+    "unique": 964
   },
   "classes": {
-    "components": 347,
+    "components": 351,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 18,
     "chartBlocks": 68,
     "libs": 43
@@ -50,8 +50,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 66,
-      "actual": 66,
+      "expected": 69,
+      "actual": 69,
       "members": [
         "accent-scope",
         "activity-type-chips",
@@ -63,6 +63,7 @@
         "chip-input",
         "choice-card",
         "choice-carousel",
+        "choice-chip",
         "color-picker",
         "combobox",
         "date-picker",
@@ -83,6 +84,7 @@
         "first-line",
         "form-row",
         "health-picker",
+        "image-tile",
         "input-group",
         "input-otp",
         "leave-empty",
@@ -116,6 +118,7 @@
         "task-inline",
         "template-editor",
         "text-edit",
+        "theme-picker",
         "time-field",
         "underline",
         "upload-panel"
@@ -195,8 +198,8 @@
       ]
     },
     "Data display": {
-      "expected": 103,
-      "actual": 103,
+      "expected": 104,
+      "actual": 104,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -245,6 +248,7 @@
         "illustration",
         "inbox",
         "kpi-card",
+        "level-meter",
         "link-chip",
         "list-error",
         "list-toolbar",
@@ -412,8 +416,8 @@
       ]
     },
     "Hooks": {
-      "expected": 16,
-      "actual": 16,
+      "expected": 17,
+      "actual": 17,
       "members": [
         "use-announcer",
         "use-async-search",
@@ -425,6 +429,7 @@
         "use-media-query",
         "use-mobile",
         "use-modal-inert",
+        "use-one-press",
         "use-overflow",
         "use-platform",
         "use-roving-focus",
@@ -999,7 +1004,7 @@
       ]
     }
   },
-  "componentRoutes": 340,
+  "componentRoutes": 344,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

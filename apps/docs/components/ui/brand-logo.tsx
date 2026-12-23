@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.188.0 sha256-lMdvkfX0m/dq0D0zOME+hBKmXUNOUdmcDxyRy/ziHFU=
+// @vegastack brand-logo@0.188.0 sha256-ZqVLU0vD4to4sZvxdqqhI3xekvBiOKOjJhwKSyiZ+Pc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -412,6 +412,7 @@ export function BrandLogo({
   return (
     <BrandFavicon
       key={brand}
+      known={isServiceSite(site)}
       src={iconUrl(site, page)}
       fallback={letter}
       data-slot="brand-logo"

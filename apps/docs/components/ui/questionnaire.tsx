@@ -1,4 +1,4 @@
-// @vegastack questionnaire@0.188.0 sha256-s2jJTgDQT+eew3I/Fl3NPo5FMiGuqlmuI+t/zSDh+4o=
+// @vegastack questionnaire@0.188.0 sha256-6MYQAXRmsAmjQ7XSBUZfa7WrOo5TS8qRgOJ/L7sag54=
 
 "use client";
 
@@ -7,16 +7,67 @@ import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionn
 import { cn } from "@vegastack/design";
 
 import { buttonVariants, type Button } from "@/components/ui/button";
+import { useOnePress } from "@/components/ui/use-one-press";
 import { CheckIcon } from "lucide-react";
+
+/** What moves the form with a press: the action row, and its buttons wherever a host puts them. */
+const MOVES = ["actions", "previous", "skip", "next", "submit"]
+  .map((part) => `[data-slot="questionnaire-${part}"]`)
+  .join();
 
 function Questionnaire({
   className,
+  onItemChange,
+  onSubmit,
+  onChangeCapture,
+  onClickCapture,
+  onKeyDownCapture,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
+  // One press, one move: Submit takes Next's place, so the second half of a double press would send.
+  const [moved, setMoved] = React.useState<string | null>(null);
+  const press = useOnePress(props.item ?? moved);
+  const drop = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
   return (
     <QuestionnairePrimitive.Root
       data-slot="questionnaire"
       className={cn("flex w-full min-w-0 flex-col gap-4", className)}
+      onItemChange={(item) => {
+        setMoved(item);
+        onItemChange?.(item);
+      }}
+      onSubmit={(event) => {
+        if (press.repeated()) return drop(event);
+        press.commit();
+        onSubmit?.(event);
+      }}
+      onClickCapture={(event) => {
+        const target = event.target as Element;
+        const back = target.closest('[data-slot="questionnaire-previous"]');
+        if (target.closest(MOVES) && press.repeated(back ? "back" : "on"))
+          return drop(event);
+        onClickCapture?.(event);
+      }}
+      onChangeCapture={(event) => {
+        // An answer in between: the next Enter is a press of its own, not the last one's second half.
+        press.clear();
+        onChangeCapture?.(event);
+      }}
+      onKeyDownCapture={(event) => {
+        // Enter on an answer goes on, and ⌘/Ctrl+Enter does from anywhere in the form.
+        if (
+          event.key === "Enter" &&
+          (event.metaKey ||
+            event.ctrlKey ||
+            (event.target as Element).matches("input")) &&
+          press.repeated()
+        )
+          return drop(event);
+        onKeyDownCapture?.(event);
+      }}
       {...props}
     />
   );

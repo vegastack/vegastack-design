@@ -1,4 +1,4 @@
-// @vegastack underline@0.188.0 sha256-sHSXvJ3Gjtcub9Y8iunkaYY9srlHunUucr5NFHN7NK0=
+// @vegastack underline@0.188.0 sha256-dCnir552AEfviqDXu7Rr+JBZ3TZv2MRgGbMOpZb68Qs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -29,6 +29,22 @@ export function underlineClass(mark: UnderlineMark = "sure", open = false) {
     mark === "check" && "text-tag-orange-text decoration-tag-orange",
     open &&
       "bg-foreground/7 shadow-[0_0_0_3px_color-mix(in_oklch,var(--foreground)_7%,transparent)] decoration-foreground/70",
+  );
+}
+
+/**
+ * The same look on the value inside a phrase, its `<b>`: "due **Fri 25 Dec**" dots the date alone.
+ * For a part that takes the whole phrase as one node (`DecisionLine`, `DecisionsSent`).
+ *
+ * @example
+ * <span className={underlineValueClass("sure")}>due <b>Fri 25 Dec</b></span>
+ */
+export function underlineValueClass(mark: UnderlineMark = "sure") {
+  return cn(
+    mark !== "set" &&
+      "[&_b]:underline [&_b]:decoration-[1.5px] [&_b]:decoration-dotted [&_b]:underline-offset-[0.3em]",
+    mark === "sure" && "[&_b]:decoration-foreground/45",
+    mark === "check" && "[&_b]:decoration-tag-orange",
   );
 }
 

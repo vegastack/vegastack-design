@@ -412,3 +412,24 @@ export function cardSkeleton(): ReactNode {
     </Wrapper>
   );
 }
+
+/** Below 24rem the description runs under the action, over the card's whole width. */
+export function cardNarrowHeader(): ReactNode {
+  return (
+    <Wrapper>
+      <Card className="w-full max-w-80">
+        <CardHeader>
+          <CardTitle>Custom spellings</CardTitle>
+          <CardDescription>
+            What the transcript hears, and how to write it.
+          </CardDescription>
+          <CardAction>
+            <Button variant="outline" size="sm">
+              Add spelling
+            </Button>
+          </CardAction>
+        </CardHeader>
+      </Card>
+    </Wrapper>
+  );
+}

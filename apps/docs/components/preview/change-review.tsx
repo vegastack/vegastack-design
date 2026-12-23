@@ -302,46 +302,40 @@ export function changeReviewStates(): ReactNode {
   );
 }
 
-/** Hundreds of rows: 50 at first, the next as the list is read. */
+/** Hundreds of rows in a scroller of their own: 50 at first, the next as the list is read. */
 export function changeReviewLong(): ReactNode {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   return (
-    <Wrapper className="block bg-background p-0">
-      <div
-        role="region"
-        aria-label="Versions"
-        tabIndex={0}
-        className="relative h-96 overflow-y-auto px-6 py-4"
-      >
-        <ChangeReview
-          onAnswer={(id, value) =>
-            setAnswers((prev) => ({ ...prev, [id]: value }))
-          }
-          tabs={[
-            {
-              id: "changing",
-              label: "Changing",
-              count: 600,
-              groups: [
-                {
-                  id: "versions",
-                  title: "600 versions",
-                  rows: Array.from({ length: 600 }, (_, n) => ({
-                    id: `v${n}`,
-                    title: `Lumo ${n + 1}W downlight`,
-                    detail: "98 lm/W",
-                    answers: [
-                      { value: "update", label: "Update to 104" },
-                      { value: "keep", label: "Keep 98" },
-                    ],
-                    value: answers[`v${n}`] ?? "update",
-                  })),
-                },
-              ],
-            },
-          ]}
-        />
-      </div>
+    <Wrapper className="block bg-background">
+      <ChangeReview
+        maxHeight="20rem"
+        onAnswer={(id, value) =>
+          setAnswers((prev) => ({ ...prev, [id]: value }))
+        }
+        tabs={[
+          {
+            id: "changing",
+            label: "Changing",
+            count: 600,
+            groups: [
+              {
+                id: "versions",
+                title: "600 versions",
+                rows: Array.from({ length: 600 }, (_, n) => ({
+                  id: `v${n}`,
+                  title: `Lumo ${n + 1}W downlight`,
+                  detail: "98 lm/W",
+                  answers: [
+                    { value: "update", label: "Update to 104" },
+                    { value: "keep", label: "Keep 98" },
+                  ],
+                  value: answers[`v${n}`] ?? "update",
+                })),
+              },
+            ],
+          },
+        ]}
+      />
     </Wrapper>
   );
 }

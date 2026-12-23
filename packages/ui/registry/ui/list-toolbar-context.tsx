@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-HlFyi6dgh0JsKB94TfQUy9DlLY4GldJTSalcICSvB0s=
+// @vegastack list-toolbar@0.188.0 sha256-e1n0qXFz2hBFHP5/xh0eN09RhM404F6bX2VEDxUEjiU=
 
 "use client";
 
@@ -38,6 +38,11 @@ export interface ListToolbarContextValue {
   foldedSort: ListToolbarSort | null;
   /** Layout, when it has folded into Display. */
   foldedLayout: ListToolbarLayout | null;
+  /**
+   * Until the page is live, the classes of a Display that only exists to hold a folded Sort or
+   * Layout: it shows where they fold away.
+   */
+  foldsIn: string | null;
   /** The edit group, when it has folded into ⋯. */
   foldedEdit: readonly ListToolbarMenuItem[] | null;
   /** A FilterRow reports how many filters are applied. */

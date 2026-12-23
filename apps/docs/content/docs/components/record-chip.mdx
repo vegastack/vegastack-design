@@ -1,6 +1,6 @@
 ---
 title: Record Chip
-description: A picker chip that shows which record something belongs to — icon, name and ▾ — with a ↗ link to that record.
+description: A picker chip that shows which record something belongs to — icon and name — with a ↗ link to that record.
 audience: public
 registry: record-chip
 status: stable
@@ -43,21 +43,22 @@ trigger's `render` (Popover, DropdownMenu, Combobox).
 
 ### Company and project
 
-A company chip, and a project chip that appears once a company is set. An empty chip has a dashed
-border and the placeholder; a set chip adds the ↗ link to the record.
+A company chip, and a project chip that appears once a company is set. An empty chip has
+the same fill with its placeholder in the muted ink; a set chip adds the ↗ link to the record.
 
 <ComponentPreview name="recordChip" file="components/preview/record-chip.tsx" />
 
 ### States
 
-Empty (dashed border, muted placeholder and icon, `data-empty`), set with its ↗ link, open (the name segment keeps its
-muted background while the menu is open), and disabled. Hover tints a segment the same way as
-open. Each segment's background sits 2px from the border on every side, and 2px either side of the
-separator.
+The first row is a form's chips, each holding its default. The second is a record's links.
 
-The chip has no fill in light and the outline Button's translucent `input/30` in dark, so it sits
-one step above whatever it is on — the page, a Card, or a Dialog, Sheet or Popover (which are
-already a step lighter) — and never reads darker than its surface.
+Empty (muted placeholder and icon, `data-empty`), set, set with its ↗ link, open (it keeps a darker
+fill while the menu is open), and disabled. A chip with no ↗ is one button and tints whole; with a ↗,
+the name and the link each tint on their own, 2px inside the chip.
+
+The chip is 28px tall (32px under a finger) with 13px text, no border and no ▾: the fill says it can
+be pressed. The fill is 5% of the ink, so it sits one step above whatever it is on — the page, a Card,
+a Dialog, Drawer or Popover — in both themes.
 
 <ComponentPreview
   name="recordChipStates"
@@ -79,7 +80,7 @@ the value loads, `loading` shows a skeleton.
 ### Ghost variant
 
 `variant="ghost"` is the quiet form for a property value in a `PropertyList`, such as a task's
-Status, Priority, Assignee or Due. It has no border and no fill, and the value reads as plain body
+Status, Priority, Assignee or Due. It has no fill at rest, and the value reads as plain body
 text: the same size, weight and colour as a plain value such as a date. Hover and keyboard focus
 give it the standard tint, and a ▾ fades in at the end. The ▾ stays visible while the menu is open.
 
@@ -128,12 +129,13 @@ opacity changes.
   file="components/preview/record-chip.tsx"
 />
 
-Keep the default chips for links to other records, such as a "Linked to" section.
+Keep the default chip for a value chosen in a form's row of chips, and for links to other records,
+such as a "Linked to" section.
 
 ### Split chip anatomy
 
-RecordChip is built on `SplitChip`, exported from the same file, for any chip that holds a main
-action plus a secondary icon action. The chip (`rounded-chip`, 6px) carries one shared `p-0.5`
+RecordChip is built on `SplitChip`, exported from the same file, for any bordered chip that holds a
+main action plus a secondary icon action. The chip (`rounded-chip`, 6px) carries one shared `p-0.5`
 inset, and every segment is 24px tall and concentric inside it (`rounded-mark`, 4px), so each hover
 or open background sits the same 2px from the border on
 every side. Segments are divided by `SplitChipSeparator`.
@@ -191,5 +193,5 @@ border. For a picker's static actions (_Unassign_, _Clear_), end the `Command` l
 
 <DoDont
   do="Use RecordChip in a record's header to link it to its company or project, with a jump to that record."
-  dont="Use it for free-form tags (Chip), inside a form with a visible label (Combobox, Select), or as a bordered chip for a property value (use the ghost variant)."
+  dont="Use it for free-form tags (Chip), inside a form with a visible label (Combobox, Select), or as a filled chip for a property value (use the ghost variant)."
 />

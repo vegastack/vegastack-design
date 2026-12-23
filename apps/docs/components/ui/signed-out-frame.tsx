@@ -1,6 +1,4 @@
-// @vegastack signed-out-frame@0.188.0 sha256-4pmshe2m8qULYC+tvnXzsZF/2S16vZWZK2usshzJVZw=
-
-"use client";
+// @vegastack signed-out-frame@0.188.0 sha256-7a0lx+Y7r3MUwP5EmOycmubTmwK+LvJEo0MJgCdneTM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -13,6 +11,7 @@ import {
   type IllustrationName,
 } from "@/components/ui/illustration";
 import { Input } from "@/components/ui/input";
+import { SignedOutStepTitle } from "@/components/ui/signed-out-step-title";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { VegaStackMark } from "@/components/ui/vegastack-mark";
 
@@ -26,6 +25,9 @@ it. Beside them one still ground holds the page's drawing and one line (`SignedO
 `SignedOutPanel` is what the page asks for: a title, one line and the form. No card: the frame is the
 surface. Every part keeps its room when it is empty, so a title stays at one height from the skeleton
 through each step.
+
+Server-safe: a page or layout draws all of it on the server, and only what needs the browser is a
+client part (a step's title, which takes the focus; the form controls in the skeleton).
 --- */
 
 /** Props accepted by `SignedOutFrame`. */
@@ -168,13 +170,9 @@ export interface SignedOutPanelProps extends Omit<
 }
 
 const PANEL = "flex w-full flex-col gap-6";
+/** One title style on every page out here, a welcome included; the moment's line is the serif. */
+const TITLE = "text-page-title leading-9 wrap-anywhere outline-none";
 const LEAD = "-mb-3 flex min-h-8 items-end text-sm text-muted-foreground";
-
-/** Stable, so React calls it once, as the title mounts. A field that focuses itself keeps the focus. */
-const focusOnArrival = (title: HTMLHeadingElement | null) => {
-  if (title && !title.closest("section")?.contains(document.activeElement))
-    title.focus();
-};
 
 /**
  * `SignedOutPanel` — a title, one line and the form, in `SignedOutFrame`.
@@ -208,15 +206,15 @@ export function SignedOutPanel({
     >
       <div className={LEAD}>{lead}</div>
       <div className="flex flex-col gap-2">
-        <h1
-          id={titleId}
-          ref={step ? focusOnArrival : undefined}
-          tabIndex={step ? -1 : undefined}
-          // One title style on every page out here, a welcome included; the moment's line is the serif.
-          className="text-page-title leading-9 wrap-anywhere outline-none"
-        >
-          {title}
-        </h1>
+        {step ? (
+          <SignedOutStepTitle id={titleId} className={TITLE}>
+            {title}
+          </SignedOutStepTitle>
+        ) : (
+          <h1 id={titleId} className={TITLE}>
+            {title}
+          </h1>
+        )}
         {notice ?? (
           <div className="text-sm/6 text-pretty wrap-anywhere text-muted-foreground">
             {description}

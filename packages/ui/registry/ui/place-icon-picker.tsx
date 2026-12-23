@@ -1,4 +1,4 @@
-// @vegastack place-icon-picker@0.188.0 sha256-cqZ5KIq+FTKY+xWQ2z6wezzubWFMdMxrPz5xkIrstD4=
+// @vegastack place-icon-picker@0.188.0 sha256-pLZKrLS2KwFuSt0ndeWBwreWvD6/onuyOgqIfjZQvX8=
 
 "use client";
 import * as React from "react";
@@ -264,8 +264,8 @@ export function PlaceIconPicker({
       aria-label="Colour"
       data-slot="place-icon-picker-colours"
       onKeyDown={onSwatchKeyDown}
-      // One row, always: at the default width every swatch fits; the compact size scrolls.
-      className="relative flex min-w-0 flex-nowrap items-center overflow-x-auto"
+      // One row at the default width; the compact size takes a second. Never a sideways scroll.
+      className="relative flex min-w-0 flex-wrap items-center"
     >
       {hueOptions.map((option, index) => {
         const checked = option.name === (effectiveHue ?? null);

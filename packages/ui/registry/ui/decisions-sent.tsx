@@ -1,22 +1,32 @@
-// @vegastack decisions-sent@0.188.0 sha256-2Z2vJhqvqXn6Bdc8VnvvIfS2OtMD7cOJxvyeX5WxgjU=
+// @vegastack decisions-sent@0.188.0 sha256-/mZeyckUQ5YEKRRNk8XhXJyw0EVz0rE3hy4NZsDxPPA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { Button } from "@/components/ui/button";
 import type { Decision } from "@/components/ui/decision-line";
+import { underlineValueClass } from "@/components/ui/underline";
 
 /* ---
 `DecisionsSent` is what smart input decided, after: the list under a sent message, one quiet row
 each, a glyph and the words, "you chose" on the ones you set by hand, the glyph amber on an unsure
-one. `FirstLine` puts it on a record's first activity line.
+one. While they can still change, `onSelect` makes each phrase a button with its value dotted, for the
+picker that changes it. `FirstLine` puts it on a record's first activity line.
 --- */
 
 /** Props accepted by `DecisionsSent`. */
 export interface DecisionsSentProps extends Omit<
   React.ComponentProps<"ul">,
-  "children"
+  "children" | "onSelect"
 > {
   /** The decisions, as `DecisionLine` takes them. */
   decisions: readonly Decision[];
+  /**
+   * Change a decision that can still change: each phrase becomes a button with its value dotted. The
+   * second argument is that button, for the picker that opens under it. Leave it out once the
+   * decisions are settled, and the rows are plain words again.
+   * @default undefined
+   */
+  onSelect?: (id: string, element: HTMLElement) => void;
 }
 
 /**
@@ -27,6 +37,7 @@ export interface DecisionsSentProps extends Omit<
  */
 export function DecisionsSent({
   decisions,
+  onSelect,
   className,
   ...props
 }: DecisionsSentProps) {
@@ -37,6 +48,7 @@ export function DecisionsSent({
       {...props}
       className={cn(
         "grid gap-0.5 text-sm leading-5 text-muted-foreground",
+        onSelect && "pointer-coarse:gap-2",
         className,
       )}
     >
@@ -54,7 +66,25 @@ export function DecisionsSent({
             {d.glyph}
           </span>
           <span className="min-w-0 [&_b]:font-medium [&_b]:text-foreground [&_strong]:font-medium [&_strong]:text-foreground">
-            {d.sentence}
+            {onSelect ? (
+              <Button
+                variant="inline"
+                aria-haspopup="dialog"
+                onClick={(event) => onSelect(d.id, event.currentTarget)}
+                className={cn(
+                  // Running text, not a box: it wraps with the row and keeps its baseline. Its touch
+                  // target stops where the next row's starts.
+                  "inline text-start whitespace-normal [font:inherit] text-inherit pointer-coarse:after:-inset-y-1",
+                  underlineValueClass(
+                    d.fill === "check" || d.fill === "set" ? d.fill : "sure",
+                  ),
+                )}
+              >
+                {d.sentence}
+              </Button>
+            ) : (
+              d.sentence
+            )}
             {d.fill === "set" ? (
               <span className="text-muted-foreground"> · you chose</span>
             ) : null}

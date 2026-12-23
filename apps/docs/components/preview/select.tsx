@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
+import { MicIcon } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/select` (dogfoods the registry) → auto-scanned.
 import {
@@ -24,6 +25,11 @@ import {
 } from "@/components/ui/select";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Switch } from "@/components/ui/switch";
+
+const DEVICES = [
+  { label: "MacBook Pro Microphone (Built-in)", value: "mic" },
+  { label: "Studio Display Microphone", value: "display" },
+];
 
 const themes = [
   { label: "Light", value: "light" },
@@ -608,6 +614,45 @@ export function selectSearch(): ReactNode {
           emptyMessage="No repository found."
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** A value longer than its trigger ends in an ellipsis, with an icon beside it too. */
+export function selectLongValue(): ReactNode {
+  return (
+    <Wrapper className="flex-col">
+      <Select defaultValue="mic" items={DEVICES}>
+        <SelectTrigger className="w-52" aria-label="Microphone">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {DEVICES.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select defaultValue="mic" items={DEVICES}>
+        <SelectTrigger className="w-52" aria-label="Microphone with an icon">
+          <SelectValue>
+            {(value: string) => (
+              <>
+                <MicIcon aria-hidden />
+                {DEVICES.find((item) => item.value === value)?.label}
+              </>
+            )}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {DEVICES.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </Wrapper>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack drawer@0.188.0 sha256-SPZsYqD2lkZepr7PXPr4U97FkUOYJqdqcAZu080+JQQ=
+// @vegastack drawer@0.188.0 sha256-q/xnHp8nHxrclxClBuzK3c6j/KasxH331D+Q57OUNJI=
 
 "use client";
 
@@ -26,8 +26,8 @@ type DrawerContextProps = {
   panel: boolean;
   /**
    * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself. It is the phone
-   * app's sheet: a short grab handle, × at the start, the title centred, a footer of stacked
-   * capsules (OVL-33).
+   * app's sheet: a short grab handle, × at the start (its one Cancel), the title centred, a footer of
+   * stacked capsules (OVL-33).
    */
   phone: boolean;
   showSwipeHandle: boolean;
@@ -66,6 +66,26 @@ const PHONE_ACTION =
 /** …and the way out sits in quiet grey, whatever quiet variant it was given for the desktop row. */
 const PHONE_WAY_OUT =
   "*:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:border-transparent *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:bg-secondary *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:text-secondary-foreground *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:shadow-none";
+
+/**
+ * …and where the sheet shows its ×, a quiet "Cancel" or "Close" goes while another button stands in
+ * the footer: the × is the one way out. Alone, or drawn as the footer's action, it stays.
+ */
+const PHONE_ONE_WAY_OUT =
+  "[&:has(:is(button,a[data-slot=button]):not([data-way-out]))_[data-way-out]:not([data-variant=default],[data-variant=destructive])]:hidden";
+/** The words that say no more than the ×. "Not now", "Skip" and "Done" do, so they stay. */
+const WAY_OUT_WORDS = ["Cancel", "Close"];
+
+/** The footer's way out, which the × of a phone's sheet stands in for: what it does, and whether it can. */
+interface WayOut {
+  press: (event: Parameters<PressHandler>[0]) => void;
+  disabled: boolean;
+}
+type PressHandler = NonNullable<DrawerPrimitive.Close.Props["onClick"]>;
+type FollowWayOut = (wayOut: WayOut | null) => void;
+/** Set by a phone's sheet with a ×, and passed on by its footer to the closes in it. */
+const DrawerDismissContext = React.createContext<FollowWayOut | null>(null);
+const DrawerWayOutContext = React.createContext<FollowWayOut | null>(null);
 
 /** …and a face written before the title stands beside it and its line, the pair centred as one. */
 const PHONE_FACE =
@@ -316,8 +336,48 @@ function DrawerPortal({ children, ...props }: DrawerPrimitive.Portal.Props) {
   );
 }
 
+/**
+ * `DrawerClose` — closes the drawer, asking first while it is `dirty`. In the footer of a phone's
+ * sheet with a ×, a quiet one that says "Cancel" or "Close" gives way to the ×, which then runs its
+ * `onClick` and is off while it is.
+ *
+ * @example
+ * <DrawerClose render={<Button variant="secondary" />} disabled={saving}>Cancel</DrawerClose>
+ */
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {
-  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
+  const { children, disabled, onClick, render } = props;
+  const follow = React.useContext(DrawerWayOutContext);
+  const wayOut =
+    follow != null &&
+    typeof children === "string" &&
+    WAY_OUT_WORDS.includes(children.trim());
+  const drawn = React.isValidElement<{
+    disabled?: boolean;
+    onClick?: PressHandler;
+  }>(render)
+    ? render.props
+    : undefined;
+  React.useLayoutEffect(() => {
+    if (!wayOut) return;
+    follow({
+      press: (event) => {
+        drawn?.onClick?.(event);
+        onClick?.(event);
+      },
+      disabled: (disabled ?? drawn?.disabled) === true,
+    });
+  });
+  React.useLayoutEffect(
+    () => (wayOut ? () => follow(null) : undefined),
+    [wayOut, follow],
+  );
+  return (
+    <DrawerPrimitive.Close
+      data-slot="drawer-close"
+      data-way-out={wayOut ? "" : undefined}
+      {...props}
+    />
+  );
 }
 
 function DrawerOverlay({
@@ -405,6 +465,12 @@ function DrawerContent({
     [popupRef],
   );
   const closeButton = showCloseButton ?? panel;
+  const wayOut = React.useRef<WayOut | null>(null);
+  const [wayOutDisabled, setWayOutDisabled] = React.useState(false);
+  const followWayOut = React.useCallback<FollowWayOut>((next) => {
+    wayOut.current = next;
+    setWayOutDisabled(next?.disabled ?? false);
+  }, []);
 
   return (
     <DrawerPortal data-slot="drawer-portal">
@@ -502,10 +568,19 @@ function DrawerContent({
                 phone && !hasSnapPoints && "relative overflow-y-auto",
               )}
             >
-              {children}
+              <DrawerDismissContext.Provider
+                value={phone && closeButton ? followWayOut : null}
+              >
+                {/* A drawer opened from another's footer is no part of that footer. */}
+                <DrawerWayOutContext.Provider value={null}>
+                  {children}
+                </DrawerWayOutContext.Provider>
+              </DrawerDismissContext.Provider>
               {closeButton && (
                 <DrawerPrimitive.Close
                   data-slot="drawer-dismiss"
+                  disabled={wayOutDisabled}
+                  onClick={(event) => wayOut.current?.press(event)}
                   render={
                     <Button
                       variant="ghost"
@@ -648,27 +723,31 @@ function DrawerBody({
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   const context = React.useContext(DrawerContext);
+  const dismiss = React.useContext(DrawerDismissContext);
   return (
-    <div
-      data-slot="drawer-footer"
-      className={cn(
-        "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
-        // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-        // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
-        // order: Cancel in quiet grey, the action last, both full-width capsules clear of the home
-        // indicator.
-        context?.phone
-          ? cn(
-              "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
-              PHONE_ACTION,
-              PHONE_WAY_OUT,
-            )
-          : context?.panel &&
-              "flex-row flex-wrap items-center justify-end pt-3",
-        className,
-      )}
-      {...props}
-    />
+    <DrawerWayOutContext.Provider value={dismiss}>
+      <div
+        data-slot="drawer-footer"
+        className={cn(
+          "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
+          // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
+          // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
+          // order: the action last, a quiet choice above it in grey, full-width capsules clear of the
+          // home indicator. The × is its Cancel.
+          context?.phone
+            ? cn(
+                "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
+                PHONE_ACTION,
+                PHONE_WAY_OUT,
+                PHONE_ONE_WAY_OUT,
+              )
+            : context?.panel &&
+                "flex-row flex-wrap items-center justify-end pt-3",
+          className,
+        )}
+        {...props}
+      />
+    </DrawerWayOutContext.Provider>
   );
 }
 

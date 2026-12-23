@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.188.0 sha256-JUSV0eReYNfhNr84H+F82hkuwFmdQWNa/EwlzGwk8Ag=
+// @vegastack field-cell@0.188.0 sha256-g9+MD1fX4F95si7qf99iggh+W3DrTDOmPoCJi0jCkgo=
 
 "use client";
 
@@ -3835,8 +3835,8 @@ function LongTextPropertyEditor({
  * in place; choices on the in-cell option list; dates on the calendar; a link on the record
  * picker. A checkbox toggles where it is. Read-only types (calculated, auto number, created and
  * updated at and by) never edit. Saving follows `EditableCell`: the value shows at once, a spinner
- * after 300ms, rollback and a Retry toast on failure. On a phone (below 40rem) the value goes full
- * width under its label.
+ * after 300ms, rollback and a Retry toast on failure. The name and the value share one line at every
+ * width, a phone's too; only long text takes the row's full width there, and only while it is edited.
  *
  * @example
  * <PropertyList variant="inline" aria-label="Fields">
@@ -4041,8 +4041,14 @@ export function FieldProperty({
       data-read-only={still ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        // On a phone (below 40rem) the value goes full width under its label, in either variant.
-        "max-sm:grid-cols-1 max-sm:gap-y-0.5 max-sm:group-data-[variant=inline]/property-list:grid-cols-1",
+        // An `inline` or `panel` list keeps its own shared name column (80 to 128px) at every width. In
+        // the default `stacked` list, which would put the name over the value once narrow, the name
+        // takes 96px instead, in a list under 20rem and on a phone (below 40rem).
+        "group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-0",
+        // Long text being written on a phone takes the row's full width under its name.
+        editing && type === "long_text"
+          ? "max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-1 max-sm:group-data-[shared=true]/property-list:grid-cols-1"
+          : "group-data-[shared=false]/property-list:@max-xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)] max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)]",
         disabled && "opacity-50",
         className,
       )}

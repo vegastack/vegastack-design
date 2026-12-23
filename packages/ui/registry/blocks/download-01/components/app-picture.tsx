@@ -1,4 +1,4 @@
-// @vegastack download-01@0.188.0 sha256-+Dlp2qR4Uz2uPB/1daeeKfHRmG4nWPPQnblv3su8n0U=
+// @vegastack download-01@0.188.0 sha256-og97Z4sigi9JNlVQTbHOV5iixfUzSw0oaxeckNgSryw=
 
 import { cn } from "@vegastack/design";
 import { Kbd } from "@/components/ui/kbd";

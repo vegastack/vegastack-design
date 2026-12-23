@@ -70,6 +70,10 @@
 #     drawer keeps its content visible behind a nested one (upstream fades it on both axes).
 #     In the phone header an `avatar` or `agent-face` written before the title stands beside it and
 #     its line, the pair centred as one (`PHONE_FACE`).
+#   OVL-33, amended (design refresh, page asks 3, 2026-12-23): a phone's sheet has one way out, its ×.
+#     `DrawerFooter` puts away a quiet `DrawerClose` that says "Cancel" or "Close" (`data-way-out`)
+#     while another button stands in it, and the × takes over its `disabled` and `onClick`. Alone, as
+#     the footer's action, with other words, without a ×, or on any wider layout it stays.
 #   API-21: Sheet's `SheetAction` is `DrawerAction`, the header's seat clear of the ×; `DrawerBody`
 #     of overflowing text is a tab stop (`useScrollTabStop`).
 #   API-36: Sheet's section parts are `DrawerSection`, `DrawerSectionLabel` and
@@ -77,10 +81,10 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..987ff2e 100644
+index 42d7186..0ba37b5 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,262 @@
+@@ -1,42 +1,282 @@
 -"use client"
 +"use client";
  
@@ -115,8 +119,8 @@ index 42d7186..987ff2e 100644
 +  panel: boolean;
 +  /**
 +   * A bottom drawer on a phone, whether a side drawer's phone form or `down` itself. It is the phone
-+   * app's sheet: a short grab handle, × at the start, the title centred, a footer of stacked
-+   * capsules (OVL-33).
++   * app's sheet: a short grab handle, × at the start (its one Cancel), the title centred, a footer of
++   * stacked capsules (OVL-33).
 +   */
 +  phone: boolean;
 +  showSwipeHandle: boolean;
@@ -143,9 +147,8 @@ index 42d7186..987ff2e 100644
 +    },
 +  );
 +  return questionLoad;
- }
- 
--const DrawerContext = React.createContext<DrawerContextProps | null>(null)
++}
++
 +/** What a form holds an answer in: a drawer with one of these is a form. */
 +const ANSWERS =
 +  'input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [aria-pressed]';
@@ -157,10 +160,31 @@ index 42d7186..987ff2e 100644
 +const PHONE_WAY_OUT =
 +  "*:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:border-transparent *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:bg-secondary *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:text-secondary-foreground *:data-[slot=drawer-close]:not-data-[variant=default]:not-data-[variant=destructive]:shadow-none";
 +
++/**
++ * …and where the sheet shows its ×, a quiet "Cancel" or "Close" goes while another button stands in
++ * the footer: the × is the one way out. Alone, or drawn as the footer's action, it stays.
++ */
++const PHONE_ONE_WAY_OUT =
++  "[&:has(:is(button,a[data-slot=button]):not([data-way-out]))_[data-way-out]:not([data-variant=default],[data-variant=destructive])]:hidden";
++/** The words that say no more than the ×. "Not now", "Skip" and "Done" do, so they stay. */
++const WAY_OUT_WORDS = ["Cancel", "Close"];
++
++/** The footer's way out, which the × of a phone's sheet stands in for: what it does, and whether it can. */
++interface WayOut {
++  press: (event: Parameters<PressHandler>[0]) => void;
++  disabled: boolean;
+ }
++type PressHandler = NonNullable<DrawerPrimitive.Close.Props["onClick"]>;
++type FollowWayOut = (wayOut: WayOut | null) => void;
++/** Set by a phone's sheet with a ×, and passed on by its footer to the closes in it. */
++const DrawerDismissContext = React.createContext<FollowWayOut | null>(null);
++const DrawerWayOutContext = React.createContext<FollowWayOut | null>(null);
++
 +/** …and a face written before the title stands beside it and its line, the pair centred as one. */
 +const PHONE_FACE =
 +  "has-[>:is([data-slot=avatar],[data-slot=agent-face])]:gap-x-3 has-[>:is([data-slot=avatar],[data-slot=agent-face])]:text-start has-[>:is([data-slot=avatar],[data-slot=agent-face])]:[--title:auto_var(--name)] [&>:is([data-slot=avatar],[data-slot=agent-face])]:row-span-2 [&>:is([data-slot=avatar],[data-slot=agent-face])]:self-center [&>:is([data-slot=avatar],[data-slot=agent-face])~:not([data-slot=drawer-action])]:col-start-3 @min-[17rem]/drawer:[&>:is([data-slot=avatar],[data-slot=agent-face])~[data-slot=drawer-action]]:col-start-4";
-+
+ 
+-const DrawerContext = React.createContext<DrawerContextProps | null>(null)
 +/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 +const subscribeNothing = () => () => {};
 +
@@ -361,7 +385,7 @@ index 42d7186..987ff2e 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +264,58 @@ function Drawer({
+@@ -44,23 +284,98 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -421,13 +445,53 @@ index 42d7186..987ff2e 100644
 +  );
  }
  
++/**
++ * `DrawerClose` — closes the drawer, asking first while it is `dirty`. In the footer of a phone's
++ * sheet with a ×, a quiet one that says "Cancel" or "Close" gives way to the ×, which then runs its
++ * `onClick` and is off while it is.
++ *
++ * @example
++ * <DrawerClose render={<Button variant="secondary" />} disabled={saving}>Cancel</DrawerClose>
++ */
  function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {
 -  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />
-+  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
++  const { children, disabled, onClick, render } = props;
++  const follow = React.useContext(DrawerWayOutContext);
++  const wayOut =
++    follow != null &&
++    typeof children === "string" &&
++    WAY_OUT_WORDS.includes(children.trim());
++  const drawn = React.isValidElement<{
++    disabled?: boolean;
++    onClick?: PressHandler;
++  }>(render)
++    ? render.props
++    : undefined;
++  React.useLayoutEffect(() => {
++    if (!wayOut) return;
++    follow({
++      press: (event) => {
++        drawn?.onClick?.(event);
++        onClick?.(event);
++      },
++      disabled: (disabled ?? drawn?.disabled) === true,
++    });
++  });
++  React.useLayoutEffect(
++    () => (wayOut ? () => follow(null) : undefined),
++    [wayOut, follow],
++  );
++  return (
++    <DrawerPrimitive.Close
++      data-slot="drawer-close"
++      data-way-out={wayOut ? "" : undefined}
++      {...props}
++    />
++  );
  }
  
  function DrawerOverlay({
-@@ -69,134 +324,366 @@ function DrawerOverlay({
+@@ -69,134 +384,385 @@ function DrawerOverlay({
  }: DrawerPrimitive.Backdrop.Props) {
    return (
      <DrawerPrimitive.Backdrop
@@ -519,6 +583,12 @@ index 42d7186..987ff2e 100644
 +    [popupRef],
 +  );
 +  const closeButton = showCloseButton ?? panel;
++  const wayOut = React.useRef<WayOut | null>(null);
++  const [wayOutDisabled, setWayOutDisabled] = React.useState(false);
++  const followWayOut = React.useCallback<FollowWayOut>((next) => {
++    wayOut.current = next;
++    setWayOutDisabled(next?.disabled ?? false);
++  }, []);
  
    return (
      <DrawerPortal data-slot="drawer-portal">
@@ -661,10 +731,19 @@ index 42d7186..987ff2e 100644
 +                phone && !hasSnapPoints && "relative overflow-y-auto",
 +              )}
 +            >
-+              {children}
++              <DrawerDismissContext.Provider
++                value={phone && closeButton ? followWayOut : null}
++              >
++                {/* A drawer opened from another's footer is no part of that footer. */}
++                <DrawerWayOutContext.Provider value={null}>
++                  {children}
++                </DrawerWayOutContext.Provider>
++              </DrawerDismissContext.Provider>
 +              {closeButton && (
 +                <DrawerPrimitive.Close
 +                  data-slot="drawer-dismiss"
++                  disabled={wayOutDisabled}
++                  onClick={(event) => wayOut.current?.press(event)}
 +                  render={
 +                    <Button
 +                      variant="ghost"
@@ -727,8 +806,9 @@ index 42d7186..987ff2e 100644
      />
 -  )
 +  );
-+}
-+
+ }
+ 
+-function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 +/**
 + * `DrawerAction` — the header's action at the end of the title, clear of the close ×: a ⋯ menu, a
 + * "Duplicate". The drawer's one primary action stays in `DrawerFooter`.
@@ -741,8 +821,10 @@ index 42d7186..987ff2e 100644
 + */
 +function DrawerAction({ className, ...props }: React.ComponentProps<"div">) {
 +  const phone = React.useContext(DrawerContext)?.phone;
-+  return (
-+    <div
+   return (
+     <div
+-      data-slot="drawer-footer"
+-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
 +      data-slot="drawer-action"
 +      className={cn(
 +        phone
@@ -751,8 +833,9 @@ index 42d7186..987ff2e 100644
 +          : "col-start-2 row-span-2 row-start-1 -my-1 flex items-center gap-1 self-start justify-self-end in-data-close-button:me-8",
 +        className,
 +      )}
-+      {...props}
-+    />
+       {...props}
+     />
+-  )
 +  );
 +}
 +
@@ -807,33 +890,35 @@ index 42d7186..987ff2e 100644
 +      {...props}
 +    />
 +  );
- }
- 
- function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
++}
++
++function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 +  const context = React.useContext(DrawerContext);
-   return (
-     <div
-       data-slot="drawer-footer"
--      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
-+      className={cn(
-+        "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
-+        // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
-+        // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
-+        // order: Cancel in quiet grey, the action last, both full-width capsules clear of the home
-+        // indicator.
-+        context?.phone
-+          ? cn(
-+              "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
-+              PHONE_ACTION,
-+              PHONE_WAY_OUT,
-+            )
-+          : context?.panel &&
-+              "flex-row flex-wrap items-center justify-end pt-3",
-+        className,
-+      )}
-       {...props}
-     />
--  )
++  const dismiss = React.useContext(DrawerDismissContext);
++  return (
++    <DrawerWayOutContext.Provider value={dismiss}>
++      <div
++        data-slot="drawer-footer"
++        className={cn(
++          "mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0",
++          // OVL-33: a side drawer's footer is a right-aligned row, Cancel first and the action last
++          // (OVL-31). On a phone every bottom drawer's is the phone app's (L14), stacked in source
++          // order: the action last, a quiet choice above it in grey, full-width capsules clear of the
++          // home indicator. The × is its Cancel.
++          context?.phone
++            ? cn(
++                "flex-col flex-nowrap items-stretch gap-2.5 pt-2 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]",
++                PHONE_ACTION,
++                PHONE_WAY_OUT,
++                PHONE_ONE_WAY_OUT,
++              )
++            : context?.panel &&
++                "flex-row flex-wrap items-center justify-end pt-3",
++          className,
++        )}
++        {...props}
++      />
++    </DrawerWayOutContext.Provider>
 +  );
  }
  
@@ -856,7 +941,7 @@ index 42d7186..987ff2e 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +696,105 @@ function DrawerDescription({
+@@ -209,11 +775,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -963,7 +1048,7 @@ index 42d7186..987ff2e 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +802,13 @@ export {
+@@ -221,7 +881,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

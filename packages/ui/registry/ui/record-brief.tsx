@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.188.0 sha256-v2Hi2B80jD8miPSEyWS9nc3ShnXGk8dG49SYZHTOQZU=
+// @vegastack record-brief@0.188.0 sha256-5s+kHjsr3tzb5Q7ou9fcHEdoUdFetK6GMbmA7y+Sq6U=
 
 "use client";
 
@@ -206,7 +206,7 @@ function StreamedWords({ text }: { text: string }) {
             // The index is the word's place in a text that only grows, so a word keeps its node.
             key={index}
             data-slot="record-brief-word"
-            className="animate-in duration-stream-word ease-enter fade-in-0"
+            className="animate-in duration-(--duration-stream-word) ease-enter fade-in-0"
           >
             {part}
           </span>

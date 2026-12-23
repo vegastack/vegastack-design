@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.185.0 sha256-E4sHy1Ax0GGUHg2pqUxE65hw1iH1tb3b1xuUpbN+2zY=
+// @vegastack use-drag-reorder@0.185.0 sha256-sRFXD1X0/+QP0JbaUywZ4kqaNNmbTLXev2AYacTCHss=
 
 "use client";
 
@@ -501,7 +501,15 @@ export function useDragReorder({
       itemElements.current.set(`${container}:${id}`, element);
       const allowedEdges: Edge[] =
         axisRef.current === "vertical" ? ["top", "bottom"] : ["left", "right"];
+      // A link is draggable by itself, and the innermost draggable wins: one marked
+      // `data-drag-surface` gives that up as it is pressed, so the row is what lifts.
+      const yieldLink = (event: PointerEvent) =>
+        (event.target as Element)
+          .closest("a[data-drag-surface]")
+          ?.setAttribute("draggable", "false");
+      element.addEventListener("pointerdown", yieldLink, true);
       const cleanup = combine(
+        () => element.removeEventListener("pointerdown", yieldLink, true),
         draggable({
           element,
           dragHandle: handleElements.current.get(`${container}:${id}`),
@@ -513,6 +521,7 @@ export function useDragReorder({
               document
                 .elementFromPoint(input.clientX, input.clientY)
                 ?.closest(INTERACTIVE_DESCENDANT)
+                ?.matches(":not([data-drag-surface])")
             ),
           // The browser sizes its own drag image from the item's box INCLUDING every
           // descendant's box — and a Base UI Checkbox or Switch without a `name` renders its

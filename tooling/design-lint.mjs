@@ -362,7 +362,7 @@ const colorBridgeReads = (file, src) => {
 };
 
 const NO_RADIUS_RAMP_MSG =
-  "radius off the role scale (BRD-12): use the role corner — rounded-control (in-page controls), -segment (a control in a control), -icon (icon buttons), -capsule (what floats), -chip, -inline (tokens in text), -mark, -item (rows, tooltips), -block, -card, -bubble, -overlay, -tile (square media) — never a ramp step, bare `rounded`, an arbitrary length or a radius variable";
+  "radius off the role scale (BRD-12): use the role corner — rounded-control (in-page controls), -segment (a control in a control), -icon (icon buttons), -capsule (what floats), -chip, -inline (tokens in text), -mark, -item (rows, tooltips), -block, -card, -bubble, -overlay, -tile (square media) — never a ramp step, bare `rounded`, an arbitrary length, a radius variable or the token's own name (`corner-tile` is no class)";
 const RADIUS_ROLES = new Set([
   "none",
   "full",
@@ -384,6 +384,9 @@ const RADIUS_ROLES = new Set([
   // less the inset, e.g. the design's 14px rows and tiles (20 − 6).
   "(--corner-inner)",
 ]);
+/** A corner token's own name, `corner-tile`. By name, so an icon's (`corner-down-left`) passes. */
+const CORNER_TOKEN =
+  /^corner-(?:control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile|popover|composer-inner)$/;
 const RADIUS_TOKEN =
   /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(.+?))?!?$/;
 
@@ -2675,6 +2678,8 @@ function radiusRampClass(text, classPosition) {
       )
     )
       return true;
+    // A corner TOKEN's name is no class: `corner-tile` compiles to nothing and the box stays sharp.
+    if (CORNER_TOKEN.test(utility)) return true;
     const match = RADIUS_TOKEN.exec(utility);
     if (!match) return false;
     return !RADIUS_ROLES.has(match[1] ?? "");

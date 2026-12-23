@@ -124,3 +124,24 @@ test("API-38: SelectContent shows a loading row, then an error with Try again", 
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(retried).toBe(1);
 });
+
+test("a value written in pieces reads as one text, beside its icon", async () => {
+  const screen = await render(
+    <Select items={items} defaultValue="apple">
+      <SelectTrigger aria-label="Fruit">
+        <SelectValue>
+          {() => (
+            <>
+              <svg aria-hidden />
+              {3} selected
+            </>
+          )}
+        </SelectValue>
+      </SelectTrigger>
+    </Select>,
+  );
+  const texts = screen.container.querySelectorAll(
+    "[data-slot=select-value-text]",
+  );
+  expect([...texts].map((text) => text.textContent)).toEqual(["3 selected"]);
+});

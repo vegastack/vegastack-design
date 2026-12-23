@@ -1,4 +1,4 @@
-// @vegastack card@0.188.0 sha256-NSnBdg+Zo5Dafjkc1yvIbKxNShQWqkO08XkmBBoYZC4=
+// @vegastack card@0.188.0 sha256-d2Vt2SOdcA9ZeOFd+f5pqEelVZjiGUNbLPX/A6/O06Q=
 
 "use client";
 
@@ -164,7 +164,12 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-muted-foreground",
+        // In a narrow card the text runs under the action, not in a column beside it.
+        "@max-sm/card-header:col-span-full",
+        className,
+      )}
       {...props}
     />
   );
@@ -175,7 +180,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-action"
       className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+        "col-start-2 row-span-2 row-start-1 self-start justify-self-end @max-sm/card-header:row-end-2",
         className,
       )}
       {...props}

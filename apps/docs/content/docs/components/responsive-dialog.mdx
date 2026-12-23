@@ -142,6 +142,28 @@ for a `ResponsiveDialog` with a form in it: pass it `dirty`.
   file="components/preview/responsive-dialog.tsx"
 />
 
+### One way out on a phone
+
+The phone drawer shows a ×, so a `ResponsiveDialogClose` in the footer that says "Cancel" or "Close"
+goes while another button stands beside it, and the × takes over its `disabled` and `onClick`
+([Drawer](/docs/components/drawer#one-way-out-on-a-phone) has the whole rule). Write every Cancel this
+way, never as a `Button` that sets `open`: only a `ResponsiveDialogClose` can give way to the ×, and
+only it asks about unsaved changes.
+
+```tsx
+<ResponsiveDialogFooter>
+  <ResponsiveDialogClose
+    render={<Button variant="secondary" />}
+    disabled={saving}
+  >
+    Cancel
+  </ResponsiveDialogClose>
+  <Button loading={saving} onClick={save}>
+    Save
+  </Button>
+</ResponsiveDialogFooter>
+```
+
 ### Opened without a trigger
 
 When something else opens the dialog — a toolbar's "New" button that sets `open`, or a shortcut —

@@ -1,4 +1,4 @@
-// @vegastack shell@0.188.0 sha256-bOvgXtO8eeJqK7neIOwmQkhvbANK5k6wfNqHkeN3R/8=
+// @vegastack shell@0.188.0 sha256-KE3mCk5TTn3CN047/g2m+f7yPA0uPlUAPzPGVBpmlik=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -603,11 +603,11 @@ export function ShellColumnSearch({
 
 /*
  * At phone width (S6): 56px (`--shell-topbar-height` there) with no ground and no hairline. A wash of the page's colour keeps the
- * bar's room calm while rows pass under the glass, and the three columns keep the title in the
+ * bar's room calm while rows pass under the glass: solid down past the title, gone 16px under the bar, and the three columns keep the title in the
  * middle whatever stands on either side.
  */
 const PHONE_BAR =
-  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-40% @max-[40rem]/shell:before:to-transparent";
+  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-60% @max-[40rem]/shell:before:to-transparent";
 
 /** Props accepted by `ShellTopBar`. */
 export interface ShellTopBarProps extends React.ComponentProps<"header"> {
@@ -1203,7 +1203,7 @@ export interface ShellBottomBarItemProps extends Omit<
   React.ComponentProps<"a">,
   "children"
 > {
-  /** The tab's icon, 20px. */
+  /** The tab's icon, 22px. */
   icon: React.ReactNode;
   /** The short label under the icon. */
   label: string;
@@ -1221,7 +1221,8 @@ export interface ShellBottomBarItemProps extends Omit<
 }
 
 /**
- * `ShellBottomBarItem` — one tab of the phone bar: icon over a short label, a 44px target.
+ * `ShellBottomBarItem` — one tab of the phone bar: icon over a short label, 50px high, the current
+ * one in a soft pill.
  *
  * @example
  * <ShellBottomBarItem icon={<Home />} label="Home" render={<Link href="/" />} active />
@@ -1251,28 +1252,26 @@ export function ShellBottomBarItem({
     className: cn(
       // Equal tabs, until large text on a phone: then each takes its label's width, so a longer
       // label ("Recordings") borrows room from the shorter ones instead of being cut.
-      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink @max-2xs/bottombar:basis-auto",
+      "relative flex h-12.5 max-w-19 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-capsule px-1 text-xs font-medium text-glass-ink-muted no-underline outline-none transition-colors duration-instant focus-visible:bg-state-hover data-active:bg-state-selected data-active:font-semibold data-active:text-glass-ink @max-2xs/bottombar:max-w-none @max-2xs/bottombar:basis-auto",
       className,
     ),
     children: (
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-full max-w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid size-5.5 place-items-center [&_svg:not([class*='size-'])]:size-5.5"
         >
-          <span className="relative grid size-5 place-items-center">
-            {icon}
-            <RailBadge
-              count={count}
-              className="shadow-[0_0_0_1.5px_var(--background)]"
+          {icon}
+          <RailBadge
+            count={count}
+            className="shadow-[0_0_0_1.5px_var(--background)]"
+          />
+          {dot && !count ? (
+            <span
+              data-slot="shell-bottombar-dot"
+              className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-unread shadow-[0_0_0_1.5px_var(--background)]"
             />
-            {dot && !count ? (
-              <span
-                data-slot="shell-bottombar-dot"
-                className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-unread shadow-[0_0_0_1.5px_var(--background)]"
-              />
-            ) : null}
-          </span>
+          ) : null}
         </span>
         <span className="max-w-full truncate">{label}</span>
       </>

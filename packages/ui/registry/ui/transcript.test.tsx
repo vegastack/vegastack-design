@@ -826,12 +826,17 @@ test("a line's action stays while what it opened is in use, and takes the focus 
     />,
   );
   const row = (id: string) => rowOf(screen.container, id);
+  // A pointer an earlier test left over the line would add the button to the words it is found by.
+  const field = await leaveList();
+  await expect
+    .poll(() => row("s0").querySelector('[data-slot="transcript-line-action"]'))
+    .toBeNull();
   await userEvent.hover(row("s0"));
   await screen.getByRole("button", { name: "Comment on this line" }).click();
   const anchor = onSelect.mock.calls[0]![1] as HTMLElement;
 
   // The words are typed somewhere else, and the pointer crosses the line on its way there.
-  const field = await leaveList();
+  await userEvent.click(field);
   await userEvent.hover(row("s0"));
   await userEvent.hover(field);
   await expect.poll(() => document.activeElement).toBe(field);

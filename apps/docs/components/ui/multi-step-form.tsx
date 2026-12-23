@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.188.0 sha256-ZN2v7wb1WOvx4UcAdxu97v9SIMx3SBxrxORtDmWrVDw=
+// @vegastack multi-step-form@0.188.0 sha256-E25rqEOFb+zlZUi5ErLLJ5h1blnv3wJdhyyfcvORu/A=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useOnePress } from "@/components/ui/use-one-press";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -715,9 +716,26 @@ export function MultiStepForm({
 
   /* ---------------------------------------------------------------- moves */
 
+  // One press, one move: asked here rather than in each button, so every control that moves the flow
+  // gets it. `checking` holds a second call back before `pending` has rendered.
+  const press = useOnePress(current?.id);
+  const checking = React.useRef(false);
+
+  const complete = React.useCallback(() => {
+    if (checking.current || press.repeated()) return;
+    press.commit();
+    onComplete?.();
+  }, [onComplete, press]);
+
   const move = React.useCallback(
     async (direction: "next" | "back") => {
-      if (!current || pending) return;
+      if (
+        !current ||
+        pending ||
+        checking.current ||
+        press.repeated(direction === "back" ? "back" : "on")
+      )
+        return;
       // A disabled Button here keeps pointer events and focus (aria-disabled, not the native
       // attribute), which is deliberate — so the refusal has to live in the move, not only in
       // the control's appearance.
@@ -748,6 +766,7 @@ export function MultiStepForm({
       }
 
       const commit = () => {
+        press.commit();
         setRefusal(null);
         if (direction === "back") {
           setCurrent(visible[currentIndex - 1]!.id);
@@ -780,8 +799,10 @@ export function MultiStepForm({
 
       setRefusal(null);
       setPending(true);
+      checking.current = true;
       try {
         const result = await guard(context);
+        checking.current = false;
         setPending(false);
         if (result === true) {
           commit();
@@ -792,6 +813,7 @@ export function MultiStepForm({
         // A soft gate is "not yet", not "broken", so it leaves the rail alone.
         if (resolved.tone === "error") setFailedId(current.id);
       } catch (error) {
+        checking.current = false;
         setPending(false);
         if (onTransportError) {
           onTransportError(error, context);
@@ -812,6 +834,7 @@ export function MultiStepForm({
       onComplete,
       onTransportError,
       pending,
+      press,
       sealedIndex,
       setCurrent,
       visible,
@@ -822,12 +845,14 @@ export function MultiStepForm({
   const goBack = React.useCallback(() => void move("back"), [move]);
 
   const skip = React.useCallback(() => {
-    if (!current || pending || isLast) return;
+    if (!current || pending || isLast || checking.current || press.repeated())
+      return;
+    press.commit();
     setRefusal(null);
     setSkipped((done) => new Set(done).add(current.id));
     setPassed((done) => new Set(done).add(current.id));
     setCurrent(visible[currentIndex + 1]!.id);
-  }, [current, currentIndex, isLast, pending, setCurrent, visible]);
+  }, [current, currentIndex, isLast, pending, press, setCurrent, visible]);
 
   const requestExit = React.useCallback(() => {
     // Nothing to lose means no interstitial — a confirmation nobody needs is the fastest way
@@ -955,7 +980,7 @@ export function MultiStepForm({
       finish: submitLabel,
       skip: skipLabel,
     },
-    complete: () => onComplete?.(),
+    complete,
     layout,
     dirty,
     requestExit,
@@ -1408,19 +1433,27 @@ export function MultiStepFormStep({
 
 /**
  * An icon-only step control — ‹ or › — with its label as the accessible name and a tooltip.
- * The one place the footer's two arrows are drawn, so Back and Next match.
+ * The one place the footer's two arrows are drawn, so Back and Next match. `finish` draws the label
+ * itself instead: the same button, so the focus on › stays as it becomes the finish action.
  */
 function StepArrow({
   label,
+  finish = false,
   children,
   ...props
-}: React.ComponentProps<typeof Button> & { label: string }) {
+}: React.ComponentProps<typeof Button> & { label: string; finish?: boolean }) {
   return (
-    <Tooltip>
+    <Tooltip disabled={finish}>
       <TooltipTrigger
-        render={<Button size="icon" aria-label={label} {...props} />}
+        render={
+          <Button
+            size={finish ? "default" : "icon"}
+            aria-label={finish ? undefined : label}
+            {...props}
+          />
+        }
       >
-        {children}
+        {finish ? label : children}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
@@ -1492,15 +1525,20 @@ export function MultiStepFormNext({
     onClick: goNext,
     className: cn(className),
   };
-  if (children != null || isLast) {
+  if (children != null) {
     return (
       <Button {...shared} {...props}>
-        {children ?? labels.submit}
+        {children}
       </Button>
     );
   }
   return (
-    <StepArrow label={labels.next} {...shared} {...props}>
+    <StepArrow
+      label={isLast ? labels.submit : labels.next}
+      finish={isLast}
+      {...shared}
+      {...props}
+    >
       <ChevronRight aria-hidden />
     </StepArrow>
   );

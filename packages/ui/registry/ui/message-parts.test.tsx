@@ -267,3 +267,101 @@ test("settled: one muted sentence from the server; the answer is never folded; d
   expect(screen.container.textContent).toContain("Line 39 of the answer.");
   expect(screen.container.textContent).not.toMatch(/Show more/);
 });
+
+test("the live line comes back when the model thinks again after some of its reply, and is gone while text streams, a call is still open and once the turn ends", async () => {
+  // The live line is the work log's header while it works; its words are in its status.
+  const line = () =>
+    screen.container.querySelector(
+      '[data-slot="work-log"][data-state="working"] [role="status"]',
+    );
+  const done = tool("c1", "output-available");
+  const first = { type: "text", text: "First part", state: "done" };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 450));
+  const screen = await render(<MessageParts message={message([])} live />);
+  expect(line()).not.toBeNull();
+  const show = (parts: ChatMessageLike["parts"], live = true) =>
+    screen.rerender(<MessageParts message={message(parts)} live={live} />);
+
+  await show([done, { ...first, state: "streaming" }]);
+  await settle();
+  expect(line()).toBeNull();
+
+  await show([done, first]);
+  // Not at once: the reply's last text is also done for a moment before the turn ends.
+  expect(line()).toBeNull();
+  await vi.waitFor(() => expect(line()?.textContent).toContain("Thinking"));
+
+  await show([done, first, tool("c2", "input-available")]);
+  expect(line()?.textContent).toContain("LED downlights India");
+
+  await show([tool("c2", "input-available"), first]);
+  await settle();
+  expect(line()).toBeNull();
+  await show([done, first, { ...first, text: "Second", state: "streaming" }]);
+  await settle();
+  expect(line()).toBeNull();
+
+  await show([done, first]);
+  await vi.waitFor(() => expect(line()).not.toBeNull());
+  await show([done, first], false);
+  expect(line()).toBeNull();
+});
+
+test("the live line never comes back over a turn that is over or waits on someone, and starts its wait afresh each time", async () => {
+  const line = () =>
+    screen.container.querySelector(
+      '[data-slot="work-log"][data-state="working"] [role="status"]',
+    );
+  const done = tool("c1", "output-available");
+  const text = (state: string) => ({ type: "text", text: "Reply", state });
+  const wait = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+  const told: boolean[] = [];
+  const screen = await render(<MessageParts message={message([])} live />);
+  const show = (
+    parts: ChatMessageLike["parts"],
+    turn: Record<string, unknown> = {},
+  ) =>
+    screen.rerender(
+      <MessageParts
+        message={message(parts, turn)}
+        live
+        renderData={{
+          "data-compaction": (_, { liveLine }) => {
+            told.push(liveLine);
+            return null;
+          },
+        }}
+      />,
+    );
+
+  // The host's stream stays open a while after the turn's own end, and through a pause.
+  await show([done, text("done")], { state: "done" });
+  await wait(450);
+  expect(line()).toBeNull();
+  await show([done, text("done")], { state: "paused", waitingOn: "person" });
+  await wait(450);
+  expect(line()).toBeNull();
+  await show([tool("c1", "approval-requested"), text("done")]);
+  await wait(450);
+  expect(line()).toBeNull();
+
+  // Shown, gone with the next words, and those done within half a second: a wait of its own again.
+  await show([done, text("done")], { state: "running", waitingOn: null });
+  await vi.waitFor(() => expect(line()?.textContent).toContain("Thinking"));
+  await show([done, text("done"), text("streaming")]);
+  expect(line()).toBeNull();
+  await show([done, text("done"), text("done")]);
+  expect(line()).toBeNull();
+  await wait(100);
+  expect(line()).toBeNull();
+  await vi.waitFor(() => expect(line()).not.toBeNull());
+
+  // A card that reports the same progress is told which of the two says it.
+  const compaction = { type: "data-compaction", id: "k", data: {} };
+  told.length = 0;
+  await show([done, compaction, text("streaming")]);
+  expect(told.at(-1)).toBe(false);
+  await show([done, compaction, text("done")]);
+  expect(told.at(-1)).toBe(true);
+});

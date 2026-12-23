@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.191.2 sha256-D1ZMbhfzMccu/nI9Bd+6IuYR1eqUJ/GnlF4aAns8Tg8=
+// @vegastack text-edit@0.191.2 sha256-/AAH7HHdhzPowN9uzE+c094ddMdCH3Afn6/UKu9EsT4=
 
 "use client";
 
@@ -14825,12 +14825,12 @@ export function TextEditEditor({
     transformPasted: (slice, view, plain) =>
       livePropsRef.current.transformPasted?.call(view, slice, view, plain) ??
       slice,
-    handlePaste: (view, event, slice) => {
+    // All of them, whatever the installed prosemirror-view passes: 1.45 added a fourth.
+    handlePaste: (...args) => {
       pastingRef.current = true;
       try {
         return (
-          livePropsRef.current.handlePaste?.call(view, view, event, slice) ??
-          false
+          livePropsRef.current.handlePaste?.call(args[0], ...args) ?? false
         );
       } finally {
         pastingRef.current = false;

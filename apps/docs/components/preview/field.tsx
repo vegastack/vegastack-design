@@ -671,6 +671,32 @@ export function fieldCharacterCounter(): ReactNode {
   );
 }
 
+/** A long limit: nothing until its last 200 characters. */
+export function fieldCounterLast(): ReactNode {
+  const [text, setText] = React.useState(
+    "I opened a task from the board, and the list jumped back to the top when I closed it. ".repeat(
+      22,
+    ),
+  );
+  return (
+    <Wrapper className="items-stretch">
+      <Field className="mx-auto w-full max-w-sm">
+        <FieldHeader>
+          <FieldLabel htmlFor="counter-report">What happened?</FieldLabel>
+          <FieldCounter value={text} maxLength={2000} last={200} />
+        </FieldHeader>
+        <Textarea
+          id="counter-report"
+          maxLength={2000}
+          className="max-h-32"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+      </Field>
+    </Wrapper>
+  );
+}
+
 /**
  * API-26: no ids, no `htmlFor`, no `aria-*` — `Field` wires the label, the description, the error
  * and the invalid state onto the control, and only while each is rendered.

@@ -93,10 +93,10 @@ export function optionListEditorCompact(): ReactNode {
   );
 }
 
-/** The page layout: 44px rows, Rename in place, a semantic-key hint, Inactive and Retired. */
+/** The page layout: one settings card, Rename in place, a semantic-key hint, Inactive and Retired. */
 export function optionListEditorPage(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <div className="mx-auto w-full max-w-xl">
         <Editor
           variant="page"

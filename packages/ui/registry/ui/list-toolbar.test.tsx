@@ -1,6 +1,8 @@
 import * as React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
 import { expect, test, vi } from "vitest";
@@ -13,6 +15,7 @@ import {
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
+import { Button } from "./button";
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
 
 const sheet = document.createElement("style");
@@ -94,6 +97,225 @@ function Harness({ width = 1120 }: { width?: number }) {
     </div>
   );
 }
+/** Every part of the row that shows, with where it stands. */
+function rowParts(host: HTMLElement) {
+  const row = host.querySelector<HTMLElement>(
+    '[data-slot="list-toolbar-row"]',
+  )!;
+  const origin = row.getBoundingClientRect();
+  const parts = [
+    ...row.querySelectorAll<HTMLElement>(
+      "button, [data-slot=list-toolbar-search]",
+    ),
+  ]
+    .filter((node) => node.offsetWidth > 0)
+    .filter(
+      (node) => !node.parentElement?.closest("[data-slot=list-toolbar-search]"),
+    )
+    .map((node) => {
+      const box = node.getBoundingClientRect();
+      const name =
+        node.dataset.slot === "list-toolbar-search"
+          ? "field"
+          : (node.getAttribute("aria-label") ?? node.textContent);
+      return `${name} ${Math.round(box.left - origin.left)},${Math.round(box.top - origin.top)} ${Math.round(box.width)}`;
+    });
+  return [`row ${Math.round(origin.height)}`, ...parts];
+}
+
+/** A page's toolbar as the server sends it, for the first-paint tests. */
+function PageToolbar({
+  primary,
+  size,
+  value = "",
+  bare,
+  state,
+  edit,
+  count,
+  icon,
+}: {
+  primary?: string;
+  size?: "compact";
+  value?: string;
+  /** Display holds nothing of its own. */
+  bare?: boolean;
+  /** The state button's width, in px. */
+  state?: number;
+  /** Undo and redo, with no ⋯ of the page's own. */
+  edit?: boolean;
+  count?: number;
+  /** The search is an icon at every width. */
+  icon?: boolean;
+}) {
+  return (
+    <ListToolbar
+      size={size}
+      search={{
+        value,
+        onValueChange: () => {},
+        placeholder: "Search tasks",
+        variant: icon ? "icon" : undefined,
+      }}
+      filter={{ count }}
+      filterRow={<FilterRow chips={[]} />}
+      sort={{ content: null }}
+      layout={{
+        value: "list",
+        options: ["list", "board"],
+        onValueChange: () => {},
+      }}
+      display={
+        <DisplayMenu
+          toggles={
+            bare
+              ? []
+              : [
+                  {
+                    id: "closed",
+                    label: "Show closed",
+                    checked: false,
+                    onCheckedChange: () => {},
+                  },
+                ]
+          }
+        />
+      }
+      more={
+        edit ? undefined : (
+          <ListToolbarMenu
+            items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+          />
+        )
+      }
+      state={
+        state ? <Button style={{ width: state }}>Save view</Button> : undefined
+      }
+      edit={
+        edit
+          ? [
+              { id: "undo", label: "Undo", icon: <Undo2 />, onSelect() {} },
+              { id: "redo", label: "Redo", icon: <Redo2 />, onSelect() {} },
+            ]
+          : undefined
+      }
+      primary={primary ? <Button>{primary}</Button> : undefined}
+    />
+  );
+}
+
+/** The server's HTML on the page, and the page coming alive. */
+function serverPage(toolbar: React.ReactElement, width: number) {
+  const host = document.createElement("div");
+  host.style.width = `${width}px`;
+  host.innerHTML = renderToString(toolbar);
+  document.body.append(host);
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  return {
+    host,
+    async comeAlive() {
+      const lead = () =>
+        host.querySelector('[data-slot="list-toolbar-lead"]')?.className;
+      const before = lead();
+      root = hydrateRoot(host, toolbar);
+      await expect.poll(lead, { interval: 5 }).not.toBe(before);
+    },
+    leave() {
+      root?.unmount();
+      host.remove();
+    },
+  };
+}
+
+test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
+  ["with a primary", { primary: "New task" }],
+  ["without one", {}],
+  ["compact", { primary: "New task", size: "compact" }],
+  ["a Display that only holds what folds", { primary: "New task", bare: true }],
+  ["holding a query", { primary: "New task", value: "orchid" }],
+  [
+    "a primary wider than the tools",
+    { primary: "New project from a template" },
+  ],
+  ["a filter count", { primary: "New task", count: 12 }],
+  ["a wide state button", { primary: "New row", state: 145 }],
+  ["edit tools", { edit: true }],
+  [
+    "edit tools and a state button",
+    { primary: "New row", edit: true, state: 86 },
+  ],
+  [
+    "edit tools and a wide state button",
+    { primary: "New row", edit: true, state: 145 },
+  ],
+  ["an icon search", { primary: "New task", icon: true }],
+  [
+    "an icon search holding a query",
+    { primary: "New task", icon: true, value: "orchid" },
+  ],
+])(
+  "the server's HTML is already the measured row, at every width: %s",
+  async (_name, props) => {
+    const seen = new Set<number>();
+    const moved: Record<string, [string[], string[]]> = {};
+    for (let width = 180; width <= 860; width += 10) {
+      const page = serverPage(<PageToolbar {...props} />, width);
+      try {
+        const before = rowParts(page.host);
+        await page.comeAlive();
+        const after = rowParts(page.host);
+        if (String(before) !== String(after))
+          moved[`${width}px`] = [before, after];
+        seen.add(before.length);
+      } finally {
+        page.leave();
+      }
+    }
+    expect(moved).toEqual({});
+    // The sweep crossed the folds: narrow rows show fewer parts than wide ones.
+    expect(seen.size).toBeGreaterThan(1);
+  },
+);
+
+test.each<[string, boolean, React.ReactElement, number]>([
+  ["Search tasks", false, <PageToolbar primary="New task" />, 340],
+  ["Search tasks", true, <PageToolbar primary="New task" />, 340],
+  ["Search tasks", false, <PageToolbar icon />, 860],
+  ["Search tasks", true, <PageToolbar icon />, 860],
+  ["More", false, <PageToolbar edit />, 200],
+  ["More", true, <PageToolbar edit />, 200],
+])(
+  "a stand-in used before the page is live hands over: %s, tapped %s",
+  async (name, tapped, toolbar, width) => {
+    const page = serverPage(toolbar, width);
+    try {
+      const standIn = [
+        ...page.host.querySelectorAll<HTMLElement>(
+          `button[aria-label="${name}"]`,
+        ),
+      ].find((node) => node.offsetWidth > 0)!;
+      if (tapped) await userEvent.click(standIn);
+      else
+        for (let i = 0; i < 9 && document.activeElement !== standIn; i++)
+          await userEvent.tab();
+      expect(document.activeElement).toBe(standIn);
+      await page.comeAlive();
+      if (!tapped) {
+        // Tabbed to: the real tool has the focus, and nothing opened.
+        expect(page.host.contains(document.activeElement)).toBe(true);
+        expect(document.activeElement?.getAttribute("aria-label")).toBe(name);
+        expect(document.activeElement?.tagName).toBe("BUTTON");
+      } else if (name === "More")
+        await expect
+          .poll(() => document.querySelector('[role="menu"]')?.textContent)
+          .toContain("Undo");
+      else
+        await expect.poll(() => document.activeElement?.tagName).toBe("INPUT");
+    } finally {
+      page.leave();
+    }
+  },
+);
+
 test("the edit group folds into ⋯ last", async () => {
   const undo = vi.fn();
   const screen = await render(
@@ -151,6 +373,199 @@ test("/ focuses the search and F opens the filter row", async () => {
     .element(screen.getByRole("button", { name: "Filter", exact: true }))
     .toHaveAttribute("aria-expanded", "true");
 });
+
+test("an icon search opens with focus, stays while it holds text, and closes on Escape or when left empty", async () => {
+  const committed = vi.fn();
+  function Page() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            onValueCommitted: committed,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{}}
+          filterRow={<FilterRow chips={[]} />}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const icon = screen.getByRole("button", { name: "Search tasks" });
+  const field = screen.getByRole("searchbox", { name: "Search tasks" });
+  await expect.element(icon).toBeVisible();
+  expect(field.query()).toBeNull();
+
+  await icon.click();
+  await expect.element(field).toHaveFocus();
+  expect(icon.query()).toBeNull();
+  await userEvent.keyboard("orchid");
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(field).not.toHaveFocus();
+  await expect.element(field).toHaveValue("orchid");
+
+  // Escape clears the words, then closes it, focus back on the icon.
+  await field.click();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(field).toHaveValue("");
+  await expect.element(field).toHaveFocus();
+  expect(committed).toHaveBeenLastCalledWith("");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(icon).toHaveFocus();
+
+  // `/` opens it; left empty, it closes.
+  (document.activeElement as HTMLElement).blur();
+  await userEvent.keyboard("/");
+  await expect.element(field).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(icon).toBeVisible();
+  expect(field.query()).toBeNull();
+});
+
+test("an icon search opens into a field wide enough to read on a phone, and the row comes back", async () => {
+  function Page() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div data-testid="page" style={{ width: 322 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{ count: 1 }}
+          filterRow={<FilterRow chips={[]} />}
+          sort={{ content: null }}
+          layout={{
+            value: "list",
+            options: ["list", "board"],
+            onValueChange: () => {},
+          }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>New task</Button>}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const host = screen.getByTestId("page").element() as HTMLElement;
+  const names = () =>
+    rowParts(host)
+      .slice(1)
+      .map((part) => part.replace(/ [-\d]+,[-\d]+ \d+$/, ""));
+  const closed = rowParts(host);
+  const tools = names().slice(1);
+  await screen.getByRole("button", { name: "Search tasks" }).click();
+  const field = screen.getByRole("searchbox", { name: "Search tasks" });
+  await expect.element(field).toHaveFocus();
+  const box = () =>
+    host
+      .querySelector('[data-slot="list-toolbar-search"]')!
+      .getBoundingClientRect();
+  await expect.poll(() => box().width).toBeGreaterThanOrEqual(144);
+  // The same tools beside it, none cut or moved out of the row.
+  expect(names().slice(1)).toEqual(tools);
+  const row = host.querySelector('[data-slot="list-toolbar-row"]')!;
+  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(322);
+  await userEvent.keyboard("orchid");
+  expect(box().width).toBeGreaterThanOrEqual(144);
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.poll(() => rowParts(host)).toEqual(closed);
+});
+
+/** The mouse's own events at the middle of `node`, one at a time: `userEvent` only has whole clicks. */
+async function mouse(type: "mousePressed" | "mouseReleased", at: DOMRect) {
+  const frame = window.frameElement!.getBoundingClientRect();
+  const scale = frame.width / window.innerWidth;
+  await (
+    cdp() as unknown as {
+      send: (method: string, params: object) => Promise<unknown>;
+    }
+  ).send("Input.dispatchMouseEvent", {
+    type,
+    x: frame.left + (at.left + at.width / 2) * scale,
+    y: frame.top + (at.top + at.height / 2) * scale,
+    button: "left",
+    clickCount: 1,
+  });
+}
+
+test.each(["New task", "Filter"])(
+  "a press on %s from an open, empty icon search is heard, then the search closes",
+  async (name) => {
+    const pressed = vi.fn();
+    const screen = await render(
+      <div style={{ width: 343 }} onClick={pressed}>
+        <ListToolbar
+          search={{
+            value: "",
+            onValueChange: () => {},
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{}}
+          filterRow={<FilterRow chips={[]} />}
+          sort={{ content: null }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>New task</Button>}
+        />
+      </div>,
+    );
+    const icon = screen.getByRole("button", { name: "Search tasks" });
+    const field = screen.getByRole("searchbox", { name: "Search tasks" });
+    const target = screen.getByRole("button", { name, exact: true });
+    const spot = () => target.element().getBoundingClientRect();
+    // Its place without the press's own scale.
+    const place = () => {
+      const box = spot();
+      return `${Math.round(box.left + box.width / 2)} ${Math.round(box.top + box.height / 2)}`;
+    };
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const closed = place();
+    await icon.click();
+    await expect.element(field).toHaveFocus();
+    pressed.mockClear();
+    await expect.poll(place).not.toBe(closed);
+    await settled();
+    const at = spot();
+    const held = place();
+    await mouse("mousePressed", at);
+    // A person holds the button for a moment; nothing moves under it.
+    await settled();
+    expect(place()).toBe(held);
+    await mouse("mouseReleased", at);
+    await expect.poll(() => pressed.mock.calls.length).toBe(1);
+    expect(target.element().contains(pressed.mock.calls[0]![0].target)).toBe(
+      true,
+    );
+    await expect.element(icon).toBeVisible();
+    expect(field.query()).toBeNull();
+
+    // Pressed, then let go elsewhere: no click comes, and it still closes.
+    await icon.click();
+    await expect.element(field).toHaveFocus();
+    await settled();
+    await mouse("mousePressed", spot());
+    await mouse("mouseReleased", new DOMRect(300, 500, 2, 2));
+    await expect.element(icon).toBeVisible();
+  },
+);
 
 function SuggestionHarness({
   onSelect,

@@ -62,8 +62,9 @@ by a quarter of its width, so that padding is left out and the mark matches its 
 Google's products (`gmail`, `google-calendar`, `google-contacts`, `google-docs`,
 `google-drive`, `google-meet`, `google-sheets`, `google-slides`, `gemini`), Microsoft's (`outlook`,
 `microsoft-teams`, `onedrive`), `anthropic`, `claude`, `claude-code`, `chatgpt`, `codex`, `copilot`,
-`cursor`, `perplexity`, `zoom` and `mcp` draw the provider's own site icon, on a tile that is light in
-dark mode so a dark icon stays readable. `iconUrl` is given the site and the
+`cursor`, `perplexity`, `zoom` and `mcp` draw the provider's own site icon on the soft logo tile, the same
+in light and dark. The tile has no ground until the icon is there, so nothing blank shows while it
+loads. `iconUrl` is given the site and the
 product's page: a route that reads the page shows Sheets' own icon; one that reads only the site
 shows Google's.
 

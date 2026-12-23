@@ -1,4 +1,4 @@
-// @vegastack logo@0.188.0 sha256-9lwXTT2e2qqO3TvLf7m6rV7RTD2ICer5tidtPWMEqbc=
+// @vegastack logo@0.188.0 sha256-MzvpFlbRsn1K9IBzVjtk35suvKV8u9H7pd2zAM4FH4Q=
 
 "use client";
 
@@ -11,6 +11,10 @@ import {
   isServiceSite,
   type Brand,
 } from "@/components/ui/brand-logo";
+import {
+  LOGO_PLATE,
+  LOGO_PLATE_UNKNOWN,
+} from "@/components/ui/brand-logo-client";
 import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 
 /* ---
@@ -99,16 +103,6 @@ const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
   "outlook",
   "onedrive",
 ]);
-
-/** The soft logo tile: `IconTile`'s neutral ground with a hairline edge. */
-const PLATE =
-  "bg-state-tile shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
-
-/** A site's icon in dark: a transparent black one would vanish on the soft tile. */
-const PLATE_WITH_SITE_ICON = cn(
-  PLATE,
-  "dark:bg-[color-mix(in_oklch,var(--foreground)_80%,var(--background))]",
-);
 
 /** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
 const PLATE_WITH_MARK =
@@ -206,8 +200,8 @@ export function Logo({
   const plate = showMark
     ? ownLogoOnly
       ? PLATE_WITH_MARK
-      : PLATE
-    : imageSrc && loaded && (known ? PLATE : PLATE_WITH_SITE_ICON);
+      : LOGO_PLATE
+    : imageSrc && loaded && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN);
   const monogram = ownLogoOnly ? null : (
     <IconTile
       aria-hidden

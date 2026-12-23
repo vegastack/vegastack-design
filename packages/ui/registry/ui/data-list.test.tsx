@@ -7,7 +7,14 @@ import geometryCss from "../../test/geometry.css?inline";
 import { ActionBarButton } from "./action-bar";
 import { useFileDrop } from "./use-file-drop";
 import { DataList, rowActionsColumn, type DataListColumn } from "./data-list";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { FileChip } from "./file-chip";
+import { PersonAvatar } from "./person-avatar";
 
 interface Row {
   id: string;
@@ -1739,4 +1746,638 @@ test("at 200% text a phone-width list of files never scrolls sideways, with the 
     );
     await screen.unmount();
   }
+});
+
+const leadColumns = (
+  leading: DataListColumn<Row>["leading"],
+): DataListColumn<Row>[] => [
+  { key: "name", header: "Name", leading },
+  { key: "role", header: "Role" },
+];
+
+/** A press on a box, with Shift for a range (no stylesheet here, so no pointer target). */
+const press = (box: Element, shiftKey = false) => {
+  box.dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true, shiftKey }),
+  );
+  (box as HTMLElement).click();
+};
+
+test("lead boxes: named, reached by Tab with nothing selected, Space and Shift+click select, Select all follows", async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <DataList
+      columns={leadColumns(() => (
+        <svg aria-hidden />
+      ))}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      selectionPlacement="lead"
+      onSelectionChange={onSelectionChange}
+    />,
+  );
+  expect(
+    screen.container.querySelector("[data-slot=data-table-selection-cell]"),
+  ).toBeNull();
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` }).element();
+  await userEvent.tab();
+  expect(document.activeElement?.getAttribute("aria-label")).toBe(
+    "Select all rows",
+  );
+  await userEvent.tab();
+  expect(document.activeElement).toBe(box("Ada"));
+  await userEvent.keyboard(" ");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a"]));
+  press(box("Cole"), true);
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "b", "c"]));
+  press(screen.getByRole("checkbox", { name: "Select all rows" }).element());
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set());
+});
+
+test("a lead that is a control stays the control under the pointer until `selecting`", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const change = vi.fn();
+  const onSelectionChange = vi.fn();
+  const onSelectingChange = vi.fn();
+  const list = (selecting: boolean) => (
+    <DataList
+      columns={leadColumns((r) => (
+        <button type="button" onClick={() => change(r.id)}>
+          {`Status of ${r.name}`}
+        </button>
+      ))}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      selectable
+      selectionPlacement="lead"
+      selecting={selecting}
+      onSelectingChange={onSelectingChange}
+      onSelectionChange={onSelectionChange}
+    />
+  );
+  const screen = await render(list(false));
+  await screen.getByRole("button", { name: "Status of Ada" }).click();
+  expect(change).toHaveBeenCalledExactlyOnceWith("a");
+  expect(onSelectionChange).not.toHaveBeenCalled();
+
+  await screen.rerender(list(true));
+  const box = screen.getByRole("checkbox", { name: "Select Ada" });
+  await box.click();
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a"]));
+  expect(change).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard("{Escape}");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set());
+  expect(onSelectingChange).toHaveBeenLastCalledWith(false);
+});
+
+test("canSelectRow: a row that can't be selected has no box and is never selected; quiet groups keep every row", async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <DataList
+      columns={columns}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      canSelectRow={(r) => r.id !== "b"}
+      onSelectionChange={onSelectionChange}
+      sections={[
+        {
+          id: "all",
+          label: "People",
+          groups: [
+            { id: "late", label: "Overdue" },
+            { id: "none", label: "Nobody" },
+            { id: "week", label: "This week" },
+          ],
+        },
+      ]}
+      getRowSection={() => "all"}
+      getRowGroup={(r) => ({ a: "week", b: "late" })[r.id]}
+    />,
+  );
+  const lines = () =>
+    [
+      ...screen.container.querySelectorAll(
+        "[data-slot=data-list-group-label], [data-slot=data-list-row]",
+      ),
+    ].map((row) => row.textContent);
+  expect(lines()).toEqual([
+    "ColeManager",
+    "Overdue",
+    "BeaDesigner",
+    "This week",
+    "AdaEngineer",
+  ]);
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` });
+  expect(box("Bea").query()).toBeNull();
+
+  const all = () =>
+    screen.getByRole("checkbox", { name: "Select all rows" }).element();
+  press(all());
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "c"]));
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("true");
+  press(all());
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("false");
+
+  // A range from the first row to the last steps over it.
+  press(box("Cole").element());
+  await expect
+    .poll(() => box("Cole").element().getAttribute("aria-checked"))
+    .toBe("true");
+  press(box("Ada").element(), true);
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["c", "a"]));
+
+  await userEvent.keyboard("{Escape}");
+  (screen.getByRole("link", { name: "Bea" }).element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "c"]));
+});
+
+test("a ticked row that can no longer be selected keeps its box until it is cleared, and is never added again", async () => {
+  const onSelectionChange = vi.fn();
+  const list = (locked: string | null) => (
+    <DataList
+      columns={columns}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      canSelectRow={(r) => r.id !== locked}
+      onSelectionChange={onSelectionChange}
+    />
+  );
+  const screen = await render(list(null));
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` });
+  const all = () =>
+    screen.getByRole("checkbox", { name: "Select all rows" }).element();
+  const last = (...ids: string[]) =>
+    expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(ids));
+
+  press(box("Bea").element());
+  await screen.rerender(list("b"));
+  await expect.element(box("Bea")).toHaveAttribute("aria-checked", "true");
+  expect(all().getAttribute("aria-checked")).toBe("mixed");
+  // Select all, then clear all, takes the locked row's tick with it.
+  press(all());
+  last("b", "a", "c");
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("true");
+  press(all());
+  last();
+  expect(box("Bea").query()).toBeNull();
+  press(all());
+  last("a", "c");
+
+  // Its own box clears it, and focus stays in the row.
+  await screen.rerender(list(null));
+  press(box("Bea").element());
+  await screen.rerender(list("b"));
+  (box("Bea").element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  last("a", "c");
+  await expect.poll(() => box("Bea").query()).toBeNull();
+  expect(document.activeElement?.textContent).toBe("Bea");
+});
+
+test("`selecting` started from a menu outside the list moves focus to the first box; never out of a field", async () => {
+  const onSelectingChange = vi.fn();
+  function Page() {
+    const [selecting, setSelecting] = React.useState(false);
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger>More</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => setSelecting(true)}>
+              Select people
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <input
+          aria-label="Search"
+          onChange={(event) => setSelecting(event.target.value !== "")}
+        />
+        <DataList
+          columns={leadColumns(() => (
+            <svg aria-hidden />
+          ))}
+          data={data}
+          getRowId={(r) => r.id}
+          getRowLabel={(r) => r.name}
+          selectable
+          selectionPlacement="lead"
+          selecting={selecting}
+          onSelectingChange={(next) => {
+            onSelectingChange(next);
+            setSelecting(next);
+          }}
+        />
+      </>
+    );
+  }
+  const screen = await render(<Page />);
+  const more = screen.getByRole("button", { name: "More" });
+  (more.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Select people" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
+  await expect
+    .element(screen.getByRole("checkbox", { name: "Select Ada" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(onSelectingChange).toHaveBeenLastCalledWith(false);
+
+  const search = screen.getByRole("textbox", { name: "Search" });
+  (search.element() as HTMLElement).focus();
+  await userEvent.keyboard("ab");
+  await expect.element(search).toHaveFocus();
+  await expect.element(search).toHaveValue("ab");
+});
+
+test("`selecting` begins on the first row in sight, not one behind the bar over the list's scroller", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const many = Array.from({ length: 40 }, (_, n) => ({
+    id: `${n}`,
+    name: `Person ${n}`,
+  }));
+  const list = (selecting: boolean) => (
+    <div style={{ paddingTop: 60 }}>
+      <div
+        data-testid="scroller"
+        style={{ height: 300, overflowY: "auto", width: 500 }}
+      >
+        <div
+          data-testid="bar"
+          style={{ position: "sticky", top: 0, height: 48, zIndex: 5 }}
+        />
+        <DataList
+          columns={[
+            { key: "name", header: "Name", leading: () => <svg aria-hidden /> },
+          ]}
+          data={many}
+          getRowId={(r) => r.id}
+          getRowLabel={(r) => r.name}
+          selectable
+          selectionPlacement="lead"
+          selecting={selecting}
+        />
+      </div>
+    </div>
+  );
+  const screen = await render(list(false));
+  screen.getByTestId("scroller").element().scrollTop = 500;
+  await screen.rerender(list(true));
+  await expect
+    .poll(() => document.activeElement?.getAttribute("role"))
+    .toBe("checkbox");
+  const box = document.activeElement!.getBoundingClientRect();
+  const bar = screen.getByTestId("bar").element().getBoundingClientRect();
+  expect(box.top).toBeGreaterThanOrEqual(bar.bottom - 1);
+  // The first one, so less than a row below the bar.
+  expect(box.top - bar.bottom).toBeLessThan(60);
+});
+
+test.each([
+  ["with rows", false],
+  ["after a first load", true],
+])("`headerHidden` keeps every column that fits, %s", async (_, loads) => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const list = (rows: Row[], width = 900) => (
+    <div style={{ width }}>
+      <DataList
+        headerHidden
+        columns={[
+          { key: "name", header: "Name", minWidth: 200 },
+          { key: "role", header: "Role", minWidth: 80 },
+          {
+            key: "place",
+            header: "Place",
+            minWidth: 80,
+            render: () => "Everyone-in-the-workspace",
+          },
+          { key: "due", header: "Due", minWidth: 80, render: () => "Today" },
+        ]}
+        data={rows}
+        loading={rows.length === 0}
+        getRowId={(r) => r.id}
+      />
+    </div>
+  );
+  const screen = await render(list(loads ? [] : data));
+  if (loads) await screen.rerender(list(data));
+  const head = screen.container.querySelector("thead")!;
+  expect(head.getBoundingClientRect().width).toBeLessThan(2);
+  const cells = () =>
+    screen.container.querySelector('[data-slot="data-list-row"]')?.children
+      .length;
+  await expect.poll(cells).toBe(4);
+  // Too narrow for them all, it folds what it must and no more.
+  await screen.rerender(list(data, 450));
+  await expect.poll(cells).toBeLessThan(4);
+  expect(cells()).toBeGreaterThan(1);
+});
+
+/* The fit is measured, and each step of it is a second render before paint. */
+test("columns and rows written inline keep the fit: re-rendering the host fits nothing again", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const people = [
+    { id: "a", name: "Ada", code: "REGENT-DOWNLIGHT-2700K-TRIAC-WHITE-0001" },
+    { id: "b", name: "Bea", code: "REGENT-DOWNLIGHT-4000K-DALI2-BLACK-0002" },
+  ];
+  let fits = 0;
+  let renders = 0;
+  let codeWidth = 80;
+  const Host = () => (
+    <React.Profiler
+      id="list"
+      onRender={(_, phase) => {
+        renders += 1;
+        if (phase === "nested-update") fits += 1;
+      }}
+    >
+      <div style={{ width: 420 }}>
+        <DataList
+          columns={[
+            { key: "name", header: "Name", minWidth: 200 },
+            { key: "code", header: "Code", minWidth: codeWidth },
+            { key: "note", header: "Note", minWidth: 80, render: () => "Ok" },
+          ]}
+          data={people.filter(() => true)}
+          getRowId={(person) => person.id}
+          groupState={{}}
+        />
+      </div>
+    </React.Profiler>
+  );
+  const screen = await render(<Host />);
+  const merged = () =>
+    screen.container.querySelectorAll('[data-slot="data-list-merged"]').length;
+  // The codes outgrow their 80px, so the measured fit folds columns away.
+  await expect.poll(merged).toBeGreaterThan(0);
+  const settled = merged();
+  fits = 0;
+  renders = 0;
+  for (let i = 0; i < 10; i++) await screen.rerender(<Host />);
+  expect(renders).toBeGreaterThanOrEqual(10);
+  expect(fits).toBe(0);
+  expect(merged()).toBe(settled);
+  // A column that asks for a different width is a different layout, and fits again.
+  codeWidth = 90;
+  await screen.rerender(<Host />);
+  expect(fits).toBeGreaterThan(0);
+});
+
+/* A cell drawn from the host's own state can get wider and narrower with the same rows and columns.
+   Nothing the host passes says so, and the list once stayed folded until its width changed. */
+test.for(["merge", "hidden"] as const)(
+  "a folded list (mobile: %s) unfolds when the host's own state makes its cells short again, and only then",
+  async (mobile) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = geometryCss;
+    document.head.append(sheet);
+    onTestFinished(() => sheet.remove());
+    const people = [
+      { id: "a", name: "Ada" },
+      { id: "b", name: "Bea" },
+    ];
+    let fits = 0;
+    const Host = ({ wide, tick = 0 }: { wide: boolean; tick?: number }) => (
+      <React.Profiler
+        id="list"
+        onRender={(_, phase) => {
+          if (phase === "nested-update") fits += 1;
+        }}
+      >
+        <div style={{ width: 420 }}>
+          <DataList
+            columns={[
+              {
+                key: "name",
+                header: "Name",
+                minWidth: 200,
+                render: (person) => `${person.name} ${tick}s`,
+              },
+              {
+                key: "code",
+                header: <span>Code</span>,
+                minWidth: 80,
+                mobile,
+                render: () => (
+                  <span>
+                    {wide ? "REGENT-DOWNLIGHT-2700K-TRIAC-WHITE-0001" : "Ok"}
+                  </span>
+                ),
+              },
+              { key: "note", header: "Note", minWidth: 80, render: () => "Ok" },
+            ]}
+            data={people}
+            getRowId={(person) => person.id}
+          />
+        </div>
+      </React.Profiler>
+    );
+    const screen = await render(<Host wide={false} />);
+    const heads = () =>
+      screen.container.querySelectorAll('[data-slot="data-list-head"]').length;
+    await expect.poll(heads).toBe(3);
+    for (let round = 0; round < 2; round++) {
+      await screen.rerender(<Host wide />);
+      expect(heads()).toBeLessThan(3);
+      fits = 0;
+      for (let tick = 0; tick < 10; tick++)
+        await screen.rerender(<Host wide tick={tick} />);
+      expect(fits).toBe(0);
+      await screen.rerender(<Host wide={false} />);
+      expect(heads()).toBe(3);
+      expect(
+        screen.container.querySelector("[data-squeezed], [data-strained]"),
+      ).toBeNull();
+      fits = 0;
+      await screen.rerender(<Host wide={false} />);
+      expect(fits).toBe(0);
+    }
+  },
+);
+
+/* A folded value moves to a cell of its own by being mounted again, and loses what it holds. So only
+   a narrower value may move it, and never while someone is in the table. */
+const PHOTO =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='8' height='8'/></svg>";
+
+interface Fold {
+  id: string;
+  name: string;
+}
+
+/**
+ * A 420px list whose last column, 80px by its budget, folds because `cell` is wide. With `lead` its
+ * boxes stand in the rows' lead, so no column of boxes comes before the first.
+ */
+async function foldedList(
+  cell: (row: Fold, words: string) => React.ReactNode,
+  lead = false,
+) {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const people = () => [
+    { id: "a", name: "Ada" },
+    { id: "b", name: "Bea" },
+  ];
+  const same = people();
+  const Host = ({ words, fresh }: { words: string; fresh?: boolean }) => (
+    <div style={{ width: 420 }}>
+      <DataList<Fold>
+        columns={[
+          {
+            key: "name",
+            header: "Name",
+            minWidth: 200,
+            leading: lead ? () => <svg aria-hidden /> : undefined,
+          },
+          {
+            key: "more",
+            header: "More",
+            minWidth: 80,
+            render: (row) => cell(row, words),
+          },
+        ]}
+        data={fresh ? people() : same}
+        getRowId={(row) => row.id}
+        selectable={lead}
+        selectionPlacement={lead ? "lead" : undefined}
+      />
+    </div>
+  );
+  const LONG = "Orchid Hotels lobby downlights, second floor";
+  const screen = await render(<Host words={LONG} />);
+  const heads = () =>
+    screen.container.querySelectorAll('[data-slot="data-list-head"]').length;
+  await expect.poll(heads).toBe(1);
+  return {
+    heads,
+    long: LONG,
+    set: (words: string, fresh?: boolean) =>
+      screen.rerender(<Host words={words} fresh={fresh} />),
+    find: <E extends Element>(selector: string) =>
+      screen.container.querySelector<E>(selector)!,
+  };
+}
+
+test("a field in a folded cell keeps its half-typed words, whatever the host renders, until it is left", async () => {
+  const list = await foldedList((row, words) => (
+    <span>
+      {row.id === "b" ? words : "Ok"}{" "}
+      {row.id === "a" ? <input aria-label="Reply" size={4} /> : null}
+    </span>
+  ));
+  const field = list.find<HTMLInputElement>("input");
+  await userEvent.click(field);
+  await userEvent.keyboard("half");
+  await list.set(`${list.long} and the stairs`);
+  await list.set(`${list.long} again`, true);
+  // Short enough for a column of its own again, but not under the person typing.
+  await list.set("Ok");
+  await userEvent.keyboard(" typed");
+  expect(list.find("input")).toBe(field);
+  expect(field.value).toBe("half typed");
+  expect(document.activeElement).toBe(field);
+  expect(list.heads()).toBe(1);
+  field.blur();
+  await expect.poll(list.heads).toBe(2);
+});
+
+test.for([false, true])(
+  "a field in a cell of its own is not folded away while its row grows (boxes in the lead: %s)",
+  async (lead) => {
+    const list = await foldedList(
+      (row, words) => (
+        <span>
+          {words}{" "}
+          {row.id === "a" ? <input aria-label="Reply" size={4} /> : null}
+        </span>
+      ),
+      lead,
+    );
+    await list.set("Ok");
+    await expect.poll(list.heads).toBe(2);
+    const field = list.find<HTMLInputElement>("[aria-label=Reply]");
+    await userEvent.click(field);
+    await userEvent.keyboard("half");
+    await list.set(list.long);
+    expect(list.find("[aria-label=Reply]")).toBe(field);
+    expect(field.value).toBe("half");
+    field.blur();
+    await expect.poll(list.heads).toBe(1);
+  },
+);
+
+test("a photo in a folded cell is mounted once, however often the host renders", async () => {
+  const list = await foldedList((row, words) => (
+    <span className="flex items-center gap-2">
+      <PersonAvatar person={{ name: row.name, hue: "blue", image: PHOTO }} />
+      {words}
+    </span>
+  ));
+  const avatar = list.find('[data-slot="data-list-merged"] img');
+  await expect
+    .poll(() => (avatar as HTMLImageElement).naturalWidth)
+    .toBeGreaterThan(0);
+  for (let i = 0; i < 10; i++) await list.set(list.long, i % 2 === 1);
+  expect(list.find('[data-slot="data-list-merged"] img')).toBe(avatar);
+});
+
+test("a menu open in a folded cell stays open while another row's words change", async () => {
+  const list = await foldedList((row, words) =>
+    row.id === "a" ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger>Assign</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Priya</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : (
+      words
+    ),
+  );
+  const trigger = list.find<HTMLElement>('[data-slot="dropdown-menu-trigger"]');
+  await userEvent.click(trigger);
+  const item = () => document.querySelector('[role="menuitem"]');
+  await expect.poll(item).not.toBeNull();
+  await list.set(`${list.long} and the stairs`);
+  await list.set("Ok");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(item()).not.toBeNull();
+  expect(trigger.isConnected).toBe(true);
+  expect(list.heads()).toBe(1);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(item).toBeNull();
+  (document.activeElement as HTMLElement).blur();
+  await expect.poll(list.heads).toBe(2);
 });

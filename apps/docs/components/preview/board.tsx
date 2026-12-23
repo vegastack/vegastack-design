@@ -106,7 +106,7 @@ function applyMove(
 export function board(): ReactNode {
   const [columns, setColumns] = useState(INITIAL);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Deals"
@@ -134,7 +134,7 @@ export function boardGated(): ReactNode {
     { id: "review", title: "In review", items: [] },
   ]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Gated pipeline (the server rejects every move)"
@@ -188,7 +188,7 @@ export function boardLanes(): ReactNode {
     },
   ]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="auto"
         aria-label="Pipeline with a locked lane"
@@ -229,7 +229,7 @@ export function boardLabels(): ReactNode {
     { id: "done", title: "Done", items: [] },
   ]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Sprint"
@@ -281,7 +281,7 @@ export function boardLaneStates(): ReactNode {
     },
   ]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Sprint tasks"
@@ -321,7 +321,7 @@ export function boardLinks(): ReactNode {
     },
   ]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Linked tasks"
@@ -349,7 +349,7 @@ export function boardPagedLanes(): ReactNode {
   const [loading, setLoading] = useState(false);
   const qualified = INITIAL[0]!.items;
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Deals with paged lanes and card actions"
@@ -504,7 +504,7 @@ export function boardTasks(): ReactNode {
   const [columns, setColumns] = useState(TASKS);
   const [added, setAdded] = useState<string | null>(null);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Task>
         height="30rem"
         aria-label="Tasks"
@@ -545,7 +545,7 @@ export function boardCollapsed(): ReactNode {
   const [columns, setColumns] = useState(TASKS);
   const [collapsed, setCollapsed] = useState<string[]>(["review", "done"]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Task>
         height="26rem"
         aria-label="Tasks with a collapsed lane"
@@ -567,7 +567,7 @@ export function boardCollapsed(): ReactNode {
 export function boardFill(): ReactNode {
   const [columns, setColumns] = useState(TASKS);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Task>
         aria-label="Full-height tasks"
         columns={columns}
@@ -587,7 +587,7 @@ export function boardFill(): ReactNode {
 /** Read-only: `readOnly` turns off every move and hides "+ Add"; cards still open. */
 export function boardReadOnly(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Task>
         height="26rem"
         aria-label="Read-only tasks"
@@ -613,7 +613,7 @@ export function boardLockedCard(): ReactNode {
     INITIAL.slice(0, 3),
   );
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="26rem"
         aria-label="Deals with a view-only card"
@@ -666,7 +666,7 @@ export function boardHeaderAdd(): ReactNode {
   );
   const [hidden, setHidden] = useState<string[]>([]);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Task>
         height="26rem"
         aria-label="Issues"
@@ -738,7 +738,7 @@ const CALM: BoardColumn<Deal>[] = [
 export function boardCompactLanes(): ReactNode {
   const [columns, setColumns] = useState(CALM);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="22rem"
         aria-label="Deals"
@@ -761,7 +761,7 @@ export function boardCompactLanes(): ReactNode {
 export function boardCollapseEmpty(): ReactNode {
   const [columns, setColumns] = useState(CALM);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="22rem"
         aria-label="Deals"
@@ -781,7 +781,7 @@ export function boardCollapseEmpty(): ReactNode {
 
 export function boardLoading(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<Deal>
         height="16rem"
         aria-label="Deals"
@@ -832,7 +832,7 @@ const PIPELINE: BoardColumn<PipelineDeal>[] = [
 export function boardDeals(): ReactNode {
   const [columns, setColumns] = useState(PIPELINE);
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <Board<PipelineDeal>
         height="24rem"
         columnWidth="17rem"

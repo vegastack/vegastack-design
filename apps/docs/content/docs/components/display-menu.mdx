@@ -56,7 +56,7 @@ View, so it is never confused with a table's saved views. Its sections appear on
 always in this order:
 
 1. **Layout** — once the toolbar has folded Layout in (or when you pass `layout`): labelled options.
-2. **Sort by** — once the toolbar has folded Sort in: one row with the order's summary that drills
+2. **Sort by** — once the toolbar has folded Sort in, or at every width when you pass `sort`: one row with the order's summary that drills
    into the same sort content.
 3. **Rows** — Row height (text-labelled options: "Compact · Comfortable", "Short · Medium · Tall"),
    Group by (a `GroupByPicker`), and Columns or Fields ("5 of 7 ›", drilling into a row per column that shows or hides it,
@@ -83,6 +83,16 @@ Group by with a `GroupByPicker`, three row heights, "Show empty groups" and "Res
 
 <ComponentPreview
   name="displayMenuTable"
+  file="components/preview/display-menu.tsx"
+/>
+
+### The order in Display
+
+Pass `sort` here, the same object `ListToolbar` takes, and leave it off the toolbar: the order stays in
+Display at every width and the row has one tool fewer.
+
+<ComponentPreview
+  name="displayMenuSort"
   file="components/preview/display-menu.tsx"
 />
 

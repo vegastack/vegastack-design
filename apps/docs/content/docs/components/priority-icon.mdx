@@ -25,9 +25,10 @@ import { PriorityIcon } from "@/components/ui/priority-icon";
 
 ### Levels
 
-A lucide `Flag` per level: `urgent` (filled, destructive), `high` (filled, warning), `medium`
-(filled, info), `low` (outline, muted) and `none` (dashed outline, muted). The fill backs up the
-colour so the level never rests on colour alone.
+A lucide `Flag` per level: `urgent` (filled, `tag-red`), `high` (filled, `tag-orange`), `medium`
+(filled, info), `low` (outline, muted) and `none` (dashed outline, muted). Urgent is red and High is
+orange: the flag takes the solid colour, the words beside it stay in the text ink. The fill backs up
+the colour so the level never rests on colour alone.
 
 <ComponentPreview
   name="priorityIconLevels"

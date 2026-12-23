@@ -1,12 +1,26 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+// Real layout, for the tests that press the same place twice.
+import geometryCss from "../../test/geometry.css?inline";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 import {
   MultiStepForm,
   MultiStepFormActions,
+  MultiStepFormBack,
   MultiStepFormExit,
   MultiStepFormNav,
+  MultiStepFormNext,
+  MultiStepFormSkip,
   MultiStepFormStep,
   type MultiStepFormStepSpec,
 } from "./multi-step-form";
@@ -65,6 +79,9 @@ const next = (root: ParentNode) =>
 const back = (root: ParentNode) =>
   slot(root, "multi-step-form-back") as HTMLButtonElement;
 
+/** Longer than the moment after a move in which the flow takes no other: a second, separate press. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 550));
+
 /** Buttons here stay focusable when disabled, so `aria-disabled` is the fact, not `.disabled`. */
 function isDisabled(el: HTMLElement | null): boolean {
   return el?.getAttribute("aria-disabled") === "true";
@@ -119,6 +136,7 @@ test("a visited step stays mounted and hidden, and animates only on a move", asy
   )!;
   expect(second.dataset.step).toBe("billing");
   expect(second.className).toContain("motion-enter-up");
+  await settle();
   await userEvent.click(back(screen.container));
   expect(first.isConnected).toBe(true);
   expect(first.hidden).toBe(false);
@@ -139,6 +157,7 @@ test("Back returns, and is not shown on the first step", async () => {
   expect(back(screen.container)).toBeNull();
   await userEvent.click(next(screen.container));
   expect(isDisabled(back(screen.container))).toBe(false);
+  await settle();
   await userEvent.click(back(screen.container));
   expect(screen.container.textContent).toContain("Account body");
 });
@@ -147,8 +166,10 @@ test("the last step submits instead of advancing", async () => {
   const onComplete = vi.fn();
   const screen = await render(<Wizard onComplete={onComplete} />);
   await userEvent.click(next(screen.container));
+  await settle();
   await userEvent.click(next(screen.container));
   expect(next(screen.container).textContent).toContain("Submit");
+  await settle();
   await userEvent.click(next(screen.container));
   expect(onComplete).toHaveBeenCalledOnce();
 });
@@ -366,6 +387,7 @@ test("beforeBack gates the backward move too", async () => {
     />,
   );
   await userEvent.click(next(screen.container));
+  await settle();
   await userEvent.click(back(screen.container));
   expect(screen.container.textContent).toContain("B body");
   expect(
@@ -386,6 +408,7 @@ test("a locking step seals everything behind it, for good", async () => {
     />,
   );
   await userEvent.click(next(screen.container));
+  await settle();
   await userEvent.click(next(screen.container)); // passes the locking step
   expect(screen.container.textContent).toContain("C body");
   expect(isDisabled(back(screen.container))).toBe(true);
@@ -755,6 +778,7 @@ test("Next and Back report a push (replace: false) (DS-76)", async () => {
       replace: false,
     });
   });
+  await settle();
   await userEvent.click(screen.getByRole("button", { name: /back/i }));
   await vi.waitFor(() => {
     expect(onStepChange).toHaveBeenLastCalledWith("account", {
@@ -869,4 +893,242 @@ test("vertical: only reachable steps open, and focus follows the process to the 
   await expect
     .poll(() => row("Account").getAttribute("aria-current"))
     .toBe("step");
+});
+
+/* --------------------------------------------------------------- double press */
+
+/** The step on screen. */
+const shown = (root: ParentNode) => slot(root, "multi-step-form")?.dataset.step;
+
+/** One hurried press; the second half lands on whatever is under the pointer or has the focus. */
+const PRESSES = {
+  "a double click": (target: HTMLElement) => userEvent.dblClick(target),
+  "Enter twice": async (target: HTMLElement) => {
+    target.focus();
+    await userEvent.keyboard("{Enter}{Enter}");
+  },
+  // Held past the moment a double press has: every repeat still belongs to the one press.
+  "a held Enter": async (target: HTMLElement) => {
+    // The runner repeats at once; a keyboard repeats about 30 times a second.
+    const pace = (event: KeyboardEvent) => {
+      const from = performance.now();
+      while (event.repeat && performance.now() - from < 30);
+    };
+    window.addEventListener("keydown", pace, true);
+    target.focus();
+    await userEvent.keyboard("{Enter>25/}");
+    window.removeEventListener("keydown", pace, true);
+  },
+} as const;
+const presses = Object.keys(PRESSES) as (keyof typeof PRESSES)[];
+
+/** The harshest footer: no nav to take the focus away, so a second Enter meets the next button. */
+function DoublePress({
+  text,
+  check,
+  field,
+  ...rest
+}: Partial<React.ComponentProps<typeof MultiStepForm>> & {
+  field?: React.ReactNode;
+  /** Next as a text button. */
+  text?: boolean;
+  /** B's answers are checked on the server. */
+  check?: boolean;
+}) {
+  const steps: MultiStepFormStepSpec[] = [
+    { id: "a", label: "A", optional: true, satisfied: true },
+    {
+      id: "b",
+      label: "B",
+      optional: true,
+      satisfied: true,
+      beforeNext: check
+        ? () => new Promise<true>((resolve) => setTimeout(resolve, 60, true))
+        : undefined,
+    },
+    { id: "c", label: "C", satisfied: true },
+  ];
+  return (
+    <MultiStepForm steps={steps} style={{ width: 400 }} {...rest}>
+      {field}
+      <MultiStepFormActions>
+        <MultiStepFormBack />
+        <span style={{ marginInlineStart: "auto" }}>
+          <MultiStepFormSkip />
+          <MultiStepFormNext>{text ? "Next" : undefined}</MultiStepFormNext>
+        </span>
+      </MultiStepFormActions>
+    </MultiStepForm>
+  );
+}
+
+describe("a double press", () => {
+  // Real geometry: the finish button has to lie where the arrow was.
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  beforeAll(() => void document.head.append(sheet));
+  afterAll(() => sheet.remove());
+
+  test.each(
+    presses.flatMap((press) =>
+      ["the arrow", "a text Next"].flatMap((control) =>
+        ["no check", "an async check"].map(
+          (check) => [press, control, check] as const,
+        ),
+      ),
+    ),
+  )(
+    "%s on %s with %s moves one step and never finishes",
+    // A runner that stalls for half a second between the presses makes them two; a broken guard
+    // fails every try.
+    { retry: 2 },
+    async (press, control, check) => {
+      const onComplete = vi.fn();
+      const { container } = await render(
+        <DoublePress
+          text={control === "a text Next"}
+          check={check === "an async check"}
+          defaultStep="b"
+          onComplete={onComplete}
+        />,
+      );
+      await PRESSES[press](next(container));
+      if (check === "an async check") {
+        // …and again just after the check has passed (a held key is still down by then).
+        await expect.poll(() => shown(container), { interval: 5 }).toBe("c");
+        if (press !== "a held Enter") await PRESSES[press](next(container));
+      }
+      expect(shown(container)).toBe("c");
+      expect(onComplete).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each(presses)("%s on Skip or Back moves one step", async (press) => {
+    const skip = await render(<DoublePress />);
+    await PRESSES[press](slot(skip.container, "multi-step-form-skip")!);
+    expect(shown(skip.container)).toBe("b");
+    const second = await render(<DoublePress defaultStep="c" />);
+    await PRESSES[press](back(second.container));
+    expect(shown(second.container)).toBe("b");
+  });
+
+  test.each(presses)(
+    "%s on the finish button finishes once, and it can be pressed again",
+    async (press) => {
+      const onComplete = vi.fn();
+      const { container } = await render(
+        <DoublePress defaultStep="c" onComplete={onComplete} />,
+      );
+      await PRESSES[press](next(container));
+      expect(onComplete).toHaveBeenCalledOnce();
+      // The host refused it (a failed save): nothing locks.
+      await settle();
+      await userEvent.click(next(container));
+      expect(onComplete).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  test("a next step that is slow to appear doesn't let the second press through", async () => {
+    const onComplete = vi.fn();
+    function SlowStep() {
+      const [step, setStep] = React.useState("b");
+      React.useEffect(() => {
+        const from = performance.now();
+        while (step === "c" && performance.now() - from < 700);
+      }, [step]);
+      return (
+        <DoublePress
+          step={step}
+          onStepChange={setStep}
+          onComplete={onComplete}
+        />
+      );
+    }
+    const { container } = await render(<SlowStep />);
+    await userEvent.dblClick(next(container));
+    expect(shown(container)).toBe("c");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  test("Back straight after Next goes back", async () => {
+    const { container } = await render(<DoublePress />);
+    await userEvent.click(next(container));
+    expect(shown(container)).toBe("b");
+    await userEvent.click(back(container));
+    expect(shown(container)).toBe("a");
+  });
+
+  test("a held key that presses nothing (Ctrl, push to talk) leaves the click alone", async () => {
+    const { container } = await render(<DoublePress />);
+    const repeat = () =>
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Control", repeat: true }),
+      );
+    window.addEventListener("pointerup", repeat, { once: true });
+    await userEvent.click(next(container));
+    expect(shown(container)).toBe("b");
+  });
+
+  test("a key let go while the form was hidden doesn't stay held", async () => {
+    const page = (mode: "visible" | "hidden") => (
+      <React.Activity mode={mode}>
+        <DoublePress />
+      </React.Activity>
+    );
+    const { container, rerender } = await render(page("visible"));
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", repeat: true }),
+    );
+    await rerender(page("hidden"));
+    window.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
+    await rerender(page("visible"));
+    // A screen reader's press: a click with no pointer or key before it.
+    next(container).click();
+    await expect.poll(() => shown(container)).toBe("b");
+  });
+
+  test("an answer typed in between makes the next Enter a press of its own", async () => {
+    const onComplete = vi.fn();
+    function Typed() {
+      const [step, setStep] = React.useState("a");
+      const [answers, setAnswers] = React.useState<Record<string, string>>({});
+      return (
+        <DoublePress
+          step={step}
+          onStepChange={setStep}
+          onComplete={() => onComplete(answers)}
+          field={
+            <input
+              aria-label="Answer"
+              value={answers[step] ?? ""}
+              onChange={(event) =>
+                setAnswers({ ...answers, [step]: event.target.value })
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter")
+                  next(
+                    event.currentTarget.closest("[data-slot=multi-step-form]")!,
+                  ).click();
+              }}
+            />
+          }
+        />
+      );
+    }
+    const { container } = await render(<Typed />);
+    container.querySelector("input")!.focus();
+    for (const key of ["1", "{Enter}", "2", "{Enter}", "3", "{Enter}"]) {
+      await userEvent.keyboard(key);
+      await new Promise((resolve) => setTimeout(resolve, 160));
+    }
+    expect(onComplete.mock.calls).toEqual([[{ a: "1", b: "2", c: "3" }]]);
+  });
+
+  test("the arrow keeps the keyboard's focus as it becomes the finish button", async () => {
+    const { container } = await render(<DoublePress defaultStep="b" />);
+    next(container).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(next(container).textContent).toBe("Submit");
+    expect(document.activeElement).toBe(next(container));
+  });
 });

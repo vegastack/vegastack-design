@@ -59,6 +59,35 @@ function readAnnotation() {
   return { color: m[1], mix: Number(m[2]) / 100 };
 }
 
+/** The state fills under an empty filled chip's placeholder, as `record-chip.tsx` stacks them. */
+function readFilledChip() {
+  const source = readFileSync(
+    new URL("../packages/ui/registry/ui/record-chip.tsx", import.meta.url),
+    "utf8",
+  );
+  const classes = (name) =>
+    new RegExp(`const ${name} =\\s*"([^"]*)"`, "u").exec(source)?.[1];
+  const chip = classes("FILLED_CHIP");
+  const trigger = classes("FILLED_TRIGGER");
+  if (!chip || !trigger)
+    throw new Error("contrast-check: cannot read FILLED_CHIP, FILLED_TRIGGER");
+  const whole = `${chip} ${classes("FILLED_CHIP_WHOLE")}`.split(" ");
+  const picker = `${trigger} ${classes("FILLED_TRIGGER_WHOLE")}`.split(" ");
+  const fill = (state) =>
+    whole
+      .find((name) => name.includes(state) && name.includes(":bg-state-"))
+      ?.split(":bg-")
+      .at(-1) ?? "state-hover";
+  // The picker is a ghost Button: it lays its own step unless the chip takes it off.
+  const hoverOff = picker.some((name) => /^hover:.*bg-none$/u.test(name));
+  const openOff = picker.includes("aria-expanded:bg-transparent");
+  return {
+    rest: ["state-hover"],
+    hovered: [fill(":hover:"), ...(hoverOff ? [] : ["state-hover"])],
+    open: [fill("aria-expanded=true"), ...(openOff ? [] : ["state-selected"])],
+  };
+}
+
 const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
 const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
@@ -569,6 +598,21 @@ function saturateLin(lin, n) {
     (0.213 - 0.213 * n) * r + (0.715 - 0.715 * n) * g + (0.072 + 0.928 * n) * b,
   ].map((c) => gam2lin(clamp(c)));
 }
+/** `tabbar-veil` at the tabs' top edge, where it is thinnest: the page's colour, and its own saturate. */
+const TABBAR_VEIL = (() => {
+  const css = readFileSync(
+    new URL("../packages/design-tokens/src/utilities.css", import.meta.url),
+    "utf8",
+  );
+  const block = /@utility tabbar-veil \{[\s\S]*?\n\}/.exec(css)?.[0] ?? "";
+  const alphas = [...block.matchAll(/var\(--background\) (\d+)%/g)].map(
+    (m) => Number(m[1]) / 100,
+  );
+  return {
+    alpha: alphas.length ? Math.min(...alphas) : 0,
+    saturate: Number(/saturate\(([\d.]+)\)/.exec(block)?.[1] ?? 0),
+  };
+})();
 const chromeContent = (vars) => [
   ...SRGB_CORNERS.map((corner) => [`rgb(${corner.join(" ")})`, corner]),
   ...TAG_HUES.map((hue) => [`tag-${hue}`, solidLin(vars[`tag-${hue}`])]),
@@ -812,6 +856,7 @@ export function checkTheme(
   {
     utilities = readUtilities(),
     annotation = readAnnotation(),
+    chip = readFilledChip(),
     still = STILL_GROUNDS,
   } = {},
 ) {
@@ -991,6 +1036,28 @@ export function checkTheme(
             );
           }
         }
+      }
+    }
+
+    // 3c. THE FILLED CHIP: its rest fill is already a state step, so a second step on top is two layers,
+    //     and the placeholder's muted ink reads through both. Gated as `record-chip.tsx` stacks them
+    //     (one layer each today; hover and selected together are 4.33:1 on a card).
+    for (const [state, layers] of Object.entries(chip)) {
+      const ink = need(theme, vars, "muted-foreground", "the filled chip");
+      for (const name of ink ? NEUTRAL_SURFACES : []) {
+        const surface = need(theme, vars, name, "the filled chip");
+        if (!surface) continue;
+        let ground = oklchToLinearSrgb(...surface);
+        for (const layer of layers) {
+          const fill = need(theme, vars, layer, "the filled chip");
+          if (fill) ground = compositeOver(fill, fill[3] ?? 1, ground);
+        }
+        checked++;
+        const ratio = contrastCompositeBg(ink, ground);
+        if (ratio < AA_NORMAL)
+          fail(
+            `${theme}: the placeholder of a filled chip, ${state} (${layers.join(" + ")}), over ${name} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+          );
       }
     }
 
@@ -1500,6 +1567,35 @@ export function checkTheme(
       }
     }
 
+    // 9c. The phone's tab bar: both inks on its veil, and the current tab's ink on its pill.
+    {
+      const page = need(theme, vars, "background", "the tab bar's veil");
+      const pill = need(
+        theme,
+        vars,
+        "state-selected",
+        "the current tab's pill",
+      );
+      const { alpha, saturate } = TABBAR_VEIL;
+      if (!(alpha > 0 && saturate >= 1))
+        fail(`${theme}: tabbar-veil has no readable fill — fail-closed`);
+      for (const inkName of GLASS_INKS) {
+        const ink = need(theme, vars, inkName, "a glass ink");
+        if (!ink || !page || !pill) continue;
+        for (const [content, lin] of chromeContent(vars)) {
+          checked++;
+          const veil = compositeOver(page, alpha, saturateLin(lin, saturate));
+          const ground =
+            inkName === "glass-ink" ? compositeOver(pill, pill[3], veil) : veil;
+          const ratio = contrastCompositeBg(ink, ground);
+          if (ratio < AA_NORMAL)
+            fail(
+              `${theme}: ${inkName} on the phone's tab bar over ${content} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
+        }
+      }
+    }
+
     // 10. Surface steps (BRD-14 amended): tones, edges, state fills and every ink on them.
     steps[theme] = surfaceSteps(theme, vars, fail, count);
   }
@@ -1701,6 +1797,11 @@ function selfTest(themePath) {
       .failures.length > 0,
   );
   claim(
+    "an open filled chip that lays the selected step over its rest fill is rejected",
+    checkTheme(base, { chip: { open: ["state-hover", "state-selected"] } })
+      .failures.length > 0,
+  );
+  claim(
     "secondary ink lightened past AA on `muted` is rejected",
     failsWith(swap("muted-foreground", "oklch(0.62 0 0)")),
   );
@@ -1783,6 +1884,10 @@ function selfTest(themePath) {
   claim(
     "phone chrome too thin for the secondary ink over white content is rejected",
     failsWith(swap("glass-fill", "oklch(0.269 0 0 / 0.6)", ".dark")),
+  );
+  claim(
+    "a page colour the tab bar's inks can't be read on is rejected",
+    failsWith(swap("background", "oklch(0.5 0 0)", ".dark")),
   );
   claim(
     "a see-through fallback for Reduce Transparency is rejected",

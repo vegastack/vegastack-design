@@ -53,6 +53,7 @@ import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -1098,7 +1099,7 @@ export function dataListLayout(): ReactNode {
       (section == null || f.category === section.id),
   );
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <DataList<Family>
         {...common}
         data={rows}
@@ -1182,7 +1183,7 @@ export function dataListBoard(): ReactNode {
   const [tasks, setTasks] = React.useState(TASKS);
   const [view, setView] = React.useState<DataListView>("board");
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <DataList<Task>
         aria-label="Tasks"
         columns={[
@@ -1418,7 +1419,7 @@ export function dataListBoardCards(): ReactNode {
   const [items, setItems] = React.useState(WORK);
   const [done, setDone] = React.useState<ReadonlySet<string>>(new Set(["w4"]));
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <DataList<WorkItem>
         aria-label="Work"
         view="board"
@@ -1474,7 +1475,7 @@ export function dataListBoardCards(): ReactNode {
 /** The board view while loading: each lane shows skeleton cards; one lane is still fetching. */
 export function dataListBoardLoading(): ReactNode {
   return (
-    <Wrapper className="block">
+    <Wrapper className="block bg-background">
       <DataList<WorkItem>
         aria-label="Work, loading"
         view="board"
@@ -1993,6 +1994,122 @@ export function dataListHeaderHidden(): ReactNode {
         columns={columns.slice(0, 3)}
         data={people}
         getRowId={(p) => p.id}
+      />
+    </Wrapper>
+  );
+}
+
+interface LeadTask {
+  id: string;
+  title: string;
+  status: "queued" | "working" | "done";
+  owner: string;
+  due: string;
+  section: string;
+  group?: string;
+}
+
+const LEAD_TASKS: LeadTask[] = [
+  {
+    id: "t1",
+    title: "Send the glare study to the client",
+    status: "working",
+    owner: "Priya",
+    due: "Mon",
+    section: "mine",
+    group: "overdue",
+  },
+  {
+    id: "t2",
+    title: "Confirm the ceiling heights",
+    status: "queued",
+    owner: "Priya",
+    due: "Tue",
+    section: "mine",
+    group: "overdue",
+  },
+  {
+    id: "t3",
+    title: "Quote the lobby pendants",
+    status: "queued",
+    owner: "Priya",
+    due: "Fri",
+    section: "mine",
+    group: "week",
+  },
+  {
+    id: "t4",
+    title: "Book the site walk",
+    status: "done",
+    owner: "Anu",
+    due: "Thu",
+    section: "team",
+  },
+  {
+    id: "t5",
+    title: "Follow up on samples",
+    status: "queued",
+    owner: "Suggested",
+    due: "Fri",
+    section: "team",
+  },
+];
+
+const LEAD_COLUMNS: DataListColumn<LeadTask>[] = [
+  {
+    key: "title",
+    header: "Task",
+    leading: (task) => <StatusGlyph state={task.status} />,
+  },
+  { key: "owner", header: "Owner" },
+  { key: "due", header: "Due", align: "end" },
+];
+
+/** `selectionPlacement="lead"`: no box column. The box takes the status's place under the pointer, and
+ *  everywhere once one is ticked or "Select tasks" is chosen. Quiet groups split a section. */
+export function dataListLeadSelection(): ReactNode {
+  const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const [selecting, setSelecting] = React.useState(false);
+  return (
+    <Wrapper className="flex-col items-stretch bg-background">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-end"
+        onClick={() => {
+          if (selecting) setSelected(new Set());
+          setSelecting(!selecting);
+        }}
+      >
+        {selecting ? "Done" : "Select tasks"}
+      </Button>
+      <DataList
+        aria-label="Tasks"
+        columns={LEAD_COLUMNS}
+        data={LEAD_TASKS}
+        getRowId={(task) => task.id}
+        getRowLabel={(task) => task.title}
+        getRowHref={(task) => `#${task.id}`}
+        selectable
+        selectionPlacement="lead"
+        selecting={selecting}
+        onSelectingChange={setSelecting}
+        canSelectRow={(task) => task.owner !== "Suggested"}
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        sections={[
+          {
+            id: "mine",
+            label: "Assigned to you",
+            groups: [
+              { id: "overdue", label: "Overdue" },
+              { id: "week", label: "This week" },
+            ],
+          },
+          { id: "team", label: "Everyone else" },
+        ]}
+        getRowSection={(task) => task.section}
+        getRowGroup={(task) => task.group}
       />
     </Wrapper>
   );

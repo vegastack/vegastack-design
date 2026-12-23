@@ -3,11 +3,13 @@
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import { Duration } from "@/components/ui/relative-time";
 // Copied INTO apps/docs via `shadcn add @vegastack/meeting-icon` (dogfoods the registry) → auto-scanned.
 import {
   RecordingIcon,
   RECORDING_ACTIONS,
   RecordingActionIcon,
+  RecordingDot,
   RecordingTile,
   type RecordingAction,
   type RecordingTileKind,
@@ -77,6 +79,26 @@ export function recordingIconTiles(): ReactNode {
           </li>
         ))}
       </ul>
+    </Wrapper>
+  );
+}
+
+/** The dot before a running recording's time: live, silent or offline, and paused. */
+export function recordingIconDot(): ReactNode {
+  return (
+    <Wrapper className="gap-8 text-sm font-medium">
+      <span className="flex items-center gap-2">
+        <RecordingDot />
+        Recording <Duration value={245} clock />
+      </span>
+      <span className="flex items-center gap-2">
+        <RecordingDot state="warning" />
+        No sound <Duration value={245} clock />
+      </span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        <RecordingDot state="paused" />
+        Paused <Duration value={245} clock />
+      </span>
     </Wrapper>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.188.0 sha256-+vq5bpR7ZghYlbsl06k1vfgkkdUFfVM8qh81NtI+rx8=
+// @vegastack nav-tree@0.188.0 sha256-WQ3z/Qflais0qbCJBdUFPQI8FdGkw6hUiFMHbFpUeWU=
 
 "use client";
 
@@ -123,6 +123,9 @@ function useStableOrder(
 }
 
 const ROW = '[data-slot="nav-tree-item"]';
+
+/** The most a scroller's edge fade covers, in px (`--scroll-fade-size`'s ceiling). */
+const SCROLL_FADE = 32;
 
 /** Rows not inside a folded parent, in order. */
 function visibleRows(root: HTMLElement): HTMLElement[] {
@@ -497,7 +500,8 @@ export function NavTreeItem({
     onOpenChange?.(next);
   };
   const rows = useStableOrder(children, held);
-  // The current row is always in view in the tree's own scroller: the nearest edge, instantly. Only
+  // The current row is always in view in the tree's own scroller, clear of the scroll fade at its
+  // edges (32px at most, `scroll-area-fade-y`): the nearest edge, instantly. Only
   // that box moves, never the page around it (`scrollIntoView` moves every box up to the page).
   React.useEffect(() => {
     // A quiet row is the same place listed again (Recent): the main row is the one to show.
@@ -511,8 +515,10 @@ export function NavTreeItem({
     if (!row || !box || box === document.scrollingElement) return;
     const at = row.getBoundingClientRect();
     const view = box.getBoundingClientRect();
-    if (at.top < view.top) box.scrollTop -= view.top - at.top;
-    else if (at.bottom > view.bottom) box.scrollTop += at.bottom - view.bottom;
+    const top = view.top + SCROLL_FADE;
+    const bottom = view.bottom - SCROLL_FADE;
+    if (at.top < top) box.scrollTop -= top - at.top;
+    else if (at.bottom > bottom) box.scrollTop += at.bottom - bottom;
   }, [active, quiet]);
   const own = (render?.props ?? {}) as ElementProps;
   // A parent that goes nowhere folds on a click.

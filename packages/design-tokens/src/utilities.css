@@ -2616,8 +2616,8 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Phone chrome (R2): the one translucent material of what floats over a phone screen — the bottom
- * bar, floating search, a capsule — at phone width in the web app and, from the same `glass-*`
+ * Phone chrome (R2): the one translucent material of what floats over a phone screen — floating
+ * search, a capsule, a round button — at phone width in the web app and, from the same `glass-*`
  * tokens, in the phone app (`AppGlass`). Its inks are held to 4.5:1 over any content
  * (tooling/contrast-check.mjs §9b), so secondary text is `text-glass-ink-muted`, never
  * `text-muted-foreground`. Its edge is `border-glass-edge` on the side that meets the page. Solid
@@ -2665,6 +2665,46 @@
 
   @media (forced-colors: active) {
     box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The ground of the phone's tab bar (design refresh, 2026-12-23), which has no box of its own: one
+ * layer behind the tabs that starts 32px above them, blurs what scrolls under and fades in to the
+ * page's own colour, so there is no band and no line. From the tabs down it is at least 75% of the
+ * page's colour: `glass-ink` and `glass-ink-muted` hold 4.5:1 there over any content, the current
+ * tab's pill included (tooling/contrast-check.mjs §9b). On a pseudo-element behind the tabs that
+ * reaches `-top-8`. Solid under Reduce Transparency and Increase Contrast.
+ * ------------------------------------------------------------------------------------------- */
+@utility tabbar-veil {
+  background-color: var(--background);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 calc(var(--spacing) * 8)
+  );
+
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: transparent;
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--background) 75%, transparent)
+        calc(var(--spacing) * 8),
+      color-mix(in oklab, var(--background) 90%, transparent)
+    );
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(1.5);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--background);
+    background-image: none;
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    background-image: none;
+    backdrop-filter: none;
   }
 }
 
@@ -3533,9 +3573,11 @@
   }
 
   @media (hover: hover) {
+    /* `> [data-press]`: a sortable card wraps each row in its drag target, which is the sibling. */
     :where(
-        [data-divided][data-press]:hover,
-        [data-divided][data-press]:hover + [data-divided]
+        [data-divided]:is([data-press], :has(> [data-press])):hover,
+        [data-divided]:is([data-press], :has(> [data-press])):hover
+          + [data-divided]
       )
       &::before {
       opacity: 0;

@@ -68,13 +68,16 @@
 #     `--state-hover` / `--state-pressed` over any fill) instead of opaque
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
+#   one press, one move (Regent coordinator, 2026-12-23; no decision row, flagged for MK): the root
+#     drops a press that lands within 500 ms of the last move or submit, or from a held key
+#     (`use-one-press`), except Previous after Next; an answer in between ends that moment. Submit takes Next's place, so a double click on Next submitted the form.
 #   FOC-15: the choice card shows its radio's keyboard focus with the `layer-focus` tint
 #     (`--state-focus`), the same cue base.css paints.
 diff --git a/questionnaire.tsx b/questionnaire.tsx
-index 701ac1c..70cd625 100644
+index 701ac1c..9b222ab 100644
 --- a/questionnaire.tsx
 +++ b/questionnaire.tsx
-@@ -1,11 +1,11 @@
+@@ -1,23 +1,74 @@
 -"use client"
 +"use client";
  
@@ -88,12 +91,67 @@ index 701ac1c..70cd625 100644
 -import { buttonVariants, type Button } from "@/components/ui/button"
 -import { CheckIcon } from "lucide-react"
 +import { buttonVariants, type Button } from "@/components/ui/button";
++import { useOnePress } from "@/components/ui/use-one-press";
 +import { CheckIcon } from "lucide-react";
++
++/** What moves the form with a press: the action row, and its buttons wherever a host puts them. */
++const MOVES = ["actions", "previous", "skip", "next", "submit"]
++  .map((part) => `[data-slot="questionnaire-${part}"]`)
++  .join();
  
  function Questionnaire({
    className,
-@@ -17,7 +17,7 @@ function Questionnaire({
++  onItemChange,
++  onSubmit,
++  onChangeCapture,
++  onClickCapture,
++  onKeyDownCapture,
+   ...props
+ }: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
++  // One press, one move: Submit takes Next's place, so the second half of a double press would send.
++  const [moved, setMoved] = React.useState<string | null>(null);
++  const press = useOnePress(props.item ?? moved);
++  const drop = (event: React.SyntheticEvent) => {
++    event.preventDefault();
++    event.stopPropagation();
++  };
+   return (
+     <QuestionnairePrimitive.Root
+       data-slot="questionnaire"
        className={cn("flex w-full min-w-0 flex-col gap-4", className)}
++      onItemChange={(item) => {
++        setMoved(item);
++        onItemChange?.(item);
++      }}
++      onSubmit={(event) => {
++        if (press.repeated()) return drop(event);
++        press.commit();
++        onSubmit?.(event);
++      }}
++      onClickCapture={(event) => {
++        const target = event.target as Element;
++        const back = target.closest('[data-slot="questionnaire-previous"]');
++        if (target.closest(MOVES) && press.repeated(back ? "back" : "on"))
++          return drop(event);
++        onClickCapture?.(event);
++      }}
++      onChangeCapture={(event) => {
++        // An answer in between: the next Enter is a press of its own, not the last one's second half.
++        press.clear();
++        onChangeCapture?.(event);
++      }}
++      onKeyDownCapture={(event) => {
++        // Enter on an answer goes on, and ⌘/Ctrl+Enter does from anywhere in the form.
++        if (
++          event.key === "Enter" &&
++          (event.metaKey ||
++            event.ctrlKey ||
++            (event.target as Element).matches("input")) &&
++          press.repeated()
++        )
++          return drop(event);
++        onKeyDownCapture?.(event);
++      }}
        {...props}
      />
 -  )
@@ -101,7 +159,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireProgress({
-@@ -29,11 +29,11 @@ function QuestionnaireProgress({
+@@ -29,11 +80,11 @@ function QuestionnaireProgress({
        data-slot="questionnaire-progress"
        className={cn(
          "min-h-[1lh] w-fit min-w-[14ch] text-xs font-medium text-muted-foreground tabular-nums",
@@ -115,7 +173,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireItem({
-@@ -45,11 +45,11 @@ function QuestionnaireItem({
+@@ -45,11 +96,11 @@ function QuestionnaireItem({
        data-slot="questionnaire-item"
        className={cn(
          "flex min-w-0 flex-col gap-4 border-0 p-0 outline-none",
@@ -129,7 +187,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireTitle({
-@@ -61,11 +61,11 @@ function QuestionnaireTitle({
+@@ -61,11 +112,11 @@ function QuestionnaireTitle({
        data-slot="questionnaire-title"
        className={cn(
          "font-heading text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
@@ -143,7 +201,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireDescription({
-@@ -78,7 +78,7 @@ function QuestionnaireDescription({
+@@ -78,7 +129,7 @@ function QuestionnaireDescription({
        className={cn("text-sm text-pretty text-muted-foreground", className)}
        {...props}
      />
@@ -152,7 +210,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireChoices({
-@@ -90,11 +90,11 @@ function QuestionnaireChoices({
+@@ -90,11 +141,11 @@ function QuestionnaireChoices({
        data-slot="questionnaire-choices"
        className={cn(
          "group/questionnaire-choices grid min-w-0 gap-2",
@@ -166,7 +224,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireChoice({
-@@ -106,9 +106,19 @@ function QuestionnaireChoice({
+@@ -106,9 +157,19 @@ function QuestionnaireChoice({
      <QuestionnairePrimitive.Choice
        data-slot="questionnaire-choice"
        className={cn(
@@ -189,7 +247,7 @@ index 701ac1c..70cd625 100644
        )}
        {...props}
      >
-@@ -119,13 +129,16 @@ function QuestionnaireChoice({
+@@ -119,13 +180,16 @@ function QuestionnaireChoice({
        <span
          aria-hidden="true"
          data-slot="questionnaire-choice-indicator"
@@ -208,7 +266,7 @@ index 701ac1c..70cd625 100644
        </span>
        <QuestionnairePrimitive.ChoiceLabel
          data-slot="questionnaire-choice-label"
-@@ -135,10 +148,10 @@ function QuestionnaireChoice({
+@@ -135,10 +199,10 @@ function QuestionnaireChoice({
        </QuestionnairePrimitive.ChoiceLabel>
        <QuestionnairePrimitive.ChoiceShortcut
          data-slot="questionnaire-choice-shortcut"
@@ -221,7 +279,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireChoiceDescription({
-@@ -151,7 +164,7 @@ function QuestionnaireChoiceDescription({
+@@ -151,7 +215,7 @@ function QuestionnaireChoiceDescription({
        className={cn("text-muted-foreground", className)}
        {...props}
      />
@@ -230,7 +288,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireInput({
-@@ -166,14 +179,21 @@ function QuestionnaireInput({
+@@ -166,14 +230,21 @@ function QuestionnaireInput({
        <QuestionnairePrimitive.Input
          data-slot="questionnaire-input"
          className={cn(
@@ -255,7 +313,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireError({
-@@ -183,10 +203,10 @@ function QuestionnaireError({
+@@ -183,10 +254,10 @@ function QuestionnaireError({
    return (
      <QuestionnairePrimitive.Error
        data-slot="questionnaire-error"
@@ -268,7 +326,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireActions({
-@@ -198,11 +218,11 @@ function QuestionnaireActions({
+@@ -198,11 +269,11 @@ function QuestionnaireActions({
        data-slot="questionnaire-actions"
        className={cn(
          "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-8",
@@ -282,7 +340,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnairePrevious({
-@@ -221,13 +241,13 @@ function QuestionnairePrevious({
+@@ -221,13 +292,13 @@ function QuestionnairePrevious({
        className={cn(
          buttonVariants({ size, variant }),
          "col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0",
@@ -298,7 +356,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireSkip({
-@@ -246,13 +266,13 @@ function QuestionnaireSkip({
+@@ -246,13 +317,13 @@ function QuestionnaireSkip({
        className={cn(
          buttonVariants({ size, variant }),
          "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
@@ -314,7 +372,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireNext({
-@@ -271,13 +291,13 @@ function QuestionnaireNext({
+@@ -271,13 +342,13 @@ function QuestionnaireNext({
        className={cn(
          buttonVariants({ size, variant }),
          "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
@@ -330,7 +388,7 @@ index 701ac1c..70cd625 100644
  }
  
  function QuestionnaireSubmit({
-@@ -296,13 +316,13 @@ function QuestionnaireSubmit({
+@@ -296,13 +367,13 @@ function QuestionnaireSubmit({
        className={cn(
          buttonVariants({ size, variant }),
          "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
@@ -346,7 +404,7 @@ index 701ac1c..70cd625 100644
  }
  
  export {
-@@ -321,4 +341,4 @@ export {
+@@ -321,4 +392,4 @@ export {
    QuestionnaireSkip,
    QuestionnaireSubmit,
    QuestionnaireTitle,

@@ -5,7 +5,7 @@ audience: public
 registry: accent-scope
 status: stable
 since: 0.135.0
-a11y: named radio options; a check marks the choice
+a11y: a radio group; each dot named by its colour, with a tooltip
 preview: accentScope
 ---
 
@@ -32,6 +32,10 @@ import { AccentPicker } from "@/components/ui/accent-picker";
 An accent is one attribute, `data-accent` on `<html>`, that the token CSS reads. What it colours, and
 what it never colours, is in [Accent](/docs/foundations/accent).
 
+`AccentPicker` is one line of 24px dots for a `SettingsRow`: at the row's end, and
+spread under its words on a phone. The chosen dot has a check and an outline. A dot's name is its
+tooltip.
+
 <ComponentPreview
   name="accentScope"
   file="components/preview/accent-scope.tsx"
@@ -56,19 +60,29 @@ Server code reads the ids from `@vegastack/design-tokens/accents` (`ACCENTS`, `i
 
 ### The colours alone
 
-Without `workspaceAccent` there is no option that follows the workspace: for the workspace's own
-setting. With it, a first option marked with a building does; its value is `null` and its words are
-`workspaceLabel`.
+Without `workspaceAccent` there is no dot that follows the workspace: for the workspace's own
+setting. With it, a first dot marked with a building does; its value is `null` and its words are
+`workspaceLabel`. The building stays when that dot is chosen, since the same colour is a dot of its
+own.
 
 <ComponentPreview
   name="accentScopeColours"
   file="components/preview/accent-scope.tsx"
 />
 
+### While the choice loads
+
+`AccentPickerSkeleton` draws the same line with nothing chosen, so nothing moves when the choice
+arrives. Pass `follow` where the picker has a `workspaceAccent`.
+
+<ComponentPreview
+  name="accentScopeLoading"
+  file="components/preview/accent-scope.tsx"
+/>
+
 ### What takes the colour
 
-`AccentPreview` is the real components in one colour, inert and hidden from assistive technology.
-Left without `accent` it wears the page's.
+The accent inside a page: set `data-accent` on any element. Status and destructive never take it.
 
 <ComponentPreview
   name="accentScopeRoles"
@@ -111,8 +125,8 @@ window.addEventListener("pageshow", (event) => {
 />
 
 <ApiTable
-  path="../../packages/ui/registry/ui/accent-preview.tsx"
-  name="AccentPreviewProps"
+  path="../../packages/ui/registry/ui/accent-picker.tsx"
+  name="AccentPickerSkeletonProps"
 />
 
 <ApiTable
@@ -133,10 +147,10 @@ window.addEventListener("pageshow", (event) => {
 | <kbd>Arrow keys</kbd> | Choose the next or previous option      |
 | <kbd>Space</kbd>      | Choose the focused option               |
 
-- The group is named "Colour" unless you label it. Every option is a radio named by its colour; the
+- The group is named "Colour" unless you label it. Every dot is a radio named by its colour; the
   workspace's also says which colour it is ("Workspace theme, Black").
-- The chosen option shows a check on its colour and a heavier name, so it survives without colour.
-- Options are at least 44px, of one height, and their names wrap rather than truncate.
+- The chosen dot has a check and an outline, so it survives without colour.
+- A dot's press area is 32 by 44px.
 - Every colour is measured in light and dark: labels, ink and tints at AA, dots and fills at 3:1.
 
 <StatesTested name="accent-scope" />
