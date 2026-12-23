@@ -20,6 +20,8 @@
 
 **A menu or a popover opened from a point stands at it with reduced motion on too.** `DropdownMenuAtPoint` and `PopoverAnchor` were measured where the point still was: the corner, or the last place. An app can delete its own `[&>[data-slot=dropdown-menu-point]]:transition-none` wrapper.
 
+**A `Kbd` on a primary or a destructive `Button`** takes the button's own colour, and **`RecordingDot`** shows in a forced-colours theme. An app can delete the colours it set on the key by hand.
+
 **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.
 
 **Parts no app uses are gone.** Delete the app's own copies; nothing else imports them.

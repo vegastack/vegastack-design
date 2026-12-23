@@ -6,6 +6,8 @@
 #     changes (colours, shadow, opacity and the 1px press `translate`) on `instant` with `standard`.
 #     The press shrink is the `press` axis (page asks 3, 2026-12-23): `shrink` (default) or `none`,
 #     for a button in a small floating window where the movement reads as a jump.
+#   COL-24 (23-12-2026): a `Kbd` on a filled button (`default`, `destructive`) takes the button's own
+#     ink, on a faint tint of it: the muted key read 2.1:1 on the dark primary.
 #   API-25: the exported recipe `buttonVariants` returns `cn`-merged classes (the cva recipe is
 #     `buttonRecipe` inside the file), so a Link or <a> styled with it gets what Button gets:
 #     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
@@ -53,7 +55,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..4f0bc05 100644
+index 1efb940..08b554b 100644
 --- a/button.tsx
 +++ b/button.tsx
 @@ -1,57 +1,127 @@
@@ -75,7 +77,7 @@ index 1efb940..4f0bc05 100644
        variant: {
 -        default: "bg-primary text-primary-foreground hover:bg-primary/80",
 +        default:
-+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed",
++          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
          outline:
 -          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
 +          "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
@@ -88,7 +90,7 @@ index 1efb940..4f0bc05 100644
          destructive:
 -          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
 -        link: "text-primary underline-offset-4 hover:underline",
-+          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35",
++          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
 +        link: "text-ink underline-offset-4 hover:underline",
 +        /**
 +         * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",

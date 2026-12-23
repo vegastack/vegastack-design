@@ -75,6 +75,12 @@ export function kbdButton(): ReactNode {
           ⏎
         </Kbd>
       </Button>
+      <Button>
+        Capture <Kbd>Enter</Kbd>
+      </Button>
+      <Button variant="destructive">
+        Delete <Kbd>⌫</Kbd>
+      </Button>
     </Wrapper>
   );
 }
