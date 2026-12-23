@@ -1,4 +1,4 @@
-// @vegastack change-review@0.188.0 sha256-XATycDQxVRml6+KbtARea7Hnv2YPBAbBbj7bTlo8RbA=
+// @vegastack change-review@0.188.0 sha256-Z4lXlYWPBoqrfhW3GKM+1fRsO3E0Hp5Bhamu22CyffI=
 
 "use client";
 
@@ -81,7 +81,10 @@ export interface ChangeReviewField {
   clearLabel?: string;
   /** A muted word beside the field: its unit, or what it accepts. @default undefined */
   hint?: string;
-  /** Why the value can't be used; the field shows as invalid with this under it. @default undefined */
+  /**
+   * Why the value can't be used; the field shows as invalid with this under it. A text or number
+   * field shows it once left, not while it is typed in. @default undefined
+   */
   invalid?: string;
 }
 
@@ -647,8 +650,15 @@ function ValueField({
     field.kind === "number" &&
     shown.trim() !== "" &&
     !Number.isFinite(Number(shown));
+  // The host's word on the value waits until the field is left, so it never turns red halfway through
+  // a number; and through a hold, when it is still about the value before.
+  const judged = draft == null || (left && !held);
   const error =
-    notANumber && (left || draft == null) ? labels.notANumber : field.invalid;
+    notANumber && (left || draft == null)
+      ? labels.notANumber
+      : judged
+        ? field.invalid
+        : undefined;
   const described =
     [
       error ? `${id}-error` : null,
@@ -687,7 +697,7 @@ function ValueField({
     setDraft(null);
   const shared = {
     "aria-label": field.label,
-    "aria-invalid": error || missing ? true : undefined,
+    "aria-invalid": error || (missing && judged) ? true : undefined,
     "aria-describedby": described,
     disabled,
   };
@@ -936,7 +946,9 @@ export function ChangeReview({
   const body = React.useRef<HTMLDivElement>(null);
   const answered = React.useRef<{ row: string; tab: string } | null>(null);
   const latest = React.useRef({ onAnswer, onFieldChange, tab: active?.id });
-  React.useLayoutEffect(() => {
+  // An insertion effect, not a layout one: a field sends what waited for a hold from its own layout
+  // effect, which runs before its parent's and would reach the last render's handler.
+  React.useInsertionEffect(() => {
     latest.current = { onAnswer, onFieldChange, tab: active?.id };
   });
   // One stable pair for every row, so an answer re-renders its own row only.

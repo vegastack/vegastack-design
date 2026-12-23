@@ -178,7 +178,8 @@ only: rows are compared by value, so rebuilding the whole tree on every read cos
 - `held` keeps every control focusable and does nothing, so a check in flight never drops focus. A
   field being typed in goes on, and its last value is sent when the hold ends.
 - A number field sends what was typed even when it isn't a number, and says "Enter a number" once it is
-  left: count that row as missing, so Apply waits for it.
+  left: count that row as missing, so Apply waits for it. Your own `invalid` waits for that too, so a
+  field never turns red halfway through a number.
 - `ChangeReviewStatus` says each change of state aloud.
 - A record's link opens in a new tab, and its name says so, since leaving would lose the answers.
 

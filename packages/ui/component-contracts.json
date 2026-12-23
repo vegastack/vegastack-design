@@ -1423,7 +1423,7 @@
       ],
       "invariants": [
         "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
-        "The host holds a typed value as it is typed, so one press sends what is on screen, a script's or a mouse's with a host that checks first; typing goes on through a hold and its last value is sent as it ends; one that is not a number is sent and says so once left",
+        "The host holds a typed value as it is typed, so one press sends what is on screen, a script's or a mouse's with a host that checks first; typing goes on through a hold and its last value is sent as it ends, to the host as it is then; one that is not a number is sent, and it or one the host refuses says so once left and stays so",
         "It opens on `defaultTab` or the first tab that can be used, one that lists a row included whatever its count, and only the person moves it: a re-check that changes the counts never does, even to nothing",
         "Hundreds of rows mount a page at a time, every one arrives when the host pages too, and an answer re-renders its own row only",
         "An answer that moves its row says where it went and keeps the tab and focus in the review"

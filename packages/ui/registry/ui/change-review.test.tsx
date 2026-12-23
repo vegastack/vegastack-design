@@ -404,6 +404,97 @@ test("typing goes on through a hold, and the last value is sent when it ends", a
   await expect.element(field).toHaveValue("80");
 });
 
+test("the value sent as a hold ends goes to the host as it is then, not as it was before", async () => {
+  const onChange = vi.fn();
+  // The host skips a value it already holds, reading it from the render it was called in.
+  const review = (value: string, held: boolean) => (
+    <ChangeReview
+      held={held}
+      onFieldChange={(_, next) => {
+        if (next !== value) onChange(next);
+      }}
+      tabs={[
+        tab("changing", "Changing", [
+          {
+            id: "250",
+            title: "250",
+            field: { kind: "number", label: "250 becomes", value },
+          },
+        ]),
+      ]}
+    />
+  );
+  const screen = await render(review("200", false));
+  const field = screen.getByRole("textbox", { name: "250 becomes" });
+  await field.fill("2");
+  await screen.rerender(review("200", true));
+  await field.fill("200");
+  await screen.rerender(review("2", false));
+  expect(onChange.mock.calls).toEqual([["2"], ["200"]]);
+});
+
+test("a refused value says so once it is left, and stays refused; not while it is typed", async () => {
+  // A host that takes 100 and up, and answers after a check that holds the review.
+  function Host() {
+    const [value, setValue] = React.useState("120");
+    const [held, setHeld] = React.useState(false);
+    const refused = Number(value) < 100;
+    return (
+      <ChangeReview
+        held={held}
+        onFieldChange={(_, next) => {
+          setHeld(true);
+          setTimeout(() => {
+            setValue(next ?? "");
+            setHeld(false);
+          }, 40);
+        }}
+        tabs={[
+          tab("changing", "Changing", [
+            {
+              id: "250",
+              title: "250",
+              missing: refused,
+              field: {
+                kind: "number",
+                label: "250 becomes",
+                value,
+                invalid: refused ? "At least 100" : undefined,
+              },
+            },
+          ]),
+        ]}
+      />
+    );
+  }
+  const screen = await render(<Host />);
+  const review = screen.container.querySelector('[data-slot="change-review"]')!;
+  const field = screen.getByRole("textbox", { name: "250 becomes" });
+  const message = screen.getByText("At least 100");
+  const answered = () =>
+    expect.poll(() => review.getAttribute("data-held")).toBeNull();
+
+  await field.fill("15");
+  await answered();
+  expect(message.query()).toBeNull();
+  await expect.element(field).not.toHaveAttribute("aria-invalid");
+
+  (field.element() as HTMLElement).blur();
+  await expect.element(message).toBeInTheDocument();
+  await expect.element(field).toHaveAttribute("aria-invalid", "true");
+  await expect.element(field).toHaveAccessibleDescription("At least 100");
+  await expect.element(field).toHaveValue("15");
+
+  // Left while the next value is being checked: the refusal of the last one isn't shown for it.
+  await field.fill("150");
+  (field.element() as HTMLElement).blur();
+  expect(review.hasAttribute("data-held")).toBe(true);
+  expect(message.query()).toBeNull();
+  await answered();
+  expect(message.query()).toBeNull();
+  await expect.element(field).toHaveValue("150");
+});
+
 test("text that isn't a number is sent once, however many checks follow", async () => {
   const onFieldChange = vi.fn();
   const review = (held: boolean) => (
