@@ -1,4 +1,4 @@
-// @vegastack board@0.188.0 sha256-6u8WHZ+S7gpXS0X2OLF4QIY5C+P42PvrPZpP2hDhaTU=
+// @vegastack board@0.188.0 sha256-6cMRlRLURF+DcEaet+DNezBpC3KsjE6E/3f0EOraxy4=
 
 "use client";
 
@@ -360,6 +360,14 @@ export interface BoardProps<T> {
    * @default undefined
    */
   trailing?: React.ReactNode;
+  /**
+   * Open the board on its first lane with cards instead of an empty one: on a phone, where a lane
+   * fills the screen. It moves once, at once, when the lanes have loaded, and only if that lane is
+   * not in view and nobody has scrolled yet; focus stays where it is. A `leading` lane counts as
+   * one with cards. Give the board a new `key` to have it open again.
+   * @default false
+   */
+  openOnFirstCard?: boolean;
   /**
    * Let the user collapse a lane to a slim strip from its header's ⋯ menu.
    * @default true
@@ -753,6 +761,7 @@ export function Board<T>({
   addPlacement = "footer",
   leading,
   trailing,
+  openOnFirstCard = false,
   collapsible = true,
   collapsedColumns,
   onCollapsedChange,
@@ -1563,6 +1572,33 @@ export function Board<T>({
       : resolvedHeight;
 
   const hasLeading = leading != null;
+  // `openOnFirstCard`: settled by the first render that knows which lane that is.
+  const opened = React.useRef(false);
+  React.useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!openOnFirstCard || opened.current || boardLoading || !scroller) return;
+    const holds = (column: BoardColumn<T>) =>
+      (column.count ?? column.items.length) > 0;
+    const first = visibleColumns.find(
+      (column) => holds(column) || column.loading,
+    );
+    // No lanes yet, or one before the first card is still loading.
+    if (columns.length === 0 || (first && !holds(first))) return;
+    opened.current = true;
+    if (!first || hasLeading || scroller.scrollLeft !== 0) return;
+    const lane = scroller.querySelector(
+      `[data-board-lane="${CSS.escape(first.id)}"]`,
+    );
+    if (!lane) return;
+    const area = scroller.getBoundingClientRect();
+    const box = lane.getBoundingClientRect();
+    if (box.left >= area.left - 1 && box.right <= area.right + 1) return;
+    const rtl = getComputedStyle(scroller).direction === "rtl";
+    scroller.scrollBy({
+      left: rtl ? box.right - area.right : box.left - area.left,
+      behavior: "instant",
+    });
+  });
   // A phone's dots: one for everything the board swipes past, and the one it stands on.
   const [stops, setStops] = React.useState({ count: 0, at: 0 });
   const readStops = React.useCallback(() => {

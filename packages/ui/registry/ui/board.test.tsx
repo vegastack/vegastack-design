@@ -739,3 +739,49 @@ test("a phone's dots follow the lanes as they expand, collapse and finish loadin
   lanes()[0]!.click();
   await expect.poll(dots).toBe(2);
 });
+
+test("`openOnFirstCard` opens a phone's board on the first lane with cards, once, without taking focus", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const lanes = (full: string | null, loading = false) =>
+    ["one", "two", "three"].map((id) => ({
+      id,
+      title: id,
+      loading,
+      items: id === full ? [{ id: `card-${id}`, name: "Acme" }] : [],
+    }));
+  const board = (columns: BoardColumn<Deal>[]) => (
+    <>
+      <input aria-label="Search" />
+      <Board<Deal>
+        openOnFirstCard
+        height="24rem"
+        onMove={() => {}}
+        columns={columns}
+        getItemId={(deal) => deal.id}
+        renderCard={(deal) => <span>{deal.name}</span>}
+      />
+    </>
+  );
+  const screen = await render(board(lanes(null, true)));
+  const search = screen.getByRole("textbox", { name: "Search" });
+  (search.element() as HTMLElement).focus();
+  const scroller = () =>
+    document.querySelector<HTMLElement>("[data-slot=board-scroller]")!;
+  const start = (id: string) =>
+    Math.round(
+      document
+        .querySelector(`[data-board-lane="${id}"]`)!
+        .getBoundingClientRect().left - scroller().getBoundingClientRect().left,
+    );
+  expect(scroller().scrollLeft).toBe(0);
+  await screen.rerender(board(lanes("two")));
+  expect(start("two")).toBe(0);
+  await expect.element(search).toHaveFocus();
+  // Once: where the person goes next is theirs, whatever the lanes hold then.
+  scroller().scrollTo({ left: 0, behavior: "instant" });
+  await screen.rerender(board(lanes("three")));
+  expect(scroller().scrollLeft).toBe(0);
+});

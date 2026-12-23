@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 // Real layout: the action's place on the label's row comes from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
 import {
@@ -10,6 +10,7 @@ import {
   FieldCounter,
   FieldHeader,
   FieldLabel,
+  FieldSet,
 } from "./field";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
@@ -98,4 +99,22 @@ test("a FieldAction after the control sits on the label's row, and Tab reaches t
   await userEvent.keyboard("{Tab}");
   expect(document.activeElement).toBe(link);
   sheet.remove();
+});
+
+test("a FieldSet gives way to its container: a long row inside ends in an ellipsis", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <div className="flex flex-col" style={{ width: 280 }}>
+      <FieldSet>
+        <p className="truncate">
+          A role with a very long name that no phone could show on one line
+        </p>
+      </FieldSet>
+    </div>,
+  );
+  const set = screen.container.querySelector("fieldset")!;
+  expect(set.getBoundingClientRect().width).toBe(280);
 });

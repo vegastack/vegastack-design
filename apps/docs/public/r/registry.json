@@ -1411,7 +1411,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.188.0",
-        "integrity": "sha256-6u8WHZ+S7gpXS0X2OLF4QIY5C+P42PvrPZpP2hDhaTU="
+        "integrity": "sha256-6cMRlRLURF+DcEaet+DNezBpC3KsjE6E/3f0EOraxy4="
       }
     },
     {
@@ -4405,7 +4405,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.188.0",
-        "integrity": "sha256-j6eT8jpUD2oajBGnqAGBZ/yDtmEvgMf18oeiYcd58fc="
+        "integrity": "sha256-fBej7G1v4c2cuW+GUMHka8AiVarh4/FMQmC0AzoWuwM="
       }
     },
     {

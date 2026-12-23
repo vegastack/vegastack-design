@@ -7163,7 +7163,8 @@
         "Moves are optimistic; a rejection snaps the card and counts back and announces it",
         "Permissions hold: readOnly and canMoveItem block moves, a revoked lift cancels, a pointer drop rechecks",
         "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard",
-        "On a phone every lane keeps its name, count and controls in its own header"
+        "On a phone every lane keeps its name, count and controls in its own header",
+        "`openOnFirstCard` scrolls once, when the lanes have loaded, to the first lane with cards; it never moves focus or undoes a scroll"
       ],
       "testFiles": ["packages/ui/registry/ui/board.test.tsx"],
       "coverage": {

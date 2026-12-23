@@ -7,7 +7,7 @@
 
 **Quiet groups inside a section.** `getRowGroup` with a section's `groups` puts a small muted label ("Overdue", "This week") over the rows it covers, in the title's line, and says it to a screen reader. The app can delete its own label rows.
 
-**`Board` reads like the design.** A card is its fill alone, with no border: put a board on the page's ground (`bg-background`), not on a card. On a phone every lane keeps its own header, with its name, count, collapse and +, dots under the board say which lane is on screen, and dragging a card to the edge turns one lane. The lane strip above the board is gone, so anything that selects `board-lane-tabs` or `data-tabbed` goes too.
+**`Board` reads like the design.** A card is its fill alone, with no border: put a board on the page's ground (`bg-background`), not on a card. On a phone every lane keeps its own header, with its name, count, collapse and +, dots under the board say which lane is on screen, and dragging a card to the edge turns one lane. The lane strip above the board is gone, so anything that selects `board-lane-tabs` or `data-tabbed` goes too. `openOnFirstCard` opens the board on its first lane with cards, once, so a page can delete its own scroll to it.
 
 **`DisplayMenu` takes `sort`.** The order is a row in the menu, at every width, so a page no longer wraps the menu to add it.
 
@@ -22,6 +22,7 @@
 - `Input`, `Textarea` and `TemplateEditor`: 14px at every width; 16px only under a finger, where iOS would zoom. A narrow window with a mouse no longer shows larger text.
 - `SelectValue`: a long value ends in an ellipsis in its trigger. The app can delete its own truncation.
 - `ToggleGroup layout="stacked"` puts the icon over its label. `Button press="none"` keeps its size when pressed.
+- `FieldSet` gives way to its container, so a long row inside one truncates instead of running past a phone's dialog.
 - `PlaceCard`: "Needs you" is an amber dot with amber words.
 - `DocumentLayout`'s "Pages inside" leads each page with its tile and has no lines between them.
 - `CardHeader` in a narrow card: the text runs under the action, not in a thin column beside it.

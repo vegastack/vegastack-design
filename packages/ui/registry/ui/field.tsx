@@ -1,4 +1,4 @@
-// @vegastack field@0.188.0 sha256-j6eT8jpUD2oajBGnqAGBZ/yDtmEvgMf18oeiYcd58fc=
+// @vegastack field@0.188.0 sha256-fBej7G1v4c2cuW+GUMHka8AiVarh4/FMQmC0AzoWuwM=
 
 "use client";
 
@@ -53,7 +53,8 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
     <fieldset
       data-slot="field-set"
       className={cn(
-        "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
+        // A `fieldset` is as wide as its longest line by default: `min-w-0` lets a long row truncate.
+        "flex min-w-0 flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
         className,
       )}
       {...props}
