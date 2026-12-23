@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.192.0 sha256-7GPyqUis34C/KnzWZBXq0er0c5w+VbdDiGS7fuNz2Kg=
+// @vegastack list-toolbar@0.192.0 sha256-Sjhj9ZlpNoKsBrG374iB2DlH2hTgJHr0dZrr0SWhJ70=
 
 "use client";
 
@@ -285,7 +285,7 @@ export interface ListToolbarProps extends Omit<
 > {
   /**
    * The row ABOVE the toolbar: `ScopeTabs`, `Tabs` (`TabsList overflow="menu"`)
-   * or a table's `ViewTabs`. At most one. It folds into a dropdown on its own
+   * or a table's saved views in it. At most one. It folds into a dropdown on its own
    * when it does not fit.
    * @default undefined
    */
@@ -1606,7 +1606,7 @@ export function ListToolbar({
         {tabs != null ? (
           <div
             data-slot="list-toolbar-tabs"
-            // Its own row: the tab control (ScopeTabs, Tabs, ViewTabs) fills it and folds into a
+            // Its own row: the tab control (ScopeTabs, Tabs) fills it and folds into a
             // dropdown by itself when it does not fit. The page rhythm: 12px from the tabs (their
             // line indicator) to the toolbar row, 8px from the toolbar row to the filter row.
             className="flex w-full min-w-0 items-center pb-1 *:min-w-0 *:flex-1"

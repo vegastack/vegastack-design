@@ -4008,6 +4008,24 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "AlertDialogGrabber",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "alertDialogSheet",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -4115,6 +4133,15 @@
             {
               "name": "data-slot",
               "values": ["alert-dialog-overlay"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AlertDialogGrabber": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-grabber"]
             }
           ],
           "cssVariables": []
@@ -9994,49 +10021,6 @@
             }
           ],
           "cssVariables": []
-        },
-        "ChatRow": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "chat-row",
-                "chat-row-button",
-                "chat-row-duration",
-                "chat-row-link",
-                "chat-row-meta",
-                "chat-row-subject",
-                "chat-row-verb"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "ChatGroup": {
-          "attributes": [
-            {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-live",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "chat-group",
-                "chat-group-content",
-                "chat-group-summary",
-                "chat-group-trigger"
-              ]
-            }
-          ],
-          "cssVariables": []
         }
       }
     },
@@ -12001,24 +11985,6 @@
           }
         },
         {
-          "name": "ThreadListEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/thread-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ThreadListEmpty takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "ThreadListEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/thread-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "ThreadRow",
           "kind": "component",
           "source": "packages/ui/registry/ui/thread-row.tsx",
@@ -12211,15 +12177,6 @@
             {
               "name": "data-slot",
               "values": ["thread-row-skeleton"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ThreadListEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["thread-list-empty"]
             }
           ],
           "cssVariables": []
@@ -33386,24 +33343,6 @@
           }
         },
         {
-          "name": "InboxEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxEmpty does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
           "name": "InboxSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inbox.tsx",
@@ -33802,15 +33741,6 @@
             {
               "name": "data-slot",
               "values": ["inbox-detail-empty"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "InboxEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["inbox-empty"]
             }
           ],
           "cssVariables": []
@@ -51566,15 +51496,6 @@
         {
           "name": "FormatRelativeLadderOptions",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/relative-time.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "TimeZoneScript",
-          "kind": "component",
           "source": "packages/ui/registry/ui/relative-time.tsx",
           "ref": {
             "status": "not-applicable",
@@ -72067,6 +71988,7 @@
               "name": "data-slot",
               "values": [
                 "confirm-dialog",
+                "confirm-dialog-cancel",
                 "confirm-dialog-confirm",
                 "confirm-dialog-error",
                 "confirm-dialog-footer",
@@ -74946,6 +74868,42 @@
             "status": "not-applicable",
             "rationale": "FillValue does not forward a stable public ref."
           }
+        },
+        {
+          "name": "FillControl",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillControlProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillReason",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillReasonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -75023,7 +74981,21 @@
         "youSetThis": "You set this",
         "checkThis": "Check this"
       },
-      "dataAttributes": {}
+      "dataAttributes": {
+        "FillControl": {
+          "attributes": [
+            {
+              "name": "data-fill",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["fill-control"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "decision-line",

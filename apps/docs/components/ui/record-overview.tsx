@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.192.0 sha256-dC5uUN0qYB/36luNQBT6VYRsp5xASQVIWkOGvt+r9wE=
+// @vegastack record-overview@0.192.0 sha256-P1qGWGex4SA8p4DrmYDO9ntNf2hDRGyUbtaVIjMXU2M=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/ui/section-header";
  * RecordOverview — a record's Overview tab, one column in the reading width (L21, API-51):
  *
  *   Brief (RecordBrief) → Up next (UpNext) → related records (PreviewCardGrid) → People
- *   (PeopleStrip) → Recent (three entries and "See all activity")
+ *   (faces and names) → Recent (three entries and "See all activity")
  *
  * Sections part by space, never by lines or boxes (L1, L22). A section with nothing in it never
  * draws its heading over nothing (R4, Regent operator 15-12-2026): `empty` turns it into one quiet
@@ -33,7 +33,7 @@ export interface RecordOverviewProps extends React.ComponentPropsWithRef<"div"> 
  *   <RecordBrief state="ready" text={brief.text} updatedAt={brief.at} />
  *   <RecordOverviewSection title="Up next"><UpNext items={next} /></RecordOverviewSection>
  *   <RecordOverviewSection title="Deals" count={2}><PreviewCardGrid columns={2}>…</PreviewCardGrid></RecordOverviewSection>
- *   <RecordOverviewSection title="People"><PeopleStrip people={people} /></RecordOverviewSection>
+ *   <RecordOverviewSection title="People"><MembersStack people={people} /></RecordOverviewSection>
  *   <RecordOverviewSection title="Recent">…</RecordOverviewSection>
  * </RecordOverview>
  */

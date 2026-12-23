@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.192.0 sha256-7v1YjCCkov9j1CxE/WWtP+W72JKam8x+/MAD6VICbSI=
+// @vegastack confirm-dialog@0.192.0 sha256-GNC0uWvmqu5OceLsCSCRjoTnDLgTowfusBn8qpG1OpA=
 
 "use client";
 
@@ -9,10 +9,12 @@ import { cn } from "@vegastack/design";
 import {
   AlertDialog,
   AlertDialogDescription,
+  AlertDialogGrabber,
   AlertDialogOverlay,
   AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
+  alertDialogSheet,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useModalInert } from "@/components/ui/use-modal-inert";
@@ -26,9 +28,9 @@ happens, and the confirm button repeats the verb — "Delete" under "Delete Q3 p
 `onConfirm` may be async. While it runs the confirm button shows a spinner in place, the dialog can't
 be dismissed, and a second press does nothing. If it throws, the dialog stays open and says what
 failed in place, under the consequence line, so the person can try again or cancel; on success it
-closes. It keeps alert-dialog semantics at every width: a centred dialog from 768px up and a bottom
-sheet below it (full-width buttons, Cancel above and the confirm last, clear of the home indicator), on MOT-16's
-`state` timings.
+closes. It keeps alert-dialog semantics at every width: a centred dialog from 640px up and the phone
+app's sheet below it (`alertDialogSheet`: inset, a grabber, Cancel in grey above and the confirm last,
+both full-width capsules), on MOT-16's `state` timings.
 
 `useConfirm()` is the imperative form for a handler that needs a yes before it acts: `await
 confirm({ … })` resolves `true` once `onConfirm` (if any) has succeeded, `false` on cancel.
@@ -230,20 +232,22 @@ export function ConfirmDialog({
           data-destructive={destructive ? "" : undefined}
           aria-busy={pending || undefined}
           className={cn(
-            "fixed z-50 grid w-full grid-cols-1 gap-4 bg-popover p-4 wrap-break-word text-popover-foreground shadow-lg outline-none",
+            "fixed z-50 grid grid-cols-1 gap-4 bg-popover wrap-break-word text-popover-foreground outline-none",
             "transition-[translate,scale,opacity] duration-state ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0",
-            // A phone: a bottom sheet that rises in, clear of the home indicator.
-            "max-md:inset-x-0 max-md:bottom-0 max-md:rounded-t-overlay max-md:border-t max-md:border-border max-md:pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] max-md:data-ending-style:translate-y-10 max-md:data-starting-style:translate-y-10",
-            // From 768px: a centred dialog that settles from 95%.
-            "md:start-1/2 md:top-1/2 md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-overlay md:border md:border-border md:data-ending-style:scale-95 md:data-starting-style:scale-95 rtl:md:translate-x-1/2",
+            // A phone: the phone app's sheet, rising in.
+            alertDialogSheet.popup,
+            "max-sm:data-ending-style:translate-y-10 max-sm:data-starting-style:translate-y-10",
+            // From 640px: a centred dialog that settles from 95%.
+            "sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-overlay sm:border sm:border-border sm:p-4 sm:shadow-lg sm:data-ending-style:scale-95 sm:data-starting-style:scale-95 rtl:sm:translate-x-1/2",
             className,
           )}
         >
+          <AlertDialogGrabber />
           <div
             data-slot="confirm-dialog-header"
             className="grid min-w-0 gap-1.5 text-start"
           >
-            <AlertDialogTitle className="text-base font-medium">
+            <AlertDialogTitle>
               {title ?? (name ? `${verb} ${name}?` : `${verb}?`)}
             </AlertDialogTitle>
             {description ? (
@@ -264,10 +268,14 @@ export function ConfirmDialog({
           ) : null}
           <div
             data-slot="confirm-dialog-footer"
-            className="flex flex-col gap-2 max-md:*:h-10 max-md:*:w-full md:flex-row md:justify-end"
+            className={cn(
+              "flex flex-col sm:flex-row sm:justify-end sm:gap-2",
+              alertDialogSheet.footer,
+            )}
           >
             <AlertDialogPrimitive.Close
               disabled={pending}
+              data-slot="confirm-dialog-cancel"
               render={<Button variant="outline" />}
             >
               {cancelLabel}

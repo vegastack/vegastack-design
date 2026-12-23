@@ -1,4 +1,4 @@
-// @vegastack item@0.192.0 sha256-XXSE2e0IGd140FpmS0z177LMJXrFriFSHGq0Jbwb88k=
+// @vegastack item@0.192.0 sha256-RIthFjaMWeM/G5fkg5uJmrpeQyhN9kkZegdeG8Wsxkc=
 
 "use client";
 
@@ -35,7 +35,7 @@ function ItemGroup({
   ...props
 }: React.ComponentProps<"div"> & {
   /**
-   * The size of the rows inside (an `Item`'s own `size` wins). `xs` (DS-2.29, absorbs `EntryList`):
+   * The size of the rows inside (an `Item`'s own `size` wins). `xs` (DS-2.29):
    * a short list of plain entries in a sheet, a dialog or a popover — 14px text, muted details and
    * small actions at the end of each line, rows flush with the container and 4px apart.
    * @default undefined (each row's own size)

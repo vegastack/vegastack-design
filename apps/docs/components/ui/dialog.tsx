@@ -1,4 +1,4 @@
-// @vegastack dialog@0.192.0 sha256-u2zMfIj7/z1yynYJGhKAq0uXx9eshH02iIULAX8ncTU=
+// @vegastack dialog@0.192.0 sha256-LFpNinO0NfOgiBATcpOGEAA2Amx10+UhIJWwvn1W/NE=
 
 "use client";
 
@@ -139,7 +139,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("title-hint flex flex-col gap-2", className)}
       {...props}
     />
   );

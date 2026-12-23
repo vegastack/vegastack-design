@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.192.0 sha256-CwLAZQdUNmxm/drbmVdKif8nxQ+S/okttcUlxz9woSI=
+// @vegastack relative-time@0.192.0 sha256-9hpW0x0ojQzXFq9QKcD06B1cUNECU4Xbqg0mkG2H5fU=
 
 "use client";
 
@@ -224,29 +224,6 @@ export function useTimeZone(): string | undefined {
  */
 export function useDateFormat(): DateFormat | undefined {
   return React.useContext(DateFormatContext);
-}
-
-/**
- * `TimeZoneScript` — a tiny inline script that writes the browser's zone to the `tz` cookie (and
- * rewrites it when the tab becomes visible again), so server renders use the viewer's zone. Render
- * once in the root layout's `<head>` or `<body>`.
- *
- * @deprecated Import `TimeZoneScript` from `shell-scripts` (server-safe, beside the shell's state
- * script). Kept here so existing imports still compile; removed in R2 (DS-3.11).
- *
- * @example
- * <head>
- *   <TimeZoneScript />
- * </head>
- */
-export function TimeZoneScript({ nonce }: { nonce?: string }) {
-  return (
-    <script
-      nonce={nonce}
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: TIME_ZONE_COOKIE_SCRIPT }}
-    />
-  );
 }
 
 /** Parse a `Date | string | number` input into a `Date`. */

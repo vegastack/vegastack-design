@@ -1,4 +1,4 @@
-// @vegastack tooltip@0.192.0 sha256-eVRAkc+eallxtTh1a7FoNoYFeTDeu/VaItsntD1DUds=
+// @vegastack tooltip@0.192.0 sha256-6CKKvhyJgJ3+/aN1UezfXgWAIevQ3UYvWFWbsFnFATk=
 
 "use client";
 
@@ -42,6 +42,7 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
 
 function TooltipContent({
   className,
+  anchor,
   container,
   side = "top",
   sideOffset = 4,
@@ -53,7 +54,7 @@ function TooltipContent({
 }: TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
+    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
   > &
   Pick<TooltipPrimitive.Portal.Props, "container"> & {
     /**
@@ -69,6 +70,7 @@ function TooltipContent({
   return (
     <TooltipPortal container={container}>
       <TooltipPositioner
+        anchor={anchor}
         align={align}
         alignOffset={alignOffset}
         side={side}

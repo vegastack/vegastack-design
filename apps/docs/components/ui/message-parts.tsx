@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.192.0 sha256-hdA8v152xYPIAlPogdtOcu5gJ2557/A6KkLFZ6NuaJA=
+// @vegastack message-parts@0.192.0 sha256-N8nU1oJ2Y4updzTfQkkbLv1lq68Mpv6dP+XVKBl8U5k=
 
 "use client";
 
@@ -1954,7 +1954,7 @@ export interface MessagePartsProps {
    */
   toolIcon?: WorkLogProps["toolIcon"];
   /**
-   * What each work-log step produced, under its row: `MessageMedia`, a `RecordCard`, a few source
+   * What each work-log step produced, under its row: an `AttachmentPreview`, a card, a few source
    * chips; `null` for none. Passed to `WorkLog`.
    * @default undefined
    */

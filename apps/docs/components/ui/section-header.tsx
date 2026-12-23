@@ -1,4 +1,4 @@
-// @vegastack section-header@0.192.0 sha256-Qpmmb2CElMhaGK7s31hL3lMSaL9C3gPQRj4J+abZgEE=
+// @vegastack section-header@0.192.0 sha256-hwgs5tNkGqKrdLj7myN35O4tcGcPAr4mSQ1MIEw4BRA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -12,7 +12,7 @@ record's own verbs live in the page bar's ⋯, and its one primary on the `Recor
 
 Deliberately NOT done here: no section wrapper, no folding and no frame. The host owns the
 `section` (name it with `titleId`), `RecordDetailsSection` and `RecordPanelSection` own a rail's
-folding sections, and `BlockHeader` owns an embedded block's header.
+folding sections, and an embedded block draws its own header.
 --- */
 
 /** Props accepted by `SectionHeader`. */
