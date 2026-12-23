@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.188.0 sha256-VmxyA27uQhziqfjFrHJR9wwyewN9J9yB2l1oeqnc6Vw=
+// @vegastack use-modal-inert@0.188.0 sha256-T59SZYD9V986COQoIK2WdTFLCNiJkqIkwyOLNPXmcNI=
 
 "use client";
 
@@ -173,7 +173,11 @@ export function firstFocusTarget(
   if (!popup) return true;
   return (
     Array.from(popup.querySelectorAll<HTMLElement>(CONTROLS)).find(
-      (el) => !el.matches(UNREACHABLE) && !el.closest(dismiss),
+      (el) =>
+        !el.matches(UNREACHABLE) &&
+        !el.closest(dismiss) &&
+        // Not drawn: a phone sheet's Cancel, which its × stands in for.
+        el.getClientRects().length > 0,
     ) ?? popup
   );
 }

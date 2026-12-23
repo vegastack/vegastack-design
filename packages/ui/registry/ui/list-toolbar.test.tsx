@@ -132,6 +132,7 @@ function PageToolbar({
   state,
   edit,
   count,
+  icon,
 }: {
   primary?: string;
   size?: "compact";
@@ -143,11 +144,18 @@ function PageToolbar({
   /** Undo and redo, with no ⋯ of the page's own. */
   edit?: boolean;
   count?: number;
+  /** The search is an icon at every width. */
+  icon?: boolean;
 }) {
   return (
     <ListToolbar
       size={size}
-      search={{ value, onValueChange: () => {}, placeholder: "Search tasks" }}
+      search={{
+        value,
+        onValueChange: () => {},
+        placeholder: "Search tasks",
+        variant: icon ? "icon" : undefined,
+      }}
       filter={{ count }}
       filterRow={<FilterRow chips={[]} />}
       sort={{ content: null }}
@@ -239,6 +247,11 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
     "edit tools and a wide state button",
     { primary: "New row", edit: true, state: 145 },
   ],
+  ["an icon search", { primary: "New task", icon: true }],
+  [
+    "an icon search holding a query",
+    { primary: "New task", icon: true, value: "orchid" },
+  ],
 ])(
   "the server's HTML is already the measured row, at every width: %s",
   async (_name, props) => {
@@ -266,6 +279,8 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
 test.each<[string, boolean, React.ReactElement, number]>([
   ["Search tasks", false, <PageToolbar primary="New task" />, 340],
   ["Search tasks", true, <PageToolbar primary="New task" />, 340],
+  ["Search tasks", false, <PageToolbar icon />, 860],
+  ["Search tasks", true, <PageToolbar icon />, 860],
   ["More", false, <PageToolbar edit />, 200],
   ["More", true, <PageToolbar edit />, 200],
 ])(
@@ -357,6 +372,116 @@ test("/ focuses the search and F opens the filter row", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Filter", exact: true }))
     .toHaveAttribute("aria-expanded", "true");
+});
+
+test("an icon search opens with focus, stays while it holds text, and closes on Escape or when left empty", async () => {
+  const committed = vi.fn();
+  function Page() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div style={{ width: 900 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            onValueCommitted: committed,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{}}
+          filterRow={<FilterRow chips={[]} />}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const icon = screen.getByRole("button", { name: "Search tasks" });
+  const field = screen.getByRole("searchbox", { name: "Search tasks" });
+  await expect.element(icon).toBeVisible();
+  expect(field.query()).toBeNull();
+
+  await icon.click();
+  await expect.element(field).toHaveFocus();
+  expect(icon.query()).toBeNull();
+  await userEvent.keyboard("orchid");
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(field).not.toHaveFocus();
+  await expect.element(field).toHaveValue("orchid");
+
+  // Escape clears the words, then closes it, focus back on the icon.
+  await field.click();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(field).toHaveValue("");
+  await expect.element(field).toHaveFocus();
+  expect(committed).toHaveBeenLastCalledWith("");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(icon).toHaveFocus();
+
+  // `/` opens it; left empty, it closes.
+  (document.activeElement as HTMLElement).blur();
+  await userEvent.keyboard("/");
+  await expect.element(field).toHaveFocus();
+  await userEvent.tab();
+  await expect.element(icon).toBeVisible();
+  expect(field.query()).toBeNull();
+});
+
+test("an icon search opens into a field wide enough to read on a phone, and the row comes back", async () => {
+  function Page() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <div data-testid="page" style={{ width: 322 }}>
+        <ListToolbar
+          search={{
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search tasks",
+            variant: "icon",
+          }}
+          filter={{ count: 1 }}
+          filterRow={<FilterRow chips={[]} />}
+          sort={{ content: null }}
+          layout={{
+            value: "list",
+            options: ["list", "board"],
+            onValueChange: () => {},
+          }}
+          display={<DisplayMenu toggles={[]} />}
+          more={
+            <ListToolbarMenu
+              items={[{ id: "reset", label: "Reset", onSelect: () => {} }]}
+            />
+          }
+          primary={<Button>New task</Button>}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Page />);
+  const host = screen.getByTestId("page").element() as HTMLElement;
+  const names = () =>
+    rowParts(host)
+      .slice(1)
+      .map((part) => part.replace(/ [-\d]+,[-\d]+ \d+$/, ""));
+  const closed = rowParts(host);
+  const tools = names().slice(1);
+  await screen.getByRole("button", { name: "Search tasks" }).click();
+  const field = screen.getByRole("searchbox", { name: "Search tasks" });
+  await expect.element(field).toHaveFocus();
+  const box = () =>
+    host
+      .querySelector('[data-slot="list-toolbar-search"]')!
+      .getBoundingClientRect();
+  await expect.poll(() => box().width).toBeGreaterThanOrEqual(144);
+  // The same tools beside it, none cut or moved out of the row.
+  expect(names().slice(1)).toEqual(tools);
+  const row = host.querySelector('[data-slot="list-toolbar-row"]')!;
+  await expect.poll(() => row.scrollWidth).toBeLessThanOrEqual(322);
+  await userEvent.keyboard("orchid");
+  expect(box().width).toBeGreaterThanOrEqual(144);
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.poll(() => rowParts(host)).toEqual(closed);
 });
 
 function SuggestionHarness({

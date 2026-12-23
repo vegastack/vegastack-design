@@ -128,7 +128,7 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   never wrap it in a styled `Input`.
 - **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer
   on a phone; `size` `sm · md · lg · xl`, never a width class) or a `FormDialog`, which writes one. Pass
-  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
+  `dirty` while there are unsaved changes and make Cancel a `DrawerClose` (`ResponsiveDialogClose` in a `ResponsiveDialog`), never a `Button` that sets `open`: it asks before losing them, and on a phone it gives way to the ×, which takes over its `disabled` and `onClick`. Pass `false` while there are none: a form that leaves `dirty` out closes on a swipe only from its header.
   `ResponsiveDialog` only for a short choice, `ConfirmDialog` for a confirmation; menus and popovers
   only for quick picks. Never `Sheet` (deprecated: `npx vegastack-design rename --map r2`). Footers:
   right-aligned, primary last, every secondary action `variant="secondary"`.

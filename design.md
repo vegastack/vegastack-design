@@ -3457,7 +3457,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   over a page: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`/`xl`,
   a sticky header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky
   Cancel-then-action footer, and a bottom drawer with the handle below 640px that sits on the phone
-  keyboard. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
+  keyboard and whose × is its one Cancel: the footer's own goes while another action stands beside it. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
   `FormDialog` writes one for a plain form. A Dialog is for a short confirmation or choice, a menu or
   Popover for a quick pick. `Sheet` is Drawer's deprecated old name (OVL-33). The
   modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog

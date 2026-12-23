@@ -90,7 +90,7 @@ with three or more it steps through them, and Display's Layout section picks any
 layouts are List, Board, Grid and Timeline (a list of dated work drawn as a `Timeline`, so a list
 switches List ↔ Timeline with `options: ["list", "timeline"]`).
 
-The row is right from the server's first paint, folded for its width. The folded search's icon and
+The row is right from the server's first paint, folded for its width. The search's icon and
 the ⋯ that holds undo and redo keep the focus if someone reaches them before the page is live, and
 answer a tap once it is, except in Safari, which doesn't focus a tapped button. A tap on any other
 tool before then is lost, as it is elsewhere on a page that isn't live yet. Two widths are the
@@ -140,6 +140,20 @@ button take a line of its own, its label whole. The tab row above folds to a dro
 
 <ComponentPreview
   name="listToolbarWidths"
+  file="components/preview/list-toolbar.tsx"
+/>
+
+### The search as an icon
+
+`search.variant="icon"` keeps the search an icon at every width, first of the tools, for a page whose
+row is quieter without a field. Pressing it, or <kbd>/</kbd>, opens the field in its place with the
+focus in it, 320px wide where there is room; Layout and Sort move into Display if it needs theirs, and
+on a phone the primary button takes the next line until the field closes. It
+stays open while it holds text. <kbd>Esc</kbd> clears the text, then closes it with focus back on the
+icon; so does leaving it empty. Its name is the field's, `aria-label` or the placeholder.
+
+<ComponentPreview
+  name="listToolbarIconSearch"
   file="components/preview/list-toolbar.tsx"
 />
 
@@ -310,7 +324,7 @@ adds its own margins around the toolbar.
 | <kbd>/</kbd>                  | Focus the search (opens a collapsed search)                         |
 | <kbd>F</kbd>                  | Open or close the filter row (opens + Filter when nothing is set)   |
 | <kbd>Tab</kbd>                | Move through the tabs, the search and each tool                     |
-| <kbd>Esc</kbd>                | Close the open popover; on an empty collapsed search, fold it       |
+| <kbd>Esc</kbd>                | Close the open popover; clear the search, then fold a collapsed one |
 | <kbd>↓</kbd> <kbd>Enter</kbd> | In the search, reach and pick its suggestion (Enter alone searches) |
 
 <StatesTested name="list-toolbar" />

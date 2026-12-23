@@ -128,7 +128,13 @@ function AdvancedFilter() {
 }
 
 /** The whole pattern, fully wired: scope tabs, search, every tool and the filter row. */
-function TasksToolbar({ width }: { width?: number }) {
+function TasksToolbar({
+  width,
+  searchVariant,
+}: {
+  width?: number;
+  searchVariant?: "icon";
+}) {
   const [scope, setScope] = React.useState("mine");
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState<Opt[]>([
@@ -192,6 +198,7 @@ function TasksToolbar({ width }: { width?: number }) {
           value: query,
           onValueChange: setQuery,
           placeholder: "Search tasks",
+          variant: searchVariant,
           suggestion: {
             label: "Filter with AI",
             icon: <Sparkles />,
@@ -377,6 +384,17 @@ export function listToolbar(): ReactNode {
     <Wrapper className="block p-4">
       <PageFrame title="Tasks">
         <TasksToolbar />
+      </PageFrame>
+    </Wrapper>
+  );
+}
+
+/** The search as an icon at every width, first of the tools. */
+export function listToolbarIconSearch(): ReactNode {
+  return (
+    <Wrapper className="block p-4">
+      <PageFrame title="Tasks">
+        <TasksToolbar searchVariant="icon" />
       </PageFrame>
     </Wrapper>
   );

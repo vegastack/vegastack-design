@@ -25362,7 +25362,8 @@
         "Android’s Back on the discard question keeps the form",
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
         "a side drawer opens on its first field, past controls that are off",
-        "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last"
+        "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last",
+        "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks"
       ],
       "testFiles": [
         "packages/ui/registry/ui/drawer.test.tsx",
@@ -25410,6 +25411,10 @@
             {
               "name": "data-slot",
               "values": ["drawer-close"]
+            },
+            {
+              "name": "data-way-out",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -37007,6 +37012,7 @@
         "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
         "A stand-in focused or tapped before the page is live hands its focus and its tap to the real tool",
         "/ focuses the search and F opens the filter row",
+        "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it"
       ],

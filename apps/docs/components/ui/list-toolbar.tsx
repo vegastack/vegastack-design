@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-/8Um3zFiq1oexe04Fx04ByY4zVjB6MBFmR0aEUvhvZA=
+// @vegastack list-toolbar@0.188.0 sha256-e1n0qXFz2hBFHP5/xh0eN09RhM404F6bX2VEDxUEjiU=
 
 "use client";
 
@@ -69,8 +69,10 @@ page passes it something to do.
 The row measures its own width and gives way in a fixed order: the search
 shrinks, Layout and then Sort move into Display, the search becomes an icon, and a table's
 undo/redo move into ⋯. Filter, Display and ⋯ never go. Only when that still isn't enough (large
-text on a phone) does the primary button move to a line of its own, its label whole. Until the page
-is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
+text on a phone) does the primary button move to a line of its own, its label whole. A search the
+page wants as an icon at every width (`search.variant="icon"`) stands with the tools and starts at
+that step; open, it takes a field's room, and the primary takes the next line if both don't fit.
+Until the page is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
 phone's first paint is already the phone's row. On a phone every tool's popover is a bottom
 sheet.
 --- */
@@ -109,6 +111,13 @@ export interface ListToolbarSearch {
    * @default placeholder
    */
   "aria-label"?: string;
+  /**
+   * `field` stands open while the row has room for it, and folds to an icon when it doesn't.
+   * `icon` is an icon at every width, first of the tools: pressing it (or `/`) opens the field with
+   * the focus in it, and it closes on Escape or when it is left empty.
+   * @default "field"
+   */
+  variant?: "field" | "icon";
   /**
    * Debounce for `onValueCommitted`, in ms.
    * @default 300
@@ -753,7 +762,9 @@ interface ToolbarParts {
   sort: number;
   state: number;
   editCount: number;
-  hasSearch: boolean;
+  /** The search before it folds to an icon (level 3), and after. */
+  search: number;
+  foldedSearch: number;
   hasLayout: boolean;
   hasDisplay: boolean;
   hasMore: boolean;
@@ -772,7 +783,7 @@ function neededWidth(level: number, parts: ToolbarParts): number {
     tools.reduce((sum, w) => sum + w, 0) +
       Math.max(0, tools.length - 1) * METRICS.toolGap,
   ];
-  if (parts.hasSearch) zones.push(level >= 3 ? tool : METRICS.search);
+  zones.push(level >= 3 ? parts.foldedSearch : parts.search);
   if (editCount > 0 && level < 4)
     zones.push(
       editCount * tool + (editCount - 1) * METRICS.toolGap + 1 + METRICS.gap,
@@ -951,8 +962,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * (Filter · Sort · Layout · Display · ⋯) right; scope tabs in their own row above; the filter row
  * under it when Filter is open. One look at every width: it measures its own width (not the
  * viewport) and gives way in a fixed order — the search shrinks, Layout then Sort move into
- * Display, the search becomes an icon, the edit tools move into ⋯. Filter, Display and ⋯ always
- * stay. No main button: that sits at the right end of the app's top bar. Presentational: the host
+ * Display, the search becomes an icon (or is one at every width, `search.variant="icon"`), the edit
+ * tools move into ⋯. Filter, Display and ⋯ always stay. No main button: that sits at the right end of the app's top bar. Presentational: the host
  * owns every value.
  *
  * @example
@@ -1065,11 +1076,14 @@ export function ListToolbar({
   const [level, setLevel] = React.useState(0);
   /** Folded, the tools still leave the primary no room: it takes the next line. */
   const [wrapped, setWrapped] = React.useState(false);
+  /** On the next line, and even the folded parts may not fit on the first: they wrap as well. */
+  const [tight, setTight] = React.useState(false);
   /** Measured. False in the server's HTML and while hydrating, where CSS folds the row instead. */
   const [live, setLive] = React.useState(false);
   const liveRef = React.useRef(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
-  const frozen = React.useRef(false);
+  /** The level an open icon search holds the row at, or 0. */
+  const frozen = React.useRef(0);
   const hasDisplay = display != null;
   const hasLayout = layout != null && layout.options.length > 1;
   const editCount = edit?.length ?? 0;
@@ -1080,6 +1094,9 @@ export function ListToolbar({
   const hasPrimary = primary != null;
   /** An open or filled search: the freeze below, as a primitive the measuring effect follows. */
   const searchHeld = search != null && (searchOpen || search.value !== "");
+  /** An icon at every width, open or closed. */
+  const alwaysIcon = search?.variant === "icon";
+  const searchIsIcon = alwaysIcon && !searchHeld;
 
   const sortCount = sort?.variant === "multi" ? sort.count : 0;
   const parts = React.useMemo<ToolbarParts>(
@@ -1089,12 +1106,19 @@ export function ListToolbar({
       sort: hasSort ? toolWidth(icon, sortCount) : 0,
       state: hasState ? stateWidth : 0,
       editCount,
-      hasSearch,
+      // An icon search that is open takes a field's room at every step: the primary makes way.
+      search: !hasSearch ? 0 : searchIsIcon ? icon : METRICS.search,
+      foldedSearch: !hasSearch
+        ? 0
+        : alwaysIcon && !searchIsIcon
+          ? METRICS.search
+          : icon,
       hasLayout,
       hasDisplay,
       hasMore,
     }),
     [
+      alwaysIcon,
       editCount,
       filterCount,
       hasDisplay,
@@ -1105,6 +1129,7 @@ export function ListToolbar({
       hasSort,
       hasState,
       icon,
+      searchIsIcon,
       sortCount,
       stateWidth,
     ],
@@ -1152,7 +1177,7 @@ export function ListToolbar({
     }
     // While an icon search is open the level never drops below the icon step, so the field does
     // not flip back mid-edit; a narrowing row still collapses further.
-    if (frozen.current) next = Math.max(next, 3);
+    next = Math.max(next, frozen.current);
     const focused = document.activeElement;
     if (!liveRef.current && focused instanceof HTMLElement)
       early.current = row.contains(focused)
@@ -1162,6 +1187,17 @@ export function ListToolbar({
     liveRef.current = true;
     setLevel(next);
     setWrapped(wraps);
+    // An open icon search gives up its width first: beside an icon's worth of field the tools fit.
+    setTight(
+      wraps &&
+        next === MAX_LEVEL &&
+        (measured.foldedSearch <= measured.tool ||
+          neededWidth(MAX_LEVEL, {
+            ...measured,
+            foldedSearch: measured.tool,
+          }) >
+            available + 0.05),
+    );
     setLive(true);
   }, [hasPrimary, hasState, parts]);
   // Re-measured on a size change only (the row, or a measured slot's own width), never on a host
@@ -1206,13 +1242,14 @@ export function ListToolbar({
   // Open while focused from the icon, or while it holds a query (a restored search included).
   const searchExpanded =
     search != null && level >= 3 && (searchOpen || search.value !== "");
-  frozen.current = searchExpanded;
+  // One that is an icon anyway only keeps folded what was folded.
+  frozen.current = alwaysIcon && searchHeld ? level : searchExpanded ? 3 : 0;
   const foldLayout = hasDisplay && hasLayout && level >= 1;
   const foldSort = hasDisplay && sort != null && level >= 2;
-  const iconSearch = search != null && level >= 3;
+  const iconSearch = search != null && (alwaysIcon || level >= 3);
   const foldEdit = editCount > 0 && level >= 4;
-  /** The primary is on the next line and even the folded parts may not fit on the first. */
-  const tight = wrapped && level === MAX_LEVEL;
+  /** The search stands with the tools, so the row's free room is before it, not after. */
+  const searchWithTools = alwaysIcon && !tight;
 
   const foldsIn =
     hasDisplay && (hasLayout || hasSort)
@@ -1425,7 +1462,8 @@ export function ListToolbar({
   const suggestionShown = suggesting && suggestionAnchor != null;
 
   const searchField =
-    search == null ? null : (
+    // An icon at every width is only its stand-in until the page is live.
+    search == null || (searchIsIcon && !live) ? null : (
       <SearchInput
         data-slot="list-toolbar-search"
         value={search.value}
@@ -1477,10 +1515,12 @@ export function ListToolbar({
           compact ? "h-7" : "h-8",
           // 320px when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
-          iconSearch ? "w-auto flex-1" : "w-80 min-w-36 shrink",
+          iconSearch && level >= 3
+            ? "w-auto flex-1"
+            : cn("w-80 min-w-36 shrink", searchWithTools && "ms-auto"),
           // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
           // with less than that puts the primary on the next line instead of squeezing the query.
-          (iconSearch || (!live && search.value !== "")) &&
+          (level >= 3 || (!live && search.value !== "")) &&
             (compact ? "min-w-7" : "min-w-8"),
           // Not measured yet: an empty field folds to its icon.
           !live && search.value === "" && cssFold(3)?.hide,
@@ -1495,7 +1535,10 @@ export function ListToolbar({
         size="icon"
         data-slot="list-toolbar-search-toggle"
         aria-label={search["aria-label"] ?? search.placeholder ?? "Search"}
-        className={cn("shrink-0 text-muted-foreground", cssFold(3)?.show)}
+        className={cn(
+          "shrink-0 text-muted-foreground",
+          !alwaysIcon && cssFold(3)?.show,
+        )}
       >
         <Search aria-hidden />
       </Button>
@@ -1582,6 +1625,14 @@ export function ListToolbar({
             compact
               ? "[&_[data-slot=list-toolbar-search-toggle]]:size-7"
               : undefined,
+            // Beside the tools it is one of them, a tool's gap from the next.
+            searchWithTools &&
+              cn(
+                "[&_[data-slot=list-toolbar-search-toggle]]:ms-auto",
+                !hasState &&
+                  editCount === 0 &&
+                  "[&_[data-slot=list-toolbar-search-toggle]]:-me-1",
+              ),
             wrapped || !live ? "flex-wrap" : compact ? "h-7" : "h-8",
           )}
         >
@@ -1611,7 +1662,12 @@ export function ListToolbar({
               data-slot="list-toolbar-tools"
               // Tight, its parts are the row's own and wrap in it.
               className={
-                tight ? "contents" : "ms-auto flex shrink-0 items-center gap-2"
+                tight
+                  ? "contents"
+                  : cn(
+                      "flex shrink-0 items-center gap-2",
+                      !searchWithTools && "ms-auto",
+                    )
               }
             >
               {state != null && level < 4 ? (

@@ -1,4 +1,4 @@
-// @vegastack search-input@0.188.0 sha256-IfPdY4PnE0A+7AqkBkO57aXAvDck3pp9HdBv3yNySa4=
+// @vegastack search-input@0.188.0 sha256-C8IoA+Fwh355fDJ+h6yTzfKXtI6NcCVBoIJdCIdBonM=
 
 "use client";
 
@@ -218,6 +218,9 @@ function SearchInput({
       className={className}
       data-slot={dataSlot}
       data-collapsible={collapsible ? "" : undefined}
+      // A field reopened by its query is held open by its focus from here on: clearing it leaves the
+      // person in it, not on nothing.
+      onFocus={collapsible ? () => setExpandedState(true) : undefined}
       onBlur={
         collapsible
           ? (event: React.FocusEvent<HTMLDivElement>) => {

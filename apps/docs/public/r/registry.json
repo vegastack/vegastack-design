@@ -2762,7 +2762,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.188.0",
-        "integrity": "sha256-/8Um3zFiq1oexe04Fx04ByY4zVjB6MBFmR0aEUvhvZA="
+        "integrity": "sha256-e1n0qXFz2hBFHP5/xh0eN09RhM404F6bX2VEDxUEjiU="
       }
     },
     {
@@ -4031,7 +4031,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.188.0",
-        "integrity": "sha256-SPZsYqD2lkZepr7PXPr4U97FkUOYJqdqcAZu080+JQQ="
+        "integrity": "sha256-HmznW9W7lSGidyIr+kwKxQSDtXGqd21uDIC2y5S8blo="
       }
     },
     {
@@ -19376,7 +19376,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.188.0",
-        "integrity": "sha256-+k2AedVTkmV9mNrTFmT4dul//FCjAbivDZlrDKc/Je4="
+        "integrity": "sha256-hiap1UDFElLnRcz0qWBIcMAmWHrudDX7hiBJBIF9CLI="
       }
     },
     {
@@ -20186,7 +20186,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.188.0",
-        "integrity": "sha256-IfPdY4PnE0A+7AqkBkO57aXAvDck3pp9HdBv3yNySa4="
+        "integrity": "sha256-C8IoA+Fwh355fDJ+h6yTzfKXtI6NcCVBoIJdCIdBonM="
       }
     },
     {
@@ -23783,7 +23783,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.188.0",
-        "integrity": "sha256-VmxyA27uQhziqfjFrHJR9wwyewN9J9yB2l1oeqnc6Vw="
+        "integrity": "sha256-T59SZYD9V986COQoIK2WdTFLCNiJkqIkwyOLNPXmcNI="
       }
     },
     {

@@ -73,8 +73,9 @@ overlay shadow and edge, and lays itself out:
   never wider than the window less its inset.
 - **Phone** — below 640px the same drawer opens as a bottom drawer that looks like the phone app's sheet:
   a short grab handle, the × at the start in a 44px target, the title centred (two lines when it is
-  long, with `DrawerAction` at the end), and a footer of full-width capsules, Cancel in quiet grey
-  above and the action last, clear of the home indicator. There is nothing to set. At a large text
+  long, with `DrawerAction` at the end), and a footer of full-width capsules, the action last, clear
+  of the home indicator. The × is its one way out: see [One way out](#one-way-out-on-a-phone). There
+  is nothing to set. At a large text
   size the title goes under the × and the action, and at the largest the whole drawer scrolls. With
   the keyboard up it sits on the keyboard and scrolls the field being typed in into view. The form is
   chosen when it opens and held until it closes, so resizing never loses what was typed. A drawer
@@ -108,6 +109,29 @@ overlay shadow and edge, and lays itself out:
 A form that only creates or edits a record can be a `FormDialog`
 ([Responsive Dialog](/docs/components/responsive-dialog#form-dialog)): the same drawer, with the form,
 Enter-to-submit and the footer written for you.
+
+### One way out on a phone
+
+A phone's sheet shows its ×, so a quiet `DrawerClose` in the footer that says "Cancel" or "Close" goes
+while another button stands beside it. It stays when it is the footer's only button, when it is drawn
+as the footer's action, when its words say something the × doesn't ("Not now", "Skip", "Done"), in a
+sheet with no ×, and on every wider layout.
+
+The × then does what that Cancel would: it asks when the drawer is `dirty`, is off while the Cancel is
+`disabled`, and runs its `onClick`. So write every Cancel as a `DrawerClose`. A plain `Button` that
+sets `open` to `false` can't be told from any other action: it stays under the ×, and closes without
+asking.
+
+```tsx
+<DrawerFooter>
+  <DrawerClose render={<Button variant="secondary" />} disabled={saving}>
+    Cancel
+  </DrawerClose>
+  <Button loading={saving} onClick={save}>
+    Save
+  </Button>
+</DrawerFooter>
+```
 
 ### Unsaved changes
 
@@ -334,8 +358,7 @@ frame before hydration corrects it.
 `DrawerSectionDescription`, `DrawerTitle` and
 `DrawerDescription` add no props of their own — each accepts everything the Base UI part, or the
 underlying `div`, accepts. Write Cancel first and the action last in `DrawerFooter`, as in every
-overlay footer: a side drawer shows them in that order on a row, and stacked on a phone Cancel sits
-above the action.
+overlay footer: a side drawer shows them in that order on a row; on a phone the × is the Cancel.
 
 ## Accessibility
 
@@ -389,14 +412,15 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`/`xl`, shows a close ×
   and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
   right-aligned row; below 640px it opens as a bottom drawer with the phone app's sheet
-  handle, corner, header and footer (× first, title centred; Cancel above, the action last, 52px
+  handle, corner, header and footer (× first, title centred; the action last, 52px
   capsules), the form held while open. The handle reads
   `bg-drawer-handle`, gated at 1.5:1 on the drawer surface. Amended 22-12-2026 (Regent operator,
   "Forms and record editing open in a Drawer … replacing sheets"): `dirty` and `discard` ask before
   unsaved changes are lost, any bottom drawer on a phone has the handle, header and footer of the
   side drawer's phone form, Base UI's `VirtualKeyboardProvider` keeps the field in view above the
   keyboard, a side drawer keeps its content visible behind a nested one, and `Sheet` is a deprecated
-  layer over this part.
+  layer over this part. Amended 23-12-2026: on a phone the × stands in for a quiet Cancel or Close
+  beside another action, guard included.
 - **API-21**, **API-36**, **LAY-34** — Sheet's `SheetAction`, section parts, body `gap` and
   scrollable-text tab stop, moved here.
 - **MOT-5** — it springs in on `panel` with `spring-sheet` and leaves on `panel-exit`, Sheet's motion.
