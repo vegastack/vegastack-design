@@ -1,4 +1,4 @@
-// @vegastack select@0.196.0 sha256-99Y3BgkgHOv63bAESN39Dra6evPU+dAhNquZ3J0vLZw=
+// @vegastack select@0.196.0 sha256-TAup2UJ7srznPR667XVb5feCxzXJV5sPx+aUXEE3b40=
 
 "use client";
 
@@ -352,6 +352,21 @@ function SelectTrigger({
   );
 }
 
+/**
+ * OVL-32: the least room the list takes over its field: five rows, or all of a shorter list. With
+ * less, Base UI (which reads the positioner's `min-height`, 100px unless set) opens it beside the
+ * field instead, on the side with room.
+ */
+function measureLeastRoom(positioner: HTMLElement | null) {
+  const list = positioner?.querySelector<HTMLElement>(
+    '[data-slot="select-list"]',
+  );
+  const row = list?.querySelector<HTMLElement>('[role="option"]');
+  if (!positioner || !list || !row) return;
+  const room = Math.min(list.scrollHeight, row.offsetHeight * 5 + 10);
+  positioner.style.setProperty("--select-least-room", `${room}px`);
+}
+
 function SelectContent({
   className,
   children,
@@ -400,13 +415,17 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        ref={measureLeastRoom}
         side={side}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
         collisionPadding={FLOATING.collisionPadding}
-        className={cn("isolate z-50", themeScope)}
+        className={cn(
+          "isolate z-50 data-[side=none]:min-h-(--select-least-room)",
+          themeScope,
+        )}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"

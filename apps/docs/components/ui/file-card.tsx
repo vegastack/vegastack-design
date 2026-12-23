@@ -1,4 +1,4 @@
-// @vegastack file-card@0.196.0 sha256-KJiFksVmV4BBHFvDPbm9foyBWWPXj0LqVBihm/uVnrA=
+// @vegastack file-card@0.196.0 sha256-D46m7KS8N+2qCIwEDgUu/kOwQjQ3eZK+ye1yFUsuMPQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -78,7 +78,7 @@ const LazyFilePreview = /* @__PURE__ */ React.lazy(() =>
 /** A `FileCard`'s size (DS-2.28): a side panel's `row`, a `grid` tile, or `lg`, the file previewed. */
 export type FileCardSize = "row" | "grid" | "lg";
 
-/** A file uploading in place of the card (DS-2.28, absorbs `UploadCard`). */
+/** A file uploading in place of the card (DS-2.28). */
 export interface FileCardUpload {
   /** Upload progress, 0–100; `null` while preparing (indeterminate). */
   progress: number | null;
@@ -177,7 +177,7 @@ export interface FileCardBaseProps {
   size?: Exclude<FileCardSize, "lg"> | "xs" | "sm" | "default";
   /**
    * The file is still uploading: its progress, or its error with Try again, and Cancel, laid out
-   * as this card (absorbs `UploadCard`).
+   * as this card.
    * @default undefined
    */
   upload?: FileCardUpload | null;
@@ -595,7 +595,7 @@ function FileCardTile({
 }
 
 /** Props of {@link UploadCard}. */
-export interface UploadCardProps {
+interface UploadCardProps {
   /** The file name: the card's title. */
   name: string;
   /** MIME type, which picks the type icon. */
@@ -636,7 +636,7 @@ export interface UploadCardProps {
   labels?: UploadCardLabels;
 }
 
-/** The text and names `UploadCard` shows; override them through `labels`. */
+/** The text and names a card shows while its file uploads (`FileCardUpload.labels`). */
 export interface UploadCardLabels {
   /** The line shown once the bytes are up. Default: "Finishing upload". */
   finishing?: string;
@@ -651,21 +651,10 @@ export interface UploadCardLabels {
 }
 
 /**
- * `UploadCard` — a file uploading into a list: its progress (or "preparing"), or its error with
- * Try again (given `onRetry`), and Cancel. Lays out like a `FileCard`, so a list can swap one for the other.
- *
- * @example
- * <UploadCard
- *   name="photo.jpg"
- *   type="image/jpeg"
- *   progress={42}
- *   error={null}
- *   onCancel={cancel}
- *   onRetry={retry}
- * />
- * @deprecated Kept until R2: use `FileCard` with `upload` (DS-2.28).
+ * `FileCard`'s `upload`: a file uploading into a list, its progress (or "preparing"), or its error with
+ * Try again (given `onRetry`), and Cancel, laid out as the card it becomes.
  */
-export function UploadCard({
+function UploadCard({
   name,
   type,
   progress,

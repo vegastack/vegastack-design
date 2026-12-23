@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.196.0 sha256-MkVjd9iZyoeTsXQqnwfRH8ZmelCGEHBe6He7NUtKZ3E=
+// @vegastack text-edit@0.196.0 sha256-PwJmUF14E4+ayWn0sJtMXucsUKDoP4xI2kJCaEwI3eI=
 
 "use client";
 
@@ -624,6 +624,14 @@ export interface TextEditHandle {
    * Move focus into the editor: the caret where it was, or at the document's `start` or `end`.
    */
   focus: (position?: "start" | "end") => void;
+  /**
+   * Put `value` in place of the whole document now, focused or not, with the caret at its end: a
+   * draft that arrived, a box emptied as it sends. Keys pressed right after land in the new text. It
+   * is the host's own change: `onValueChange` and `onCommit` stay quiet, <kbd>⌘Z</kbd> starts from
+   * it, and dictated words not settled yet go. Before the editor is in, it opens on this text.
+   * Returns whether it was taken: never for a shared document or a diff.
+   */
+  setValue: (value: string) => boolean;
   /** The anchor of the current selection (with `y` in a collaborative editor), or null when nothing is selected. */
   getAnchorForSelection: () => TextEditAnchor | null;
   /** Pulse an annotation's highlight for 3 seconds and scroll it into view. */
@@ -2409,6 +2417,11 @@ function TextEditRecord(props: TextEditProps) {
   // Read through a ref: the imperative handle keeps the first render's `activate`.
   const editableRef = React.useRef(editable);
   editableRef.current = editable;
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+  /** One reader's own document: a shared one and a diff take no text from `setValue`. */
+  const replaceableRef = React.useRef(true);
+  replaceableRef.current = !props.collaboration && !props.diff;
   /**
    * Mount the editor and swap it in. Only an editable document, unless `view`: a reader's own
    * use of the editor that edits nothing (Find in a read-only document).
@@ -2437,12 +2450,24 @@ function TextEditRecord(props: TextEditProps) {
   // A press outside the read view (the box's padding, the blank content area) is cancelled so the
   // caret lands by intent — but focus still has to go somewhere that keeps keystrokes: the read
   // view, whose typed text is replayed into the editor once it is in.
-  const activateAndHold = (intent: Intent) => {
-    activate(intent);
+  const holdFocus = () =>
     rootRef.current
       ?.querySelector<HTMLElement>("[data-slot=text-edit-read]")
       ?.focus({ preventScroll: true });
+  const activateAndHold = (intent: Intent) => {
+    activate(intent);
+    holdFocus();
   };
+  // Text put in place while the editor loads can draw the read view anew: the focus it held stays.
+  React.useLayoutEffect(() => {
+    if (
+      pendingValueRef.current !== null &&
+      intentRef.current &&
+      !movedOnRef.current &&
+      document.activeElement === document.body
+    )
+      holdFocus();
+  }, [leftDoc]);
   // The editor is already loaded (it was used on this page before), or the host needs it now:
   // mount it straight away.
   React.useEffect(() => {
@@ -2476,6 +2501,8 @@ function TextEditRecord(props: TextEditProps) {
   const pendingMentionRef = React.useRef(false);
   // `openFind` before the editor was in: opened once it is.
   const pendingFindRef = React.useRef(false);
+  // `setValue` before the editor was in: the text it opens on, under what is typed from then on.
+  const pendingValueRef = React.useRef<string | null>(null);
   // Dictation calls before the editor was in: replayed in order once it is.
   const pendingDictationRef = React.useRef<
     (
@@ -2548,6 +2575,19 @@ function TextEditRecord(props: TextEditProps) {
         // The read view takes focus meanwhile, so keys typed while the editor loads are kept and
         // replayed into it.
         else activateAndHold(position ?? "end");
+      },
+      setValue: (next) => {
+        if (!replaceableRef.current) return false;
+        if (editorHandle.current && readyRef.current)
+          return editorHandle.current.setValue(next);
+        // Typed or dictated on the text this one replaces.
+        inputRef.current = [];
+        pendingDictationRef.current = [];
+        if (pendingFilesRef.current.length === 0) handOver();
+        pendingValueRef.current = next;
+        if (intentRef.current) intentRef.current = "end";
+        setLeftDoc({ doc: next, forValue: valueRef.current });
+        return true;
       },
       getAnchorForSelection: () =>
         editorHandle.current?.getAnchorForSelection() ?? null,
@@ -2641,6 +2681,10 @@ function TextEditRecord(props: TextEditProps) {
     const intent = intentRef.current;
     intentRef.current = null;
     if (!editor || editor.isDestroyed) return;
+    if (pendingValueRef.current !== null) {
+      editorHandle.current?.setValue(pendingValueRef.current);
+      pendingValueRef.current = null;
+    }
     // What was asked of the handle before the editor was in, whatever the intent.
     const release = () => {
       if (pendingFilesRef.current.length > 0) {
