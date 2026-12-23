@@ -148,9 +148,14 @@ test.each([
         </DropdownMenuAtPoint>,
       );
     const screen = await render(view(null));
-    await expect
-      .poll(() => document.querySelector("[role=dialog]"))
-      .not.toBeNull();
+    // Once it has come in: until then it still moves, and takes a menu opened that early with it.
+    await vi.waitFor(() =>
+      expect(
+        document
+          .querySelector("[role=dialog][data-open]:not([data-starting-style])")!
+          .getAnimations(),
+      ).toHaveLength(0),
+    );
     for (const at of [SECOND, FIRST]) {
       await screen.rerender(view(at));
       await standsAt("dropdown-menu-content", at);

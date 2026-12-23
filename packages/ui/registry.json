@@ -536,7 +536,7 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.193.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -978,7 +978,7 @@
       "meta": {
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -1270,7 +1270,7 @@
       "meta": {
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -2027,7 +2027,7 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.194.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -2079,7 +2079,7 @@
       "meta": {
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
-        "version": "0.194.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -2118,7 +2118,7 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.194.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -2196,7 +2196,7 @@
       "meta": {
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -2568,7 +2568,7 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -3626,7 +3626,7 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -3693,7 +3693,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -15149,7 +15149,7 @@
       "meta": {
         "whenToUse": "The records a change will touch, listed in a confirmation dialog (the products a save affects, the products a delete leaves), each with a link to open it in a new tab.",
         "whenNotToUse": "Navigable or selectable lists (Item, DataList), pickers (Combobox), or a single linked record (RecordChip).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -16669,7 +16669,7 @@
       "meta": {
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -18029,7 +18029,7 @@
       "meta": {
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
-        "version": "0.192.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -19534,7 +19534,7 @@
       "meta": {
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
-        "version": "0.194.0"
+        "version": "0.195.0"
       }
     },
     {
@@ -24410,7 +24410,7 @@
       "meta": {
         "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
         "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
-        "version": "0.193.0"
+        "version": "0.195.0"
       }
     },
     {

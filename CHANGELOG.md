@@ -9,6 +9,49 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.195.0] — December 23, 2026
+
+<!-- assembled from 3 changesets: d48af234ae0d -->
+
+### 🧩 New components
+
+- **What the pages asked for.**
+
+  - **`DataGrid phoneLayout="rows"`**: a table as flat rows on a phone: the primary value, a quiet line under it with the row's code (`rowCode`) and the next column, and one value at the end. No box, no labels on screen, and on touch no checkbox until a long press selects a row. `"cards"` and `"scroll"` stay as they are.
+  - **`RunTimelineStep` takes a `verb`**: "Created a page" instead of "Used Created a page". Without it the kind's word stands.
+  - **`RecordListItem` takes `titleLines`**: two lines for names that differ only at the end. One line is still the default.
+  - **`ReactionAdd` takes `open` and `onOpenChange`**, for a menu item that opens its picker.
+    [`681d767`](https://github.com/VegaStack/vegastack-design/commit/681d767)
+
+### 🔧 Changed components
+
+- **Plain comments read as the design draws them.** `CommentThread variant="plain"`, `CommentStream` and `UpdateStream` change; the card doesn't, but for its ⋯ on touch.
+
+  - No line beside a comment's replies, a 12px gap after the face, and a reply's face is 20px. An update keeps the thin rule beside its replies.
+  - With `time="clock"` a folded run says "2 replies · last 09:34", as the reply itself does.
+  - On a touch screen nothing stands beside the name: a long press on the comment opens the ⋯, which holds Reply, Add reaction and Resolve too. A mouse on such a device shows the ⋯ on hover; a keyboard and a screen reader reach it as before. A test that taps Reply on a phone opens the ⋯ first.
+  - Pass `onCopyText` (`UpdateStream` takes it now too): without it the text stays selectable on touch, and the ⋯ opens from a press on the comment's top line, beside the name. A link keeps the browser's own menu. A comment that is only a photo, or deleted, opens it from anywhere.
+  - On a touch screen the rows of a comment's ⋯ are 44px, the card's too.
+    [`681d767`](https://github.com/VegaStack/vegastack-design/commit/681d767)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.194.1 → 0.195.0.
+
+### 🐛 Fixed
+
+- **Nothing cut, off its line or off the page.**
+
+  - **`DropdownMenuAtPoint`** stands at its point inside a drawer or a dialog too. It measured the point from that box, so the menu could land off the page.
+  - **Two dialogs opened at the same moment, side by side**, no longer make each other unusable for a pointer or a keyboard: the later one is on top, the first waits behind it. For a screen reader the top one can still be hidden by Base UI's own `aria-hidden`; known, not fixed.
+  - **`DataList`**: in a row of several lines the ⋯ stands level with the title and the chevron. It was 6px too low.
+  - **`OptionListEditor`**: in a narrow panel the note and the usage go under the name, so "Indoor Luminaires" is no longer cut by "Used by 3 families". A default reads "Default · Used by 3 families". On a phone with enlarged text the name takes a line of its own.
+  - **`MiniStages variant="names"`**: when the names don't all fit whole, the current one stands under its own segment, and the last at the end if both fit. Under 1024px too.
+  - **`Board openOnFirstCard`**: from 768px the lane stops 40px in, clear of the faded edge.
+  - **`RunTimeline`**: a failed step has the work log's red dot and says "Didn't finish". It had a hand and no words, so it read as done. The hand now marks a permission or a question still waiting for a person.
+  - **`FieldChoiceBadge`** (a choice in a grid, a card, a picker) is 22px high with 6px of padding, as designed. It was 20 and 8. An editable grid cell and a truncating line show the whole tag.
+    [`681d767`](https://github.com/VegaStack/vegastack-design/commit/681d767)
+
 ## [0.194.1] — December 23, 2026
 
 <!-- assembled from 1 changeset: 1f2c23b6e240 -->
