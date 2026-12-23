@@ -10,6 +10,73 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.194.0] — December 23, 2026
+
+### 🧩 New components
+
+- **A question on a phone is the phone app's sheet.** Below 640px `ConfirmDialog` and `AlertDialog` are inset from the edges with large corners and a grabber, the title on the left, and full-width round buttons: Cancel in grey above, the action last. Pulling the grabber down cancels; while a confirm runs, neither that nor Escape closes the sheet.
+
+  **A question taller than the screen keeps its title and its buttons in view.** Only what stands between them scrolls, a long description too, above a phone's keyboard as well. Where that would leave less than about four lines to read (200% text, a low window, a very long title), the whole question scrolls and opens at its title. What you write between `AlertDialogHeader` and `AlertDialogFooter` needs nothing, in a Fragment too; inside a form or a part of your own, put it in the new `AlertDialogBody`. Drop your own `max-h` and scroll around it. A popup of your own takes `alertDialogSheet`, `AlertDialogViewport` and `AlertDialogGrabber`.
+
+  **`closeDisabled`** on `DialogContent`, `DrawerContent` and `ResponsiveDialogContent` holds the ✕ while a save runs: it looks like a disabled Cancel, reads as unavailable, keeps the focus and does nothing. It covers the ✕ alone: Escape, a press outside and a swipe stay yours, in `onOpenChange`. An app that marked the ✕ by searching the page for it can stop.
+
+  **`Empty`** built from its parts keeps the design's distances, inside a `tier` too, and an `inline` one now has the same 20px over its action.
+
+  **Dialogs and sheets.** The bottom fade never covers the last row when nothing is left to scroll. An info mark in or beside a title follows its last word when the title wraps, centred on that line; the app can delete its own `flex` around the two.
+
+  **`ChoiceCard`** no longer has 26px too much under its text, and one that can't be chosen dims as a whole.
+
+  **`MemberListAdd`**, where it stacks, ends in a full-width button 44px high.
+
+  **`SortableList orderLocked`** stops the reordering alone, as while a search is typed: rows keep their × and their own menu.
+
+  **Why a value was filled in** opens for the pointer, the keyboard and touch (hold the control; a tap still does its work), and describes the control. `Decision` takes `reason`; the new `FillControl` marks a picker that draws its own value.
+
+  **A menu or a popover opened from a point stands at it with reduced motion on too.** An app can delete its own `[&>[data-slot=dropdown-menu-point]]:transition-none` wrapper.
+
+  **A `Kbd` on a primary or a destructive `Button`** takes the button's own colour; an app can delete the colours it set by hand. **`RecordingDot`** shows in a forced-colours theme: a steady dot live, a square for a warning, a ring paused.
+
+  **`DraftBlock`** takes `sendLabel` ("Schedule") and `sendingLabel` for its main button. While it sends, a screen reader hears "Sending", no longer "Send Sending".
+
+  **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing. The slides full screen (`DeckPresenter`) now take no presses while they close either.
+  [`96a66e2`](https://github.com/VegaStack/vegastack-design/commit/96a66e2)
+
+### 🗑 Removed / renamed
+
+- **Parts no app uses are gone.** Delete the app's own copies; nothing else imports them.
+
+  - `view-tabs` → `ScopeTabs`; `overview-grid` with `LivingCard` and `JoinRow` → `PlaceCard`; `agent-directory-card` → `AgentCard` of `agent-card` (not `person-card`'s part of the same name); `people-strip` → `MembersStack`; `entry-list` → `<ItemGroup size="xs">`; `record-menu` → `RowActionsMenu`; `new-button` → `Button`; `message-media` → `AttachmentPreview`.
+  - `InboxEmpty` and `ThreadListEmpty` → `<Empty tier="page" art="sketch-inbox">`; `ChatRow` and `ChatGroup` of `chat-card` → `ThreadBlockRow` and `ThreadBlockGroup`; `TimeZoneScript` of `relative-time` → the same name in `shell-scripts`.
+  - With nothing in their place: `activity-filters`, `activity-type-chips`, `block-header`, `create-sheet`, `memory-group`, `record-card`.
+    [`96a66e2`](https://github.com/VegaStack/vegastack-design/commit/96a66e2)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.49.1`** (was `0.49.0`).
+- **`@vegastack/design`** → **`0.49.1`** (was `0.49.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.193.1 → 0.194.0.
+
+### 🐛 Fixed
+
+- **A link inside another link's label is only its words.** A person or a record named like a Markdown link gave a live link to that address in `EmailMarkdown`, and in `MarkdownView`, a chat message and the `TextEdit` editor when its label was written unescaped. In an email a mention is now its stored name, letter for letter. That is all this covers: a name written straight into Markdown, outside a label, is still Markdown, so write names with `mentionMarkdown` or `escapeMentionLabel`.
+
+  A restricted mention showed its stored name when its label had an unescaped bracket (`MarkdownView`, the editor), when it stood inside another link (the editor, which saved the name as words), and in plain text (`mentionParts`, `mentionLabels`, `typedFirstLine`, `mapMentionLinks`) when its label had no `@` or a bare bracket. It now reads "Restricted item" in all of them.
+  [`96a66e2`](https://github.com/VegaStack/vegastack-design/commit/96a66e2)
+
+- **A modal makes inert only what is behind it.** A menu opened over a dialog or a drawer, but rendered beside it rather than in it, went inert as soon as its submenu opened, and under a mouse the submenu opened and closed many times a second. What opens after a modal is on top of it now, wherever the app renders it: a menu, a select, a popover, another dialog. A dialog kept mounted while closed no longer makes anything inert.
+  [`96a66e2`](https://github.com/VegaStack/vegastack-design/commit/96a66e2)
+
+### ⚠️ Breaking
+
+- **Defaults that changed, and one prop to swap.** Check these where you use them.
+
+  - **Choosing a radio item closes its menu**: `DropdownMenuRadioItem`, `ContextMenuRadioItem` and `MenubarRadioItem` now default to `closeOnClick={true}`, so a menu no longer stays open behind the question its choice opened. Drop a `closeOnClick` set by hand. A menu with several settings a person sets one after another says `closeOnClick={false}` on each. Checkbox items stay open, as before.
+  - **`ChoiceCardGroup` stands two across on a phone as well.** A group that forced one column with a class must say `columns={1}`; `columns={3}` replaces `@sm/choice-cards:grid-cols-3`.
+  - **`ConfirmDialog` turns into a sheet at 640px**, like every other dialog. It was 768px, so a small tablet now gets the centred dialog.
+  - **`SortableList`: `orderLocked` instead of `disabled` to hold the order.** `disabled` works as before and takes each row's × and menu away too; an app that used it only to stop the reordering moves over and drops the menu it drew itself.
+  - **Firefox shows no fade at the top or bottom of a scrolling area.** It can't tell when nothing is left to scroll, so the fade covered the last row.
+    [`96a66e2`](https://github.com/VegaStack/vegastack-design/commit/96a66e2)
+
 ## [0.193.1] — December 23, 2026
 
 ### 📦 npm

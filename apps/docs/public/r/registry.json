@@ -227,8 +227,8 @@
       "meta": {
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
-        "version": "0.192.0",
-        "integrity": "sha256-rKQPMXVhGV94onb7+xyPbySv18c7N9Y3WSev+Oc63Ro="
+        "version": "0.194.0",
+        "integrity": "sha256-I7Xj94JAOV1lpDGY5VA5a5QUjSU+wtDtipD9pnvW7+o="
       }
     },
     {
@@ -542,8 +542,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.192.0",
-        "integrity": "sha256-UxeGx+gfVqZJ9KAl05gTqqDQmniDMEBw2QBJHUyujNY="
+        "version": "0.194.0",
+        "integrity": "sha256-DNUpOfLSzVZZ6ZSM2uvxhwrg+TGKGTCSoRADeXWVpfI="
       }
     },
     {
@@ -1244,8 +1244,8 @@
       "meta": {
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
-        "version": "0.192.0",
-        "integrity": "sha256-oxXwypE2Z1pJXDjOcb6aYu4rMTu+X6z2ZJ4eX0bbgkY="
+        "version": "0.194.0",
+        "integrity": "sha256-tBppPBtCKjHQr/Jl2EBX91ctDAUJoMObAz2zeHj4ouo="
       }
     },
     {
@@ -1717,8 +1717,8 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.192.0",
-        "integrity": "sha256-M4N3Y6SqoWufTNcI4g8/jKVpCZXW0hKxRaQy1KiIlbg="
+        "version": "0.194.0",
+        "integrity": "sha256-FVmp7vA2Vqn2y/kJX9I3oNRGNWP2ETjVltYOM8FKVdY="
       }
     },
     {
@@ -2189,8 +2189,8 @@
       "meta": {
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
-        "version": "0.192.0",
-        "integrity": "sha256-ad0wJRxAZ/GxHgm6tGVJ7nk8laX2t3DBOJm8++0nG6Q="
+        "version": "0.194.0",
+        "integrity": "sha256-g/dXB7uk7LxqoKwS/xaPxnbujOqCJrT7qqyTinDBa7M="
       }
     },
     {
@@ -2271,8 +2271,8 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.192.0",
-        "integrity": "sha256-XHQm79zMJp3qEWWEA3MhqBiM5mvncRqQi8gMsEIotoQ="
+        "version": "0.194.0",
+        "integrity": "sha256-I+T7degZIGcQByZ4G1VhQB5+K48nIDY7ZilGcSBRJHM="
       }
     },
     {
@@ -2331,8 +2331,8 @@
       "meta": {
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
-        "version": "0.192.0",
-        "integrity": "sha256-WL7AmREm2mirIYRnA1Dujd/JhMxCsrkGG70PeiEf4cA="
+        "version": "0.194.0",
+        "integrity": "sha256-EvVJ4/25RgQ6vf47fOQwpOSWwsTrYF9w2O5qJFDSUKs="
       }
     },
     {
@@ -2373,8 +2373,8 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.192.0",
-        "integrity": "sha256-uyn0rmSTWPU3/mfYOcz/fzq3oTdZeAMGKUhqVhLQkjA="
+        "version": "0.194.0",
+        "integrity": "sha256-LP5PFajA5KZlpP6jrF5kecAjyfM+lEX/9YNb1Oy90Pg="
       }
     },
     {
@@ -2693,8 +2693,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.192.0",
-        "integrity": "sha256-Sjhj9ZlpNoKsBrG374iB2DlH2hTgJHr0dZrr0SWhJ70="
+        "version": "0.194.0",
+        "integrity": "sha256-9Pi7fixjknHbDcxzG4lxdCo9OGYU10jOHEddgHv50Bc="
       }
     },
     {
@@ -3055,8 +3055,8 @@
       "meta": {
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
-        "version": "0.192.0",
-        "integrity": "sha256-ZcXMvAza9Slth/dR9dyDUUTmwKlJP9ttijbxQi0PZYU="
+        "version": "0.194.0",
+        "integrity": "sha256-n/gaeLLDgB5D+ZAdrpamF4Jx+DWwMYAgtx+QsXEnFm4="
       }
     },
     {
@@ -3281,10 +3281,10 @@
         }
       ],
       "meta": {
-        "version": "0.178.0",
+        "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-nlMAiFMqduHEdZsDrmPqFrO1iU/FOHGQZipyUcXhKmo="
+        "integrity": "sha256-J1su3ZrXfpC4mnowkcBW4mWwqESXEVAOQuseymFWE8o="
       }
     },
     {
@@ -3566,10 +3566,10 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.194.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-8Y4NAj40n9uBgbkNwGwan5vfH3YRtZBwNuhTnR1Cjdk="
+        "integrity": "sha256-eunf64RsJPxEC6Z3/YnM6wDBHGZmPxHrW8gNeEOkKTo="
       }
     },
     {
@@ -3962,8 +3962,8 @@
       "meta": {
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
-        "version": "0.192.0",
-        "integrity": "sha256-zZwTpJdvGS+f55hCqpfiJwy7hYEAg3VJZCax+LMIrbo="
+        "version": "0.194.0",
+        "integrity": "sha256-5roJGq2KEmABl0ATCHyAq+nqOihWjNMx2pXlfsteKOk="
       }
     },
     {
@@ -3995,8 +3995,8 @@
       "meta": {
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
-        "version": "0.192.0",
-        "integrity": "sha256-wz3mUj13mnZXVxKm8SaTwBzilbUX2RjMa7LY+0PP9Ik="
+        "version": "0.194.0",
+        "integrity": "sha256-eQpEGsrlzbD7i4sEqt5I+T8mXLNN7cv7RS4TDWIRWfU="
       }
     },
     {
@@ -4303,8 +4303,8 @@
       "meta": {
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
-        "version": "0.192.0",
-        "integrity": "sha256-k28YWVc/pToi37L2bjN/aAnAWlLmZ+j4FXGzj7A0KsI="
+        "version": "0.194.0",
+        "integrity": "sha256-606BNi9RrFuDa/YgYnUpAoMKKBfEtCbYujzy+NY2LIo="
       }
     },
     {
@@ -17670,8 +17670,8 @@
       "meta": {
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
-        "version": "0.192.1",
-        "integrity": "sha256-5J7pdjNXSmAYF3JgH7w6rRvaLSYTCA+QmS8LOcg3JZc="
+        "version": "0.194.0",
+        "integrity": "sha256-v5a9PZYphp0xOwdwDKY9sLOttmELCwqHmsVrD6F8Aeg="
       }
     },
     {
@@ -17929,8 +17929,8 @@
       "meta": {
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
-        "version": "0.192.0",
-        "integrity": "sha256-RIthFjaMWeM/G5fkg5uJmrpeQyhN9kkZegdeG8Wsxkc="
+        "version": "0.194.0",
+        "integrity": "sha256-MMp5un/wMo5FCcZnkSDqQxePnuqqI6Jqnc2QIgd8QmQ="
       }
     },
     {
@@ -18077,8 +18077,8 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.192.0",
-        "integrity": "sha256-eePwiRGg/6Z62Nqq9hHHYTEUWQRJYwLSIl/HdIVZzxk="
+        "version": "0.194.0",
+        "integrity": "sha256-BtYaZWvP13rBhl18JxWlePl9HDNrjtLJIB0+Ap/wmJk="
       }
     },
     {
@@ -18142,8 +18142,8 @@
       "meta": {
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
-        "version": "0.192.0",
-        "integrity": "sha256-4SqAdOP8xOmql4UYz0XgCKL9wo5yWQoUSotu2bFlanU="
+        "version": "0.194.0",
+        "integrity": "sha256-GYBI9rbAvGk8NfEDT94XTzX6AnX/kIvVCzjOPJer2Tk="
       }
     },
     {
@@ -18174,8 +18174,8 @@
       "meta": {
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
-        "version": "0.192.0",
-        "integrity": "sha256-fchbMFWCGwGHrJ1y37QZof+hNFY9BtqJD/Vf+gdjOrM="
+        "version": "0.194.0",
+        "integrity": "sha256-oH41Oq+wFFt2pLttGXRF6qAWhEtX1Ny+9yZtwu4ZVNo="
       }
     },
     {
@@ -18351,8 +18351,8 @@
       "meta": {
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
         "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordDetailsSection, RecordPanelSection) or an embedded block.",
-        "version": "0.192.0",
-        "integrity": "sha256-hwgs5tNkGqKrdLj7myN35O4tcGcPAr4mSQ1MIEw4BRA="
+        "version": "0.194.0",
+        "integrity": "sha256-HhR+2Pp8EFepSLfUvbC+dYIOF0OsEoKwBzep7mQWx0A="
       }
     },
     {
@@ -18713,8 +18713,8 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.192.0",
-        "integrity": "sha256-DlnXCFGVjxO48Y6frGgqEulSMddBYK4j1dlh8i8mVhE="
+        "version": "0.194.0",
+        "integrity": "sha256-Z6B1tf8lcVv4oVXXpOxeYYj55C6qsRM7vP43Cgdmlzk="
       }
     },
     {
@@ -18930,8 +18930,8 @@
       "meta": {
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
-        "version": "0.192.0",
-        "integrity": "sha256-Dd2CpHN4jdVl+FSm8FWCJuxQY4VkoxwGrcjcdyQPAC0="
+        "version": "0.194.0",
+        "integrity": "sha256-SezFKGAXlVebABUH1m1yN8OM9QM4iNLZYElaPPLF3OQ="
       }
     },
     {
@@ -19378,8 +19378,8 @@
       "meta": {
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
-        "version": "0.192.0",
-        "integrity": "sha256-25RB8ykc3kNhNr8Y2j+IRpqALgzG6zWWDYEtXB1HTb8="
+        "version": "0.194.0",
+        "integrity": "sha256-RkpFjglW0+934nLpJUMf2G6zaA9J4Bi8Et6WbK2paf8="
       }
     },
     {
@@ -19730,8 +19730,8 @@
       "meta": {
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (AttachmentPreview), a composer's staged attachments (Composer), a single file's page (FileViewer mode=\"page\").",
-        "version": "0.192.0",
-        "integrity": "sha256-0vyVzDBtQgUnCCX/8A6xfVrdw1tItKisJJnY55LlJ4Y="
+        "version": "0.194.0",
+        "integrity": "sha256-2rImc0avQcIsdZ9p/ySQFNGn+sU6ejQNB/qGgaNVNxI="
       }
     },
     {
@@ -19831,8 +19831,8 @@
       "meta": {
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
-        "version": "0.192.0",
-        "integrity": "sha256-OFLfw7XDFldfyTZlNNReOh7z470kq8bdkgBvxZuG7I0="
+        "version": "0.194.0",
+        "integrity": "sha256-ueDbOxlLqCSahmyB/GfOEuAkeYgnSbhoTLk9xj9GBEc="
       }
     },
     {
@@ -19862,8 +19862,8 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.192.0",
-        "integrity": "sha256-9hpW0x0ojQzXFq9QKcD06B1cUNECU4Xbqg0mkG2H5fU="
+        "version": "0.194.0",
+        "integrity": "sha256-CAuyA2YAaQuxrDiwSuX+O0EjiAnPEMZXwoE596AfMgU="
       }
     },
     {
@@ -20240,8 +20240,8 @@
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
-        "version": "0.192.0",
-        "integrity": "sha256-zN1S/m+DHv2xPjA9NQuJ/1ry7urmVbwWT7/kp/J+QAo="
+        "version": "0.194.0",
+        "integrity": "sha256-XMtPjWi7SvMNs//dYq0RPKeg9pteLh1l4F5/Emb2t1M="
       }
     },
     {
@@ -20350,8 +20350,8 @@
       "meta": {
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
-        "version": "0.192.0",
-        "integrity": "sha256-P1qGWGex4SA8p4DrmYDO9ntNf2hDRGyUbtaVIjMXU2M="
+        "version": "0.194.0",
+        "integrity": "sha256-FFkKk3D/pHWvEumszzYUs9kG2QJ3rTHBU4JuXbV7igo="
       }
     },
     {
@@ -20537,8 +20537,8 @@
       "meta": {
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
-        "version": "0.192.0",
-        "integrity": "sha256-uChrN0FKfKeRYgdHCVcUXNQ8GYkpn+vuCgarX6qxYFQ="
+        "version": "0.194.0",
+        "integrity": "sha256-MdJGgVFwbk97h6lsxRSzLwhui0lnS//0N8vepZPIWRQ="
       }
     },
     {
@@ -20987,10 +20987,10 @@
         }
       ],
       "meta": {
-        "version": "0.192.0",
+        "version": "0.194.0",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-24WAuISNeSs0Andlq7wRrZc7bU3IFoYe030QcJWqthI="
+        "integrity": "sha256-K+X+bNx9eeM7NQhJFkooSQBYcrQTTRWcUAJPZIeB2Mk="
       }
     },
     {
@@ -21050,8 +21050,8 @@
       "meta": {
         "whenToUse": "Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control.",
         "whenNotToUse": "Voice input (the microphone) or a generic loading state (Spinner).",
-        "version": "0.192.0",
-        "integrity": "sha256-cgsESazSCvuyGdYXithLpjtsuvnN64oUd98SjbenDUw="
+        "version": "0.194.0",
+        "integrity": "sha256-pKQaetMwzEtw0zEurHzfZRz/ywedfGl8QiSC7pl90x0="
       }
     },
     {
@@ -22116,8 +22116,8 @@
       "meta": {
         "whenToUse": "A waiting request, question or plan, the task list or a file preview.",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
-        "version": "0.192.0",
-        "integrity": "sha256-TxRZOLBSnTC3PzHLLLqf9/Zi1ot0fJb5dMtwz5mkhLc="
+        "version": "0.194.0",
+        "integrity": "sha256-w7TDKoUIs6b/ZW0IBua4MLKcuqrqBYbAjveErnqJP/k="
       }
     },
     {
@@ -22424,8 +22424,8 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.192.0",
-        "integrity": "sha256-4+q8f8xMLRJxiskfI3n2snlqC551miM0LBpf+ScPIg0="
+        "version": "0.194.0",
+        "integrity": "sha256-Kz9RaLTPE78mQyHK66GpINIPOsVFt40XC2SjHpQvPwg="
       }
     },
     {
@@ -22468,8 +22468,8 @@
       "meta": {
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
-        "version": "0.192.0",
-        "integrity": "sha256-En37jkoewMrdvqi2PT8Uisg30FFq7vEbx5CmEKPscro="
+        "version": "0.194.0",
+        "integrity": "sha256-b7VeGyQTK7JrCa7pQqMpyX1nRAJiDGAjdj9OLGVFA1o="
       }
     },
     {
@@ -22541,8 +22541,8 @@
       "meta": {
         "whenToUse": "The ⋯ in a thread page's header (web and phone), and the thread headers the apps draw.",
         "whenNotToUse": "A row's ⋯ in a thread list (ThreadRow's menu) or a record's actions (RowActionsMenu).",
-        "version": "0.192.0",
-        "integrity": "sha256-JijRyyYZS25gcbIusWByB7l2SS7/P2nspawq4RXvMrI="
+        "version": "0.194.0",
+        "integrity": "sha256-dYGIKiNiupwN6xeWyAJ2xjdGLe9PAS+qGmxWLnTUmLU="
       }
     },
     {
@@ -22624,8 +22624,8 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
-        "version": "0.192.0",
-        "integrity": "sha256-Wo+A/E6s9m5bgrLY+Mar/rSJqnXyzFk20GgLwNBqk3E="
+        "version": "0.194.0",
+        "integrity": "sha256-HC3dseM4kASc/f8wl7YBsHrBiRa0pIQaEQdGw6KQa1Q="
       }
     },
     {
@@ -23179,8 +23179,8 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.192.0",
-        "integrity": "sha256-N8nU1oJ2Y4updzTfQkkbLv1lq68Mpv6dP+XVKBl8U5k="
+        "version": "0.194.0",
+        "integrity": "sha256-+fAYSzEq7JEfTbPYHlTHAimTpDQpXSNdnwbpC7PZucM="
       }
     },
     {
@@ -23209,8 +23209,8 @@
       "meta": {
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
-        "version": "0.192.0",
-        "integrity": "sha256-6CKKvhyJgJ3+/aN1UezfXgWAIevQ3UYvWFWbsFnFATk="
+        "version": "0.194.0",
+        "integrity": "sha256-fRQyDT0CG/vfWNLUKUF9oBqv8BYfwQvbGkGsyr4qrw8="
       }
     },
     {
@@ -23500,8 +23500,8 @@
       "meta": {
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
-        "version": "0.192.0",
-        "integrity": "sha256-/zngo4FXe4Jl0fTkd2mDo2CiYFMEyOWIYXe+mXjvbzw="
+        "version": "0.194.0",
+        "integrity": "sha256-iyBRbfS8/mHVNhQFw4pKDBuy+cNv7L6D5VIXvpYYhYc="
       }
     },
     {
@@ -23816,8 +23816,8 @@
       "meta": {
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
-        "version": "0.192.0",
-        "integrity": "sha256-LnzkdQd8wsZjUSz/M3PJ/97ea52sLZyhoRatiWay6Fo="
+        "version": "0.194.0",
+        "integrity": "sha256-mblBnUgbN5FvR7HjgkfXZu/7Dk8OCHI6qBRzU+ASWvs="
       }
     },
     {
@@ -26343,8 +26343,8 @@
       "meta": {
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
-        "version": "0.186.0",
-        "integrity": "sha256-svE+CuyQj92YSweJ5ScmJmMnWxSMQfVDjId5i6Nv4e4="
+        "version": "0.194.0",
+        "integrity": "sha256-MXA+DVrWydKuXZaoeSiBBhTIzLInRbL8kKuUrV8wtzk="
       }
     },
     {
@@ -27052,8 +27052,8 @@
       "meta": {
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
-        "version": "0.192.0",
-        "integrity": "sha256-BRykOFJMKosSQb5EkJKgr+jijBgTqcqUkwwQ8Mvt3dE="
+        "version": "0.194.0",
+        "integrity": "sha256-JaTlShvjDkN944hb9hRRARmxEIBXKyy5C0dK0m1lFJY="
       }
     },
     {
@@ -27808,8 +27808,8 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.192.0",
-        "integrity": "sha256-5Xv4DI5sX34VJvlmuYbWRa6l8c5ZM450EGEjB9859Ok="
+        "version": "0.194.0",
+        "integrity": "sha256-F1lcTLEDFgs8ob5srdN7jfFplh/P+fa8zwfwqTqhhkc="
       }
     },
     {
@@ -27908,8 +27908,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.192.0",
-        "integrity": "sha256-+9og+aol1MgPAm23OZQoZJ8d0/zNE8WjN5eYkEG6tCE="
+        "version": "0.194.0",
+        "integrity": "sha256-pH9+Un1iiTEMS+RisVXuSDTu3IIoNFCSZx6tMxOnGzw="
       }
     },
     {
@@ -27940,8 +27940,8 @@
       "meta": {
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
-        "version": "0.192.0",
-        "integrity": "sha256-3No987Roj4IktpuiNNcVSYuSCEuIRmfGVDeF8IomdLQ="
+        "version": "0.194.0",
+        "integrity": "sha256-kz32GnF9xZRJ4R8w52pnZzI6CECw6zCrZIX04USJqPs="
       }
     },
     {
@@ -28071,8 +28071,8 @@
       "meta": {
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
-        "version": "0.192.0",
-        "integrity": "sha256-EcORWFkEVcKcbsnI9EL6iLdvN+NwEa6FiQRzHwmd7EM="
+        "version": "0.194.0",
+        "integrity": "sha256-K+itE/lakHV1gk8mtN5qY4GFNzkkYKBaPPvk/xGoc3w="
       }
     },
     {
@@ -28884,8 +28884,8 @@
       "meta": {
         "whenToUse": "Any field smart input may fill.",
         "whenNotToUse": "A field smart input never touches (plain text).",
-        "version": "0.192.0",
-        "integrity": "sha256-rSYecsoW6uH87/X9oobUH+n7amfVVY1sJX6qvQG1Sv4="
+        "version": "0.194.0",
+        "integrity": "sha256-+9eSLzglBh5qckd11+X8RIRbx0W2ISr5AAclTYygG2s="
       }
     },
     {
@@ -28916,8 +28916,8 @@
       "meta": {
         "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
         "whenNotToUse": "After sending (DecisionsSent).",
-        "version": "0.192.0",
-        "integrity": "sha256-a94cjldBErmHQKncg9PH/oEAh4fmB+fXQ15XUC0rDHY="
+        "version": "0.194.0",
+        "integrity": "sha256-+k1gv6M+AZ25uWkjMCGwPOshphizaHaBRL8GClGhSeE="
       }
     },
     {
@@ -29293,8 +29293,8 @@
       "meta": {
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
-        "version": "0.192.0",
-        "integrity": "sha256-dWDOwHF1HfzpWpykrxPmC1ybMuRXwqoJ0MJAOVMsJCw="
+        "version": "0.194.0",
+        "integrity": "sha256-fc/Lvovo94hKaVoInWHyxfcmkfk3y80YaIhZV6W3j00="
       }
     },
     {

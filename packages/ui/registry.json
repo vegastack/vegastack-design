@@ -199,7 +199,7 @@
       "meta": {
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -485,7 +485,7 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -1119,7 +1119,7 @@
       "meta": {
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -1542,7 +1542,7 @@
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -1953,7 +1953,7 @@
       "meta": {
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2026,7 +2026,7 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2078,7 +2078,7 @@
       "meta": {
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2117,7 +2117,7 @@
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2398,7 +2398,7 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2726,7 +2726,7 @@
       "meta": {
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -2921,7 +2921,7 @@
         }
       ],
       "meta": {
-        "version": "0.178.0",
+        "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown."
       }
@@ -3160,7 +3160,7 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.194.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView."
       }
@@ -3498,7 +3498,7 @@
       "meta": {
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -3528,7 +3528,7 @@
       "meta": {
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -3808,7 +3808,7 @@
       "meta": {
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -14351,7 +14351,7 @@
       "meta": {
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
-        "version": "0.192.1"
+        "version": "0.194.0"
       }
     },
     {
@@ -14583,7 +14583,7 @@
       "meta": {
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -14719,7 +14719,7 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -14778,7 +14778,7 @@
       "meta": {
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -14804,7 +14804,7 @@
       "meta": {
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -14961,7 +14961,7 @@
       "meta": {
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
         "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordDetailsSection, RecordPanelSection) or an embedded block.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -15286,7 +15286,7 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -15478,7 +15478,7 @@
       "meta": {
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -15876,7 +15876,7 @@
       "meta": {
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16189,7 +16189,7 @@
       "meta": {
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (AttachmentPreview), a composer's staged attachments (Composer), a single file's page (FileViewer mode=\"page\").",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16278,7 +16278,7 @@
       "meta": {
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (Card), a link to a record in running text (RecordChip).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16306,7 +16306,7 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16642,7 +16642,7 @@
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16741,7 +16741,7 @@
       "meta": {
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -16907,7 +16907,7 @@
       "meta": {
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -17309,7 +17309,7 @@
         }
       ],
       "meta": {
-        "version": "0.192.0",
+        "version": "0.194.0",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker)."
       }
@@ -17361,7 +17361,7 @@
       "meta": {
         "whenToUse": "Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control.",
         "whenNotToUse": "Voice input (the microphone) or a generic loading state (Spinner).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -18305,7 +18305,7 @@
       "meta": {
         "whenToUse": "A waiting request, question or plan, the task list or a file preview.",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -18581,7 +18581,7 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -18622,7 +18622,7 @@
       "meta": {
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -18686,7 +18686,7 @@
       "meta": {
         "whenToUse": "The ⋯ in a thread page's header (web and phone), and the thread headers the apps draw.",
         "whenNotToUse": "A row's ⋯ in a thread list (ThreadRow's menu) or a record's actions (RowActionsMenu).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -18761,7 +18761,7 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -19264,7 +19264,7 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -19289,7 +19289,7 @@
       "meta": {
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -19530,7 +19530,7 @@
       "meta": {
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -19814,7 +19814,7 @@
       "meta": {
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -21795,7 +21795,7 @@
       "meta": {
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
-        "version": "0.186.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -22432,7 +22432,7 @@
       "meta": {
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -23109,7 +23109,7 @@
       "meta": {
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -23200,7 +23200,7 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -23229,7 +23229,7 @@
       "meta": {
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -23343,7 +23343,7 @@
       "meta": {
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -24072,7 +24072,7 @@
       "meta": {
         "whenToUse": "Any field smart input may fill.",
         "whenNotToUse": "A field smart input never touches (plain text).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -24101,7 +24101,7 @@
       "meta": {
         "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
         "whenNotToUse": "After sending (DecisionsSent).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
@@ -24437,7 +24437,7 @@
       "meta": {
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
-        "version": "0.192.0"
+        "version": "0.194.0"
       }
     },
     {
