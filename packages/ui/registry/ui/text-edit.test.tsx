@@ -2757,6 +2757,35 @@ test("file chip: a double-click opens the file in the viewer", async () => {
   );
 });
 
+test("file chip: an app that opens its own files is asked, not the link's own viewer", async () => {
+  const onOpen = vi.fn();
+  const screen = await render(
+    <InlineChipProvider value={{ onOpen }}>
+      <TextEdit
+        aria-label="Notes"
+        format="markdown"
+        defaultValue="See [data.csv](/api/files/abc/download)"
+      />
+    </InlineChipProvider>,
+  );
+  const chip = await vi.waitFor(() => {
+    const found = screen.container.querySelector<HTMLElement>(
+      ".tiptap a[data-slot=file-chip]",
+    );
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await userEvent.dblClick(chip);
+  await vi.waitFor(() =>
+    expect(onOpen.mock.calls[0]?.[0]).toMatchObject({
+      kind: "file",
+      label: "data.csv",
+      href: "/api/files/abc/download",
+    }),
+  );
+  expect(document.querySelector("[role=dialog]")).toBeNull();
+});
+
 test("images are blocks: an inline image is lifted out of its paragraph", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({

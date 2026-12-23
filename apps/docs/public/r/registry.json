@@ -17699,7 +17699,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.191.1",
-        "integrity": "sha256-KqKkWEKkkG0rU4TR3qVBsiRj47t2jUllcl/vSHMVd/c="
+        "integrity": "sha256-7ABwwiC55eiaALwH9q5cWzj0JYPIJj3hUKB6GzThmiI="
       }
     },
     {
@@ -18086,7 +18086,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.188.0",
-        "integrity": "sha256-y6QWVd67dZT6lu+HbH1dSP0pSOKZ9gkkq9pNy3SQuwU="
+        "integrity": "sha256-uycLGTA6RPtMzctuaLNdn364vlV3CIpZVPKHeX94J+A="
       }
     },
     {
@@ -21697,7 +21697,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.188.0",
-        "integrity": "sha256-0ciI0GSsITpSmfcGHstUkYcHjOTaT3gGp0gi4o1cf98="
+        "integrity": "sha256-6bGsx+mQui12LY+ZG1eJFphSglw2vV+I4Fmr7UtctRY="
       }
     },
     {

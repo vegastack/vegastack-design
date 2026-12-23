@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.188.0 sha256-0ciI0GSsITpSmfcGHstUkYcHjOTaT3gGp0gi4o1cf98=
+// @vegastack text-edit@0.188.0 sha256-6bGsx+mQui12LY+ZG1eJFphSglw2vV+I4Fmr7UtctRY=
 
 "use client";
 
@@ -25,6 +25,7 @@ import type { LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
+import { useInlineChipResolver } from "@/components/ui/inline-chip";
 import type { TextAnchor } from "@/lib/text-anchor";
 import type { TextEditBlock } from "@/lib/text-edit-schema";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
@@ -2402,6 +2403,7 @@ function TextEditRecord(props: TextEditProps) {
   // Images open in the `FileViewer`: from the read view while it cannot edit (a click there starts
   // editing otherwise), and from the editor's image menu or a double-click.
   const imageViewer = useImageViewer(rootRef, props.imageDownloadHref);
+  const chips = useInlineChipResolver();
   const readImages = useReadImages(rootRef, !editable, imageViewer.open);
 
   // Read through a ref: the imperative handle keeps the first render's `activate`.
@@ -2997,11 +2999,21 @@ function TextEditRecord(props: TextEditProps) {
             onReadDoc={readFirst ? onReadDoc : undefined}
             editorHandle={editorHandle}
             onOpenImage={imageViewer.open}
-            onOpenFile={(href: string, name: string) =>
-              imageViewer.openFile(
-                fileItem(href, name, props.fileContentType?.(href)),
-              )
-            }
+            onOpenFile={(
+              href: string,
+              name: string,
+              event: React.MouseEvent | MouseEvent,
+            ) => {
+              const contentType = props.fileContentType?.(href);
+              // The app opens its own files, as it does from the same chip in a rendered body: it
+              // knows where each one is read from. Without one, the link itself is the file.
+              const opened = chips?.onOpen?.(
+                { kind: "file", id: href, label: name, href, contentType },
+                event,
+              );
+              if (!chips?.onOpen || opened === false)
+                imageViewer.openFile(fileItem(href, name, contentType));
+            }}
           />
         </React.Suspense>
       ) : null}

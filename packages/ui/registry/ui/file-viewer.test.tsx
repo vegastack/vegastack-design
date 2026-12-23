@@ -722,6 +722,11 @@ test("page mode: the same viewer in place — a heading, no dialog and no Close;
   await expect
     .element(screen.getByRole("heading", { level: 1, name: "spec-sheet.docx" }))
     .toBeInTheDocument();
+  // At the last file Next is off and keeps focus, so the keys still work.
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect
+    .element(screen.getByRole("heading", { level: 1, name: "kitchen.jpg" }))
+    .toBeInTheDocument();
 });
 
 test("rail on a phone, controlled: railOpen opens the sheet outright and dismissing asks to close", async () => {
