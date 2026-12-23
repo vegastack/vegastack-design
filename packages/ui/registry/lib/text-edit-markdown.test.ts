@@ -65,6 +65,18 @@ test("normalizeMarkdown is what any writer's Markdown becomes once stored", () =
   );
 });
 
+test("a link inside a link's label is its words, never a link of its own", () => {
+  const evil = "[x](https://evil.example)";
+  expect(normalizeMarkdown(`[a **${evil}** \`b\`](https://real.example)`)).toBe(
+    "[a **x** `b`](https://real.example)",
+  );
+  // A name written into a mention without its escapes is no mention, and no way out either.
+  for (const label of [evil, `@${evil}`, "<https://evil.example>"])
+    expect(
+      JSON.stringify(markdownToDoc(`[${label}](mention://user/u1)`).toJSON()),
+    ).not.toContain('"href":"https://evil.example');
+});
+
 test("each manager has its own marked: building one leaves the global instance untouched", async () => {
   const { marked } = await import("marked");
   const before = marked.defaults.extensions;

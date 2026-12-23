@@ -183,3 +183,86 @@ test("EmailMarkdown keeps list starts, loose paragraphs, entities and query link
   expect(html).toContain("© A");
   expect(html).toContain('href="https://x.example/?a=1&amp;b=2"');
 });
+
+/** An email body's links and its words, in the HTML part and in the plain-text part. */
+async function drawn(markdown: string) {
+  const { html, text } = await renderEmail(
+    <EmailMarkdown appUrl="https://acme.example" markdown={markdown} />,
+  );
+  const page = new DOMParser().parseFromString(html, "text/html");
+  return {
+    links: [...page.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+    words: page.body.textContent!.trim(),
+    text,
+  };
+}
+
+test.each([
+  // [what it is, the Markdown, the words the reader gets]
+  [
+    "a link",
+    "See [[x](https://evil.example)](mention://user/1).",
+    "See [x](https://evil.example).",
+  ],
+  [
+    "a link, the mention in bold",
+    "**[[x](https://evil.example)](mention://user/1)**",
+    "[x](https://evil.example)",
+  ],
+  [
+    "a bold link",
+    "[**[x](https://evil.example)**](mention://user/1)",
+    "**[x](https://evil.example)**",
+  ],
+  [
+    "an autolink",
+    "[<https://evil.example>](mention://user/1)",
+    "<https://evil.example>",
+  ],
+  [
+    "an escaped link",
+    String.raw`[\[x\]\(https://evil.example\)](mention://user/1)`,
+    "[x](https://evil.example)",
+  ],
+  [
+    "formatting, a tag and an image",
+    "[**Ann** <b> ![i](https://evil.example/a.png)](mention://user/1)",
+    "**Ann** <b> ![i](https://evil.example/a.png)",
+  ],
+  [
+    "escapes and entities",
+    String.raw`[\*Ann\* R&amp;D \&amp; a\\b \\\[c\]](mention://user/1)`,
+    String.raw`*Ann* R&D &amp; a\b \[c]`,
+  ],
+  ["a plain name", "[@Priya Nair](mention://user/1)", "@Priya Nair"],
+])(
+  "EmailMarkdown: a mention named with %s is those words and no link",
+  async (_, markdown, words) => {
+    const got = await drawn(markdown);
+    expect(got).toEqual({ links: [], words, text: words });
+  },
+);
+
+test("EmailMarkdown: a link in a link's label is its words, and the label keeps its formatting", async () => {
+  const nested = await drawn(
+    "[a **[x](https://evil.example)** `b` <https://evil.example/y>](https://real.example/)",
+  );
+  expect(nested.links).toEqual(["https://real.example/"]);
+  expect(nested.words).toBe("a x b https://evil.example/y");
+  expect(nested.text).toBe(
+    "a x b https://evil.example/y https://real.example/",
+  );
+  // A link the email may not carry is words too, whatever its label holds.
+  expect(
+    (await drawn("[[x](https://evil.example)](javascript:alert(1))")).links,
+  ).toEqual([]);
+
+  const { html } = await renderEmail(
+    <EmailMarkdown
+      appUrl="https://acme.example"
+      markdown="[**Plan** *v2* `x`](/tasks/42)"
+    />,
+  );
+  expect(html).toContain('href="https://acme.example/tasks/42"');
+  expect(html).toMatch(/<strong[^>]*>Plan<\/strong> <em>v2<\/em> <code/);
+});

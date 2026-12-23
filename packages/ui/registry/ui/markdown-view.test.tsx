@@ -243,6 +243,28 @@ test("references and app links become chips only outside code spans and link wor
   ).toBe("the plan");
 });
 
+test("a link inside a link's or a mention's label is its words, never a link of its own", async () => {
+  const evil = "[x](https://evil.example)";
+  const screen = await render(
+    <MarkdownView>
+      {[
+        `[${evil}](mention://user/u1) [@${evil}](mention://page/p1)`,
+        `**[${evil}](mention://user/u1)** [<https://evil.example>](mention://user/u1)`,
+        mentionMarkdown("page", "p1", evil),
+        `[a **${evil}** \`b\`](https://real.example/)`,
+      ].join("\n\n")}
+    </MarkdownView>,
+  );
+  const links = [...screen.container.querySelectorAll("a[href]")].filter(
+    (a) => a.getAttribute("href") !== "",
+  );
+  expect(links.map((a) => a.getAttribute("href"))).toEqual([
+    "https://real.example/",
+  ]);
+  expect(links[0]!.textContent).toMatch(/^a x b/);
+  expect(links[0]!.querySelector("strong")!.textContent).toBe("x");
+});
+
 test("a mention label keeps escaped brackets, and mentionMarkdown writes what parseMentionLink reads", async () => {
   const md = mentionMarkdown("page", "p2", "Plan [draft] \\ v2");
   expect(md).toBe("[@Plan \\[draft\\] \\\\ v2](mention://page/p2)");
