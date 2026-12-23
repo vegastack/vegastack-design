@@ -202,6 +202,10 @@ Upstream's file plus `packages/ui/upstream/patches/alert-dialog.patch`. Every hu
 p-4` band, so it is as plain as the header; the actions stay right-aligned from `sm` (two equal
   columns at `size="sm"`). `AlertDialogCancel` defaults to `variant="secondary"`, not `outline`.
   MK, 2026-09-25.
+- **OVL-33** — below 640px it is the phone app's sheet: inset, with a grabber that cancels when it is
+  pulled down (`AlertDialogGrabber`), the title on the left and full-width capsules (52px the action,
+  48px Cancel). `alertDialogSheet` holds the classes, for
+  a popup of your own.
 - **OVL-31** — stacked below `sm`, `AlertDialogFooter` keeps source order (upstream reverses it), so
   Cancel sits above and the action last. Regent operator, 16-12-2026.
 - **LAY-17** — `AlertDialogContent` takes `grid-cols-1` (one `minmax(0, 1fr)` column) in place of

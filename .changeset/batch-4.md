@@ -1,0 +1,14 @@
+---
+"@vegastack/ui": minor
+"@vegastack/design-tokens": patch
+---
+
+🧩 **A question on a phone is the phone app's sheet.** Below 640px `ConfirmDialog` and `AlertDialog` are inset from the edges with large corners and a grabber, the title on the left, and full-width round buttons: Cancel in grey above, the action last. Pulling the grabber down cancels; while a confirm runs, neither that nor Escape closes the sheet. The desktop is unchanged, and `ConfirmDialog` now turns into it at 640px like every other dialog (it was 768px). A popup of your own can take `alertDialogSheet` and `AlertDialogGrabber`.
+
+**`ChoiceCardGroup` stands two across on a phone as well**, and a card no longer has 26px too much under its text. `columns={3}` or `columns={1}` replaces the app's own `@sm/choice-cards:grid-cols-…` classes: a group that forced one column must say `columns={1}`, or a phone shows two.
+
+**`Empty`** built from its parts keeps the design's distances, so an action no longer sits tight under the text, inside a `tier` too.
+
+**Dialogs and sheets.** The bottom fade never covers the last row when nothing is left to scroll (Firefox, which can't tell, no longer fades up and down at all). An info mark in or beside a title follows its last word when the title wraps; the app can delete its own `flex` around the two.
+
+**`MemberListAdd`**, where it stacks, ends in a full-width button 44px high.
