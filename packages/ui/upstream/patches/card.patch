@@ -2,6 +2,8 @@
 # decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14, LAY-34, API-67, MOT-20
 # hunks:
 #   LAY-34 (DS-2.31): `CardContent` is a flex column 16px apart with a `gap` prop.
+#   LAY-34 (page asks 3, 2026-12-23): in a header narrower than 24rem `CardDescription` spans both
+#     columns under the action, and `CardAction` takes the first row alone.
 #   API-67 (DS-2.31): `CardSkeleton`, the card's placeholder on its own surface.
 #   BRD-14 (polish Phase A, 2026-12-15): the footer band is `bg-state-tile`, a translucent step that
 #     reads on the light card too (`bg-muted/50` measured 0.976 on a 0.982 card: no band at all).
@@ -31,7 +33,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..e2718cb 100644
+index cf02f48..019b83f 100644
 --- a/card.tsx
 +++ b/card.tsx
 @@ -1,22 +1,125 @@
@@ -174,7 +176,7 @@ index cf02f48..e2718cb 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +127,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,35 +127,50 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -224,8 +226,16 @@ index cf02f48..e2718cb 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +165,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-       className={cn("text-sm text-muted-foreground", className)}
+   return (
+     <div
+       data-slot="card-description"
+-      className={cn("text-sm text-muted-foreground", className)}
++      className={cn(
++        "text-sm text-muted-foreground",
++        // In a narrow card the text runs under the action, not in a column beside it.
++        "@max-sm/card-header:col-span-full",
++        className,
++      )}
        {...props}
      />
 -  )
@@ -233,11 +243,13 @@ index cf02f48..e2718cb 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,21 +174,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -60,22 +178,46 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+     <div
        data-slot="card-action"
        className={cn(
-         "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
 -        className
++        "col-start-2 row-span-2 row-start-1 self-start justify-self-end @max-sm/card-header:row-end-2",
 +        className,
        )}
        {...props}
@@ -284,7 +296,7 @@ index cf02f48..e2718cb 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,14 +220,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +225,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -351,7 +363,7 @@ index cf02f48..e2718cb 100644
  export {
    Card,
    CardHeader,
-@@ -99,4 +285,5 @@ export {
+@@ -99,4 +290,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,
