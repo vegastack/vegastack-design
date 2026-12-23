@@ -276,7 +276,9 @@ test("a long menu under a finger stays on the screen and scrolls to its last row
 });
 
 /** Opens a select the way that pointer does: Base UI lays the list over the field for a mouse only. */
-const openSelect = async (kind: "mouse" | "finger") => {
+const openSelect = async (
+  kind: "mouse" | "finger" | "focused" | "keyboard",
+) => {
   const field = page.getByRole("combobox", { name: "Reason" });
   await expect.element(field).toBeVisible();
   // The sheet has slid in: its field no longer moves.
@@ -288,7 +290,15 @@ const openSelect = async (kind: "mouse" | "finger") => {
       return top === was;
     })
     .toBe(true);
-  if (kind === "mouse") return userEvent.click(field);
+  if (kind === "focused" || kind === "keyboard") {
+    (field.element() as HTMLElement).focus();
+    // Base UI mounts the list, hidden, as its field takes focus.
+    await expect
+      .poll(() => document.querySelectorAll('[role="option"]').length)
+      .toBeGreaterThan(0);
+    if (kind === "keyboard") return userEvent.keyboard("{Enter}");
+  }
+  if (kind !== "finger") return userEvent.click(field);
   // A tap: the finger's own events, then the mouse ones the browser sends after it.
   const el = field.element();
   const finger = { bubbles: true, cancelable: true, pointerType: "touch" };
@@ -313,14 +323,15 @@ const reasons = (count: number) => (
     </SelectContent>
   </Select>
 );
-/** How many rows of the open list are in sight, whole. */
+/** How many rows of the open list are in sight, whole; a list still hidden has none. */
 const inSight = () => {
   const list = document.querySelector('[data-slot="select-list"]');
   if (!list) return 0;
   const box = list.getBoundingClientRect();
   return [...list.querySelectorAll('[role="option"]')].filter((row) => {
-    const { top, bottom } = row.getBoundingClientRect();
+    const { top, bottom, height } = row.getBoundingClientRect();
     return (
+      height > 0 &&
       top >= Math.max(0, box.top) - 1 &&
       bottom <= Math.min(innerHeight, box.bottom) + 1
     );
@@ -330,12 +341,14 @@ const inSight = () => {
 test.each([
   ["mouse", 12, 5],
   ["mouse", 4, 4],
+  ["focused", 12, 5],
+  ["keyboard", 12, 5],
   ["finger", 12, 5],
   ["finger", 4, 4],
 ] as const)(
   "a select low in a phone's sheet opens where its rows fit (%s, %i options)",
   async (kind, count, least) => {
-    pointer(kind);
+    pointer(kind === "finger" ? "finger" : "mouse");
     await render(
       <ResponsiveDialog open>
         <ResponsiveDialogContent>

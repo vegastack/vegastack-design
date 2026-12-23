@@ -1,4 +1,4 @@
-// @vegastack select@0.196.0 sha256-TAup2UJ7srznPR667XVb5feCxzXJV5sPx+aUXEE3b40=
+// @vegastack select@0.196.0 sha256-M248rmVDHE9522vVMUeyWON61KNLXkgxC+SDIXM+3rw=
 
 "use client";
 
@@ -362,9 +362,24 @@ function measureLeastRoom(positioner: HTMLElement | null) {
     '[data-slot="select-list"]',
   );
   const row = list?.querySelector<HTMLElement>('[role="option"]');
-  if (!positioner || !list || !row) return;
+  // Hidden, as it is from the moment its field has focus: measured once it opens.
+  if (!positioner || !list || !row?.offsetHeight) return;
   const room = Math.min(list.scrollHeight, row.offsetHeight * 5 + 10);
   positioner.style.setProperty("--select-least-room", `${room}px`);
+}
+
+/** Measures as a list already in the page opens, before Base UI places it. */
+function MeasureOnOpen({
+  open,
+  positioner,
+}: {
+  open: boolean;
+  positioner: React.RefObject<HTMLDivElement | null>;
+}) {
+  React.useLayoutEffect(() => {
+    if (open) measureLeastRoom(positioner.current);
+  }, [open, positioner]);
+  return null;
 }
 
 function SelectContent({
@@ -411,11 +426,24 @@ function SelectContent({
     retryLabel?: string;
   }) {
   const themeScope = useInternalThemeScope();
+  const positioner = React.useRef<HTMLDivElement>(null);
+  // Mounted open, by a first click: measured as it enters the page.
+  const setPositioner = React.useMemo(
+    () => mergeRefs(positioner, measureLeastRoom),
+    [],
+  );
 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
-        ref={measureLeastRoom}
+        ref={setPositioner}
+        // Ahead of the list, so it measures before the list is placed.
+        render={(box, { open }) => (
+          <div {...box}>
+            <MeasureOnOpen open={open} positioner={positioner} />
+            {box.children}
+          </div>
+        )}
         side={side}
         sideOffset={sideOffset}
         align={align}
