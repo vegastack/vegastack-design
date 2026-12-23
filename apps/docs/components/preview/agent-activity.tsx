@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/agent-activity";
 import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
-import { AgentDirectoryCard } from "@/components/ui/agent-directory-card";
 import {
   Composer,
   ComposerActions,
@@ -427,42 +426,6 @@ export function characterArrived(): ReactNode {
   return (
     <Wrapper className="items-stretch p-2">
       <Demo />
-    </Wrapper>
-  );
-}
-
-/** An agent's card while it has live work: one activity line, the avatar still. */
-export function characterAgentCard(): ReactNode {
-  return (
-    <Wrapper className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
-      <AgentDirectoryCard
-        name="Expense checker"
-        href="#"
-        avatar={
-          <PersonAvatar
-            person={{ name: "Expense checker", kind: "agent" }}
-            size="lg"
-          />
-        }
-        job="Checks expense claims against the travel policy and flags what needs a receipt."
-        place="Workspace · Finance team"
-        activity={{ state: "working", label: "Working on 2 chats" }}
-        chat={{ href: "#" }}
-      />
-      <AgentDirectoryCard
-        name="Supplier follow-ups"
-        href="#"
-        avatar={
-          <PersonAvatar
-            person={{ name: "Supplier follow-ups", kind: "agent" }}
-            size="lg"
-          />
-        }
-        job="Chases suppliers for delivery dates every Monday and updates the order table."
-        place="Space · Bay 3"
-        activity={{ state: "idle" }}
-        chat={{ href: "#" }}
-      />
     </Wrapper>
   );
 }

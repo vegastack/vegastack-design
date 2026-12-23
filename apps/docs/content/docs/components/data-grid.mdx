@@ -188,7 +188,7 @@ its figures and its header up at the end. `selectionActions` docks the same sele
 ### Embedded in a page
 
 `embedded` makes the grid a table block inside a page or document: one framed block with the
-`toolbar` (a [`BlockHeader`](/docs/components/block-header)) on top and the `footer` under the
+`toolbar` (the block's own header row) on top and the `footer` under the
 rows. Its height comes from its rows — at most `maxRows` (25 by default) — so it never scrolls
 inside itself; it scrolls sideways when its columns overflow, with no cap on how many show. While
 more columns sit past the end, the trailing edge fades (any grid that overflows sideways does,

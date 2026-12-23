@@ -821,7 +821,7 @@ export function itemMediaTrailing(): ReactNode {
   );
 }
 
-/** `ItemGroup size="xs"`: a short list of plain entries in a sheet or popover (absorbs EntryList). */
+/** `ItemGroup size="xs"`: a short list of plain entries in a sheet or popover. */
 export function itemGroupEntries(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch">

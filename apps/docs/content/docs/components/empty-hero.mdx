@@ -19,20 +19,20 @@ preview: emptyHero
 
 ```tsx
 import { EmptyHero } from "@/components/ui/empty-hero";
-import { NewButton } from "@/components/ui/new-button";
+import { Button } from "@/components/ui/button";
 
 <EmptyHero
   mark="tasks"
   title="No tasks yet"
   description="Tasks you create, and the ones agents hand you, land here."
-  action={<NewButton thing="task" onClick={createTask} />}
+  action={<Button onClick={createTask}>New task</Button>}
 />;
 ```
 
 `EmptyHero` is tier 1 of the empty states: a whole view with nothing in it yet. It is the one empty
 state that gets a moment of its own — the canvas takes the grain (`surface-grain`), a dot-matrix mark
 draws the thing in the machine's voice, a Geist Sans headline (18/600; R3: serif is for Library documents only) names it,
-one sentence says what goes here, and there is one primary action, usually the page's `NewButton`.
+one sentence says what goes here, and there is one primary action, usually the page's create button.
 Where it helps, up to four one-tap `starters` (an agent prompt, a template) sit under it.
 
 It arrives once, quietly — the mark, the headline and the rest rise in a short stagger — and then

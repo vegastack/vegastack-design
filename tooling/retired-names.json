@@ -16,6 +16,22 @@
     "allow": []
   },
   {
+    "name": "ActivityFilters",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ActivityTypeChips",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "AgentChip",
     "kind": "export",
     "package": "DS-9",
@@ -24,10 +40,42 @@
     "allow": []
   },
   {
+    "name": "AgentDirectoryCard",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "AgentCard",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "AgentSlot",
     "kind": "export",
     "package": "DS-9",
     "replacedBy": "ContributorRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "BlockHeader",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ChatGroup",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "ThreadBlockGroup",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ChatRow",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "ThreadBlockRow",
     "match": "token",
     "allow": []
   },
@@ -43,6 +91,14 @@
     "name": "CoverageBanner",
     "kind": "export",
     "package": "DS-9",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "CreateSheet",
+    "kind": "export",
+    "package": "DS batch 4",
     "replacedBy": null,
     "match": "token",
     "allow": []
@@ -72,6 +128,14 @@
     "allow": []
   },
   {
+    "name": "EntryList",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "ItemGroup size=\"xs\"",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "GetApp",
     "kind": "export",
     "package": "DS-3.11",
@@ -85,6 +149,14 @@
     "package": "DS-8",
     "replacedBy": "Asked",
     "match": "word",
+    "allow": []
+  },
+  {
+    "name": "InboxEmpty",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "Empty tier=\"page\"",
+    "match": "token",
     "allow": []
   },
   {
@@ -112,10 +184,34 @@
     "allow": []
   },
   {
+    "name": "JoinRow",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "PlaceCard with onJoin",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "ListPageHeader",
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "PageHeader toolbar",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "LivingCard",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "PlaceCard",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MemoryGroup",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": null,
     "match": "token",
     "allow": []
   },
@@ -128,10 +224,63 @@
     "allow": []
   },
   {
+    "name": "MessageMedia",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "AttachmentPreview",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "MiniFaces",
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "MiniList",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "NewButton",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "Button",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "OverviewGrid",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "PlaceCard in a grid",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "PeopleStrip",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "MembersStack",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "RecordCard",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "Card",
+    "match": "token",
+    "allow": [
+      {
+        "path": "packages/ui/registry/ui/media-card.tsx",
+        "why": "MediaCard's own private body"
+      }
+    ]
+  },
+  {
+    "name": "RecordMenu",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "RowActionsMenu",
     "match": "token",
     "allow": []
   },
@@ -165,10 +314,26 @@
     "allow": []
   },
   {
+    "name": "ThreadListEmpty",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "Empty tier=\"page\"",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "ThreadReplyActions",
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "ReplyRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ViewTabs",
+    "kind": "export",
+    "package": "DS batch 4",
+    "replacedBy": "ScopeTabs",
     "match": "token",
     "allow": []
   },

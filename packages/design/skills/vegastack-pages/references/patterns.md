@@ -66,7 +66,7 @@ hidden under More details; the brief set in serif; a fifth "Files" or "Chat" tab
 
 **Header** (`PageHeader`): title, optional one line, the switcher (`ScopeTabs`: Mine · Created ·
 Shared · All, counts in tabular figures), then the `ListToolbar`: search, sort, view, filters
-(chips only once one is set) and the one `NewButton`, last. At 390 the toolbar folds: search
+(chips only once one is set) and the one create button, last. At 390 the toolbar folds: search
 becomes an icon, the primary becomes the compact pill, and the primary is never clipped.
 
 **Body**: your items first, with life (agents working, what changed, what needs you), ranked for

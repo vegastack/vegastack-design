@@ -1,5 +1,6 @@
 ---
 "@vegastack/ui": minor
+"@vegastack/design": patch
 "@vegastack/design-tokens": patch
 ---
 
@@ -18,3 +19,9 @@
 **Why a value was filled in** opens for the pointer, the keyboard and touch (hold the control; a tap still does its work), and describes the control. `Decision` takes `reason`; the new `FillControl` marks a picker that draws its own value.
 
 **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.
+
+**Parts no app uses are gone.** Delete the app's own copies; nothing else imports them.
+
+- `view-tabs` → `ScopeTabs`; `overview-grid` with `LivingCard` and `JoinRow` → `PlaceCard`; `agent-directory-card` → `AgentCard`; `people-strip` → `MembersStack`; `entry-list` → `<ItemGroup size="xs">`; `record-menu` → `RowActionsMenu`; `new-button` → `Button`; `message-media` → `AttachmentPreview`.
+- `InboxEmpty` and `ThreadListEmpty` → `<Empty tier="page" art="sketch-inbox">`; `ChatRow` and `ChatGroup` of `chat-card` → `ThreadBlockRow` and `ThreadBlockGroup`; `TimeZoneScript` of `relative-time` → the same name in `shell-scripts`.
+- With nothing in their place: `activity-filters`, `activity-type-chips`, `block-header`, `create-sheet`, `memory-group`, `record-card`.

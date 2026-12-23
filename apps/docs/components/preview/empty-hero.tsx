@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { CalendarDays, Sparkles } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { EmptyHero, type EmptyHeroMarkName } from "@/components/ui/empty-hero";
-import { NewButton } from "@/components/ui/new-button";
+import { Button } from "@/components/ui/button";
 
 /** Tier 1: grain canvas, a dot-matrix mark, a serif headline, one sentence, one action, starters. */
 export function emptyHero(): ReactNode {
@@ -14,7 +14,7 @@ export function emptyHero(): ReactNode {
         mark="tasks"
         title="No tasks yet"
         description="Tasks you create, and the ones agents hand you, land here."
-        action={<NewButton thing="task" onClick={() => {}} />}
+        action={<Button>New task</Button>}
         starters={[
           {
             id: "week",
@@ -42,7 +42,7 @@ export function emptyHeroPlain(): ReactNode {
         mark="chats"
         title="No chats yet"
         description="Ask an agent anything about your work. Your chats stay here."
-        action={<NewButton thing="chat" onClick={() => {}} />}
+        action={<Button>New chat</Button>}
       />
     </Wrapper>
   );

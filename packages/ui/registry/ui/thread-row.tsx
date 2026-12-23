@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.192.0 sha256-WQcawYgyux6skwMTfTHmvLwbTNmAES7T8fQWXZIe6hA=
+// @vegastack thread-row@0.192.0 sha256-En37jkoewMrdvqi2PT8Uisg30FFq7vEbx5CmEKPscro=
 
 "use client";
 
@@ -36,7 +36,6 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Empty } from "@/components/ui/empty";
 import { ItemTrailing } from "@/components/ui/item";
 import { type Person } from "@/components/ui/person-avatar";
 import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
@@ -945,41 +944,4 @@ function ThreadRowSkeleton({
   );
 }
 
-/** Props accepted by `ThreadListEmpty`. */
-export interface ThreadListEmptyProps extends Omit<
-  React.ComponentProps<"div">,
-  "children"
-> {
-  /** The one line under the title. @default undefined */
-  description?: React.ReactNode;
-}
-
-/**
- * The thread list with nothing in it: the inbox sketch and "No threads yet" (`Empty tier="page"`,
- * the design's empty thread list). The composer above it is the one action.
- *
- * @deprecated Use `<Empty tier="page" art="sketch-inbox" title="No threads yet" />` directly
- * (DS-2.43); kept until R2.
- *
- * @example
- * <ThreadListEmpty description="Ask Dealer desk for something and it shows up here." />
- */
-function ThreadListEmpty({
-  description,
-  className,
-  ...props
-}: ThreadListEmptyProps) {
-  return (
-    <Empty
-      {...props}
-      data-slot="thread-list-empty"
-      tier="page"
-      art="sketch-inbox"
-      title="No threads yet"
-      description={description}
-      className={className}
-    />
-  );
-}
-
-export { ThreadRow, ThreadRowSkeleton, ThreadListEmpty };
+export { ThreadRow, ThreadRowSkeleton };

@@ -9,7 +9,6 @@ import { CommentItem } from "./comments";
 import { WorkLog } from "./work-log";
 import { MessageActivityNote, ReplyRow } from "./message-parts";
 import { MiniThread } from "./mini-thread";
-import { MemoryGroup } from "./memory-group";
 import { RecordBrief } from "./record-brief";
 import { ReviewSplit } from "../blocks/review-split-01/components/review-split";
 import { QuotedReplyChip, ThreadMessage } from "./thread-message";
@@ -177,14 +176,6 @@ test("every part that shows a person's or an agent's Markdown as plain text show
           {text}
         </MessageActivityNote>
       </ul>
-      <MemoryGroup
-        data={{
-          memory: "Personal memory",
-          items: [{ id: "m1", text, undoable: true, editable: true }],
-        }}
-        onUndo={() => {}}
-        onEdit={() => {}}
-      />
       <RecordBrief state="ready" text={text} />
       <RecordBrief state="generating" text={`${text} [@Board pl`} />
       <RecordBrief

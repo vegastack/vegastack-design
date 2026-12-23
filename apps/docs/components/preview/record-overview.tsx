@@ -13,7 +13,6 @@ import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { ContactMenu } from "@/components/ui/contact-menu";
 import { ContactValue } from "@/components/ui/contact-value";
-import { MembersStack } from "@/components/ui/members-stack";
 import { MiniStages } from "@/components/ui/mini-stages";
 import type { StageInput } from "@/lib/stage-color";
 import {
@@ -21,9 +20,9 @@ import {
   type MoreDetailsField,
 } from "@/components/ui/more-details";
 import {
-  PeopleStrip,
-  type PeopleStripPerson,
-} from "@/components/ui/people-strip";
+  MembersStack,
+  type MembersStackPerson,
+} from "@/components/ui/members-stack";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
 import { RecordBrief } from "@/components/ui/record-brief";
@@ -95,39 +94,11 @@ const UP_NEXT: UpNextItem[] = [
   },
 ];
 
-const PEOPLE: PeopleStripPerson[] = [
-  {
-    id: "priya",
-    person: PRIYA,
-    role: "Purchase head",
-    lastTouch: at(-2, 16),
-    strength: "Very strong",
-    href: "#priya",
-  },
-  {
-    id: "ravi",
-    person: RAVI,
-    role: "Site engineer",
-    lastTouch: at(-4, 12),
-    strength: "Strong",
-    href: "#ravi",
-  },
-  {
-    id: "kiran",
-    person: { name: "Kiran Patil", hue: "orange" },
-    role: "Architect",
-    lastTouch: at(-12, 15),
-    strength: "Medium",
-    href: "#kiran",
-  },
-  {
-    id: "nitin",
-    person: { name: "Nitin Shah", hue: "pink" },
-    role: "Director",
-    lastTouch: at(-41, 11),
-    strength: "Weak",
-    href: "#nitin",
-  },
+const PEOPLE: MembersStackPerson[] = [
+  PRIYA,
+  RAVI,
+  { name: "Kiran Patil", hue: "orange" },
+  { name: "Nitin Shah", hue: "pink" },
 ];
 
 /**
@@ -392,7 +363,7 @@ function CompanyOverview({
           <SectionAction icon={<UserPlus />}>Add person</SectionAction>
         }
       >
-        <PeopleStrip people={PEOPLE} now={NOW} />
+        <MembersStack people={PEOPLE} />
       </RecordOverviewSection>
       <RecordOverviewSection
         title="Recent"
@@ -711,62 +682,6 @@ export function upNextEmpty(): ReactNode {
           </Button>
         }
       />
-    </Wrapper>
-  );
-}
-
-/** Nobody on the record yet: one quiet line and one starter, never a heading over nothing (R4). */
-export function peopleStripEmpty(): ReactNode {
-  return (
-    <Wrapper className="block p-6">
-      <PeopleStrip
-        people={[]}
-        emptyLabel="No people yet"
-        emptyStarter={
-          <Button variant="ghost" size="sm">
-            <UserPlus />
-            Add person
-          </Button>
-        }
-      />
-    </Wrapper>
-  );
-}
-
-/** People as a team: small cards with face, name, role, last touch and strength; past `max`, "+n more". */
-export function peopleStrip(): ReactNode {
-  const more: PeopleStripPerson[] = [
-    {
-      id: "deepak",
-      person: { name: "Deepak Kulkarni", hue: "cyan" },
-      role: "Director",
-      lastTouch: at(-20, 12),
-      strength: "Medium",
-    },
-    {
-      id: "kunal",
-      person: { name: "Kunal Pawar" },
-      role: "Accounts",
-      lastTouch: at(-60, 10),
-      strength: "Weak",
-    },
-    {
-      id: "meera",
-      person: { name: "Meera Iyer", hue: "pink" },
-      role: "Procurement",
-    },
-  ];
-  return (
-    <Wrapper className="block p-6">
-      <div className="mx-auto flex max-w-reading flex-col gap-8">
-        <PeopleStrip people={PEOPLE} now={NOW} />
-        <PeopleStrip people={[...PEOPLE, more[0]!]} now={NOW} />
-        <PeopleStrip
-          people={[...PEOPLE, ...more]}
-          now={NOW}
-          moreHref="#people"
-        />
-      </div>
     </Wrapper>
   );
 }

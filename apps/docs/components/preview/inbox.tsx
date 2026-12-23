@@ -24,10 +24,10 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { ScanReview } from "@/components/ui/scan-review";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
+import { Empty } from "@/components/ui/empty";
 import {
   Inbox,
   InboxDetailPane,
-  InboxEmpty,
   InboxFilters,
   InboxGroup,
   InboxHeaderAction,
@@ -168,7 +168,12 @@ export function inboxEmpty(): ReactNode {
       <Inbox
         filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
       >
-        <InboxEmpty description="New assignments and meeting updates show up here." />
+        <Empty
+          tier="page"
+          art="sketch-inbox"
+          title="Nothing needs you right now."
+          description="New assignments and meeting updates show up here."
+        />
       </Inbox>
     </Frame>
   );
@@ -400,7 +405,7 @@ export function inboxRowSnoozed(): ReactNode {
               menu={calmMenu("answer")}
             />
           ) : (
-            <InboxEmpty description="Nothing is snoozed." />
+            <Empty tier="page" art="sketch-inbox" title="Nothing is snoozed." />
           )}
         </InboxList>
       </Inbox>

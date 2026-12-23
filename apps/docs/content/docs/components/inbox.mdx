@@ -96,7 +96,8 @@ opening it lists the record's lines with `InboxUpdateLine`.
   Undo.
 - `InboxUpdateLine` — one line of an opened group (`data-slot="inbox-update-line"`, `data-undoing`):
   a 24px face or avatar, the line, the muted `why` and time, and an outline Undo.
-- `InboxEmpty`, `InboxSkeleton` — the empty and first-load states. The failed-load state is
+- `InboxSkeleton` — the first-load state; an empty Inbox is
+  [`Empty`](/docs/components/empty) with `tier="page"` and `art="sketch-inbox"`. The failed-load state is
   [`ListError`](/docs/components/list-error), with Try again.
 
 ## Examples
@@ -343,13 +344,6 @@ same three.
 <ApiTable
   path="../../packages/ui/registry/ui/inbox.tsx"
   name="InboxRowMenuProps"
-/>
-
-### InboxEmpty
-
-<ApiTable
-  path="../../packages/ui/registry/ui/inbox.tsx"
-  name="InboxEmptyProps"
 />
 
 ### InboxSkeleton

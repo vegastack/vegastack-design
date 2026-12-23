@@ -1,8 +1,8 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 361,
-    "fromExtras": 40
+    "total": 346,
+    "fromExtras": 37
   },
   "items": {
     "action-bar": {
@@ -21,12 +21,6 @@
       "family": "chat",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.43)",
       "rationale": "Upstream ships no agent card. One agent from its digest as a character card (face on a band of its hue with the card pattern over upstream card), a list row or a template tile; replaces agent-directory-card in R2; no patch."
-    },
-    "agent-directory-card": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack AI teammates P2.5 — operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no agent directory entry. A card or list row that matches the app's directory cards (one link, tags on the name line, people and one secondary action) over upstream card, badge, button, tooltip and skeleton; no patch."
     },
     "agent-edit-banner": {
       "disposition": "keep",
@@ -756,12 +750,6 @@
       "family": "internal",
       "source": "internal part of document-layout (its foot sections, page list and live blocks). Regent O-7 batch 3, coordinator ruling A 2026-10-21 (no bespoke styling in the app)"
     },
-    "entry-list": {
-      "disposition": "keep",
-      "family": "display",
-      "source": "Regent O-7 follow-up, coordinator ruling A 2026-10-21 (no bespoke styling in the app)",
-      "rationale": "Upstream ships no compact entry list; a small composition with no patch."
-    },
     "cursor-pager": {
       "disposition": "keep",
       "family": "data",
@@ -772,12 +760,6 @@
       "disposition": "keep",
       "family": "hook",
       "source": "registry:hook — not a component, so extras.md does not list it (Regent Tables plan 1.2, DS R3)"
-    },
-    "view-tabs": {
-      "disposition": "keep",
-      "family": "navigation",
-      "source": "Regent Tables plan 1.3 (DS R4), approved by the operator 2026-10-23",
-      "rationale": "Upstream ships Tabs but no saved-views row (shared and personal groups, create menu, narrow Select). Composes upstream's tabs, select, dropdown-menu and button unchanged; carries no patch."
     },
     "field-cell": {
       "disposition": "keep",
@@ -903,12 +885,6 @@
       "family": "overlay",
       "source": "Regent product-cohesion W1-DS3 item 16 (UXP-70, UXP-71, UXP-73, results-first search palette), approved by the operator 2026-10-27",
       "rationale": "Upstream ships the cmdk command menu, not a search palette. Composes upstream command, dropdown-menu, toggle and toggle-group unchanged; the scope overflow, the in-flight state and the start sections are ours; no patch."
-    },
-    "block-header": {
-      "disposition": "keep",
-      "family": "display",
-      "source": "Regent product-cohesion W1-DS3 item 4 (UXP-05 R3, operator decision D13: table blocks editable in place), approved by the operator 2026-10-27",
-      "rationale": "Upstream ships no block header. A row of our own composing upstream button and dropdown-menu unchanged; carries no patch."
     },
     "record-picker": {
       "disposition": "keep",
@@ -1089,12 +1065,6 @@
       "source": "VegaStack agent chat ground up, Ph5 composer — operator batch approval 13-11-2026 \"Agent chat ground up\" (Round 3)",
       "rationale": "Upstream has no model picker. Composes upstream's dropdown-menu at compact density (radio rows, number keys, value submenus) with the operator's Round 3 rules: only the model's effort levels, Recommended, a warning on Max, unusable models muted under More models; no patch."
     },
-    "memory-group": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack agent chat ground up, Ph7 cards — operator batch approval 13-11-2026 \"Agent chat ground up\"",
-      "rationale": "Upstream has no agent cards. Memory Group, composed from upstream's button and textarea and our chat-card, chat-menu and status-glyph; no patch."
-    },
     "file-preview": {
       "disposition": "keep",
       "family": "chat",
@@ -1238,12 +1208,6 @@
       "source": "Web app work-structure plan, package SDS-4 (requirements §30.10, §31.12; answers Q17, Q38) — operator program approval 12-12-2026",
       "rationale": "Upstream ships no streak. Ours: a count in three places and the days behind it in upstream's popover; no patch."
     },
-    "activity-type-chips": {
-      "disposition": "keep",
-      "family": "forms",
-      "source": "Web app work-structure plan, package SDS-4 (requirements §30.10, §31.12; answers Q17, Q38) — operator program approval 12-12-2026",
-      "rationale": "Upstream ships no activity types. Ours: chips on upstream's toggle-group; no patch."
-    },
     "country-flag": {
       "disposition": "keep",
       "family": "display",
@@ -1345,12 +1309,6 @@
       "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no provenance mark. Ours: upstream button and hover card around a body of our site icon, date and skeleton; no patch."
     },
-    "activity-filters": {
-      "disposition": "keep",
-      "family": "data",
-      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no activity filter. Ours: upstream toggle group and switch with our filter row's people and date facets; no patch."
-    },
     "confirm-row": {
       "disposition": "keep",
       "family": "display",
@@ -1362,12 +1320,6 @@
       "family": "display",
       "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no contact menu. Ours: upstream button and dropdown menu over our contact-values formatting, loaded after mount; no patch."
-    },
-    "create-sheet": {
-      "disposition": "keep",
-      "family": "overlay",
-      "source": "Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\"",
-      "rationale": "Upstream ships Command and Sheet but no create launcher. A recipe over upstream command and our responsive-dialog; no patch."
     },
     "mini-calendar": {
       "disposition": "keep",
@@ -1411,18 +1363,6 @@
       "source": "Polish program Phase A, 07-component-map.md › Files (RecordFiles) — operator 15-12-2026, \"go ahead, plan it and go dark\"",
       "rationale": "Upstream has no record files section. Composes our file-card, attachment, dropzone and use-file-drop with an Undo toast; replaces six web file sections (API-50); no patch."
     },
-    "message-media": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "Polish program Phase A, 07-component-map.md › Message media (L7) — operator 15-12-2026, \"go ahead, plan it and go dark\"",
-      "rationale": "Upstream has no chat media layout. Composes our image, attachment trigger, file-preview, file-viewer and video-player over AI SDK file parts (API-50); no patch."
-    },
-    "record-card": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "Polish program Phase A, 07-component-map.md › Record card (L7) — operator 15-12-2026, \"go ahead, plan it and go dark\"",
-      "rationale": "Upstream has no chat record card. A tonal card (BRD-14) whose title link covers it, over our status-picker's StatusChip (API-50); no patch."
-    },
     "media-group": {
       "disposition": "keep",
       "family": "chat",
@@ -1465,23 +1405,11 @@
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
       "rationale": "Upstream ships Tabs but no scope-tab contract. One item list over our Tabs (overflow menu) for state and RouteTabs (overflow menu) for links, so every page's tabs look, count and fold the same; no patch."
     },
-    "new-button": {
-      "disposition": "keep",
-      "family": "action",
-      "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
-      "rationale": "Upstream ships no create button. Upstream button, button-group and dropdown-menu fixed to the New {thing} label, with a kinds menu and a compact pill; no patch."
-    },
     "confirm-dialog": {
       "disposition": "keep",
       "family": "overlay",
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
       "rationale": "Upstream ships AlertDialog parts, not a confirmation. Our alert-dialog root, title and description with our own popup (a centred dialog, a bottom sheet on phones) and fixed words: {Verb} {name}?, consequence, same-verb confirm, async pending and error in place; no patch."
-    },
-    "record-menu": {
-      "disposition": "keep",
-      "family": "overlay",
-      "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
-      "rationale": "Upstream ships DropdownMenu, not a row-action contract. Upstream dropdown-menu, button and tooltip with our ConfirmDialog: the ⋯-needs-two rule, hover reveal and confirm-first destructive items; no patch."
     },
     "empty-hero": {
       "disposition": "keep",
@@ -1519,12 +1447,6 @@
       "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19–L25: \"these kind of pages don't they look cluttered to you? … design it for modern AI OS platform\"; one record anatomy, API-51)",
       "rationale": "Upstream ships no timeline of a record's next steps. A quiet rail and relative dates over our RelativeTime; no patch."
     },
-    "people-strip": {
-      "disposition": "keep",
-      "family": "display",
-      "source": "Regent operator, 15-12-2026, polish program Amendment 2 (L19–L25: \"these kind of pages don't they look cluttered to you? … design it for modern AI OS platform\"; one record anatomy, API-51)",
-      "rationale": "Upstream ships Avatar only. Faces with a four-dot strength meter, no traffic-light colour (L22); no patch."
-    },
     "more-details": {
       "disposition": "keep",
       "family": "layout",
@@ -1542,17 +1464,6 @@
       "family": "chat",
       "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
       "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
-    },
-    "overview-grid": {
-      "disposition": "keep",
-      "family": "display",
-      "source": "Regent polish program Phase A.2, amendment 4 (L32, L35, L36) — operator 15-12-2026 on Spaces: \"very boring … very old school\"",
-      "rationale": "Upstream ships no overview of places. Composes PreviewCard and the mini previews into living cards, plus a compact Join row whose optimistic join uses UndoToast; no patch."
-    },
-    "join-row": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) — operator 15-12-2026"
     },
     "template-card": {
       "disposition": "keep",
