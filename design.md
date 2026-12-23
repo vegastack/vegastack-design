@@ -3348,7 +3348,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   floating one its hairline, each line ΔL ≥ 0.025 from both sides. State fills step ≥ 0.03 over
   every tone, in order, and every ink holds AA on every tone and fill (the focus wash is 13%/18%
   for it). Nesting is two levels: `data-surface="nested"` on `bg-raised`, nothing tonal inside
-  (`design-lint` `surface-edge`, `surface-depth`).
+  (`design-lint` `surface-edge`, `surface-depth`). One exception, from the design file: a `Board`'s cards
+  are `data-surface="flat"`, their fill alone with no edge, so a board stands on the page's ground.
 - **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
   `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
   720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·

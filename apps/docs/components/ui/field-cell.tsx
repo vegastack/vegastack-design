@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.188.0 sha256-Z5CURqonyTc1kw+GQfbaGOUyR9ZJXtpW8VsxlrNwTl0=
+// @vegastack field-cell@0.188.0 sha256-g9+MD1fX4F95si7qf99iggh+W3DrTDOmPoCJi0jCkgo=
 
 "use client";
 
@@ -4041,11 +4041,14 @@ export function FieldProperty({
       data-read-only={still ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        // Long text being written on a phone (below 40rem) takes the row's full width under its name.
-        // Every other value keeps its place beside a 96px name column, however narrow the list.
+        // An `inline` or `panel` list keeps its own shared name column (80 to 128px) at every width. In
+        // the default `stacked` list, which would put the name over the value once narrow, the name
+        // takes 96px instead, in a list under 20rem and on a phone (below 40rem).
+        "group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-0",
+        // Long text being written on a phone takes the row's full width under its name.
         editing && type === "long_text"
-          ? "max-sm:gap-y-0.5 max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-1 max-sm:group-data-[shared=true]/property-list:grid-cols-1"
-          : "group-data-[shared=false]/property-list:@max-xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)] max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)] group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-0",
+          ? "max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-1 max-sm:group-data-[shared=true]/property-list:grid-cols-1"
+          : "group-data-[shared=false]/property-list:@max-xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)] max-sm:group-data-[shared=false]/property-list:@xs/property-list:grid-cols-[--spacing(24)_minmax(0,1fr)]",
         disabled && "opacity-50",
         className,
       )}

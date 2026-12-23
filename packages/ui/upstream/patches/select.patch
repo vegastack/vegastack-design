@@ -83,10 +83,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..6e7cdb0 100644
+index e8a22e1..ce63dab 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,47 +1,332 @@
+@@ -1,47 +1,342 @@
 -"use client"
 +"use client";
  
@@ -358,7 +358,10 @@ index e8a22e1..6e7cdb0 100644
 +  );
 +}
 +
-+/** Words beside an icon take a box of their own, so they can end in "…" (a flex box's bare text can't). */
++/**
++ * Words beside an icon take a box of their own, so they can end in "…" (a flex box's bare text can't).
++ * Text written in pieces (`{count} selected`) is one run of words, so it takes one box.
++ */
 +function valueFace(face: React.ReactNode): React.ReactNode {
 +  if (
 +    React.isValidElement<{ children?: React.ReactNode }>(face) &&
@@ -366,9 +369,16 @@ index e8a22e1..6e7cdb0 100644
    )
 +    return valueFace(face.props.children);
 +  if (!Array.isArray(face)) return face;
-+  return React.Children.map(face, (part) =>
-+    typeof part === "string" || typeof part === "number" ? (
-+      <span data-slot="select-value-text" className="min-w-0">
++  const parts: React.ReactNode[] = [];
++  for (const part of React.Children.toArray(face)) {
++    const last = parts.length - 1;
++    if (typeof part !== "string" && typeof part !== "number") parts.push(part);
++    else if (typeof parts[last] === "string") parts[last] += String(part);
++    else parts.push(String(part));
++  }
++  return parts.map((part, index) =>
++    typeof part === "string" ? (
++      <span key={index} data-slot="select-value-text" className="min-w-0">
 +        {part}
 +      </span>
 +    ) : (
@@ -432,7 +442,7 @@ index e8a22e1..6e7cdb0 100644
        )}
        {...props}
      >
-@@ -52,7 +337,7 @@ function SelectTrigger({
+@@ -52,7 +347,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -441,7 +451,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectContent({
-@@ -63,12 +348,43 @@ function SelectContent({
+@@ -63,12 +358,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -486,7 +496,7 @@ index e8a22e1..6e7cdb0 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +393,61 @@ function SelectContent({
+@@ -77,21 +403,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -554,7 +564,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectLabel({
-@@ -101,10 +457,10 @@ function SelectLabel({
+@@ -101,10 +467,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -567,7 +577,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectItem({
-@@ -112,27 +468,31 @@ function SelectItem({
+@@ -112,27 +478,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -618,7 +628,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +502,13 @@ function SelectSeparator({
+@@ -142,10 +512,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -634,7 +644,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +520,13 @@ function SelectScrollUpButton({
+@@ -157,14 +530,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -652,7 +662,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +538,13 @@ function SelectScrollDownButton({
+@@ -176,14 +548,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -670,7 +680,7 @@ index e8a22e1..6e7cdb0 100644
  }
  
  export {
-@@ -197,4 +558,69 @@ export {
+@@ -197,4 +568,69 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

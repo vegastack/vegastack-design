@@ -1,4 +1,4 @@
-// @vegastack level-meter@0.188.0 sha256-rZIrfroXHBQIQXQIcyt708T7E9l1TtssDanAHyzkGEg=
+// @vegastack level-meter@0.188.0 sha256-CaY+nFHZ9kGFF1vg90Yq1dYway0Tj5igZ0QftW29Cns=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -51,7 +51,8 @@ export function LevelMeter({
           key={index}
           data-lit={index < lit ? "" : undefined}
           style={{ height: `${40 + (60 * (index + 1)) / segments}%` }}
-          className="w-1 rounded-full bg-border transition-colors duration-quick ease-standard data-lit:bg-foreground"
+          // Forced colours drop a fill: an outline for each bar, filled where it is lit.
+          className="w-1 rounded-full bg-border transition-colors duration-quick ease-standard data-lit:bg-foreground forced-colors:border forced-colors:border-[CanvasText] forced-colors:data-lit:bg-[CanvasText]"
         />
       ))}
     </span>

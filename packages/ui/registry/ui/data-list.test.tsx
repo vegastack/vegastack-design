@@ -5,6 +5,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 // Real layout for the phone-width test: compiled classes, not jsdom-style guesses.
 import geometryCss from "../../test/geometry.css?inline";
 import { ActionBarButton } from "./action-bar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { useFileDrop } from "./use-file-drop";
 import { DataList, rowActionsColumn, type DataListColumn } from "./data-list";
 import { FileChip } from "./file-chip";
@@ -1896,4 +1902,109 @@ test("canSelectRow: a row that can't be selected has no box and is never selecte
   await userEvent.keyboard(" ");
   await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
   expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(["a", "c"]));
+});
+
+test("a ticked row that can no longer be selected keeps its box until it is cleared, and is never added again", async () => {
+  const onSelectionChange = vi.fn();
+  const list = (locked: string | null) => (
+    <DataList
+      columns={columns}
+      data={data}
+      getRowId={(r) => r.id}
+      getRowLabel={(r) => r.name}
+      getRowHref={(r) => `#${r.id}`}
+      selectable
+      canSelectRow={(r) => r.id !== locked}
+      onSelectionChange={onSelectionChange}
+    />
+  );
+  const screen = await render(list(null));
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: `Select ${name}` });
+  const all = () =>
+    screen.getByRole("checkbox", { name: "Select all rows" }).element();
+  const last = (...ids: string[]) =>
+    expect(onSelectionChange).toHaveBeenLastCalledWith(new Set(ids));
+
+  press(box("Bea").element());
+  await screen.rerender(list("b"));
+  await expect.element(box("Bea")).toHaveAttribute("aria-checked", "true");
+  expect(all().getAttribute("aria-checked")).toBe("mixed");
+  // Select all, then clear all, takes the locked row's tick with it.
+  press(all());
+  last("b", "a", "c");
+  await expect.poll(() => all().getAttribute("aria-checked")).toBe("true");
+  press(all());
+  last();
+  expect(box("Bea").query()).toBeNull();
+  press(all());
+  last("a", "c");
+
+  // Its own box clears it, and focus stays in the row.
+  await screen.rerender(list(null));
+  press(box("Bea").element());
+  await screen.rerender(list("b"));
+  (box("Bea").element() as HTMLElement).focus();
+  await userEvent.keyboard(" ");
+  last("a", "c");
+  await expect.poll(() => box("Bea").query()).toBeNull();
+  expect(document.activeElement?.textContent).toBe("Bea");
+});
+
+test("`selecting` started from a menu outside the list moves focus to the first box; never out of a field", async () => {
+  const onSelectingChange = vi.fn();
+  function Page() {
+    const [selecting, setSelecting] = React.useState(false);
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger>More</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => setSelecting(true)}>
+              Select people
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <input
+          aria-label="Search"
+          onChange={(event) => setSelecting(event.target.value !== "")}
+        />
+        <DataList
+          columns={leadColumns(() => (
+            <svg aria-hidden />
+          ))}
+          data={data}
+          getRowId={(r) => r.id}
+          getRowLabel={(r) => r.name}
+          selectable
+          selectionPlacement="lead"
+          selecting={selecting}
+          onSelectingChange={(next) => {
+            onSelectingChange(next);
+            setSelecting(next);
+          }}
+        />
+      </>
+    );
+  }
+  const screen = await render(<Page />);
+  const more = screen.getByRole("button", { name: "More" });
+  (more.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Select people" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
+  await expect
+    .element(screen.getByRole("checkbox", { name: "Select Ada" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(onSelectingChange).toHaveBeenLastCalledWith(false);
+
+  const search = screen.getByRole("textbox", { name: "Search" });
+  (search.element() as HTMLElement).focus();
+  await userEvent.keyboard("ab");
+  await expect.element(search).toHaveFocus();
+  await expect.element(search).toHaveValue("ab");
 });

@@ -1,4 +1,4 @@
-// @vegastack board@0.188.0 sha256-17CsoKD0Wur+acYvVG/iU6HL6j4wBBftsx1Vn/2Yz0s=
+// @vegastack board@0.188.0 sha256-6u8WHZ+S7gpXS0X2OLF4QIY5C+P42PvrPZpP2hDhaTU=
 
 "use client";
 
@@ -65,8 +65,9 @@ collapse strip, empty drop zones, skeletons, paging, the add button, the lifted 
 Layout. By default the board FILLS the viewport below where it starts (`height="fill"`): lanes run
 to the bottom of the screen and their cards scroll inside them, so the page itself never scrolls.
 Lanes are plain (no slab behind them) with a 16px gap: 320px, giving way together to 212px as the board narrows. The board scrolls sideways with a
-hidden scrollbar and edge fades. Below 768px it shows one lane at a time at full width: a swipe
-moves between lanes (scroll snap) and a lane strip above names each lane with its count.
+hidden scrollbar and edge fades. Below 768px a lane is 272px wide with the next one's edge in sight: a
+swipe moves between lanes (scroll snap), each lane keeps its own header, and dots under the board
+show which one it stands on.
 
 Drag. `usePointerDrag` (in `use-drag-reorder`) is the gesture: a 4px mouse drag or a 250ms touch
 long-press. The card lifts (fixed to the viewport, not portalled) with a shadow and a slight tilt, a gap opens where it
@@ -1592,10 +1593,21 @@ export function Board<T>({
     readStops();
     const scroller = scrollerRef.current;
     if (!scroller || !isMobile || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(readStops);
-    observer.observe(scroller);
-    return () => observer.disconnect();
-  }, [readStops, isMobile, laneColumns.length, hasLeading]);
+    // A lane that collapses, expands, loads, comes or goes changes what there is to swipe past.
+    const sizes = new ResizeObserver(readStops);
+    const watch = () => {
+      sizes.disconnect();
+      sizes.observe(scroller);
+      for (const lane of scroller.children) sizes.observe(lane);
+    };
+    watch();
+    const lanes = new MutationObserver(watch);
+    lanes.observe(scroller, { childList: true });
+    return () => {
+      sizes.disconnect();
+      lanes.disconnect();
+    };
+  }, [readStops, isMobile]);
 
   const laneBodyRef = (id: string) => (node: HTMLElement | null) => {
     if (node) laneBodies.current.set(id, node);
@@ -2327,7 +2339,8 @@ export function Board<T>({
             <span
               key={index}
               data-active={index === stops.at ? "" : undefined}
-              className="size-1.5 rounded-full bg-foreground/20 transition-colors duration-quick ease-standard data-active:bg-foreground"
+              // Forced colours drop a fill: a ring for each stop, filled where the board stands.
+              className="size-1.5 rounded-full bg-foreground/20 transition-colors duration-quick ease-standard data-active:bg-foreground forced-colors:border forced-colors:border-[CanvasText] forced-colors:data-active:bg-[CanvasText]"
             />
           ))}
         </div>

@@ -1411,7 +1411,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.188.0",
-        "integrity": "sha256-17CsoKD0Wur+acYvVG/iU6HL6j4wBBftsx1Vn/2Yz0s="
+        "integrity": "sha256-6u8WHZ+S7gpXS0X2OLF4QIY5C+P42PvrPZpP2hDhaTU="
       }
     },
     {
@@ -2490,7 +2490,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-c8aNyjP0aAnlG1m7O03foj7emCjhpWu8H6sxkK+lOMo="
+        "integrity": "sha256-KoXQcvZYyPtdg3oK5yENWzE2yNUX20zBxVo//xoHKEc="
       }
     },
     {
@@ -2947,7 +2947,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.188.0",
-        "integrity": "sha256-8oBsND1MYcevnALS+ZABp5keu+WMaC2Z28U4y1AKYxk="
+        "integrity": "sha256-q5oah214ObgT5jYQ7Sr0AGasAWhMxV26zNoOiMn3p5I="
       }
     },
     {
@@ -4241,7 +4241,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.188.0",
-        "integrity": "sha256-Z5CURqonyTc1kw+GQfbaGOUyR9ZJXtpW8VsxlrNwTl0="
+        "integrity": "sha256-g9+MD1fX4F95si7qf99iggh+W3DrTDOmPoCJi0jCkgo="
       }
     },
     {
@@ -20180,7 +20180,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.188.0",
-        "integrity": "sha256-IHhlJVocgb+ZcdKVHzgZFwaXX/b0oOoKq26IlTHY1xM="
+        "integrity": "sha256-ecBDJYxXKNZFz/IoIz7PC2LeNc4uF5Pm8EQwLQ4Als4="
       }
     },
     {
@@ -20939,7 +20939,7 @@
         "version": "0.188.0",
         "whenToUse": "A live sound level: the microphone while recording, a call's sound, a device test.",
         "whenNotToUse": "An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform).",
-        "integrity": "sha256-rZIrfroXHBQIQXQIcyt708T7E9l1TtssDanAHyzkGEg="
+        "integrity": "sha256-CaY+nFHZ9kGFF1vg90Yq1dYway0Tj5igZ0QftW29Cns="
       }
     },
     {
@@ -29628,7 +29628,7 @@
         "whenToUse": "The Spaces page and any grid of spaces to open or join.",
         "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
         "version": "0.188.0",
-        "integrity": "sha256-G6ZY8UgisqRv5h3v6pSANl7LViEjFPDxe3ZwupBeOYE="
+        "integrity": "sha256-dH0pOBF5QRCYh1H6RpSvn9jWoBoBABsGkmACRiF0W9Q="
       }
     },
     {

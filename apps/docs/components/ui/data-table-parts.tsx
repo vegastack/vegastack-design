@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.188.0 sha256-8oBsND1MYcevnALS+ZABp5keu+WMaC2Z28U4y1AKYxk=
+// @vegastack data-table-parts@0.188.0 sha256-q5oah214ObgT5jYQ7Sr0AGasAWhMxV26zNoOiMn3p5I=
 
 "use client";
 
@@ -1733,6 +1733,12 @@ export interface UseRowSelectionOptions {
   /** Row ids in the CURRENT view, in display order. */
   rowIds: string[];
   /**
+   * The rows that can be selected, where some can't. A row left out is never added by `toggleAll`;
+   * one already selected stays until it is cleared.
+   * @default undefined
+   */
+  selectableIds?: ReadonlySet<string>;
+  /**
    * Controlled selection. Omit for uncontrolled (the hook keeps its own set).
    * @default undefined
    */
@@ -1774,6 +1780,7 @@ export interface UseRowSelectionResult {
  */
 export function useRowSelection({
   rowIds,
+  selectableIds,
   selectedIds,
   onSelectionChange,
 }: UseRowSelectionOptions): UseRowSelectionResult {
@@ -1797,18 +1804,20 @@ export function useRowSelection({
     let some = false;
     for (const id of rowIds) {
       if (selected.has(id)) some = true;
-      else all = false;
+      else if (!selectableIds || selectableIds.has(id)) all = false;
       if (some && !all) break;
     }
-    return { allSelected: all, someSelected: some };
-  }, [rowIds, selected]);
+    return { allSelected: all && some, someSelected: some };
+  }, [rowIds, selectableIds, selected]);
 
   const toggleAll = React.useCallback(() => {
     const next = new Set(selected);
     if (allSelected) for (const id of rowIds) next.delete(id);
-    else for (const id of rowIds) next.add(id);
+    else
+      for (const id of rowIds)
+        if (!selectableIds || selectableIds.has(id)) next.add(id);
     commit(next);
-  }, [allSelected, rowIds, selected, commit]);
+  }, [allSelected, rowIds, selectableIds, selected, commit]);
 
   const toggleRow = React.useCallback(
     (id: string) => {

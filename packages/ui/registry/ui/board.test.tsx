@@ -2,6 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { Board, BoardLane, type BoardColumn, type BoardProps } from "./board";
 import { BoardCard } from "./board-card";
 import { useTruncationFocusable } from "./truncated-text";
@@ -107,8 +108,8 @@ function announcement(): string {
     .join(" ");
 }
 
-/** A desktop-width board: the lane headers carry their titles and counts (a phone's lane strip
- * names the lanes instead). The browser lane's default viewport is a phone's. */
+/** A desktop-width board: its lanes stand side by side. The browser lane's default viewport is a
+ * phone's, where they are swiped past. */
 async function onDesktop() {
   await page.viewport(1280, 800);
   onTestFinished(() => page.viewport(414, 896));
@@ -705,4 +706,36 @@ test("on a phone every lane keeps its name, count and controls in its own header
     ).toBeTruthy();
     expect(head.querySelector("button")).not.toBeNull();
   }
+});
+
+test("a phone's dots follow the lanes as they expand, collapse and finish loading", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const board = (loading: boolean) => (
+    <Controlled
+      collapsible
+      loading={loading}
+      loadingLanes={4}
+      initial={makeColumns()
+        .slice(0, 2)
+        .map((column) => ({ ...column, defaultCollapsed: true }))}
+    />
+  );
+  const screen = await render(board(true));
+  const dots = () =>
+    document.querySelectorAll("[data-slot=board-dots] > *").length;
+  await expect.poll(dots).toBe(4);
+  // Two collapsed lanes fit: nothing to swipe past.
+  await screen.rerender(board(false));
+  await expect.poll(dots).toBe(0);
+  const lanes = () =>
+    document.querySelectorAll<HTMLElement>(
+      "[data-slot=board-column-collapsed]",
+    );
+  lanes()[0]!.click();
+  await expect.poll(() => lanes().length).toBe(1);
+  lanes()[0]!.click();
+  await expect.poll(dots).toBe(2);
 });

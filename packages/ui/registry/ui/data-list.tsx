@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-c8aNyjP0aAnlG1m7O03foj7emCjhpWu8H6sxkK+lOMo=
+// @vegastack data-list@0.188.0 sha256-KoXQcvZYyPtdg3oK5yENWzE2yNUX20zBxVo//xoHKEc=
 
 "use client";
 
@@ -401,8 +401,9 @@ export interface DataListProps<T> extends Omit<
   selectionPlacement?: "column" | "lead";
   /**
    * Show every row's box before anything is ticked: a "Select tasks" item in the list's menu. A
-   * tap on a row then ticks it, on touch. Escape, and clearing the selection, ask to leave it
-   * through `onSelectingChange`.
+   * tap on a row then ticks it, on touch. Turning it on from outside the list moves focus to the
+   * first box in view, unless the person is typing in a field, so Space and Escape work at once.
+   * Escape, and clearing the selection, ask to leave it through `onSelectingChange`.
    * @default false
    */
   selecting?: boolean;
@@ -413,7 +414,7 @@ export interface DataListProps<T> extends Omit<
   onSelectingChange?: (selecting: boolean) => void;
   /**
    * Whether a row can be selected. A row that can't shows no box, and Select all, a range and ⌘A
-   * step over it.
+   * step over it. One already selected when this turns false keeps its box until it is cleared.
    * @default () => true
    */
   canSelectRow?: (row: T) => boolean;
@@ -1563,6 +1564,13 @@ const PHONE_BOXES_CLASS =
 const PHONE_BOXES_EDGE_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+:is(td,th)]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
 
+/** A row's own box, in the list and on a card. */
+const ROW_BOXES =
+  ':is([data-slot="data-table-selection-cell"], [data-slot="data-list-lead"], [data-slot="data-list-card-select"]) [role="checkbox"]';
+/** Where focus is never taken from: the person is typing, or choosing, there. */
+const TYPING =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
 /** The box column's cell on a row that can't be selected: the column's width, no box. */
 function NoBoxCell() {
   return (
@@ -2437,12 +2445,31 @@ export function DataList<T>({
     toggleRow,
     setSelected,
   } = useRowSelection({
-    rowIds: selectableIds,
+    rowIds,
+    selectableIds: canSelectRow ? canSelectIds : undefined,
     selectedIds,
     onSelectionChange,
   });
   // Every row shows its box: something is ticked, or the host asked for it.
   const picking = selectable && (selected.size > 0 || selectingProp);
+  // A row that stops being selectable while it is ticked keeps its box, so it can be cleared.
+  const isSelectable = (id: string) => canSelectIds.has(id) || selected.has(id);
+  const noneSelectable = selectableIds.length === 0 && !allSelected;
+
+  // Selecting begun outside the list (a menu, a button) brings the keyboard in, where Space and
+  // Escape are heard. The page never scrolls for it.
+  const wasSelecting = React.useRef(selectingProp);
+  React.useEffect(() => {
+    const started = selectingProp && !wasSelecting.current;
+    wasSelecting.current = selectingProp;
+    const root = rootRef.current;
+    const from = document.activeElement;
+    if (!started || !root || root.contains(from) || from?.matches(TYPING))
+      return;
+    const boxes = [...root.querySelectorAll<HTMLElement>(ROW_BOXES)];
+    const inView = boxes.find((box) => box.getBoundingClientRect().top >= 0);
+    (inView ?? boxes[0])?.focus({ preventScroll: true });
+  }, [selectingProp]);
 
   // One cell's content: `column.render` invoked as a plain function (see its
   // JSDoc), or the raw `row[key]`. Shared by a column's own cell and by the
@@ -3240,8 +3267,14 @@ export function DataList<T>({
       shiftHeld.current = event.shiftKey;
     },
   };
-  const isSelectable = (id: string) => !canSelectRow || canSelectIds.has(id);
   const toggleFromCheckbox = (id: string) => {
+    // This tick is the row's last: its box goes with it, so focus passes to the row's own link.
+    if (!canSelectIds.has(id))
+      rowElement(id)
+        ?.querySelector<HTMLElement>(
+          '[data-slot="data-list-row-link"], [data-slot="data-list-row-action"], [data-slot="media-card-link"]',
+        )
+        ?.focus();
     const range = shiftHeld.current;
     shiftHeld.current = false;
     const anchor = anchorId.current;
@@ -3259,9 +3292,8 @@ export function DataList<T>({
       Math.max(from, to) + 1,
     );
     for (const rangeId of between) {
-      if (!isSelectable(rangeId)) continue;
-      if (on) next.add(rangeId);
-      else next.delete(rangeId);
+      if (!on) next.delete(rangeId);
+      else if (canSelectIds.has(rangeId)) next.add(rangeId);
     }
     setSelected(next);
   };
@@ -3495,7 +3527,7 @@ export function DataList<T>({
                   checked={allSelected}
                   indeterminate={indeterminate}
                   onToggle={toggleAll}
-                  disabled={loading || selectableIds.length === 0}
+                  disabled={loading || noneSelectable}
                 />
               )}
               {visibleColumns.map((col, colIdx) => (
@@ -3515,7 +3547,7 @@ export function DataList<T>({
                         checked={allSelected}
                         indeterminate={indeterminate}
                         onCheckedChange={toggleAll}
-                        disabled={loading || selectableIds.length === 0}
+                        disabled={loading || noneSelectable}
                         aria-label="Select all rows"
                         className={cn(
                           "inline-flex align-middle",

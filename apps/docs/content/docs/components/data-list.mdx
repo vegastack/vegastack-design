@@ -128,12 +128,15 @@ anything is ticked, when Select all joins the first header. The boxes are always
 and a screen reader. On touch, a long press starts it, as everywhere.
 
 - **From a menu.** `selecting` shows every box with nothing ticked yet: "Select tasks" in the list's ⋯.
-  Escape and clearing the selection call `onSelectingChange(false)`. Offer the way out where you
-  offered the way in.
+  Focus moves to the first box in view, unless the person is typing in a field, so
+  <kbd>Space</kbd> and <kbd>Esc</kbd> work at once. Escape and clearing the
+  selection call `onSelectingChange(false)`. Offer the way out where you offered
+  the way in.
 - **A lead that is a control** (a status you press to change) keeps its place under the pointer, so
   give that list `selecting`.
 - **Rows that can't be selected.** `canSelectRow` leaves a row without a box, and Select all, a range
-  and ⌘A step over it.
+  and ⌘A step over it. A row already ticked when it stops being selectable keeps its box until it is
+  cleared.
 
 Without a `leading` or `thumbnail` on the first column the boxes keep their own column.
 
@@ -833,8 +836,9 @@ same for one lane.
   file="components/preview/data-list.tsx"
 />
 
-**On a phone** (below 768px) the board shows one lane at a time at full width: swipe between
-lanes, or tap one in the lane strip above, which shows each lane's count. Hold a card for a
+**On a phone** (below 768px) a lane fills most of the width with the next one's edge in sight: swipe
+between lanes. Each keeps its own header, with its name and count, and dots under the board show which
+one it stands on. Hold a card for a
 quarter of a second to pick it up (a swipe still scrolls), and drag it to the screen's edge to
 turn to the next lane; the card's ⋯ menu is the one-tap path. The grid drops to one column and
 the list keeps its merged columns.

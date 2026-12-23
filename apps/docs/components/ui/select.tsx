@@ -1,4 +1,4 @@
-// @vegastack select@0.188.0 sha256-IHhlJVocgb+ZcdKVHzgZFwaXX/b0oOoKq26IlTHY1xM=
+// @vegastack select@0.188.0 sha256-ecBDJYxXKNZFz/IoIz7PC2LeNc4uF5Pm8EQwLQ4Als4=
 
 "use client";
 
@@ -264,7 +264,10 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   );
 }
 
-/** Words beside an icon take a box of their own, so they can end in "…" (a flex box's bare text can't). */
+/**
+ * Words beside an icon take a box of their own, so they can end in "…" (a flex box's bare text can't).
+ * Text written in pieces (`{count} selected`) is one run of words, so it takes one box.
+ */
 function valueFace(face: React.ReactNode): React.ReactNode {
   if (
     React.isValidElement<{ children?: React.ReactNode }>(face) &&
@@ -272,9 +275,16 @@ function valueFace(face: React.ReactNode): React.ReactNode {
   )
     return valueFace(face.props.children);
   if (!Array.isArray(face)) return face;
-  return React.Children.map(face, (part) =>
-    typeof part === "string" || typeof part === "number" ? (
-      <span data-slot="select-value-text" className="min-w-0">
+  const parts: React.ReactNode[] = [];
+  for (const part of React.Children.toArray(face)) {
+    const last = parts.length - 1;
+    if (typeof part !== "string" && typeof part !== "number") parts.push(part);
+    else if (typeof parts[last] === "string") parts[last] += String(part);
+    else parts.push(String(part));
+  }
+  return parts.map((part, index) =>
+    typeof part === "string" ? (
+      <span key={index} data-slot="select-value-text" className="min-w-0">
         {part}
       </span>
     ) : (
