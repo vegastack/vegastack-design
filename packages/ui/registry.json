@@ -14337,7 +14337,8 @@
         "@vegastack/dialog",
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/use-modal-inert"
       ],
       "files": [
         {

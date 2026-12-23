@@ -1,6 +1,13 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
@@ -9,6 +16,7 @@ import {
   AlertDialogTitle,
 } from "./alert-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
+import { DeckPresenter } from "./deck-preview";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
 import { Drawer, DrawerContent, DrawerTitle } from "./drawer";
 import { FormDialog } from "./responsive-dialog";
@@ -116,6 +124,45 @@ for (const [name, Part] of Object.entries(parts)) {
     expect(run).toHaveBeenCalledOnce();
   });
 }
+
+test("DeckPresenter: no key or press turns a slide while it closes", async () => {
+  // Windowed: a real full screen belongs to the whole browser, not to this test.
+  const ask = vi
+    .spyOn(Element.prototype, "requestFullscreen")
+    .mockResolvedValue();
+  onTestFinished(() => ask.mockRestore());
+  const turned = vi.fn();
+  function Host() {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <DeckPresenter
+        slides={[{ title: "One" }, { title: "Two" }, { title: "Three" }]}
+        name="deck.pptx"
+        open={open}
+        onOpenChange={setOpen}
+        onSlideChange={turned}
+      />
+    );
+  }
+  await render(<Host />);
+  const next = page.getByRole("button", { name: "Next slide" }).element();
+  // The keys are the presentation's once it has the focus.
+  await expect
+    .poll(() =>
+      next.closest('[role="dialog"]')?.contains(document.activeElement),
+    )
+    .toBe(true);
+  await userEvent.keyboard("{ArrowRight}");
+  expect(turned).toHaveBeenCalledOnce();
+  await userEvent.keyboard("{Escape}");
+  await closing();
+  await pressAll(next as HTMLElement);
+  await userEvent.keyboard("{ArrowRight}");
+  popup()!
+    .querySelector<HTMLElement>('[data-slot="deck-presenter-stage"]')!
+    .click();
+  expect(turned).toHaveBeenCalledOnce();
+});
 
 test("a chord passes while it closes, and Ctrl+Enter still submits nothing", async () => {
   const keys: string[] = [];

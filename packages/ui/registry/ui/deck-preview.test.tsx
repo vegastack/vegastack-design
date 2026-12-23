@@ -1,8 +1,17 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { DeckPresenter, DeckSlideFace, type DeckSlide } from "./deck-preview";
+
+// Present asks for a real full screen, which belongs to the browser's window: left on, the next test
+// file can't size its page. Here it only has to be asked for.
+beforeEach(() => {
+  const ask = vi
+    .spyOn(Element.prototype, "requestFullscreen")
+    .mockResolvedValue();
+  onTestFinished(() => ask.mockRestore());
+});
 
 const SLIDES: DeckSlide[] = [
   { title: "Cover", lines: ["Subtitle"] },

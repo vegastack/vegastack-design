@@ -73552,7 +73552,10 @@
       "invariants": [
         "Present: →, ↓, Page Down, Space and Enter go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends, and focus returns to what started it"
       ],
-      "testFiles": ["packages/ui/registry/ui/deck-preview.test.tsx"]
+      "testFiles": [
+        "packages/ui/registry/ui/deck-preview.test.tsx",
+        "packages/ui/registry/ui/closing-dialogs.test.tsx"
+      ]
     },
     {
       "registryType": "registry:ui",
