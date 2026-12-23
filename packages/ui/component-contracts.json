@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 960,
-    "components": 347,
+    "totalRegistryItems": 961,
+    "components": 348,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -25,7 +25,7 @@
     "Forms/editing": 66,
     "Navigation/layout": 30,
     "Overlays": 31,
-    "Data display": 103,
+    "Data display": 104,
     "Content/marketing": 19,
     "Shared internals": 7,
     "AI/chat": 64,
@@ -228,6 +228,7 @@
       "heatmap",
       "chart-view",
       "chart-card",
+      "level-meter",
       "meter",
       "funnel-chart",
       "stack-bar",
@@ -3979,6 +3980,11 @@
             "name": "layout",
             "values": ["inline", "banner"],
             "evidence": "packages/ui/registry/ui/alert.tsx: cva layout"
+          },
+          {
+            "name": "placement",
+            "values": ["auto", "end"],
+            "evidence": "packages/ui/registry/ui/alert.tsx: AlertAction placement prop"
           }
         ]
       },
@@ -4082,6 +4088,10 @@
             {
               "name": "data-accent",
               "values": ["black"]
+            },
+            {
+              "name": "data-placement",
+              "values": []
             },
             {
               "name": "data-slot",
@@ -6974,7 +6984,7 @@
       },
       "registryType": "registry:ui",
       "title": "Board",
-      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, plain lanes with an optional total, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
+      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, plain lanes with an optional total, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and on a phone 272px lanes that swipe sideways with a dot for each.",
       "status": "stable",
       "since": "0.4.0",
       "family": "layout",
@@ -7114,7 +7124,7 @@
           "text-truncation-and-flex-shrink",
           "viewport-breakpoint"
         ],
-        "rationale": "Full-height lanes fill the viewport below the board (height=fill) with cards scrolling inside each lane; lanes share the width, 320px down to 212px, then scroll sideways with a hidden scrollbar; below 768px one full-width lane shows at a time with scroll snap and a lane strip."
+        "rationale": "Full-height lanes fill the viewport below the board (height=fill) with cards scrolling inside each lane; lanes share the width, 320px down to 212px, then scroll sideways with a hidden scrollbar; below 768px lanes are 272px with their own headers, scroll snap and a dot for each lane."
       },
       "motion": {
         "status": "observed",
@@ -7153,7 +7163,7 @@
         "Moves are optimistic; a rejection snaps the card and counts back and announces it",
         "Permissions hold: readOnly and canMoveItem block moves, a revoked lift cancels, a pointer drop rechecks",
         "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard",
-        "On a phone one lane tab is always current, the leading lane’s own included"
+        "On a phone every lane keeps its name, count and controls in its own header"
       ],
       "testFiles": ["packages/ui/registry/ui/board.test.tsx"],
       "coverage": {
@@ -7282,13 +7292,10 @@
                 "board-column-skeleton-lane",
                 "board-column-title",
                 "board-column-total",
+                "board-dots",
                 "board-drag-overlay",
                 "board-hidden-column",
                 "board-hidden-columns",
-                "board-lane-tab-hidden",
-                "board-lane-tab-icon",
-                "board-lane-tab-leading",
-                "board-lane-tabs",
                 "board-leading",
                 "board-scroller",
                 "board-trailing"
@@ -7296,11 +7303,7 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
-            },
-            {
-              "name": "data-tabbed",
-              "values": [""]
+              "values": ["", "flat"]
             }
           ],
           "cssVariables": [
@@ -7556,7 +7559,7 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["flat"]
             },
             {
               "name": "data-weight",
@@ -7573,7 +7576,7 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["flat"]
             }
           ],
           "cssVariables": []
@@ -9214,6 +9217,11 @@
               "link"
             ],
             "evidence": "packages/ui/registry/ui/button.tsx: cva variant"
+          },
+          {
+            "name": "press",
+            "values": ["shrink", "none"],
+            "evidence": "packages/ui/registry/ui/button.tsx: cva press"
           }
         ]
       },
@@ -20854,7 +20862,9 @@
             "drop-over",
             "drop-invalid",
             "grid-selected",
-            "grid-dense"
+            "grid-dense",
+            "selecting",
+            "quiet-groups"
           ],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
@@ -20925,7 +20935,9 @@
         "Row activation fires exactly once and never from checkboxes, nested controls or the row menu",
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
         "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
-        "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown"
+        "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown",
+        "Boxes in the rows' lead are named and reachable by keyboard before anything is selected, and a lead that is a control stays usable until selecting starts",
+        "A row that can't be selected is never selected: not by Select all, a range, Cmd/Ctrl+A or Space; quiet groups keep every row"
       ],
       "testFiles": ["packages/ui/registry/ui/data-list.test.tsx"],
       "coverage": {
@@ -21019,7 +21031,8 @@
                 "data-list-sort-hint",
                 "data-list-status",
                 "data-list-thumbnail-cell",
-                "data-list-toolbar"
+                "data-list-toolbar",
+                "data-table-select-all"
               ]
             },
             {
@@ -24548,6 +24561,7 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/file-tile",
         "@vegastack/input-group",
         "@vegastack/item",
         "@vegastack/section-header",
@@ -28165,7 +28179,7 @@
       "responsive": {
         "status": "observed",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "One line, truncating within its cell; overflow becomes +N. FieldProperty stacks the value full width under its label below 40rem (max-sm)."
+        "rationale": "One line, truncating within its cell; overflow becomes +N. FieldProperty keeps its label and value on one line at every width; only long text being written below 40rem takes the full width under its label."
       },
       "motion": {
         "status": "not-applicable",
@@ -31540,6 +31554,111 @@
             {
               "name": "data-state",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "level-meter",
+      "phone": "n/a",
+      "copy": {},
+      "registryType": "registry:ui",
+      "title": "Level Meter",
+      "summary": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
+      "status": "stable",
+      "since": "0.189.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/level-meter.tsx"],
+      "publicSymbols": [
+        {
+          "name": "LevelMeter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/level-meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LevelMeterProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/level-meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; the level and the number of bars come from props."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Follows its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "silent", "full"],
+          "evidence": "packages/ui/registry/ui/level-meter.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["role-meter"],
+          "evidence": "packages/ui/registry/ui/level-meter.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/level-meter.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [],
+        "rationale": "A fixed inline size: 4px bars 2px apart, 12px tall."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "A bar only changes colour; packages/design-tokens/src/base.css removes the transition.",
+          "evidence": "packages/design-tokens/src/base.css#prefers-reduced-motion"
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/level-meter",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "level-meter",
+      "dataAttributes": {
+        "LevelMeter": {
+          "attributes": [
+            {
+              "name": "data-lit",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["level-meter"]
             }
           ],
           "cssVariables": []
@@ -38478,7 +38597,7 @@
       },
       "registryType": "registry:ui",
       "title": "Recording Icon",
-      "summary": "A meeting's icon by its speakers — one person, a group — or the loading spinner while it records or is processed; plus the recording controls' words and glyphs.",
+      "summary": "A meeting's icon by its speakers — one person, a group — or the loading spinner while it records or is processed; plus the recording controls' words and glyphs, and RecordingDot, the dot before a running recording's time.",
       "status": "stable",
       "since": "0.126.0",
       "family": "data-display",
@@ -38612,6 +38731,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RecordingDot",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordingDotProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordingDotState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -38703,6 +38849,19 @@
             {
               "name": "data-slot",
               "values": ["recording-action-icon"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordingDot": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["recording-dot"]
+            },
+            {
+              "name": "data-state",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -64233,9 +64392,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no variant dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["inline", "stacked"],
+            "evidence": "packages/ui/registry/ui/toggle-group.tsx: ToggleGroup layout prop"
+          }
+        ]
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -64299,6 +64463,10 @@
       "dataAttributes": {
         "ToggleGroup": {
           "attributes": [
+            {
+              "name": "data-layout",
+              "values": []
+            },
             {
               "name": "data-orientation",
               "values": []
@@ -78074,7 +78242,6 @@
         "@vegastack/place-icon",
         "@vegastack/project-ring",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],

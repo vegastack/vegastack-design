@@ -1,4 +1,4 @@
-// @vegastack alert@0.188.0 sha256-hi5CfHacjxoKoLGAyqgJ0X2yH/O+3YXMESmuQR9wKbY=
+// @vegastack alert@0.188.0 sha256-8mI0lXwVkfCL6M1FsVXa5GKcACtKWfEeosgHOs0PYb8=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -22,18 +22,18 @@ const alertVariants = cva(
     variants: {
       variant: {
         default:
-          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] [--alert-text:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
         destructive:
-          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
         success:
-          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-text:var(--foreground)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
         warning:
-          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
-        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
+        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
         // An agent speaking: the neutral ground and ink; its one presence mark is the face's presence
         // ring (COL-32, R14). Never a tinted glyph, never presence-coloured text.
         agent:
-          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] *:[svg]:rounded-full *:[svg]:outline-1 *:[svg]:outline-offset-1 *:[svg]:outline-presence dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] [--alert-text:var(--muted-foreground)] *:[svg]:rounded-full *:[svg]:outline-1 *:[svg]:outline-offset-1 *:[svg]:outline-presence dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
       },
       layout: {
         // In the reading flow: a block corner.
@@ -98,7 +98,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "col-start-2 col-end-4 text-sm text-pretty text-muted-foreground group-has-data-[slot=alert-title]/alert:mt-0.5 @2xl/alert:group-data-[layout=banner]/alert:col-start-3 @2xl/alert:group-data-[layout=banner]/alert:row-start-1 @2xl/alert:group-data-[layout=banner]/alert:mt-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "col-start-2 col-end-4 text-sm text-pretty text-(--alert-text) group-has-data-[slot=alert-title]/alert:mt-0.5 @2xl/alert:group-data-[layout=banner]/alert:col-start-3 @2xl/alert:group-data-[layout=banner]/alert:row-start-1 @2xl/alert:group-data-[layout=banner]/alert:mt-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className,
       )}
       {...props}
@@ -106,19 +106,39 @@ function AlertDescription({
   );
 }
 
-function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
+function AlertAction({
+  className,
+  placement = "auto",
+  ...props
+}: React.ComponentProps<"div"> & {
+  /**
+   * Where the actions stand. `auto` puts them under the text in a narrow alert and at the end of
+   * the first line once it has room. `end` keeps them on the first line at every width: one short
+   * action in a small window.
+   * @default "auto"
+   */
+  placement?: "auto" | "end";
+}) {
   return (
     <div
       data-slot="alert-action"
+      data-placement={placement}
       // A filled button on a status ground is ink, whatever the page's accent (COL-27).
       data-accent="black"
       className={cn(
-        // Narrow: a row under the text, the first ghost label on the text column.
         // LAY-34 (DS-2.31): actions 8px apart, so the app never restates the gap.
-        "col-start-2 col-end-4 mt-2 -ms-2.5 flex flex-wrap items-center gap-2",
-        // Wide: its own column, centred on the first text line (a 32px button on a 20px line, its
-        // 14px label on the text's baseline).
-        "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:-mt-1.5 @md/alert:-mb-1.5 @md/alert:ms-4 @md/alert:flex-nowrap",
+        "flex items-center gap-2",
+        placement === "end"
+          ? // Its own column on the first text line: as tall as the line, so a button of any height
+            // centres on it.
+            "col-start-4 col-end-5 row-span-2 row-start-1 ms-4 h-5"
+          : [
+              // Narrow: a row under the text. A ghost first button hangs by its padding, so its label
+              // starts on the text's edge; one with a box of its own puts that box there.
+              "col-start-2 col-end-4 mt-2 -ms-2.5 flex-wrap @max-md/alert:has-[>:is([data-variant=default],[data-variant=outline],[data-variant=secondary],[data-variant=destructive],[data-variant=inline]):first-child]:ms-0",
+              // Wide: the same place as `end`.
+              "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:mt-0 @md/alert:ms-4 @md/alert:h-5 @md/alert:flex-nowrap",
+            ],
         className,
       )}
       {...props}

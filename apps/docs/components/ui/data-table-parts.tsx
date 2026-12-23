@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.188.0 sha256-VAVNZUfLqJn/vF1FmobSxejTAqFXxPwcjmfEUrLXaLw=
+// @vegastack data-table-parts@0.188.0 sha256-8oBsND1MYcevnALS+ZABp5keu+WMaC2Z28U4y1AKYxk=
 
 "use client";
 
@@ -887,6 +887,12 @@ export interface SortableHeadProps extends Omit<
    * @default false
    */
   fill?: boolean;
+  /**
+   * A control before the header's label: a list's Select all, when its boxes stand in the rows'
+   * lead.
+   * @default undefined
+   */
+  before?: React.ReactNode;
 }
 
 /**
@@ -930,6 +936,7 @@ export function SortableHead({
   order,
   onSort,
   fill = false,
+  before,
   className,
   ...props
 }: SortableHeadProps) {
@@ -958,6 +965,7 @@ export function SortableHead({
       )}
       {...props}
     >
+      {before}
       {sortable ? (
         <SortHeaderButton
           direction={direction}

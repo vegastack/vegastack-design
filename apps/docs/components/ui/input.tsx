@@ -1,4 +1,4 @@
-// @vegastack input@0.188.0 sha256-Fz2RtQzoMW/6qGSbZ3aojTrOrI66PPyQASOWD2l36pQ=
+// @vegastack input@0.188.0 sha256-12oN2ddQdQAlvOAG53zXXxPjKG29XamQf5gs5TNH7eU=
 
 "use client";
 
@@ -33,7 +33,7 @@ const inputVariants = cva(
       },
       size: {
         sm: "h-7 px-2 py-0.5 text-sm",
-        default: "h-8 px-2.5 py-1 text-base md:text-sm",
+        default: "h-8 px-2.5 py-1 text-sm",
         lg: "h-auto py-1 font-heading text-xl font-semibold md:text-xl",
       },
       /**

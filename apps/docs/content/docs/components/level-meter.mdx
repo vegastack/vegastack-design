@@ -1,0 +1,64 @@
+---
+title: Level Meter
+description: "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard."
+audience: public
+registry: level-meter
+status: stable
+since: 0.189.0
+a11y: role=meter, named by its label
+preview: levelMeter
+---
+
+## Install
+
+<InstallSteps name="level-meter" />
+
+## Usage
+
+```tsx
+import { LevelMeter } from "@/components/ui/level-meter";
+
+<LevelMeter level={mic.level} label="Your microphone level" />;
+```
+
+`level` is 0 to 1, as the host measures it; pass 0 while paused. It captures no sound itself. Beside
+a running time it goes last, after [`RecordingDot`](/docs/components/recording-icon) and `Duration`.
+
+<ComponentPreview name="levelMeter" file="components/preview/level-meter.tsx" />
+
+## Anatomy
+
+<Anatomy name="level-meter" />
+
+## Examples
+
+### More bars
+
+Five bars by default. `segments` sets another number and `className` another height.
+
+<ComponentPreview
+  name="levelMeterLevels"
+  file="components/preview/level-meter.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/level-meter.tsx"
+  name="LevelMeterProps"
+/>
+
+## Accessibility
+
+- It is `role="meter"` from 0 to 100, named by `label`. It is not a live region, so a screen reader
+  reads it when asked and never while the sound moves.
+- Silence is not said by the bars alone: when no sound arrives, write it beside them.
+
+<StatesTested name="level-meter" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it for sound arriving now."
+  dont="Use it for an allowance, which is Meter, or for a recorded sound."
+/>

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "3d21e6d63ed8e03e57436cb1d4d7af466fa16207cc2c73cd5aa53d341e0c8ec1",
+  "contractSha256": "011c6c78a9f1630a9d47a4047d914e670037ffc06b7723b444029a2370a94c90",
   "expectedCounts": {
-    "totalRegistryItems": 960,
-    "components": 347,
+    "totalRegistryItems": 961,
+    "components": 348,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -1380,6 +1380,17 @@
         "packages/ui/registry/ui/chart-card.tsx"
       ],
       "docsSlug": "/docs/components/chart-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "level-meter",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/level-meter.tsx"
+      ],
+      "docsSlug": "/docs/components/level-meter",
       "contractStatus": "reconciled"
     },
     {

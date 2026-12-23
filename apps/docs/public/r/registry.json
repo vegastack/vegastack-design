@@ -195,7 +195,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.188.0",
-        "integrity": "sha256-hi5CfHacjxoKoLGAyqgJ0X2yH/O+3YXMESmuQR9wKbY="
+        "integrity": "sha256-8mI0lXwVkfCL6M1FsVXa5GKcACtKWfEeosgHOs0PYb8="
       }
     },
     {
@@ -301,7 +301,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.188.0",
-        "integrity": "sha256-bOvgXtO8eeJqK7neIOwmQkhvbANK5k6wfNqHkeN3R/8="
+        "integrity": "sha256-fhev3wyLL0zCHek4YWP0rYZSu5apLhmuajvarY/jQcw="
       }
     },
     {
@@ -329,7 +329,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.188.0",
-        "integrity": "sha256-+vq5bpR7ZghYlbsl06k1vfgkkdUFfVM8qh81NtI+rx8="
+        "integrity": "sha256-WQ3z/Qflais0qbCJBdUFPQI8FdGkw6hUiFMHbFpUeWU="
       }
     },
     {
@@ -420,6 +420,7 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/file-tile",
         "@vegastack/input-group",
         "@vegastack/item",
         "@vegastack/section-header",
@@ -457,7 +458,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.188.0",
-        "integrity": "sha256-n/roeoVNdze40ETMHsWDirbNnUuTByihB70ApgVTVtk="
+        "integrity": "sha256-q8wSM5qgo8qG6b8wn9MZPlM6nkOW3GW4j6xjl3ioS7M="
       }
     },
     {
@@ -1410,7 +1411,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.188.0",
-        "integrity": "sha256-occu0gtxWZzyWCdSGM5nwEsDZ645dSnspapWxOXqjMA="
+        "integrity": "sha256-17CsoKD0Wur+acYvVG/iU6HL6j4wBBftsx1Vn/2Yz0s="
       }
     },
     {
@@ -1450,7 +1451,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.188.0",
-        "integrity": "sha256-Xf8Hd3YzNy11JRnf9xvQE3aMUucY8FOacnaCSVpWWG4="
+        "integrity": "sha256-rPGgT7RFaypKqBI7bxrVrowEwtuZpIYLiyCHjo/k2e0="
       }
     },
     {
@@ -1715,7 +1716,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.188.0",
-        "integrity": "sha256-z3mqxNQ0Q/cHPERqwPIdQXerOpYcDc+AxipnwzFDc14="
+        "integrity": "sha256-RaBgxgSDFZlnpOwxdnmDFX/MPL+swimztPnB5fA7abY="
       }
     },
     {
@@ -1807,7 +1808,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.188.0",
-        "integrity": "sha256-NSnBdg+Zo5Dafjkc1yvIbKxNShQWqkO08XkmBBoYZC4="
+        "integrity": "sha256-d2Vt2SOdcA9ZeOFd+f5pqEelVZjiGUNbLPX/A6/O06Q="
       }
     },
     {
@@ -2489,7 +2490,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-izt06Dz5Y62hFPEqo97YDXxZPRUW/2Z72QNVISQ5b4k="
+        "integrity": "sha256-c8aNyjP0aAnlG1m7O03foj7emCjhpWu8H6sxkK+lOMo="
       }
     },
     {
@@ -2901,7 +2902,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.188.0",
-        "integrity": "sha256-C16/TUE0tVzkpkX28dIYo3ICszCKfgs+1URLp63+xq0="
+        "integrity": "sha256-OTOolFcpb8tEC+NXm/1xS/JFMErsO11cF8cpUiGc6Ok="
       }
     },
     {
@@ -2946,7 +2947,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.188.0",
-        "integrity": "sha256-VAVNZUfLqJn/vF1FmobSxejTAqFXxPwcjmfEUrLXaLw="
+        "integrity": "sha256-8oBsND1MYcevnALS+ZABp5keu+WMaC2Z28U4y1AKYxk="
       }
     },
     {
@@ -4240,7 +4241,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.188.0",
-        "integrity": "sha256-JUSV0eReYNfhNr84H+F82hkuwFmdQWNa/EwlzGwk8Ag="
+        "integrity": "sha256-Z5CURqonyTc1kw+GQfbaGOUyR9ZJXtpW8VsxlrNwTl0="
       }
     },
     {
@@ -17858,7 +17859,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.188.0",
-        "integrity": "sha256-Fz2RtQzoMW/6qGSbZ3aojTrOrI66PPyQASOWD2l36pQ="
+        "integrity": "sha256-12oN2ddQdQAlvOAG53zXXxPjKG29XamQf5gs5TNH7eU="
       }
     },
     {
@@ -20179,7 +20180,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.188.0",
-        "integrity": "sha256-HPu3z3xuB97oD3P+sMV+uDa/GT32kpcD4ZuQLJiHDQU="
+        "integrity": "sha256-IHhlJVocgb+ZcdKVHzgZFwaXX/b0oOoKq26IlTHY1xM="
       }
     },
     {
@@ -20915,6 +20916,33 @@
       }
     },
     {
+      "name": "level-meter",
+      "type": "registry:ui",
+      "title": "Level Meter",
+      "description": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/level-meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/level-meter.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.188.0",
+        "whenToUse": "A live sound level: the microphone while recording, a call's sound, a device test.",
+        "whenNotToUse": "An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform).",
+        "integrity": "sha256-rZIrfroXHBQIQXQIcyt708T7E9l1TtssDanAHyzkGEg="
+      }
+    },
+    {
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
@@ -21188,7 +21216,7 @@
         "whenToUse": "Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control.",
         "whenNotToUse": "Voice input (the microphone) or a generic loading state (Spinner).",
         "version": "0.188.0",
-        "integrity": "sha256-mak1uyfebAdOqwPhEnl7j/H0q1q3BDl7+bz6a9LRjnQ="
+        "integrity": "sha256-qAQJdVNqak2SRbs9j9uyGi5r4jb5WPY6onKz0YPiq5Q="
       }
     },
     {
@@ -21569,7 +21597,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.188.0",
-        "integrity": "sha256-RwWdV7irzQ42UD8s7hERRPw3DoRsNUrZhipGbDzt4gg="
+        "integrity": "sha256-SQwhmcKl52Cgqc0QmajzIsWPv6DlC+MwDWYtGsIWWRw="
       }
     },
     {
@@ -21688,7 +21716,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.188.0",
-        "integrity": "sha256-C+Loiy0K3n6QqkjF5JahQkAFC03YhV2kOBm+gLAzE5I="
+        "integrity": "sha256-0AJdCIgmYhGk1xM39uNcwVBRGkQNGOv0xyr4l0y2lbU="
       }
     },
     {
@@ -21784,7 +21812,7 @@
         "whenToUse": "An immediate view or scope switch over the same content (Mine | Team, Grid | List) — pass deselectable={false} so one item always stays pressed — or related toggle buttons such as formatting; wrap lets a long option set fall onto rows on a narrow screen.",
         "whenNotToUse": "A form value (RadioGroup), swapping page regions (Tabs), moving between URLs (links), or a single on/off control (Toggle/Switch).",
         "version": "0.188.0",
-        "integrity": "sha256-hHUN8fxnNeAAs78KgsXIcyyCA7qNwpJ43DO/u8ZTLs8="
+        "integrity": "sha256-U0yJZVzH5ppqvd1qY0EsQFFK5z7tgYa+OOHWTZmMU9o="
       }
     },
     {
@@ -29586,7 +29614,6 @@
         "@vegastack/place-icon",
         "@vegastack/project-ring",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],
@@ -29601,7 +29628,7 @@
         "whenToUse": "The Spaces page and any grid of spaces to open or join.",
         "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
         "version": "0.188.0",
-        "integrity": "sha256-T4tSzlFQ8NJV7TQXlK1X1tFydla+8rPjpNE1n/xGrmI="
+        "integrity": "sha256-G6ZY8UgisqRv5h3v6pSANl7LViEjFPDxe3ZwupBeOYE="
       }
     },
     {

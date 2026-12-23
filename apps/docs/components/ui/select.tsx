@@ -1,4 +1,4 @@
-// @vegastack select@0.188.0 sha256-HPu3z3xuB97oD3P+sMV+uDa/GT32kpcD4ZuQLJiHDQU=
+// @vegastack select@0.188.0 sha256-IHhlJVocgb+ZcdKVHzgZFwaXX/b0oOoKq26IlTHY1xM=
 
 "use client";
 
@@ -232,7 +232,7 @@ function Select(
 // `ghost` is the inline tier — content width, no border at rest and the border on hover; focus
 // and an open popup never change it (FOC-14). A variant, so a consumer width or border class still wins.
 const selectTriggerVariants = cva(
-  "flex items-center justify-between gap-1.5 rounded-control border border-border bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 state-layer dark:bg-input/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "flex items-center justify-between gap-1.5 rounded-control border border-border bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 state-layer dark:bg-input/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -244,7 +244,10 @@ const selectTriggerVariants = cva(
       // height, and a long unbroken word breaks rather than overflow.
       wrap: {
         true: "py-1 text-start whitespace-normal wrap-anywhere data-[size=default]:h-auto data-[size=default]:min-h-8 data-[size=sm]:h-auto data-[size=sm]:min-h-7 data-[size=sm]:py-0.5",
-        false: "",
+        // One line, ending in "…" where it runs out of room. Text alone needs a block for that: a
+        // flex box cuts its bare text with no ellipsis.
+        false:
+          "*:data-[slot=select-value]:truncate *:data-[slot=select-value]:not-has-[>*]:block **:data-[slot=select-value-text]:truncate",
       },
     },
     defaultVariants: { variant: "outline", wrap: false },
@@ -261,13 +264,40 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   );
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+/** Words beside an icon take a box of their own, so they can end in "…" (a flex box's bare text can't). */
+function valueFace(face: React.ReactNode): React.ReactNode {
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(face) &&
+    face.type === React.Fragment
+  )
+    return valueFace(face.props.children);
+  if (!Array.isArray(face)) return face;
+  return React.Children.map(face, (part) =>
+    typeof part === "string" || typeof part === "number" ? (
+      <span data-slot="select-value-text" className="min-w-0">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+function SelectValue({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
       className={cn("flex flex-1 text-start", className)}
       {...props}
-    />
+    >
+      {typeof children === "function"
+        ? (value) => valueFace(children(value))
+        : valueFace(children)}
+    </SelectPrimitive.Value>
   );
 }
 

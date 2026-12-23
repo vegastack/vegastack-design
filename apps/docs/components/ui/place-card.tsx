@@ -1,4 +1,4 @@
-// @vegastack place-card@0.188.0 sha256-T4tSzlFQ8NJV7TQXlK1X1tFydla+8rPjpNE1n/xGrmI=
+// @vegastack place-card@0.188.0 sha256-G6ZY8UgisqRv5h3v6pSANl7LViEjFPDxe3ZwupBeOYE=
 
 "use client";
 
@@ -18,7 +18,6 @@ import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { PlaceIcon } from "@/components/ui/place-icon";
 import { ProjectRing } from "@/components/ui/project-ring";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusGlyph } from "@/components/ui/status-glyph";
 import { toast, UndoToast } from "@/components/ui/toast";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
@@ -215,9 +214,13 @@ export function PlaceCard({
         {needsYou > 0 ? (
           <span
             data-slot="place-card-needs-you"
-            className="flex min-w-0 items-center gap-1 pt-1 text-xs font-medium"
+            // The amber of "Needs you" everywhere else.
+            className="flex min-w-0 items-center gap-1.5 pt-1 text-small font-medium text-tag-orange-text"
           >
-            <StatusGlyph status="needs-you" size={14} label={null} />
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-tag-orange"
+            />
             <span className="truncate tabular-nums">
               {needsYou} {needsYou === 1 ? "needs" : "need"} you
             </span>

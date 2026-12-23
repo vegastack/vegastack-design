@@ -1,4 +1,4 @@
-// @vegastack recording-icon@0.188.0 sha256-mak1uyfebAdOqwPhEnl7j/H0q1q3BDl7+bz6a9LRjnQ=
+// @vegastack recording-icon@0.188.0 sha256-qAQJdVNqak2SRbs9j9uyGi5r4jb5WPY6onKz0YPiq5Q=
 
 import * as React from "react";
 import {
@@ -188,6 +188,55 @@ export function RecordingActionIcon({
       data-slot="recording-action-icon"
       data-action={action}
       className={cn(action === "start" && "text-destructive-text", className)}
+      {...props}
+    />
+  );
+}
+
+/** Whether a recording takes sound in: live, held back by a problem, or paused. */
+export type RecordingDotState = "live" | "warning" | "paused";
+
+/** Props accepted by `RecordingDot`. */
+export interface RecordingDotProps extends Omit<
+  React.ComponentPropsWithRef<"span">,
+  "children"
+> {
+  /**
+   * `live` is red and pulses, `warning` is amber (recording, but silent or offline), `paused` is
+   * grey. The words beside it say which.
+   * @default "live"
+   */
+  state?: RecordingDotState;
+}
+
+/**
+ * `RecordingDot` — the 8px dot before a running recording's time. Decorative: write the state in
+ * words beside it, and the time with `Duration clock`.
+ *
+ * @example
+ * <span className="flex items-center gap-2 text-sm font-medium">
+ *   <RecordingDot state={paused ? "paused" : "live"} />
+ *   {paused ? "Paused" : "Recording"}
+ *   <Duration value={Math.floor(seconds)} clock />
+ * </span>
+ */
+export function RecordingDot({
+  state = "live",
+  className,
+  ...props
+}: RecordingDotProps) {
+  return (
+    <span
+      aria-hidden
+      data-slot="recording-dot"
+      data-state={state}
+      className={cn(
+        "inline-block size-2 shrink-0 rounded-full",
+        state === "live" && "bg-destructive motion-safe:animate-pulse",
+        state === "warning" && "bg-warning",
+        state === "paused" && "bg-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );

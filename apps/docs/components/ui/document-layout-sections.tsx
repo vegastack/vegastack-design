@@ -1,11 +1,11 @@
-// @vegastack document-layout@0.188.0 sha256-n/roeoVNdze40ETMHsWDirbNnUuTByihB70ApgVTVtk=
+// @vegastack document-layout@0.188.0 sha256-q8wSM5qgo8qG6b8wn9MZPlM6nkOW3GW4j6xjl3ioS7M=
 
 "use client";
 
 import * as React from "react";
-import { FileText } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import { FileTile } from "@/components/ui/file-tile";
 import {
   Item,
   ItemContent,
@@ -114,10 +114,9 @@ export function DocumentLayoutSectionButton({
       data-look={look}
       className={cn(
         "text-muted-foreground",
-        // `more` hangs 4px of its padding, so its words start where the page rows' icons do
-        // (the link's 4px inset), not one button padding in.
+        // `more` hangs by its padding, so its words start where the page rows' tiles do.
         look === "more"
-          ? "-ms-1 self-start"
+          ? "-ms-2.5 self-start"
           : "h-8 justify-start px-0 hover:not-focus-visible:bg-none hover:text-foreground",
         className,
       )}
@@ -150,8 +149,8 @@ export function DocumentLayoutSectionSkeleton({
 }
 
 /**
- * `DocumentLayoutPageList` — the pages under a document (`ul`): rows ruled above, between and
- * below, each a `DocumentLayoutPageItem`.
+ * `DocumentLayoutPageList` — the pages under a document (`ul`): a plain list with no rules, each
+ * row a `DocumentLayoutPageItem`. The rows' hover wash hangs 8px past the text on either side.
  *
  * @example
  * <DocumentLayoutPageList>
@@ -169,10 +168,7 @@ export function DocumentLayoutPageList({
     <ul
       role="list"
       data-slot="document-layout-page-list"
-      className={cn(
-        "flex flex-col divide-y divide-border border-y border-border",
-        className,
-      )}
+      className={cn("-mx-2 flex flex-col", className)}
       {...props}
     />
   );
@@ -209,7 +205,7 @@ export interface DocumentLayoutPageLinkProps extends Omit<
   /** The page's name: it takes the row before the excerpt does, cut short to one line. */
   title: React.ReactNode;
   /**
-   * The page's own icon (an emoji); a page icon when it has none.
+   * The page's own icon (an emoji); the page tile when it has none.
    * @default undefined
    */
   icon?: string | null;
@@ -226,7 +222,7 @@ export interface DocumentLayoutPageLinkProps extends Omit<
 }
 
 /**
- * `DocumentLayoutPageLink` — a page's row target: its icon, name, excerpt and meta, the whole row
+ * `DocumentLayoutPageLink` — a page's row target: its tile, name, excerpt and meta, the whole row
  * the link (`render` your router's link). 56px tall on a coarse pointer.
  *
  * @example
@@ -252,7 +248,7 @@ export function DocumentLayoutPageLink({
       size="sm"
       data-slot="document-layout-page-link"
       className={cn(
-        "min-w-0 flex-1 rounded-item px-1 pointer-coarse:min-h-14",
+        "min-w-0 flex-1 rounded-item px-2 pointer-coarse:min-h-14",
         className,
       )}
       render={render}
@@ -260,11 +256,14 @@ export function DocumentLayoutPageLink({
     >
       <ItemMedia>
         {icon ? (
-          <span aria-hidden className="text-xl leading-none">
+          <span
+            aria-hidden
+            className="grid size-6 place-items-center text-xl leading-none"
+          >
             {icon}
           </span>
         ) : (
-          <FileText aria-hidden className="size-5 text-muted-foreground" />
+          <FileTile kind="page" size={24} aria-hidden />
         )}
       </ItemMedia>
       <ItemContent className="min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">

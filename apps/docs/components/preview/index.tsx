@@ -37,6 +37,7 @@ export * from "./kpi-card";
 export * from "./heatmap";
 export * from "./chart-view";
 export * from "./chart-card";
+export * from "./level-meter";
 export * from "./meter";
 export * from "./funnel-chart";
 export * from "./stack-bar";

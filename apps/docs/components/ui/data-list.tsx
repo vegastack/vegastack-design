@@ -1,4 +1,4 @@
-// @vegastack data-list@0.188.0 sha256-izt06Dz5Y62hFPEqo97YDXxZPRUW/2Z72QNVISQ5b4k=
+// @vegastack data-list@0.188.0 sha256-c8aNyjP0aAnlG1m7O03foj7emCjhpWu8H6sxkK+lOMo=
 
 "use client";
 
@@ -10,6 +10,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
@@ -383,10 +384,39 @@ export interface DataListProps<T> extends Omit<
   getRowId?: (row: T, index: number) => string;
   /**
    * Render a leading checkbox column with per-row selection and a header
-   * select-all checkbox (tri-state when partially selected).
+   * select-all checkbox (tri-state when partially selected). `selectionPlacement` can put the
+   * boxes in the rows' lead instead.
    * @default false
    */
   selectable?: boolean;
+  /**
+   * List view: where a row's checkbox stands. `column` gives the boxes a column of their own,
+   * always in sight. `lead` reserves nothing: the box takes the place of the first column's
+   * `thumbnail` or `leading` under the pointer, at a keyboard's focus, and on every row once
+   * anything is selected, when Select all joins the first header. A lead that is itself a control
+   * (a status picker) keeps its place under the pointer, so start that list's selection with
+   * `selecting`. Without a `thumbnail` or `leading` on the first column the boxes keep their column.
+   * @default "column"
+   */
+  selectionPlacement?: "column" | "lead";
+  /**
+   * Show every row's box before anything is ticked: a "Select tasks" item in the list's menu. A
+   * tap on a row then ticks it, on touch. Escape, and clearing the selection, ask to leave it
+   * through `onSelectingChange`.
+   * @default false
+   */
+  selecting?: boolean;
+  /**
+   * Called with `false` when Escape or a cleared selection ends `selecting`.
+   * @default undefined
+   */
+  onSelectingChange?: (selecting: boolean) => void;
+  /**
+   * Whether a row can be selected. A row that can't shows no box, and Select all, a range and ⌘A
+   * step over it.
+   * @default () => true
+   */
+  canSelectRow?: (row: T) => boolean;
   /**
    * Controlled set of selected row ids. Pair with `onSelectionChange`. Omit for
    * uncontrolled selection (the component tracks its own state).
@@ -671,6 +701,12 @@ export interface DataListProps<T> extends Omit<
    * @default undefined
    */
   getRowSection?: (row: T) => string;
+  /**
+   * List view: the id of the row's group in its section's `groups`. Rows with none, or with an id
+   * that isn't listed, come first, without a label.
+   * @default undefined
+   */
+  getRowGroup?: (row: T) => string | null | undefined;
   /**
    * Controlled collapsed/expanded state per section id. Pair with `onGroupStateChange`.
    * @default undefined
@@ -1318,6 +1354,13 @@ export interface DataListSection {
   /** The section header's text. */
   label: React.ReactNode;
   /**
+   * List view: quiet groups inside the section, in order ("Overdue", "This week" in "Assigned to
+   * you"): a small muted label over the titles, with no count and no fold. A group with no rows is
+   * left out. Needs `getRowGroup`.
+   * @default undefined
+   */
+  groups?: readonly { id: string; label: React.ReactNode }[];
+  /**
    * Board view: an icon before the lane's title — a status lane's glyph.
    * @default undefined
    */
@@ -1518,7 +1561,100 @@ const PHONE_BOXES_CLASS =
   "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)]:sr-only pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child]:hidden";
 /** The hidden checkboxes' row starts at the next cell: on the page's edge, its fill rounded there. */
 const PHONE_BOXES_EDGE_CLASS =
-  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
+  "pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+:is(td,th)]:ps-0 pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-table-selection-cell]:not(:focus-within)+td]:before:rounded-s-item pointer-coarse:@max-[30rem]/data-list:[&_[data-slot=data-list-skeleton-row]>td:first-child+td]:ps-0";
+
+/** The box column's cell on a row that can't be selected: the column's width, no box. */
+function NoBoxCell() {
+  return (
+    <TableCell
+      aria-hidden
+      data-slot="data-table-selection-cell"
+      className="w-0"
+    />
+  );
+}
+
+/**
+ * A row's box in its lead's place (`selectionPlacement="lead"`): under the pointer, at a keyboard's
+ * focus, and while the list is being selected. It is always there for a keyboard and a screen
+ * reader. A lead that is a control gives way only while the list is being selected.
+ */
+function LeadBox({
+  lead,
+  picking,
+  checked,
+  onToggle,
+  label,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children" | "onToggle"> & {
+  lead: React.ReactNode;
+  picking: boolean;
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
+  return (
+    <span
+      data-slot="data-list-lead"
+      className="group/lead grid shrink-0 place-items-center *:col-start-1 *:row-start-1"
+      {...props}
+    >
+      <span
+        data-slot="data-list-lead-mark"
+        className={cn(
+          "flex",
+          picking
+            ? "invisible"
+            : "transition-opacity duration-instant ease-standard group-hover/data-list-row:opacity-0 group-has-[[data-slot=data-list-lead-mark]_:is(a,button)]/lead:opacity-100 group-has-[[role=checkbox]:focus-visible]/lead:opacity-0",
+        )}
+      >
+        {lead}
+      </span>
+      <Checkbox
+        checked={checked}
+        onCheckedChange={onToggle}
+        aria-label={label}
+        className={cn(
+          !picking &&
+            "pointer-events-none opacity-0 group-hover/data-list-row:pointer-events-auto group-hover/data-list-row:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 group-has-[[data-slot=data-list-lead-mark]_:is(a,button)]/lead:not-focus-visible:pointer-events-none group-has-[[data-slot=data-list-lead-mark]_:is(a,button)]/lead:not-focus-visible:opacity-0",
+        )}
+      />
+    </span>
+  );
+}
+
+/** A quiet group's label among its section's rows (`DataListSection.groups`), over their titles. */
+function GroupLabelRow({
+  label,
+  colSpan,
+  boxColumn,
+  lead,
+}: {
+  label: React.ReactNode;
+  colSpan: number;
+  boxColumn: boolean;
+  /** The width the rows' lead takes, as a class; none when they have no lead. */
+  lead: string | null;
+}) {
+  return (
+    <TableRow
+      data-slot="data-list-group-label"
+      className="border-b-0 [&&&]:[--row-fill-color:transparent]"
+    >
+      {boxColumn ? <NoBoxCell /> : null}
+      <TableHead
+        scope="rowgroup"
+        colSpan={colSpan}
+        className="h-auto pt-3 pb-0.5 text-xs font-normal text-muted-foreground"
+      >
+        <span className="flex gap-3">
+          {lead ? <span aria-hidden className={cn("shrink-0", lead)} /> : null}
+          {label}
+        </span>
+      </TableHead>
+    </TableRow>
+  );
+}
 
 /**
  * Touch selection for a selectable list: a long press on a row selects it (the phone posture shows
@@ -1809,6 +1945,10 @@ export function DataList<T>({
   data: rawData,
   getRowId = indexRowId,
   selectable = false,
+  selectionPlacement = "column",
+  selecting: selectingProp = false,
+  onSelectingChange,
+  canSelectRow,
   selectedIds,
   onSelectionChange,
   selectionActions,
@@ -1848,6 +1988,7 @@ export function DataList<T>({
   loadMore,
   sections,
   getRowSection,
+  getRowGroup,
   groupState,
   defaultGroupState,
   onGroupStateChange,
@@ -1905,6 +2046,12 @@ export function DataList<T>({
   const lineLayout = compactLine ? "line" : mergedLayout;
   // On a phone a `line` list's folded values are running text; a compact row is one line by definition.
   const phoneLine = lineLayout === "line" && !compactLine;
+  // The boxes take the first column's lead, or a column of their own.
+  const leadBoxes =
+    selectable &&
+    selectionPlacement === "lead" &&
+    (columns[0]?.thumbnail != null || columns[0]?.leading != null);
+  const boxColumn = selectable && !leadBoxes;
   const loadingStatusId = React.useId();
   const hiddenHintId = React.useId();
   const sortHintId = React.useId();
@@ -1986,7 +2133,7 @@ export function DataList<T>({
   const fitKey = React.useMemo(
     () => ({}),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the identity IS the signal
-    [containerWidth, allColumns, rawData, loading, selectable, groups],
+    [containerWidth, allColumns, rawData, loading, boxColumn, groups],
   );
   const [fitState, setFitState] = React.useState<{
     key: object;
@@ -2004,10 +2151,10 @@ export function DataList<T>({
       revealColumns(
         allColumns,
         containerWidth,
-        selectable ? SELECTION_COLUMN_WIDTH : 0,
+        boxColumn ? SELECTION_COLUMN_WIDTH : 0,
         fit.extra,
       ),
-    [allColumns, containerWidth, selectable, fit.extra],
+    [allColumns, containerWidth, boxColumn, fit.extra],
   );
   React.useLayoutEffect(() => {
     if (containerWidth == null) return;
@@ -2016,10 +2163,10 @@ export function DataList<T>({
     if (!table || !container) return;
     const overflowing = container.scrollWidth > container.clientWidth + 1;
     // The fill column's header cell: after the selection head when there is one.
-    const fillHead = table.tHead?.rows[0]?.cells[selectable ? 1 : 0];
+    const fillHead = table.tHead?.rows[0]?.cells[boxColumn ? 1 : 0];
     const fillBudget = Math.min(
       allColumns[0]?.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH,
-      containerWidth - (selectable ? SELECTION_COLUMN_WIDTH : 0),
+      containerWidth - (boxColumn ? SELECTION_COLUMN_WIDTH : 0),
     );
     // Starved: the table already spans its container and the fit columns still leave the fill
     // column less than its budget. A table narrower than its container is never starved — its
@@ -2037,7 +2184,7 @@ export function DataList<T>({
     // Merge as many columns as the measured deficit needs in ONE step, from the right — one per
     // render would take a synchronous update per column and could hit React's nested-update limit.
     const heads = Array.from(table.tHead?.rows[0]?.cells ?? []).slice(
-      selectable ? 1 : 0,
+      boxColumn ? 1 : 0,
     );
     const deficit = Math.max(
       container.scrollWidth - container.clientWidth,
@@ -2271,6 +2418,17 @@ export function DataList<T>({
     } as object);
   };
 
+  const selectableIds = React.useMemo(
+    () =>
+      canSelectRow
+        ? rowIds.filter((_, index) => canSelectRow(data[index]!))
+        : rowIds,
+    [rowIds, data, canSelectRow],
+  );
+  const canSelectIds = React.useMemo(
+    () => new Set(selectableIds),
+    [selectableIds],
+  );
   const {
     selected,
     allSelected,
@@ -2278,7 +2436,13 @@ export function DataList<T>({
     toggleAll,
     toggleRow,
     setSelected,
-  } = useRowSelection({ rowIds, selectedIds, onSelectionChange });
+  } = useRowSelection({
+    rowIds: selectableIds,
+    selectedIds,
+    onSelectionChange,
+  });
+  // Every row shows its box: something is ticked, or the host asked for it.
+  const picking = selectable && (selected.size > 0 || selectingProp);
 
   // One cell's content: `column.render` invoked as a plain function (see its
   // JSDoc), or the raw `row[key]`. Shared by a column's own cell and by the
@@ -2346,7 +2510,7 @@ export function DataList<T>({
       ? offscreenSortSummary([activeSort], allColumns, visibleColumns)
       : null;
 
-  const colSpan = visibleColumns.length + (selectable ? 1 : 0);
+  const colSpan = visibleColumns.length + (boxColumn ? 1 : 0);
   const columnsHidden = data.length > 0 && hiddenColumns.length > 0;
   const tableDescribedBy =
     [
@@ -2405,9 +2569,17 @@ export function DataList<T>({
       </div>
     ) : null;
 
+  // Quiet group labels stand over the titles, so every lead keeps one width.
+  const fixedLead =
+    leadBoxes ||
+    (getRowGroup != null && (sections ?? []).some((s) => s.groups?.length));
   const renderRow = (row: T, index: number) => {
     const id = rowIds[index]!;
     const isSelected = selected.has(id);
+    const canSelect = selectable && isSelectable(id);
+    const selectLabel = getRowLabel
+      ? `Select ${getRowLabel(row)}`
+      : `Select row ${index + 1}`;
     const href = getRowHref?.(row);
     const clickable = !!onRowClick || href !== undefined;
     const linkFirstCell =
@@ -2481,17 +2653,15 @@ export function DataList<T>({
           isSelected && SELECTED_ROW_CLASS,
         )}
       >
-        {selectable && (
+        {!boxColumn ? null : canSelect ? (
           <SelectionCell
             {...readShift}
             checked={isSelected}
             onToggle={() => toggleFromCheckbox(id)}
-            label={
-              getRowLabel
-                ? `Select ${getRowLabel(row)}`
-                : `Select row ${index + 1}`
-            }
+            label={selectLabel}
           />
+        ) : (
+          <NoBoxCell />
         )}
         {visibleColumns.map((col, colIdx) => {
           const raw = renderCell(col, row, index, id, isSelected);
@@ -2726,7 +2896,11 @@ export function DataList<T>({
             // A 20px box, the first line's height, so the icon centres on the first line.
             <span
               data-slot="data-list-leading"
-              className="flex h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+              className={cn(
+                "flex h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+                // One width for every row's lead, so a box or a group's label lines up with it.
+                fixedLead && "min-w-5 justify-center",
+              )}
             >
               {col.leading!(row)}
             </span>
@@ -2756,7 +2930,18 @@ export function DataList<T>({
                       : "items-start",
                   )}
                 >
-                  {media}
+                  {leadBoxes && canSelect ? (
+                    <LeadBox
+                      {...readShift}
+                      lead={media}
+                      picking={picking}
+                      checked={isSelected}
+                      onToggle={() => toggleFromCheckbox(id)}
+                      label={selectLabel}
+                    />
+                  ) : (
+                    media
+                  )}
                   <span className="flex min-w-0 flex-1 flex-col">{text}</span>
                 </span>
               ) : (
@@ -2773,6 +2958,22 @@ export function DataList<T>({
   // section is not listed follow in a headerless body so nothing silently disappears.
   const sectionGroups = React.useMemo(() => {
     if (!sections || !getRowSection) return null;
+    /** A section's rows in its groups' order, those in no group first. */
+    const inGroups = (indexes: number[], quiet: DataListSection["groups"]) => {
+      if (!quiet?.length || !getRowGroup || activeView !== "list")
+        return { indexes, labels: undefined };
+      const groupOf = (index: number) =>
+        quiet.findIndex((group) => group.id === getRowGroup(data[index]!));
+      const labels = new Map<number, React.ReactNode>();
+      const ordered = indexes.filter((index) => groupOf(index) < 0);
+      quiet.forEach((group, at) => {
+        const own = indexes.filter((index) => groupOf(index) === at);
+        if (own.length === 0) return;
+        labels.set(own[0]!, group.label);
+        ordered.push(...own);
+      });
+      return { indexes: ordered, labels };
+    };
     const byId = new Map<string, number[]>();
     data.forEach((row, index) => {
       // A nested row shows under its parent, in the parent's section.
@@ -2787,17 +2988,21 @@ export function DataList<T>({
       label: React.ReactNode | null;
       count?: number;
       indexes: number[];
+      /** The quiet group label that stands before a row, by the row's index. */
+      labels?: ReadonlyMap<number, React.ReactNode>;
     }[] = [];
     for (const section of sections) {
-      const indexes = byId.get(section.id);
+      const held = byId.get(section.id);
       byId.delete(section.id);
-      if (!indexes || indexes.length === 0) continue;
+      if (!held || held.length === 0) continue;
+      const { indexes, labels } = inGroups(held, section.groups);
       out.push({
         id: section.id,
         label: section.label,
         // Every row the section holds, nested ones folded away included.
         count: section.count ?? nestedCount(indexes),
         indexes: withNested(indexes),
+        labels,
       });
     }
     const rest = [...byId.values()].flat().sort((a, b) => a - b);
@@ -2808,7 +3013,15 @@ export function DataList<T>({
         indexes: withNested(rest),
       });
     return out;
-  }, [data, getRowSection, sections, nesting, withNested]);
+  }, [
+    data,
+    getRowSection,
+    getRowGroup,
+    sections,
+    nesting,
+    withNested,
+    activeView,
+  ]);
 
   // ---- selection: ranges, keyboard, the bar -----------------------------------------------
   // The rows as they read, top to bottom — a shift-click range runs over these. A collapsed
@@ -3027,6 +3240,7 @@ export function DataList<T>({
       shiftHeld.current = event.shiftKey;
     },
   };
+  const isSelectable = (id: string) => !canSelectRow || canSelectIds.has(id);
   const toggleFromCheckbox = (id: string) => {
     const range = shiftHeld.current;
     shiftHeld.current = false;
@@ -3040,10 +3254,12 @@ export function DataList<T>({
     }
     const on = !selected.has(id);
     const next = new Set(selected);
-    for (const rangeId of displayOrder.slice(
+    const between = displayOrder.slice(
       Math.min(from, to),
       Math.max(from, to) + 1,
-    )) {
+    );
+    for (const rangeId of between) {
+      if (!isSelectable(rangeId)) continue;
       if (on) next.add(rangeId);
       else next.delete(rangeId);
     }
@@ -3052,11 +3268,13 @@ export function DataList<T>({
   const clearSelection = React.useCallback(() => {
     anchorId.current = null;
     setSelected(new Set());
-  }, [setSelected]);
+    if (selectingProp) onSelectingChange?.(false);
+  }, [setSelected, selectingProp, onSelectingChange]);
   const touchSelect = useTouchRowSelect({
     enabled: selectable && activeView === "list",
-    selecting: selected.size > 0,
+    selecting: picking,
     toggle: (id) => {
+      if (!isSelectable(id)) return;
       anchorId.current = id;
       toggleRow(id);
     },
@@ -3072,12 +3290,12 @@ export function DataList<T>({
       return;
     const key = event.key.toLowerCase();
     if (key === "a" && (event.metaKey || event.ctrlKey) && !event.altKey) {
-      if (rowIds.length === 0) return;
+      if (selectableIds.length === 0) return;
       event.preventDefault();
       const next = new Set(selected);
-      for (const id of rowIds) next.add(id);
+      for (const id of selectableIds) next.add(id);
       setSelected(next);
-    } else if (key === "escape" && selected.size > 0) {
+    } else if (key === "escape" && picking) {
       event.preventDefault();
       clearSelection();
     } else if (
@@ -3092,7 +3310,7 @@ export function DataList<T>({
       const id = target
         .closest<HTMLElement>("[data-row-id]")
         ?.getAttribute("data-row-id");
-      if (id == null) return;
+      if (id == null || !isSelectable(id)) return;
       event.preventDefault();
       anchorId.current = id;
       toggleRow(id);
@@ -3216,10 +3434,8 @@ export function DataList<T>({
               : "[&_[data-slot=data-list-row]]:h-10 [&_[data-slot=data-list-skeleton-row]]:h-10",
             // The phone posture: no header in sight (unless it is the only way to sort), and no
             // checkboxes until a long press selects a row.
-            !(selectable && selected.size > 0) &&
-              !headerSorts &&
-              PHONE_HEADER_CLASS,
-            !(selectable && selected.size > 0) &&
+            !picking && !headerSorts && PHONE_HEADER_CLASS,
+            !picking &&
               !headerSorts &&
               (singleColumn || headerHidden) &&
               "[&>thead:not(:focus-within)]:sr-only",
@@ -3240,20 +3456,20 @@ export function DataList<T>({
               singleColumn && PHONE_FILE_CLASS,
               // Shown checkboxes stand 8px inside the row's fill, not on its corner.
               !compactLine &&
-                selectable &&
+                boxColumn &&
                 "@max-[30rem]/data-list:[&_tr>:first-child]:ps-2",
             ],
-            selectable && selected.size === 0 && PHONE_BOXES_CLASS,
+            boxColumn && !picking && PHONE_BOXES_CLASS,
             // The first cell after the hidden checkbox is the row's start then.
-            selectable &&
-              selected.size === 0 &&
+            boxColumn &&
+              !picking &&
               (singleColumn || variant === "sections") &&
               !compactLine &&
               PHONE_BOXES_EDGE_CLASS,
             // With the header and the checkboxes gone, a section's label gives up the checkbox
             // column's inset too, so it starts where its rows do.
-            selectable &&
-              selected.size === 0 &&
+            boxColumn &&
+              !picking &&
               !headerSorts &&
               ((singleColumn || variant === "sections") && !compactLine
                 ? "pointer-coarse:@max-[30rem]/data-list:[&_tr[data-slot=section-row]>th:first-child]:ps-0"
@@ -3274,12 +3490,12 @@ export function DataList<T>({
           {/* An empty list keeps its toolbar but drops the column header over nothing. */}
           <TableHeader hidden={(!loading && data.length === 0) || undefined}>
             <TableRow>
-              {selectable && (
+              {boxColumn && (
                 <SelectAllHead
                   checked={allSelected}
                   indeterminate={indeterminate}
                   onToggle={toggleAll}
-                  disabled={loading || rowIds.length === 0}
+                  disabled={loading || selectableIds.length === 0}
                 />
               )}
               {visibleColumns.map((col, colIdx) => (
@@ -3292,6 +3508,28 @@ export function DataList<T>({
                     activeSort?.key === col.key ? activeSort.direction : null
                   }
                   onSort={sortLocked ? undefined : () => handleSort(col.key)}
+                  before={
+                    leadBoxes && colIdx === 0 ? (
+                      <Checkbox
+                        data-slot="data-table-select-all"
+                        checked={allSelected}
+                        indeterminate={indeterminate}
+                        onCheckedChange={toggleAll}
+                        disabled={loading || selectableIds.length === 0}
+                        aria-label="Select all rows"
+                        className={cn(
+                          "inline-flex align-middle",
+                          // Over the rows' boxes, the name over their titles.
+                          col.thumbnail && !compactLine
+                            ? "ms-2 me-5"
+                            : col.thumbnail
+                              ? "ms-1 me-4"
+                              : "ms-0.5 me-3.5",
+                          !picking && "not-focus-visible:sr-only",
+                        )}
+                      />
+                    ) : undefined
+                  }
                 />
               ))}
             </TableRow>
@@ -3302,7 +3540,7 @@ export function DataList<T>({
               <SkeletonRows
                 columns={visibleColumns}
                 rows={loadingRows}
-                selectable={selectable}
+                selectable={boxColumn}
                 slot="data-list-skeleton-row"
               />
             </TableBody>
@@ -3345,9 +3583,27 @@ export function DataList<T>({
                     />
                   ) : null}
                   {expanded
-                    ? group.indexes.map((index) =>
-                        renderRow(data[index]!, index),
-                      )
+                    ? group.indexes.map((index) => (
+                        <React.Fragment key={rowIds[index]}>
+                          {group.labels?.has(index) ? (
+                            <GroupLabelRow
+                              label={group.labels.get(index)}
+                              colSpan={visibleColumns.length}
+                              boxColumn={boxColumn}
+                              lead={
+                                columns[0]?.thumbnail
+                                  ? compactLine
+                                    ? "w-6"
+                                    : "w-8"
+                                  : columns[0]?.leading
+                                    ? "w-5"
+                                    : null
+                              }
+                            />
+                          ) : null}
+                          {renderRow(data[index]!, index)}
+                        </React.Fragment>
+                      ))
                     : null}
                 </TableBody>
               );
@@ -3368,7 +3624,7 @@ export function DataList<T>({
               <SkeletonRows
                 columns={visibleColumns}
                 rows={3}
-                selectable={selectable}
+                selectable={boxColumn}
                 slot="data-list-skeleton-row"
               />
             </TableBody>
@@ -3511,7 +3767,9 @@ export function DataList<T>({
         ? "@xl/data-list:grid-cols-2 @5xl/data-list:grid-cols-3"
         : "@xl/data-list:grid-cols-2 @4xl/data-list:grid-cols-3",
   );
-  const selecting = selectable && displayOrder.some((id) => selected.has(id));
+  const selecting =
+    selectable &&
+    (selectingProp || displayOrder.some((id) => selected.has(id)));
   const gridCards = (indexes: number[]) => (
     <div role="list" data-slot="data-list-grid" className={gridClass}>
       {indexes.map((index) => {
@@ -3541,7 +3799,7 @@ export function DataList<T>({
             {renderCard
               ? renderCard(row, index)
               : defaultCard(row, index, false)}
-            {selectable ? (
+            {selectable && isSelectable(id) ? (
               // The card's checkbox: above its stretched link, shown on hover or focus and
               // always once anything is selected (or on a touch screen, which has no hover).
               <span
@@ -3820,7 +4078,7 @@ export function DataList<T>({
       ref={rootRef}
       data-slot="data-list-root"
       data-view={activeView}
-      data-selecting={selectable && selectionCount > 0 ? "" : undefined}
+      data-selecting={picking ? "" : undefined}
       {...touchSelect}
       onKeyDown={selectable ? handleSelectionKeys : undefined}
       onPointerMove={

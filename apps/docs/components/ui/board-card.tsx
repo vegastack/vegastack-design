@@ -1,4 +1,4 @@
-// @vegastack board-card@0.188.0 sha256-Xf8Hd3YzNy11JRnf9xvQE3aMUucY8FOacnaCSVpWWG4=
+// @vegastack board-card@0.188.0 sha256-rPGgT7RFaypKqBI7bxrVrowEwtuZpIYLiyCHjo/k2e0=
 
 "use client";
 
@@ -37,7 +37,7 @@ whose foot is `chips` or `renderField` editors has no date to give up: its ⋯ s
 
 On a `Board` the board owns the surface — the fill, the hover tint, the focus cue, the drag, the
 ⋯ menu — so pass `surface={false}` there (DataList does). Standalone, the card draws its own soft
-surface, with no border and no shadow; hover is a tint only (MOT-20). There is no focus ring
+surface, a fill with no border, edge or shadow; hover is a tint only (MOT-20). There is no focus ring
 anywhere (FOC-13): the focus cue is the background tint.
 
 Deliberately NOT done here:
@@ -521,7 +521,7 @@ export function BoardCard({
   return (
     <div
       data-slot="board-card-content"
-      data-surface={surface ? "" : undefined}
+      data-surface={surface ? "flat" : undefined}
       data-done={done ? "" : undefined}
       data-faded={faded ? "" : undefined}
       data-landed={landed ? "" : undefined}
@@ -797,7 +797,7 @@ export function BoardCardSkeleton({
   return (
     <div
       aria-hidden
-      data-surface={surface ? "" : undefined}
+      data-surface={surface ? "flat" : undefined}
       data-slot="board-card-skeleton"
       className={cn(
         "flex min-w-0 flex-col gap-1",

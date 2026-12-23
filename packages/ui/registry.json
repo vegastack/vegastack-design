@@ -369,6 +369,7 @@
       "registryDependencies": [
         "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/file-tile",
         "@vegastack/input-group",
         "@vegastack/item",
         "@vegastack/section-header",
@@ -17247,6 +17248,30 @@
       }
     },
     {
+      "name": "level-meter",
+      "type": "registry:ui",
+      "title": "Level Meter",
+      "description": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/level-meter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/level-meter.tsx"
+        }
+      ],
+      "meta": {
+        "version": "0.188.0",
+        "whenToUse": "A live sound level: the microphone while recording, a call's sound, a device test.",
+        "whenNotToUse": "An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform)."
+      }
+    },
+    {
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
@@ -24705,7 +24730,6 @@
         "@vegastack/place-icon",
         "@vegastack/project-ring",
         "@vegastack/skeleton",
-        "@vegastack/status-glyph",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],

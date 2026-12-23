@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 373,
+    "total": 374,
     "fromExtras": 40
   },
   "items": {
@@ -825,6 +825,12 @@
       "family": "display",
       "source": "Web app workspace-analytics plan §9, §18.1–18.3 (ChartSpec v1 and the chart kit) — operator batch approval 02-12-2026",
       "rationale": "Upstream ships no chart frame. Ours: header, hover-only Ask AI and Full screen, states, table view, CSV and a full-screen dialog over upstream card, button, dialog and dropdown-menu; no patch."
+    },
+    "level-meter": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Desktop recorder's own part (design refresh, page asks 3, 2026-12-23)",
+      "rationale": "Upstream ships no sound level. A role=meter row of rising bars lit up to the level; Meter is an allowance, Progress a task; no patch."
     },
     "meter": {
       "disposition": "keep",
