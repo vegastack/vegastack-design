@@ -472,6 +472,7 @@
           "combobox",
           "command",
           "reactions",
+          "responsive-dialog",
           "thread-message"
         ],
         "globalInputGroups": ["tokens"]

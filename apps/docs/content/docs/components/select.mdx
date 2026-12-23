@@ -68,6 +68,8 @@ Select
 
 `alignItemWithTrigger` on `SelectContent` decides whether the popup positions so the selected item
 sits over the trigger (`true`, the default) or aligns to the trigger's edge (`false`).
+Where five rows, or all of a shorter list, don't fit that way, as low in a phone's bottom sheet, the
+list opens beside the trigger instead, on the side with room. On touch it always opens beside it.
 
 <ComponentPreview
   name="selectAlignItemWithTrigger"
@@ -274,4 +276,4 @@ focus-visible:ring-3 focus-visible:ring-ring/50` is removed outright, `outline-n
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
 - **OVL-29** — the popup keeps 8px from the window edge (`collisionPadding`, the shared `FLOATING.collisionPadding` from `@vegastack/design`); upstream sets none, so Base UI's 5px applied. One gutter for every popup (operator, 16-12-2026).
-- **OVL-32** — the popup draws no scroll-arrow bars: its list scrolls inside it and fades at the edges with more past them, so the border and shadow stay whole and no bar covers a row (operator, 16-12-2026). `SelectScrollUpButton` and `SelectScrollDownButton` are still exported.
+- **OVL-32** — the popup draws no scroll-arrow bars: its list scrolls inside it and fades at the edges with more past them, so the border and shadow stay whole and no bar covers a row (operator, 16-12-2026). `SelectScrollUpButton` and `SelectScrollDownButton` are still exported. Over its trigger the list takes at least five rows, or all of a shorter list; with less room it opens beside the trigger, on the side with room, where Base UI alone settles for 100px (coordinator, 24-12-2026).
