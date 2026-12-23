@@ -1,4 +1,4 @@
-// @vegastack hero-band@0.192.0 sha256-cpFTn7OmFVRN0C4DSM9BncKKWi+xyK7dhELO/WV6OuY=
+// @vegastack hero-band@0.192.0 sha256-dWDOwHF1HfzpWpykrxPmC1ybMuRXwqoJ0MJAOVMsJCw=
 
 "use client";
 
@@ -331,7 +331,6 @@ export function HeroBandInput({
                   <DropdownMenuRadioItem
                     key={option.value}
                     value={option.value}
-                    closeOnClick
                   >
                     {option.icon}
                     {option.label}

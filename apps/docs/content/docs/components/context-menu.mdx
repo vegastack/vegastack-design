@@ -143,7 +143,8 @@ A leading `lucide-react` icon is sized by the row itself, so pass a `className` 
 ### Radio
 
 `ContextMenuRadioGroup` holds the value; each `ContextMenuRadioItem` is a `role="menuitemradio"`,
-and selecting one clears the rest of its group.
+and selecting one clears the rest of its group. Choosing a row closes the menu; pass
+`closeOnClick={false}` in a menu with several settings.
 
 <ComponentPreview
   name="contextMenuRadio"

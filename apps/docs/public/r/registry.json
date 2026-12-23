@@ -228,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.192.0",
-        "integrity": "sha256-Tws+epghNB0+o56ZwHHVyd7Cbcp8dlAhELAhNYMN1eA="
+        "integrity": "sha256-rKQPMXVhGV94onb7+xyPbySv18c7N9Y3WSev+Oc63Ro="
       }
     },
     {
@@ -1245,7 +1245,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.192.0",
-        "integrity": "sha256-wjv5e78SN3vIGrkxpphiWWmASIDz5Oj11gl25bNb1K8="
+        "integrity": "sha256-oxXwypE2Z1pJXDjOcb6aYu4rMTu+X6z2ZJ4eX0bbgkY="
       }
     },
     {
@@ -2190,7 +2190,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.192.0",
-        "integrity": "sha256-deEDzoSgzG6OKbwDcF7pODJ0pquWMf8RhASMDXeVBP4="
+        "integrity": "sha256-ad0wJRxAZ/GxHgm6tGVJ7nk8laX2t3DBOJm8++0nG6Q="
       }
     },
     {
@@ -3284,7 +3284,7 @@
         "version": "0.178.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-8rx8kP80m9PuQhHAT4u0x58Zx9XU8okS1us1Xnb7fR0="
+        "integrity": "sha256-nlMAiFMqduHEdZsDrmPqFrO1iU/FOHGQZipyUcXhKmo="
       }
     },
     {
@@ -3569,7 +3569,7 @@
         "version": "0.176.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-105V5LUQSQIZLdQkusn/3zg3oJ8jlJ3ZoNtMSKfoFSI="
+        "integrity": "sha256-8Y4NAj40n9uBgbkNwGwan5vfH3YRtZBwNuhTnR1Cjdk="
       }
     },
     {
@@ -3996,7 +3996,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.192.0",
-        "integrity": "sha256-YlBHCtsZAJLF1IbT/NhJBrxtkAS2IgF0I8U+vlJ2bPE="
+        "integrity": "sha256-wz3mUj13mnZXVxKm8SaTwBzilbUX2RjMa7LY+0PP9Ik="
       }
     },
     {
@@ -18143,7 +18143,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.192.0",
-        "integrity": "sha256-nz4kWldARWeCV8f6TRc4fPjPeWRowoGEBFuwJg+KWB4="
+        "integrity": "sha256-4SqAdOP8xOmql4UYz0XgCKL9wo5yWQoUSotu2bFlanU="
       }
     },
     {
@@ -18175,7 +18175,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.192.0",
-        "integrity": "sha256-j9ZAzmuOAWl3reZQdGH94XZCNYhivMcOrQcJlv8ryDw="
+        "integrity": "sha256-fchbMFWCGwGHrJ1y37QZof+hNFY9BtqJD/Vf+gdjOrM="
       }
     },
     {
@@ -20990,7 +20990,7 @@
         "version": "0.192.0",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-OFCokNHyXXKISI2y8Q/+nvmgLLAU/JQB6bN2wP4a9yY="
+        "integrity": "sha256-24WAuISNeSs0Andlq7wRrZc7bU3IFoYe030QcJWqthI="
       }
     },
     {
@@ -27053,7 +27053,7 @@
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
         "version": "0.192.0",
-        "integrity": "sha256-lwrQIzyvprdCxe5d+DUWD4/10vLZWF+D8k1fABxLP9w="
+        "integrity": "sha256-BRykOFJMKosSQb5EkJKgr+jijBgTqcqUkwwQ8Mvt3dE="
       }
     },
     {
@@ -27941,7 +27941,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.192.0",
-        "integrity": "sha256-xFGG4mt8z44U7arAqOtNU/onHHRGTRbM+RZ6uhN/DVk="
+        "integrity": "sha256-3No987Roj4IktpuiNNcVSYuSCEuIRmfGVDeF8IomdLQ="
       }
     },
     {
@@ -29294,7 +29294,7 @@
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
         "version": "0.192.0",
-        "integrity": "sha256-cpFTn7OmFVRN0C4DSM9BncKKWi+xyK7dhELO/WV6OuY="
+        "integrity": "sha256-dWDOwHF1HfzpWpykrxPmC1ybMuRXwqoJ0MJAOVMsJCw="
       }
     },
     {

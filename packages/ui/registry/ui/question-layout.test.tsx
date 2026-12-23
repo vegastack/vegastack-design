@@ -190,7 +190,7 @@ function unreadable(element: Element) {
 const retire =
   "Pages that use it keep what they show today and stop updating. People who follow it get no more news, and its history stays for 90 days.";
 const shortTitle = "Retire Weekly numbers?";
-const longTitle = `Retire ${"the numbers every team lead reads on Monday, ".repeat(7)}now?`;
+const longTitle = `Retire ${"the numbers every area lead reads on Monday, ".repeat(7)}now?`;
 
 for (const [label, width, height, root, name] of [
   ["200% text on a phone", 390, 844, 32, shortTitle],

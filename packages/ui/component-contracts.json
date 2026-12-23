@@ -4117,7 +4117,7 @@
       "invariants": [
         "The action button never closes the alert dialog; Cancel and Escape close it",
         "An open alert dialog makes the background inert and restores it on close",
-        "Title and buttons stay in view at every width and height; only what is between them scrolls, and it can be read to its end by keyboard",
+        "Title and buttons stay in view and only what is between them scrolls, read to its end by keyboard; where that leaves it under 5rem the whole question scrolls, so every word and both buttons can be reached at any size",
         "On a phone the question sits on the keyboard"
       ],
       "testFiles": [
@@ -18963,7 +18963,7 @@
         "@vegastack/design-tokens@^0.49.0"
       ],
       "invariants": [
-        "Escape closes; ArrowRight opens a submenu; checkbox and radio items toggle and select one",
+        "Escape closes; ArrowRight opens a submenu; checkbox items toggle, a radio item selects one and closes the menu",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/context-menu.test.tsx"],
@@ -25361,7 +25361,7 @@
       ],
       "invariants": [
         "Escape closes and returns focus to the trigger; ArrowRight opens a submenu",
-        "Checkbox items toggle and a radio group keeps exactly one value",
+        "Checkbox items toggle and stay open; a radio group keeps exactly one value and closes the menu unless `closeOnClick={false}`",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/dropdown-menu.test.tsx"],
@@ -39495,7 +39495,7 @@
         "@vegastack/design-tokens@^0.49.0"
       ],
       "invariants": [
-        "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state",
+        "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state, and a radio row closes the menu",
         "Arrow keys reach disabled rows and Enter on them does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/menubar.test.tsx"],
@@ -45086,6 +45086,7 @@
       ],
       "invariants": [
         "Keyboard: Enter opens on the first level, arrows move, Enter picks the level",
+        "Choosing a level closes the menu: focus returns to its trigger, or goes to the question the choice opened",
         "A locked control stays a tab stop but never opens the menu"
       ],
       "testFiles": ["packages/ui/registry/ui/permission-menu.test.tsx"],
@@ -72012,7 +72013,7 @@
       "invariants": [
         "An async confirm runs once per press and stays open with the error when it fails; one that is closing runs nothing",
         "Every useConfirm promise settles: a replaced ask or an unmount resolves false",
-        "Title and buttons stay in view at every width and height, over a phone's keyboard too; only what is between them scrolls",
+        "Title and buttons stay in view, over a phone's keyboard too, and only what is between them scrolls; where that leaves it under 5rem the whole question scrolls",
         "A sheet pulled down and opened again on its way out is back in its place"
       ],
       "testFiles": [

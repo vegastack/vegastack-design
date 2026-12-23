@@ -1,4 +1,4 @@
-// @vegastack menubar@0.192.0 sha256-j9ZAzmuOAWl3reZQdGH94XZCNYhivMcOrQcJlv8ryDw=
+// @vegastack menubar@0.192.0 sha256-fchbMFWCGwGHrJ1y37QZof+hNFY9BtqJD/Vf+gdjOrM=
 
 "use client";
 
@@ -156,19 +156,30 @@ function MenubarRadioGroup({
   return <DropdownMenuRadioGroup data-slot="menubar-radio-group" {...props} />;
 }
 
+/**
+ * `MenubarRadioItem` — one value of a group. Choosing it closes the menu, by mouse or key. In a menu with
+ * several settings a person sets one after another, give each `closeOnClick={false}`.
+ *
+ * @example
+ * <MenubarRadioItem value="edit">Can edit</MenubarRadioItem>
+ */
 function MenubarRadioItem({
   className,
   children,
   inset,
+  closeOnClick = true,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
+  /** Whether choosing it closes the menu. @default true */
+  closeOnClick?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
   return (
     <ItemDescriptionContext.Provider value={description.register}>
       <MenuPrimitive.RadioItem
         data-slot="menubar-radio-item"
+        closeOnClick={closeOnClick}
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(

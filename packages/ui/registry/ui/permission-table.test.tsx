@@ -80,14 +80,12 @@ test("a menu offers its options narrowed by allowedValues, and a pick reaches on
     .toHaveAccessibleDescription("Change and share.");
   await page.getByRole("menuitemradio", { name: "Can edit" }).click();
   expect(onChange).toHaveBeenCalledWith("all", { value: "edit" });
-  await userEvent.keyboard("{Escape}");
   await page.getByRole("button", { name: "Brief: Can view" }).click();
   await expect
     .element(page.getByRole("menuitemradio", { name: "Can edit" }))
     .not.toBeInTheDocument();
   await page.getByRole("menuitemradio", { name: "No access" }).click();
   expect(onChange).toHaveBeenCalledWith("doc:brief", { value: "none" });
-  await userEvent.keyboard("{Escape}");
   await page.getByRole("button", { name: "Plans · 3: Can edit" }).click();
   await page.getByRole("menuitemradio", { name: "Can view" }).click();
   expect(onChange).toHaveBeenCalledWith("folder:plans", { value: "view" });

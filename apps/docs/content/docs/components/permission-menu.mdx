@@ -29,7 +29,8 @@ import { PermissionMenu } from "@/components/ui/permission-menu";
 
 The last control on a sharing row. The trigger is a ghost button reading the current level and a
 chevron; the menu lists each level with a one-line muted description and a check on the current
-one. With `onReset`, a separator and a quiet "Use the default" (`resetLabel`, with an optional
+one. Choosing a level closes it, so a question the choice opens has the focus and no menu behind it.
+With `onReset`, a separator and a quiet "Use the default" (`resetLabel`, with an optional
 `resetDescription` such as "Follows workspace.") follow the levels: it drops the row's own level, is
 never destructive and carries no check. With `onRemove`, a separator and a destructive "Remove
 access" end the menu. A built-in row —

@@ -114,7 +114,8 @@ the checked ones instead of with the indicator.
 ### Radio
 
 `MenubarRadioGroup` owns the value and each `MenubarRadioItem` is a `role="menuitemradio"`;
-selecting one clears the rest of its group.
+selecting one clears the rest of its group. Choosing a row closes the menu; pass
+`closeOnClick={false}` in a menu with several settings.
 
 <ComponentPreview name="menubarRadio" file="components/preview/menubar.tsx" />
 
