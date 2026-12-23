@@ -31563,7 +31563,6 @@
     {
       "name": "level-meter",
       "phone": "n/a",
-      "copy": {},
       "registryType": "registry:ui",
       "title": "Level Meter",
       "summary": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
