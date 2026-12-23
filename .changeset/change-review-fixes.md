@@ -2,7 +2,7 @@
 "@vegastack/ui": minor
 ---
 
-**`ChangeReview` loads, opens and sends right.** Found when the app moved its product reviews onto it:
+🐛 **`ChangeReview` loads, opens and sends right.** Found when the app moved its product reviews onto it:
 
 - A long list whose pages the app loads (`more`) no longer stops partway (100 of 320 rows): every row arrives.
 - It opens on the first tab that can be used, and a tab that lists a row can be, even when it counts 0: a value that must be replaced no longer hides behind a disabled "Changing · 0". `defaultTab` names another. After that only the person moves it: new counts never change the open tab, even when it empties ("Nothing left here", or your `empty`). Before, an answer that emptied a tab moved on by itself.
