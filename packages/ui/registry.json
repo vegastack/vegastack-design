@@ -18664,7 +18664,7 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.192.0"
+        "version": "0.194.1"
       }
     },
     {

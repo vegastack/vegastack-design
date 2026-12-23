@@ -22513,8 +22513,8 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.192.0",
-        "integrity": "sha256-1fv8Sh2UKm+TuJGko7vcjalUseGvqq8VWKK2SWTDhgQ="
+        "version": "0.194.1",
+        "integrity": "sha256-uvdQRvAi/aARhVbMNbKMa1FvYCBM5ruBVZJs3okQ6y8="
       }
     },
     {

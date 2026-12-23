@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.194.1] — December 23, 2026
+
+<!-- assembled from 1 changeset: 1f2c23b6e240 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.194.0 → 0.194.1.
+
+### 🐛 Fixed
+
+- In `ThreadMessage`, an attached file shows its name beside its glyph. A picture stays a 56px thumbnail.
+  [`543d8f5`](https://github.com/VegaStack/vegastack-design/commit/543d8f5)
+
 ## [0.194.0] — December 23, 2026
 
 <!-- assembled from 5 changesets: d8c7fa32532d -->
