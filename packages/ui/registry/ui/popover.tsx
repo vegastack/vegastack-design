@@ -1,4 +1,4 @@
-// @vegastack popover@0.192.0 sha256-YZv2I02UVUfZUbo8E8xS9aesonloDIzTdOr+/v3YW7M=
+// @vegastack popover@0.192.0 sha256-Dd2CpHN4jdVl+FSm8FWCJuxQY4VkoxwGrcjcdyQPAC0=
 
 "use client";
 
@@ -114,14 +114,19 @@ function PopoverAnchor({
   render,
   ...props
 }: Omit<PopoverPrimitive.Trigger.Props, "nativeButton">) {
-  // The hidden, untabbable 0×0 box is the anchor's whole point: it holds whatever `render` is.
+  // The hidden, untabbable 0×0 box is the anchor's whole point: it holds whatever `render` is. It
+  // jumps and never transitions: reduced motion gives every element a 0.01ms transition, and the
+  // popover would be placed where the box still was.
   return (
     <PopoverPrimitive.Trigger
       data-slot="popover-anchor"
       nativeButton={false}
       aria-hidden
       tabIndex={-1}
-      className={cn("pointer-events-none absolute size-0", className)}
+      className={cn(
+        "pointer-events-none absolute size-0 transition-none",
+        className,
+      )}
       render={render ?? <span />}
       {...props}
     />

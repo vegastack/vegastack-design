@@ -18,6 +18,8 @@
 
 **Why a value was filled in** opens for the pointer, the keyboard and touch (hold the control; a tap still does its work), and describes the control. `Decision` takes `reason`; the new `FillControl` marks a picker that draws its own value.
 
+**A menu or a popover opened from a point stands at it with reduced motion on too.** `DropdownMenuAtPoint` and `PopoverAnchor` were measured where the point still was: the corner, or the last place. An app can delete its own `[&>[data-slot=dropdown-menu-point]]:transition-none` wrapper.
+
 **A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.
 
 **Parts no app uses are gone.** Delete the app's own copies; nothing else imports them.

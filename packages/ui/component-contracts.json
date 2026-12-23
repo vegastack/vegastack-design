@@ -18958,7 +18958,10 @@
         "Escape closes; ArrowRight opens a submenu; checkbox and radio items toggle and select one",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
-      "testFiles": ["packages/ui/registry/ui/context-menu.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/context-menu.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -25727,7 +25730,10 @@
         "A switch row toggles from the whole row; an at-point menu reports its close",
         "An input error marks the field invalid without stealing focus"
       ],
-      "testFiles": ["packages/ui/registry/ui/dropdown-menu-form.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/dropdown-menu-form.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -46777,7 +46783,10 @@
       "invariants": [
         "Escape closes the popover and returns focus to the trigger"
       ],
-      "testFiles": ["packages/ui/registry/ui/popover.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/popover.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -59711,7 +59720,10 @@
         "Empty results are announced politely; on a phone the sheet's search drives the keys",
         "An IME composition's Enter picks nothing"
       ],
-      "testFiles": ["packages/ui/registry/ui/suggestion-menu.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/suggestion-menu.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",

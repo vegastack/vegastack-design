@@ -17,7 +17,7 @@
 #     Positioner (an element or a virtual one, read in the window's coordinates), and the Positioner's
 #     `collisionAvoidance`, `collisionBoundary` and `collisionPadding` (a picker in a dialog keeps clear
 #     of the dialog's footer, A-104); `PopoverBody`
-#     scrolls long content; `PopoverAnchor` is an invisible 0×0 trigger; `PopoverDescription`
+#     scrolls long content; `PopoverAnchor` is an invisible 0×0 trigger that never transitions; `PopoverDescription`
 #     keeps line breaks and inks a `strong` in the foreground.
 #   OVL-13: `PopoverContent` reads `useInternalThemeScope()` and attaches it to the Positioner
 #     INSIDE the portal — the same host shape `select`, `combobox` and `tooltip` carry.
@@ -31,7 +31,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..f5a5604 100644
+index 3e7ac5f..4c0bfd4 100644
 --- a/popover.tsx
 +++ b/popover.tsx
 @@ -1,29 +1,59 @@
@@ -102,7 +102,7 @@ index 3e7ac5f..f5a5604 100644
    return (
      <PopoverPrimitive.Portal>
        <PopoverPrimitive.Positioner
-@@ -31,19 +61,69 @@ function PopoverContent({
+@@ -31,19 +61,74 @@ function PopoverContent({
          alignOffset={alignOffset}
          side={side}
          sideOffset={sideOffset}
@@ -161,14 +161,19 @@ index 3e7ac5f..f5a5604 100644
 +  render,
 +  ...props
 +}: Omit<PopoverPrimitive.Trigger.Props, "nativeButton">) {
-+  // The hidden, untabbable 0×0 box is the anchor's whole point: it holds whatever `render` is.
++  // The hidden, untabbable 0×0 box is the anchor's whole point: it holds whatever `render` is. It
++  // jumps and never transitions: reduced motion gives every element a 0.01ms transition, and the
++  // popover would be placed where the box still was.
 +  return (
 +    <PopoverPrimitive.Trigger
 +      data-slot="popover-anchor"
 +      nativeButton={false}
 +      aria-hidden
 +      tabIndex={-1}
-+      className={cn("pointer-events-none absolute size-0", className)}
++      className={cn(
++        "pointer-events-none absolute size-0 transition-none",
++        className,
++      )}
 +      render={render ?? <span />}
 +      {...props}
 +    />
@@ -176,7 +181,7 @@ index 3e7ac5f..f5a5604 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +133,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +138,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -185,7 +190,7 @@ index 3e7ac5f..f5a5604 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +143,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +148,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -194,7 +199,7 @@ index 3e7ac5f..f5a5604 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +153,23 @@ function PopoverDescription({
+@@ -73,17 +158,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"
