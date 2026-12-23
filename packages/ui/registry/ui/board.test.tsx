@@ -683,9 +683,10 @@ test("a leading lane is never a place a card can move to", async () => {
   expect(laneCards("lead")).toContain("d1");
 });
 
-test("a phone's lane strip names the leading lane, and one tab is always the current one", async () => {
+test("on a phone every lane keeps its name, count and controls in its own header", async () => {
   await render(
     <Controlled
+      collapsible
       leading={
         <BoardLane name="Suggested" count={1} quiet>
           <BoardCard title="From a site walk" />
@@ -693,14 +694,15 @@ test("a phone's lane strip names the leading lane, and one tab is always the cur
       }
     />,
   );
-  const tabs = () =>
-    Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '[data-slot="board-lane-tabs"] button',
-      ),
-    );
-  const current = () =>
-    tabs().filter((tab) => tab.hasAttribute("aria-current"));
-  await vi.waitFor(() => expect(tabs()[0]!.textContent).toContain("Suggested"));
-  expect(current()).toEqual([tabs()[0]]);
+  const lanes = [
+    ...document.querySelectorAll<HTMLElement>("[data-board-lane]"),
+  ];
+  expect(lanes.length).toBeGreaterThan(1);
+  for (const lane of lanes) {
+    const head = lane.querySelector("[data-slot=board-column-header]")!;
+    expect(
+      head.querySelector("[data-slot=board-column-title]")!.textContent,
+    ).toBeTruthy();
+    expect(head.querySelector("button")).not.toBeNull();
+  }
 });

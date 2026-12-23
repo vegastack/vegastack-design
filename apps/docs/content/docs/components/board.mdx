@@ -98,6 +98,9 @@ takes the lane out of `columns` and lists it in `hiddenColumns`. Each lane still
 
 <ComponentPreview name="boardHeaderAdd" file="components/preview/board.tsx" />
 
+A card is a fill with no edge round it, so put a board on the page's own ground
+(`bg-background`), not on a `bg-card` surface, where the cards would not show.
+
 ### Full height
 
 `height="fill"` is the default: the board runs its lanes to the bottom of its page's scroll area
@@ -109,7 +112,7 @@ keep 20rem and the page scrolls to reach them. `fillOffset` (default `0px`) is o
 that. Lanes share the board's width with a 16px gap between them: 320px each while there is
 room, giving way together to 212px, so four lanes and the hidden list stand side by side on a laptop.
 Past that the board scrolls
-sideways with a hidden scrollbar and fades only at an edge with lanes past it; on a phone, where one lane fills the width, the lane strip is the cue instead. A sideways pan — a
+sideways with a hidden scrollbar and fades only at an edge with lanes past it. A sideways pan — a
 trackpad swipe, <kbd>Shift</kbd>+wheel or a touch swipe — scrolls the board wherever it starts,
 over a lane or a card included; a lane body scrolls only vertically. Pass `height="auto"` to size lanes to their cards, or any CSS length.
 
@@ -161,7 +164,7 @@ no counts. A single lane still fetching its first cards shows no count until the
 ### Server-gated moves
 
 Moves are optimistic: the card lands at once and shimmers while `onMove`'s promise is pending,
-and the lane counts (header, phone lane strip and the lane's spoken name) move with it: the host's
+and the lane counts (the header and the lane's spoken name) move with it: the host's
 `count` plus what the move put into the lane or took out. A rejection snaps the card and the counts
 back, announces it, and raises an error toast (`moveErrorToast` sets its
 title, or `false` turns it off; the app mounts [`Toaster`](/docs/components/toast)).
@@ -240,8 +243,9 @@ Move items — moves are the drag and the keyboard (Space, the arrows, Space).
 
 ### On a phone
 
-Below 768px the board shows one lane at a time at full width and snaps to each lane. Swipe to
-move between lanes, or tap a lane in the strip above, which shows each lane's count. The phone
+Below 768px a lane is 272px wide, so the next one shows at the screen's edge. Swipe to move between
+lanes; the board snaps to each, and a dot under it stands for each lane. A lane keeps its own header:
+its name, count, collapse, + and ⋯ are on one line, as on a wide screen. The phone
 layout follows the viewport, not the preview frame: narrow the window or open this page on a phone
 to see it. To move a card to another lane, hold it,
 then drag it to the screen's edge: the board turns to the next lane.
@@ -252,8 +256,7 @@ then drag it to the screen's edge: the board turns to the next lane.
 
 A column's `total` sits muted at the end of its header, and `quiet` mutes the header itself. `leading`
 holds something before the first lane that is not a drop target: a `BoardLane` is the same plain lane
-on its own, with a `mark`, `count`, `total` and an `action` at the header's end. On a phone it has the
-first tab of the lane strip, by its name.
+on its own, with a `mark`, `count`, `total` and an `action` at the header's end.
 
 <ComponentPreview name="boardDeals" file="components/preview/board.tsx" />
 

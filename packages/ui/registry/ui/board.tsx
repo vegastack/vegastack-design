@@ -1,4 +1,4 @@
-// @vegastack board@0.188.0 sha256-occu0gtxWZzyWCdSGM5nwEsDZ645dSnspapWxOXqjMA=
+// @vegastack board@0.188.0 sha256-17CsoKD0Wur+acYvVG/iU6HL6j4wBBftsx1Vn/2Yz0s=
 
 "use client";
 
@@ -349,8 +349,7 @@ export interface BoardProps<T> {
   addPlacement?: "footer" | "header";
   /**
    * Content before the first lane, inside the sideways scroller and as wide as a lane — a
-   * `BoardLane` of suggestions. It is never a drop target. On a phone a `BoardLane` here gets the
-   * first tab of the lane strip, by its name.
+   * `BoardLane` of suggestions. It is never a drop target.
    * @default undefined
    */
   leading?: React.ReactNode;
@@ -403,7 +402,8 @@ export interface BoardProps<T> {
    * Every lane's width as a CSS length, fixed: the board scrolls sideways when they overflow. Left
    * out, the lanes share the board's width: 20rem each while there is room, giving way together to
    * 13.25rem so more of them stand side by side, and only then scrolling. A collapsed lane never
-   * stretches the others past 20rem. On a phone each lane takes the full width.
+   * stretches the others past 20rem. On a phone every lane is 17rem, so the next one
+   * shows beside it.
    * @default undefined
    */
   columnWidth?: string;
@@ -584,9 +584,10 @@ const cardClasses =
  * title and its footer still read). */
 const LANE_WIDTH = "20rem";
 const LANE_MIN_WIDTH = "13.25rem";
-/** Every lane, the leading one and a loading one: they share the board's width between those two. */
+/** Every lane, the leading one and a loading one: they share the board's width between those two. A
+ * phone's are 272px, so the next lane shows beside the one being read. */
 const LANE_BOX =
-  "flex min-w-(--board-column-min) shrink grow-0 basis-(--board-column-width) flex-col max-md:min-w-0 max-md:shrink-0 max-md:basis-full max-md:snap-start";
+  "flex min-w-(--board-column-min) shrink grow-0 basis-(--board-column-width) flex-col max-md:min-w-0 max-md:shrink-0 max-md:basis-68 max-md:snap-start";
 
 /** A lane's header row, shared by the board's lanes, `BoardLane` and the loading lanes. */
 const LANE_HEAD =
@@ -603,11 +604,6 @@ function LaneEmpty({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-/** How a `BoardLane` in the board's `leading` slot names its tab in a phone's lane strip. */
-const LeadingLaneContext = React.createContext<
-  ((lane: { name: string; count: number } | null) => void) | null
->(null);
 
 /** Props accepted by `BoardLane`. */
 export interface BoardLaneProps extends React.ComponentProps<"section"> {
@@ -662,11 +658,6 @@ export function BoardLane({
   className,
   ...props
 }: BoardLaneProps) {
-  const reportLane = React.useContext(LeadingLaneContext);
-  React.useEffect(() => {
-    reportLane?.({ name, count });
-    return () => reportLane?.(null);
-  }, [reportLane, name, count]);
   return (
     <section
       data-slot="board-lane"
@@ -722,8 +713,8 @@ function motionToken(
  * with a collapse menu, "+ Add" after each lane's last card, empty lanes as a plain "Nothing here" box and a "Drop here" zone while dragging,
  * per-lane skeletons and load-on-scroll paging. Cards drag live (a mouse drag, or a 250ms touch
  * long-press) with lift, make-room and settle motion and edge auto-scroll; Space, the arrows,
- * Space and Escape move them from the keyboard; every card's ⋯ menu lists its actions. Moves are optimistic and roll back with a toast when `onMove` rejects. On a phone it
- * shows one lane at a time with a lane strip. The host renders card content and owns the move.
+ * Space and Escape move them from the keyboard; every card's ⋯ menu lists its actions. Moves are optimistic and roll back with a toast when `onMove` rejects. On a phone the
+ * lanes keep their headers and swipe sideways, with a dot for each under them. The host renders card content and owns the move.
  *
  * @example
  * <Board
@@ -915,7 +906,7 @@ export function Board<T>({
   const listsRef = React.useRef(lists);
   listsRef.current = lists;
   /**
-   * A lane's count as shown (header, phone lane strip, accessible name): the host's total moved by
+   * A lane's count as shown (header, accessible name): the host's total moved by
    * what an optimistic move took out of or put into the lane, so the counts travel with the cards
    * until the host confirms, and snap back with them when the move is rejected.
    */
@@ -1130,8 +1121,8 @@ export function Board<T>({
       const scroller = scrollerRef.current;
       if (scroller) {
         if (isMobile) {
-          // On a phone the board shows one lane: holding the card at the screen edge turns to the
-          // next lane, one lane per dwell.
+          // On a phone, holding the card at the screen edge turns to the next lane, one lane per
+          // dwell.
           const rect = scroller.getBoundingClientRect();
           const side =
             point.x < rect.left + 24 ? -1 : point.x > rect.right - 24 ? 1 : 0;
@@ -1142,7 +1133,7 @@ export function Board<T>({
             const direction =
               getComputedStyle(scroller).direction === "rtl" ? -side : side;
             scroller.scrollBy({
-              left: direction * scroller.clientWidth,
+              left: direction * lanePitch(scroller),
               behavior: reducedMotion ? "auto" : "smooth",
             });
             edgeDwell.current = { side, since: performance.now() + 400 };
@@ -1490,7 +1481,7 @@ export function Board<T>({
     }
   };
 
-  // ---- layout: fill the scroll area, edge fades, the phone's lane strip ------------------------
+  // ---- layout: fill the scroll area, edge fades, the phone's dots -------------------------------
   // A "fill" board ends where its page's scroll area ends, so the page itself never scrolls and the
   // lanes are the only vertical scrollers (one scroller per axis, BRD-SCR) — down to a 20rem floor:
   // with less room than that left, the lanes keep 20rem and the page scrolls to reach them. The height is measured
@@ -1570,39 +1561,41 @@ export function Board<T>({
         : `max(20rem, calc(${fillHeight}px - ${fillOffset}))`
       : resolvedHeight;
 
-  // The lane a phone shows, by its place among the columns: the leading lane is -1.
   const hasLeading = leading != null;
-  const [activeLane, setActiveLane] = React.useState(hasLeading ? -1 : 0);
-  const [leadingLane, setLeadingLane] = React.useState<{
-    name: string;
-    count: number;
-  } | null>(null);
-  const onScrollerScroll = React.useCallback(() => {
+  // A phone's dots: one for everything the board swipes past, and the one it stands on.
+  const [stops, setStops] = React.useState({ count: 0, at: 0 });
+  const readStops = React.useCallback(() => {
     const scroller = scrollerRef.current;
-    if (!scroller) return;
+    if (!scroller || !isMobile) return;
+    const starts = Array.from(scroller.children, (child) =>
+      Math.abs((child as HTMLElement).offsetLeft - firstOffset(scroller)),
+    );
     const scrolled = Math.abs(scroller.scrollLeft);
-    if (scroller.clientWidth > 0)
-      setActiveLane(
-        Math.round(scrolled / (scroller.clientWidth + 16)) -
-          (hasLeading ? 1 : 0),
-      );
-  }, [hasLeading]);
+    const end = scroller.scrollWidth - scroller.clientWidth;
+    // The last lanes can't reach the start edge: at the end of the board the last one counts.
+    const at =
+      end > 0 && scrolled >= end - 1
+        ? starts.length - 1
+        : starts.reduce(
+            (best, start, index) =>
+              Math.abs(start - scrolled) < Math.abs(starts[best]! - scrolled)
+                ? index
+                : best,
+            0,
+          );
+    const count = end > 0 ? starts.length : 0;
+    setStops((prev) =>
+      prev.count === count && prev.at === at ? prev : { count, at },
+    );
+  }, [isMobile]);
   React.useEffect(() => {
-    onScrollerScroll();
+    readStops();
     const scroller = scrollerRef.current;
-    if (!scroller || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(onScrollerScroll);
+    if (!scroller || !isMobile || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(readStops);
     observer.observe(scroller);
     return () => observer.disconnect();
-  }, [onScrollerScroll, laneColumns.length]);
-  const showLane = (selector: string, index = 0) =>
-    scrollerRef.current
-      ?.querySelectorAll<HTMLElement>(selector)
-      [index]?.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "nearest",
-        inline: "start",
-      });
+  }, [readStops, isMobile, laneColumns.length, hasLeading]);
 
   const laneBodyRef = (id: string) => (node: HTMLElement | null) => {
     if (node) laneBodies.current.set(id, node);
@@ -1652,7 +1645,9 @@ export function Board<T>({
         data-drag-pending={pendingIds.has(id) ? "" : undefined}
         data-move-locked={movable ? undefined : ""}
         data-peek-active={activeItemId === id ? "" : undefined}
-        data-surface=""
+        // The fill alone parts the card from the page, as designed: no edge round it as well (forced
+        // colours still draw one).
+        data-surface="flat"
         // The card's first band leaves room for the ⋯ menu (`BoardCard` reads it).
         data-board-card-menu={hasMenu ? "" : undefined}
         {...(canDrag ? pointerDrag.getSourceProps(id) : {})}
@@ -1787,11 +1782,6 @@ export function Board<T>({
     );
   };
 
-  // On a phone with more than one lane, the lane strip names each lane and its count, so the
-  // lane's own header drops its title, icon and count (web app POL-17: "Todo 22" twice) and keeps
-  // only its actions, in a slim row — gone entirely when the lane has none.
-  const laneTabsShown =
-    isMobile && !boardLoading && laneColumns.length + (leadingLane ? 1 : 0) > 1;
   const renderLane = (column: BoardColumn<T>) => {
     const readOnly = isReadOnly(column);
     const receivable = canReceive(column);
@@ -1966,21 +1956,9 @@ export function Board<T>({
       >
         <header
           data-slot="board-column-header"
-          data-tabbed={laneTabsShown ? "" : undefined}
-          className={cn(
-            LANE_HEAD,
-            column.quiet && "text-muted-foreground",
-            // Tabbed and with nothing to act on, the header has nothing left to show.
-            laneTabsShown &&
-              columnAction == null &&
-              column.total == null &&
-              !canCollapse &&
-              headerAdd == null &&
-              !hasLaneMenu &&
-              "hidden",
-          )}
+          className={cn(LANE_HEAD, column.quiet && "text-muted-foreground")}
         >
-          {laneTabsShown ? null : column.icon != null ? (
+          {column.icon != null ? (
             <span
               data-slot="board-column-icon"
               className="flex shrink-0 items-center [&>svg]:size-4"
@@ -1988,15 +1966,13 @@ export function Board<T>({
               {column.icon}
             </span>
           ) : null}
-          {laneTabsShown ? null : (
-            <span
-              data-slot="board-column-title"
-              className="min-w-0 truncate font-medium"
-            >
-              {column.title}
-            </span>
-          )}
-          {countPending || laneTabsShown ? null : (
+          <span
+            data-slot="board-column-title"
+            className="min-w-0 truncate font-medium"
+          >
+            {column.title}
+          </span>
+          {countPending ? null : (
             // The lane region's name already says the count ("Todo, 14 tasks").
             <span
               aria-hidden="true"
@@ -2197,100 +2173,19 @@ export function Board<T>({
         className,
       )}
     >
-      {laneTabsShown ? (
-        <div
-          data-slot="board-lane-tabs"
-          className="relative flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain scroll-fade-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {leadingLane ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              data-slot="board-lane-tab-leading"
-              aria-current={activeLane < 0 ? "true" : undefined}
-              data-active={activeLane < 0 ? "" : undefined}
-              onClick={() => showLane("[data-slot=board-leading]")}
-              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
-            >
-              {leadingLane.name}
-              <span
-                aria-hidden="true"
-                className="text-xs text-muted-foreground tabular-nums"
-              >
-                {displayCount(leadingLane.count)}
-              </span>
-              <span className="sr-only">, {countLabel(leadingLane.count)}</span>
-            </Button>
-          ) : null}
-          {laneColumns.map((column, index) => (
-            <Button
-              key={column.id}
-              variant="ghost"
-              size="sm"
-              aria-current={activeLane === index ? "true" : undefined}
-              data-active={activeLane === index ? "" : undefined}
-              onClick={() => showLane("[data-board-lane]", index)}
-              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
-            >
-              {/* The lane's icon rides on its tab (a deal stage's dot, R17), so the strip that
-                  replaces the header keeps what the header showed. */}
-              {column.icon != null ? (
-                <span
-                  data-slot="board-lane-tab-icon"
-                  className="flex shrink-0 items-center [&>svg]:size-4"
-                >
-                  {column.icon}
-                </span>
-              ) : null}
-              {laneLabel(column)}
-              <span
-                aria-hidden="true"
-                className="text-xs text-muted-foreground tabular-nums"
-              >
-                {displayCount(laneCount(column))}
-              </span>
-              <span className="sr-only">, {countLabel(laneCount(column))}</span>
-            </Button>
-          ))}
-          {/* The hidden lanes sit after the last lane; on a phone the strip names them too, so
-              they're one tap away rather than a swipe nobody knows to make. */}
-          {hiddenCount > 0 ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              data-slot="board-lane-tab-hidden"
-              aria-current={
-                activeLane >= laneColumns.length ? "true" : undefined
-              }
-              data-active={activeLane >= laneColumns.length ? "" : undefined}
-              onClick={() => showLane("[data-slot=board-hidden-columns]")}
-              className="shrink-0 text-muted-foreground data-active:bg-state-selected data-active:text-foreground"
-            >
-              {hiddenColumnsLabel}
-              <span
-                aria-hidden="true"
-                className="text-xs text-muted-foreground tabular-nums"
-              >
-                {hiddenCount}
-              </span>
-              <span className="sr-only">, {hiddenCount}</span>
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
       <div className="relative flex min-h-0 min-w-0 flex-1">
         <div
           ref={scrollerRef}
           data-slot="board-scroller"
-          onScroll={onScrollerScroll}
+          onScroll={isMobile ? readStops : undefined}
           // w-full + max-w-full: inside a flex/grid parent the board must never size to its
           // lanes' max-content — it scrolls internally instead (the 320px reflow contract).
           className={cn(
             // touch-pan-x + touch-pan-y: a horizontal swipe that starts on a lane or card pans
             // the board; vertical stays with the lane body.
-            "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            // Side-by-side lanes fade at an edge only while lanes run past it (the shared scroll
-            // fade, a mask, so it matches any surface); a phone shows one whole lane, its strip is the cue.
+            "relative flex w-full max-w-full min-w-0 touch-pan-x touch-pan-y gap-4 max-md:gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            // Lanes fade at an edge only while lanes run past it (the shared scroll fade, a mask, so
+            // it matches any surface); on a phone the next lane's edge and the dots are the cue.
             "max-md:snap-x max-md:snap-mandatory md:scroll-fade-x",
             fill ? "h-full items-stretch" : "items-start",
           )}
@@ -2307,9 +2202,7 @@ export function Board<T>({
                   : "self-start",
               )}
             >
-              <LeadingLaneContext.Provider value={setLeadingLane}>
-                {leading}
-              </LeadingLaneContext.Provider>
+              {leading}
             </div>
           ) : null}
           {boardLoading
@@ -2423,6 +2316,22 @@ export function Board<T>({
           ) : null}
         </div>
       </div>
+      {isMobile && stops.count > 1 ? (
+        // Where the board stands. Each lane is a named region, so the dots are for the eye.
+        <div
+          aria-hidden
+          data-slot="board-dots"
+          className="flex shrink-0 justify-center gap-1.5"
+        >
+          {Array.from({ length: stops.count }, (_, index) => (
+            <span
+              key={index}
+              data-active={index === stops.at ? "" : undefined}
+              className="size-1.5 rounded-full bg-foreground/20 transition-colors duration-quick ease-standard data-active:bg-foreground"
+            />
+          ))}
+        </div>
+      ) : null}
       <Announcer />
       {/* The lifted card: fixed to the viewport from inside the board (no portal), so it keeps
           the board's theme scope and escapes the lanes' overflow clipping. */}
@@ -2465,6 +2374,19 @@ export function Board<T>({
       ) : null}
     </div>
   );
+}
+
+/** Where a board's first lane starts inside its scroller. */
+function firstOffset(scroller: HTMLElement): number {
+  return (scroller.firstElementChild as HTMLElement | null)?.offsetLeft ?? 0;
+}
+
+/** One lane and the gap after it. */
+function lanePitch(scroller: HTMLElement): number {
+  const [first, second] = Array.from(scroller.children) as HTMLElement[];
+  return first && second
+    ? Math.abs(second.offsetLeft - first.offsetLeft)
+    : scroller.clientWidth;
 }
 
 /** The nearest ancestor that scrolls vertically, or null when the document does. */

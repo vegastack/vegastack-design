@@ -43,7 +43,7 @@ const actions: RowAction[] = [
 export function boardCard(): ReactNode {
   const [done, setDone] = useState(false);
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         title="Send the revised lighting schedule to the contractor"
         context="Harbour Tower · Acme Build"
@@ -82,7 +82,7 @@ export function boardCardStatus(): ReactNode {
     { title: "Send Halo the revised lobby fixture schedule for sign-off" },
   ];
   return (
-    <Wrapper className="grid gap-2 sm:grid-cols-2">
+    <Wrapper className="grid gap-2 sm:grid-cols-2 bg-background">
       {cards.map((card) => (
         <BoardCard
           key={card.title}
@@ -113,7 +113,7 @@ export function boardCardStatus(): ReactNode {
 /** The due date: red when overdue, amber when due today, muted otherwise. */
 export function boardCardDue(): ReactNode {
   return (
-    <Wrapper className="grid max-w-xs gap-3">
+    <Wrapper className="grid max-w-xs gap-3 bg-background">
       <BoardCard title="Overdue" context="Website · Northwind" due={at(-2)} />
       <BoardCard title="Due today" context="Website · Northwind" due={at(0)} />
       <BoardCard title="Due later" context="Website · Northwind" due={at(9)} />
@@ -124,7 +124,7 @@ export function boardCardDue(): ReactNode {
 /** The priority chip: Urgent and High are coloured, Medium and Low are quiet. */
 export function boardCardPriority(): ReactNode {
   return (
-    <Wrapper className="grid max-w-xs gap-3">
+    <Wrapper className="grid max-w-xs gap-3 bg-background">
       <BoardCard title="Fix the checkout outage" priority="urgent" />
       <BoardCard title="Draft the Q4 plan" priority="high" />
       <BoardCard title="Tidy the style guide" priority="medium" />
@@ -137,7 +137,7 @@ export function boardCardPriority(): ReactNode {
 export function boardCardDone(): ReactNode {
   const [done, setDone] = useState(true);
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         title="Book the site visit"
         context="Harbour Tower · Acme Build"
@@ -153,7 +153,7 @@ export function boardCardDone(): ReactNode {
 /** Minimal: a title alone, and a standalone card that is a link. */
 export function boardCardMinimal(): ReactNode {
   return (
-    <Wrapper className="grid max-w-xs gap-3">
+    <Wrapper className="grid max-w-xs gap-3 bg-background">
       <BoardCard title="Just a title" />
       <BoardCard
         title="A card that opens its record"
@@ -171,7 +171,7 @@ type CardPriority = (typeof CARD_PRIORITIES)[number];
 export function boardCardEditable(): ReactNode {
   const [priority, setPriority] = useState<CardPriority | null>("urgent");
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         title="Confirm the site visit with the client"
         context="Harbour Tower · Acme Build"
@@ -222,7 +222,7 @@ export function boardCardEditable(): ReactNode {
 /** The quieter Linear-style card: eyebrow, a status lead, an avatar aside, pill chips, an alert and a footnote. */
 export function boardCardSlots(): ReactNode {
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         eyebrow="↳ Harbour Tower handover"
         title="Send the revised lighting schedule to the contractor"
@@ -265,7 +265,7 @@ export function boardCardSlots(): ReactNode {
 export function boardCardEmptyChips(): ReactNode {
   const [priority, setPriority] = useState<CardPriority | null>(null);
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         title="Order the sample lamps"
         context="Harbour Tower"
@@ -322,7 +322,7 @@ export function boardCardEmptyChips(): ReactNode {
 /** A deal: its company, its agent, a quiet line, the value, the close date and the owner. */
 export function boardCardDeal(): ReactNode {
   return (
-    <Wrapper className="block max-w-xs">
+    <Wrapper className="block max-w-xs bg-background">
       <BoardCard
         title="Halo Pune: lobby and rooms"
         context="Halo Hotels"
@@ -353,7 +353,7 @@ export function boardCardDeal(): ReactNode {
 export function boardCardAsk(): ReactNode {
   const [approved, setApproved] = useState(false);
   return (
-    <Wrapper className="grid max-w-xs gap-3">
+    <Wrapper className="grid max-w-xs gap-3 bg-background">
       <BoardCard
         title="Send Halo the lobby fixture schedule"
         context="Halo Pune"
@@ -396,7 +396,7 @@ export function boardCardAsk(): ReactNode {
 /** Faded by a filter, just landed, and loading. */
 export function boardCardStates(): ReactNode {
   return (
-    <Wrapper className="grid max-w-xs gap-3">
+    <Wrapper className="grid max-w-xs gap-3 bg-background">
       <BoardCard
         faded
         title="Faded while Needs you is on"
