@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { BoldIcon, CheckIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
+import {
+  AppWindow,
+  BoldIcon,
+  CheckIcon,
+  ItalicIcon,
+  Monitor,
+  SquareDashed,
+  UnderlineIcon,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/toggle-group` (dogfoods the registry).
 import { Button } from "@/components/ui/button";
@@ -501,6 +509,33 @@ function DayChips(): ReactNode {
             {narrow}
           </ToggleGroupItem>
         ))}
+      </ToggleGroup>
+    </Wrapper>
+  );
+}
+
+/** `layout="stacked"`: each choice's icon over its name, for a few choices worth a picture. */
+export function toggleGroupStacked(): ReactNode {
+  return (
+    <Wrapper>
+      <ToggleGroup
+        layout="stacked"
+        aria-label="What to record"
+        defaultValue={["screen"]}
+        deselectable={false}
+      >
+        <ToggleGroupItem value="screen">
+          <Monitor aria-hidden />
+          Screen
+        </ToggleGroupItem>
+        <ToggleGroupItem value="window">
+          <AppWindow aria-hidden />
+          Window
+        </ToggleGroupItem>
+        <ToggleGroupItem value="area">
+          <SquareDashed aria-hidden />
+          Area
+        </ToggleGroupItem>
       </ToggleGroup>
     </Wrapper>
   );

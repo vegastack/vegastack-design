@@ -1,6 +1,9 @@
 # component: textarea
-# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FOC-14, API-40, BRD-12, MOT-16, FOC-17, FOC-18, A11Y-16
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FOC-14, API-40, BRD-12, MOT-16, FOC-17, FOC-18, A11Y-16, INT-13
 # hunks:
+#   INT-13 (page asks 3, 2026-12-23): the type size is `text-sm` at every width in place of
+#     upstream's `text-base md:text-sm`. base.css already gives every text field 16px on a coarse
+#     pointer, which is where iOS zooms; upstream's rule also enlarged a narrow desktop window's.
 #   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): the control takes `useServerLabel`'s
 #     `aria-labelledby` on the server and in the first client render, from its `<label for>` or its
 #     Field's label; Base UI names it itself once it has read the label, in an effect. Imports
@@ -50,7 +53,7 @@
 #     (no ring or glow; invalid keeps only its destructive border), and read-only as the `readonly`
 #     fill on a transparent border.
 diff --git a/textarea.tsx b/textarea.tsx
-index 5141de7..89f57be 100644
+index 5141de7..10250c6 100644
 --- a/textarea.tsx
 +++ b/textarea.tsx
 @@ -1,17 +1,129 @@
@@ -80,7 +83,7 @@ index 5141de7..89f57be 100644
 +          "min-h-0 resize-none rounded-item border-0 bg-transparent px-0 py-0 aria-invalid:placeholder:text-destructive/70",
 +      },
 +      size: {
-+        default: "text-base md:text-sm",
++        default: "text-sm",
 +        lg: "font-heading text-xl font-semibold md:text-xl",
 +      },
 +    },

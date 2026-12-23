@@ -392,3 +392,15 @@ export function buttonInline(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `press="none"`: a button that keeps its size when pressed, in a small floating toolbar. */
+export function buttonPress(): ReactNode {
+  return (
+    <Wrapper>
+      <Button variant="outline">Shrinks when pressed</Button>
+      <Button variant="outline" press="none">
+        Keeps its size
+      </Button>
+    </Wrapper>
+  );
+}

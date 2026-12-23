@@ -1,4 +1,4 @@
-// @vegastack button@0.188.0 sha256-z3mqxNQ0Q/cHPERqwPIdQXerOpYcDc+AxipnwzFDc14=
+// @vegastack button@0.188.0 sha256-RaBgxgSDFZlnpOwxdnmDFX/MPL+swimztPnB5fA7abY=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ButtonPending } from "@/components/ui/button-pending";
 
 const buttonRecipe = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:scale-97 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -52,6 +52,14 @@ const buttonRecipe = cva(
         rect: "",
         pill: "rounded-capsule",
       },
+      /**
+       * `shrink` gives a little under a press. `none` stays still: a button that fills its window
+       * or is also a drag handle.
+       */
+      press: {
+        shrink: "active:not-aria-[haspopup]:not-data-disabled:scale-97",
+        none: "",
+      },
     },
     compoundVariants: [
       {
@@ -65,6 +73,7 @@ const buttonRecipe = cva(
       variant: "default",
       size: "default",
       shape: "rect",
+      press: "shrink",
     },
   },
 );
@@ -82,6 +91,7 @@ function Button({
   variant = "default",
   size = "default",
   shape = "rect",
+  press = "shrink",
   loading = false,
   disabled,
   focusableWhenDisabled,
@@ -106,7 +116,7 @@ function Button({
       aria-busy={loading ? true : ariaBusy}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? true}
-      className={buttonVariants({ variant, size, shape, className })}
+      className={buttonVariants({ variant, size, shape, press, className })}
       {...props}
     >
       {/* The file stays server-safe, so `buttonVariants` can be called from a server component;

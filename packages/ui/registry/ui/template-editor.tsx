@@ -1,4 +1,4 @@
-// @vegastack template-editor@0.188.0 sha256-RwWdV7irzQ42UD8s7hERRPw3DoRsNUrZhipGbDzt4gg=
+// @vegastack template-editor@0.188.0 sha256-SQwhmcKl52Cgqc0QmajzIsWPv6DlC+MwDWYtGsIWWRw=
 
 "use client";
 
@@ -852,7 +852,7 @@ function TemplateEditor({
         editor.commands.focus("end");
       }}
       className={cn(
-        "relative w-full min-w-0 cursor-text rounded-card border border-border bg-transparent px-2.5 py-2 text-base transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus has-[[contenteditable=true]:focus]:not-data-invalid:field-shadow data-disabled:cursor-not-allowed data-disabled:bg-input/50 data-disabled:opacity-50 data-invalid:border-destructive data-single-line:min-h-8 data-single-line:rounded-control data-single-line:py-1 md:text-sm dark:bg-input/30 dark:data-disabled:bg-input/80 dark:data-invalid:border-destructive/50",
+        "relative w-full min-w-0 cursor-text rounded-card border border-border bg-transparent px-2.5 py-2 text-sm transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus has-[[contenteditable=true]:focus]:not-data-invalid:field-shadow data-disabled:cursor-not-allowed data-disabled:bg-input/50 data-disabled:opacity-50 data-invalid:border-destructive data-single-line:min-h-8 data-single-line:rounded-control data-single-line:py-1 dark:bg-input/30 dark:data-disabled:bg-input/80 dark:data-invalid:border-destructive/50",
         className,
       )}
     >

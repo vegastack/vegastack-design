@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { ListChecks, Search, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,36 @@ export function connectNoticeExpired(): ReactNode {
         title="This link has expired"
         description="Links to connect an app work for 10 minutes. Start again from Claude."
         primary={<Button size="lg">Try again</Button>}
+      />
+    </Wrapper>
+  );
+}
+
+/** A first screen: a drawing, a line of serif, one action, and a line kept under it for what happens next. */
+export function connectNoticeWelcome(): ReactNode {
+  const [waiting, setWaiting] = useState(false);
+  return (
+    <Wrapper className="block bg-background">
+      <ConnectNotice
+        titleAs="h2"
+        art={<Illustration name="sketch-recordings" size={160} />}
+        title="Welcome to VegaStack"
+        description="Record a meeting and get notes when it ends."
+        primary={
+          <Button size="lg" onClick={() => setWaiting(true)}>
+            Sign in
+          </Button>
+        }
+        secondary={
+          <Button size="lg" variant="ghost">
+            Use another workspace
+          </Button>
+        }
+        footnote={
+          <span role="status" className="block min-h-5">
+            {waiting ? "Finish signing in in your browser." : null}
+          </span>
+        }
       />
     </Wrapper>
   );
