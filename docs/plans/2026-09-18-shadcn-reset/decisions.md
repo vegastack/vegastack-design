@@ -10,7 +10,7 @@ Parenthesised references in the rows (`DM:`, `IDX:`, `BC:`, `SH:`, `TH:`, `R/…
 
 Counts: **223 rows**, all **ours**. On 2026-12-20 the register was rewritten (design refresh DS-5.1, ds-cleanup §4, approved by the operator as P21): the 97 shadcn rows collapsed into the line above, 10 ours rows retired, 8 shadcn rows became ours and 4 rows were added. The history below keeps every row as it was added; an ID it names that no longer appears is retired and never reused.
 
-- 2026-12-24: **OVL-32** amended (source: the web's `Mark as lost` sheet at 390px, where the list opened 114px tall with 600px free above; decided by the coordinator, not the operator's own words): a select's list opens over its trigger only where five rows, or all of a shorter list, fit.
+- 2026-12-24: **OVL-32** amended (source: the web's `Mark as lost` sheet at 390px, where the list opened 114px tall with 600px free above; decided by the design system session, not the operator): a select's list opens over its trigger only where five rows, or all of a shorter list, fit.
 - 2026-12-23: **A11Y-24** rewritten for menus and lists of options (source: the design file's phone menu, `PMenu`; decided by the coordinator on 23-12-2026, not the operator's own words): on touch their rows are drawn 44px tall with 17px text, where every other control keeps its size and only its hit area grows.
 - 2026-12-22: **API-69** and **LAY-34** amended (parts the web report form asked for): `CollapsibleTrigger variant="row"` and `FieldCounter last`.
 - 2026-12-22: **A11Y-16** widened (R2 slice 2): a labelled control carries its name in the server's HTML, before hydration (`useServerLabel`).
