@@ -3,6 +3,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import { cn } from "@vegastack/design";
 import {
@@ -202,10 +203,14 @@ export function ConfirmDialog({
       await onConfirm();
       // Closed (and maybe reopened) while it ran: that opening is gone, leave the new one alone.
       if (mine !== opening.current) return;
+      // Closed in this same task: rendered a moment later, a second press could land in between and
+      // run it again.
+      flushSync(() => {
+        setPending(false);
+        setOpenState(false);
+        onOpenChange?.(false);
+      });
       running.current = false;
-      setPending(false);
-      setOpenState(false);
-      onOpenChange?.(false);
     } catch (caught) {
       if (mine !== opening.current) return;
       running.current = false;
