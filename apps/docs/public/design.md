@@ -3721,7 +3721,7 @@ components painted before, and `verify-theme-parity` holds it. Each use names it
 Status, charts, tags, mentions, focus and destructive never take it; print is neutral. A hover or
 press is a real shade, never an opacity, so a coloured label keeps AA (`design-lint` `accent-role`).
 `contrast-check.mjs` measures all seven in both modes. `setAccent`, `useAccent`, `AccentScript`,
-`AccentScope`, `AccentPicker` and `AccentPreview` are the `accent` component; in the product it is called
+`AccentScope` and `AccentPicker` are the `accent-scope` component; in the product it is called
 "Colour", never "accent", and the option that follows the workspace is "Workspace theme"; Foundations › Accent has the values.
 
 A rest fill never carries state, and no part swaps an inner tile's fill on its row's hover. A row's

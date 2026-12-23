@@ -1,4 +1,4 @@
-// @vegastack questionnaire@0.188.0 sha256-fteTmNVAIvCFtQH8YWcGnBpRVTc7nYgu5WOg09FV16I=
+// @vegastack questionnaire@0.188.0 sha256-6MYQAXRmsAmjQ7XSBUZfa7WrOo5TS8qRgOJ/L7sag54=
 
 "use client";
 
@@ -19,6 +19,7 @@ function Questionnaire({
   className,
   onItemChange,
   onSubmit,
+  onChangeCapture,
   onClickCapture,
   onKeyDownCapture,
   ...props
@@ -44,9 +45,16 @@ function Questionnaire({
         onSubmit?.(event);
       }}
       onClickCapture={(event) => {
-        if ((event.target as Element).closest(MOVES) && press.repeated())
+        const target = event.target as Element;
+        const back = target.closest('[data-slot="questionnaire-previous"]');
+        if (target.closest(MOVES) && press.repeated(back ? "back" : "on"))
           return drop(event);
         onClickCapture?.(event);
+      }}
+      onChangeCapture={(event) => {
+        // An answer in between: the next Enter is a press of its own, not the last one's second half.
+        press.clear();
+        onChangeCapture?.(event);
       }}
       onKeyDownCapture={(event) => {
         // Enter on an answer goes on, and ⌘/Ctrl+Enter does from anywhere in the form.

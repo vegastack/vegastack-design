@@ -145,6 +145,7 @@
         "@vegastack/input",
         "@vegastack/link-provider",
         "@vegastack/load-more",
+        "@vegastack/scroll-area",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
@@ -164,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-pqRgxI/+mMXKzbjq/UDSG+LVOQGKJZaJcZtFU5O/QyE="
+        "integrity": "sha256-Z4lXlYWPBoqrfhW3GKM+1fRsO3E0Hp5Bhamu22CyffI="
       }
     },
     {
@@ -2051,7 +2052,7 @@
         "whenToUse": "A single show/hide region — extra detail, an optional form section, 'read more'.",
         "whenNotToUse": "Several coordinated sections where one opens at a time — use Accordion.",
         "version": "0.188.0",
-        "integrity": "sha256-wYRb1brU3X0w/Yb7QRQErJi+IlozZwpNjovIgxaOZ4g="
+        "integrity": "sha256-DRvqJxqRiSYi/052fwVP+cGoRv+c1UOeTi+ygBnLJz8="
       }
     },
     {
@@ -2342,6 +2343,7 @@
         "form"
       ],
       "dependencies": [
+        "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
@@ -2355,6 +2357,7 @@
         "@vegastack/dropdown-menu-form",
         "@vegastack/empty",
         "@vegastack/input",
+        "@vegastack/settings-row",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/stage-dot"
@@ -2370,24 +2373,22 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.188.0",
-        "integrity": "sha256-xZcF1ylKIUlCg88pCKE1gf5mIQ6+fqadnCvnFvMZ7nk="
+        "integrity": "sha256-diQqbK3BJqXX+fko7eWr7uRL3BoRtJ/T1n2kEMTOEWU="
       }
     },
     {
       "name": "status-group-editor",
       "type": "registry:ui",
       "title": "Status Group Editor",
-      "description": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "description": "A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.",
       "categories": [
         "form"
       ],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2395,7 +2396,7 @@
         "@vegastack/option-list-editor",
         "@vegastack/responsive-dialog",
         "@vegastack/select",
-        "@vegastack/skeleton",
+        "@vegastack/settings-row",
         "@vegastack/workflow-icon"
       ],
       "files": [
@@ -2409,7 +2410,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.188.0",
-        "integrity": "sha256-H0vbnwVQ/Ag88A0d2kQ8w2Ca2XlCFpbhreZRq+Ke4rM="
+        "integrity": "sha256-EKLvhAOzXai9zN07paZu5cv5OshKhNnY9j3aLgNhpCE="
       }
     },
     {
@@ -2490,7 +2491,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.188.0",
-        "integrity": "sha256-KoXQcvZYyPtdg3oK5yENWzE2yNUX20zBxVo//xoHKEc="
+        "integrity": "sha256-rb1WYWrGqVSbE16BhQxuK+plknm2qoMmkTrGhEFo37c="
       }
     },
     {
@@ -2761,7 +2762,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.188.0",
-        "integrity": "sha256-L7rBgLYvLBO6HBS0FBU5XMkva6QFdtV+RiFO/xOdzI4="
+        "integrity": "sha256-/8Um3zFiq1oexe04Fx04ByY4zVjB6MBFmR0aEUvhvZA="
       }
     },
     {
@@ -3541,7 +3542,7 @@
         "version": "0.188.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-PvpPlGfq8O2xmPS/y1vYYm40hks0nh/I2jARIOMIB88="
+        "integrity": "sha256-dLt9aBv81vWZ8F1hO7eRYyp8ndPRxzQ8tQwacjKIc1w="
       }
     },
     {
@@ -4405,7 +4406,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.188.0",
-        "integrity": "sha256-fBej7G1v4c2cuW+GUMHka8AiVarh4/FMQmC0AzoWuwM="
+        "integrity": "sha256-5X+KJxrb8hzwTh74v3+WcqOikZGjt6GhFNWMgUDBPCo="
       }
     },
     {
@@ -17606,7 +17607,7 @@
       "name": "file-viewer",
       "type": "registry:ui",
       "title": "File Viewer",
-      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a preview that can't load says why with Retry and Download; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
+      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs page by page with selectable text, links, find, rotate and a password prompt; Word, PowerPoint and Excel files as they were made, from a viewing copy the host makes on its server (pages, slides with notes and Present, sheets with their formats, formulas and charts); CSVs in the same grid; text and code with line numbers, colours, wrap and find; Markdown; video and audio in the system players; app-parsed previews through loadPreview; a file card with a thumbnail and Download for everything else — with Full screen, paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a file that can't open says why with one main button; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
       "categories": [
         "media"
       ],
@@ -17615,21 +17616,28 @@
         "lucide-react@^1.47.0",
         "pdfjs-dist@^6.3.289",
         "mammoth@1.13.0",
+        "lowlight@^3.3.0",
         "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/code-block",
+        "@vegastack/code-highlight",
+        "@vegastack/copy-button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
+        "@vegastack/document-layout",
         "@vegastack/drawer",
         "@vegastack/file-kind",
+        "@vegastack/file-tile",
         "@vegastack/image",
+        "@vegastack/input",
         "@vegastack/markdown-view",
         "@vegastack/media-dock",
+        "@vegastack/skeleton",
         "@vegastack/spinner",
-        "@vegastack/table",
         "@vegastack/tabs",
         "@vegastack/thumbnail",
         "@vegastack/use-announcer",
@@ -17652,13 +17660,48 @@
           "path": "packages/ui/registry/ui/file-viewer-office.ts",
           "type": "registry:ui",
           "target": "@ui/file-viewer-office.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/open-pdf.ts",
+          "type": "registry:ui",
+          "target": "@ui/open-pdf.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-find.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-find.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-code.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-code.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-stage.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-stage.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-copy.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-copy.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-slides.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-slides.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/file-viewer-grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-viewer-grid.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
+        "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.188.0",
-        "integrity": "sha256-fkhQr0rTOPyZ5+TK+qi4CFKIcUxC/msho8eCmG6Ute4="
+        "version": "0.191.0",
+        "integrity": "sha256-CbY62+ADkex47tehq89GMAVCQb3urmRk8Ggi4WxgI7A="
       }
     },
     {
@@ -17694,8 +17737,8 @@
       "meta": {
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
-        "version": "0.188.0",
-        "integrity": "sha256-keu9YnfgekbDIWytNybIuaHDAgANTDLCr0mnQce6vo0="
+        "version": "0.191.0",
+        "integrity": "sha256-zFkkpB9p56PJpg30SIrF3nioUEJN6F6ZbVs8J20EKXk="
       }
     },
     {
@@ -18349,7 +18392,7 @@
         "whenToUse": "The facts line under a record's title — type, date and time, duration, who recorded it.",
         "whenNotToUse": "Labelled key/value details (PropertyList) or status (Badge, StatusLine).",
         "version": "0.188.0",
-        "integrity": "sha256-ZaXFpEGyTEwIB9++lVqXkzYKYVBAGI+ITdvG3QXpoXI="
+        "integrity": "sha256-ud4uucqrSdEfKH/6CgoSUAynN+vX/9pz27W7djqZ4Ho="
       }
     },
     {
@@ -18765,7 +18808,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.188.0",
-        "integrity": "sha256-6NSaeAZZcrFD7TsdcPZ3Wk6R8jTo6PSGlcw7G7Xdktk="
+        "integrity": "sha256-OLUvCpbM1h7j4nMopDaTnv+1o2aVMa9ROqiVGW8DVIc="
       }
     },
     {
@@ -18797,7 +18840,7 @@
         "whenToUse": "A record opened from For you that needs an answer: a reminder's Done · Still on it, a recording's Confirm, an access request's Approve.",
         "whenNotToUse": "An answer on the Inbox row itself (InboxRow actions), a question in a thread (QuestionCard), a permission request in a thread (RequestCard).",
         "version": "0.188.0",
-        "integrity": "sha256-aOgSmIEEjmpGbP8EHAH1W7yzb4mHB3woJktGHcxCjV8="
+        "integrity": "sha256-lXL+H6v4qZQX6EzzcJyWwOpXw8tTMZg1WBIgoI60PYs="
       }
     },
     {
@@ -19043,7 +19086,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.188.0",
-        "integrity": "sha256-fteTmNVAIvCFtQH8YWcGnBpRVTc7nYgu5WOg09FV16I="
+        "integrity": "sha256-6MYQAXRmsAmjQ7XSBUZfa7WrOo5TS8qRgOJ/L7sag54="
       }
     },
     {
@@ -19230,7 +19273,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, SearchableSelect), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.188.0",
-        "integrity": "sha256-3f5YXjzzVUUFKCesiMV1MWYxFoY0mdqIjk4Qz+J/KdA="
+        "integrity": "sha256-MI+VfAs74UO2FSW/kKfZIWljTOrOski8/R316rGL/vY="
       }
     },
     {
@@ -19265,7 +19308,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.188.0",
-        "integrity": "sha256-HwFkpDAwVSJyjm6hnLdZv5+9nagXQCtuNgUZvCgywEg="
+        "integrity": "sha256-dHY9PZc7ramZQD2aiqMSy+omBGliJEPorTHUNJWnBFA="
       }
     },
     {
@@ -20240,7 +20283,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.188.0",
-        "integrity": "sha256-Mo/egMHKiY+jEEDwY0MvWW4NAkXT6ZrwJs9JQj9oxLk="
+        "integrity": "sha256-qfzBd7A4qIIXYZkSkywLl+Ay6MVvv5o4WsP2JBLexU0="
       }
     },
     {
@@ -20674,7 +20717,7 @@
       "name": "sortable-list",
       "type": "registry:ui",
       "title": "Sortable List",
-      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
+      "description": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.",
       "categories": [
         "data"
       ],
@@ -20703,7 +20746,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.188.0",
-        "integrity": "sha256-JUtT4JtNXOz+X4h6EJ0LRNNHszaM71SSxCAKQY80Ke8="
+        "integrity": "sha256-cIeRFhdFkPYe6mewIFnakCoAIyJAzNjupcqqIzcxuSg="
       }
     },
     {
@@ -21401,7 +21444,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.188.0",
-        "integrity": "sha256-JdWxGuAe8ryndF3gIe7bpFKh9Tr2jP6Wp1zL7NJpGqU="
+        "integrity": "sha256-E25rqEOFb+zlZUi5ErLLJ5h1blnv3wJdhyyfcvORu/A="
       }
     },
     {
@@ -23419,7 +23462,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.188.0",
-        "integrity": "sha256-AxVhaRS47TYGwZeLijYEpW5hCea7Aj5mzZzb52uZOno="
+        "integrity": "sha256-Hf/fsFFpTW4IMQUQg6H1ZeUGAnrLGPf1jT6wkFuGutw="
       }
     },
     {
@@ -23563,7 +23606,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.185.0",
-        "integrity": "sha256-E4sHy1Ax0GGUHg2pqUxE65hw1iH1tb3b1xuUpbN+2zY="
+        "integrity": "sha256-sRFXD1X0/+QP0JbaUywZ4kqaNNmbTLXev2AYacTCHss="
       }
     },
     {
@@ -27034,7 +27077,7 @@
       "name": "use-one-press",
       "type": "registry:hook",
       "title": "useOnePress",
-      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held key counts once, so a double click on Next never presses the Submit that took its place.",
+      "description": "One press, one move: for half a second after a stepped flow moves or finishes it takes no other, and a held Enter or Space counts once, so a double click on Next never presses the Submit that took its place.",
       "categories": [
         "hook"
       ],
@@ -27051,7 +27094,7 @@
         "whenToUse": "Your own stepped flow, where the finish button takes Next's place. MultiStepForm, Questionnaire and AgentQuestionForm have it already.",
         "whenNotToUse": "A single button that sends once: disable it, or show it loading, while the send runs.",
         "version": "0.189.0",
-        "integrity": "sha256-dT/IlmvYn6DRTt0n3lTiM3H4N3zDAkfFC+fxL1/ZOCQ="
+        "integrity": "sha256-L5Nit5f/7OQpLcLXy+UJ1qjZfaVh8KljsC0hrqk6D2A="
       }
     },
     {
@@ -27495,7 +27538,7 @@
       "name": "accent-scope",
       "type": "registry:ui",
       "title": "Accent Scope",
-      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
+      "description": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.",
       "categories": [
         "form",
         "settings"
@@ -27507,14 +27550,8 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/checkbox",
-        "@vegastack/nav-tree",
-        "@vegastack/notification-dot",
         "@vegastack/radio-group",
-        "@vegastack/workflow-icon",
-        "@vegastack/switch"
+        "@vegastack/tooltip"
       ],
       "files": [
         {
@@ -27528,11 +27565,6 @@
           "target": "@ui/accent-picker.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/accent-preview.tsx",
-          "type": "registry:ui",
-          "target": "@ui/accent-preview.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/accent-script.tsx",
           "type": "registry:ui",
           "target": "@ui/accent-script.tsx"
@@ -27542,7 +27574,7 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.188.0",
-        "integrity": "sha256-/Qorojx8hf/nu5nsdbCNb+3KKef5DwDILBZ6j8Ivw2U="
+        "integrity": "sha256-YnxPUYyIA+TzGppUyUFPA2IiCYVbOMOqrvDuZOTKyY4="
       }
     },
     {
@@ -29754,6 +29786,101 @@
         "whenNotToUse": "Content someone must read in order, or a list to pick from (a grid).",
         "version": "0.188.0",
         "integrity": "sha256-Cz8LHdy1NPI7Pf/mfvgR/TCJMVTuq+HJo58UN67785g="
+      }
+    },
+    {
+      "name": "choice-chip",
+      "type": "registry:ui",
+      "title": "Choice Chip",
+      "description": "A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/radio-group",
+        "@vegastack/toggle"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/choice-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choice-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One of three to six options of a word or two in a form, all in view: a report's category.",
+        "whenNotToUse": "Options that each need a sentence (ChoiceCard), switching a view (ToggleGroup, ScopeTabs), many options (Select), or several at once (ToggleGroup multiple).",
+        "version": "0.186.0",
+        "integrity": "sha256-BrhAZ77zL2YAsfKi+Zxc3JCVMDk0qPKpLUwWn1ZuiR8="
+      }
+    },
+    {
+      "name": "image-tile",
+      "type": "registry:ui",
+      "title": "Image Tile",
+      "description": "An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/image",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/image-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Images picked for a form, a report or a message before it is sent, told apart by the picture alone.",
+        "whenNotToUse": "A file with a name or a state (Attachment), a record's image in a list (Thumbnail), or a gallery to reorder (SortableList grid).",
+        "version": "0.186.0",
+        "integrity": "sha256-TvVoBx/xlfoHQ5uko/CPLmpd70jGzNMBcm261VfY1i4="
+      }
+    },
+    {
+      "name": "theme-picker",
+      "type": "registry:ui",
+      "title": "Theme Picker",
+      "description": "System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.",
+      "categories": [
+        "form",
+        "settings"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/radio-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/theme-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/theme-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Theme setting on a preferences page.",
+        "whenNotToUse": "The theme in a user menu (DropdownMenuRadioGroup), the person's colour (AccentPicker), or options that aren't themes (ChoiceCard).",
+        "version": "0.186.0",
+        "integrity": "sha256-VqjKC+pTWFwPvdPbLRfd7+3QPzJ88in5/6+P3chULLw="
       }
     }
   ]

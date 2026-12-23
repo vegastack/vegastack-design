@@ -1,5 +1,13 @@
 [
   {
+    "name": "AccentPreview",
+    "kind": "export",
+    "package": "R3",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "ActionListEmpty",
     "kind": "export",
     "package": "DS-3.11",
@@ -162,6 +170,14 @@
     "package": "DS-3.11",
     "replacedBy": "ReplyRow",
     "match": "token",
+    "allow": []
+  },
+  {
+    "name": "accent-preview",
+    "kind": "file",
+    "package": "R3",
+    "replacedBy": null,
+    "match": "path",
     "allow": []
   },
   {

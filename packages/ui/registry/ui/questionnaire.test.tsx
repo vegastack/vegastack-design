@@ -11,6 +11,7 @@
  * `color-contrast` rule is live for the same reason.
  */
 import "../../test/geometry.css";
+import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
@@ -428,25 +429,45 @@ test("Conditional Items: a disabled item is stepped over and stops counting towa
     .toBe("When to ask for approval?");
 });
 
-test("One press is one move: a second one never lands on Submit, and Submit twice submits once", async () => {
-  const onSubmit = vi.fn();
-  const items = ["one", "two", "three"];
-  const { container } = await render(
+const STEPS = ["one", "two", "three"];
+
+/** Three answered questions of one height, so Submit lies exactly where Next was. */
+function Stepped({
+  onSend,
+  chosen = "1",
+  ...props
+}: Partial<React.ComponentProps<typeof Questionnaire>> & {
+  onSend: (answers: FormDataEntryValue[]) => void;
+  /** The answer each question starts with. */
+  chosen?: string | null;
+}) {
+  return (
     <Questionnaire
-      items={items.map((name) => ({ name }))}
+      items={STEPS.map((name) => ({
+        name,
+        choices: [{ value: "1" }, { value: "2" }],
+      }))}
+      shortcuts="numbers"
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit();
+        const data = new FormData(event.currentTarget);
+        onSend(STEPS.map((name) => data.get(name)!));
       }}
+      {...props}
     >
-      {items.map((name) => (
-        // Steps of one height: Submit lies exactly where Next was.
+      {STEPS.map((name) => (
         <QuestionnaireItem key={name} name={name} style={{ height: 160 }}>
           <QuestionnaireTitle>{name}</QuestionnaireTitle>
           <QuestionnaireChoices>
-            <QuestionnaireChoice value="yes" defaultChecked>
-              Yes
-            </QuestionnaireChoice>
+            {["1", "2"].map((value) => (
+              <QuestionnaireChoice
+                key={value}
+                value={value}
+                defaultChecked={value === chosen}
+              >
+                {value}
+              </QuestionnaireChoice>
+            ))}
           </QuestionnaireChoices>
         </QuestionnaireItem>
       ))}
@@ -455,8 +476,13 @@ test("One press is one move: a second one never lands on Submit, and Submit twic
         <QuestionnaireNext />
         <QuestionnaireSubmit />
       </QuestionnaireActions>
-    </Questionnaire>,
+    </Questionnaire>
   );
+}
+
+test("One press is one move: a second one never lands on Submit, and Submit twice submits once", async () => {
+  const onSubmit = vi.fn();
+  const { container } = await render(<Stepped onSend={onSubmit} />);
   const at = () =>
     slot(activeItem(container), "questionnaire-title").textContent;
 
@@ -483,3 +509,56 @@ test("One press is one move: a second one never lands on Submit, and Submit twic
   await userEvent.click(slot(container, "questionnaire-submit"));
   expect(onSubmit).toHaveBeenCalledTimes(2);
 });
+
+test("a next question that is slow to appear doesn't let the second press submit", async () => {
+  const onSubmit = vi.fn();
+  function SlowQuestion() {
+    const [item, setItem] = React.useState("two");
+    React.useEffect(() => {
+      const from = performance.now();
+      while (item === "three" && performance.now() - from < 700);
+    }, [item]);
+    return <Stepped item={item} onItemChange={setItem} onSend={onSubmit} />;
+  }
+  const { container } = await render(<SlowQuestion />);
+  await userEvent.dblClick(slot(container, "questionnaire-next"));
+  expect(slot(activeItem(container), "questionnaire-title").textContent).toBe(
+    "three",
+  );
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("Previous straight after Next goes back", async () => {
+  const { container } = await render(<Stepped onSend={() => {}} />);
+  await userEvent.click(slot(container, "questionnaire-next"));
+  await userEvent.click(slot(container, "questionnaire-previous"));
+  expect(slot(activeItem(container), "questionnaire-title").textContent).toBe(
+    "one",
+  );
+});
+
+test.each([
+  ["unanswered questions", null],
+  // Its own key changes nothing on an option already chosen; it is still an answer.
+  ["questions answered before", "2"],
+])(
+  "answers typed at speed land on their own question: %s",
+  async (_name, chosen) => {
+    const onSubmit = vi.fn();
+    const onChangeCapture = vi.fn();
+    const { container } = await render(
+      <Stepped
+        onSend={onSubmit}
+        chosen={chosen}
+        onChangeCapture={onChangeCapture}
+      />,
+    );
+    activeItem(container).querySelector("input")!.focus();
+    for (const key of ["1", "{Enter}", "2", "{Enter}", "1", "{Enter}"]) {
+      await userEvent.keyboard(key);
+      await new Promise((resolve) => setTimeout(resolve, 160));
+    }
+    expect(onSubmit.mock.calls).toEqual([[["1", "2", "1"]]]);
+    expect(onChangeCapture).toHaveBeenCalled();
+  },
+);

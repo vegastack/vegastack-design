@@ -3533,9 +3533,11 @@
   }
 
   @media (hover: hover) {
+    /* `> [data-press]`: a sortable card wraps each row in its drag target, which is the sibling. */
     :where(
-        [data-divided][data-press]:hover,
-        [data-divided][data-press]:hover + [data-divided]
+        [data-divided]:is([data-press], :has(> [data-press])):hover,
+        [data-divided]:is([data-press], :has(> [data-press])):hover
+          + [data-divided]
       )
       &::before {
       opacity: 0;

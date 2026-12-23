@@ -19,10 +19,12 @@ function CounterField({
   initial = "",
   multiline = false,
   threshold,
+  last,
 }: {
   initial?: string;
   multiline?: boolean;
   threshold?: number;
+  last?: number;
 }) {
   const [value, setValue] = React.useState(initial);
   const Control = multiline ? Textarea : Input;
@@ -30,7 +32,12 @@ function CounterField({
     <Field>
       <FieldHeader>
         <FieldLabel htmlFor="bio">Bio</FieldLabel>
-        <FieldCounter value={value} maxLength={10} threshold={threshold} />
+        <FieldCounter
+          value={value}
+          maxLength={10}
+          threshold={threshold}
+          last={last}
+        />
       </FieldHeader>
       <Control
         id="bio"
@@ -69,6 +76,16 @@ test("FieldCounter announces only when it crosses a threshold, never per keystro
   );
   expect(counter(screen.container)).toBeNull();
   expect(status.textContent).toBe("");
+});
+
+test("FieldCounter last shows it for the last so many characters, whatever the threshold", async () => {
+  const screen = await render(
+    <CounterField initial="123456" threshold={0.1} last={3} />,
+  );
+  expect(counter(screen.container)).toBeNull();
+  await userEvent.type(screen.getByLabelText("Bio"), "7");
+  expect(counter(screen.container)!.textContent).toContain("7/10");
+  expect(counterStatus(screen.container).textContent).toBe("3 characters left");
 });
 
 test("a FieldAction after the control sits on the label's row, and Tab reaches the control first", async () => {

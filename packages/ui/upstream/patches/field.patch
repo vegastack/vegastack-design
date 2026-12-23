@@ -60,7 +60,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..689d32e 100644
+index 8bb6199..78f3ada 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,23 +1,63 @@
@@ -255,7 +255,7 @@ index 8bb6199..689d32e 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +163,246 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +163,257 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -360,6 +360,12 @@ index 8bb6199..689d32e 100644
 +   * @default 0.8
 +   */
 +  threshold?: number;
++  /**
++   * Show it for the last so many characters instead: a long limit (2,000) wants 200 left, not 80%.
++   * Wins over `threshold`.
++   * @default undefined
++   */
++  last?: number;
 +}
 +
 +type FieldCounterBand = "below" | "near" | "limit";
@@ -367,16 +373,16 @@ index 8bb6199..689d32e 100644
 +function counterBand(
 +  length: number,
 +  maxLength: number,
-+  threshold: number,
++  from: number,
 +): FieldCounterBand {
 +  if (length >= maxLength) return "limit";
-+  return length >= maxLength * threshold ? "near" : "below";
++  return length >= from ? "near" : "below";
 +}
 +
 +/**
 + * The character counter of a text field. It sits at the end of the label row (`FieldHeader`), so
 + * it takes no room under the control, and shows only once the value nears the limit (`92/100`,
-+ * from `threshold` of `maxLength`), in the destructive ink at the limit. Inside a `Field` it is a
++ * from `threshold` of `maxLength`, or for its `last` characters), in the destructive ink at the limit. Inside a `Field` it is a
 + * field description, so the control's `aria-describedby` names it while it shows. Screen readers
 + * hear it only when it crosses a threshold — "8 characters left", then "Character limit
 + * reached" — never on every keystroke.
@@ -394,12 +400,17 @@ index 8bb6199..689d32e 100644
 +  value,
 +  maxLength,
 +  threshold = 0.8,
++  last,
 +  className,
 +  ...props
 +}: FieldCounterProps) {
 +  const inField = useContext(FieldScopeContext) !== false;
 +  const length = value.length;
-+  const band = counterBand(length, maxLength, threshold);
++  const band = counterBand(
++    length,
++    maxLength,
++    last === undefined ? maxLength * threshold : maxLength - last,
++  );
 +  const remaining = Math.max(0, maxLength - length);
 +  // The polite message changes only when the band does, so a screen reader hears the counter at
 +  // its thresholds and never per keystroke. The first render announces nothing.
@@ -516,7 +527,7 @@ index 8bb6199..689d32e 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +410,7 @@ function FieldSeparator({
+@@ -148,7 +421,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -525,7 +536,7 @@ index 8bb6199..689d32e 100644
  }) {
    return (
      <div
-@@ -156,7 +418,7 @@ function FieldSeparator({
+@@ -156,7 +429,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -534,7 +545,7 @@ index 8bb6199..689d32e 100644
        )}
        {...props}
      >
-@@ -170,7 +432,7 @@ function FieldSeparator({
+@@ -170,7 +443,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -543,7 +554,7 @@ index 8bb6199..689d32e 100644
  }
  
  function FieldError({
-@@ -179,49 +441,54 @@ function FieldError({
+@@ -179,49 +452,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -613,7 +624,7 @@ index 8bb6199..689d32e 100644
  }
  
  export {
-@@ -235,4 +502,9 @@ export {
+@@ -235,4 +513,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

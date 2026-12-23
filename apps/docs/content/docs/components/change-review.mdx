@@ -56,6 +56,8 @@ tabs back. The buttons are the host's own, beside `ChangeReviewStatus`.
 
 - Owns: the tabs and which one is open, the rows and their controls, the notices, mounting long lists
   a page at a time, and where focus goes when an answer moves its row to another tab.
+- It opens on the first tab that can be used: one that counts something, lists a row or is `keepOpen`.
+  Name another with `defaultTab`. From then on only the person moves it.
 - Does not own: the answers, what they lead to, the dialog or page around it, its buttons.
 - An agent's proposed tasks and pages in a thread are a [Review Block](/docs/components/review-block);
   two versions of one text are a [Diff View](/docs/components/diff-view).
@@ -87,6 +89,19 @@ tabs back. The buttons are the host's own, beside `ChangeReviewStatus`.
   name="changeReviewStates"
   file="components/preview/change-review.tsx"
 />
+
+### Apply sends what is on screen
+
+`onFieldChange` is called as a value is typed, so your state always holds what the field shows: Apply
+goes off the moment it holds a value you haven't checked, and one press sends that value. Hold the
+button on your own state and there is nothing else to wire. A check that costs something either waits
+for a short pause in the calls, or sets `held` while it runs: the person types on, and the last value
+comes once, as the hold ends.
+
+### Inside a page
+
+In a dialog, the dialog's body scrolls. In a page, pass `maxHeight` (`"24rem"`) and the rows scroll
+under the tabs, so what follows the review stays near.
 
 ### Hundreds of rows
 
@@ -154,14 +169,17 @@ only: rows are compared by value, so rebuilding the whole tree on every read cos
 
 ## Accessibility
 
-- The tabs are Base UI's, with the count in each name; a tab with nothing in it is disabled.
+- The tabs are Base UI's, with the count in each name; a tab with nothing in it is disabled, unless it
+  is the open one: new counts never move the reader.
+- A long choice ends in an ellipsis, with the whole of it on hover; its name is always the whole.
 - A row's answers are a group named by its title, a field by its own `label`; what is wrong with a
   value, its hint and why it is locked are its description.
-- An answer that moves its row to another tab says "Moved to Outdated", and focus stays in the review.
+- An answer that moves its row to another tab says "Moved to Outdated"; the tab and the focus stay.
 - `held` keeps every control focusable and does nothing, so a check in flight never drops focus. A
-  value typed and left during it is sent when it ends.
-- A number field sends what was typed even when it isn't a number, and says "Enter a number": count
-  that row as missing, so Apply waits for it.
+  field being typed in goes on, and its last value is sent when the hold ends.
+- A number field sends what was typed even when it isn't a number, and says "Enter a number" once it is
+  left: count that row as missing, so Apply waits for it. Your own `invalid` waits for that too, so a
+  field never turns red halfway through a number.
 - `ChangeReviewStatus` says each change of state aloud.
 - A record's link opens in a new tab, and its name says so, since leaving would lose the answers.
 
@@ -170,7 +188,7 @@ only: rows are compared by value, so rebuilding the whole tree on every read cos
 | <kbd>Tab</kbd>                      | Move to the tabs, then each row's controls    |
 | <kbd>←</kbd> / <kbd>→</kbd>         | Move between tabs, or between a row's answers |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Pick the answer                               |
-| <kbd>Enter</kbd>                    | In a text or number field, keep the value     |
+| <kbd>Enter</kbd>                    | In a text or number field, end the typing     |
 
 <StatesTested name="change-review" />
 

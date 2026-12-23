@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.188.0 sha256-3f5YXjzzVUUFKCesiMV1MWYxFoY0mdqIjk4Qz+J/KdA=
+// @vegastack record-picker@0.188.0 sha256-MI+VfAs74UO2FSW/kKfZIWljTOrOski8/R316rGL/vY=
 
 "use client";
 
@@ -150,8 +150,8 @@ export interface RecordPickerProps {
   rootLabel?: string;
   /**
    * With `browse`: pick the open folder itself, not a record in it — a bar under the list ("Move
-   * here") calls this with the open folder (`null` is the top). For choosing where something goes;
-   * it replaces `DestinationPicker`. Hidden while a search is typed: a folder found by search opens,
+   * here") calls this with the open folder (`null` is the top). For choosing where something goes,
+   * a level at a time; `DestinationPicker` shows the whole tree. Hidden while a search is typed: a folder found by search opens,
    * and is picked from inside.
    * @default undefined
    */

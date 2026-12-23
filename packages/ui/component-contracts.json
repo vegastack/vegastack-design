@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 961,
-    "components": 348,
+    "totalRegistryItems": 964,
+    "components": 351,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -22,7 +22,7 @@
   },
   "expectedWaveCounts": {
     "Core controls": 27,
-    "Forms/editing": 66,
+    "Forms/editing": 69,
     "Navigation/layout": 30,
     "Overlays": 31,
     "Data display": 104,
@@ -129,7 +129,10 @@
       "settings-capsule",
       "choice-carousel",
       "day-toggle-group",
-      "one-time-code-input"
+      "one-time-code-input",
+      "choice-chip",
+      "image-tile",
+      "theme-picker"
     ],
     "Navigation/layout": [
       "accordion",
@@ -472,30 +475,11 @@
       "name": "accent-scope",
       "phone": "n/a",
       "copy": {
-        "workspaceLabel": "Workspace theme",
-        "tasks": "My tasks",
-        "newTask": "New task",
-        "taskDone": "Pick two rug options",
-        "taskOpen": "Update the product sheet",
-        "inbox": "Inbox",
-        "linkBefore": "Priya shared the",
-        "link": "lighting plan",
-        "badge": "New",
-        "notify": "Notify the group",
-        "choice": "Everyone in Design",
-        "otherChoice": "Only me",
-        "cancel": "Cancel",
-        "save": "Save",
-        "same": "Stays the same with every colour",
-        "overdue": "Overdue",
-        "inProgress": "In progress",
-        "done": "Done",
-        "remove": "Delete",
-        "retry": "Try again"
+        "workspaceLabel": "Workspace theme"
       },
       "registryType": "registry:ui",
       "title": "Accent Scope",
-      "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
+      "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, and a picker of the seven.",
       "status": "stable",
       "since": "0.135.0",
       "family": "form",
@@ -503,7 +487,6 @@
       "sourceFiles": [
         "packages/ui/registry/ui/accent-scope.tsx",
         "packages/ui/registry/ui/accent-picker.tsx",
-        "packages/ui/registry/ui/accent-preview.tsx",
         "packages/ui/registry/ui/accent-script.tsx"
       ],
       "publicSymbols": [
@@ -518,6 +501,24 @@
         },
         {
           "name": "AccentPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/accent-scope.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AccentPickerSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/accent-scope.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AccentPickerSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/accent-scope.tsx",
           "ref": {
@@ -587,33 +588,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "AccentPreview",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AccentPreviewLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AccentPreviewProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/accent-scope.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -637,7 +611,7 @@
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "The cards fill their container in as many columns as fit."
+        "rationale": "24px dots, each in a 32px box with a 44px press height."
       },
       "states": {
         "behavior": {
@@ -655,19 +629,19 @@
         },
         "accessibility": {
           "status": "covered",
-          "values": ["named-options", "check-on-colour", "inert-preview"],
+          "values": ["named-options", "check-on-colour"],
           "evidence": "packages/ui/registry/ui/accent-scope.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["selected", "disabled"],
+          "values": ["selected", "disabled", "loading"],
           "evidence": "packages/ui/registry/ui/accent-picker.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["container-reflow"],
-        "rationale": "Eight, four, then two columns by the container; names wrap and never truncate."
+        "rationale": "One line at every width: spread over a phone's row, at the end of a wide settings row."
       },
       "motion": {
         "status": "not-applicable",
@@ -679,16 +653,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/accent-scope",
-      "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/checkbox",
-        "@vegastack/nav-tree",
-        "@vegastack/notification-dot",
-        "@vegastack/radio-group",
-        "@vegastack/workflow-icon",
-        "@vegastack/switch"
-      ],
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/tooltip"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -723,7 +688,7 @@
           ],
           "cssVariables": []
         },
-        "AccentPreview": {
+        "AccentPickerSkeleton": {
           "attributes": [
             {
               "name": "data-accent",
@@ -731,7 +696,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["accent-preview"]
+              "values": ["accent-picker-skeleton"]
             }
           ],
           "cssVariables": []
@@ -1235,6 +1200,7 @@
         "choose": "Choose",
         "notANumber": "Enter a number",
         "newTab": "opens in a new tab",
+        "empty": "Nothing left here",
         "checking": "Checking your answers…",
         "checkFailed": "Couldn't check your answers.",
         "retryLabel": "Try again"
@@ -1442,6 +1408,7 @@
         "@vegastack/input",
         "@vegastack/link-provider",
         "@vegastack/load-more",
+        "@vegastack/scroll-area",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
@@ -1457,10 +1424,10 @@
       ],
       "invariants": [
         "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
-        "A typed value commits once, on blur or Enter; one typed before a hold is sent when it ends, and one that is not a number is sent and says so",
-        "It opens on the first tab with rows, and an answer that moves its row keeps focus in the review",
-        "Hundreds of rows mount a page at a time, and an answer re-renders its own row only",
-        "Answering in a tab keeps it while rows land in an earlier one"
+        "The host holds a typed value as it is typed, so one press sends what is on screen, a script's or a mouse's with a host that checks first; typing goes on through a hold and its last value is sent as it ends, to the host as it is then; one that is not a number is sent, and it or one the host refuses says so once left and stays so",
+        "It opens on `defaultTab` or the first tab that can be used, one that lists a row included whatever its count, and only the person moves it: a re-check that changes the counts never does, even to nothing",
+        "Hundreds of rows mount a page at a time, every one arrives when the host pages too, and an answer re-renders its own row only",
+        "An answer that moves its row says where it went and keeps the tab and focus in the review"
       ],
       "testFiles": ["packages/ui/registry/ui/change-review.test.tsx"],
       "coverage": {
@@ -1484,7 +1451,7 @@
               "values": ["change-review"]
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--change-review-max-height"]
         },
         "ChangeReviewSkeleton": {
           "attributes": [
@@ -16843,9 +16810,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Upstream ships no variant dimension for this component."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "disclosure", "row"],
+            "evidence": "packages/ui/registry/ui/collapsible.tsx: CollapsibleTrigger variant prop"
+          }
+        ]
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -16927,7 +16899,7 @@
             },
             {
               "name": "data-variant",
-              "values": ["disclosure"]
+              "values": []
             }
           ],
           "cssVariables": []
@@ -20938,7 +20910,8 @@
         "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
         "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown",
         "Boxes in the rows' lead are named and reachable by keyboard before anything is selected, and a lead that is a control stays usable until selecting starts",
-        "A row that can't be selected is never selected: not by Select all, a range, Cmd/Ctrl+A or Space; quiet groups keep every row"
+        "A row that can't be selected is never selected: not by Select all, a range, Cmd/Ctrl+A or Space; quiet groups keep every row",
+        "The column fit is kept while the host re-renders and unfolds by itself when the cells get narrower; new words never mount a folded cell again, and nothing refits under focus or an open menu"
       ],
       "testFiles": ["packages/ui/registry/ui/data-list.test.tsx"],
       "coverage": {
@@ -20969,6 +20942,10 @@
             {
               "name": "data-collapsed",
               "values": [""]
+            },
+            {
+              "name": "data-column",
+              "values": []
             },
             {
               "name": "data-density",
@@ -22880,7 +22857,7 @@
       "registryType": "registry:ui",
       "title": "Destination Picker",
       "summary": "Choose where something goes — spaces, their folders, recents, search, refusals with a reason.",
-      "status": "deprecated",
+      "status": "stable",
       "since": "0.25.89",
       "family": "forms",
       "wave": "Forms/editing",
@@ -27646,6 +27623,7 @@
       ],
       "invariants": [
         "The character counter announces only when it crosses a threshold, never per keystroke",
+        "FieldCounter last shows it for the last so many characters, whatever the threshold",
         "A FieldAction after the control sits on the label's row and follows the control in the tab order",
         "A valid form submits the typed value through the resolver; an invalid one surfaces the schema message"
       ],
@@ -28857,7 +28835,6 @@
         "zoomOut": "Zoom out",
         "page": "Page",
         "zoomIn": "Zoom in",
-        "fitToWidth": "Fit to width",
         "files": "In this thread",
         "details": "Details",
         "comments": "Comments",
@@ -28871,20 +28848,39 @@
         "markdown": "Document",
         "workbook": "Spreadsheet",
         "card": "File",
-        "deck": "Deck",
         "download": "Download",
         "thisFileIsEmpty": "This file is empty.",
-        "showingTheFirst": "Showing the first",
+        "showing": "Showing",
+        "preparingThePreview": "Preparing the preview",
         "slides": "Slides",
         "tryAgain": "Try again",
+        "rotate": "Rotate",
+        "find": "Find",
+        "findInThisFile": "Find in this file",
+        "searching": "Searching…",
+        "noMatches": "No matches",
+        "passwordTitle": "Enter the password to open this PDF",
+        "password": "Password",
+        "open": "Open",
+        "wrongPassword": "Wrong password. Try again.",
+        "wrapLines": "Wrap lines",
+        "copy": "Copy",
+        "copyThePartShown": "Copy the part shown",
+        "showOriginal": "Show original",
+        "showFormatted": "Show formatted",
         "previousFile": "Previous file",
         "nextFile": "Next file",
         "present": "Present",
-        "close": "Close"
+        "close": "Close",
+        "previousSlide": "Previous slide",
+        "nextSlide": "Next slide",
+        "speakerNotes": "Speaker notes",
+        "rowsDidntLoad": "These rows didn’t load",
+        "downloadAll": "Download all"
       },
       "registryType": "registry:ui",
       "title": "File Viewer",
-      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
+      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs page by page with selectable text, links, find, rotate and a password prompt; Word, PowerPoint and Excel files as they were made, from a viewing copy the host makes on its server (pages, slides with notes and Present, sheets with their formats, formulas and charts); CSVs in the same grid; text and code with line numbers, colours, wrap and find; Markdown; video and audio in the system players; app-parsed previews through loadPreview; a file card with a thumbnail and Download for everything else — with Full screen, paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a file that can't open says why with one main button; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
       "status": "stable",
       "since": "0.23.61",
       "family": "media",
@@ -28892,7 +28888,14 @@
       "sourceFiles": [
         "packages/ui/registry/ui/file-viewer-office.ts",
         "packages/ui/registry/ui/file-viewer-pdf.tsx",
-        "packages/ui/registry/ui/file-viewer.tsx"
+        "packages/ui/registry/ui/file-viewer.tsx",
+        "packages/ui/registry/ui/open-pdf.ts",
+        "packages/ui/registry/ui/file-viewer-find.tsx",
+        "packages/ui/registry/ui/file-viewer-code.tsx",
+        "packages/ui/registry/ui/file-viewer-stage.tsx",
+        "packages/ui/registry/ui/file-viewer-copy.tsx",
+        "packages/ui/registry/ui/file-viewer-slides.tsx",
+        "packages/ui/registry/ui/file-viewer-grid.tsx"
       ],
       "publicSymbols": [
         {
@@ -29119,6 +29122,438 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "addMatches",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileFind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileMatch",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCode",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCodeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "formatJson",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "loadPdfjs",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "openPdf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PDFJS_FILES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageToolbar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useFileFind",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useFindPaint",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerFindBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "bringIntoView",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCopyInfo",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCopyShape",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCopy",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerCopyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerSlides",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerSlidesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FindAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridBlock",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridCell",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridCopy",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridSheet",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridSheetInfo",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridStyle",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GridTables",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MAX_MATCHES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NoCopy",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenedPdf",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfPage",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "pdfPageOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfPages",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PdfTextStyle",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageActions",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageCount",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageDivider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StageZoom",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "usePdf",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "usePdfFind",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useStageZoom",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ZOOM_STEPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileViewerStageSlots",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -29210,36 +29645,45 @@
       "docsSlug": "/docs/components/file-viewer",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/code-block",
+        "@vegastack/code-highlight",
+        "@vegastack/copy-button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
+        "@vegastack/document-layout",
         "@vegastack/drawer",
         "@vegastack/file-kind",
         "@vegastack/image",
+        "@vegastack/input",
         "@vegastack/markdown-view",
+        "@vegastack/media-dock",
         "@vegastack/spinner",
-        "@vegastack/table",
         "@vegastack/tabs",
         "@vegastack/thumbnail",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
         "@vegastack/video-player",
-        "@vegastack/media-dock"
+        "@vegastack/file-tile",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "mammoth@1.13.0",
         "pdfjs-dist@^6.3.289",
+        "lowlight@^3.3.0",
         "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
       "invariants": [
-        "parseCsv handles quotes, escapes, embedded line breaks, sniffed delimiters and stops at maxRows",
+        "parseCsv handles quotes, escapes, embedded line breaks, a named (sep=) or sniffed delimiter and stops at maxRows",
+        "A text file reads in the encoding it was saved in: UTF-8, UTF-16 with or without its mark, Windows-1252",
+        "Formatting packed JSON changes white space only: every number, string and repeated key stays as written",
         "Word documents render only sanitised HTML",
         "Arrow keys page, Escape closes and focus returns; rail tabs keep arrows and controlled rail state",
-        "Unreadable files offer Retry that reads again; unplayable media renews its source first",
+        "A file that did not load offers Try again, which reads it again; unplayable media renews its source first",
         "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest",
         "A deck's onPresent re-reads before presenting: a throw stays in the viewer, fresh slides are what present"
       ],
@@ -29254,15 +29698,11 @@
       },
       "previewModule": "file-viewer",
       "dataAttributes": {
-        "FileViewerPdf": {
+        "PdfPages": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": [
-                "file-viewer-pdf",
-                "file-viewer-pdf-page",
-                "file-viewer-pdf-toolbar"
-              ]
+              "values": ["file-viewer-pdf", "file-viewer-pdf-toolbar"]
             }
           ],
           "cssVariables": []
@@ -29304,9 +29744,11 @@
                 "file-viewer-controls",
                 "file-viewer-count",
                 "file-viewer-download",
+                "file-viewer-full-screen",
                 "file-viewer-header",
                 "file-viewer-header-slots",
                 "file-viewer-menu",
+                "file-viewer-meta",
                 "file-viewer-paging",
                 "file-viewer-present",
                 "file-viewer-rail",
@@ -29316,7 +29758,48 @@
                 "file-viewer-rail-tabs",
                 "file-viewer-rail-toggle",
                 "file-viewer-stage",
+                "file-viewer-stage-actions",
+                "file-viewer-stage-main",
                 "file-viewer-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FileViewerCode": {
+          "attributes": [
+            {
+              "name": "data-block",
+              "values": []
+            },
+            {
+              "name": "data-code",
+              "values": [""]
+            },
+            {
+              "name": "data-line",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--digits"]
+        },
+        "StageCount": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["file-viewer-count-at"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FileViewerGrid": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "file-viewer-grid",
+                "file-viewer-note",
+                "file-viewer-sheets"
               ]
             }
           ],
@@ -40832,6 +41315,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ChatDataContext",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/message-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -40959,6 +41451,7 @@
         "Hidden message actions reveal on keyboard focus",
         "The version switch stops at each end and fires one callback per press",
         "Activity opens while running, closes a second after, then stays as the reader leaves it",
+        "The live line returns when the model thinks again after text, never while text streams, a call is open, the turn waits on someone or has ended",
         "A ThreadMessage inside an answer shows its actions for itself alone"
       ],
       "testFiles": ["packages/ui/registry/ui/message-parts.test.tsx"],
@@ -41551,6 +42044,15 @@
         {
           "name": "metaStatusInk",
           "kind": "function",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MetaStatusProps",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/meta-line.tsx",
           "ref": {
             "status": "not-applicable",
@@ -42440,7 +42942,7 @@
       ],
       "invariants": [
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
-        "One press is one move: a double click, a second Enter or a held key never moves twice or finishes, and the arrow keeps the focus as it becomes the finish button",
+        "One press is one move: a double click, a second Enter or a held key never moves twice or finishes, however slow the next step; Back straight after Next goes back, and the arrow keeps the focus as it becomes the finish button",
         "Reachability, URL hash and persisted state can't bypass a gate; push/replace is reported right",
         "A dirty flow asks before leaving or refreshing; visited steps stay mounted so entries survive",
         "Each transition moves focus exactly once; a part outside the root fails loudly",
@@ -43593,9 +44095,11 @@
         "@vegastack/input",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
-        "@vegastack/stage-dot"
+        "@vegastack/stage-dot",
+        "@vegastack/settings-row"
       ],
       "npmDependencies": [
+        "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
@@ -43620,7 +44124,15 @@
         "OptionListEditor": {
           "attributes": [
             {
+              "name": "data-add-row",
+              "values": [""]
+            },
+            {
               "name": "data-disabled",
+              "values": [""]
+            },
+            {
+              "name": "data-divided",
               "values": [""]
             },
             {
@@ -48161,7 +48673,8 @@
         "Multiple choices answer as an array; a typed freeform answer replaces the fixed choice",
         "Skip reports skipped with no answer; shortcuts pick choices; defaults restore a saved answer",
         "Only the active item is interactive; the rest are hidden and inert",
-        "One press is one move: a double press never lands on Submit, and Submit twice submits once"
+        "One press is one move: a double press never lands on Submit, however slow the next question, and Submit twice submits once",
+        "Answers typed at speed land on their own question; Previous straight after Next goes back"
       ],
       "testFiles": ["packages/ui/registry/ui/questionnaire.test.tsx"],
       "coverage": {
@@ -58143,7 +58656,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Sortable List",
-      "summary": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
+      "summary": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, settings-card rows, and server-refusable moves. Controlled; the host owns the order.",
       "status": "stable",
       "since": "0.4.0",
       "family": "data",
@@ -58266,7 +58779,8 @@
       "invariants": [
         "Keyboard lift/step/Escape reorders; removal and row deletes keep focus in the list",
         "A rejected move announces the snap-back; locked rows cannot be lifted but others move past them",
-        "Drag starts only from the handle when a row holds an input; grid and touch drops land where intended"
+        "Drag starts only from the handle when a row holds an input; grid and touch drops land where intended",
+        "A settings row drags by its opener, a link included: the link never lifts in its place"
       ],
       "testFiles": ["packages/ui/registry/ui/sortable-list.test.tsx"],
       "coverage": {
@@ -58281,6 +58795,10 @@
       "dataAttributes": {
         "SortableList": {
           "attributes": [
+            {
+              "name": "data-divided",
+              "values": [""]
+            },
             {
               "name": "data-drag-item",
               "values": []
@@ -58324,6 +58842,7 @@
             {
               "name": "data-slot",
               "values": [
+                "row-actions-menu-trigger",
                 "sortable-list",
                 "sortable-list-actions",
                 "sortable-list-footer",
@@ -67360,7 +67879,7 @@
       },
       "registryType": "registry:ui",
       "title": "Status Group Editor",
-      "summary": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
+      "summary": "A record kind's statuses in their fixed groups, each a settings card of reorderable rows ending in Add status, the default bindings under them, and the delete-and-move dialog.",
       "status": "stable",
       "since": "0.159.0",
       "family": "form",
@@ -67510,7 +68029,6 @@
       "engines": [],
       "docsSlug": "/docs/components/status-group-editor",
       "registryDependencies": [
-        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -67518,11 +68036,10 @@
         "@vegastack/option-list-editor",
         "@vegastack/responsive-dialog",
         "@vegastack/select",
-        "@vegastack/skeleton",
-        "@vegastack/workflow-icon"
+        "@vegastack/workflow-icon",
+        "@vegastack/settings-row"
       ],
       "npmDependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
@@ -67561,10 +68078,6 @@
                 "status-group-editor-defaults",
                 "status-group-editor-group"
               ]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
             }
           ],
           "cssVariables": []
@@ -75459,12 +75972,17 @@
         "DeckPresenter": {
           "attributes": [
             {
+              "name": "data-resting",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "deck-presenter",
                 "deck-presenter-bar",
                 "deck-presenter-count",
-                "deck-presenter-end"
+                "deck-presenter-end",
+                "deck-presenter-stage"
               ]
             }
           ],
@@ -79228,6 +79746,395 @@
             {
               "name": "data-slot",
               "values": ["signed-out-panel-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "choice-chip",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Choice Chip",
+      "summary": "A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/choice-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChoiceChipGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ChoiceChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ChoiceChipGroupProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChoiceChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; the chosen fill is Toggle's solid state."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "32px, and 36px under 640px."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unchecked", "checked", "disabled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-chip.tsx + packages/ui/registry/ui/choice-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-by-its-words", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "disabled"],
+          "evidence": "packages/ui/registry/ui/choice-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Chips wrap; 36px tall under 640px."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own beyond Toggle's colour change."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/choice-chip",
+      "registryDependencies": ["@vegastack/radio-group", "@vegastack/toggle"],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Choice chips are radios in one tab stop: arrows and a click choose, a disabled chip is skipped, and inside a Field each chip keeps its own name"
+      ],
+      "testFiles": ["packages/ui/registry/ui/choice-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "choice-chip",
+      "dataAttributes": {
+        "ChoiceChipGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["choice-chip-group"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChoiceChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["choice-chip"]
+            },
+            {
+              "name": "data-state",
+              "values": ["off", "on"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "image-tile",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Image Tile",
+      "summary": "An image someone is about to send, as a square with its remove button always in the corner, in a row that keeps the keyboard's place when one goes.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/image-tile.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ImageTileGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ImageTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ImageTileGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ImageTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/image-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "96px square."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["remove", "focus-return", "fallback", "disabled"],
+          "evidence": "packages/ui/registry/ui/image-tile.tsx + packages/ui/registry/ui/image-tile.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-remove-button", "list"],
+          "evidence": "packages/ui/registry/ui/image-tile.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "loading", "error", "disabled"],
+          "evidence": "packages/ui/registry/ui/image-tile.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Fixed squares that wrap."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/image-tile",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/image",
+        "@vegastack/tile-overlay"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Removing a tile moves focus to the next remove button, else the one before, else the host's own control",
+        "A tile removed later never takes focus from where the person went, another tile's remove button included"
+      ],
+      "testFiles": ["packages/ui/registry/ui/image-tile.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "image-tile",
+      "dataAttributes": {
+        "ImageTileGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["image-tile-group"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ImageTile": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["image-tile", "image-tile-remove"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "theme-picker",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Theme Picker",
+      "summary": "System, Light and Dark as three small pictures of the app, one of them chosen: a radio group for the Appearance settings.",
+      "status": "stable",
+      "since": "0.187.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/theme-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ThemePicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "ThemePickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ThemeChoice",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/theme-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; the pictures are the themes."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "92px tall; a third of the row each, 136px at most."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unknown", "checked", "keyboard", "disabled"],
+          "evidence": "packages/ui/registry/ui/theme-picker.tsx + packages/ui/registry/ui/theme-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["named-options", "keyboard"],
+          "evidence": "packages/ui/registry/ui/theme-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "disabled"],
+          "evidence": "packages/ui/registry/ui/theme-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["container-reflow"],
+        "rationale": "Three share the width at every size."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/theme-picker",
+      "registryDependencies": ["@vegastack/radio-group"],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.48.0",
+        "@vegastack/design-tokens@^0.48.0"
+      ],
+      "invariants": [
+        "Three named radios, the group named by its Field: none is marked while the theme is null, then one, and a click or the arrows choose"
+      ],
+      "testFiles": ["packages/ui/registry/ui/theme-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "theme-picker",
+      "dataAttributes": {
+        "ThemePicker": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "theme-picker",
+                "theme-picker-check",
+                "theme-picker-option"
+              ]
             }
           ],
           "cssVariables": []
@@ -83651,7 +84558,7 @@
         "behavior": {
           "status": "observed",
           "values": ["free", "repeated"],
-          "evidence": "repeated() is true within 500 ms of commit() or of a new step on the page, and while a key is held."
+          "evidence": "repeated() is true for a press made within 500 ms of commit() or of a new step on the page, and while Enter or Space is held; not for a step back after a step on, nor after clear() or another typed key."
         },
         "accessibility": {
           "status": "not-applicable",

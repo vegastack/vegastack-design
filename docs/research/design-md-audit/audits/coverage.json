@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "80e405ad5507329d59e9f09832636ca394165e38d578af6a58ba821daf46f360",
+  "contractSha256": "33d7d5a371360ab67eb5b7bded7b951c184cf7e810fc3c03c0611717b007b1ba",
   "inventory": {
-    "expected": 961,
-    "actual": 961,
-    "unique": 961
+    "expected": 964,
+    "actual": 964,
+    "unique": 964
   },
   "classes": {
-    "components": 348,
+    "components": 351,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -50,8 +50,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 66,
-      "actual": 66,
+      "expected": 69,
+      "actual": 69,
       "members": [
         "accent-scope",
         "activity-type-chips",
@@ -63,6 +63,7 @@
         "chip-input",
         "choice-card",
         "choice-carousel",
+        "choice-chip",
         "color-picker",
         "combobox",
         "date-picker",
@@ -83,6 +84,7 @@
         "first-line",
         "form-row",
         "health-picker",
+        "image-tile",
         "input-group",
         "input-otp",
         "leave-empty",
@@ -116,6 +118,7 @@
         "task-inline",
         "template-editor",
         "text-edit",
+        "theme-picker",
         "time-field",
         "underline",
         "upload-panel"
@@ -1001,7 +1004,7 @@
       ]
     }
   },
-  "componentRoutes": 341,
+  "componentRoutes": 344,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

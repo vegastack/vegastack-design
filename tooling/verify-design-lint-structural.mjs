@@ -617,6 +617,7 @@ export function NamedByItsOwnChildren() {
     `<div className="data-[size=sm]:rounded-[min(var(--radius-md),10px)]">upstream's size clamp</div>`,
     `<div className="[&_img]:rounded-sm">a descendant override</div>`,
     `<div className="flex corner-tile">a corner token's name</div>`,
+    `<div className="flex corner-composer-inner">a longer corner token's name</div>`,
     `<div className="rounded-chat-card">the retired chat-card corner</div>`,
     `<div className={cn("flex", open && "rounded-4xl")}>a conditional cn argument</div>`,
     `<div className="[border-radius:calc(var(--radius)-2px)]">an arbitrary radius property</div>`,
@@ -790,6 +791,7 @@ export function Textarea(props: ComponentProps<'textarea'>) {
     <div className="rounded-card shadow-md bg-muted/50 opacity-50" />{/* a role corner (BRD-12); shadow, raw alpha and raw opacity are upstream's (base-nova; COL-20's ladder half) */}
     <div className="h-[18.4px] rounded-mark p-[3px]" />{/* upstream's own arbitrary values (base-nova) — but NOT an arbitrary FONT SIZE, which TYP-18 rejects: it bypasses the --text-* namespace and so receives neither half of the ramp */}
     <div className="rounded-[inherit] rounded-s-item rounded-e-control rounded-t-overlay rounded-tile rounded-none rounded-full" />{/* structural corners and directional role corners (BRD-12) */}
+    <div data-icons="corner-down-left arrow-up" className="rounded-capsule corner-scope" />{/* icon names, and the one corner class that exists */}
     <div className="bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />{/* upstream's modal scrim (base-nova) */}
     <div className="[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent" />{/* a hex in an ATTRIBUTE-SELECTOR VALUE targets recharts' own default so a token can replace it — COL-20 enforced, not broken (Batch 6) */}
     <div className="text-4xl font-semibold" />{/* an upstream size step and a heavy weight are still upstream's (base-nova). text-4xl now carries the ramp's own leading and -0.05em tracking, which is exactly why a LOCAL tracking utility beside it is rejected (TYP-15) */}

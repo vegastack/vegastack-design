@@ -147,7 +147,8 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   `UpdateStream` with `UpdateComposer` and `HealthPicker`; comments and changes `CommentStream`; who
   can see it `MemberList` (`rows` for a project in a space, `selectable` for a private list); a
   project form's milestones `MilestoneList editable`; an empty space's start card
-  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`.
+  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`, a few of
+  a word or two `ChoiceChip`; images picked in a form `ImageTile`.
 - **Library:** `HeroBand` with `HeroBandInput` opens the home, `TemplateCard preview` starts a page;
   a page is `DocumentLayout` with `typeScale="document"` (16/28 in 680px, TYP-20, LAY-27),
   `VersionList` for its history, comments anchored in `RecordPanel`; a table that is the page is
@@ -192,7 +193,7 @@ the utility, never a raw value (COL-20).
   Never an opaque `hover:bg-muted`. A selected or active part keeps its accent through hover, press
   and animation in every accent theme (slop 7).
 - **Accents** (COL-27): seven colours, set by `AccentScript`, `setAccent`, `AccentPicker`,
-  `AccentScope` (from `accent-scope`). Name the role, never `text-primary`: `text-link`,
+  `AccentScope` (from `accent-scope`); light and dark are `ThemePicker`. Name the role, never `text-primary`: `text-link`,
   `text-primary-text`, `bg-unread`, `text-check`, `bg-mark`, `bg-ink`. Status, charts, tags, mentions
   and focus never take the accent.
 - **Status inks:** `-foreground` on the solid, `-text` on the page and on the family's `/10`–`/30`

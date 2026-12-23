@@ -85,7 +85,9 @@ function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 
 One press is one move. For half a second after a move or a submit the form ignores another, and a
 held key counts once, so a double click on Next never presses the Submit that took its place. After
-that Submit can be pressed again, for a save the server refused.
+that Submit can be pressed again, for a save the server refused. Previous straight after Next still
+goes back, and an answer given in between ends the half second, so `1` Enter `2` Enter works at any
+speed.
 
 <ComponentPreview
   name="questionnaire"

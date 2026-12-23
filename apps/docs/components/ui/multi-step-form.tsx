@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.188.0 sha256-JdWxGuAe8ryndF3gIe7bpFKh9Tr2jP6Wp1zL7NJpGqU=
+// @vegastack multi-step-form@0.188.0 sha256-E25rqEOFb+zlZUi5ErLLJ5h1blnv3wJdhyyfcvORu/A=
 
 "use client";
 
@@ -729,7 +729,13 @@ export function MultiStepForm({
 
   const move = React.useCallback(
     async (direction: "next" | "back") => {
-      if (!current || pending || checking.current || press.repeated()) return;
+      if (
+        !current ||
+        pending ||
+        checking.current ||
+        press.repeated(direction === "back" ? "back" : "on")
+      )
+        return;
       // A disabled Button here keeps pointer events and focus (aria-disabled, not the native
       // attribute), which is deliberate — so the refusal has to live in the move, not only in
       // the control's appearance.

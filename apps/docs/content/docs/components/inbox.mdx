@@ -73,10 +73,11 @@ opening it lists the record's lines with `InboxUpdateLine`.
 - `InboxFilters` — tabs (For you · Updates · Done unless you pass `tabs`, each with an optional
   count). No Unread toggle: unread rows read as unread in every tab.
 - `InboxSplit` — the page: the list (384px) beside the detail pane, with no gap. It measures its own
-  width: under 48rem only the list shows and the app opens an item as a page of its own.
+  width: under 48rem one pane shows, the list, or the detail while an item is `open`.
 - `InboxDetailPane` — the right pane: a 48px header (the crumb, `actions` such as Snooze, an
   `InboxStepper`, `trailing` such as Open full page) over the record's own body, which scrolls (or,
-  `body="fill"`, a thread that scrolls itself). With nothing open it shows `InboxDetailEmpty`, "No
+  `body="fill"`, a thread that scrolls itself). `header="beside"` keeps the header for where the list
+  is beside it; where the pane covers the list, the page's own bar holds the way back. With nothing open it shows `InboxDetailEmpty`, "No
   item open". The record's answers sit at its top in an [`AnswerBar`](/docs/components/answer-bar).
 - `InboxStepper` — "3 of 12" with previous and next; K and J step from anywhere outside a field.
 - `InboxGroup` — a 13px label that sticks within the scroll area, with its `count` ("Today · 8"),
@@ -108,6 +109,13 @@ record's answers on top in an `AnswerBar`. J / K walk the list; the stepper's ar
 outside the list, move the open item.
 
 <ComponentPreview name="inboxPage" file="components/preview/inbox.tsx" />
+
+### An open item on a phone
+
+`open` lets the detail cover the list where only one pane fits, and `header="beside"` leaves the
+pane's header out there, so the page's bar is the only one.
+
+<ComponentPreview name="inboxPageCovered" file="components/preview/inbox.tsx" />
 
 ### The row's answers and ⋯
 

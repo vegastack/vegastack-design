@@ -89,6 +89,7 @@ export function chartCardEarly(): ReactNode {
         dateFormat={DMY}
         payload={{
           ...ACTIVE_PEOPLE,
+          spec: { ...ACTIVE_PEOPLE.spec, kind: "bar" } as ChartPayload["spec"],
           rows: ACTIVE_PEOPLE.rows.map((r, i) =>
             i < 8 ? { ...r, active: null, previous: null } : r,
           ),

@@ -190,6 +190,20 @@ moves. Use it for plain rows on a settings page; keep a handle where a row's con
   file="components/preview/sortable-list.tsx"
 />
 
+### In a settings card
+
+`layout="settings"` is a list inside a `SettingsCard`. `renderItem` returns the item's `SettingsRow`,
+which keeps the card's insets, dividers and hover fill; its second argument is the row's ⋯, for the
+row's `children`. The row drags whole, a row that opens a link or a dialog included, and a long press lifts it
+on a touch screen. **Move up** and **Move down** join `getItemActions` in the ⋯; with `renderActions`
+the host draws the menu and takes the moves from its second argument. `footer` is one more
+`SettingsRow`, the card's last ("Add field").
+
+<ComponentPreview
+  name="sortableListSettings"
+  file="components/preview/sortable-list.tsx"
+/>
+
 With `flush`, rows carry no hover wash and no side padding — the shape a
 list takes inside a popover, where the popover is the one surface.
 

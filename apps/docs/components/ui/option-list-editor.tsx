@@ -1,8 +1,9 @@
-// @vegastack option-list-editor@0.188.0 sha256-xZcF1ylKIUlCg88pCKE1gf5mIQ6+fqadnCvnFvMZ7nk=
+// @vegastack option-list-editor@0.188.0 sha256-diQqbK3BJqXX+fko7eWr7uRL3BoRtJ/T1n2kEMTOEWU=
 
 "use client";
 
 import * as React from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
@@ -16,6 +17,7 @@ import {
 import { stopMenuTyping } from "@/components/ui/dropdown-menu-form";
 import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { SettingsCard, SettingsRow } from "@/components/ui/settings-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
 import { StageDot } from "@/components/ui/stage-dot";
@@ -29,9 +31,11 @@ done (a name left, a hue picked, an option moved or removed), which is when a ho
 Two layouts of the same part:
 - `compact` (the default) — a field panel's list: rows of hue swatch, name field and the usage
   text, with a trash button, or the ⋯ menu when the host handles option actions.
-- `page` — a full settings page: 44px rows of colour dot, name (Rename turns it into a field),
-  a hint (the semantic-key word, then the note; never a pill), usage and the ⋯ menu. With `colourAt="end"` the row starts with its
-  `marker` (a status glyph) and the colour button is a small outlined swatch before the usage.
+- `page` — a settings page's list: one `SettingsCard` whose rows are `SettingsRow`s. A row is its
+  colour dot, its name (Rename turns it into a field) over one quiet line (its usage, then its hint:
+  the semantic-key word and the note; never a pill), and the ⋯ menu. Add is the card's last row. With
+  `colourAt="end"` the row starts with its `marker` (a status glyph) and the colour button is a small
+  outlined swatch before the ⋯.
 
 An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
 (history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
@@ -83,7 +87,8 @@ export interface OptionListOption {
    */
   state?: OptionListOptionState;
   /**
-   * What uses it, as the host words it ("62 companies · 104 contacts"), shown at the row's end.
+   * What uses it, as the host words it ("62 companies · 104 contacts"): at a compact row's end,
+   * under the name on a `page` row.
    * @default undefined
    */
   usage?: React.ReactNode;
@@ -94,8 +99,8 @@ export interface OptionListOption {
    */
   semanticKey?: string;
   /**
-   * A short muted tag the host words ("Default on create", "Reserved", "Offers Open project"),
-   * shown after the name (after its semantic-key word), before the usage.
+   * A short muted tag the host words ("Default on create", "Reserved", "Offers Open project"), after
+   * its semantic-key word: before a compact row's usage, after a `page` row's.
    * @default undefined
    */
   note?: React.ReactNode;
@@ -190,8 +195,9 @@ export interface OptionListEditorProps {
    */
   onCommit: (options: OptionListOption[]) => void;
   /**
-   * `compact` — a field panel's list (name fields, trash or ⋯). `page` — a settings page's list
-   * (44px rows, the name as text until renamed, Inactive and Retired sections).
+   * `compact` — a field panel's list (name fields, trash or ⋯). `page` — a settings page's list, a
+   * `SettingsCard` of its own (the name as text until renamed, Add as the last row, Inactive and
+   * Retired sections).
    * @default "compact"
    */
   variant?: "compact" | "page";
@@ -233,7 +239,7 @@ export interface OptionListEditorProps {
   /**
    * `page` only: where the colour button sits. `marker`: the row's leading marker is the colour
    * button. `end`: the leading marker is static and the colour button is an outlined swatch with a
-   * chevron before the usage (deal stages: the glyph says the group, the swatch the stage's hue).
+   * chevron before the ⋯ (deal stages: the glyph says the group, the swatch the stage's hue).
    * @default "marker"
    */
   colourAt?: "marker" | "end";
@@ -243,6 +249,11 @@ export interface OptionListEditorProps {
    * @default true
    */
   addable?: boolean;
+  /**
+   * Handle Add yourself: the host puts the new, unnamed option in the list and its name field opens.
+   * @default appends an option with `createId`'s id
+   */
+  onAdd?: () => void;
   /**
    * The options are loading: skeleton rows in their place.
    * @default false
@@ -277,6 +288,10 @@ export interface OptionListEditorProps {
   /** Extra classes for the root. @default undefined */
   className?: string;
 }
+
+/** A `page` row's marker at rest: the width of a `SettingsRow` lead's icon. */
+const staticMarkerClasses =
+  "flex h-5 w-4.5 shrink-0 items-center justify-center";
 
 const isInactive = (o: OptionListOption) => o.state === "inactive";
 const isRetired = (o: OptionListOption) => o.state === "retired";
@@ -316,6 +331,7 @@ export function OptionListEditor({
   addable = true,
   loading = false,
   disabled = false,
+  onAdd,
   createId = () => crypto.randomUUID(),
   maxLength = 200,
   inMenu = false,
@@ -373,7 +389,8 @@ export function OptionListEditor({
     onChange(next);
     onCommit(next);
   };
-  const add = () => onChange([...list, { id: createId(), label: "" }]);
+  const add = () =>
+    onAdd ? onAdd() : onChange([...list, { id: createId(), label: "" }]);
   const endEdit = (id: string) => {
     setRenaming((current) => (current?.id === id ? null : current));
     setDrafts((current) => {
@@ -482,27 +499,21 @@ export function OptionListEditor({
     return (
       <RowActionsMenu
         label={name}
+        alwaysMenu={page}
         actions={menuFor(option, moves)}
         actionsLabel={labels.actions}
       />
     );
   };
 
-  /** The row's usage; on a page row under 28rem it moves under the name with the note. */
-  const usageOf = (
-    option: OptionListOption,
-    place: "inline" | "below" = "inline",
-  ) =>
+  /** The row's usage. A count is never cut: the note beside it truncates instead. */
+  const usageOf = (option: OptionListOption) =>
     option.usage == null ? null : (
       <span
         data-slot="option-list-editor-usage"
         className={cn(
-          // A count is never cut: the note beside it truncates instead.
-          "shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
-          page &&
-            (place === "inline"
-              ? "hidden @md/option-list-editor:block"
-              : "@md/option-list-editor:hidden"),
+          "text-muted-foreground tabular-nums",
+          !page && "shrink-0 text-xs whitespace-nowrap",
         )}
       >
         {option.usage}
@@ -533,24 +544,14 @@ export function OptionListEditor({
     );
   };
 
-  /**
-   * The row's tag. On a page row it sits before the usage while the editor is 28rem or wider, and
-   * under the name when narrower (a phone), so the name always keeps its room.
-   */
-  const noteOf = (
-    option: OptionListOption,
-    place: "inline" | "below" = "inline",
-  ) =>
+  /** The row's hint: beside a compact row's name, on a page row's second line. */
+  const noteOf = (option: OptionListOption) =>
     hintOf(option) == null ? null : (
       <span
         data-slot="option-list-editor-note"
         className={cn(
-          "min-w-0 truncate text-xs whitespace-nowrap text-muted-foreground",
-          place === "inline" && "max-w-2/5 shrink",
-          page &&
-            (place === "inline"
-              ? "hidden @md/option-list-editor:block"
-              : "@md/option-list-editor:hidden"),
+          "text-muted-foreground",
+          !page && "max-w-2/5 min-w-0 shrink truncate text-xs",
         )}
       >
         {hintOf(option)}
@@ -618,15 +619,12 @@ export function OptionListEditor({
 
   /** `colourAt="end"`: the row's leading marker, static. */
   const leadingMarker = (option: OptionListOption) => (
-    <span
-      data-slot="option-list-editor-marker"
-      className="flex size-7 shrink-0 items-center justify-center"
-    >
+    <span data-slot="option-list-editor-marker" className={staticMarkerClasses}>
       {marker ? marker(option) : <StageDot hue={option.hue ?? "neutral"} />}
     </span>
   );
 
-  /** `colourAt="end"`: the outlined swatch before the usage. */
+  /** `colourAt="end"`: the outlined swatch before the ⋯. */
   const endSwatch = (option: OptionListOption, readOnly: boolean) => {
     const swatch = <StageDot hue={option.hue ?? "neutral"} />;
     if (readOnly || disabled)
@@ -697,7 +695,7 @@ export function OptionListEditor({
       return (
         <span
           data-slot="option-list-editor-marker"
-          className="flex size-7 shrink-0 items-center justify-center"
+          className={staticMarkerClasses}
         >
           {shown}
         </span>
@@ -717,7 +715,8 @@ export function OptionListEditor({
             size="icon-sm"
             aria-label={labels.hue(name)}
             data-slot="option-list-editor-marker"
-            className="w-auto min-w-7 gap-1 px-1.5"
+            // A 28px target in a glyph's 18px, so names start where Add's words do.
+            className="-mx-1.25 -my-1"
           >
             {shown}
           </Button>
@@ -726,66 +725,79 @@ export function OptionListEditor({
     );
   };
 
-  /** A row's content: everything but its handle and actions. */
-  const rowContent = (option: OptionListOption, readOnly = false) => {
-    const index = list.indexOf(option);
-    if (!page)
-      return (
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex min-w-0 items-center gap-2">
-            {colourControl(option, readOnly)}
-            {disabled ? (
-              <span
-                data-slot="option-list-editor-name"
-                className="min-w-0 flex-1 truncate text-sm"
-              >
-                {option.label}
-              </span>
-            ) : (
-              nameField(option, index)
-            )}
-            {noteOf(option)}
-            {usageOf(option)}
-          </div>
-          {errorOf(option)}
-        </div>
-      );
+  /** A compact row's content: everything but its handle and actions. */
+  const compactContent = (option: OptionListOption, readOnly = false) => (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 items-center gap-2">
+        {colourControl(option, readOnly)}
+        {disabled ? (
+          <span
+            data-slot="option-list-editor-name"
+            className="min-w-0 flex-1 truncate text-sm"
+          >
+            {option.label}
+          </span>
+        ) : (
+          nameField(option, list.indexOf(option))
+        )}
+        {noteOf(option)}
+        {usageOf(option)}
+      </div>
+      {errorOf(option)}
+    </div>
+  );
+
+  /** A page row: its marker, the name over its usage and hint, then its actions. */
+  const pageRow = (
+    option: OptionListOption,
+    actions: React.ReactNode,
+    readOnly = false,
+  ) => {
     const editing =
       !readOnly &&
       !disabled &&
       (renaming?.id === option.id ||
         option.label === "" ||
         drafts.has(option.id));
+    const second = [usageOf(option), noteOf(option)].filter(Boolean);
+    const swatch = colourAtEnd ? endSwatch(option, readOnly) : null;
     return (
-      <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2">
-        {colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)}
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {editing ? (
-            nameField(option, index)
+      <SettingsRow
+        data-state={option.state ?? "selectable"}
+        lead={
+          colourAtEnd ? leadingMarker(option) : colourControl(option, readOnly)
+        }
+        label={
+          editing ? (
+            nameField(option, list.indexOf(option))
           ) : (
             <span
               data-slot="option-list-editor-name"
-              className={cn(
-                "min-w-0 truncate text-sm",
-                readOnly && "text-muted-foreground",
-              )}
+              className={cn(readOnly && "text-muted-foreground")}
             >
               {option.label}
             </span>
-          )}
-          {hintOf(option) != null || option.usage != null ? (
-            // Under 28rem the tag and the usage are the name's second line.
-            <span className="flex min-w-0 gap-1.5 @md/option-list-editor:hidden">
-              {noteOf(option, "below")}
-              {usageOf(option, "below")}
-            </span>
-          ) : null}
-          {errorOf(option)}
-        </div>
-        {noteOf(option)}
-        {colourAtEnd ? endSwatch(option, readOnly) : null}
-        {usageOf(option)}
-      </div>
+          )
+        }
+        description={
+          second.length > 0 || option.error ? (
+            <>
+              {second[0]}
+              {second.length > 1 ? " · " : null}
+              {second[1]}
+              {errorOf(option)}
+            </>
+          ) : undefined
+        }
+        controlSize="auto"
+      >
+        {swatch || actions ? (
+          <>
+            {swatch}
+            {actions}
+          </>
+        ) : null}
+      </SettingsRow>
     );
   };
 
@@ -793,15 +805,18 @@ export function OptionListEditor({
     <li
       key={option.id}
       data-slot="option-list-editor-row"
+      data-divided={page ? "" : undefined}
       data-state={option.state ?? "selectable"}
-      className={cn(
-        "flex items-center gap-2",
-        // The sortable rows' box: their padding and transparent border.
-        page && "min-h-11 border border-transparent px-1",
-      )}
+      className={page ? undefined : "flex items-center gap-2"}
     >
-      {rowContent(option, readOnly)}
-      {readOnly ? null : rowActions(option)}
+      {page ? (
+        pageRow(option, readOnly ? null : rowActions(option), readOnly)
+      ) : (
+        <>
+          {compactContent(option, readOnly)}
+          {readOnly ? null : rowActions(option)}
+        </>
+      )}
     </li>
   );
 
@@ -810,17 +825,50 @@ export function OptionListEditor({
       data-slot="option-list-editor-heading"
       className={cn(
         "text-xs text-muted-foreground",
-        page ? "px-1 pt-2" : "pt-1",
+        page ? "px-5 pt-4 pb-1" : "pt-1",
       )}
     >
       {text}
     </p>
   );
 
-  const rowsGap = page ? "flex flex-col" : "flex flex-col gap-2";
+  const rowsGap = page ? undefined : "flex flex-col gap-2";
+
+  // Page: Add is the card's last row, under the rows' own divider.
+  const addRow =
+    page && addable && !disabled ? (
+      <SettingsRow
+        data-add-row=""
+        lead={<Plus aria-hidden />}
+        label={labels.add}
+        render={
+          <ButtonPrimitive
+            // Several lists share a settings page: each Add says which it adds to.
+            aria-label={
+              labelsProp?.list ? `${labels.add} · ${labels.list}` : undefined
+            }
+            onClick={add}
+          />
+        }
+        affordance="none"
+      />
+    ) : null;
 
   let body: React.ReactNode;
-  if (loading) {
+  if (loading && page) {
+    body = (
+      <div data-slot="option-list-editor-loading" aria-busy="true">
+        {Array.from({ length: Math.max(list.length, 1) }, (_, i) => (
+          <SettingsRow
+            key={i}
+            lead={<Skeleton className="size-4 rounded-full" />}
+            label={<Skeleton className="my-0.5 h-4 w-32 max-w-full" />}
+            description={<Skeleton className="my-1 h-3 w-20 max-w-full" />}
+          />
+        ))}
+      </div>
+    );
+  } else if (loading) {
     body = (
       <div
         data-slot="option-list-editor-loading"
@@ -828,11 +876,11 @@ export function OptionListEditor({
         className={rowsGap}
       >
         {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className={page ? "h-11" : "h-9"} />
+          <Skeleton key={i} className="h-9" />
         ))}
       </div>
     );
-  } else if (list.length === 0 && !inMenu) {
+  } else if (list.length === 0 && !inMenu && !addRow) {
     body = (
       <Empty
         tier="inline"
@@ -851,12 +899,13 @@ export function OptionListEditor({
   } else {
     body = (
       <>
-        {(reorderable || page) && !disabled && selectable.length > 0 ? (
+        {!disabled && (page || (reorderable && selectable.length > 0)) ? (
           <SortableList
             aria-label={labels.list}
             items={selectable}
-            flush={!page}
-            handle={page ? "row" : "auto"}
+            {...(page
+              ? { layout: "settings" as const, footer: addRow }
+              : { flush: true, handle: "auto" as const })}
             moveLabels={{ up: labels.moveUp, down: labels.moveDown }}
             disabled={!reorderable}
             onReorder={({ id, to }) => {
@@ -870,7 +919,9 @@ export function OptionListEditor({
               onChange(next);
               onCommit(next);
             }}
-            renderItem={(option) => rowContent(option)}
+            renderItem={(option, actions) =>
+              page ? pageRow(option, actions) : compactContent(option)
+            }
             renderActions={(option, moves) => rowActions(option, moves)}
           />
         ) : selectable.length > 0 ? (
@@ -899,7 +950,11 @@ export function OptionListEditor({
   }
 
   const showFooter =
-    addable && !disabled && !loading && !(list.length === 0 && !inMenu);
+    !page &&
+    addable &&
+    !disabled &&
+    !loading &&
+    !(list.length === 0 && !inMenu);
 
   return (
     <div
@@ -908,14 +963,12 @@ export function OptionListEditor({
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn(
-        "flex flex-col gap-2",
-        // Page rows lay out by the editor's own width (a phone's card, a split pane).
-        page && "@container/option-list-editor",
+        !page && "flex flex-col gap-2",
         inMenu && "w-70",
         className,
       )}
     >
-      {body}
+      {page ? <SettingsCard>{body}</SettingsCard> : body}
       {showFooter ? (
         <Button
           type="button"

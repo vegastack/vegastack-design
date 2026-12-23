@@ -926,8 +926,10 @@ const presses = Object.keys(PRESSES) as (keyof typeof PRESSES)[];
 function DoublePress({
   text,
   check,
+  field,
   ...rest
 }: Partial<React.ComponentProps<typeof MultiStepForm>> & {
+  field?: React.ReactNode;
   /** Next as a text button. */
   text?: boolean;
   /** B's answers are checked on the server. */
@@ -948,6 +950,7 @@ function DoublePress({
   ];
   return (
     <MultiStepForm steps={steps} style={{ width: 400 }} {...rest}>
+      {field}
       <MultiStepFormActions>
         <MultiStepFormBack />
         <span style={{ marginInlineStart: "auto" }}>
@@ -1021,6 +1024,102 @@ describe("a double press", () => {
       expect(onComplete).toHaveBeenCalledTimes(2);
     },
   );
+
+  test("a next step that is slow to appear doesn't let the second press through", async () => {
+    const onComplete = vi.fn();
+    function SlowStep() {
+      const [step, setStep] = React.useState("b");
+      React.useEffect(() => {
+        const from = performance.now();
+        while (step === "c" && performance.now() - from < 700);
+      }, [step]);
+      return (
+        <DoublePress
+          step={step}
+          onStepChange={setStep}
+          onComplete={onComplete}
+        />
+      );
+    }
+    const { container } = await render(<SlowStep />);
+    await userEvent.dblClick(next(container));
+    expect(shown(container)).toBe("c");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  test("Back straight after Next goes back", async () => {
+    const { container } = await render(<DoublePress />);
+    await userEvent.click(next(container));
+    expect(shown(container)).toBe("b");
+    await userEvent.click(back(container));
+    expect(shown(container)).toBe("a");
+  });
+
+  test("a held key that presses nothing (Ctrl, push to talk) leaves the click alone", async () => {
+    const { container } = await render(<DoublePress />);
+    const repeat = () =>
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Control", repeat: true }),
+      );
+    window.addEventListener("pointerup", repeat, { once: true });
+    await userEvent.click(next(container));
+    expect(shown(container)).toBe("b");
+  });
+
+  test("a key let go while the form was hidden doesn't stay held", async () => {
+    const page = (mode: "visible" | "hidden") => (
+      <React.Activity mode={mode}>
+        <DoublePress />
+      </React.Activity>
+    );
+    const { container, rerender } = await render(page("visible"));
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", repeat: true }),
+    );
+    await rerender(page("hidden"));
+    window.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
+    await rerender(page("visible"));
+    // A screen reader's press: a click with no pointer or key before it.
+    next(container).click();
+    await expect.poll(() => shown(container)).toBe("b");
+  });
+
+  test("an answer typed in between makes the next Enter a press of its own", async () => {
+    const onComplete = vi.fn();
+    function Typed() {
+      const [step, setStep] = React.useState("a");
+      const [answers, setAnswers] = React.useState<Record<string, string>>({});
+      return (
+        <DoublePress
+          step={step}
+          onStepChange={setStep}
+          onComplete={() => onComplete(answers)}
+          field={
+            <input
+              aria-label="Answer"
+              value={answers[step] ?? ""}
+              onChange={(event) =>
+                setAnswers({ ...answers, [step]: event.target.value })
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter")
+                  next(
+                    event.currentTarget.closest("[data-slot=multi-step-form]")!,
+                  ).click();
+              }}
+            />
+          }
+        />
+      );
+    }
+    const { container } = await render(<Typed />);
+    container.querySelector("input")!.focus();
+    for (const key of ["1", "{Enter}", "2", "{Enter}", "3", "{Enter}"]) {
+      await userEvent.keyboard(key);
+      await new Promise((resolve) => setTimeout(resolve, 160));
+    }
+    expect(onComplete.mock.calls).toEqual([[{ a: "1", b: "2", c: "3" }]]);
+  });
 
   test("the arrow keeps the keyboard's focus as it becomes the finish button", async () => {
     const { container } = await render(<DoublePress defaultStep="b" />);
