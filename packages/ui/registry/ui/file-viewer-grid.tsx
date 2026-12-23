@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.191.0 sha256-CbY62+ADkex47tehq89GMAVCQb3urmRk8Ggi4WxgI7A=
+// @vegastack file-viewer@0.191.1 sha256-KqKkWEKkkG0rU4TR3qVBsiRj47t2jUllcl/vSHMVd/c=
 
 "use client";
 
@@ -38,6 +38,7 @@ import {
   FindAction,
   StageActions,
   StageZoom,
+  isRefusal,
   useStageZoom,
 } from "@/components/ui/file-viewer-stage";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -168,6 +169,8 @@ type GridSource = {
 };
 
 const BLOCK_ROWS = 1_000;
+/** Columns shown of rows the viewer read itself; a made copy stops at as many. */
+const MAX_COLUMNS = 1_000;
 const WIDTH = 64;
 const HEIGHT = 20;
 const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
@@ -212,12 +215,13 @@ function isAmount(raw: string): boolean {
 }
 
 /**
- * Plain rows as sheets: the first row bold and frozen, a column whose filled cells are all amounts
- * set to the right, each as wide as its longest value needs.
+ * Plain rows as sheets: the first row bold and frozen, amounts and the heads of columns of them set
+ * to the right, each column as wide as its longest value needs.
  */
 function tablesSource({ tables }: GridTables): GridSource {
   const shaped = tables.map(({ rows }) => {
-    const columns = rows.reduce((most, row) => Math.max(most, row.length), 0);
+    const widest = rows.reduce((most, row) => Math.max(most, row.length), 0);
+    const columns = Math.min(widest, MAX_COLUMNS);
     const widths: [number, number][] = [];
     const numeric: boolean[] = [];
     const sample = rows.slice(0, BLOCK_ROWS);
@@ -243,7 +247,7 @@ function tablesSource({ tables }: GridTables): GridSource {
       numeric.push(filled && amounts);
       widths.push([1, Math.round(clamp(longest + 16, WIDTH, 360))]);
     }
-    return { rows, columns, widths, numeric };
+    return { rows, columns, widths, numeric, more: widest > columns };
   });
   const of = (id: string) => shaped[Number(id)]!;
   return {
@@ -252,6 +256,7 @@ function tablesSource({ tables }: GridTables): GridSource {
       name,
       rows: rows.length,
       columns: shaped[index]!.columns,
+      moreColumns: shaped[index]!.more,
       total: total === null ? null : rows.length ? total + 1 : 0,
       blocks: Math.max(1, Math.ceil(rows.length / BLOCK_ROWS)),
     })),
@@ -264,7 +269,7 @@ function tablesSource({ tables }: GridTables): GridSource {
       freeze: [Math.min(1, of(id).rows.length), 0],
       gridlines: true,
       rtl: false,
-      styles: [PLAIN, HEAD],
+      styles: [PLAIN, HEAD, { ...HEAD, h: "right" }],
       pictures: [],
     }),
     block: async (id, number) => {
@@ -274,12 +279,19 @@ function tablesSource({ tables }: GridTables): GridSource {
       return {
         rows: part.map((row, index) => [
           top + index,
-          row.flatMap((text, column): GridCell[] =>
-            text ? [[column, text, numeric[column] ? 1 : 0]] : [],
-          ),
+          // Words in a column of amounts stay words: only an amount is held to a number's room.
+          row.slice(0, columns).flatMap((text, column): GridCell[] => {
+            const amount = numeric[column] && isAmount(text.trim());
+            return text ? [[column, text, amount ? 1 : 0]] : [];
+          }),
         ]),
         areas: [
-          ...(top === 0 ? ([[1, 0, 0, 0, columns - 1]] as const) : []),
+          ...(top === 0
+            ? numeric.map(
+                (amounts, column) =>
+                  [amounts ? 2 : 1, 0, column, 0, column] as const,
+              )
+            : []),
           [0, Math.max(1, top), 0, top + part.length - 1, columns - 1],
         ],
       };
@@ -361,7 +373,8 @@ function useFontsLoaded(): number {
  * spreadsheet shows it; the cell's line has the whole of it.
  */
 function fitNumber(text: string, room: number, style: GridStyle): string {
-  // A font this device draws a little wider than the file's own is not a number that doesn't fit.
+  // A font this device draws a little wider than the file's own is not a number that doesn't fit:
+  // `squeeze` closes it up.
   const space = room * 1.06;
   if (measure(text, style) <= space) return text;
   const plain = /^-?\d+\.\d+$/.test(text) ? text : null;
@@ -373,6 +386,12 @@ function fitNumber(text: string, room: number, style: GridStyle): string {
     }
   }
   return "#".repeat(Math.max(1, Math.floor(room / measure("#", style))));
+}
+
+/** The space between a number's characters, in pixels, that keeps all of it, its sign too, in `room`. */
+function squeeze(text: string, room: number, style: GridStyle): number {
+  const over = measure(text, style) - room;
+  return over > 0 && text ? -over / text.length : 0;
 }
 
 // ── Where things are ────────────────────────────────────────────────────────────────────────────
@@ -580,11 +599,15 @@ function CellText({
   const [column, raw = "", kind = 0, , link] = cell ?? [icon?.[1] ?? 0];
   const align = sideOf(cell, style);
   const indent = (style.indent ?? 0) * zoom;
+  // A number stays on one line, wrapped cell or not: its last digits alone read as another number.
+  const number = kind === 1 && !style.turn;
+  const wrap = style.wrap && !number;
+  const inner = room / zoom - 6 - (style.indent ?? 0) - (icon ? 18 : 0);
   const text = only
     ? ""
-    : kind === 1 && !style.wrap && !style.turn
-      ? fitNumber(raw, room / zoom - 5 - (icon ? 18 : 0), style)
-      : style.wrap
+    : number
+      ? fitNumber(raw, inner, style)
+      : wrap
         ? raw
         : raw.replace(/\n/g, " ");
   const turn = style.turn ?? 0;
@@ -592,7 +615,7 @@ function CellText({
     <span
       className={cn(
         "min-w-0",
-        style.wrap ? "wrap-anywhere whitespace-pre-wrap" : "whitespace-pre",
+        wrap ? "wrap-anywhere whitespace-pre-wrap" : "whitespace-pre",
         style.h === "justify" && "text-justify",
       )}
       style={
@@ -602,7 +625,9 @@ function CellText({
             ? { writingMode: "vertical-rl" }
             : turn
               ? { rotate: `${-turn}deg` }
-              : undefined
+              : number
+                ? { letterSpacing: squeeze(text, inner, style) * zoom }
+                : undefined
       }
       // A cell of Arabic or Hebrew reads from its own side unless the file says where it sits.
       dir="auto"
@@ -1339,7 +1364,7 @@ function Sheet({
         (error: unknown) => {
           if (gone) return;
           // The copy was made afresh, or the file is closed to the reader now.
-          if (/^HTTP 4/.test((error as Error).message)) onError(error);
+          if (isRefusal(error)) onError(error);
           else redraw();
         },
       );
@@ -1412,14 +1437,23 @@ function Sheet({
       sheet.rtl,
     ],
   );
+  const showRef = React.useRef(show);
+  React.useEffect(() => {
+    showRef.current = show;
+  });
+  /** The chosen cell's line opens under the sheet on a phone: the cell shows in the room left. */
+  const keepInSight = React.useCallback((cell: Chosen) => {
+    requestAnimationFrame(() => showRef.current(cell[0], cell[1]));
+  }, []);
   const choose = React.useCallback(
     (row: number, column: number) => {
       const merge = mergeAt(row, column);
       const next: Chosen = merge ? [merge[0], merge[1]] : [row, column];
       setChosen(next);
       show(next[0], next[1]);
+      keepInSight(next);
     },
-    [mergeAt, show],
+    [mergeAt, show, keepInSight],
   );
   const press = (key: string, jump = false): boolean => {
     if (!chosen) return false;
@@ -1534,8 +1568,11 @@ function Sheet({
         setUnread([]);
         for (let number = 1; number <= info.blocks; number++) {
           // sequential: in reading order, and a match on the first thousand rows shows at once.
-          const laid = await load(number).catch(() => null);
-          if (signal.aborted) return;
+          const laid = await load(number).catch((error: unknown) => {
+            if (isRefusal(error) && !signal.aborted) onError(error);
+            return isRefusal(error) ? undefined : null;
+          });
+          if (signal.aborted || laid === undefined) return;
           if (!laid) lost.push(number);
           const { rows, columns } = axes.current;
           const before = matches.length;
@@ -1559,7 +1596,7 @@ function Sheet({
     },
     // A search is run again once the rows it couldn't read are asked for again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [info.blocks, load, tries],
+    [info.blocks, load, tries, onError],
   );
   const find = useFileFind(search, () => nearRows.from);
   const { show: openFind } = find;
@@ -1600,7 +1637,9 @@ function Sheet({
       (x < frozenWidth * zoom ? x : x + Math.abs(el.scrollLeft)) / zoom,
     );
     const merge = mergeAt(row, column);
-    setChosen(merge ? [merge[0], merge[1]] : [row, column]);
+    const next: Chosen = merge ? [merge[0], merge[1]] : [row, column];
+    setChosen(next);
+    if (!chosen && view.width < LINE_ABOVE_FROM) keepInSight(next);
   };
 
   const laidOf = (row: number) => parts.laid.get(blockOf(row));
@@ -1610,7 +1649,18 @@ function Sheet({
   const above = view.width >= LINE_ABOVE_FROM;
   const line =
     above || chosen ? (
-      <CellLine chosen={chosen} cell={cell} above={above} />
+      <CellLine
+        chosen={chosen}
+        cell={cell}
+        unread={
+          !chosen || parts.laid.has(blockOf(chosen[0]))
+            ? null
+            : parts.failed.has(blockOf(chosen[0]))
+              ? "failed"
+              : "loading"
+        }
+        above={above}
+      />
     ) : null;
 
   const fonts = useFontsLoaded();
@@ -1832,10 +1882,13 @@ const blockOf = (row: number) => Math.floor(row / BLOCK_ROWS) + 1;
 function CellLine({
   chosen,
   cell,
+  unread,
   above,
 }: {
   chosen: Chosen | null;
   cell: GridCell | undefined;
+  /** Why its rows aren't here yet; null once they are. */
+  unread: "loading" | "failed" | null;
   above: boolean;
 }) {
   const [, text, , formula, link] = cell ?? [];
@@ -1860,7 +1913,15 @@ function CellLine({
             </span>
           ) : null}
           <span className="min-w-0 wrap-anywhere whitespace-pre-wrap select-text">
-            {text || <span className="text-muted-foreground">Empty</span>}
+            {text || (
+              <span className="text-muted-foreground">
+                {unread === "loading"
+                  ? "Loading…"
+                  : unread === "failed"
+                    ? "Didn't load"
+                    : "Empty"}
+              </span>
+            )}
           </span>
           {link && SAFE_LINK.test(link) ? (
             <a
