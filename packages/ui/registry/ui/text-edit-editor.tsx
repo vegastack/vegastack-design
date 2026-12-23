@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.188.0 sha256-0ciI0GSsITpSmfcGHstUkYcHjOTaT3gGp0gi4o1cf98=
+// @vegastack text-edit@0.191.2 sha256-D1ZMbhfzMccu/nI9Bd+6IuYR1eqUJ/GnlF4aAns8Tg8=
 
 "use client";
 
@@ -7342,7 +7342,7 @@ function LinkPanel({
   onClose: () => void;
   onLeave: (next: EventTarget | null) => void;
   /** Open a file link in the viewer; false when `href` is not a file link. */
-  onOpenFile?: (href: string) => boolean;
+  onOpenFile?: (href: string, event: React.MouseEvent) => boolean;
 }) {
   const openLink = useOpenLink();
   const current = (editor.getAttributes("link").href as string) ?? "";
@@ -7409,7 +7409,7 @@ function LinkPanel({
               onClick={(event) => {
                 // A file link opens in the viewer; an in-app link in place (a new tab with a
                 // modifier held); any other link in a new tab.
-                if (onOpenFile?.(current)) return;
+                if (onOpenFile?.(current, event)) return;
                 openLink(current, { newTab: event.metaKey || event.ctrlKey });
               }}
             >
@@ -7594,7 +7594,7 @@ function LinkCard({
   editor: Editor;
   href: string;
   onEdit: () => void;
-  onOpenFile?: (href: string) => boolean;
+  onOpenFile?: (href: string, event: React.MouseEvent) => boolean;
   onLeave: (next: EventTarget | null) => void;
 }) {
   const openLink = useOpenLink();
@@ -7656,7 +7656,7 @@ function LinkCard({
             size="sm"
             onMouseDown={(event) => event.preventDefault()}
             onClick={(event) => {
-              if (onOpenFile?.(href)) return;
+              if (onOpenFile?.(href, event)) return;
               openLink(href, { newTab: event.metaKey || event.ctrlKey });
             }}
             title={href}
@@ -8088,7 +8088,7 @@ function SelectionMenu({
   /** An image link the host imports (`onExternalImage`); true when it took it. */
   onImageLink?: (url: string) => boolean;
   /** Open a file link in the viewer; false when it is not a file link. */
-  onOpenFile?: (href: string) => boolean;
+  onOpenFile?: (href: string, event: React.MouseEvent) => boolean;
   /** Start a comment on the selection; absent when the host takes no comments. */
   onComment?: () => void;
   /** `onMakeTask`, read when chosen: Make task(s) for the checklist lines selected. */
@@ -12709,7 +12709,11 @@ export interface TextEditEditorProps extends Omit<
    * the link panel).
    * @default undefined
    */
-  onOpenFile?: (href: string, name: string) => void;
+  onOpenFile?: (
+    href: string,
+    name: string,
+    event: React.MouseEvent | MouseEvent,
+  ) => void;
 }
 
 /**
@@ -13593,16 +13597,19 @@ export function TextEditEditor({
   const links = useLinkProvider();
   const openFileRef = React.useRef(onOpenFile);
   openFileRef.current = onOpenFile;
-  const openFileLink = React.useCallback((href: string) => {
-    const open = openFileRef.current;
-    const prefix = fileLinkPrefixRef.current;
-    if (!open || !prefix || !href.startsWith(prefix)) return false;
-    const chip = editorRef.current?.view.dom.querySelector<HTMLAnchorElement>(
-      `a[href="${CSS.escape(href)}"]`,
-    );
-    open(href, chip?.textContent ?? "");
-    return true;
-  }, []);
+  const openFileLink = React.useCallback(
+    (href: string, event: React.MouseEvent) => {
+      const open = openFileRef.current;
+      const prefix = fileLinkPrefixRef.current;
+      if (!open || !prefix || !href.startsWith(prefix)) return false;
+      const chip = editorRef.current?.view.dom.querySelector<HTMLAnchorElement>(
+        `a[href="${CSS.escape(href)}"]`,
+      );
+      open(href, chip?.textContent ?? "", event);
+      return true;
+    },
+    [],
+  );
   const [imageSlots] = React.useState(() => new ImageSlots());
 
   // Built once: the editor is never recreated by a re-render.
@@ -14513,6 +14520,16 @@ export function TextEditEditor({
           "a[href]",
         );
         if (!anchor || anchor.closest("[data-slot=inline-chip]")) return false;
+        const openFile = openFileRef.current;
+        if (openFile && anchor.dataset.slot === "file-chip") {
+          event.preventDefault();
+          openFile(
+            anchor.getAttribute("href") ?? "",
+            anchor.textContent ?? "",
+            event,
+          );
+          return true;
+        }
         const path = inAppPath(
           anchor.getAttribute("href") ?? "",
           appOrigins(links),
@@ -14530,7 +14547,7 @@ export function TextEditEditor({
         const open = openFileRef.current;
         if (!chip || !open) return false;
         event.preventDefault();
-        open(chip.getAttribute("href") ?? "", chip.textContent ?? "");
+        open(chip.getAttribute("href") ?? "", chip.textContent ?? "", event);
         return true;
       },
     },

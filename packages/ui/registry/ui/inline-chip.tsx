@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.188.0 sha256-y6QWVd67dZT6lu+HbH1dSP0pSOKZ9gkkq9pNy3SQuwU=
+// @vegastack inline-chip@0.191.2 sha256-TpmDOAcVpaH4yYn7anxgRWYr4X+ESzaXJhEdPnJh6+M=
 
 "use client";
 
@@ -162,7 +162,7 @@ export interface InlineChipResolver {
    */
   onOpen?: (
     target: InlineChipTarget,
-    event: React.MouseEvent | React.KeyboardEvent,
+    event: React.MouseEvent | React.KeyboardEvent | MouseEvent,
   ) => void | boolean;
   /**
    * Another site's page, as a link names it: its title and icon. `TextEdit` asks once per URL

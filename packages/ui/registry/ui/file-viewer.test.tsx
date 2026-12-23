@@ -580,6 +580,18 @@ test("no viewing copy here: the built-in reading takes over; a closed file never
   const first = await render(<Viewer items={[{ ...SCHEDULE, src }]} />);
   await expect.poll(() => asked.includes(src)).toBe(true);
   await first.unmount();
+  // What it leaves out (charts, layout) must not look like a broken file.
+  const basic = await render(
+    <Viewer
+      items={[SCHEDULE]}
+      loadPreview={async () => ({
+        kind: "deck",
+        slides: [{ title: "Sales rise" }],
+      })}
+    />,
+  );
+  await expect.element(page.getByText(/Basic preview · 1 slide/)).toBeVisible();
+  await basic.unmount();
   asked.length = 0;
   await render(
     <Viewer items={[{ ...SCHEDULE, viewSrc: "/view/closed", src }]} />,
@@ -721,6 +733,11 @@ test("page mode: the same viewer in place — a heading, no dialog and no Close;
   ).click();
   await expect
     .element(screen.getByRole("heading", { level: 1, name: "spec-sheet.docx" }))
+    .toBeInTheDocument();
+  // At the last file Next is off and keeps focus, so the keys still work.
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect
+    .element(screen.getByRole("heading", { level: 1, name: "kitchen.jpg" }))
     .toBeInTheDocument();
 });
 

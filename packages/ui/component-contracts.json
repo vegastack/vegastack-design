@@ -29749,6 +29749,10 @@
               "values": ["drawer", "overlay", "page", "side"]
             },
             {
+              "name": "data-paged",
+              "values": [""]
+            },
+            {
               "name": "data-side",
               "values": []
             },

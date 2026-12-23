@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.191.1 sha256-KqKkWEKkkG0rU4TR3qVBsiRj47t2jUllcl/vSHMVd/c=
+// @vegastack file-viewer@0.191.2 sha256-S4gjAvu/1CYo7zRrEGgVnY4FLJHouWNJcT6Lm5pDPzY=
 
 "use client";
 
@@ -1402,7 +1402,8 @@ function SheetStage({
       onPointerCancel={swipe.cancel}
       className={cn(
         "flex size-full touch-pan-y flex-col items-center gap-2 px-4 pb-4",
-        side ? "px-0 pb-3" : "pointer-fine:px-20",
+        // Room for the previous and next buttons, where there are other files.
+        side ? "px-0 pb-3" : "pointer-fine:in-data-paged:px-20",
       )}
     >
       <div
@@ -2004,7 +2005,7 @@ function MediaStage({
       onPointerMove={swipe.move}
       onPointerUp={swipe.end}
       onPointerCancel={swipe.cancel}
-      className="flex size-full items-center justify-center p-6 pointer-fine:px-20"
+      className="flex size-full items-center justify-center p-6 pointer-fine:in-data-paged:px-20"
     >
       {kind === "video" ? (
         <VideoPlayer
@@ -2171,6 +2172,19 @@ export function FileViewer({
     },
     [itemId],
   );
+  // Where a server makes no copies the viewer reads the file itself, without its charts and layout:
+  // a blank slide would look like a broken file, so the facts say it.
+  const onBasic = React.useCallback(
+    (next: Kind, facts?: string | null, deck?: readonly DeckSlide[]) =>
+      onResolve(
+        next,
+        next === "card"
+          ? facts
+          : ["Basic preview", facts].filter(Boolean).join(" · "),
+        deck,
+      ),
+    [onResolve],
+  );
   const onCopy = React.useCallback(
     (info: FileCopyInfo, facts: string) =>
       onResolve(
@@ -2323,11 +2337,15 @@ export function FileViewer({
     const elsewhere = target.closest(
       "[data-slot=file-viewer-rail], [data-slot=file-viewer-rail-sheet], [role=menu], [role=dialog]:not([data-slot=file-viewer])",
     );
+    // A button that is off (Next, at the last file) keeps focus and stops every key's default: the
+    // key is still the viewer's.
+    const handled =
+      event.defaultPrevented && !target.closest("button[aria-disabled=true]");
     // A stage with its own words finds in them; anywhere else the browser's find opens.
     if (
       findRef.current &&
       !elsewhere &&
-      !event.defaultPrevented &&
+      !handled &&
       (event.metaKey || event.ctrlKey) &&
       !event.altKey &&
       !event.shiftKey &&
@@ -2337,13 +2355,7 @@ export function FileViewer({
       findRef.current();
       return;
     }
-    if (
-      event.defaultPrevented ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey
-    )
-      return;
+    if (handled || event.altKey || event.ctrlKey || event.metaKey) return;
     if (
       elsewhere ||
       target.closest(
@@ -2635,6 +2647,12 @@ export function FileViewer({
               data-slot="file-viewer-meta"
               className="truncate text-small text-muted-foreground tabular-nums"
             >
+              {/* On a phone the name needs the room beside it. */}
+              {count > 1 ? (
+                <span className="sm:hidden">
+                  {current + 1} of {count} ·{" "}
+                </span>
+              ) : null}
               {facts.join(" · ")}
               {item.meta ? <> · {item.meta}</> : null}
             </p>
@@ -2642,7 +2660,7 @@ export function FileViewer({
           {count > 1 ? (
             <span
               data-slot="file-viewer-count"
-              className="shrink-0 text-sm text-muted-foreground tabular-nums"
+              className="shrink-0 text-sm text-muted-foreground tabular-nums max-sm:hidden"
             >
               {current + 1} of {count}
             </span>
@@ -2794,6 +2812,7 @@ export function FileViewer({
       <div data-slot="file-viewer-body" className="flex min-h-0 flex-1">
         <div
           data-slot="file-viewer-stage"
+          data-paged={count > 1 ? "" : undefined}
           // In the drawer the stage keeps its own gestures (pan, pinch, paging, swipe down to
           // close); the drawer moves by its grab handle.
           data-base-ui-swipe-ignore={drawer ? "" : undefined}
@@ -2853,6 +2872,7 @@ export function FileViewer({
               fallback={
                 <PreviewStage
                   {...reading}
+                  onResolve={onBasic}
                   kind={(item.src && readKindOf(item)) || "card"}
                 />
               }
