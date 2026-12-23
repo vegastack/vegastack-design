@@ -413,7 +413,9 @@ name. Every inset is logical, so right to left mirrors the card: + at the right,
 
 `handleRef` gives `setValue`, for a starter prompt that fills the box without sending, `focus`, and
 `openMentionMenu` (an add menu's "Mention a page or task"). `setValue(draft, { focus: false })`
-applies a draft that arrived after the box mounted. The text is Markdown both ways: `onSubmit`,
+applies a draft that arrived after the box mounted. The new text and the caret at its end are there when
+`setValue` returns, so a key pressed straight after it is kept; ⌘Z stops at the new text and never
+brings back what was there before. The text is Markdown both ways: `onSubmit`,
 `onValueChange`, `defaultValue` and `setValue` all carry it.
 
 ```tsx

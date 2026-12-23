@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.196.0 sha256-MkVjd9iZyoeTsXQqnwfRH8ZmelCGEHBe6He7NUtKZ3E=
+// @vegastack text-edit@0.196.0 sha256-PwJmUF14E4+ayWn0sJtMXucsUKDoP4xI2kJCaEwI3eI=
 
 "use client";
 
@@ -70,6 +70,7 @@ import {
   NodeSelection,
   Plugin,
   PluginKey,
+  Selection,
   TextSelection,
   type EditorState,
   type Transaction,
@@ -3563,6 +3564,23 @@ function discardDictationIn(editor: Editor) {
     tr.delete(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
   tr.setMeta(SAID_KEY, { begin: true } satisfies SaidMeta);
   dispatchOwnStep(editor.view, tr.scrollIntoView());
+}
+
+/**
+ * Forget what ⌘Z would undo in a document of one's own, keeping everything else the editor holds:
+ * ProseMirror has no call for it, but a plugin's state starts anew when it leaves and comes back.
+ */
+function forgetHistoryIn(editor: Editor) {
+  const { state } = editor;
+  const plugins = [...state.plugins];
+  const others = plugins.filter(
+    (plugin) =>
+      !(plugin as unknown as { key: string }).key.startsWith("history$"),
+  );
+  if (others.length === plugins.length) return;
+  editor.view.updateState(
+    state.reconfigure({ plugins: others }).reconfigure({ plugins }),
+  );
 }
 
 /** An upload's placeholder widget at `pos`; `ref` is its Yjs relative position when shared. */
@@ -15511,7 +15529,43 @@ export function TextEditEditor({
         );
       },
       focus: (position) => {
-        editorRef.current?.commands.focus(position ?? null);
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return;
+        if (!position && ed.view.hasFocus()) return;
+        // Synchronous (tiptap's `focus()` waits a frame): the next key pressed lands in the text.
+        ed.view.focus();
+        if (position) {
+          const { doc, tr } = ed.state;
+          ed.view.dispatch(
+            tr.setSelection(
+              position === "start"
+                ? Selection.atStart(doc)
+                : Selection.atEnd(doc),
+            ),
+          );
+        }
+        ed.commands.scrollIntoView();
+      },
+      setValue: (next) => {
+        const ed = editorRef.current;
+        if (quiet || !ed || ed.isDestroyed) return false;
+        // What hung on the old text goes with it: a pasted link still asking, dictated words.
+        pastedRef.current?.controller.abort();
+        setPasted(null);
+        setPanel(null);
+        applyValue(ed, next);
+        const { doc, tr } = ed.state;
+        ed.view.dispatch(
+          tr
+            .setSelection(Selection.atEnd(doc))
+            .setMeta(INTERIM_KEY, { set: null } satisfies InterimMeta)
+            .setMeta(SAID_KEY, { begin: true } satisfies SaidMeta)
+            .setMeta("addToHistory", false),
+        );
+        forgetHistoryIn(ed);
+        pendingValueRef.current = undefined;
+        markSaved();
+        return true;
       },
       getAnchorForSelection,
       markSaved,
@@ -15621,10 +15675,12 @@ export function TextEditEditor({
       },
     }),
     [
+      applyValue,
       commitNow,
       getAnchorForSelection,
       markSaved,
       rootRef,
+      setPasted,
       settlePasted,
       uploadFiles,
     ],

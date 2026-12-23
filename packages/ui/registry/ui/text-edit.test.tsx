@@ -6853,6 +6853,32 @@ test("flush() waits for files handed to uploadFiles before the editor was in", a
   expect(lastValue(onValueChange)).toContain("/api/files/f1");
 });
 
+test("handleRef.focus() takes the key pressed in the same moment", async () => {
+  const handle = React.createRef<TextEditHandle>();
+  await preloadTextEdit();
+  const screen = await render(
+    <TextEdit
+      handleRef={handle}
+      format="markdown"
+      aria-label="Notes"
+      defaultValue="middle"
+    />,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  handle.current!.focus("end");
+  document.execCommand("insertText", false, ".");
+  (document.activeElement as HTMLElement).blur();
+  handle.current!.focus("start");
+  document.execCommand("insertText", false, "The ");
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole("textbox", { name: "Notes" }).element().textContent,
+    ).toBe("The middle."),
+  );
+});
+
 test("the editor coming in never takes focus back from what the reader moved on to", async () => {
   // `citation` keeps the read view standing in until it is focused, so the swap is ours to time.
   const mount = async () => {

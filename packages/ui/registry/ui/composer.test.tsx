@@ -292,6 +292,67 @@ test("the handle fills the box and focuses it", async () => {
   );
 });
 
+/** Exactly these words are in the box. */
+const words = (text: string) =>
+  vi.waitFor(() => expect(box().element().textContent).toBe(text));
+
+/** A key pressed in this very moment, wherever the focus is: no frame passes first. */
+const press = (key: string) => document.execCommand("insertText", false, key);
+
+test("keys pressed straight after setValue land in the new text, and ⌘Z stops at it", async () => {
+  const handle = React.createRef<ComposerHandle>();
+  const onValueChange = vi.fn();
+  await mount({ handleRef: handle, onValueChange, onSubmit: () => {} });
+  await typeInto("old words");
+  handle.current!.setValue("Plan my day");
+  press("!");
+  await words("Plan my day!");
+  await vi.waitFor(() =>
+    expect(onValueChange).toHaveBeenLastCalledWith("Plan my day!"),
+  );
+  // What was typed since goes; the text it replaced (another draft, a sent message) never returns.
+  await userEvent.keyboard("{ControlOrMeta>}zzz{/ControlOrMeta}");
+  await words("Plan my day");
+});
+
+test("keys pressed straight after a send stay in the box, and are sent next", async () => {
+  const onSubmit = vi.fn();
+  await mount({ onSubmit });
+  await typeInto("first");
+  onSubmit.mockImplementationOnce(() => void press("s"));
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("econd");
+  await words("second");
+  await userEvent.keyboard("{Enter}");
+  expect(onSubmit.mock.calls).toEqual([["first"], ["second"]]);
+});
+
+test("a draft set before the editor is in keeps the keys that follow it", async () => {
+  function Arrives() {
+    const handle = React.useRef<ComposerHandle>(null);
+    React.useEffect(() => {
+      handle.current!.setValue("Draft");
+      // What a key sends: `execCommand` skips it, and the view that stands in listens for it.
+      document.activeElement!.dispatchEvent(
+        new InputEvent("beforeinput", {
+          inputType: "insertText",
+          data: "!",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }, []);
+    return <Full handleRef={handle} placeholder="Ask anything" />;
+  }
+  await render(<Arrives />);
+  await words("Draft!");
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
+  await userEvent.keyboard("?");
+  await words("Draft!?");
+});
+
 test("+ without a menu calls the host's picker; files dropped reach onFiles", async () => {
   const onAttach = vi.fn();
   const onFiles = vi.fn();

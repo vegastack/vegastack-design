@@ -1151,7 +1151,9 @@ the heading elements (and on `MarkdownView`'s with `headingIds`). It does not lo
 read view reports the outline from the Markdown until the editor is in. `handleRef` gives an imperative
 handle: `scrollToHeading(id)` (an outline id, a block id or `<slug>~<blockId>`; returns whether it
 found the heading), `getStats()`, `openFind()`, `flush()` (commit now, and wait for uploads in flight — before
-creating a comment or navigating), `focus()`, `getAnchorForSelection()`, `pulseAnnotation(id)` and
+creating a comment or navigating), `focus()` (the caret is in when it returns, so the next key is
+kept), `setValue(value)` (puts a new text in place of the whole document, caret at its end, without
+calling `onValueChange`; ⌘Z stops at it; false for a shared document or a diff), `getAnchorForSelection()`, `pulseAnnotation(id)` and
 `markSaved()` (the host saved the current document: it becomes the baseline Escape reverts to).
 
 <ComponentPreview

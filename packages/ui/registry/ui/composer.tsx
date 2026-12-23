@@ -1,4 +1,4 @@
-// @vegastack composer@0.196.0 sha256-jjs/MW+V2UPj/WVEpHfI0fticcDoLR/ivnx47jNi7Eo=
+// @vegastack composer@0.196.0 sha256-njAiYW1ic48sZGXkXD9hrJ4Y0+jKjPhZztNWlNZAEaI=
 
 "use client";
 
@@ -564,7 +564,8 @@ export function Composer({
   const [body, setBody] = React.useState(defaultValue ?? "");
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
-  // The editor takes its text on mount, so a new text is a new generation of it.
+  // What the editor opens on. A new text goes into the living editor (`replace`); a new generation
+  // is only for when there is none.
   const [draft, setDraft] = React.useState({
     generation: 0,
     value: defaultValue,
@@ -613,15 +614,23 @@ export function Composer({
     (!working || (queues && state === "running"));
   const canSend = sendOpen && !empty;
 
+  // The words in the box, for what comes between renders.
+  const latest = React.useRef(body);
   const replace = React.useCallback(
     (value: string, focus: boolean) => {
+      latest.current = value;
       setBody(value);
       setFailed(false);
-      setDraft((current) => ({
-        generation: current.generation + 1,
-        value,
-        focus,
-      }));
+      // In the editor that is there: a new one would lose the keys pressed while it opens. With none
+      // to take the text (the page is hidden), the next one opens on it.
+      if (box.current?.setValue(value)) {
+        if (focus) box.current.focus("end");
+      } else
+        setDraft((current) => ({
+          generation: current.generation + 1,
+          value,
+          focus,
+        }));
       onValueChange?.(value);
     },
     [onValueChange],
@@ -656,15 +665,10 @@ export function Composer({
     [replace],
   );
 
-  // A new generation of the editor wants the caret back.
+  // The editor as it opens wants the caret: with `autoFocus`, or as a new generation.
   React.useEffect(() => {
     if (draft.focus) box.current?.focus("end");
   }, [draft]);
-
-  const latest = React.useRef(body);
-  React.useEffect(() => {
-    latest.current = body;
-  }, [body]);
 
   const report = React.useCallback((next: ComposerMicReport | null) => {
     mic.current = next;
@@ -724,7 +728,6 @@ export function Composer({
       onSent({ text: value, rect: card.current.getBoundingClientRect() });
     // Sent from the resting line (its Send), the card stays at rest; otherwise the caret stays.
     replace("", keepCaret);
-    latest.current = "";
     setPending(true);
     try {
       if ((await onSubmit?.(value)) === false) putBack();
@@ -760,8 +763,8 @@ export function Composer({
   }, [speaking, settling]);
 
   const onEditorChange = (value: string) => {
+    if (value === latest.current) return;
     latest.current = value;
-    if (value === body) return;
     setBody(value);
     setFailed(false);
     onValueChange?.(value);
