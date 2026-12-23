@@ -80466,10 +80466,12 @@
         "Outside roots go inert while modal and restore their original value after",
         "Live regions stay reachable, but a control-local announcer cannot punch through",
         "Overlapping owners are reference-counted; enabled=false leaves the page interactive",
+        "Only what is behind a modal goes inert: a layer added or opened after it, a menu with its submenu open too, never does",
         "A popup that is closing takes no presses: nothing in it is clicked, submitted or started by a key until it is gone or open again, modal or not"
       ],
       "testFiles": [
         "packages/ui/registry/ui/use-modal-inert.test.tsx",
+        "packages/ui/registry/ui/modal-stack.test.tsx",
         "packages/ui/registry/ui/closing-dialogs.test.tsx"
       ],
       "coverage": {

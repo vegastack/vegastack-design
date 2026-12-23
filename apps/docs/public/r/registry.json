@@ -23501,7 +23501,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.192.0",
-        "integrity": "sha256-TS4TPFHwBgeB8BNkxHq1I4MYk1rrP3QHiJW0exdYg3A="
+        "integrity": "sha256-/zngo4FXe4Jl0fTkd2mDo2CiYFMEyOWIYXe+mXjvbzw="
       }
     },
     {

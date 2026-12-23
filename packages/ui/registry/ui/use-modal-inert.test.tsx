@@ -6,15 +6,19 @@ import { useModalInert } from "./use-modal-inert";
 
 function Harness({
   enabled = true,
+  closed,
   ref,
 }: {
   enabled?: boolean;
+  closed?: boolean;
   ref?: React.Ref<HTMLDivElement>;
 }) {
   const popupRef = useModalInert<HTMLDivElement>({ enabled, ref });
   return createPortal(
     <div data-base-ui-portal="">
-      <div ref={popupRef}>Popup</div>
+      <div ref={popupRef} data-closed={closed ? "" : undefined}>
+        Popup
+      </div>
     </div>,
     document.body,
   );
@@ -139,5 +143,81 @@ test("enabled=false preserves outside interaction", async () => {
     await screen.unmount();
   } finally {
     outside.remove();
+  }
+});
+
+/** A closed popup of its own portal, marked as outside, inert the way Base UI draws a closed one. */
+function closedPopup() {
+  const layer = document.createElement("div");
+  layer.setAttribute("data-base-ui-portal", "");
+  const popup = document.createElement("div");
+  popup.setAttribute("data-closed", "");
+  popup.setAttribute("data-base-ui-inert", "");
+  popup.inert = true;
+  layer.append(popup);
+  document.body.append(layer);
+  return { layer, popup };
+}
+const setOpen = (popup: HTMLElement, open: boolean) => {
+  popup.toggleAttribute("data-open", open);
+  popup.toggleAttribute("data-closed", !open);
+};
+
+test("a popup that was closing when the modal opened is behind it until it opens again", async () => {
+  const { layer, popup } = closedPopup();
+  try {
+    const screen = await render(<Harness />);
+    expect(popup.inert).toBe(true);
+    setOpen(popup, true);
+    await expect.poll(() => popup.inert).toBe(false);
+    await screen.unmount();
+    expect(popup.inert).toBe(false);
+  } finally {
+    layer.remove();
+  }
+});
+
+test("a modal kept mounted while closed makes nothing inert, and orders by when it opens", async () => {
+  const outside = outsideRoot();
+  const { layer, popup } = closedPopup();
+  popup.inert = false;
+  setOpen(popup, true);
+  const modal = React.createRef<HTMLDivElement>();
+  try {
+    const screen = await render(<Harness ref={modal} closed />);
+    expect(outside.inert).toBe(false);
+    setOpen(modal.current!, true);
+    await expect.poll(() => outside.inert).toBe(true);
+    // It was open first, however late the modal's own element came.
+    expect(popup.inert).toBe(true);
+    setOpen(modal.current!, false);
+    await expect.poll(() => outside.inert).toBe(false);
+    expect(popup.inert).toBe(false);
+    await screen.unmount();
+  } finally {
+    outside.remove();
+    layer.remove();
+  }
+});
+
+test("what is added to the page after the modal opened is on top of it, with or without a portal", async () => {
+  const outside = outsideRoot();
+  const added = document.createElement("div");
+  try {
+    const screen = await render(<Harness />);
+    await expect.poll(() => outside.inert).toBe(true);
+    added.setAttribute("data-base-ui-inert", "");
+    document.body.append(added);
+    const inside = document.createElement("div");
+    inside.setAttribute("data-base-ui-portal", "");
+    outside.append(inside, document.createElement("p"));
+    await expect.poll(() => outside.inert).toBe(false);
+    expect(inside.inert).toBe(false);
+    expect((outside.lastElementChild as HTMLElement).inert).toBe(true);
+    expect(added.inert).toBe(false);
+    await screen.unmount();
+  } finally {
+    outside.remove();
+    added.remove();
   }
 });
