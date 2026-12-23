@@ -294,8 +294,8 @@ never edit here. Long text shows its first line as typed (Markdown escapes undon
 opens the editor through `editing` / `onEditingChange`. Read-only types (calculated, auto number, created and updated at and by), `readOnly`
 and `disabled` show the value with no hover. An open editor fills the value's width and keeps the row's height. `onSave` returns a promise: the value shows at once, a
 spinner follows after 300ms, and a rejection rolls back with a Try again toast. `conflict` says
-"Someone changed this field." under the value. An empty value reads "Empty". On a phone the value
-goes full width under its label.
+"Someone changed this field." under the value. An empty value reads "Empty". The name and the value
+share one line at every width; on a phone only long text being written takes the full width under its name.
 
 <ComponentPreview
   name="fieldCellProperties"
