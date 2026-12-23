@@ -45,6 +45,8 @@ const COLOUR_UP_TO = 200 * 1024;
 const BLOCK = 200;
 /** A file with more lines than this builds only the blocks near the view. */
 const BUILD_ALL_UP_TO = 5_000;
+/** How long a find keeps its match in view while the lines around it are laid out. */
+const SETTLE_MS = 600;
 /** A file with a line longer than this opens wrapped. */
 const LONG_LINE = 2_000;
 
@@ -354,21 +356,44 @@ export function FileViewerCode({
     const scroller = scrollerRef.current;
     const match = open ? matches[current] : undefined;
     if (!match || !blocks || !scroller) return;
-    const line = lineIn(blocks, match.at);
-    // The scroller alone: `scrollIntoView` would also move a page this viewer sits in.
-    const row = line?.getBoundingClientRect();
-    if (row) {
-      const { top, height } = scroller.getBoundingClientRect();
-      scroller.scrollTop += row.top - top - (height - row.height) / 2;
-    }
-    // Then along a long line, and down one that wraps past the view, to the words themselves.
-    const box = rangeIn(line, match)?.getBoundingClientRect();
-    const view = scroller.getBoundingClientRect();
-    if (!box) return;
-    if (box.left < view.left || box.right > view.right)
-      scroller.scrollLeft += box.left - view.left - view.width / 3;
-    if (box.top < view.top || box.bottom > view.bottom)
-      scroller.scrollTop += box.top - view.top - view.height / 3;
+    const boxOf = () =>
+      rangeIn(lineIn(blocks, match.at), match)?.getBoundingClientRect();
+    const place = () => {
+      // The scroller alone: `scrollIntoView` would also move a page this viewer sits in.
+      const row = lineIn(blocks, match.at)?.getBoundingClientRect();
+      if (row) {
+        const { top, height } = scroller.getBoundingClientRect();
+        scroller.scrollTop += row.top - top - (height - row.height) / 2;
+      }
+      // Then along a long line, and down one that wraps past the view, to the words themselves.
+      const box = boxOf();
+      const view = scroller.getBoundingClientRect();
+      if (!box) return;
+      if (box.left < view.left || box.right > view.right)
+        scroller.scrollLeft += box.left - view.left - view.width / 3;
+      if (box.top < view.top || box.bottom > view.bottom)
+        scroller.scrollTop += box.top - view.top - view.height / 3;
+    };
+    place();
+    // Lines near the new place are laid out only now, and wrapped ones are taller than was guessed:
+    // for a moment, bring the match back if they push it out of view. The reader's own scroll wins.
+    const until = performance.now() + SETTLE_MS;
+    let frame = 0;
+    const settle = () => {
+      const box = boxOf();
+      const view = scroller.getBoundingClientRect();
+      if (box && (box.bottom < view.top || box.top > view.bottom)) place();
+      frame = performance.now() < until ? requestAnimationFrame(settle) : 0;
+    };
+    frame = requestAnimationFrame(settle);
+    const stop = () => cancelAnimationFrame(frame);
+    const own = ["wheel", "touchmove", "pointerdown"] as const;
+    for (const type of own)
+      scroller.addEventListener(type, stop, { passive: true });
+    return () => {
+      stop();
+      for (const type of own) scroller.removeEventListener(type, stop);
+    };
   }, [open, matches, current]);
 
   const digits = String(lines.length).length;

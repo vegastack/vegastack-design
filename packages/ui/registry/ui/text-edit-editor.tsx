@@ -2097,6 +2097,21 @@ function FileChipIcon({ name }: { name: string }) {
 }
 
 /**
+ * A click on a file link's icon puts the caret in that link. The browser leaves it before the icon,
+ * which is also the end of a link right before this one, and that link's card opened instead.
+ */
+function caretIntoFileChip(view: EditorView, target: Element) {
+  const chip = target.closest("svg")?.closest("a[data-slot=file-chip]");
+  if (!chip || !view.state.selection.empty) return;
+  const name = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT).nextNode();
+  if (!name) return;
+  const { tr, doc } = view.state;
+  view.dispatch(
+    tr.setSelection(TextSelection.create(doc, view.posAtDOM(name, 1))),
+  );
+}
+
+/**
  * A file link's icon: a widget at the start of each link whose href starts with `fileLinkPrefix`
  * (the link itself carries `data-slot="file-chip"`, from the schema's `fileChip` attribute).
  */
@@ -14515,7 +14530,11 @@ export function TextEditEditor({
       // Reading (not editing): a plain click on an in-app link opens it in place through the app's
       // router, not in the new tab the link's `target` asks for. A chip opens itself.
       click: (view, event) => {
-        if (view.editable || !isPlainClick(event)) return false;
+        if (!isPlainClick(event)) return false;
+        if (view.editable) {
+          caretIntoFileChip(view, event.target as Element);
+          return false;
+        }
         const anchor = (event.target as Element).closest?.<HTMLAnchorElement>(
           "a[href]",
         );
