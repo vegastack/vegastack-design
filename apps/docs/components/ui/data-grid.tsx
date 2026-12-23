@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.194.0 sha256-2c0luUSN0rzhImJQk6rs45kkrVK0NzcFTmyQWJ434ts=
+// @vegastack data-grid@0.194.0 sha256-zPFeqCs17nztc826fvr9wVfwhS+rVGG7BS31XcTj/N0=
 
 "use client";
 
@@ -2967,7 +2967,7 @@ function PhoneRow<T>({
       data-row-id={context.rowId}
       data-selected={context.selected ? "" : undefined}
       data-peek-active={active ? "" : undefined}
-      className="relative -mx-2 flex min-h-15 min-w-0 items-center gap-3 rounded-item px-2 py-1.5 [-webkit-touch-callout:none] data-[selected]:layer-selected data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&]:data-[selected]:rounded-t-none pointer-coarse:select-none"
+      className="relative -mx-2 flex min-h-15 min-w-0 items-center gap-3 rounded-item px-2 py-1.5 [-webkit-touch-callout:none] data-[selected]:layer-selected data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&]:data-[selected]:rounded-t-none pointer-fine:data-peek-active:layer-selected pointer-coarse:select-none"
     >
       {onOpen ? <CardOpen label={label} onOpen={onOpen} /> : null}
       {selectable ? (
@@ -2986,7 +2986,7 @@ function PhoneRow<T>({
         <div
           data-slot="data-grid-card-title"
           data-untitled={untitledLabel}
-          className="truncate text-base empty:before:text-muted-foreground empty:before:content-[attr(data-untitled)]"
+          className="truncate text-base [&>[data-slot=field-cell-display]]:h-6 empty:before:text-muted-foreground empty:before:content-[attr(data-untitled)]"
         >
           {primary ? (
             <Cell column={primary} row={row} context={context} />
@@ -2999,8 +2999,9 @@ function PhoneRow<T>({
           >
             {code ? <span className="shrink-0 font-mono">{code}</span> : null}
             {second ? (
-              // An empty value takes its name with it.
-              <span className="min-w-0 truncate has-[>:last-child:empty]:hidden">
+              // An empty value takes its name with it. A typed value (a grid's 20px line) stands as
+              // tall as a tag, as a tag of the host's own does.
+              <span className="min-w-0 truncate [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden">
                 <span className="sr-only">{columnLabel(second)}</span>
                 <span>
                   <Cell column={second} row={row} context={context} />
@@ -3020,7 +3021,7 @@ function PhoneRow<T>({
           <span className="sr-only">{columnLabel(third)}</span>
           <div
             data-slot="data-grid-card-end"
-            className="truncate text-end empty:before:content-['—']"
+            className="-my-px truncate py-px text-end empty:before:content-['—'] has-[>[data-slot=field-cell-display]:empty]:before:content-['—'] [&>[data-slot=field-cell-display]:empty]:hidden"
           >
             <Cell column={third} row={row} context={context} />
           </div>
@@ -3219,15 +3220,15 @@ function GridCards<T>({
                 // all empty shows none, so a card never lists bare labels ("Notes", "Status").
                 className={cn(
                   CARD_CONTENT,
-                  "grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs [&:not(:has(dd:not(:empty)))]:hidden",
+                  "grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-xs [&:not(:has(dd:not(:empty)))]:hidden",
                 )}
               >
                 {shown.map((column) => (
                   <React.Fragment key={column.key}>
-                    <dt className="truncate text-muted-foreground [&:has(+dd:empty)]:hidden">
+                    <dt className="truncate text-muted-foreground [&:has(+dd:empty)]:hidden [&:has(+dd>[data-slot=field-cell-display]:empty)]:hidden">
                       {columnLabel(column)}
                     </dt>
-                    <dd className="min-w-0 truncate empty:hidden">
+                    <dd className="-my-px min-w-0 truncate py-px empty:hidden has-[>[data-slot=field-cell-display]:empty]:hidden">
                       <Cell column={column} row={row} context={context} />
                     </dd>
                   </React.Fragment>

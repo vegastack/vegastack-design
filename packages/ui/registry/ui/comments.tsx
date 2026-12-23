@@ -1,4 +1,4 @@
-// @vegastack comments@0.193.0 sha256-a32y19+A2tIJyBzRkTe4f4Z3qGSqP5RplZbq9CvEOMk=
+// @vegastack comments@0.193.0 sha256-twT1XRBiOsRYbPl0EFADxcwLrBmYrZfqBLmv2S5BJCc=
 
 "use client";
 
@@ -552,15 +552,15 @@ export function CommentItem({
   const leavingMenu = React.useRef(false);
   const resolve = () => void Promise.resolve(onResolve?.()).catch(() => {});
   /**
-   * A press the browser answers itself: on a link (its own menu), and on the text when the ⋯ has no
-   * Copy text (selecting it is then the one way to copy it). `data-long-press` tells `ItemTrailing`.
+   * A press the browser answers itself: on a link (its own menu), and on text the ⋯ can't copy
+   * (selecting it is then the one way to). `data-long-press` tells `ItemTrailing`.
    */
   const leaveNativePress = (event: React.PointerEvent<HTMLElement>) => {
     const at = event.target instanceof Element ? event.target : null;
     event.currentTarget.toggleAttribute(
       "data-long-press",
       !!at?.closest(
-        canCopyText ? "a[href]" : 'a[href], [data-slot="comment-body"]',
+        selectable ? 'a[href], [data-slot="comment-body"]' : "a[href]",
       ),
     );
   };
@@ -571,6 +571,11 @@ export function CommentItem({
     !!onReply && coarse && !guest && (replyAction ? quiet : !comment.deleted);
   const canCopy = !!onCopyLink && !comment.deleted;
   const canCopyText = !!onCopyText && !comment.deleted && !!comment.body.trim();
+  /** Text that only a selection can copy; a photo alone or a deleted comment has none. */
+  const selectable =
+    !canCopyText &&
+    !comment.deleted &&
+    !!(comment.body.trim() || comment.content);
   // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
   const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
@@ -948,7 +953,7 @@ export function CommentItem({
             quiet &&
               cn(
                 "[&_a]:[-webkit-touch-callout:default]",
-                (!canCopyText || mouseOver) &&
+                (selectable || mouseOver) &&
                   "select-text [-webkit-touch-callout:default]",
               ),
           )}

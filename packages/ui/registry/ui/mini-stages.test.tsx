@@ -95,3 +95,16 @@ test("where the names don't all fit, the current one stands under its own segmen
     { at: "segment", cut: false, last: false },
   ]);
 });
+
+test("in a box sized by its content `names` keeps a width of its own", async () => {
+  const screen = await render(
+    <div style={{ width: "fit-content" }}>
+      <MiniStages variant="names" stages={STAGES} current={2} />
+    </div>,
+  );
+  expect(
+    screen.container
+      .querySelector('[data-slot="mini-stages"]')!
+      .getBoundingClientRect().width,
+  ).toBeGreaterThanOrEqual(280);
+});

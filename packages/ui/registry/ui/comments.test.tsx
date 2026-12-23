@@ -1706,7 +1706,7 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
   // A link keeps the browser's own menu, whatever the ⋯ holds.
   await expect.poll(() => body().querySelector("a")).not.toBeNull();
   expect(await menuAfterHold(body().querySelector("a")!)).toBe(false);
-  // Without Copy text the text stays selectable; the name still opens the ⋯.
+  // Without Copy text the text stays selectable; the line above it, beside the name, opens the ⋯.
   await screen.rerender(thread());
   expect(getComputedStyle(body()).userSelect).toBe("text");
   expect(await menuAfterHold(body())).toBe(false);
@@ -1715,4 +1715,37 @@ test("a plain comment on a touch device: a mouse over it shows the ⋯, and a pr
       document.querySelector('[data-slot="comment-header"]')!,
     ),
   ).toBe(true);
+});
+
+test("on touch a comment that is only a photo, or deleted, opens its ⋯ from its body", async () => {
+  coarsePointer();
+  withStyles();
+  const thread = (comment: object) => (
+    <CommentThread
+      variant="plain"
+      thread={{ id: "t1", root: { ...rootComment, ...comment }, replies: [] }}
+      onReply={async () => {}}
+      onResolve={async () => {}}
+      onCopyText={() => {}}
+      renderAttachments={() => <span>site.jpg</span>}
+      now={0}
+    />
+  );
+  const screen = await render(thread({ body: "" }));
+  const holdBody = async () => {
+    const body = document.querySelector('[data-slot="comment-body"]')!;
+    const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+    body.dispatchEvent(new PointerEvent("pointerdown", init));
+    await new Promise((r) => setTimeout(r, 650));
+    body.dispatchEvent(new PointerEvent("pointerup", init));
+    const opened = !!document.querySelector('[role="menuitem"]');
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .poll(() => document.querySelector('[role="menuitem"]'))
+      .toBeNull();
+    return opened;
+  };
+  expect(await holdBody()).toBe(true);
+  await screen.rerender(thread({ deleted: true }));
+  expect(await holdBody()).toBe(true);
 });

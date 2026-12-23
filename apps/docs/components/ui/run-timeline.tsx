@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.192.0 sha256-v2wRHJfkD3iopTo2daiUsPqoRgyecOSwdLD/aKDOPYw=
+// @vegastack run-timeline@0.192.0 sha256-j7N5GA6M6c51x5tAqPrNVdxGsWWRp+P55KwVAxpQB5I=
 
 "use client";
 
@@ -236,8 +236,10 @@ function StepRow({
             data-slot="run-timeline-failed"
             className="size-2.5 shrink-0 fill-current text-destructive"
           />
-        ) : step.kind === "approval" && step.status === "waiting" ? (
-          <StatusGlyph status="needs-you" />
+        ) : step.status === "waiting" &&
+          (step.kind === "approval" || step.kind === "ask") ? (
+          // No name: whoever reads the run may not be the one it waits for. "Waiting" is under it.
+          <StatusGlyph status="needs-you" label={null} />
         ) : null}
         <span
           data-slot="run-timeline-verb"

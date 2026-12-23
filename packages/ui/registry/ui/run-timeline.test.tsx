@@ -147,7 +147,8 @@ test("a step that didn't finish says so in words, and the hand is only for a ste
       steps={[
         tool("1", { status: "failed" }),
         tool("2", { kind: "approval", status: "waiting" }),
-        tool("3"),
+        tool("3", { kind: "ask", status: "waiting" }),
+        tool("4", { status: "waiting" }),
       ]}
     />,
   );
@@ -160,8 +161,11 @@ test("a step that didn't finish says so in words, and the hand is only for a ste
     true,
     false,
     false,
+    false,
   ]);
   expect(
     steps.map((step) => !!step.querySelector('[data-status="needs-you"]')),
-  ).toEqual([false, true, false]);
+  ).toEqual([false, true, true, false]);
+  // The reader may not be that person: nothing says "Needs you".
+  expect(screen.container.querySelector('[aria-label="Needs you"]')).toBeNull();
 });

@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.192.0 sha256-4sO0SNNbhG9L/fGEu2VBWH0G1RBo8f87yoROvhN53LU=
+// @vegastack mini-stages@0.192.0 sha256-kCiCnehuuQ7TZPHQSqlq9drPt9FuYJuM5vs7+ZgIOEk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -108,7 +108,8 @@ export function MiniStages({
           // fits its segment's share, and wraps out of sight when one doesn't. What stays is the current
           // name behind a space as wide as the segments before it: the space gives way first, so a name
           // that would run past the end stands against it. The last name wraps away in the same way.
-          className="@container/words flex h-lh min-w-0 flex-wrap justify-end overflow-hidden text-xs"
+          // A container has no width of its own content: it states one for a box sized by it.
+          className="@container/words flex h-lh min-w-0 flex-wrap justify-end overflow-hidden text-xs [contain-intrinsic-inline-size:min(17.5rem,calc(100vw-4rem))]"
         >
           <div
             data-slot="mini-stages-ends"

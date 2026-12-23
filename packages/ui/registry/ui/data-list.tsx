@@ -1,4 +1,4 @@
-// @vegastack data-list@0.192.0 sha256-u2aJoRLGIwmYEQHCUyGyUMaM6DpF1XiNxvI8Q8dBQo4=
+// @vegastack data-list@0.192.0 sha256-j1uz5X8jf/47R0s2oFamDZh2bDXV2IDltva+rgZaK4E=
 
 "use client";
 
@@ -3208,9 +3208,10 @@ export function DataList<T>({
                       // as a flex item rather than sat on a baseline, and ellipsized. A Badge
                       // is a flex box, which never draws an ellipsis: on this line it is a
                       // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
-                      // a tight line reads "Suspen…", never a hard cut. A status takes the meta
+                      // a tight line reads "Suspen…", never a hard cut; a choice's 22px tag takes that
+                      // box too, and a grid's 20px value line the tag's height. A status takes the meta
                       // line's size (its small face: 12px words, the 14px glyph), not the cell's.
-                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=workflow-icon]]:size-3.5">
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:h-5 [&>[data-slot=badge]]:py-px [&>[data-slot=field-cell-display][data-variant=cell]]:h-5.5 [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=workflow-icon]]:size-3.5">
                         {node}
                       </span>
                     ) : (

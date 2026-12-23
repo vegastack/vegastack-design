@@ -7,6 +7,7 @@ import { Button } from "./button";
 import { ContextMenuItem } from "./context-menu";
 import { DataGrid, gridCellKey, type DataGridColumn } from "./data-grid";
 import { DropdownMenuItem } from "./dropdown-menu";
+import { FieldCellDisplay } from "./field-cell";
 
 interface Deal {
   id: string;
@@ -2942,3 +2943,54 @@ test('phoneLayout="rows": a value that is empty takes its column\'s name with it
     ].map((line) => line.innerText.includes("Stage"));
   await expect.poll(lines).toEqual([false, true, true]);
 });
+
+for (const phoneLayout of ["rows", "cards"] as const)
+  test(`phoneLayout="${phoneLayout}": an empty typed value (FieldCellDisplay) counts as empty`, async () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = geometryCss;
+    document.head.append(sheet);
+    onTestFinished(() => sheet.remove());
+    const typed = (key: "stage" | "amount", header: string) => ({
+      key,
+      header,
+      render: (deal: Deal) => (
+        <FieldCellDisplay
+          type="text"
+          variant="cell"
+          value={deal.id === "d1" ? null : String(deal[key])}
+        />
+      ),
+    });
+    await render(
+      <div style={{ width: 358 }}>
+        <DataGrid
+          aria-label="Deals"
+          phoneLayout={phoneLayout}
+          columns={[
+            { key: "name", header: "Name" },
+            typed("stage", "Stage"),
+            typed("amount", "Amount"),
+          ]}
+          data={DEALS}
+          getRowId={(deal) => deal.id}
+          getRowLabel={(deal) => deal.name}
+        />
+      </div>,
+    );
+    const rows = () => [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="data-grid-card"]'),
+    ];
+    await expect
+      .poll(() => rows().map((row) => row.innerText.includes("Stage")))
+      .toEqual([false, true, true]);
+    if (phoneLayout === "rows")
+      expect(
+        rows().map(
+          (row) =>
+            getComputedStyle(
+              row.querySelector('[data-slot="data-grid-card-end"]')!,
+              "::before",
+            ).content,
+        ),
+      ).toEqual(['"—"', "none", "none"]);
+  });

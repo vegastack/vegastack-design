@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.194.0 sha256-oqw3Ru3BDow1xwTQi5ooH2yjkOk4WBU+PsT0xSD5sGU=
+// @vegastack option-list-editor@0.194.0 sha256-D3Hml7lveJCrd6LlneW/F8elJB4Ssb3mp2qMN3+QvbA=
 
 "use client";
 
@@ -513,7 +513,8 @@ export function OptionListEditor({
         data-slot="option-list-editor-usage"
         className={cn(
           "text-muted-foreground tabular-nums",
-          !page && "shrink-0 whitespace-nowrap",
+          !page &&
+            "shrink-0 whitespace-nowrap @max-3xs/options:shrink @max-3xs/options:whitespace-normal",
         )}
       >
         {option.usage}
@@ -549,7 +550,10 @@ export function OptionListEditor({
     hintOf(option) == null ? null : (
       <span
         data-slot="option-list-editor-note"
-        className={cn("text-muted-foreground", !page && "min-w-0 truncate")}
+        className={cn(
+          "text-muted-foreground",
+          !page && "min-w-0 truncate @max-3xs/options:whitespace-normal",
+        )}
       >
         {hintOf(option)}
       </span>
@@ -731,10 +735,10 @@ export function OptionListEditor({
     const usage = usageOf(option);
     const facts = note != null || usage != null;
     return (
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 @max-3xs/options:contents @max-3xs/options:[&_:is(input,[data-slot=option-list-editor-name],[data-slot=option-list-editor-facts],[data-slot=option-list-editor-error])]:order-1 @max-3xs/options:[&_:is(input,[data-slot=option-list-editor-name],[data-slot=option-list-editor-facts],[data-slot=option-list-editor-error])]:basis-full">
         <div
           className={cn(
-            "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1",
+            "@max-3xs/options:contents grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1",
             facts &&
               "@lg/options:grid-cols-[auto_minmax(0,1fr)_fit-content(50%)]",
           )}
@@ -753,13 +757,13 @@ export function OptionListEditor({
           {facts ? (
             <span
               data-slot="option-list-editor-facts"
-              className="col-start-2 flex min-w-0 items-center gap-2 text-xs @lg/options:col-start-3"
+              className="col-start-2 flex min-w-0 items-center gap-2 text-xs @max-3xs/options:flex-wrap @max-3xs/options:gap-y-0 @lg/options:col-start-3"
             >
               {note}
               {note != null && usage != null ? (
                 <span
                   aria-hidden="true"
-                  className="-mx-1 text-muted-foreground"
+                  className="-mx-1 text-muted-foreground @max-3xs/options:hidden"
                 >
                   ·
                 </span>
@@ -989,12 +993,17 @@ export function OptionListEditor({
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn(
-        // The container has no width of its own content, so it states one for a box sized by it.
+        // The container has no width of its own content, so it states one (a menu's 280px, less on a
+        // narrow or enlarged screen) for a box sized by it.
         !page &&
-          "@container/options flex min-w-0 flex-col gap-2 [contain-intrinsic-inline-size:20rem]",
+          "@container/options flex min-w-0 flex-col gap-2 [contain-intrinsic-inline-size:min(17.5rem,calc(100vw-4rem))]",
         // A narrow row's handle and actions stand on its name, not between the name and its facts.
         !page &&
-          "@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @max-lg/options:[&_:has([data-slot=option-list-editor-facts])>[data-slot=sortable-list-handle]]:mt-0.5",
+          "@3xs/options:@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @3xs/options:@max-lg/options:[&_:has([data-slot=option-list-editor-facts])>[data-slot=sortable-list-handle]]:mt-0.5",
+        // Narrower still (a phone with enlarged text): the handle, the colour and the actions share a
+        // line, and the name has the whole of the next one.
+        !page &&
+          "@max-3xs/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row])]:flex-wrap @max-3xs/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row])>[data-slot=item-content]]:contents @max-3xs/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row])>:last-child]:ms-auto",
         inMenu && "w-70",
         className,
       )}

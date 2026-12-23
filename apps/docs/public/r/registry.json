@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.193.0",
-        "integrity": "sha256-a32y19+A2tIJyBzRkTe4f4Z3qGSqP5RplZbq9CvEOMk="
+        "integrity": "sha256-twT1XRBiOsRYbPl0EFADxcwLrBmYrZfqBLmv2S5BJCc="
       }
     },
     {
@@ -2273,7 +2273,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.194.0",
-        "integrity": "sha256-2c0luUSN0rzhImJQk6rs45kkrVK0NzcFTmyQWJ434ts="
+        "integrity": "sha256-zPFeqCs17nztc826fvr9wVfwhS+rVGG7BS31XcTj/N0="
       }
     },
     {
@@ -2375,7 +2375,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.194.0",
-        "integrity": "sha256-oqw3Ru3BDow1xwTQi5ooH2yjkOk4WBU+PsT0xSD5sGU="
+        "integrity": "sha256-D3Hml7lveJCrd6LlneW/F8elJB4Ssb3mp2qMN3+QvbA="
       }
     },
     {
@@ -2459,7 +2459,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.192.0",
-        "integrity": "sha256-u2aJoRLGIwmYEQHCUyGyUMaM6DpF1XiNxvI8Q8dBQo4="
+        "integrity": "sha256-j1uz5X8jf/47R0s2oFamDZh2bDXV2IDltva+rgZaK4E="
       }
     },
     {
@@ -4105,7 +4105,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.192.0",
-        "integrity": "sha256-tHkveT2VlcB7xNxYyKiNlSceZB+V3G25NZpWdFTTHns="
+        "integrity": "sha256-u4n54SDJWRP+OU724T8m2rsAh5KzgcW0FBQtJd+IAUA="
       }
     },
     {
@@ -20272,7 +20272,7 @@
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.192.0",
-        "integrity": "sha256-4sO0SNNbhG9L/fGEu2VBWH0G1RBo8f87yoROvhN53LU="
+        "integrity": "sha256-kCiCnehuuQ7TZPHQSqlq9drPt9FuYJuM5vs7+ZgIOEk="
       }
     },
     {
@@ -21808,7 +21808,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.192.0",
-        "integrity": "sha256-v2wRHJfkD3iopTo2daiUsPqoRgyecOSwdLD/aKDOPYw="
+        "integrity": "sha256-j7N5GA6M6c51x5tAqPrNVdxGsWWRp+P55KwVAxpQB5I="
       }
     },
     {

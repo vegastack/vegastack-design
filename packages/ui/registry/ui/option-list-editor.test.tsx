@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import {
@@ -288,4 +288,48 @@ test("in a box sized by its content the list keeps a width of its own", async ()
     '[data-slot="option-list-editor"]',
   ))
     expect(list.getBoundingClientRect().width).toBeGreaterThanOrEqual(280);
+});
+
+test("that width is never a floor: a 288px box holds the list, on a wide screen and a narrow one", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(
+    <div style={{ display: "grid", width: 288 }}>
+      <div>
+        <OptionListEditor
+          options={[
+            { id: "a", label: "Downlights", usage: "Used by 3 families" },
+            { id: "b", label: "Track lights" },
+          ]}
+          reorderable
+          onChange={() => {}}
+          onCommit={() => {}}
+        />
+      </div>
+    </div>,
+  );
+  const width = () =>
+    screen.container
+      .querySelector('[data-slot="option-list-editor"]')!
+      .getBoundingClientRect().width;
+  for (const viewport of [1280, 320]) {
+    await page.viewport(viewport, 640);
+    await expect.poll(width).toBe(288);
+  }
+  // A phone with text at 200%: the name takes its own line, and nothing hangs out.
+  document.documentElement.style.fontSize = "200%";
+  onTestFinished(() => {
+    document.documentElement.style.fontSize = "";
+  });
+  const root = screen.container.querySelector<HTMLElement>(
+    '[data-slot="option-list-editor"]',
+  )!;
+  root.parentElement!.parentElement!.style.width = "192px";
+  await expect
+    .poll(() => root.querySelector("input")!.getBoundingClientRect().width)
+    .toBeGreaterThan(180);
+  expect(root.scrollWidth).toBeLessThanOrEqual(192);
 });
