@@ -58,14 +58,16 @@ function Editable({
   );
 }
 
-test("the keyboard reorders from the grip and onMove names the new neighbours", async () => {
+test("rows stand on the list's edge with no grip; Move down in ⋯ names the new neighbours", async () => {
   const onMove = vi.fn();
   const screen = await render(<Editable onMove={onMove} />);
-  const grip = screen.getByRole("button", { name: "Reorder Discovery" });
-  (grip.element() as HTMLElement).focus();
-  await userEvent.keyboard(" ");
-  await userEvent.keyboard("{ArrowDown}");
-  await userEvent.keyboard("{Escape}");
+  const left = (slot: string) =>
+    screen.container
+      .querySelector(`[data-slot=${slot}]`)!
+      .getBoundingClientRect().left;
+  expect(left("milestone-glyph")).toBeCloseTo(left("milestone-list"), 0);
+  await screen.getByRole("button", { name: "Actions for Discovery" }).click();
+  await screen.getByRole("menuitem", { name: "Move down" }).click();
   expect(onMove).toHaveBeenCalledWith("a", { before: "c", after: "b" });
 });
 

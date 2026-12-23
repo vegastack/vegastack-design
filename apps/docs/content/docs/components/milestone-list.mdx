@@ -52,8 +52,9 @@ editor props.
 
 ### Editable
 
-`onMove` turns on the grip, a touch long-press and keyboard reorder, and gets the moved milestone's
-new neighbours (`before`, `after`). `onDoneChange` makes the diamond a toggle, `getActions` fills
+`onMove` lets a row be dragged from anywhere on it, or long-pressed on touch, adds Move up and Move
+down to its ⋯ menu, and gets the moved milestone's new neighbours (`before`, `after`). The diamonds
+stand on the list's edge, under the section's heading. `onDoneChange` makes the diamond a toggle, `getActions` fills
 the row's ⋯ menu, and `onAdd` shows the "Add milestone" row.
 
 <ComponentPreview
@@ -87,8 +88,8 @@ The empty words are yours (`emptyState`); the add row stays under them.
 In a list narrower than 24rem the date stays at the row's end and the other facts (weight, tasks
 done, the warning) move to the line under the name. A row whose name or date is edited in place
 gives its name the whole line and its date the one under it. A name still too long truncates, with
-the whole name in a tooltip. With a mouse the grip shows on the row under the pointer; on touch it
-always shows.
+the whole name in a tooltip. In an `editable` list the grip shows on the row under a mouse; on touch
+it always shows.
 
 <ComponentPreview
   name="milestoneListNarrow"
@@ -114,16 +115,17 @@ always shows.
   message.
 - In an `editable` list, Enter saves a name and stays in its field. Return a promise from `onRename`: a
   name that couldn't be saved stays typed and is marked invalid.
-- Reorder from the grip: <kbd>Space</kbd> lifts, <kbd>↑</kbd>/<kbd>↓</kbd> move, <kbd>Escape</kbd>
+- Reorder with Move up and Move down in a row's ⋯ menu. An `editable` list reorders from its grip:
+  <kbd>Space</kbd> lifts, <kbd>↑</kbd>/<kbd>↓</kbd> move, <kbd>Escape</kbd>
   ends; every step is announced.
 - `labels` replaces every word it draws or speaks.
 
-| Key                         | Action                       |
-| --------------------------- | ---------------------------- |
-| <kbd>Tab</kbd>              | Grip, done toggle, ⚠, ⋯, add |
-| <kbd>Space</kbd> on grip    | Lift or drop                 |
-| <kbd>↑</kbd> / <kbd>↓</kbd> | Move the lifted milestone    |
-| <kbd>Escape</kbd>           | End move mode                |
+| Key                         | Action                    |
+| --------------------------- | ------------------------- |
+| <kbd>Tab</kbd>              | Done toggle, ⚠, ⋯, add    |
+| <kbd>Space</kbd> on grip    | Lift or drop              |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move the lifted milestone |
+| <kbd>Escape</kbd>           | End move mode             |
 
 <StatesTested name="milestone-list" />
 

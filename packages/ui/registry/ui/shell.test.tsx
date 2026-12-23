@@ -376,6 +376,13 @@ test("on a phone the top bar's way back and actions stand at its ends in glass, 
     .querySelector('[data-slot="shell-topbar-title"] h1')!
     .getBoundingClientRect();
   expect([start.width, start.height, actions.height]).toEqual([44, 44, 44]);
+  // Its wash is solid to its own edge: no row shows between it and what a page sticks under it.
+  expect(
+    getComputedStyle(
+      document.querySelector('[data-slot="shell-topbar"]')!,
+      "::before",
+    ).backgroundImage,
+  ).toContain(` ${bar.height}px`);
   expect(start.left - bar.left).toBe(16);
   expect(bar.right - actions.right).toBe(16);
   expect(title.left + title.width / 2).toBeCloseTo(bar.left + bar.width / 2, 0);

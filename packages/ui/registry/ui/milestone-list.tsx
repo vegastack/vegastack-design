@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.196.0 sha256-2umhQkVtGyaDBx89iI91+Rlifj4SsjsTYDbKM3q666U=
+// @vegastack milestone-list@0.196.0 sha256-FtZjyoa7MToqvYqRlce7FdE3ul67NJRIqVoErJxOm/w=
 
 "use client";
 
@@ -28,8 +28,9 @@ muted (UI ground rules C3): a weight chip only when the weight is not 1, the tas
 a warning glyph whose message is its tooltip and name, and the date. A row's hover fill runs the
 list's full width (C4).
 
-For editors it is `SortableList` underneath: the grip drags, a finger long-presses, and the
-keyboard lifts from the grip (Space, ↑/↓, Space to drop, Escape to cancel), each step announced.
+For editors it is `SortableList` underneath: the whole row drags, a finger long-presses, and Move up
+and Move down in the row's ⋯ menu are the keyboard's way, each step announced. An `editable` list
+has a grip instead (Space, ↑/↓, Space to drop, Escape to cancel), as its rows are fields.
 `onMove` gets the moved milestone and its new neighbours. The ⋯ menu is the consumer's
 (`getActions`: rename, set date, weight, mark done, remove), the diamond becomes a done toggle with
 `onDoneChange`, and `onAdd` adds the "Add milestone" row under the list.
@@ -202,7 +203,7 @@ export interface MilestoneListProps {
   /** The milestones, in order. Controlled: the host re-orders on `onMove`. */
   items: readonly MilestoneListItem[];
   /**
-   * Move a milestone. Its presence turns reordering on (grip, long-press, keyboard). Return a promise
+   * Move a milestone. Its presence turns reordering on (drag, long-press, keyboard). Return a promise
    * to keep the row pending until the server answers; a rejection snaps it back and is announced.
    * @default undefined
    */
@@ -811,7 +812,7 @@ export function MilestoneList({
       data-editable={editable ? "" : undefined}
       className={cn(
         "@container/milestone-list flex w-full min-w-0 flex-col",
-        // With a mouse the grip shows on the row under it, on focus and while it moves.
+        // `editable`: with a mouse the grip shows on the row under it, on focus and while it moves.
         "pointer-fine:[&_[data-slot=sortable-list-handle]]:transition-opacity pointer-fine:[&_[data-slot=sortable-list-item]:not(:hover)_[data-slot=sortable-list-handle]:not(:focus-visible,[aria-pressed=true])]:opacity-0",
         className,
       )}
@@ -823,7 +824,11 @@ export function MilestoneList({
         aria-label={ariaLabel}
         items={rows}
         onReorder={onReorder}
-        handle="auto"
+        // Fields are for typing in, so only a form's rows have a grip. Any other row drags whole, with
+        // Move up and Move down in its ⋯, and hangs by its own padding: the diamonds stand on the
+        // section's edge, under its heading.
+        handle={editable ? "auto" : "row"}
+        className={editable ? undefined : "-mx-1.25"}
         renderItem={(item) =>
           editable ? (
             <MilestoneEditRow
