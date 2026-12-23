@@ -200,7 +200,9 @@ test("a nested dialog that closes leaves the one under it working, and focus goe
   await closing();
   innerButton.click();
   expect(inner).not.toHaveBeenCalled();
-  await expect.poll(() => document.activeElement).toBe(opener);
   (page.getByTestId("outer").element() as HTMLElement).click();
   expect(outer).toHaveBeenCalledOnce();
+  // The exit ends, and focus returns to what opened it.
+  slow.remove();
+  await expect.poll(() => document.activeElement).toBe(opener);
 });

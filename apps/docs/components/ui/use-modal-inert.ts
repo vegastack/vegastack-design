@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.188.0 sha256-T59SZYD9V986COQoIK2WdTFLCNiJkqIkwyOLNPXmcNI=
+// @vegastack use-modal-inert@0.188.0 sha256-J9DQFOkk9uLbbTRW5exZrNutp1O/+Y4VoWqVLBdKlWA=
 
 "use client";
 
@@ -58,6 +58,35 @@ function inertTargetsForMarkedRoot(element: HTMLElement) {
   return targets;
 }
 
+// What a press, a key or an assistive technology's activation starts. Moves and releases pass, so a
+// drag or swipe that began while the popup was open still ends.
+const PRESSES = [
+  "pointerdown",
+  "mousedown",
+  "click",
+  "dblclick",
+  "contextmenu",
+  "keydown",
+] as const;
+
+/**
+ * A popup that is closing is still drawn, and its focused button still works: Escape then Enter
+ * would run what was just cancelled. While Base UI says it is closed, a press inside does nothing.
+ * It is swallowed rather than made `inert`: focus stays for Base UI to return to the trigger, and a
+ * press doesn't fall through to the page behind. Escape and Tab keep working for the layer below.
+ */
+function swallowWhileClosing(event: Event) {
+  const popup = event.currentTarget as HTMLElement;
+  if (!popup.hasAttribute("data-closed")) return;
+  if (
+    event instanceof KeyboardEvent &&
+    (event.key === "Escape" || event.key === "Tab")
+  )
+    return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 /** Options accepted by `useModalInert`. */
 export interface UseModalInertOptions<T extends HTMLElement> {
   /** Caller ref merged with the hook's popup lifecycle ref.
@@ -79,6 +108,9 @@ export interface UseModalInertOptions<T extends HTMLElement> {
  * preserve Base UI's accessibility exception so portaled notifications remain announced and
  * interactive without making control-local announcers punch holes through the modal boundary.
  *
+ * In every mode, a popup that is closing takes no presses: nothing in it can be clicked, submitted or
+ * started by a key until it is gone or opens again.
+ *
  * Pass `enabled: false` for non-modal roots and `modal="trap-focus"`: native inert would also block
  * outside pointer interaction, which those modes explicitly preserve.
  *
@@ -98,6 +130,16 @@ export function useModalInert<T extends HTMLElement>({
     () => mergeRefs(ref, capturePopup),
     [capturePopup, ref],
   );
+
+  React.useLayoutEffect(() => {
+    if (!popup) return;
+    for (const type of PRESSES)
+      popup.addEventListener(type, swallowWhileClosing, true);
+    return () => {
+      for (const type of PRESSES)
+        popup.removeEventListener(type, swallowWhileClosing, true);
+    };
+  }, [popup]);
 
   React.useLayoutEffect(() => {
     if (!popup || !enabled) return;

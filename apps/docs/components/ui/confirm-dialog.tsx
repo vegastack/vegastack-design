@@ -1,8 +1,9 @@
-// @vegastack confirm-dialog@0.188.0 sha256-l93ova8Ngz/V1xDXFv/e84bh4VHz6BeTPJdEJLfj+i8=
+// @vegastack confirm-dialog@0.188.0 sha256-k8Bw/bMQ3rSffqs06InGetnaVqMRF8mIEcJ/jdazB2o=
 
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import { cn } from "@vegastack/design";
 import {
@@ -189,8 +190,7 @@ export function ConfirmDialog({
   };
 
   const confirm = async () => {
-    // Also while it closes: its buttons are still there to press until the exit ends.
-    if (running.current || !openSeen.current) return;
+    if (running.current) return;
     setError(null);
     if (!onConfirm) {
       setOpen(false);
@@ -203,10 +203,14 @@ export function ConfirmDialog({
       await onConfirm();
       // Closed (and maybe reopened) while it ran: that opening is gone, leave the new one alone.
       if (mine !== opening.current) return;
+      // Closed in this same task: rendered a moment later, a second press could land in between and
+      // run it again.
+      flushSync(() => {
+        setPending(false);
+        setOpenState(false);
+        onOpenChange?.(false);
+      });
       running.current = false;
-      setPending(false);
-      setOpenState(false);
-      onOpenChange?.(false);
     } catch (caught) {
       if (mine !== opening.current) return;
       running.current = false;

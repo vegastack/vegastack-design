@@ -19376,7 +19376,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.188.0",
-        "integrity": "sha256-hqcbjG83tY2QFpJlHZL2o5Iw7NLQMb/ri3T0cXpfvfQ="
+        "integrity": "sha256-hiap1UDFElLnRcz0qWBIcMAmWHrudDX7hiBJBIF9CLI="
       }
     },
     {
@@ -23783,7 +23783,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.188.0",
-        "integrity": "sha256-T59SZYD9V986COQoIK2WdTFLCNiJkqIkwyOLNPXmcNI="
+        "integrity": "sha256-J9DQFOkk9uLbbTRW5exZrNutp1O/+Y4VoWqVLBdKlWA="
       }
     },
     {
@@ -28320,7 +28320,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-l93ova8Ngz/V1xDXFv/e84bh4VHz6BeTPJdEJLfj+i8="
+        "integrity": "sha256-k8Bw/bMQ3rSffqs06InGetnaVqMRF8mIEcJ/jdazB2o="
       }
     },
     {
