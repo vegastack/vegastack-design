@@ -1,4 +1,4 @@
-// @vegastack comments@0.196.0 sha256-oFJGJM7RMBclhDl36joFr1XRDtQeDcTWjS5pEeRJwxg=
+// @vegastack comments@0.196.0 sha256-giBLugwCd8HcX9xPr9MYlyIDL9VwT2dZdYYbe/rhXks=
 
 "use client";
 
@@ -436,6 +436,11 @@ export function CommentItem({
       onEditingChange?.(false);
     }
   }, [canEditThis, editingRequested, onEditingChange]);
+  const holdReplies = React.useContext(HoldRepliesContext);
+  React.useLayoutEffect(
+    () => (editing ? holdReplies?.() : undefined),
+    [editing, holdReplies],
+  );
   const setEditing = (next: boolean) => {
     setEditingState(next);
     onEditingChange?.(next);
@@ -2339,22 +2344,25 @@ function RepliesToggle({
 }
 
 /**
- * A folded run of replies: up to three faces, "2 replies" in the link ink and "· last Tue" ("· last
- * 09:34" under a day label). One button, 28px (36 on a coarse pointer).
+ * The line a thread's replies fold to: up to three faces, "2 replies" in the link ink and "· last
+ * Tue" ("· last 09:34" under a day label). Open, the same button reads "Hide replies", so focus
+ * stays on it both ways. 28px (36 on a coarse pointer, with a 44px tap area).
  */
 function RepliesFold({
   replies,
   count,
   now,
   time,
-  onOpen,
+  open,
+  onToggle,
 }: {
   replies: CommentData[];
   count: number;
   now?: number;
   /** How the last reply's time reads, as that reply's own header says it. */
   time: "relative" | "clock";
-  onOpen: () => void;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const faces = new Map(
     replies.map((reply) => [
@@ -2367,47 +2375,68 @@ function RepliesFold({
     <Button
       variant="ghost"
       size="sm"
-      aria-expanded={false}
+      aria-expanded={open}
+      data-disclosure=""
       data-slot="comment-replies-fold"
-      onClick={onOpen}
-      className="-ms-1.5 mt-1 h-7 max-w-full min-w-0 justify-start gap-2 px-1.5 text-small font-normal pointer-coarse:h-9"
+      onClick={onToggle}
+      className={cn(
+        REPLIES_FOLD,
+        "-ms-1.5 max-w-full min-w-0 justify-start gap-2 px-1.5 text-small font-normal pointer-coarse:after:-inset-1.25",
+        // A fold is open at rest: no fill, and it stays quiet.
+        "aria-expanded:bg-transparent aria-expanded:not-hover:text-muted-foreground",
+      )}
     >
-      <span aria-hidden className="flex shrink-0 -space-x-1.5">
-        {[...faces.values()].slice(0, 3).map((person, i) => (
-          <PersonAvatar
-            key={i}
-            person={person}
-            className={cn(AVATAR, "border-2 border-background")}
-          />
-        ))}
-      </span>
-      <span className="shrink-0 font-medium text-link">
-        {replyCount(count)}
-      </span>
-      {last ? (
-        <span className="min-w-0 truncate text-muted-foreground">
-          · last{" "}
-          {time === "clock" ? (
-            <DateTime
-              date={last.createdAt}
-              variant="time"
-              options={now !== undefined ? { now } : undefined}
-              title={false}
-              focusable={false}
-            />
-          ) : (
-            <RelativeTime
-              date={last.createdAt}
-              now={now}
-              title={false}
-              focusable={false}
-            />
-          )}
-        </span>
-      ) : null}
+      {open ? (
+        "Hide replies"
+      ) : (
+        <>
+          <span aria-hidden className="flex shrink-0 -space-x-1.5">
+            {[...faces.values()].slice(0, 3).map((person, i) => (
+              <PersonAvatar
+                key={i}
+                person={person}
+                className={cn(AVATAR, "border-2 border-background")}
+              />
+            ))}
+          </span>
+          <span className="shrink-0 font-medium text-link">
+            {replyCount(count)}
+          </span>
+          {last ? (
+            <span className="min-w-0 truncate text-muted-foreground">
+              · last{" "}
+              {time === "clock" ? (
+                <DateTime
+                  date={last.createdAt}
+                  variant="time"
+                  options={now !== undefined ? { now } : undefined}
+                  title={false}
+                  focusable={false}
+                />
+              ) : (
+                <RelativeTime
+                  date={last.createdAt}
+                  now={now}
+                  title={false}
+                  focusable={false}
+                />
+              )}
+            </span>
+          ) : null}
+        </>
+      )}
     </Button>
   );
 }
+
+/** The height the line takes, also while it isn't offered: nothing under it moves. */
+const REPLIES_FOLD = "mt-1 h-7 pointer-coarse:h-9";
+
+/**
+ * A thread whose replies fold: a reply says while it is being edited, so they stay open. Returns
+ * what ends it.
+ */
+const HoldRepliesContext = React.createContext<(() => () => void) | null>(null);
 
 /** One thread, as `CommentThread` shows it: an optional quote, the first comment and its replies. */
 export interface CommentThreadData {
@@ -2487,10 +2516,22 @@ export interface CommentThreadProps {
   variant?: "card" | "plain";
   /**
    * The replies start folded to one line, "2 replies · last Tue": the faces, the count and the
-   * last reply's day. A press opens them (`aria-expanded`), and so does starting a reply.
+   * last reply's day. A press opens them (`aria-expanded`), and so do starting a reply and a link
+   * to one (`highlightedId`). Open, the line reads "Hide replies" and folds them again; it isn't
+   * there while a reply is edited, has the focus or is being written, when they stay open.
    * @default false
    */
   foldReplies?: boolean;
+  /**
+   * With `foldReplies`: whether the replies are open, kept by the host. Without it the thread
+   * keeps its own. @default undefined
+   */
+  repliesOpen?: boolean;
+  /**
+   * With `foldReplies`: called when the replies open or fold, by a press, a started reply or a
+   * link to one; also without `repliesOpen`. @default undefined
+   */
+  onRepliesOpenChange?: (open: boolean) => void;
   /** Quiet words at the end of the first comment's header, an update's health (`CommentItem`'s `meta`). @default undefined */
   meta?: React.ReactNode;
   /**
@@ -2640,6 +2681,8 @@ export function CommentThread({
   density = "default",
   variant = "card",
   foldReplies = false,
+  repliesOpen: repliesOpenProp,
+  onRepliesOpenChange,
   meta,
   renderMeta,
   onExpand,
@@ -2718,24 +2761,33 @@ export function CommentThread({
   const canReply = !collapsed && !folded && !!onReply;
   const compact = density === "compact";
   const plain = variant === "plain";
-  const [repliesOpen, setRepliesOpen] = React.useState(
-    () =>
-      !foldReplies ||
-      !!composer?.defaultValue?.trim() ||
-      thread.replies.some((reply) => reply.id === highlightedId),
-  );
-  // A link to a reply opens the fold it is in, also when it arrives after the thread.
+  // A link to a reply opens the fold it is in, also when it arrives after the thread: once for each
+  // link, so a reader can fold it again.
   const linkedReply =
     foldReplies && thread.replies.some((reply) => reply.id === highlightedId)
       ? highlightedId
       : undefined;
-  const [seenLinkedReply, setSeenLinkedReply] = React.useState(linkedReply);
-  if (seenLinkedReply !== linkedReply) {
-    setSeenLinkedReply(linkedReply);
-    if (linkedReply) setRepliesOpen(true);
-  }
-  const repliesFolded =
-    foldReplies && !repliesOpen && !collapsed && thread.replies.length > 0;
+  const [ownRepliesOpen, setOwnRepliesOpen] = React.useState(
+    () =>
+      !foldReplies ||
+      !!composer?.defaultValue?.trim() ||
+      !!linkedReply ||
+      thread.replies.some((reply) => reply.id === editingId),
+  );
+  const repliesOpen = repliesOpenProp ?? ownRepliesOpen;
+  const changeReplies = (open: boolean) => {
+    if (!foldReplies || open === repliesOpen) return;
+    setOwnRepliesOpen(open);
+    onRepliesOpenChange?.(open);
+  };
+  const openedFor = React.useRef<string>(undefined);
+  const openLinked = React.useEffectEvent(() => changeReplies(true));
+  React.useLayoutEffect(() => {
+    if (openedFor.current !== highlightedId) openedFor.current = undefined;
+    if (!linkedReply || openedFor.current === linkedReply) return;
+    openedFor.current = linkedReply;
+    openLinked();
+  }, [highlightedId, linkedReply]);
   // `compact`: the reply row opens on demand; a restored draft keeps it open. Being in the box or
   // leaving text in it counts as open in either density, so a thread that turns compact (a newer
   // update above it) keeps the reply being written.
@@ -2743,7 +2795,6 @@ export function CommentThread({
     () => !!composer?.defaultValue?.trim(),
   );
   const [openedHere, setOpenedHere] = React.useState(false);
-  const showReplyRow = canReply && (compact ? replyOpen : !repliesFolded);
   // Any text keeps the row — a lone "@" too: its mention menu is portalled outside the row.
   const idle =
     !draft.trim() &&
@@ -2751,6 +2802,28 @@ export function CommentThread({
     !posting &&
     uploading === 0 &&
     !error;
+  // The replies stay open while one is edited, has the focus, or is being written.
+  const [edits, setEdits] = React.useState(0);
+  const holdReplies = React.useCallback(() => {
+    setEdits((n) => n + 1);
+    return () => setEdits((n) => n - 1);
+  }, []);
+  const [focusInside, setFocusInside] = React.useState(false);
+  const lastFocusInside = React.useRef(false);
+  React.useEffect(() => {
+    // What had the focus is gone (a deleted reply): no blur says so.
+    if (focusInside && document.activeElement === document.body)
+      setFocusInside(false);
+  });
+  const repliesHeld =
+    edits > 0 ||
+    focusInside ||
+    (canReply && (compact ? replyOpen : !idle)) ||
+    (!!onEditingIdChange &&
+      thread.replies.some((reply) => reply.id === editingId));
+  const repliesFold = foldReplies && !collapsed && thread.replies.length > 0;
+  const repliesFolded = repliesFold && !repliesOpen && !repliesHeld;
+  const showReplyRow = canReply && (compact ? replyOpen : !repliesFolded);
   const closeReply = (focusReply: boolean) => {
     setReplyOpen(false);
     setOpenedHere(false);
@@ -2799,7 +2872,7 @@ export function CommentThread({
       await onReply?.(body);
       setGeneration((g) => g + 1);
       setDraft("");
-      setRepliesOpen(true);
+      changeReplies(true);
       composer?.onValueChange?.("");
       if (compact) closeReply(true);
     } catch (e) {
@@ -2810,7 +2883,7 @@ export function CommentThread({
   };
 
   const startReply = () => {
-    setRepliesOpen(true);
+    changeReplies(true);
     if (compact && !replyOpen) {
       // The row mounts with the caret in it (`autoFocus`).
       setReplyOpen(true);
@@ -2944,25 +3017,22 @@ export function CommentThread({
     </div>
   ) : null;
 
-  const repliesFold = repliesFolded ? (
+  const foldLine = !repliesFold ? null : repliesHeld ? (
+    <div aria-hidden className={REPLIES_FOLD} />
+  ) : (
     <RepliesFold
       replies={thread.replies}
       count={replies}
       now={now}
       time={timeOf(thread.replies.at(-1)!, false)}
-      onOpen={() => {
-        setRepliesOpen(true);
-        // The fold leaves with the press: focus goes to the first reply, not to the page.
-        requestAnimationFrame(() => {
-          const first = card.current?.querySelector<HTMLElement>(
-            "[data-slot=comment-item][data-variant=reply]",
-          );
-          first?.setAttribute("tabindex", "-1");
-          first?.focus({ preventScroll: true });
-        });
+      open={!repliesFolded}
+      onToggle={() => {
+        // An empty box left open doesn't come back with the next press.
+        if (!repliesFolded) setReplyOpen(false);
+        changeReplies(repliesFolded);
       }}
     />
-  ) : null;
+  );
   // An agent at work, or one that couldn't finish, never hides in the fold.
   const workingRow = working ? (
     <li
@@ -2993,7 +3063,9 @@ export function CommentThread({
           Show less
         </RepliesToggle>
       ) : null}
-      {shown.map((comment, i) => item(comment, false, i > 0))}
+      <HoldRepliesContext.Provider value={foldReplies ? holdReplies : null}>
+        {shown.map((comment, i) => item(comment, false, i > 0))}
+      </HoldRepliesContext.Provider>
       {workingRow}
     </>
   );
@@ -3009,6 +3081,18 @@ export function CommentThread({
       data-collapsed={collapsed ? "" : undefined}
       data-folded={folded ? "" : undefined}
       aria-label={`Comment by ${root.author.name}`}
+      onFocus={(event) => {
+        // A menu opened from a comment is outside the thread: it keeps what its comment said.
+        if (event.currentTarget.contains(event.target))
+          lastFocusInside.current = !!event.target.closest(
+            '[data-slot="comment-item"][data-variant="reply"], [data-slot="comment-thread-reply"]',
+          );
+        setFocusInside(lastFocusInside.current);
+      }}
+      onBlur={(event) => {
+        // Another window took the focus: it comes back to the same place.
+        if (event.relatedTarget || document.hasFocus()) setFocusInside(false);
+      }}
       className={cn(
         // One card: a hairline border and the light fill; its comments are rows (a descendant
         // rule beats the item's own card classes).
@@ -3101,16 +3185,16 @@ export function CommentThread({
         <ul data-slot="comment-thread-comments" className="flex flex-col">
           <CommentRowContext.Provider value={plain ? "plain" : "card"}>
             {item(root, true)}
+            {foldLine ? (
+              <li className={plain ? "ps-9" : "px-3 pb-2"}>{foldLine}</li>
+            ) : null}
             {plain ? (
               repliesFolded ? (
-                <>
-                  <li className="ps-9">{repliesFold}</li>
-                  {workingRow ? (
-                    <li className="mt-3 ps-9">
-                      <ul>{workingRow}</ul>
-                    </li>
-                  ) : null}
-                </>
+                workingRow ? (
+                  <li className="mt-3 ps-9">
+                    <ul>{workingRow}</ul>
+                  </li>
+                ) : null
               ) : hasRepliesColumn ? (
                 <li className="mt-3 ps-9">
                   <ul
@@ -3123,10 +3207,7 @@ export function CommentThread({
                 </li>
               ) : null
             ) : repliesFolded ? (
-              <>
-                <li className="px-3 pb-2">{repliesFold}</li>
-                {workingRow}
-              </>
+              workingRow
             ) : (
               repliesRows
             )}
@@ -3739,6 +3820,8 @@ export interface CommentStreamProps extends Omit<
   | "variant"
   | "density"
   | "foldReplies"
+  | "repliesOpen"
+  | "onRepliesOpenChange"
   | "working"
   | "time"
   | "className"
