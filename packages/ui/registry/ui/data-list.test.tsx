@@ -2010,6 +2010,52 @@ test("`selecting` started from a menu outside the list moves focus to the first 
   await expect.element(search).toHaveValue("ab");
 });
 
+test("`selecting` begins on the first row in sight, not one behind the bar over the list's scroller", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const many = Array.from({ length: 40 }, (_, n) => ({
+    id: `${n}`,
+    name: `Person ${n}`,
+  }));
+  const list = (selecting: boolean) => (
+    <div style={{ paddingTop: 60 }}>
+      <div
+        data-testid="scroller"
+        style={{ height: 300, overflowY: "auto", width: 500 }}
+      >
+        <div
+          data-testid="bar"
+          style={{ position: "sticky", top: 0, height: 48, zIndex: 5 }}
+        />
+        <DataList
+          columns={[
+            { key: "name", header: "Name", leading: () => <svg aria-hidden /> },
+          ]}
+          data={many}
+          getRowId={(r) => r.id}
+          getRowLabel={(r) => r.name}
+          selectable
+          selectionPlacement="lead"
+          selecting={selecting}
+        />
+      </div>
+    </div>
+  );
+  const screen = await render(list(false));
+  screen.getByTestId("scroller").element().scrollTop = 500;
+  await screen.rerender(list(true));
+  await expect
+    .poll(() => document.activeElement?.getAttribute("role"))
+    .toBe("checkbox");
+  const box = document.activeElement!.getBoundingClientRect();
+  const bar = screen.getByTestId("bar").element().getBoundingClientRect();
+  expect(box.top).toBeGreaterThanOrEqual(bar.bottom - 1);
+  // The first one, so less than a row below the bar.
+  expect(box.top - bar.bottom).toBeLessThan(60);
+});
+
 /* The fit is measured, and each step of it is a second render before paint. */
 test("columns and rows written inline keep the fit: re-rendering the host fits nothing again", async () => {
   const sheet = document.createElement("style");

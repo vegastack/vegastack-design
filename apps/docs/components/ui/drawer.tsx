@@ -1,4 +1,4 @@
-// @vegastack drawer@0.188.0 sha256-HmznW9W7lSGidyIr+kwKxQSDtXGqd21uDIC2y5S8blo=
+// @vegastack drawer@0.188.0 sha256-q/xnHp8nHxrclxClBuzK3c6j/KasxH331D+Q57OUNJI=
 
 "use client";
 
@@ -571,7 +571,10 @@ function DrawerContent({
               <DrawerDismissContext.Provider
                 value={phone && closeButton ? followWayOut : null}
               >
-                {children}
+                {/* A drawer opened from another's footer is no part of that footer. */}
+                <DrawerWayOutContext.Provider value={null}>
+                  {children}
+                </DrawerWayOutContext.Provider>
               </DrawerDismissContext.Provider>
               {closeButton && (
                 <DrawerPrimitive.Close

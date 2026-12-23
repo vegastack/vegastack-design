@@ -103,9 +103,10 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   an agent's first run, voice.
 - A picture on a space, project, collection or product is `Cover` (`shape` `tile · band`, `src`, `hue`
   - `seed`, `art`): one crop, no words on it, no hover movement.
-- Glass is only for floating chrome. Desktop windows use `surface-glass`; the phone-width
-  bottom bar and what floats beside it, the chat composer there, and a thread's jump button at every
-  width, use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
+- Glass is only for floating chrome. Desktop windows use `surface-glass`; what floats
+  over a page at phone width, the chat composer there, and a thread's jump button at every
+  width, use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`). The phone's tab bar has no box:
+  `ShellBottomBar` draws its own soft veil, so add no fill, line or fade to it;
   a web page never uses a `backdrop-blur-*` "glass".
 - Content under a floating header fades: `scroll-edge-t` (sideways strips: `scroll-edge-x`). Never a
   hard line under a header.

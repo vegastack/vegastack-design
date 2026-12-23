@@ -1,4 +1,4 @@
-// @vegastack board@0.188.0 sha256-6cMRlRLURF+DcEaet+DNezBpC3KsjE6E/3f0EOraxy4=
+// @vegastack board@0.188.0 sha256-UbhVVFnLIjyUcCkxA2W1GJsuEBF2Gh9UBgYKMRrnAWk=
 
 "use client";
 
@@ -1594,8 +1594,12 @@ export function Board<T>({
     const box = lane.getBoundingClientRect();
     if (box.left >= area.left - 1 && box.right <= area.right + 1) return;
     const rtl = getComputedStyle(scroller).direction === "rtl";
-    scroller.scrollBy({
-      left: rtl ? box.right - area.right : box.left - area.left,
+    // To a place, not by a distance: every lane is a `snap-always` stop, and `scrollBy` counts as a
+    // swipe, which ends at the first one it passes.
+    scroller.scrollTo({
+      left:
+        scroller.scrollLeft +
+        (rtl ? box.right - area.right : box.left - area.left),
       behavior: "instant",
     });
   });

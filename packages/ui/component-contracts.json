@@ -467,6 +467,11 @@
         "file": "packages/ui/test/toast-manager-binding.browser.test.tsx",
         "owners": ["toast", "provider"],
         "globalInputGroups": ["shared-runtime"]
+      },
+      {
+        "file": "packages/ui/test/touch-text.browser.test.tsx",
+        "owners": ["input", "textarea"],
+        "globalInputGroups": ["tokens"]
       }
     ]
   },
@@ -1424,10 +1429,10 @@
       ],
       "invariants": [
         "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
-        "The host holds a typed value as it is typed, so one press sends what is on screen, a script's or a mouse's with a host that checks first; typing goes on through a hold and its last value is sent as it ends, to the host as it is then; one that is not a number is sent, and it or one the host refuses says so once left and stays so",
+        "The host holds a typed value as it is typed, so one press sends what is on screen, a script's or a mouse's with a host that checks first; typing goes on through a hold and its last value is sent once as it ends, to the host as it is then, also when its row has moved or gone; one that is not a number is sent, and it or one the host refuses says so once left and stays so",
         "It opens on `defaultTab` or the first tab that can be used, one that lists a row included whatever its count, and only the person moves it: a re-check that changes the counts never does, even to nothing",
         "Hundreds of rows mount a page at a time, every one arrives when the host pages too, and an answer re-renders its own row only",
-        "An answer that moves its row says where it went and keeps the tab and focus in the review"
+        "An answer that moves its row says where it went and keeps the tab and focus in the review; moved inside its tab, the row keeps the focus"
       ],
       "testFiles": ["packages/ui/registry/ui/change-review.test.tsx"],
       "coverage": {
@@ -7131,7 +7136,7 @@
         "Permissions hold: readOnly and canMoveItem block moves, a revoked lift cancels, a pointer drop rechecks",
         "Card activation, card menus (first press, Down, M) and focus after bringing a lane back work by keyboard",
         "On a phone every lane keeps its name, count and controls in its own header",
-        "`openOnFirstCard` scrolls once, when the lanes have loaded, to the first lane with cards; it never moves focus or undoes a scroll"
+        "`openOnFirstCard` scrolls once, when the lanes have loaded, to the first lane with cards, past any number of empty ones; it never moves focus or undoes a scroll"
       ],
       "testFiles": ["packages/ui/registry/ui/board.test.tsx"],
       "coverage": {
@@ -20909,7 +20914,7 @@
         "Keyboard contracts: shift ranges, Cmd/Ctrl+A, Escape, J/K cursor, keys ignored while typing, row menu keys",
         "Drag-drop into folders and reorder edges, locked rows, desktop-file drops route to the right row",
         "At 200% text a phone-width list of files never scrolls sideways, with the checkboxes shown",
-        "Boxes in the rows' lead are named and reachable by keyboard before anything is selected, and a lead that is a control stays usable until selecting starts",
+        "Boxes in the rows' lead are named and reachable by keyboard before anything is selected, and a lead that is a control stays usable until selecting starts; `selecting` focuses the first box in sight",
         "A row that can't be selected is never selected: not by Select all, a range, Cmd/Ctrl+A or Space; quiet groups keep every row",
         "The column fit is kept while the host re-renders and unfolds by itself when the cells get narrower; new words never mount a folded cell again, and nothing refits under focus or an open menu"
       ],
@@ -25363,7 +25368,7 @@
         "A clean drawer never loads the discard question, and one that can't load leaves the drawer open with its text",
         "a side drawer opens on its first field, past controls that are off",
         "On a phone the × starts the header, the title is centred on the sheet, an avatar stands beside its title, and the footer stacks with the action last",
-        "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks"
+        "On a phone the × stands in for a quiet footer Cancel beside another action, and runs its guard: off while it is, its onClick, dirty asks; a sheet opened from the footer never changes that"
       ],
       "testFiles": [
         "packages/ui/registry/ui/drawer.test.tsx",
@@ -37021,7 +37026,7 @@
         "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
         "A stand-in focused or tapped before the page is live hands its focus and its tap to the real tool",
         "/ focuses the search and F opens the filter row",
-        "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost",
+        "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it"
       ],
@@ -52977,7 +52982,7 @@
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
         "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer",
-        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked"
+        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -73931,7 +73936,7 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "invariants": [
-        "An async confirm runs once per press and stays open with the error when it fails",
+        "An async confirm runs once per press and stays open with the error when it fails; one that is closing runs nothing",
         "Every useConfirm promise settles: a replaced ask or an unmount resolves false"
       ],
       "testFiles": ["packages/ui/registry/ui/confirm-dialog.test.tsx"],

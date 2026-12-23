@@ -96,7 +96,7 @@ tabs back. The buttons are the host's own, beside `ChangeReviewStatus`.
 goes off the moment it holds a value you haven't checked, and one press sends that value. Hold the
 button on your own state and there is nothing else to wire. A check that costs something either waits
 for a short pause in the calls, or sets `held` while it runs: the person types on, and the last value
-comes once, as the hold ends.
+comes once, as the hold ends, even when the answer has moved its row.
 
 ### Inside a page
 
@@ -174,7 +174,8 @@ only: rows are compared by value, so rebuilding the whole tree on every read cos
 - A long choice ends in an ellipsis, with the whole of it on hover; its name is always the whole.
 - A row's answers are a group named by its title, a field by its own `label`; what is wrong with a
   value, its hint and why it is locked are its description.
-- An answer that moves its row to another tab says "Moved to Outdated"; the tab and the focus stay.
+- An answer that moves its row to another tab says "Moved to Outdated"; the tab and the focus stay. One that
+  moves inside its tab keeps the focus in its new place while that is on screen.
 - `held` keeps every control focusable and does nothing, so a check in flight never drops focus. A
   field being typed in goes on, and its last value is sent when the hold ends.
 - A number field sends what was typed even when it isn't a number, and says "Enter a number" once it is

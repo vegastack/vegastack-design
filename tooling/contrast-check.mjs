@@ -598,6 +598,21 @@ function saturateLin(lin, n) {
     (0.213 - 0.213 * n) * r + (0.715 - 0.715 * n) * g + (0.072 + 0.928 * n) * b,
   ].map((c) => gam2lin(clamp(c)));
 }
+/** `tabbar-veil` at the tabs' top edge, where it is thinnest: the page's colour, and its own saturate. */
+const TABBAR_VEIL = (() => {
+  const css = readFileSync(
+    new URL("../packages/design-tokens/src/utilities.css", import.meta.url),
+    "utf8",
+  );
+  const block = /@utility tabbar-veil \{[\s\S]*?\n\}/.exec(css)?.[0] ?? "";
+  const alphas = [...block.matchAll(/var\(--background\) (\d+)%/g)].map(
+    (m) => Number(m[1]) / 100,
+  );
+  return {
+    alpha: alphas.length ? Math.min(...alphas) : 0,
+    saturate: Number(/saturate\(([\d.]+)\)/.exec(block)?.[1] ?? 0),
+  };
+})();
 const chromeContent = (vars) => [
   ...SRGB_CORNERS.map((corner) => [`rgb(${corner.join(" ")})`, corner]),
   ...TAG_HUES.map((hue) => [`tag-${hue}`, solidLin(vars[`tag-${hue}`])]),
@@ -1552,6 +1567,35 @@ export function checkTheme(
       }
     }
 
+    // 9c. The phone's tab bar: both inks on its veil, and the current tab's ink on its pill.
+    {
+      const page = need(theme, vars, "background", "the tab bar's veil");
+      const pill = need(
+        theme,
+        vars,
+        "state-selected",
+        "the current tab's pill",
+      );
+      const { alpha, saturate } = TABBAR_VEIL;
+      if (!(alpha > 0 && saturate >= 1))
+        fail(`${theme}: tabbar-veil has no readable fill — fail-closed`);
+      for (const inkName of GLASS_INKS) {
+        const ink = need(theme, vars, inkName, "a glass ink");
+        if (!ink || !page || !pill) continue;
+        for (const [content, lin] of chromeContent(vars)) {
+          checked++;
+          const veil = compositeOver(page, alpha, saturateLin(lin, saturate));
+          const ground =
+            inkName === "glass-ink" ? compositeOver(pill, pill[3], veil) : veil;
+          const ratio = contrastCompositeBg(ink, ground);
+          if (ratio < AA_NORMAL)
+            fail(
+              `${theme}: ${inkName} on the phone's tab bar over ${content} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
+        }
+      }
+    }
+
     // 10. Surface steps (BRD-14 amended): tones, edges, state fills and every ink on them.
     steps[theme] = surfaceSteps(theme, vars, fail, count);
   }
@@ -1840,6 +1884,10 @@ function selfTest(themePath) {
   claim(
     "phone chrome too thin for the secondary ink over white content is rejected",
     failsWith(swap("glass-fill", "oklch(0.269 0 0 / 0.6)", ".dark")),
+  );
+  claim(
+    "a page colour the tab bar's inks can't be read on is rejected",
+    failsWith(swap("background", "oklch(0.5 0 0)", ".dark")),
   );
   claim(
     "a see-through fallback for Reduce Transparency is rejected",

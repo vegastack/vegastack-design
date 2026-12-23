@@ -721,6 +721,48 @@ test.each<[string, boolean, React.ReactNode, { wide?: true; bare?: true }?]>([
   },
 );
 
+test("OVL-33: a drawer opened from the footer leaves the sheet's × with the guard of its own Cancel", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const cancelled = vi.fn();
+  const inner = vi.fn();
+  const sheet = (more: boolean) => (
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerTitle>New company</DrawerTitle>
+        <DrawerFooter>
+          <DrawerClose
+            render={<Button variant="secondary" />}
+            onClick={cancelled}
+          >
+            Cancel
+          </DrawerClose>
+          <Drawer swipeDirection="right" open={more}>
+            <DrawerContent>
+              <DrawerTitle>More</DrawerTitle>
+              <DrawerClose onClick={inner} disabled>
+                Close
+              </DrawerClose>
+            </DrawerContent>
+          </Drawer>
+          <Button>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+  const screen = await render(sheet(true));
+  const dismiss = () =>
+    document.querySelector<HTMLButtonElement>('[data-slot="drawer-dismiss"]')!;
+  await expect.poll(dismiss).not.toBeNull();
+  await expect.element(screen.getByText("More")).toBeInTheDocument();
+  expect(dismiss().ariaDisabled).not.toBe("true");
+  await screen.rerender(sheet(false));
+  await expect.poll(() => screen.getByText("More").query()).toBeNull();
+  dismiss().click();
+  expect(cancelled).toHaveBeenCalledOnce();
+  expect(inner).not.toHaveBeenCalled();
+});
+
 test.each(["the close", "the button it draws"])(
   "OVL-33: a phone's × runs the guard of the Cancel it stands in for, set on %s",
   async (where) => {

@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.188.0 sha256-hiap1UDFElLnRcz0qWBIcMAmWHrudDX7hiBJBIF9CLI=
+// @vegastack responsive-dialog@0.188.0 sha256-hqcbjG83tY2QFpJlHZL2o5Iw7NLQMb/ri3T0cXpfvfQ=
 
 "use client";
 
@@ -481,7 +481,12 @@ export function FormDialog({
         event.preventDefault();
         // React's events cross portals: a form opened from inside another submits only itself.
         event.stopPropagation();
-        if (!pending) onSubmit(event);
+        // The popup's own word, so an uncontrolled form counts too: while it closes, its button and
+        // fields are still there to press until the exit ends.
+        const closing = event.currentTarget.closest(
+          "[data-slot=form-dialog][data-closed]",
+        );
+        if (!pending && !closing) onSubmit(event);
       }}
     >
       <parts.Header>
