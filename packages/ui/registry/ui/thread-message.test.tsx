@@ -234,3 +234,31 @@ test("every part that shows a person's or an agent's Markdown as plain text show
     .soft(mini.container.innerHTML)
     .not.toMatch(/Secret plan|mention:\/\/|\bt[89]\b/);
 });
+
+test("an attached file says its name and a picture stays a tile", async () => {
+  const open = vi.fn();
+  const sheet = {
+    url: "/boq",
+    mediaType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    providerMetadata: { vegastack: { filename: "Halo Pune lobby BOQ.xlsx" } },
+  };
+  const screen = await render(
+    <ThreadMessage
+      text="Check these"
+      files={[
+        sheet,
+        { url: "/plan.png", mediaType: "image/png", filename: "plan.png" },
+      ]}
+      onOpenFile={open}
+    />,
+  );
+  const file = screen.getByRole("button", {
+    name: "Open Halo Pune lobby BOQ.xlsx",
+  });
+  await expect.element(file).toHaveTextContent("Halo Pune lobby BOQ.xlsx");
+  await userEvent.click(file);
+  expect(open).toHaveBeenCalledWith(sheet);
+  const picture = screen.getByRole("button", { name: "Open plan.png" });
+  expect(picture.element().textContent).toBe("");
+});

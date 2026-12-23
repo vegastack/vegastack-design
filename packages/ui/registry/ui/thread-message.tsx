@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.192.0 sha256-20Oir7K/fCadXTxw707BeL59Cx4Sb+SGc2GbH/F+G08=
+// @vegastack thread-message@0.192.0 sha256-1fv8Sh2UKm+TuJGko7vcjalUseGvqq8VWKK2SWTDhgQ=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
-import { FileTile } from "@/components/ui/file-tile";
+import { FileGlyph } from "@/components/ui/file-tile";
 import { useShownText } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
@@ -122,7 +122,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row of 56px tiles: pictures as thumbnails, other files as neutral `FileTile mono`. @default undefined */
+  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -153,8 +153,8 @@ export interface ThreadMessageProps {
 }
 
 /**
- * A person's message in a thread: their Markdown rendered (mentions as chips), its files as 56px tiles
- * 6 above it, in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
+ * A person's message in a thread: their Markdown rendered (mentions as chips), its files 6 above
+ * it (a picture as a 56px thumbnail, any other file named), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
  * bubble's own tint into "Show more", which opens it in place. On hover or focus (always on touch)
@@ -237,8 +237,9 @@ function ThreadMessage({
         </div>
       ) : null}
       {files?.length ? (
-        // What you attached: the composer's 56px tiles, above the bubble on its side; each opens
-        // the viewer. A picture keeps its box before it loads (T2).
+        // What you attached, above the bubble on its side; each opens the viewer. A picture is the
+        // composer's 56px tile and keeps its box before it loads (T2); any other file says its name,
+        // as glyphs alone can't tell two sheets apart.
         <div
           data-slot="thread-message-files"
           className={cn(
@@ -258,7 +259,12 @@ function ThreadMessage({
                 onClick={onOpenFile ? () => onOpenFile(file) : undefined}
                 aria-label={`Open ${name ?? (picture ? "image" : "file")}`}
                 title={name}
-                className="relative size-14 overflow-hidden rounded-(--corner-inner) p-0"
+                className={cn(
+                  "relative h-14 overflow-hidden rounded-(--corner-inner)",
+                  picture
+                    ? "w-14 p-0"
+                    : "max-w-60 min-w-0 justify-start gap-2.5 bg-file-mono px-3.5 text-start font-normal whitespace-normal",
+                )}
               >
                 {picture ? (
                   <>
@@ -276,14 +282,17 @@ function ThreadMessage({
                     />
                   </>
                 ) : (
-                  <FileTile
-                    aria-hidden
-                    mono
-                    contentType={file.mediaType}
-                    name={name}
-                    size={44}
-                    className="size-full rounded-none"
-                  />
+                  <>
+                    <FileGlyph
+                      contentType={file.mediaType}
+                      name={name}
+                      size={20}
+                      className="size-5 text-file-mono-ink"
+                    />
+                    <span className="line-clamp-2 min-w-0 text-small wrap-anywhere">
+                      {name ?? "File"}
+                    </span>
+                  </>
                 )}
               </Button>
             );
