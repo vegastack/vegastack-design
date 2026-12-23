@@ -4,9 +4,11 @@
 // `gen-clean` check fails only if a generator would still change the tree.
 //
 //   node tooling/gen.mjs           write every generated surface
-//   node tooling/gen.mjs --check   then fail if the working tree differs from before the run
+//   node tooling/gen.mjs --check   fail if a generator would change a file, and leave the tree as it
+//                                  was: a second check of the same tree says the same
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { putBack, treeState } from "./lib/tree-state.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const check = process.argv.includes("--check");
@@ -30,10 +32,7 @@ const steps = [
   ["vegastack-words glossary", ["node", "tooling/gen-glossary.mjs"]],
 ];
 
-const status = () =>
-  spawnSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" })
-    .stdout;
-const before = check ? status() : "";
+const before = check ? treeState(root) : null;
 
 for (const [label, [command, ...args]] of steps) {
   const started = Date.now();
@@ -48,16 +47,13 @@ for (const [label, [command, ...args]] of steps) {
   );
 }
 
-if (check) {
-  const after = status();
-  if (after !== before) {
+if (before) {
+  const stale = putBack(root, before);
+  if (stale.length) {
     console.error(
-      "✗ gen --check: generated files were stale. Run `pnpm gen` and commit the result:",
+      "✗ gen --check: generated files are stale. Run `pnpm gen` and commit the result:",
     );
-    console.error(
-      spawnSync("git", ["status", "--short"], { cwd: root, encoding: "utf8" })
-        .stdout,
-    );
+    console.error(stale.map((path) => `  ${path}`).join("\n"));
     process.exit(1);
   }
   console.log("✓ gen --check: every generated surface is current");

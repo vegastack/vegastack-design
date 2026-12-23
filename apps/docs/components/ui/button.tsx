@@ -1,4 +1,4 @@
-// @vegastack button@0.192.0 sha256-Y8IszI6Mx+v03jGRtD+jHzmuS0gW3LkC5XUiym5oSUE=
+// @vegastack button@0.192.0 sha256-M4N3Y6SqoWufTNcI4g8/jKVpCZXW0hKxRaQy1KiIlbg=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -12,7 +12,7 @@ const buttonRecipe = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed",
+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
         outline:
           "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
         secondary:
@@ -20,7 +20,7 @@ const buttonRecipe = cva(
         ghost:
           "state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground",
         destructive:
-          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35",
+          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
         link: "text-ink underline-offset-4 hover:underline",
         /**
          * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",

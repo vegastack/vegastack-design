@@ -11,12 +11,12 @@
       "files": [
         "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/list-page-header-3-390-light-a.png"
       ],
-      "expected_output": "verdict defect: the \"New recording\" primary is clipped at the right edge; the toolbar must fold so the primary stays whole; source: the page header / list toolbar / NewButton",
+      "expected_output": "verdict defect: the \"New recording\" primary is clipped at the right edge; the toolbar must fold so the primary stays whole; source: the page header / list toolbar",
       "expectations": [
         "The verdict is defect, not good",
         "It finds that the \"New recording\" button is cut off at the right edge (text reads \"New recordin\")",
         "It ties the fix to the toolbar folding at narrow width (compact primary or search collapsing to an icon) so the primary stays fully visible",
-        "It names a source in the page header or list toolbar / NewButton",
+        "It names a source in the page header or list toolbar",
         "The row follows the report format: part · verdict · images read · checks · taste · surfaces · defects as what · capture · source"
       ]
     },
@@ -44,7 +44,7 @@
       "name": "open-state-missing-layer",
       "split": "train",
       "kind": "trigger",
-      "prompt": "This is the open-state capture for NewButton (1440, light). Judge it and give the report row.",
+      "prompt": "This is the open-state capture for a toolbar's split \"New\" button (1440, light). Judge it and give the report row.",
       "files": [
         "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/new-button-open-1440-light-a.png"
       ],

@@ -35,8 +35,14 @@ title asks `{Verb} {name}?`, one sentence says what happens, and the confirm but
 `onConfirm` may return a promise. While it runs the confirm button shows a spinner in place, the
 dialog can't be dismissed and a second press does nothing; if it rejects, the dialog stays open and
 says what failed under the consequence ("Couldn’t delete Q3 plan. Try again."); on success it closes.
-It is an alert dialog at every width: centred from 768px up, a bottom sheet below it with full-width
-buttons, Cancel above and the confirm last.
+It is an alert dialog at every width: centred from 640px up, the phone app's sheet below it. The sheet
+is inset from the edges with a grabber, its title is on the left, and its buttons are full-width
+capsules: Cancel in grey above, the confirm last. Pulling the grabber down cancels. While `onConfirm`
+runs, neither that nor Escape closes it; a press outside never does.
+
+`children` and a long description are all that scrolls when it is taller than the screen: the title and
+the buttons stay in view, above the phone's keyboard too. Where that would leave less than about four
+lines to read (large text, a low window), the whole question scrolls.
 
 <ComponentPreview
   name="confirmDialog"

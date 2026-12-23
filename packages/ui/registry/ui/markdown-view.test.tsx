@@ -190,6 +190,34 @@ test("mentions render as chips: a page links through mentionHref, a person and a
   expect(screen.container.textContent).not.toContain("mention://");
 });
 
+test("a mention with a bare bracket in its label is still a mention: a restricted one never shows its stored name", async () => {
+  const screen = await render(
+    <MarkdownView mentionHref={(kind, id) => `/go/${kind}/${id}`}>
+      {[
+        "[@Board [secret] plan](mention://page/restricted:p9)",
+        "[[Secret]](mention://page/restricted:p8)",
+        "[@Board [open] plan](mention://page/p1)",
+        "[see [Secret](mention://page/restricted:p7)](https://real.example)",
+      ].join("\n\n")}
+    </MarkdownView>,
+  );
+  const chips = [
+    ...screen.container.querySelectorAll('[data-slot="inline-chip"]'),
+  ];
+  expect(chips.map((chip) => chip.textContent)).toEqual([
+    "Restricted item",
+    "Restricted item",
+    "Board [open] plan",
+    "Restricted item",
+  ]);
+  expect(screen.container.innerHTML).not.toContain("ecret");
+  expect(
+    [...screen.container.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
+    ),
+  ).toEqual(["/go/page/p1", "https://real.example"]);
+});
+
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
   const asked: string[] = [];
   const screen = await render(
@@ -241,6 +269,28 @@ test("references and app links become chips only outside code spans and link wor
   expect(
     screen.container.querySelector('a[href="/pages/p1"]')?.textContent,
   ).toBe("the plan");
+});
+
+test("a link inside a link's or a mention's label is its words, never a link of its own", async () => {
+  const evil = "[x](https://evil.example)";
+  const screen = await render(
+    <MarkdownView>
+      {[
+        `[${evil}](mention://user/u1) [@${evil}](mention://page/p1)`,
+        `**[${evil}](mention://user/u1)** [<https://evil.example>](mention://user/u1)`,
+        mentionMarkdown("page", "p1", evil),
+        `[a **${evil}** \`b\`](https://real.example/)`,
+      ].join("\n\n")}
+    </MarkdownView>,
+  );
+  const links = [...screen.container.querySelectorAll("a[href]")].filter(
+    (a) => a.getAttribute("href") !== "",
+  );
+  expect(links.map((a) => a.getAttribute("href"))).toEqual([
+    "https://real.example/",
+  ]);
+  expect(links[0]!.textContent).toMatch(/^a x b/);
+  expect(links[0]!.querySelector("strong")!.textContent).toBe("x");
 });
 
 test("a mention label keeps escaped brackets, and mentionMarkdown writes what parseMentionLink reads", async () => {

@@ -786,7 +786,10 @@
    over a fixed 16px of scroll, so a 20px overflow still fades in full. The reveal range is not
    capped at the overflow: an overflow under 16px starts part-way through it, so the fade is in
    proportion to what is hidden — a 2px spill shows ~1px, not a full 32px fade over content that
-   fits (Round 5). `--scroll-fade-b-inset` (y axis) stops the bottom fade short of a sticky footer the list
+   fits (Round 5). The bottom fade is gone 14px before the end, because a control's undrawn hit area
+   (up to 14px past a checkbox) runs a body that fits past its edge by a few px: nothing is left to
+   read there, and a fade would cover the last row. Down the page there is no fade at all in an engine without scroll timelines:
+   it could not tell the end from the middle. `--scroll-fade-b-inset` (y axis) stops the bottom fade short of a sticky footer the list
    keeps solid (CommandList's actions, LAY-28). */
 @property --scroll-fade-t {
   syntax: "<length-percentage>";
@@ -928,13 +931,12 @@
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
       0 var(--scroll-fade-reveal, calc(var(--spacing) * 4)),
-      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))) 100%;
+      calc(
+          100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4)) -
+            calc(var(--spacing) * 3.5)
+        )
+        calc(100% - calc(var(--spacing) * 3.5));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
   }
 }
 
@@ -994,13 +996,12 @@
     animation-timeline: scroll(self y), scroll(self y);
     animation-range:
       0 var(--scroll-fade-reveal, calc(var(--spacing) * 4)),
-      calc(100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))) 100%;
+      calc(
+          100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4)) -
+            calc(var(--spacing) * 3.5)
+        )
+        calc(100% - calc(var(--spacing) * 3.5));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-    --scroll-fade-b: var(--_scroll-fade-size-b);
   }
 }
 
@@ -1101,10 +1102,6 @@
     animation-range: 0 var(--scroll-fade-reveal, calc(var(--spacing) * 4));
     animation-fill-mode: both;
   }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-t: var(--_scroll-fade-size-t);
-  }
 }
 
 @utility scroll-fade-b {
@@ -1149,14 +1146,11 @@
     animation: scroll-fade-reveal-b 1ms ease-in-out;
     animation-timeline: scroll(self y);
     animation-range: calc(
-        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4))
+        100% - var(--scroll-fade-reveal, calc(var(--spacing) * 4)) -
+          calc(var(--spacing) * 3.5)
       )
-      100%;
+      calc(100% - calc(var(--spacing) * 3.5));
     animation-fill-mode: both;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    --scroll-fade-b: var(--_scroll-fade-size-b);
   }
 }
 
@@ -3154,6 +3148,45 @@
   }
 }
 
+/* LAY-17 — an info mark (`InfoHint`) in a dialog's title, or right beside it, follows the title's
+   last word. As a flex row the pair kept the mark at the end of the longest line, far from a title
+   that wraps. Worn by the dialog and drawer headers, so a page lays nothing out itself. The mark is
+   24px drawn in no width, over room kept at the title's end: it can't wrap onto a line of its own,
+   and a centred title is centred with it. A title beside its mark that is itself a
+   `flex` row, or cut short by `truncate`, keeps the page's own layout. */
+@utility title-hint {
+  & [data-slot$="-title"]:has(> [data-slot="info-hint"]),
+  &
+    :has(
+      > [data-slot$="-title"]:not(.truncate, .flex) + [data-slot="info-hint"]
+    ) {
+    display: block;
+    padding-inline-end: calc(var(--spacing) * 7);
+    text-wrap: balance;
+
+    > [data-slot$="-title"] {
+      display: inline;
+    }
+    > [data-slot="info-hint"] {
+      margin-block: calc(var(--spacing) * -1);
+      margin-inline: calc(var(--spacing) * 1) calc(var(--spacing) * -7);
+      vertical-align: middle;
+      /* `middle` is half a small letter's height; a title starts with a capital, half of which is
+         0.09em higher. */
+      position: relative;
+      inset-block-start: calc(var(--title-hint-size, var(--text-base)) * -0.09);
+    }
+  }
+  /* Around a title and its mark, the line takes the title's size (`--title-hint-size`, set by a
+     header whose title isn't 16px), or the mark is centred on smaller words than it stands by. */
+  &
+    :has(
+      > [data-slot$="-title"]:not(.truncate, .flex) + [data-slot="info-hint"]
+    ) {
+    font-size: var(--title-hint-size, var(--text-base));
+  }
+}
+
 /* L17 — scroll shadows on a ScrollArea viewport. Base UI writes how far the content runs past
    each edge as `--scroll-area-overflow-{y,x}-{start,end}` on the viewport, so the fade appears
    only at an edge with more past it, grows to `--scroll-fade-size` (default 10% of the box, 12–32px, on the eased ramp of MOT-17) and needs no
@@ -3179,20 +3212,50 @@
       ),
     #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
     #000
-      calc(100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))),
+      calc(
+        100% -
+          min(
+            var(--_sa-fade),
+            max(
+              0px,
+              var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+            )
+          )
+      ),
     rgb(0 0 0 / 84%)
       calc(
-        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+        100% -
+          min(
+            var(--_sa-fade),
+            max(
+              0px,
+              var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+            )
+          ) *
           0.75
       ),
     rgb(0 0 0 / 50%)
       calc(
-        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+        100% -
+          min(
+            var(--_sa-fade),
+            max(
+              0px,
+              var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+            )
+          ) *
           0.5
       ),
     rgb(0 0 0 / 16%)
       calc(
-        100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+        100% -
+          min(
+            var(--_sa-fade),
+            max(
+              0px,
+              var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+            )
+          ) *
           0.25
       ),
     transparent 100%
@@ -3275,21 +3338,49 @@
       #000 min(var(--_sa-fade), var(--scroll-area-overflow-y-start, 0px)),
       #000
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px))
+          100% -
+            min(
+              var(--_sa-fade),
+              max(
+                0px,
+                var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+              )
+            )
         ),
       rgb(0 0 0 / 84%)
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          100% -
+            min(
+              var(--_sa-fade),
+              max(
+                0px,
+                var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+              )
+            ) *
             0.75
         ),
       rgb(0 0 0 / 50%)
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          100% -
+            min(
+              var(--_sa-fade),
+              max(
+                0px,
+                var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+              )
+            ) *
             0.5
         ),
       rgb(0 0 0 / 16%)
         calc(
-          100% - min(var(--_sa-fade), var(--scroll-area-overflow-y-end, 0px)) *
+          100% -
+            min(
+              var(--_sa-fade),
+              max(
+                0px,
+                var(--scroll-area-overflow-y-end, 0px) - var(--spacing) * 3.5
+              )
+            ) *
             0.25
         ),
       transparent 100%

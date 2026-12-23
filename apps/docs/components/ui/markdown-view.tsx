@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.192.0 sha256-i6DmQemUNEyjnVovV6OU3T4sRU+a5ENTa+UTxd0+ZmM=
+// @vegastack markdown-view@0.192.0 sha256-eePwiRGg/6Z62Nqq9hHHYTEUWQRJYwLSIl/HdIVZzxk=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -46,6 +46,7 @@ import {
   lexFrame,
   parseCodeFenceInfo,
   parseImageAlt,
+  mentionFromLink,
   parseMentionLink,
   refParts,
   isMentionKind,
@@ -528,6 +529,18 @@ export function MarkdownLiveBlock({
 /** A `<br>` tag, in any of its spellings: the one raw HTML VegaStack Markdown reads (a line break). */
 const BREAK_TAG = /^<br\s*\/?>$/i;
 
+/**
+ * A link's label with each link inside it as its own words. marked nests them, and a target named
+ * `[x](https://…)` would otherwise lead wherever its name says.
+ */
+function withoutLinks(nodes: DocNode[]): DocNode[] {
+  return nodes.flatMap((node): DocNode[] => {
+    if (typeof node === "string") return [node];
+    const children = withoutLinks(node.children);
+    return node.tag === "a" ? children : [{ ...node, children }];
+  });
+}
+
 /** `cell`: inside a table cell, where `<br>` is GFM's only way to break a line. */
 function inline(tokens: Token[] | undefined): DocNode[] {
   const out: DocNode[] = [];
@@ -559,9 +572,11 @@ function inline(tokens: Token[] | undefined): DocNode[] {
         break;
       case "link": {
         // `[@label](mention://kind/id)` — a mention, read from the raw source so the label is
-        // exactly what was written (the link's own tokens would parse emphasis inside it).
-        const mention = t.href?.startsWith("mention://")
-          ? parseMentionLink(t.raw)
+        // exactly what was written (the link's own tokens would parse emphasis inside it). One with
+        // a bracket left bare in its label is the same mention.
+        const href = decode(t.href);
+        const mention = href.startsWith("mention://")
+          ? (parseMentionLink(t.raw) ?? mentionFromLink(href, t.text))
           : null;
         if (mention) {
           // Its token (`parseMentionLink`): a restricted target's stored label never reaches the
@@ -573,8 +588,8 @@ function inline(tokens: Token[] | undefined): DocNode[] {
         out.push(
           el(
             "a",
-            { href: decode(t.href), ...(t.title ? { title: t.title } : {}) },
-            inline(t.tokens),
+            { href, ...(t.title ? { title: t.title } : {}) },
+            withoutLinks(inline(t.tokens)),
           ),
         );
         break;

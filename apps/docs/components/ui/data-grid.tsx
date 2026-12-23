@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.192.0 sha256-fCPRaL4GUgZmKyCMSn2BlKzndgK5tXIzzlt5In1Dhlc=
+// @vegastack data-grid@0.192.0 sha256-XHQm79zMJp3qEWWEA3MhqBiM5mvncRqQi8gMsEIotoQ=
 
 "use client";
 
@@ -989,7 +989,7 @@ export interface DataGridProps<T> {
   cardFields?: number;
   /**
    * A table block inside a page or document (a live table view): the grid is framed as one block
-   * — `toolbar` (a `BlockHeader`) on top, the rows, then `footer` — and its height comes from its
+   * — `toolbar` (the block's own header row) on top, the rows, then `footer` — and its height comes from its
    * rows, at most `maxRows` of them, so it never scrolls inside itself; it scrolls sideways when
    * its columns overflow, with no cap on how many show (the fixed layout). The column picker is
    * off unless `columnPicker` asks for it, and `virtualize`/`maxHeight` do not apply. Rows open
@@ -3268,7 +3268,7 @@ function GridBlockFooter({
  *   columns={fields}
  *   data={rows}
  *   getRowId={(r) => r.id}
- *   toolbar={<BlockHeader icon={<Table2 />} title="QA fixtures" />}
+ *   toolbar={<SectionHeader title="QA fixtures" />}
  *   footer={{ onNewRow: addRow, shown: rows.length, total }}
  *   readOnly={!canEdit}
  *   onRowOpen={openPeek}

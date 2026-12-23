@@ -239,6 +239,28 @@ export function draftBlockStates(): ReactNode {
   );
 }
 
+/** A draft that goes later: its button says Schedule, and holds that width while it is on its way. */
+export function draftBlockSchedule(): ReactNode {
+  const common = {
+    kind: "slack" as const,
+    value: { to: "sales", text: "Weekly summary is up." },
+    onChange: noop,
+    destinations: [{ value: "sales", label: "#sales" }],
+    sendLabel: "Schedule",
+    sendingLabel: "Scheduling",
+    onSend: noop,
+    onSaveDraft: noop,
+    onDiscard: noop,
+  };
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock {...common} />
+      <DraftBlock {...common} state="sending" />
+      <DraftBlock {...common} state="kept" onReopen={noop} />
+    </Wrapper>
+  );
+}
+
 /* ----------------------------------------------------------------- the design's thread states */
 
 const HALO: EmailDraft = {

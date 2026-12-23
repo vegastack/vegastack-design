@@ -67,8 +67,6 @@ describe("affected component closure", () => {
       "markdown-view",
       // media-group opens the viewer through attachment (A.3 C).
       "media-group",
-      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
-      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
@@ -160,8 +158,6 @@ describe("affected component closure", () => {
       // mermaid-block's previews draw diagrams in a MarkdownView and a TextEdit (B.2).
       "mermaid-block",
       "message",
-      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
-      "message-media",
       // message-parts' preview reads its answers through a MarkdownView at the reading scale.
       "message-parts",
       "page-editor-01",
@@ -221,8 +217,6 @@ describe("affected component closure", () => {
       "markdown-view",
       // media-group opens the viewer through attachment (A.3 C).
       "media-group",
-      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
-      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
@@ -291,8 +285,6 @@ describe("affected component closure", () => {
       "markdown-view",
       // media-group opens the viewer through attachment (A.3 C).
       "media-group",
-      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
-      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",

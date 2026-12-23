@@ -1,6 +1,13 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
@@ -9,16 +16,19 @@ import {
   AlertDialogTitle,
 } from "./alert-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
+import { DeckPresenter } from "./deck-preview";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
 import { Drawer, DrawerContent, DrawerTitle } from "./drawer";
 import { FormDialog } from "./responsive-dialog";
+// The real CSS: without it the popup covers nothing, and a pointer press lands anywhere.
+import "../../test/geometry.css";
 
-// The exit is held open, so every press below lands while the popup is closing.
+// The exit is held open, and a drawer in its place, so every press below lands on the closing popup.
 let slow: HTMLStyleElement;
 beforeEach(() => {
   slow = document.createElement("style");
   slow.textContent = `@keyframes closing-test { to { opacity: 0.5 } }
-    [role$="dialog"][data-closed] { animation: closing-test 30s !important }`;
+    [role$="dialog"][data-closed] { animation: closing-test 30s !important; transform: none !important }`;
   document.head.append(slow);
 });
 afterEach(() => slow.remove());
@@ -114,6 +124,76 @@ for (const [name, Part] of Object.entries(parts)) {
     expect(run).toHaveBeenCalledOnce();
   });
 }
+
+test("DeckPresenter: no key or press turns a slide while it closes", async () => {
+  // Windowed: a real full screen belongs to the whole browser, not to this test.
+  const ask = vi
+    .spyOn(Element.prototype, "requestFullscreen")
+    .mockResolvedValue();
+  onTestFinished(() => ask.mockRestore());
+  const turned = vi.fn();
+  function Host() {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <DeckPresenter
+        slides={[{ title: "One" }, { title: "Two" }, { title: "Three" }]}
+        name="deck.pptx"
+        open={open}
+        onOpenChange={setOpen}
+        onSlideChange={turned}
+      />
+    );
+  }
+  await render(<Host />);
+  const next = page.getByRole("button", { name: "Next slide" }).element();
+  // The keys are the presentation's once it has the focus.
+  await expect
+    .poll(() =>
+      next.closest('[role="dialog"]')?.contains(document.activeElement),
+    )
+    .toBe(true);
+  await userEvent.keyboard("{ArrowRight}");
+  expect(turned).toHaveBeenCalledOnce();
+  await userEvent.keyboard("{Escape}");
+  await closing();
+  await pressAll(next as HTMLElement);
+  await userEvent.keyboard("{ArrowRight}");
+  popup()!
+    .querySelector<HTMLElement>('[data-slot="deck-presenter-stage"]')!
+    .click();
+  expect(turned).toHaveBeenCalledOnce();
+});
+
+test("a chord passes while it closes, and Ctrl+Enter still submits nothing", async () => {
+  const keys: string[] = [];
+  await render(
+    <Dialog defaultOpen>
+      <DialogContent onKeyDown={(event) => keys.push(event.key)}>
+        <DialogTitle>Title</DialogTitle>
+        <input aria-label="Name" />
+      </DialogContent>
+    </Dialog>,
+  );
+  const field = page.getByLabelText("Name").element() as HTMLElement;
+  await userEvent.keyboard("{Escape}");
+  await closing();
+  keys.length = 0;
+  const press = (key: string, chord: KeyboardEventInit) =>
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...chord,
+      }),
+    );
+  expect(press("c", { ctrlKey: true })).toBe(true);
+  expect(press("k", { metaKey: true })).toBe(true);
+  expect(press("Enter", { ctrlKey: true })).toBe(false);
+  expect(press("Enter", { metaKey: true })).toBe(false);
+  expect(press("c", {})).toBe(false);
+  expect(keys).toEqual(["c", "k"]);
+});
 
 test("FormDialog: Create and Enter in a field do nothing while it closes", async () => {
   const onSubmit = vi.fn();

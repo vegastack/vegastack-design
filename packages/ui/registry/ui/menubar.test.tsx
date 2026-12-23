@@ -142,8 +142,10 @@ test("a radio group selects exactly one value (Radio)", async () => {
     .element(screen.getByRole("menuitemradio", { name: "Andy" }))
     .toHaveAttribute("aria-checked", "false");
 
-  // A radio row does not close the menu, so the selection is observed in place.
+  // One value, chosen: the menu closes. It shows the choice when it opens again.
   await userEvent.click(screen.getByRole("menuitemradio", { name: "Andy" }));
+  await expect.poll(() => slot("content")).toBeNull();
+  await userEvent.click(screen.getByText("File"));
   await expect
     .element(screen.getByRole("menuitemradio", { name: "Andy" }))
     .toHaveAttribute("aria-checked", "true");

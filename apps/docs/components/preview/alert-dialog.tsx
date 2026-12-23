@@ -76,6 +76,38 @@ export function alertDialogComposition(): ReactNode {
   );
 }
 
+/** More than fits: the title and the buttons stay, the list between them scrolls. */
+export function alertDialogLong(): ReactNode {
+  return (
+    <Wrapper>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="outline" />}>
+          Delete group
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Field team?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Its members lose the access it gave them to 24 spaces.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <ul className="text-sm">
+            {Array.from({ length: 24 }, (_, i) => (
+              <li key={i} className="py-1.5">
+                Region {i + 1}
+              </li>
+            ))}
+          </ul>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Wrapper>
+  );
+}
+
 export function alertDialogBasic(): ReactNode {
   return (
     <Wrapper>

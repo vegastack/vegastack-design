@@ -93,11 +93,11 @@ status, owner, dates — live in the side panel, never in a meta line under the 
 Nothing important is hidden and nothing floats above a title (P1a). A record page has three
 places for an action, and each action has exactly one:
 
-| Action                                                                                | Place                                                                                                               | Part                                       |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| A record-level verb: Move to Trash, Duplicate, Copy link, Archive, Convert-type menus | the page bar's ⋯                                                                                                    | `RecordMenu` in `PageActions`' `menu` slot |
-| Create a linked thing: "New task", "Log activity"                                     | the header of the section it creates into (a contact's Open work, its Activity), a ghost button on the title's line | `SectionHeader`'s `action`                 |
-| The record's one primary, if its type has one: Convert on a lead                      | the title row, right-aligned on the title's first line; at most one, and most records have none                     | `RecordHeader`'s `primary`                 |
+| Action                                                                                | Place                                                                                                               | Part                       |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| A record-level verb: Move to Trash, Duplicate, Copy link, Archive, Convert-type menus | the page bar's ⋯                                                                                                    | `PageActions`' `menu` slot |
+| Create a linked thing: "New task", "Log activity"                                     | the header of the section it creates into (a contact's Open work, its Activity), a ghost button on the title's line | `SectionHeader`'s `action` |
+| The record's one primary, if its type has one: Convert on a lead                      | the title row, right-aligned on the title's first line; at most one, and most records have none                     | `RecordHeader`'s `primary` |
 
 <ComponentPreview
   name="sectionHeader"

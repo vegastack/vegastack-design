@@ -27,7 +27,7 @@ no title is fine where the words are one sentence.
 
 It replaces the DS's own empties, which draw it until the apps have moved: `EmptyHero` (art
 replaces the pixel marks), `DataListEmptyState` and `NoResultsEmpty` (the list's `empty` and
-`noResults` props), `InboxEmpty` and `RecordPanelEmpty`
+`noResults` props), and `RecordPanelEmpty`
 (`tier="inline"`). `ListError`'s `section`
 and `page` sizes are `Empty` with the error preset; its `inline` size stays one line with Try
 again.
@@ -254,6 +254,8 @@ Upstream's file plus `packages/ui/upstream/patches/empty.patch`. Every hunk:
   upstream's.
 - **API-16** — `"use client"` is added: `useRender` calls `React.useRef` internally, so the module
   needs the client boundary to import in a Server Component.
+- **API-29** — composed from its parts, the empty state keeps the one-part distances: 20px from the art to
+  the title and from the text to the action, 6px between the title and the text. 23-12-2026.
 - **API-29** — `Empty` always renders an icon: an `icon` prop (lucide `Inbox` by default) drawn as a
   leading `EmptyMedia variant="icon"`, hidden when the composition brings its own `EmptyMedia`;
   and `size="sm"` is the compact inline empty.

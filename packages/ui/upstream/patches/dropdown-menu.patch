@@ -5,8 +5,9 @@
 #     carried to every popup and row under it by a context. Compact: rows `min-h-8 gap-3`, popups
 #     `min-w-56` with `data-density="compact"`, a radio or checkbox row's ✓ in `text-check` at 1.5
 #     stroke (centred at `top-2`), and a row's `aria-keyshortcuts` key picks it while its own popup
-#     has focus (the content's `onKeyDown` still runs first); a compact radio row closes the menu
-#     when picked unless the host passes `closeOnClick`.
+#     has focus (the content's `onKeyDown` still runs first). At either density a radio row closes
+#     the menu when picked (`closeOnClick = true`; Base UI's default is false): a menu that sets one
+#     value is done. One with several settings passes `closeOnClick={false}`.
 #   OVL-19 (DS-2.15, T11): the list keeps its scroll to itself (`overscroll-contain`).
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
@@ -77,7 +78,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..43a95a2 100644
+index 13d14a6..35c145e 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,90 @@
@@ -437,7 +438,7 @@ index 13d14a6..43a95a2 100644
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,39 +307,59 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,39 +307,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -445,15 +446,24 @@ index 13d14a6..43a95a2 100644
 +  );
  }
  
++/**
++ * `DropdownMenuRadioItem` — one value of a group. Choosing it closes the menu, by mouse or key. In a menu with
++ * several settings a person sets one after another, give each `closeOnClick={false}`.
++ *
++ * @example
++ * <DropdownMenuRadioItem value="edit">Can edit</DropdownMenuRadioItem>
++ */
  function DropdownMenuRadioItem({
    className,
    children,
    inset,
-+  closeOnClick,
++  closeOnClick = true,
    ...props
  }: MenuPrimitive.RadioItem.Props & {
 -  inset?: boolean
 +  inset?: boolean;
++  /** Whether choosing it closes the menu. @default true */
++  closeOnClick?: boolean;
  }) {
 +  const description = useItemDescriptionId(props["aria-describedby"]);
 +  const density = React.useContext(DropdownMenuDensityContext);
@@ -480,8 +490,7 @@ index 13d14a6..43a95a2 100644
 +          density === "compact" && "min-h-8 gap-3",
 +          className,
 +        )}
-+        // Compact is a picker: choosing closes the menu unless the host says otherwise.
-+        closeOnClick={closeOnClick ?? density === "compact"}
++        closeOnClick={closeOnClick}
 +        {...props}
        >
 -        <MenuPrimitive.RadioItemIndicator>
@@ -519,7 +528,7 @@ index 13d14a6..43a95a2 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +369,66 @@ function DropdownMenuSeparator({
+@@ -226,26 +377,66 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -593,7 +602,7 @@ index 13d14a6..43a95a2 100644
  }
  
  export {
-@@ -264,4 +447,4 @@ export {
+@@ -264,4 +455,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

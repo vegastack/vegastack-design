@@ -1,11 +1,11 @@
 ---
 title: Chat Card
-description: "The chat's one card surface for what a person acts on or opens, one line of work, and a fold of work that opens and closes smoothly."
+description: "The chat's one card surface, for what a person acts on or opens."
 audience: public
 registry: chat-card
 status: stable
 since: 0.77.0
-a11y: opening rows are named buttons or links; folds disclose
+a11y: a section named by its title
 preview: chatCard
 ---
 
@@ -16,7 +16,7 @@ preview: chatCard
 ## Usage
 
 ```tsx
-import { ChatCard, ChatGroup, ChatRow } from "@/components/ui/chat-card";
+import { ChatCard } from "@/components/ui/chat-card";
 
 <ChatCard
   title="Send this email?"
@@ -29,7 +29,8 @@ import { ChatCard, ChatGroup, ChatRow } from "@/components/ui/chat-card";
 
 A card appears only for something a person acts on or opens: a waiting request, question or plan,
 the task list, a file preview. Work, memory saves, answered asks and errors are flat lines in the
-column. `ChatCard` is a faint fill one step off the page with a hairline, the same in light and
+column (`ThreadBlockRow` and `ThreadBlockGroup` in
+[`ThreadBlock`](/docs/components/thread-block)). `ChatCard` is a faint fill one step off the page with a hairline, the same in light and
 dark, the card corner (`rounded-card`, 16px) and 16px padding (12px under 640px), with no shadow (COL-25). Outside a chat
 use [`Card`](/docs/components/card).
 
@@ -41,27 +42,11 @@ use [`Card`](/docs/components/card).
 
 ## Examples
 
-### Rows in a card
+### Something to open
 
-`ChatRow` is one 28px line: an optional state glyph, then the subject.
+With nothing to ask, the card is a title, what it is, and the one action that opens it.
 
-<ComponentPreview name="chatCardRows" file="components/preview/chat-card.tsx" />
-
-### Rows
-
-A muted verb, the subject in the body ink (it truncates first), then quiet meta and the duration
-right after it, never floated to the far edge. `onOpen` makes the row a button and `href` a link,
-both on the hover layer.
-
-<ComponentPreview name="chatRow" file="components/preview/chat-card.tsx" />
-
-### Groups
-
-`ChatGroup` folds work behind one summary line. The chevron turns and the rows slide open on the
-chat motion (`duration-state` in, `duration-state-exit` out). While `live`, the summary leads with
-the bolt spinner, the turn's one moving thing. A hairline guide runs down the gutter.
-
-<ComponentPreview name="chatGroup" file="components/preview/chat-card.tsx" />
+<ComponentPreview name="chatCardOpen" file="components/preview/chat-card.tsx" />
 
 ## API Reference
 
@@ -70,27 +55,9 @@ the bolt spinner, the turn's one moving thing. A hairline guide runs down the gu
   name="ChatCardProps"
 />
 
-<ApiTable
-  path="../../packages/ui/registry/ui/chat-card.tsx"
-  name="ChatRowProps"
-/>
-
-<ApiTable
-  path="../../packages/ui/registry/ui/chat-card.tsx"
-  name="ChatGroupProps"
-/>
-
 ## Accessibility
 
 - `ChatCard` is a `section`; pass `as="div"` inside a list.
-- A row that opens something is a button or a link whose name reads its words in order ("Opened
-  Quote sheet").
-- A group's summary is a disclosure button with `aria-expanded`; Enter and Space open and close it.
-
-| Key                                 | Action                      |
-| ----------------------------------- | --------------------------- |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open or close a group       |
-| <kbd>Tab</kbd>                      | Move to the next row action |
 
 <StatesTested name="chat-card" />
 

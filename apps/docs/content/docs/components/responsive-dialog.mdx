@@ -164,6 +164,29 @@ only it asks about unsaved changes.
 </ResponsiveDialogFooter>
 ```
 
+### Held while a save runs
+
+`closeDisabled` on the content holds the ✕: it looks as a disabled Cancel does, reads as unavailable,
+keeps the focus and does nothing when pressed. It covers the ✕ alone. Escape, a press outside and a
+swipe still ask `onOpenChange`, so ignore them there while it runs. Let go after some seconds, or a save
+that never answers traps someone.
+
+```tsx
+<ResponsiveDialog
+  open={open}
+  onOpenChange={(next) => {
+    if (!saving) setOpen(next);
+  }}
+>
+  <ResponsiveDialogContent closeDisabled={saving}>…</ResponsiveDialogContent>
+</ResponsiveDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogHeld"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
 ### Opened without a trigger
 
 When something else opens the dialog — a toolbar's "New" button that sets `open`, or a shortcut —
@@ -207,7 +230,7 @@ const newButton = React.useRef<HTMLButtonElement>(null);
   name="FormDialogOptionalProps"
 />
 
-`ResponsiveDialogContent` takes `DialogContent`'s props (`size`, `showCloseButton`, `closeLabel`).
+`ResponsiveDialogContent` takes `DialogContent`'s props (`size`, `showCloseButton`, `closeLabel`, `closeDisabled`).
 `ResponsiveDialogTrigger`, `ResponsiveDialogClose`, `ResponsiveDialogHeader`,
 `ResponsiveDialogTitle`, `ResponsiveDialogDescription`, `ResponsiveDialogBody` and
 `ResponsiveDialogFooter` add no props of their own — each takes its `Dialog` part's props.

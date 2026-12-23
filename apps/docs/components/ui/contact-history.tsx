@@ -1,4 +1,4 @@
-// @vegastack contact-history@0.192.0 sha256-SvyEONPiD/hBdAfPXTCAciTGRQr03/0BfHuVWmDUxKU=
+// @vegastack contact-history@0.192.0 sha256-5Xv4DI5sX34VJvlmuYbWRa6l8c5ZM450EGEjB9859Ok=
 
 "use client";
 
@@ -199,7 +199,7 @@ export interface InteractionCountsProps {
     name: string;
     count: number;
     /**
-     * The type's icon (`ACTIVITY_TYPE_ICONS` by seed key): the count reads by its icon, the name
+     * The type's icon (the host's own, by type): the count reads by its icon, the name
      * kept for screen readers. Leave it out (a custom type) and the name shows.
      */
     icon?: React.ReactNode;

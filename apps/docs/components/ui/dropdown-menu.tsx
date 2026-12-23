@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.192.0 sha256-YlBHCtsZAJLF1IbT/NhJBrxtkAS2IgF0I8U+vlJ2bPE=
+// @vegastack dropdown-menu@0.192.0 sha256-wz3mUj13mnZXVxKm8SaTwBzilbUX2RjMa7LY+0PP9Ik=
 
 "use client";
 
@@ -312,14 +312,23 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   );
 }
 
+/**
+ * `DropdownMenuRadioItem` — one value of a group. Choosing it closes the menu, by mouse or key. In a menu with
+ * several settings a person sets one after another, give each `closeOnClick={false}`.
+ *
+ * @example
+ * <DropdownMenuRadioItem value="edit">Can edit</DropdownMenuRadioItem>
+ */
 function DropdownMenuRadioItem({
   className,
   children,
   inset,
-  closeOnClick,
+  closeOnClick = true,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
+  /** Whether choosing it closes the menu. @default true */
+  closeOnClick?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
   const density = React.useContext(DropdownMenuDensityContext);
@@ -334,8 +343,7 @@ function DropdownMenuRadioItem({
           density === "compact" && "min-h-8 gap-3",
           className,
         )}
-        // Compact is a picker: choosing closes the menu unless the host says otherwise.
-        closeOnClick={closeOnClick ?? density === "compact"}
+        closeOnClick={closeOnClick}
         {...props}
       >
         <span

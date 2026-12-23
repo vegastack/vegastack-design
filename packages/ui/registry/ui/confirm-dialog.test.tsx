@@ -137,3 +137,65 @@ test("a dialog on its way out confirms nothing, and one opened again does", asyn
     slow.remove();
   }
 });
+
+test("a phone sheet pulled down by its grabber cancels; nothing dismisses it while its action runs", async () => {
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  let finish: () => void = () => {};
+  const onOpenChange = vi.fn();
+  const dialog = (
+    <ConfirmDialog
+      defaultOpen
+      verb="Delete"
+      name="Q3 plan"
+      onConfirm={() => new Promise<void>((done) => (finish = done))}
+      onOpenChange={onOpenChange}
+    />
+  );
+  const pull = (px: number) => {
+    const grabber = document.querySelector("[data-slot=alert-dialog-grabber]")!;
+    const at = (type: string, clientY: number) =>
+      grabber.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: "touch",
+          clientY,
+        }),
+      );
+    at("pointerdown", 100);
+    at("pointermove", 100 + px);
+    at("pointerup", 100 + px);
+  };
+  const screen = await render(dialog);
+  const popup = screen.getByRole("alertdialog", { name: "Delete Q3 plan?" });
+  await expect.element(popup).toBeInTheDocument();
+
+  // Barely moved: it goes back.
+  pull(10);
+  await expect
+    .poll(() => (popup.element() as HTMLElement).style.translate)
+    .toBe("");
+  expect(onOpenChange).not.toHaveBeenCalled();
+
+  document
+    .querySelector<HTMLElement>("[data-slot=confirm-dialog-confirm]")!
+    .click();
+  await expect.element(popup).toHaveAttribute("aria-busy", "true");
+  pull(300);
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() => (popup.element() as HTMLElement).style.translate)
+    .toBe("");
+  expect(onOpenChange).not.toHaveBeenCalled();
+  finish();
+  await expect.poll(() => onOpenChange.mock.calls).toEqual([[false]]);
+  await screen.unmount();
+
+  onOpenChange.mockClear();
+  await render(dialog);
+  await expect.element(popup).toBeInTheDocument();
+  pull(300);
+  await expect.poll(() => onOpenChange.mock.calls).toEqual([[false]]);
+  vi.restoreAllMocks();
+});

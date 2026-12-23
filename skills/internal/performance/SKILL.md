@@ -39,7 +39,7 @@ intent.
    fixed or measured row height, plus keyset paging (`LoadMore`, `CursorPager`) — never render
    thousands of rows or fetch everything up front.
 4. **Size every image and medium.** `width`/`height` or `aspect-ratio` on every image, video, avatar,
-   thumbnail and embed (`Image`, `Thumbnail`, `MediaCard`, `MessageMedia` reserve their box);
+   thumbnail and embed (`Image`, `Thumbnail`, `MediaCard` reserve their box);
    below-the-fold media lazy-loads; the LCP image loads eagerly with priority. Fonts use the preset's
    fallback metrics so the swap does not move text.
 5. **Prefetch on intent.** Links prefetch when they become visible or on hover/focus (Next `Link`

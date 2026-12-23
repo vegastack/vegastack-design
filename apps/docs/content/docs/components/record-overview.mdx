@@ -1,6 +1,6 @@
 ---
 title: Record Overview
-description: A record's Overview in one reading column — Brief, Up next, related records, People, Recent — with UpNext, PeopleStrip and MoreDetails.
+description: A record's Overview in one reading column — Brief, Up next, related records, People, Recent — with UpNext and MoreDetails.
 audience: public
 registry: record-overview
 status: stable
@@ -18,7 +18,7 @@ preview: recordOverviewCompany
 ```tsx
 import { RecordBrief } from "@/components/ui/record-brief";
 import { MoreDetails } from "@/components/ui/more-details";
-import { PeopleStrip } from "@/components/ui/people-strip";
+import { MembersStack } from "@/components/ui/members-stack";
 import { RecordOverview, RecordOverviewSection } from "@/components/ui/record-overview";
 import { UpNext } from "@/components/ui/up-next";
 
@@ -53,7 +53,7 @@ import { UpNext } from "@/components/ui/up-next";
         emptyLabel="No people yet"
         emptyStarter={addPerson}
       >
-        <PeopleStrip people={people} />
+        <MembersStack people={people} />
       </RecordOverviewSection>
       <RecordOverviewSection title="Recent" action={seeAllActivity}>…</RecordOverviewSection>
     </RecordOverview>
@@ -122,32 +122,11 @@ an `emptyStarter`.
 
 ### People
 
-People are a group (R6): small cards in a grid that wraps, each with the face, the name, the role,
-the last touch on the name's line (`lastTouch`, relative) and the strength as `StrengthBars`
-(R16) — four signal bars in the ink from the person's band (`strength: "Strong"`), never a printed
-word and never a traffic-light colour. The section is titled by whose
-people they are ("People at ABC Contractors"). The cards sit on the surface step with its edge, as
-the record's other cards do. A person with no role is one centred line (name, last touch,
-strength), never an empty role row. Past `max`, a "+n more" card.
+The people are the Overview's one line of faces, [`MembersStack`](/docs/components/members-stack),
+whose names open on a hover or a tap. The section is titled by whose people they are ("People at ABC
+Contractors"). With nobody, it is one quiet line and a starter, never a heading over nothing.
 Related deals are compact `PreviewCard`s with no cover: title and amount on one line (`meta`), the
 stage track (`inline`) and when it closes.
-
-<ComponentPreview
-  name="peopleStrip"
-  file="components/preview/record-overview.tsx"
-/>
-
-The grid reads its own width: one column, two from 488px (two 240px cards), three from 736px. In
-two columns an odd last card spans the row, so no card stands alone; past `max` (6) it shows five
-people and a "+n more" card, so the count stays even. The three strips above hold four, five and
-seven people.
-
-With nobody, it is one quiet line and a starter, never a heading over nothing.
-
-<ComponentPreview
-  name="peopleStripEmpty"
-  file="components/preview/record-overview.tsx"
-/>
 
 ### More details
 
@@ -180,13 +159,6 @@ left out everywhere, never drawn as "—".
 ### UpNext
 
 <ApiTable path="../../packages/ui/registry/ui/up-next.tsx" name="UpNextProps" />
-
-### PeopleStrip
-
-<ApiTable
-  path="../../packages/ui/registry/ui/people-strip.tsx"
-  name="PeopleStripProps"
-/>
 
 ### MoreDetails
 

@@ -13,6 +13,7 @@ const DECISIONS: Decision[] = [
       </>
     ),
     fill: "sure",
+    reason: "Priya owns Halo Hotels",
   },
   {
     id: "due",
@@ -22,6 +23,7 @@ const DECISIONS: Decision[] = [
       </>
     ),
     fill: "check",
+    reason: "You typed “before Christmas”",
   },
   {
     id: "place",

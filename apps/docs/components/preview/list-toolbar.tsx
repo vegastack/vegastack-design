@@ -42,7 +42,7 @@ import {
   type SortMenuValue,
 } from "@/components/ui/sort-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ViewTabs } from "@/components/ui/view-tabs";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
 
 type Opt = { id: string; name: string };
 const optProps = {
@@ -446,30 +446,15 @@ export function listToolbarTable(): ReactNode {
             </Button>
           }
           tabs={
-            <ViewTabs
-              views={[
-                {
-                  id: "all",
-                  name: "All requests",
-                  kind: "grid",
-                  scope: "shared",
-                  dirty,
-                },
-                {
-                  id: "status",
-                  name: "By status",
-                  kind: "board",
-                  scope: "locked",
-                },
-                {
-                  id: "mine",
-                  name: "My requests",
-                  kind: "grid",
-                  scope: "personal",
-                },
-              ]}
+            <ScopeTabs
+              label="Views"
               value={view}
               onValueChange={setView}
+              items={[
+                { value: "all", label: "All requests", changed: dirty },
+                { value: "status", label: "By status", locked: true },
+                { value: "mine", label: "My requests", section: "Mine" },
+              ]}
               onCreate={() => {}}
             />
           }

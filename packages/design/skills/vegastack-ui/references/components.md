@@ -3,7 +3,7 @@
 <!-- GENERATED — do not hand-edit. Regenerated from the design system's component contract,
      which is the authority for membership and counts. -->
 
-**351 components**, plus 467 animated-icon items, 17 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-one-press`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 18 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `start-page-01`, `feature-intro-01`, `download-01`), 68 chart blocks across 7 families, and 43 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `module-icons`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 964 registry items in total.
+**338 components**, plus 467 animated-icon items, 17 hooks (`use-announcer`, `use-async-search`, `use-delayed-pending`, `use-drag-reorder`, `use-file-drop`, `use-grid-selection`, `use-inline-edit`, `use-media-query`, `use-mobile`, `use-modal-inert`, `use-one-press`, `use-overflow`, `use-platform`, `use-roving-focus`, `use-stick-to-bottom`, `use-tabs-swipe`, `use-view-transition`), 18 starter blocks (`shell-01`, `board-01`, `issue-detail-01`, `page-editor-01`, `command-search-01`, `list-page-01`, `library-01`, `login-01`, `notifications-01`, `review-split-01`, `settings-01`, `settings-02`, `status-pages-01`, `email-kit`, `share-01`, `start-page-01`, `feature-intro-01`, `download-01`), 68 chart blocks across 7 families, and 43 data libs (`agent-face-spec`, `agent-face-anchor`, `code-highlight`, `chart-check`, `chart-spec`, `chart-tones`, `stage-color`, `chart-format`, `chart-scene`, `chart-csv`, `analytics-range`, `date-time`, `disclosure-trigger`, `add-row`, `server-label`, `drag-item`, `embed-providers`, `emoji-data`, `file-kind`, `grid-clipboard`, `icon-components`, `icon-data`, `markdown-as-typed`, `media-probe`, `page-layout`, `composer-surface`, `picker-preferences`, `picker-search`, `shell-layout`, `text-anchor`, `text-anchor-doc`, `text-edit-grammar`, `text-edit-markdown`, `text-edit-schema`, `tile-overlay`, `upload-progress`, `site`, `module-icons`, `resource-kind`, `number-format`, `undo`, `person-name`, `contact-values`) — 951 registry items in total.
 
 Install any of them with `shadcn add @vegastack/<name>`. Animated icons install as
 `@vegastack/icon-<name>`; the bare name is reserved for components, so a component whose name
@@ -47,7 +47,7 @@ starts with `icon-` is a component and never an icon.
 - **`calendar`** — A date-field calendar on React DayPicker — single, multiple and range selection.
 - **`checkbox`** — A binary (or indeterminate) toggle on Base UI Checkbox, with a 24px invisible hit area (A11Y-2).
 - **`chip-input`** — Free-token entry field — Enter/comma/paste commits chips, Backspace removes, per-chip validation marks invalid entries instead of dropping them. InputGroup field chrome + real Tag chips.
-- **`choice-card`** — A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.
+- **`choice-card`** — A radio option drawn as a card — icon, title, description and the radio — in a group that is two across, on a phone as well. A thin wrapper over the Field choice-card pattern.
 - **`choice-carousel`** — A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures.
 - **`choice-chip`** — A radio option drawn as a chip: one of a few short words in a form, side by side and wrapping, the chosen one filled.
 - **`color-picker`** — A swatch-triggered popover presenting a grid of preset colors — pick one, fire onValueChange, mark the selection.
@@ -93,7 +93,6 @@ starts with `icon-` is a component and never an icon.
 
 - **`activity-feed`** — A record's history, Linear style: comment threads and activity events ("Priya changed status from Open to Done · 2h") in one list, with an All / Comments / Activity filter, an order toggle, one actor's runs of changes as one line (a chain of one field's values, or "made 3 changes" expanding), collapsible event groups, a New divider, a floating Jump to latest, J/K/X keyboard navigation and a skeleton.
 - **`activity-item`** — One entry on a record's Activity tab: the kind's tinted tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.
-- **`block-header`** — A live block's header row in a page — icon · title · controls (View ▾, Filter) · ⋯ · ↗ Open — with an empty state that hosts the source picker ("Pick a table…").
 - **`block-view`** — The frame TextEdit and MarkdownView draw a fenced block in when a blockViews entry renders its language: label, Preview / Code, split on a wide editable block, Expand with pan and pinch, and a ⋯ menu.
 - **`brand-logo`** — A provider, tool or connected app named by its own logo (ICO-11): its official mark where its kit allows it, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.
 - **`chart-card`** — The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the whole takeaway, the chart large and its numbers, also drawn on its own (ChartFullScreen); provenance; and the AI disclosure and source line.
@@ -111,7 +110,6 @@ starts with `icon-` is a component and never an icon.
 - **`decision-line`** — One quiet line of what smart input decided: each value dotted, at most three then +n more, amber Check this when one is unsure.
 - **`decisions-sent`** — What smart input decided, after: one quiet row each under a sent message, you chose on the ones set by hand.
 - **`diff-view`** — What changed between two texts — changed lines, then the words inside them, removed struck through and added tinted — with the sanctioned diff engine in its own lazily loaded chunk; line-only above 200 KB.
-- **`entry-list`** — A short, compact list of plain entries in a sheet, dialog or popover: a line of text, its muted details and small actions at its end.
 - **`file-chip`** — One file in a row: FileTypeIcon or a 20px thumbnail, the name and formatBytes size, Google's Docs, Sheets or Slides mark from resource-kind; a button (onOpen) or link (href); uploading shows a spinner, failed a warning icon and "Upload failed".
 - **`file-tile`** — A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.
 - **`fill-from-text`** — The optional sentence above a form: it fills only the empty fields.
@@ -135,7 +133,6 @@ starts with `icon-` is a component and never an icon.
 - **`mini-stages`** — A deal's stages as one compact track: the passed stages filled in their stage colours, the current one marked, the rest empty. Split from preview-card (DS-2.27).
 - **`number-cells`** — Analytics cells for tables and lists: InlineBar (a value with a bar scaled to its column) and DeltaText (a change against the previous period, green when good, red when bad, with an arrow and words).
 - **`number-source`** — A number's basis (Measured, Estimated, Billed, Included, Unknown, "Estimated, price missing", Written by the agent) as a 20px tag-hue label with its meaning in the title; Measured shows nothing unless asked.
-- **`overview-grid`** — The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and "All …" past six.
 - **`period-summary`** — One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.
 - **`pick`** — Smart input's picker: one question with the current answer, one body of options, then Something else.
 - **`pick-sheet`** — Pick on a phone: the same question, body, None fits and Something else, in a bottom sheet with larger rows.
@@ -146,7 +143,7 @@ starts with `icon-` is a component and never an icon.
 - **`qr-code`** — A QR code for a value, drawn as one crisp SVG path — dark modules on a light rounded tile in both themes, with the standard quiet zone — encoded during render (server or client) by uqr; an empty or unencodable value draws the empty tile.
 - **`reactions`** — Slack-style emoji reactions: pills with counts that toggle, a hover card naming who reacted, and an add-reaction button with quick reactions.
 - **`record-header`** — One head for every record, on its page and in a peek.
-- **`record-overview`** — A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (the record's people as small cards: face, name, role, last touch and one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).
+- **`record-overview`** — A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline) and MoreDetails (the side panel's essentials and its fold).
 - **`retention-table`** — Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.
 - **`section-header`** — A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.
 - **`source-mark`** — The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.
@@ -192,7 +189,6 @@ starts with `icon-` is a component and never an icon.
 
 ## Data
 
-- **`activity-filters`** — The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.
 - **`add-filter-menu`** — + Filter: one input (“Filter by…”) that narrows the field list and, when the page passes an AI filter and the text reads as a phrase, offers “Filter with AI” first; fields drill into their value pickers in the same popover.
 - **`agent-face`** — An agent's face: one of 18 preset characters in one of 9 palettes, the Pebble from 40px and the Dot below, showing nine states with CSS-only motion and a still pose under reduced motion.
 - **`board-card`** — A task or a deal as a board card — where it belongs, a two-line title with its agent, a quiet line, one ask (Needs you), then the figure or priority, the date (red when overdue, amber when due today) and the face; the ⋯ takes the date's place.
@@ -225,7 +221,6 @@ starts with `icon-` is a component and never an icon.
 - **`suggested`** — What an agent proposes on the Tasks board: a dashed card with who proposed it, why, its place, Start and Dismiss; the quiet lane they sit in, which folds to a rail saying how many wait; and the Needs you chip that quietens the rest of the board.
 - **`thumbnail`** — A small rounded, cover-fit image, 32 or 48px, with a fallback for records that have no image.
 - **`update-stream`** — A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.
-- **`view-tabs`** — A table's saved views as a tab row: shared views, a divider, then the reader's own; a lock on locked views; a + menu for a grid or board view, shared or personal; the open view's actions; one Select below a narrow container.
 
 ## Overlay
 
@@ -234,7 +229,6 @@ starts with `icon-` is a component and never an icon.
 - **`command-search`** — The search palette's frame, results first — one row of scope chips with a More menu (and Include archived), results up to min(60dvh, 520px), an in-flight state that dims stale results under an input progress bar, Recent · Create · Places start sections, and a preview pane from 1280px.
 - **`confirm-dialog`** — The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.
 - **`context-menu`** — The same menu vocabulary opened by right-click, positioned at the pointer.
-- **`create-sheet`** — Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.
 - **`dialog`** — A modal overlay — backdrop, centred popup, a plain right-aligned footer and an optional close button; opens onto the first field or the popup, never the close ×.
 - **`drawer`** — The one overlay for forms and record editing: from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll, sm/md/lg/xl widths and a guard for unsaved changes. Also four directions, snap points, nesting and a non-modal mode.
 - **`dropdown-menu`** — An anchored action menu — items, submenus, checkboxes, radio groups, shortcuts and a destructive variant.
@@ -248,7 +242,6 @@ starts with `icon-` is a component and never an icon.
 - **`picker-row`** — A searchable, selectable item in an internal picker panel.
 - **`place-icon-picker`** — Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.
 - **`popover`** — An anchored, dismissible surface for secondary content, with a header, title and description.
-- **`record-menu`** — A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.
 - **`responsive-dialog`** — One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.
 - **`share-dialog`** — Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Sheet on phones.
 - **`shortcut-keys`** — ShortcutKeys, the one Kbd hint for a shortcut, with the binding parser and the shortcut-list source — the half of shortcuts a menu needs.
@@ -338,13 +331,12 @@ starts with `icon-` is a component and never an icon.
 
 - **`agent-activity`** — What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.
 - **`agent-card`** — One agent from its digest: a character card with its face on a band of its hue and the card pattern, the role line, the week in a sentence and the one thing it needs from you; a list row, or a template tile.
-- **`agent-directory-card`** — One agent in the directory: its name the card's one link, status and verified mark, where it lives, its job, example asks, apps, maintainers and Chat; a grid card or a list row.
 - **`agent-edit-banner`** — The strip under a document's header after an agent changed it: the agent's face, "Edited by Claude, for Manoj · 3 changes · 2m ago", View changes, Approve, Undo and a dismiss — with the approving, undoing, refused, created and read-only states and the other agents behind +N.
 - **`agent-panel`** — An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring, on four states: Queued, Working, Needs you, Done. An agent's name and card are AgentName.
 - **`agent-question-form`** — An agent asks one to five questions at once: options with their descriptions in view, the first recommended unless turned off, own words and a note per question, previews, steps and a review; and the read-only answers.
 - **`answer-bar`** — The answers on a record opened from the Inbox: why it is here ("Needs you · reason") and the server's answers as small pills, the first primary. At the record's top on web (a hairline box); floating glass at a page's foot with two answers and the rest under ⋯.
 - **`assistant-panel`** — The assistant's chat docked beside the page as a second card (the split view), opened from the global bar's Ask or ⌘J.
-- **`chat-card`** — The chat's one card surface (ChatCard), one line of work (ChatRow) and a fold of work that opens and closes smoothly (ChatGroup).
+- **`chat-card`** — The chat's one card surface, for what a person acts on or opens.
 - **`chat-menu`** — A menu with the chat's density: tight rows, a blue ✓ and a number shortcut in one right slot, submenus that open on hover or →.
 - **`check-in-mic`** — The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.
 - **`cited-list`** — An answer as numbered points, each a sentence followed by its sources as small muted chips — links by default, or any element through render.
@@ -359,15 +351,12 @@ starts with `icon-` is a component and never an icon.
 - **`helpers`** — A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.
 - **`made-card`** — A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.
 - **`media-group`** — The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.
-- **`memory-group`** — What an agent remembered in one turn, as one quiet fold — Remembered 3 things · Personal memory — with Undo and Edit per note.
-- **`message-media`** — An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.
 - **`message-parts`** — What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions, a version switch and a fold.
 - **`model-effort-menu`** — A chat's model and effort as quiet text opening one compact menu: models with numbers, an Effort submenu, More models.
 - **`placeholder`** — A gap in a draft you're about to send: muted words on a faint wash with a solid underline until it is filled, then the value in ink; pressing it opens its picker, whose open state it wears.
 - **`plan-card`** — An agent's plan put to the person: goal, steps with effect pills and touches, assumptions, won't do, will ask, risk, a version diff, per-step comments, four answers and settled lines.
 - **`question-card`** — An agent asks one question at a time: dots and "2 of 3", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.
 - **`question-option-row`** — One answer to a question as a full-width row: 48px, a hairline round it, an unread-blue tint and accent hairline on hover and when picked, and its number key on the web.
-- **`record-card`** — A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.
 - **`record-changes`** — The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.
 - **`request-card`** — Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.
 - **`resource-pill`** — The person's own thing in an answer — its type icon and real title as an inline chip — never a numbered source.
@@ -409,7 +398,6 @@ starts with `icon-` is a component and never an icon.
 
 ## forms
 
-- **`activity-type-chips`** — The type chips at the top of Log activity: the workspace's activity types in its order, an icon and a name each, one chosen and filled. Wraps; scrolls sideways on a phone width. ACTIVITY_TYPE_ICONS maps the seed keys to their icons.
 - **`address-input`** — One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.
 - **`avatar-picker`** — A person's avatar that opens a dialog to upload, change or remove their photo — the file is staged in a 128px drop circle and saved only on Update.
 - **`destination-picker`** — Choose where something goes — spaces, their folders, recents, search, refusals with a reason.
@@ -424,7 +412,6 @@ starts with `icon-` is a component and never an icon.
 
 ## action
 
-- **`new-button`** — The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.
 - **`round-action`** — One of the few things a person does most with a record: an icon on a round ground with its word under it, a button or a link.
 
 ## ai

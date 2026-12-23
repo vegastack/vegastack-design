@@ -1,4 +1,4 @@
-// @vegastack context-menu@0.192.0 sha256-deEDzoSgzG6OKbwDcF7pODJ0pquWMf8RhASMDXeVBP4=
+// @vegastack context-menu@0.192.0 sha256-ad0wJRxAZ/GxHgm6tGVJ7nk8laX2t3DBOJm8++0nG6Q=
 
 "use client";
 
@@ -231,19 +231,30 @@ function ContextMenuRadioGroup({
   );
 }
 
+/**
+ * `ContextMenuRadioItem` — one value of a group. Choosing it closes the menu, by mouse or key. In a menu with
+ * several settings a person sets one after another, give each `closeOnClick={false}`.
+ *
+ * @example
+ * <ContextMenuRadioItem value="edit">Can edit</ContextMenuRadioItem>
+ */
 function ContextMenuRadioItem({
   className,
   children,
   inset,
+  closeOnClick = true,
   ...props
 }: ContextMenuPrimitive.RadioItem.Props & {
   inset?: boolean;
+  /** Whether choosing it closes the menu. @default true */
+  closeOnClick?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
   return (
     <ItemDescriptionContext.Provider value={description.register}>
       <ContextMenuPrimitive.RadioItem
         data-slot="context-menu-radio-item"
+        closeOnClick={closeOnClick}
         aria-describedby={description.id || undefined}
         data-inset={inset}
         className={cn(

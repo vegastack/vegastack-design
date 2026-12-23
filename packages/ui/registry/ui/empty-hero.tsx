@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.192.0 sha256-vvBhdw5tvl1v8jBlmlNa6Lbe6KYh+DrniOdPshLh9wQ=
+// @vegastack empty-hero@0.192.0 sha256-EcORWFkEVcKcbsnI9EL6iLdvN+NwEa6FiQRzHwmd7EM=
 
 "use client";
 
@@ -255,7 +255,7 @@ export interface EmptyHeroProps extends Omit<
    */
   mark?: EmptyHeroMarkName | React.ReactNode;
   /**
-   * The one primary action — usually the page's `NewButton`.
+   * The one primary action — usually the page's create button.
    * @default undefined
    */
   action?: React.ReactNode;
@@ -328,7 +328,7 @@ function FirstViewMark({
  *   mark="tasks"
  *   title="No tasks yet"
  *   description="Tasks you create or that agents hand you land here."
- *   action={<NewButton thing="task" onClick={createTask} />}
+ *   action={<Button onClick={createTask}>New task</Button>}
  *   starters={[{ id: "week", label: "Plan my week", onSelect: () => ask("Plan my week") }]}
  * />
  */

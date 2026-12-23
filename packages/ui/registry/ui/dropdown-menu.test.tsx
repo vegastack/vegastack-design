@@ -136,19 +136,49 @@ test("a radio group selects exactly one value (Radio Group)", async () => {
   await expect.element(top).toHaveAttribute("aria-checked", "false");
 
   await userEvent.click(top);
-  // Base UI does NOT close the menu when a radio (or checkbox) item is activated — `closeOnClick`
-  // is false for those parts, so several can be set in one visit. Pin that, then read the group
-  // in place.
-  //
-  // This test used to click the trigger again "to reopen". The menu was never closed, so that
-  // click CLOSED it; the two assertions below then passed only while the popup was still on
-  // screen playing its exit animation, and once it unmounted they retried for the full locator
-  // timeout — a 15s failure on a loaded CI runner, and a false pass everywhere else.
-  await expect
-    .element(screen.getByRole("button", { name: "Open" }))
-    .toHaveAttribute("aria-expanded", "true");
+  // One value, chosen: the menu closes (Base UI's own default keeps it open) and hands focus back.
+  await expect.poll(() => slot("content")).toBeNull();
+  const trigger = screen.getByRole("button", { name: "Open" });
+  await expect.poll(() => document.activeElement).toBe(trigger.element());
+  await userEvent.click(trigger);
   await expect.element(top).toHaveAttribute("aria-checked", "true");
   await expect.element(bottom).toHaveAttribute("aria-checked", "false");
+});
+
+test("closeOnClick={false} keeps the menu open for the next setting; a checkbox row stays open by itself", async () => {
+  function Settings() {
+    const [speed, setSpeed] = React.useState("1");
+    const [captions, setCaptions] = React.useState(false);
+    return (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Settings</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value={speed} onValueChange={setSpeed}>
+            <DropdownMenuRadioItem value="1" closeOnClick={false}>
+              Normal
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="2" closeOnClick={false}>
+              Double
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuCheckboxItem
+            checked={captions}
+            onCheckedChange={setCaptions}
+          >
+            Captions
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+  const screen = await render(<Settings />);
+  const double = screen.getByRole("menuitemradio", { name: "Double" });
+  await userEvent.click(double);
+  await expect.element(double).toHaveAttribute("aria-checked", "true");
+  const captions = screen.getByRole("menuitemcheckbox", { name: "Captions" });
+  await userEvent.click(captions);
+  await expect.element(captions).toHaveAttribute("aria-checked", "true");
+  expect(slot("content")!.hasAttribute("data-open")).toBe(true);
 });
 
 // ── D3 (Regent #138, DS-10): a disabled row keeps focus and carries its reason ────────────────

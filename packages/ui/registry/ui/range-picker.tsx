@@ -1,4 +1,4 @@
-// @vegastack range-picker@0.192.0 sha256-OFCokNHyXXKISI2y8Q/+nvmgLLAU/JQB6bN2wP4a9yY=
+// @vegastack range-picker@0.192.0 sha256-24WAuISNeSs0Andlq7wRrZc7bU3IFoYe030QcJWqthI=
 
 "use client";
 
@@ -206,14 +206,13 @@ export function RangePicker({
         <DropdownMenuContent align="start" className="min-w-48">
           <DropdownMenuRadioGroup value={value.preset} onValueChange={choose}>
             {ANALYTICS_RANGE_PRESETS.map((p) => (
-              <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick>
+              <DropdownMenuRadioItem key={p.id} value={p.id}>
                 {p.label}
               </DropdownMenuRadioItem>
             ))}
             <DropdownMenuSeparator />
             <DropdownMenuRadioItem
               value="custom"
-              closeOnClick
               // Already a custom range: choosing it again reopens the calendar.
               onClick={() => {
                 calendarNext.current = true;
@@ -277,12 +276,10 @@ export function RangePicker({
                 onValueChange({ ...value, compare: v === "previous" })
               }
             >
-              <DropdownMenuRadioItem value="previous" closeOnClick>
+              <DropdownMenuRadioItem value="previous">
                 {compareLabel(value)}
               </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="off" closeOnClick>
-                Off
-              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="off">Off</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>

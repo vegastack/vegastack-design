@@ -25,11 +25,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
-import {
-  BlockHeader,
-  BlockHeaderButton,
-  BlockHeaderOpen,
-} from "@/components/ui/block-header";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { StageDot } from "@/components/ui/stage-dot";
@@ -904,18 +900,14 @@ export function dataGridEmbedded(): ReactNode {
           )
         }
         toolbar={
-          <BlockHeader
-            icon={<Table2 />}
+          <SectionHeader
             title="Sample requests"
-            open={<BlockHeaderOpen href="#sample-requests" />}
-          >
-            <BlockHeaderButton>
-              Grid <ChevronDown />
-            </BlockHeaderButton>
-            <BlockHeaderButton>
-              <ListFilter /> Filter
-            </BlockHeaderButton>
-          </BlockHeader>
+            action={
+              <Button variant="ghost" size="sm">
+                <ListFilter /> Filter
+              </Button>
+            }
+          />
         }
         footer={{
           onNewRow: () =>

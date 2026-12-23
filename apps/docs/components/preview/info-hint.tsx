@@ -73,7 +73,7 @@ export function infoHintDialog(): ReactNode {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent initialFocus={nameRef}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-1">
+            <DialogTitle>
               New space
               <InfoHint label="About spaces">
                 A space groups the people and records that work together.

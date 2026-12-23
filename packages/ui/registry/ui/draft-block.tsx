@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.192.0 sha256-fDOTT3XBBF9h9K9XazAIFDUyif6mJGJnL/e6ak+Vs48=
+// @vegastack draft-block@0.192.0 sha256-Wo+A/E6s9m5bgrLY+Mar/rSJqnXyzFk20GgLwNBqk3E=
 
 "use client";
 
@@ -275,6 +275,10 @@ interface DraftSendProps extends DraftBlockCommon {
   error?: React.ReactNode;
   /** Save as draft's words (the request's own, e.g. "Keep as a draft here"). @default "Save as draft" */
   saveLabel?: string;
+  /** The main button's word ("Schedule" for a draft that goes later). @default "Send" */
+  sendLabel?: string;
+  /** What a screen reader hears on that button while it is on its way. @default "Sending" */
+  sendingLabel?: string;
 }
 
 /** Props accepted by `DraftBlock`: one shape per `kind`. */
@@ -953,6 +957,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     pending,
     error,
     saveLabel = "Save as draft",
+    sendLabel = "Send",
+    sendingLabel = "Sending",
     connectionKey,
     madeBy,
     className,
@@ -1135,6 +1141,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
                 variant="ghost"
                 disabled={off || left.length > 0}
                 sending={sending}
+                label={sendLabel}
+                sendingLabel={sendingLabel}
                 onClick={press("send", onSend)}
               />
             ) : null}
@@ -1349,6 +1357,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
         >
           {actions.includes("send") ? (
             <SendButton
+              label={sendLabel}
+              sendingLabel={sendingLabel}
               disabled={off || left.length > 0}
               sending={sending}
               onClick={press("send", onSend)}
@@ -1415,11 +1425,15 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
  */
 function SendButton({
   sending,
+  label,
+  sendingLabel,
   disabled,
   onClick,
   variant,
 }: {
   sending: boolean;
+  label: string;
+  sendingLabel: string;
   disabled: boolean;
   onClick: () => void;
   variant?: "ghost";
@@ -1446,11 +1460,13 @@ function SendButton({
           >
             <TextSpinner label="" className="text-current" />
           </span>
-          <span className="opacity-0">Send</span>
-          <span className="sr-only">Sending</span>
+          <span aria-hidden="true" className="opacity-0">
+            {label}
+          </span>
+          <span className="sr-only">{sendingLabel}</span>
         </>
       ) : (
-        "Send"
+        label
       )}
     </Button>
   );

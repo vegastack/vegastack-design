@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { beforeEach, expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   MediaPlayerControls,
   clampTime,
@@ -783,6 +784,44 @@ test("control chrome portals to <body> when nothing is fullscreen (OVL-14)", asy
   expect(tip.textContent).toContain("Fullscreen (F)");
   expect(frame.contains(tip)).toBe(false);
   expect(document.body.contains(tip)).toBe(true);
+});
+
+test("the folded More menu holds several settings: it stays open on a choice, where the speed button's menu closes", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const at = (width: number) => (
+    <div style={{ width, height: 220, position: "relative" }}>
+      <Host
+        mediaRef={mediaRef}
+        variant="overlay"
+        qualityOptions={["720p", "1080p"]}
+        onCaptionsToggle={() => {}}
+        onFullscreenToggle={() => {}}
+        onPictureInPictureToggle={() => {}}
+      />
+    </div>
+  );
+  const pick = async (name: string) =>
+    userEvent.click(page.getByRole("menuitemradio", { name }));
+  const screen = await render(at(190));
+  await withDuration(mediaRef, 100);
+  await userEvent.click(page.getByRole("button", { name: /^More / }));
+  await userEvent.click(page.getByRole("menuitem", { name: /Quality/ }));
+  await pick("1080p");
+  await userEvent.click(page.getByRole("menuitem", { name: /Playback speed/ }));
+  await pick("1.5×");
+  expect(mediaRef.current!.playbackRate).toBe(1.5);
+  expect(document.querySelectorAll("[role=menu][data-open]").length).toBe(2);
+  await screen.unmount();
+
+  await render(at(900));
+  await withDuration(mediaRef, 100);
+  await userEvent.click(page.getByRole("button", { name: /^Playback speed/ }));
+  await pick("1.5×");
+  await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
 });
 
 test("a remount of the controls keeps the speed the viewer picked", async () => {

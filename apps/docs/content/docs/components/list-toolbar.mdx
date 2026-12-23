@@ -74,7 +74,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 ```
 
 Every list, table and settings table gets the same rows under its title. **Scope tabs** (`tabs`:
-`Tabs`, `ScopeTabs` or a table's `ViewTabs`) get their own row first, and fold into a dropdown on
+`Tabs`, or `ScopeTabs`, a table's saved views among them) get their own row first, and fold into a dropdown on
 their own when they do not fit. Then the **toolbar row**: the search at the start (left), and at the
 end, in this order, a state button (`state`, a table's "Save view"), the edit group (`edit`,
 undo/redo, then a divider) and the tool cluster — **Filter · Sort · Layout · Display · ⋯**. Display
@@ -159,7 +159,7 @@ icon; so does leaving it empty. Its name is the field's, `aria-label` or the pla
 
 ### A table with saved views
 
-`ViewTabs` in the row above with a dot on a changed view, "Save view" as the `state` button,
+`ScopeTabs` in the row above with a dot on a changed view, "Save view" as the `state` button,
 undo/redo as the `edit` group, the same full search as every list, a multi-key `SortBuilder`
 showing its key count, and Fields in Display.
 

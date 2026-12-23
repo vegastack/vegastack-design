@@ -221,7 +221,8 @@ Width is the `size` prop on `DialogContent` (OVL-16). At `size="default"` the ca
 - The popup portals to `<body>`, so `DialogPortal` re-applies the enclosing theme scope on a
   `display: contents` host inside the portal (OVL-13) — a scoped or dark surface survives the jump.
 - The corner close button is an icon-only `Button` carrying a `sr-only` label, "Close" unless
-  `closeLabel` names it.
+  `closeLabel` names it. `closeDisabled` holds it while a save runs: it reads as unavailable and keeps
+  the focus; Escape and a press outside stay yours, in `onOpenChange`.
 
 <StatesTested name="dialog" />
 
@@ -273,6 +274,8 @@ Upstream's file plus `packages/ui/upstream/patches/dialog.patch`. Every hunk:
   becomes a flex column capped at `max-h-[calc(100%-2rem)]`, and a dialog without one is
   untouched. `closeLabel` renames the corner close control and the footer's opt-in close.
 - **VOI-1** — both built-in close strings are the overridable `closeLabel`, default "Close".
+- **LAY-17** — `DialogHeader` wears `title-hint`: an info mark in or beside the title follows its last
+  word when it wraps. 23-12-2026.
 - **LAY-17** — `DialogContent` takes `grid-cols-1` (one `minmax(0, 1fr)` column) in place of the
   grid's implicit `auto` column, so a no-wrap child cannot widen the popup, and `wrap-break-word`, so
   a long unbroken word breaks inside it. While the corner × renders, the popup gives `DialogHeader`

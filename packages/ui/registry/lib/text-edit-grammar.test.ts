@@ -5,6 +5,7 @@ import {
   highlightMarkdown,
   highlightText,
   readHighlight,
+  mapMentionLinks,
   MENTION_LINK_SOURCE,
   MENTION_LINK_SQL,
   codeFenceInfo,
@@ -433,6 +434,48 @@ test("the mention tokenizer: a restricted mention yields its kind's words and it
     restricted: true,
   });
   expect(read[7]).toMatchObject({ label: "Restricted task", restricted: true });
+});
+
+test("plain-text readers: a restricted link never shows its stored name, however its label is written", () => {
+  const target = "(mention://page/restricted:p9)";
+  const restricted = {
+    kind: "page",
+    id: "restricted:p9",
+    label: "Restricted item",
+    restricted: true,
+  };
+  for (const label of [
+    "[@Board [secret] plan]",
+    "[Board plan]",
+    "[[Board]]",
+    "[@Board `x` plan]",
+    "[@Board `]` plan]",
+    "[Board [@Ann](mention://user/u1)]",
+    String.raw`[Board \] plan]`,
+  ]) {
+    const line = `See ${label}${target} now`;
+    expect(mentionParts(line)).toEqual(["See ", restricted, " now"]);
+    expect(mentionLabels(line)).toBe("See Restricted item now");
+    expect(typedFirstLine(line)).toBe("See Restricted item now");
+    expect(mapMentionLinks(line)).toBe(`See [@Restricted item]${target} now`);
+  }
+  expect(mentionLabels(`[Board](<mention://page/restricted:p9> "Board")`)).toBe(
+    "Restricted item",
+  );
+  // Text that only looks like one, and links the reader may open, stay as written.
+  for (const text of [
+    `\`[Board]${target}\``,
+    String.raw`\[Board]${target}`,
+    `Board]${target}`,
+    `[one\n\ntwo]${target}`,
+    "[Plan](mention://page/p1) [x](https://a.example)",
+  ])
+    expect(mentionLabels(text)).toBe(text);
+  expect(
+    mentionLabels(
+      `[a [b](https://a.example) [@Ann](mention://user/u1) [Board]${target}`,
+    ),
+  ).toBe("[a [b](https://a.example) Ann Restricted item");
 });
 
 test("mentionLabels: every mention link reads as its label; other text is untouched", () => {

@@ -1,4 +1,4 @@
-// @vegastack empty@0.192.0 sha256-1528FUCvFIRObfcCJXZc48yTadJ85suIdjmWGmXRUeU=
+// @vegastack empty@0.192.0 sha256-k28YWVc/pToi37L2bjN/aAnAWlLmZ+j4FXGzj7A0KsI=
 
 "use client";
 
@@ -125,6 +125,10 @@ function Empty({
         className={cn(
           "flex w-full min-w-0 flex-col text-balance",
           tier !== "inline" && "items-center justify-center text-center",
+          // Composed from the parts: the same distances as the one-part empty.
+          "[&>[data-slot=empty-header]]:gap-1.5 [&>*+[data-slot=empty-content]]:mt-5",
+          tier === "inline" &&
+            "[&>[data-slot=empty-content]]:items-start [&>[data-slot=empty-header]]:items-start",
           t.root,
           className,
         )}
@@ -164,10 +168,7 @@ function Empty({
           </p>
         ) : null}
         {action ? (
-          <div
-            data-slot="empty-content"
-            className={tier === "inline" ? "mt-2" : "mt-5"}
-          >
+          <div data-slot="empty-content" className="mt-5">
             {action}
           </div>
         ) : null}
@@ -180,12 +181,12 @@ function Empty({
       data-slot="empty"
       data-size={size}
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-card border-dashed p-6 text-center text-balance",
+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-card border-dashed p-6 text-center text-balance",
         // An empty state always shows an icon: the default one stands down when the
         // composition brings its own `EmptyMedia`.
         "has-[[data-slot=empty-icon]:not([data-default])]:[&>[data-default]]:hidden",
         // The compact size for a small inline empty — "No tasks yet" inside a card.
-        "data-[size=sm]:gap-2 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
+        "data-[size=sm]:gap-3 data-[size=sm]:rounded-block data-[size=sm]:p-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-0 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]]:size-10 data-[size=sm]:[&_[data-slot=empty-icon][data-variant=icon]_svg]:size-5",
         className,
       )}
       {...props}
@@ -202,14 +203,14 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-header"
-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
+      className={cn("flex max-w-sm flex-col items-center gap-1.5", className)}
       {...props}
     />
   );
 }
 
 const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "mb-3.5 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

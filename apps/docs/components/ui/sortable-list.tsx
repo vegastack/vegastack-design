@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.192.0 sha256-6gA8VazYP65nHjGSj5gfrOm1d0haS51/+dUzZw1a9eM=
+// @vegastack sortable-list@0.192.0 sha256-uChrN0FKfKeRYgdHCVcUXNQ8GYkpn+vuCgarX6qxYFQ=
 
 "use client";
 
@@ -213,11 +213,18 @@ export interface SortableListProps<
    */
   tile?: "outline" | "bare";
   /**
-   * Disable all reordering (rows render without handles, remove buttons or menus;
-   * `renderActions` still renders).
+   * The list can't be edited: rows render without handles, remove buttons or menus
+   * (`renderActions` still renders). To stop only the reordering, use `orderLocked`.
    * @default false
    */
   disabled?: boolean;
+  /**
+   * The order can't change for now, and nothing else does: no handle, no drag and no Move up or
+   * Move down, while each row keeps its × and its own `getItemActions`. For a list that shows a
+   * slice of its order, as while a search is typed.
+   * @default false
+   */
+  orderLocked?: boolean;
   /**
    * With `layout="settings"`, the card's last row: a `SettingsRow` that adds an item. Otherwise a
    * trailing row under the list (`layout="list"` only) laid on the rows' own grid: its content
@@ -263,7 +270,7 @@ export interface SortableListProps<
    * what you drag, with a mouse, a pen or a long-press (a press on a control inside it stays the control's). **Move up** and **Move down**
    * join the row's ⋯ menu, which is the keyboard's way to move it; a host that draws its own menu
    * through `renderActions` takes them from its second argument. A row that can't move (locked, the
-   * list's only row, or a `disabled` list) doesn't drag and offers no moves.
+   * list's only row, or a `disabled` or `orderLocked` list) doesn't drag and offers no moves.
    * @default "always"
    */
   handle?: "always" | "fine" | "auto" | "row";
@@ -382,6 +389,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   minTileWidth,
   tile = "outline",
   disabled = false,
+  orderLocked = false,
   footer,
   header,
   flush = false,
@@ -407,7 +415,8 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   // row drags: a row without a grip would drag by its whole self, its text fields included.
   const movableCount = items.filter((item) => item.disabled !== true).length;
   const noHandles = handle === "auto" && movableCount < 2;
-  const still = disabled || noHandles || (wholeRow && items.length < 2);
+  const still =
+    disabled || orderLocked || noHandles || (wholeRow && items.length < 2);
   // A finger drives the long-press path below; the native drag stays off until a mouse or pen
   // presses again, so a long-press never starts both engines.
   const [touchInput, setTouchInput] = React.useState(false);
@@ -509,7 +518,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
     [containerProps.ref],
   );
 
-  const handleColumn = !wholeRow && !disabled && !noHandles;
+  const handleColumn = !wholeRow && !disabled && !orderLocked && !noHandles;
   /** The row's ⋯ holds the moves alone: `handle="row"` with no actions of the host's. */
   const ownMoveMenu = wholeRow && !still && !renderActions;
   /** `handle="row"`: the row's Move up and Move down; none where it can't move. */

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.192.0 sha256-nz4kWldARWeCV8f6TRc4fPjPeWRowoGEBFuwJg+KWB4=
+// @vegastack media-player-controls@0.192.0 sha256-4SqAdOP8xOmql4UYz0XgCKL9wo5yWQoUSotu2bFlanU=
 
 "use client";
 
@@ -3160,7 +3160,8 @@ export function MediaPlayerControls({
     !!onPictureInPictureToggle,
     displayChapters?.length,
   ]);
-  // The folded controls (`shed`), in one menu: what folded at each step, in the row's order.
+  // The folded controls (`shed`), in one menu: what folded at each step, in the row's order. It
+  // stays open on a choice: a person sets the speed, the quality and the captions in one visit.
   const folded = {
     chapters: shed >= 2 && !!displayChapters?.length,
     captions: shed >= 1 && !!onCaptionsToggle,
@@ -3209,7 +3210,11 @@ export function MediaPlayerControls({
                   onValueChange={seekToChapter}
                 >
                   {displayChapters.map((chapter, index) => (
-                    <DropdownMenuRadioItem key={index} value={String(index)}>
+                    <DropdownMenuRadioItem
+                      key={index}
+                      value={String(index)}
+                      closeOnClick={false}
+                    >
                       <span className="min-w-0 flex-1 truncate">
                         {chapter.title}
                       </span>
@@ -3247,7 +3252,11 @@ export function MediaPlayerControls({
                   onValueChange={setPlaybackRateValue}
                 >
                   {rates.map((rate) => (
-                    <DropdownMenuRadioItem key={rate} value={String(rate)}>
+                    <DropdownMenuRadioItem
+                      key={rate}
+                      value={String(rate)}
+                      closeOnClick={false}
+                    >
                       {rate === 1 ? "Normal" : formatPlaybackRate(rate)}
                     </DropdownMenuRadioItem>
                   ))}
@@ -3272,7 +3281,11 @@ export function MediaPlayerControls({
                   onValueChange={setQualityValue}
                 >
                   {qualities.map((option) => (
-                    <DropdownMenuRadioItem key={option} value={option}>
+                    <DropdownMenuRadioItem
+                      key={option}
+                      value={option}
+                      closeOnClick={false}
+                    >
                       {option}
                     </DropdownMenuRadioItem>
                   ))}

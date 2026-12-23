@@ -157,7 +157,9 @@ column at the inline end, so the two never compete.
 ### Radio Group
 
 `DropdownMenuRadioGroup` owns the value; each `DropdownMenuRadioItem` is a
-`role="menuitemradio"`, and selecting one clears the rest.
+`role="menuitemradio"`, and selecting one clears the rest. Choosing a row closes the menu. In a menu
+that holds several settings a person sets one after another (a speed and a quality), give those rows
+`closeOnClick={false}`. Checkbox rows stay open by default.
 
 <ComponentPreview
   name="dropdownMenuRadioGroup"

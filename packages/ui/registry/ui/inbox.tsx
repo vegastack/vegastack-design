@@ -1,4 +1,4 @@
-// @vegastack inbox@0.192.0 sha256-9hBWDB0/EiSsi0knMfD7E6fE7lODzYFVog16Xd01tVI=
+// @vegastack inbox@0.192.0 sha256-DlnXCFGVjxO48Y6frGgqEulSMddBYK4j1dlh8i8mVhE=
 
 "use client";
 
@@ -2176,37 +2176,6 @@ export function InboxDetailEmpty({
 }
 
 /* ----------------------------------------------------------------- states */
-
-/** Props for {@link InboxEmpty}. */
-export interface InboxEmptyProps {
-  /** @default "Nothing needs you right now." */
-  title?: React.ReactNode;
-  /** @default undefined */
-  description?: React.ReactNode;
-}
-
-/**
- * The Inbox's empty state: the one `Empty` at `page` with the inbox sketch.
- *
- * @deprecated Use `<Empty tier="page" art="sketch-inbox" title="Nothing needs you right now." />`.
- * Retired in R2.
- * @example
- * <InboxEmpty description="New asks land here as they come in." />
- */
-export function InboxEmpty({
-  title = "Nothing needs you right now.",
-  description,
-}: InboxEmptyProps) {
-  return (
-    <Empty
-      tier="page"
-      art="sketch-inbox"
-      data-slot="inbox-empty"
-      title={title}
-      description={description}
-    />
-  );
-}
 
 /** Props for {@link InboxSkeleton}. */
 export interface InboxSkeletonProps {

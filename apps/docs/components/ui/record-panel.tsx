@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.192.0 sha256-CN21v/x9gTxFu8IRcr6KCdtsg/z1Je9rSPaF3IIQMfw=
+// @vegastack record-layout@0.192.0 sha256-UxeGx+gfVqZJ9KAl05gTqqDQmniDMEBw2QBJHUyujNY=
 
 "use client";
 
@@ -1159,7 +1159,7 @@ export function RecordPanelEmpty({
  * Each slot is one prop, each optional, and the order is the part's, never the page's: a page
  * names what it has and cannot pass a free-form cluster or reorder it. Every control is ghost and
  * 28px — `PageShareButton`, `PageWatchToggle` and `PageFavoriteToggle` are the bar's own shapes,
- * the members slot takes one `MembersStack`, the menu one `RecordMenu`/⋯ trigger (only with two or
+ * the members slot takes one `MembersStack`, the menu one ⋯ trigger (only with two or
  * more actions, P3), and the panel slot one `RecordPanelToggle`. On a phone the panel toggle stays
  * in the bar and opens the record's Details sheet.
  * ----------------------------------------------------------------------------------------------*/
@@ -1195,7 +1195,7 @@ export interface PageActionsProps {
  *     share={<PageShareButton onClick={openShare} />}
  *     watch={<PageWatchToggle pressed={watching} onPressedChange={setWatching} />}
  *     favorite={<PageFavoriteToggle pressed={starred} onPressedChange={setStarred} />}
- *     menu={<RecordMenu … />}
+ *     menu={<DropdownMenu>…</DropdownMenu>}
  *     panelToggle={<RecordPanelToggle />}
  *   />
  * </ShellTopBar>

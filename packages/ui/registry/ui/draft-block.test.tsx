@@ -46,6 +46,35 @@ test("while it sends the block is busy and its buttons hold; a failure says why 
   await expect
     .element(screen.getByRole("alert"))
     .toHaveTextContent("Slack didn't answer.");
+  // Its name is what it is doing: the word that holds its width is not read out as well.
+  await expect.element(send).toHaveAccessibleName("Sending");
+});
+
+test("a scheduled draft's button says Schedule, open or kept, and its own words on the way", async () => {
+  const draft = (state: "editing" | "kept" | "sending") => (
+    <DraftBlock
+      kind="slack"
+      value={value}
+      onChange={noop}
+      destinations={[{ value: "sales", label: "#sales" }]}
+      state={state}
+      onSend={noop}
+      onSaveDraft={noop}
+      onDiscard={noop}
+      sendLabel="Schedule"
+      sendingLabel="Scheduling"
+    />
+  );
+  const screen = await render(draft("editing"));
+  const button = () =>
+    expect.element(
+      screen.container.querySelector<HTMLElement>('[data-action="send"]')!,
+    );
+  await button().toHaveAccessibleName("Schedule");
+  await screen.rerender(draft("kept"));
+  await button().toHaveAccessibleName("Schedule");
+  await screen.rerender(draft("sending"));
+  await button().toHaveAccessibleName("Scheduling");
 });
 
 test("a draft kept here can't be sent while offline or while another action is on its way", async () => {

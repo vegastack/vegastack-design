@@ -3,7 +3,7 @@ import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { describe, expect, onTestFinished, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   FileViewer,
   parseCsv,
@@ -24,6 +24,15 @@ const mammoth = vi.hoisted(() => ({
   })),
 }));
 vi.mock("mammoth", () => ({ ...mammoth, default: mammoth }));
+
+// Present asks for a real full screen, which belongs to the browser's window: left on, the next test
+// file can't size its page. Here it only has to be asked for.
+beforeEach(() => {
+  const ask = vi
+    .spyOn(Element.prototype, "requestFullscreen")
+    .mockResolvedValue();
+  onTestFinished(() => ask.mockRestore());
+});
 
 const PIXEL =
   "data:image/svg+xml;utf8," +

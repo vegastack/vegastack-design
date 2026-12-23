@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 964,
-    "components": 351,
+    "totalRegistryItems": 951,
+    "components": 338,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -21,14 +21,14 @@
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 27,
-    "Forms/editing": 69,
+    "Core controls": 26,
+    "Forms/editing": 68,
     "Navigation/layout": 30,
-    "Overlays": 31,
-    "Data display": 104,
+    "Overlays": 29,
+    "Data display": 99,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 64,
+    "AI/chat": 60,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -58,7 +58,6 @@
       "toggle",
       "toggle-group",
       "stage-dot",
-      "new-button",
       "strength-bars",
       "workflow-icon",
       "reference-chip"
@@ -104,7 +103,6 @@
       "recurrence-picker",
       "suggestion-chip",
       "status-group-editor",
-      "activity-type-chips",
       "phone-input",
       "email-input",
       "domain-input",
@@ -174,7 +172,6 @@
       "command-search",
       "confirm-dialog",
       "context-menu",
-      "create-sheet",
       "dialog",
       "drawer",
       "dropdown-menu",
@@ -189,7 +186,6 @@
       "place-icon-picker",
       "popover",
       "provider",
-      "record-menu",
       "responsive-dialog",
       "selection-bar",
       "share-dialog",
@@ -218,7 +214,6 @@
       "load-more",
       "media-card",
       "meta-line",
-      "entry-list",
       "value-change",
       "members-stack",
       "person-hover-card",
@@ -239,14 +234,12 @@
       "thumbnail",
       "cover",
       "version-list",
-      "view-tabs",
       "icon-glyph",
       "mermaid-block",
       "qr-code",
       "brand-logo",
       "member-list",
       "record-header",
-      "block-header",
       "recent-strip",
       "version-compare",
       "list-toolbar",
@@ -268,7 +261,6 @@
       "contact-value",
       "country-flag",
       "source-mark",
-      "activity-filters",
       "confirm-row",
       "contact-menu",
       "preview-card",
@@ -277,7 +269,6 @@
       "empty-hero",
       "feature-intro",
       "vegastack-mark",
-      "overview-grid",
       "section-header",
       "record-overview",
       "template-card",
@@ -337,7 +328,6 @@
     ],
     "AI/chat": [
       "agent-activity",
-      "agent-directory-card",
       "agent-edit-banner",
       "agent-face",
       "agent-panel",
@@ -363,9 +353,7 @@
       "made-card",
       "marker",
       "media-group",
-      "memory-group",
       "message",
-      "message-media",
       "message-parts",
       "message-scroller",
       "model-effort-menu",
@@ -376,7 +364,6 @@
       "agent-card",
       "questionnaire",
       "record-brief",
-      "record-card",
       "record-changes",
       "request-card",
       "resource-pill",
@@ -2448,199 +2435,6 @@
       }
     },
     {
-      "name": "agent-directory-card",
-      "phone": "n/a",
-      "copy": {
-        "draft": "Draft",
-        "paused": "Paused",
-        "newThread": "New thread"
-      },
-      "registryType": "registry:ui",
-      "title": "Agent Directory Card",
-      "summary": "One agent in the directory: its name the card's one link, status and verified mark, where it lives, its job, example asks, apps, maintainers and Chat; a grid card or a list row.",
-      "status": "stable",
-      "since": "0.121.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/agent-directory-card.tsx"],
-      "publicSymbols": [
-        {
-          "name": "AgentDirectoryCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-directory-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentDirectoryCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-directory-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentDirectoryCardSkeleton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-directory-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentDirectoryCardSkeletonProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-directory-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentDirectoryStatus",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/agent-directory-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "layout",
-            "values": ["grid", "row"]
-          },
-          {
-            "name": "status",
-            "values": ["draft", "live", "paused"]
-          }
-        ],
-        "rationale": "A card in a grid, a row in a list; draft and paused carry a badge, paused mutes."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Fills its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "live",
-            "draft",
-            "paused",
-            "verified",
-            "changed-since",
-            "examples",
-            "no-examples",
-            "skeleton"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-directory-card.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": [
-            "one-link",
-            "separate-chat-target",
-            "named-verified-mark",
-            "apps-label"
-          ],
-          "evidence": "packages/ui/registry/ui/agent-directory-card.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["grid", "row", "paused", "skeleton"],
-          "evidence": "packages/ui/registry/ui/agent-directory-card.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "The name and place truncate, the job clamps to two lines, examples truncate to one; the row hides apps and maintainers on a phone."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/agent-directory-card",
-      "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/button",
-        "@vegastack/card",
-        "@vegastack/skeleton",
-        "@vegastack/tooltip",
-        "@vegastack/agent-activity"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "agent-directory-card",
-      "dataAttributes": {
-        "AgentDirectoryCard": {
-          "attributes": [
-            {
-              "name": "data-layout",
-              "values": ["grid", "row"]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "agent-directory-card",
-                "agent-directory-card-activity",
-                "agent-directory-card-avatar",
-                "agent-directory-card-examples",
-                "agent-directory-card-job",
-                "agent-directory-card-place"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentDirectoryCardSkeleton": {
-          "attributes": [
-            {
-              "name": "data-layout",
-              "values": ["grid", "row"]
-            },
-            {
-              "name": "data-slot",
-              "values": ["agent-directory-card-skeleton"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "agent-edit-banner",
       "phone": "n/a",
       "copy": {
@@ -4214,6 +4008,51 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "AlertDialogGrabber",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "alertDialogSheet",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AlertDialogBody",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AlertDialogViewport",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "questionFocus",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -4267,7 +4106,8 @@
       "docsSlug": "/docs/components/alert-dialog",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -4276,9 +4116,14 @@
       ],
       "invariants": [
         "The action button never closes the alert dialog; Cancel and Escape close it",
-        "An open alert dialog makes the background inert and restores it on close"
+        "An open alert dialog makes the background inert and restores it on close",
+        "Title and buttons stay in view and only what is between them scrolls, read to its end by keyboard; where that leaves it under 5rem the whole question scrolls, so every word and both buttons can be reached at any size",
+        "On a phone the question sits on the keyboard"
       ],
-      "testFiles": ["packages/ui/registry/ui/alert-dialog.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/alert-dialog.test.tsx",
+        "packages/ui/registry/ui/question-layout.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -4325,6 +4170,24 @@
           ],
           "cssVariables": []
         },
+        "AlertDialogViewport": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-viewport"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AlertDialogGrabber": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-grabber"]
+            }
+          ],
+          "cssVariables": []
+        },
         "AlertDialogContent": {
           "attributes": [
             {
@@ -4343,6 +4206,15 @@
             {
               "name": "data-slot",
               "values": ["alert-dialog-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AlertDialogBody": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-body"]
             }
           ],
           "cssVariables": []
@@ -6352,187 +6224,6 @@
       },
       "previewModule": "badge",
       "dataAttributes": {}
-    },
-    {
-      "name": "block-header",
-      "phone": "n/a",
-      "copy": {
-        "menuLabel": "Block actions",
-        "open": "Open"
-      },
-      "registryType": "registry:ui",
-      "title": "Block Header",
-      "summary": "A live block's header row in a page — icon · title · controls (View ▾, Filter) · ⋯ · ↗ Open — with an empty state that hosts the source picker (\"Pick a table…\").",
-      "status": "stable",
-      "since": "0.25.89",
-      "family": "display",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/block-header.tsx"],
-      "publicSymbols": [
-        {
-          "name": "BlockHeader",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "Source forwards the ref to this JSX/Base UI render target."
-          }
-        },
-        {
-          "name": "BlockHeaderProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "BlockHeaderButton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "button",
-            "rationale": "Source forwards the ref to this JSX/Base UI render target."
-          }
-        },
-        {
-          "name": "BlockHeaderButtonProps",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "BlockHeaderOpen",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "button",
-            "rationale": "Source forwards the ref to this JSX/Base UI render target."
-          }
-        },
-        {
-          "name": "BlockHeaderOpenProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/block-header.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "state",
-            "values": ["ready", "empty"]
-          }
-        ],
-        "rationale": "A block with a source shows its title and controls; one without shows its picker in their place."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One 40px row; controls are small ghost buttons."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": ["default", "empty", "menu-open", "narrow"],
-          "evidence": "packages/ui/registry/ui/block-header.tsx + packages/ui/registry/ui/block-header.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["labeled", "keyboard"],
-          "evidence": "packages/ui/registry/ui/block-header.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "hover", "focus", "open", "empty"],
-          "evidence": "packages/ui/registry/ui/block-header.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "text-truncation-and-flex-shrink",
-          "responsive-or-container-layout"
-        ],
-        "rationale": "The title truncates; the controls wrap under it on a narrow block and the Open label folds to its icon below 20rem of the block's width."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; the menu's transitions are DropdownMenu's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/block-header",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/link-provider"
-      ],
-      "npmDependencies": [
-        "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": [
-        "Open merges with a router link: the caller's href wins and both click handlers run"
-      ],
-      "testFiles": ["packages/ui/registry/ui/block-header.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "block-header",
-      "dataAttributes": {
-        "BlockHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "block-header",
-                "block-header-actions",
-                "block-header-controls",
-                "block-header-icon",
-                "block-header-menu",
-                "block-header-picker",
-                "block-header-title"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": ["empty", "ready"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "BlockHeaderButton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["block-header-button"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
     },
     {
       "name": "block-toolbar",
@@ -10281,7 +9972,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Card",
-      "summary": "The chat's one card surface (ChatCard), one line of work (ChatRow) and a fold of work that opens and closes smoothly (ChatGroup).",
+      "summary": "The chat's one card surface, for what a person acts on or opens.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -10305,51 +9996,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "ChatGroup",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/chat-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ChatGroupProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/chat-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ChatRow",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/chat-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ChatRowProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/chat-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "formatChatDuration",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/chat-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -10365,70 +10011,37 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": [
-            "header",
-            "body",
-            "actions",
-            "footnote",
-            "row-static",
-            "row-button",
-            "row-link",
-            "row-duration",
-            "group-closed",
-            "group-open",
-            "group-live",
-            "group-no-guide"
-          ],
+          "values": ["header", "body", "actions", "footnote"],
           "evidence": "packages/ui/registry/ui/chat-card.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": [
-            "section-landmark",
-            "trigger-expanded",
-            "row-button-named"
-          ],
+          "values": ["section-landmark"],
           "evidence": "packages/ui/registry/ui/chat-card.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": [
-            "card",
-            "card-header",
-            "card-actions",
-            "card-footnote",
-            "row",
-            "row-interactive",
-            "group-closed",
-            "group-open",
-            "group-live"
-          ],
+          "values": ["card", "card-header", "card-actions", "card-footnote"],
           "evidence": "packages/ui/registry/ui/chat-card.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
+        "rationale": "The header wraps inside a min-w-0 row; nothing has a fixed width."
       },
       "motion": {
-        "status": "covered",
-        "mechanisms": ["base-ui-lifecycle"],
+        "status": "not-applicable",
+        "mechanisms": [],
         "reducedMotion": {
-          "status": "covered",
-          "rationale": "The fold's height motion collapses through base.css (MOT-5)."
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/chat-card",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/collapsible",
-        "@vegastack/status-glyph",
-        "@vegastack/agent-activity"
-      ],
+      "registryDependencies": [],
       "npmDependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
@@ -10455,49 +10068,6 @@
                 "chat-card-header",
                 "chat-card-meta",
                 "chat-card-title"
-              ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ChatRow": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "chat-row",
-                "chat-row-button",
-                "chat-row-duration",
-                "chat-row-link",
-                "chat-row-meta",
-                "chat-row-subject",
-                "chat-row-verb"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "ChatGroup": {
-          "attributes": [
-            {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-live",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "chat-group",
-                "chat-group-content",
-                "chat-group-summary",
-                "chat-group-trigger"
               ]
             }
           ],
@@ -12435,8 +12005,7 @@
         "checkIn": "Check-in",
         "people": "People",
         "sharedBy": "Shared by",
-        "startedBy": "Started by",
-        "noThreadsYet": "No threads yet"
+        "startedBy": "Started by"
       },
       "registryType": "registry:ui",
       "title": "Thread Row",
@@ -12463,24 +12032,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Function exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ThreadListEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/thread-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ThreadListEmpty takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "ThreadListEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/thread-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -12596,7 +12147,6 @@
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
-        "@vegastack/empty",
         "@vegastack/link-provider",
         "@vegastack/members-stack",
         "@vegastack/person-avatar",
@@ -12677,15 +12227,6 @@
             {
               "name": "data-slot",
               "values": ["thread-row-skeleton"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ThreadListEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["thread-list-empty"]
             }
           ],
           "cssVariables": []
@@ -16145,7 +15686,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Choice Card",
-      "summary": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.",
+      "summary": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across, on a phone as well. A thin wrapper over the Field choice-card pattern.",
       "status": "stable",
       "since": "0.23.116",
       "family": "form",
@@ -16219,7 +15760,7 @@
       "responsive": {
         "status": "covered",
         "risks": ["container-query"],
-        "rationale": "Two across from @sm of its own container, stacked below."
+        "rationale": "Two across from 18rem of its own container, stacked below; `columns` sets one or three."
       },
       "motion": {
         "status": "not-applicable",
@@ -19422,7 +18963,7 @@
         "@vegastack/design-tokens@^0.49.0"
       ],
       "invariants": [
-        "Escape closes; ArrowRight opens a submenu; checkbox and radio items toggle and select one",
+        "Escape closes; ArrowRight opens a submenu; checkbox items toggle, a radio item selects one and closes the menu",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/context-menu.test.tsx"],
@@ -25820,7 +25361,7 @@
       ],
       "invariants": [
         "Escape closes and returns focus to the trigger; ArrowRight opens a submenu",
-        "Checkbox items toggle and a radio group keeps exactly one value",
+        "Checkbox items toggle and stay open; a radio group keeps exactly one value and closes the menu unless `closeOnClick={false}`",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/dropdown-menu.test.tsx"],
@@ -26194,7 +25735,10 @@
         "A switch row toggles from the whole row; an at-point menu reports its close",
         "An input error marks the field invalid without stealing focus"
       ],
-      "testFiles": ["packages/ui/registry/ui/dropdown-menu-form.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/dropdown-menu-form.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -27235,167 +26779,6 @@
             {
               "name": "data-slot",
               "values": ["empty-content"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "entry-list",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Entry List",
-      "summary": "A short, compact list of plain entries in a sheet, dialog or popover: a line of text, its muted details and small actions at its end.",
-      "status": "deprecated",
-      "since": "0.25.64",
-      "family": "display",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/entry-list.tsx"],
-      "publicSymbols": [
-        {
-          "name": "Entry",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/entry-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "li",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/entry-list.tsx."
-          }
-        },
-        {
-          "name": "EntryActions",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/entry-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/entry-list.tsx."
-          }
-        },
-        {
-          "name": "EntryList",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/entry-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "ul",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/entry-list.tsx."
-          }
-        },
-        {
-          "name": "EntryMeta",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/entry-list.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "span",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/entry-list.tsx."
-          }
-        },
-        {
-          "name": "EntryProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/entry-list.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No local variant scale."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "stack"],
-          "evidence": "Observed from the component's prop branches."
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled"],
-          "evidence": "Observed from semantic elements, ARIA, or focus styling."
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "stack"],
-          "evidence": "Observed from token classes and data attributes."
-        }
-      },
-      "responsive": {
-        "status": "none-observed",
-        "risks": [],
-        "rationale": "Wraps or truncates within its container; consumer layout constrains it."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism observed."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/entry-list",
-      "registryDependencies": [],
-      "npmDependencies": [
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "entry-list",
-      "dataAttributes": {
-        "EntryList": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["entry-list"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "Entry": {
-          "attributes": [
-            {
-              "name": "data-layout",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["entry"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "EntryMeta": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["entry-meta"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "EntryActions": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["entry-actions"]
             }
           ],
           "cssVariables": []
@@ -34008,24 +33391,6 @@
           }
         },
         {
-          "name": "InboxEmptyProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxEmpty",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxEmpty does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
           "name": "InboxSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inbox.tsx",
@@ -34219,7 +33584,7 @@
             "empty",
             "error"
           ],
-          "evidence": "InboxRow unread, done (result, settledBy) and snoozed (returns, Unsnooze); InboxUpdateGroup and InboxUpdateLine with Undo and undoing; Inbox activeId; InboxSkeleton and InboxEmpty states (ListError for a failed load)."
+          "evidence": "InboxRow unread, done (result, settledBy) and snoozed (returns, Unsnooze); InboxUpdateGroup and InboxUpdateLine with Undo and undoing; Inbox activeId; InboxSkeleton (ListError for a failed load)."
         },
         "accessibility": {
           "status": "observed",
@@ -34424,15 +33789,6 @@
             {
               "name": "data-slot",
               "values": ["inbox-detail-empty"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "InboxEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["inbox-empty"]
             }
           ],
           "cssVariables": []
@@ -39892,126 +39248,6 @@
       }
     },
     {
-      "name": "memory-group",
-      "phone": "n/a",
-      "copy": {
-        "remembered": "Remembered",
-        "undo": "Undo",
-        "edit": "Edit"
-      },
-      "registryType": "registry:ui",
-      "title": "Memory Group",
-      "summary": "What an agent remembered in one turn, as one quiet fold — Remembered 3 things · Personal memory — with Undo and Edit per note.",
-      "status": "stable",
-      "since": "0.80.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/memory-group.tsx"],
-      "publicSymbols": [
-        {
-          "name": "MemoryGroup",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/memory-group.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MemoryGroupData",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/memory-group.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MemoryGroupProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/memory-group.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": ["open", "closed", "undo", "edit", "read-only"],
-          "evidence": "packages/ui/registry/ui/memory-group.tsx + packages/ui/registry/ui/memory-group.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["named-controls"],
-          "evidence": "packages/ui/registry/ui/memory-group.tsx + packages/ui/registry/ui/memory-group.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["open", "closed", "undo", "edit", "read-only"],
-          "evidence": "packages/ui/registry/ui/memory-group.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
-      },
-      "motion": {
-        "status": "covered",
-        "mechanisms": ["base-ui-lifecycle"],
-        "reducedMotion": {
-          "status": "covered",
-          "rationale": "Settling crossfades and folds collapse to their end state under reduced motion (motion-reduce:animate-none, MOT-5)."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/memory-group",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/thread-block",
-        "@vegastack/inline-chip"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": ["Undo and Edit act on the note they belong to"],
-      "testFiles": ["packages/ui/registry/ui/memory-group.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "memory-group",
-      "dataAttributes": {
-        "MemoryGroup": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["memory-group", "memory-group-item"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "menubar",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -40259,7 +39495,7 @@
         "@vegastack/design-tokens@^0.49.0"
       ],
       "invariants": [
-        "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state",
+        "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state, and a radio row closes the menu",
         "Arrow keys reach disabled rows and Enter on them does nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/menubar.test.tsx"],
@@ -45850,6 +45086,7 @@
       ],
       "invariants": [
         "Keyboard: Enter opens on the first level, arrows move, Enter picks the level",
+        "Choosing a level closes the menu: focus returns to its trigger, or goes to the question the choice opened",
         "A locked control stays a tab stop but never opens the menu"
       ],
       "testFiles": ["packages/ui/registry/ui/permission-menu.test.tsx"],
@@ -47525,7 +46762,10 @@
       "invariants": [
         "Escape closes the popover and returns focus to the trigger"
       ],
-      "testFiles": ["packages/ui/registry/ui/popover.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/popover.test.tsx",
+        "packages/ui/registry/ui/anchor-point.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -52312,15 +51552,6 @@
           }
         },
         {
-          "name": "TimeZoneScript",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/relative-time.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "useDueLabel",
           "kind": "hook",
           "source": "packages/ui/registry/ui/relative-time.tsx",
@@ -52987,7 +52218,8 @@
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
         "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer",
-        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing"
+        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing",
+        "closeDisabled holds the ✕ in both forms: read as unavailable, no press, the focus kept; Escape stays the host's"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -55971,19 +55203,16 @@
         "seeAllLabel": "See all",
         "emptyLabel": "Nothing scheduled",
         "upNext": "Up next",
-        "lastTouchLabel": "Last touch",
-        "people": "People",
         "moreLabel": "More details",
         "details": "Details"
       },
       "title": "Record Overview",
-      "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (the record's people as small cards: face, name, role, last touch and one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
+      "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline) and MoreDetails (the side panel's essentials and its fold).",
       "family": "display",
       "wave": "Data display",
       "sourceFiles": [
         "packages/ui/registry/ui/record-overview.tsx",
         "packages/ui/registry/ui/up-next.tsx",
-        "packages/ui/registry/ui/people-strip.tsx",
         "packages/ui/registry/ui/more-details.tsx"
       ],
       "publicSymbols": [
@@ -56051,33 +55280,6 @@
           }
         },
         {
-          "name": "PeopleStrip",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "PeopleStrip forwards its ref to its root element."
-          }
-        },
-        {
-          "name": "PeopleStripProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "PeopleStripPerson",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/people-strip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "MoreDetails",
           "kind": "component",
           "source": "packages/ui/registry/ui/more-details.tsx",
@@ -56111,13 +55313,9 @@
           {
             "name": "up-next-kind",
             "values": ["activity", "task"]
-          },
-          {
-            "name": "strength",
-            "values": ["1", "2", "3", "4"]
           }
         ],
-        "rationale": "An Up next row is an activity or a task; the meter lights one to four dots."
+        "rationale": "An Up next row is an activity or a task."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -56132,23 +55330,17 @@
             "still",
             "overdue",
             "see-all",
-            "more-faces",
             "fold-closed",
             "fold-open",
             "empty-hidden",
             "empty"
           ],
-          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/people-strip.tsx + packages/ui/registry/ui/more-details.tsx"
+          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/more-details.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": [
-            "labelled-sections",
-            "ordered-list",
-            "meter-named",
-            "disclosure"
-          ],
-          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/people-strip.tsx + packages/ui/registry/ui/more-details.tsx"
+          "values": ["labelled-sections", "ordered-list", "disclosure"],
+          "evidence": "packages/ui/registry/ui/record-overview.tsx + packages/ui/registry/ui/up-next.tsx + packages/ui/registry/ui/more-details.tsx"
         },
         "visual": {
           "status": "observed",
@@ -56162,7 +55354,7 @@
           "responsive-or-container-layout",
           "text-truncation-and-flex-shrink"
         ],
-        "rationale": "The faces fill as many 128px columns as fit; rows truncate their title and detail."
+        "rationale": "Rows truncate their title and detail."
       },
       "motion": {
         "status": "observed",
@@ -56183,8 +55375,7 @@
         "@vegastack/person-avatar",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/section-header",
-        "@vegastack/strength-bars"
+        "@vegastack/section-header"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -56230,28 +55421,6 @@
           ],
           "cssVariables": []
         },
-        "PeopleStrip": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "people-strip",
-                "people-strip-empty",
-                "people-strip-frame",
-                "people-strip-last-touch",
-                "people-strip-more",
-                "people-strip-name",
-                "people-strip-person",
-                "people-strip-role"
-              ]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
         "MoreDetails": {
           "attributes": [
             {
@@ -56264,172 +55433,6 @@
                 "more-details",
                 "more-details-content",
                 "more-details-trigger"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "registryType": "registry:ui",
-      "status": "stable",
-      "since": "0.174.0",
-      "engines": [],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "name": "create-sheet",
-      "phone": "n/a",
-      "copy": {
-        "create": "Create",
-        "pickWhatToMakeOr": "Pick what to make, or ask an agent to do it.",
-        "searchOrDescribeIt": "Search or describe it…",
-        "askLabel": "Ask an agent",
-        "kindsLabel": "Kinds",
-        "nothingMatches": "Nothing matches “"
-      },
-      "title": "Create Sheet",
-      "summary": "Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
-      "family": "overlay",
-      "wave": "Overlays",
-      "sourceFiles": ["packages/ui/registry/ui/create-sheet.tsx"],
-      "publicSymbols": [
-        {
-          "name": "CreateSheet",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/create-sheet.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "CreateSheet takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "CreateSheetProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/create-sheet.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "CreateSheetKind",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/create-sheet.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "form",
-            "values": ["dialog", "sheet"]
-          }
-        ],
-        "rationale": "A dialog from 768px, a bottom sheet below it (ResponsiveDialog)."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "The dialog is ResponsiveDialog's md; the sheet is full width."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "open",
-            "filtered",
-            "no-match",
-            "pick-callback",
-            "pick-href",
-            "ask",
-            "disabled-kind"
-          ],
-          "evidence": "packages/ui/registry/ui/create-sheet.tsx + packages/ui/registry/ui/create-sheet.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": [
-            "dialog-title",
-            "listbox-options",
-            "arrow-keys",
-            "focus-return"
-          ],
-          "evidence": "packages/ui/registry/ui/create-sheet.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["dialog", "sheet", "selected-row"],
-          "evidence": "packages/ui/registry/ui/create-sheet.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "A dialog from 768px, a bottom sheet below with a full-width pill ask; labels truncate, lines clamp to one."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; the dialog and sheet carry their own."
-        }
-      },
-      "docsSlug": "/docs/components/create-sheet",
-      "invariants": [
-        "Typing filters the kinds, Enter picks one, and the ask receives exactly what was typed"
-      ],
-      "testFiles": ["packages/ui/registry/ui/create-sheet.test.tsx"],
-      "previewModule": "create-sheet",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/command",
-        "@vegastack/kbd",
-        "@vegastack/link-provider",
-        "@vegastack/responsive-dialog",
-        "@vegastack/use-roving-focus"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "dataAttributes": {
-        "CreateSheet": {
-          "attributes": [
-            {
-              "name": "data-create-sheet",
-              "values": [""]
-            },
-            {
-              "name": "data-icon",
-              "values": ["inline-start"]
-            },
-            {
-              "name": "data-icon-tone",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "create-sheet-ask",
-                "create-sheet-command",
-                "create-sheet-footer",
-                "create-sheet-kind"
               ]
             }
           ],
@@ -66830,181 +65833,6 @@
       }
     },
     {
-      "name": "view-tabs",
-      "phone": "n/a",
-      "copy": {
-        "mine": "Mine",
-        "shared": "Shared",
-        "create": "New view",
-        "grid": "Grid view",
-        "board": "Board view",
-        "locked": "locked",
-        "changed": "changed"
-      },
-      "registryType": "registry:ui",
-      "title": "View Tabs",
-      "summary": "A table's saved views as a tab row: shared views, a divider, then the reader's own; a lock on locked views; a + menu for a grid or board view, shared or personal; the open view's actions; one Select below a narrow container.",
-      "status": "deprecated",
-      "since": "0.25.71",
-      "family": "data",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/view-tabs.tsx"],
-      "publicSymbols": [
-        {
-          "name": "ViewTabs",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/view-tabs.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "AST-resolved React 19 prop/ref forwarding at the rendered root in packages/ui/registry/ui/view-tabs.tsx."
-          }
-        },
-        {
-          "name": "ViewTabsLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/view-tabs.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ViewTabsProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/view-tabs.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ViewTabsView",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/view-tabs.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No local variant scale; Tabs variant=line throughout."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "ToggleGroup outline variant; no local axis."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "default",
-            "with-personal",
-            "locked",
-            "create-menu",
-            "actions-menu",
-            "narrow"
-          ],
-          "evidence": "Shared then personal views, locked icon, onCreate menu, getViewActions menu, a Select below @3xl."
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["keyboard", "labeled", "roving-tabindex"],
-          "evidence": "Base UI tablist roving focus; locked read as text; named create and actions buttons; the narrow Select named like the tab row."
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "active", "locked", "narrow"],
-          "evidence": "Line tabs with an underline on the active view; kind icon; lock."
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["horizontal-scroll-containment"],
-        "rationale": "The tab row scrolls (Tabs line overflow) and becomes one Select below @3xl of its own container."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/view-tabs",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/select",
-        "@vegastack/tabs",
-        "@vegastack/tooltip",
-        "@vegastack/use-overflow"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": [
-        "Arrows rove the tabs; the + menu reports only the chosen kind",
-        "Tabs collapse to a select only when they don't fit, and come back"
-      ],
-      "testFiles": ["packages/ui/registry/ui/view-tabs.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "view-tabs",
-      "dataAttributes": {
-        "ViewTabs": {
-          "attributes": [
-            {
-              "name": "data-fold-content",
-              "values": [""]
-            },
-            {
-              "name": "data-fold-reserve",
-              "values": [""]
-            },
-            {
-              "name": "data-fold-trigger",
-              "values": [""]
-            },
-            {
-              "name": "data-merged",
-              "values": [""]
-            },
-            {
-              "name": "data-narrow",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "view-tabs",
-                "view-tabs-actions",
-                "view-tabs-create",
-                "view-tabs-divider",
-                "view-tabs-list",
-                "view-tabs-mine",
-                "view-tabs-narrow"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "connection-icon",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -68532,135 +67360,6 @@
             {
               "name": "data-variant",
               "values": ["cell", "inline", "row"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "activity-type-chips",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Activity Type Chips",
-      "summary": "The type chips at the top of Log activity: the workspace's activity types in its order, an icon and a name each, one chosen and filled. Wraps; scrolls sideways on a phone width. ACTIVITY_TYPE_ICONS maps the seed keys to their icons.",
-      "status": "stable",
-      "since": "0.159.0",
-      "family": "forms",
-      "wave": "Forms/editing",
-      "sourceFiles": ["packages/ui/registry/ui/activity-type-chips.tsx"],
-      "publicSymbols": [
-        {
-          "name": "ACTIVITY_TYPE_ICONS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityTypeChip",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityTypeChips",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityTypeChipsProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/activity-type-chips.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One look; content comes from props."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Follows its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": ["select", "preselected", "disabled", "loading"],
-          "evidence": "packages/ui/registry/ui/activity-type-chips.tsx + packages/ui/registry/ui/activity-type-chips.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["toggle-pressed", "group-label"],
-          "evidence": "packages/ui/registry/ui/activity-type-chips.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "selected", "disabled", "loading"],
-          "evidence": "packages/ui/registry/ui/activity-type-chips.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["responsive-or-container-layout"],
-        "rationale": "Wraps; scrolls sideways under the sm breakpoint."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No motion of its own; the sheet and popover carry upstream's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/activity-type-chips",
-      "registryDependencies": [
-        "@vegastack/skeleton",
-        "@vegastack/toggle-group"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": [
-        "Choosing a type reports its id and the chosen chip cannot be pressed off"
-      ],
-      "testFiles": ["packages/ui/registry/ui/activity-type-chips.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "activity-type-chips",
-      "dataAttributes": {
-        "ActivityTypeChips": {
-          "attributes": [
-            {
-              "name": "data-loading",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["activity-type-chip", "activity-type-chips"]
             }
           ],
           "cssVariables": []
@@ -71324,164 +70023,6 @@
       }
     },
     {
-      "name": "activity-filters",
-      "phone": "n/a",
-      "copy": {
-        "filters": "Activity filters",
-        "type": "Type",
-        "all": "All",
-        "tasks": "Tasks",
-        "changes": "Changes",
-        "teammate": "Teammate",
-        "anyDate": "Any date",
-        "date": "Date"
-      },
-      "registryType": "registry:ui",
-      "title": "Activity Filters",
-      "summary": "The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.",
-      "status": "stable",
-      "since": "0.165.0",
-      "family": "data",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/activity-filters.tsx"],
-      "publicSymbols": [
-        {
-          "name": "ActivityFilters",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/activity-filters.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityFiltersLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/activity-filters.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityFiltersProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/activity-filters.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityFiltersValue",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/activity-filters.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ActivityFilterType",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/activity-filters.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One look; content and state come from props."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Follows its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "type-order",
-            "custom-type",
-            "choose-type",
-            "rollup",
-            "no-rollup",
-            "disabled",
-            "date-label"
-          ],
-          "evidence": "packages/ui/registry/ui/activity-filters.tsx + packages/ui/registry/ui/activity-filters.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": ["pressed-chips", "labelled-switch"],
-          "evidence": "packages/ui/registry/ui/activity-filters.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "disabled"],
-          "evidence": "packages/ui/registry/ui/activity-filters.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["responsive-or-container-layout"],
-        "rationale": "One line that scrolls sideways, as FilterRow does."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No motion of its own; the facets' popovers carry upstream's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/activity-filters",
-      "registryDependencies": [
-        "@vegastack/filter-row",
-        "@vegastack/people-picker",
-        "@vegastack/switch",
-        "@vegastack/toggle-group"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": [
-        "Choosing a type chip or the roll-up switch reports the whole filter value with only that field changed"
-      ],
-      "testFiles": ["packages/ui/registry/ui/activity-filters.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "activity-filters",
-      "dataAttributes": {
-        "ActivityFilters": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "activity-filters-rollup",
-                "activity-filters-type",
-                "activity-filters-types"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "contact-history",
       "phone": "n/a",
       "copy": {
@@ -72676,338 +71217,6 @@
       }
     },
     {
-      "name": "message-media",
-      "phone": "n/a",
-      "copy": {
-        "loading": "Loading media"
-      },
-      "registryType": "registry:ui",
-      "title": "Message Media",
-      "summary": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
-      "status": "stable",
-      "since": "0.174.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/message-media.tsx"],
-      "publicSymbols": [
-        {
-          "name": "MessageMedia",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A composition; it forwards no ref of its own."
-          }
-        },
-        {
-          "name": "MessageMediaProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MessageMediaItem",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MessageMediaFrame",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MessageMediaLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "formatMediaMoment",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/message-media.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "kind",
-            "values": ["image", "video", "frames", "file"]
-          }
-        ],
-        "rationale": "The axes the part's props expose."
-      },
-      "sizes": {
-        "status": "not-applicable",
-        "dimensions": [],
-        "rationale": "No size axis of its own."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "one-image",
-            "two-images",
-            "three-images",
-            "four-images",
-            "more-images",
-            "frames",
-            "video",
-            "file",
-            "pending",
-            "lightbox"
-          ],
-          "evidence": "packages/ui/registry/ui/message-media.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled", "keyboard"],
-          "evidence": "packages/ui/registry/ui/message-media.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "hover", "focus"],
-          "evidence": "packages/ui/registry/ui/message-media.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/message-media",
-      "registryDependencies": [
-        "@vegastack/attachment",
-        "@vegastack/file-kind",
-        "@vegastack/file-preview",
-        "@vegastack/file-viewer",
-        "@vegastack/image",
-        "@vegastack/skeleton",
-        "@vegastack/tile-overlay",
-        "@vegastack/video-player"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "message-media",
-      "dataAttributes": {
-        "MessageMedia": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["message-media", "message-media-video"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "record-card",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Record Card",
-      "summary": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
-      "status": "stable",
-      "since": "0.174.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/record-card.tsx"],
-      "publicSymbols": [
-        {
-          "name": "RecordCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/record-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A composition; it forwards no ref of its own."
-          }
-        },
-        {
-          "name": "RecordCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/record-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RecordCardLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/record-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "recordCardVariants",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/record-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "state",
-            "values": ["ready", "loading", "unavailable"]
-          }
-        ],
-        "rationale": "The axes the part's props expose."
-      },
-      "sizes": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "size",
-            "values": ["default", "compact"]
-          }
-        ],
-        "rationale": "The part's own size axis, in upstream's names."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "ready",
-            "link",
-            "button",
-            "loading",
-            "unavailable",
-            "status"
-          ],
-          "evidence": "packages/ui/registry/ui/record-card.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["link-named-by-title", "keyboard"],
-          "evidence": "packages/ui/registry/ui/record-card.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "hover", "focus"],
-          "evidence": "packages/ui/registry/ui/record-card.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside min-w-0 rows; grids and strips follow their container's width."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "Only shared motion utilities and overlay transitions, which base.css collapses under reduced motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/record-card",
-      "registryDependencies": [
-        "@vegastack/badge",
-        "@vegastack/skeleton",
-        "@vegastack/status-chip",
-        "@vegastack/text-edit-grammar",
-        "@vegastack/icon-tile"
-      ],
-      "npmDependencies": [
-        "@base-ui/react@^1.6.0",
-        "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "invariants": [
-        "A restricted record never shows its title, key, meta, status, link or the caller's identifying attributes; a deleted one opens nothing"
-      ],
-      "testFiles": ["packages/ui/registry/ui/record-card.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "record-card",
-      "dataAttributes": {
-        "RecordCard": {
-          "attributes": [
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "record-card",
-                "record-card-icon",
-                "record-card-meta",
-                "record-card-trashed"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            },
-            {
-              "name": "data-verb",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "media-group",
       "phone": "n/a",
       "copy": {
@@ -73687,145 +71896,6 @@
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },
     {
-      "name": "new-button",
-      "phone": "n/a",
-      "copy": {
-        "menuLabel": "More to create"
-      },
-      "registryType": "registry:ui",
-      "title": "New Button",
-      "summary": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
-      "status": "preview",
-      "since": "0.174.0",
-      "family": "action",
-      "wave": "Core controls",
-      "sourceFiles": ["packages/ui/registry/ui/new-button.tsx"],
-      "publicSymbols": [
-        {
-          "name": "NewButtonKind",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/new-button.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "NewButtonProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/new-button.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "NewButton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/new-button.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "NewButton does not forward a stable public ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Props, not a variant axis."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Inherits the composed parts' tiers."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "single",
-            "split",
-            "menu",
-            "compact",
-            "loading",
-            "disabled"
-          ],
-          "evidence": "packages/ui/registry/ui/new-button.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled"],
-          "evidence": "packages/ui/registry/ui/new-button.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": [
-            "single",
-            "split",
-            "menu",
-            "compact",
-            "loading",
-            "disabled"
-          ],
-          "evidence": "packages/ui/registry/ui/new-button.tsx"
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "Measured folds and container widths in the composed parts."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; Retry's spinner is Button's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/new-button",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/button-group",
-        "@vegastack/dropdown-menu",
-        "@vegastack/link-provider"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "new-button",
-      "dataAttributes": {
-        "NewButton": {
-          "attributes": [
-            {
-              "name": "data-icon",
-              "values": ["inline-end", "inline-start"]
-            },
-            {
-              "name": "data-kind",
-              "values": ["menu", "single", "split"]
-            },
-            {
-              "name": "data-slot",
-              "values": ["new-button", "new-button-main", "new-button-menu"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "confirm-dialog",
       "phone": "n/a",
       "copy": {
@@ -73942,9 +72012,14 @@
       ],
       "invariants": [
         "An async confirm runs once per press and stays open with the error when it fails; one that is closing runs nothing",
-        "Every useConfirm promise settles: a replaced ask or an unmount resolves false"
+        "Every useConfirm promise settles: a replaced ask or an unmount resolves false",
+        "Title and buttons stay in view, over a phone's keyboard too, and only what is between them scrolls; where that leaves it under 5rem the whole question scrolls",
+        "A sheet pulled down and opened again on its way out is back in its place"
       ],
-      "testFiles": ["packages/ui/registry/ui/confirm-dialog.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/confirm-dialog.test.tsx",
+        "packages/ui/registry/ui/question-layout.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -73965,6 +72040,8 @@
               "name": "data-slot",
               "values": [
                 "confirm-dialog",
+                "confirm-dialog-body",
+                "confirm-dialog-cancel",
                 "confirm-dialog-confirm",
                 "confirm-dialog-error",
                 "confirm-dialog-footer",
@@ -74074,141 +72151,6 @@
                 "connect-notice-art",
                 "connect-notice-body"
               ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "record-menu",
-      "phone": "n/a",
-      "registryType": "registry:ui",
-      "title": "Record Menu",
-      "summary": "A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.",
-      "status": "preview",
-      "since": "0.174.0",
-      "family": "overlay",
-      "wave": "Overlays",
-      "sourceFiles": ["packages/ui/registry/ui/record-menu.tsx"],
-      "publicSymbols": [
-        {
-          "name": "RecordMenuItem",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/record-menu.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RecordMenuProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/record-menu.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RecordMenu",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/record-menu.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "RecordMenu does not forward a stable public ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Props, not a variant axis."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Inherits the composed parts' tiers."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "empty",
-            "single",
-            "menu",
-            "destructive",
-            "confirming",
-            "hover-reveal"
-          ],
-          "evidence": "packages/ui/registry/ui/record-menu.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled"],
-          "evidence": "packages/ui/registry/ui/record-menu.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": [
-            "empty",
-            "single",
-            "menu",
-            "destructive",
-            "confirming",
-            "hover-reveal"
-          ],
-          "evidence": "packages/ui/registry/ui/record-menu.tsx"
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "Measured folds and container widths in the composed parts."
-      },
-      "motion": {
-        "status": "observed",
-        "mechanisms": [
-          "css-transition (hover reveal opacity on duration-quick)"
-        ],
-        "reducedMotion": {
-          "status": "observed",
-          "rationale": "The reset collapses the fade; the trigger shows at once."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/record-menu",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/confirm-dialog",
-        "@vegastack/dropdown-menu",
-        "@vegastack/link-provider",
-        "@vegastack/tooltip"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "record-menu",
-      "dataAttributes": {
-        "RecordMenu": {
-          "attributes": [
-            {
-              "name": "data-single",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["record-menu", "record-menu-item"]
             }
           ],
           "cssVariables": []
@@ -74773,383 +72715,6 @@
             {
               "name": "data-variant",
               "values": ["glyph"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "registryType": "registry:ui",
-      "status": "stable",
-      "since": "0.174.0",
-      "engines": [],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "name": "overview-grid",
-      "phone": "n/a",
-      "copy": {
-        "one": "space",
-        "many": "spaces",
-        "yours": "Your spaces",
-        "others": "More spaces",
-        "join": "Join",
-        "joined": "Joined",
-        "spacesYouJoinShowUp": "Spaces you join show up here, with who is working in them and what needs you.",
-        "noAccess": "Only members can browse spaces in this workspace. Ask an admin to add you.",
-        "othersEmpty": "You're in every space in this workspace.",
-        "project": "project",
-        "projects": "projects",
-        "yourProjects": "Your projects",
-        "moreProjects": "More projects",
-        "projectsYourePartOfShow": "Projects you're part of show up here, with who is working on them and what needs you.",
-        "youDontHaveAccessTo": "You don't have access to the projects here. Ask the space's owner to add you.",
-        "yourePartOfEveryProject": "You're part of every project here.",
-        "agent": "agent",
-        "agents": "agents",
-        "yourAgents": "Your agents",
-        "moreAgents": "More agents",
-        "add": "Add",
-        "added": "Added",
-        "agentsYouWorkWithShow": "Agents you work with show up here, with what they're doing and what needs your answer.",
-        "agentsInThisWorkspaceAre": "Agents in this workspace are shared by invitation. Ask an admin to add you.",
-        "youAlreadyWorkWithEvery": "You already work with every agent here.",
-        "quietRightNow": "Quiet right now",
-        "private": "Private",
-        "anAgentIsWorking": "An agent is working"
-      },
-      "title": "Overview Grid",
-      "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
-      "family": "display",
-      "wave": "Data display",
-      "sourceFiles": [
-        "packages/ui/registry/ui/overview-grid.tsx",
-        "packages/ui/registry/ui/join-row.tsx"
-      ],
-      "publicSymbols": [
-        {
-          "name": "JoinRow",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "JoinRowProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "JoinRowSkeleton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCardProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCardSkeleton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OVERVIEW_WORDS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OverviewGrid",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OverviewGridProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OverviewKind",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCardCover",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCardPerson",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "LivingCardSkeletonProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/overview-grid.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "kind",
-            "values": ["space", "project", "agent"]
-          },
-          {
-            "name": "layout",
-            "values": ["cards", "rows"]
-          }
-        ],
-        "rationale": "One composition per kind of place; your items as cards, the rest as rows."
-      },
-      "sizes": {
-        "status": "not-applicable",
-        "dimensions": [],
-        "rationale": "Cards follow PreviewCardGrid (1 to 3 columns by its own width); rows are 40px."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": [
-            "ready",
-            "loading",
-            "empty",
-            "no-access",
-            "many",
-            "joined",
-            "join-failed"
-          ],
-          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": [
-            "one-link",
-            "action-outside-link",
-            "named-join",
-            "busy-while-loading"
-          ],
-          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": [
-            "rest",
-            "hover-tone",
-            "focus-tint",
-            "live",
-            "light",
-            "dark"
-          ],
-          "evidence": "packages/ui/registry/ui/overview-grid.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "The card grid follows its own width; a Join row drops its line under 28rem; names truncate."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "Hover is a tone step; the empty state arrives once on motion-enter-up, which reduced motion collapses."
-        }
-      },
-      "docsSlug": "/docs/components/overview-grid",
-      "previewModule": "overview-grid",
-      "registryDependencies": [
-        "@vegastack/agent-activity",
-        "@vegastack/agent-face",
-        "@vegastack/avatar",
-        "@vegastack/button",
-        "@vegastack/icon-data",
-        "@vegastack/place-icon",
-        "@vegastack/image",
-        "@vegastack/person-avatar",
-        "@vegastack/relative-time",
-        "@vegastack/section-header",
-        "@vegastack/skeleton",
-        "@vegastack/workflow-icon",
-        "@vegastack/empty",
-        "@vegastack/illustration",
-        "@vegastack/members-stack",
-        "@vegastack/card",
-        "@vegastack/place-card"
-      ],
-      "npmDependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
-      ],
-      "dataAttributes": {
-        "LivingCard": {
-          "attributes": [
-            {
-              "name": "data-kind",
-              "values": []
-            },
-            {
-              "name": "data-living",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "living-card-body",
-                "living-card-brief",
-                "living-card-foot",
-                "living-card-heading",
-                "living-card-live",
-                "living-card-needs",
-                "living-card-needs-count",
-                "living-card-next",
-                "living-card-quiet",
-                "living-card-title",
-                "living-card-working"
-              ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "LivingCardSkeleton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["living-card-skeleton"]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
-        "OverviewGrid": {
-          "attributes": [
-            {
-              "name": "data-kind",
-              "values": []
-            },
-            {
-              "name": "data-layout",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "overview-grid",
-                "overview-grid-cards",
-                "overview-grid-empty",
-                "overview-grid-no-access",
-                "overview-grid-rows"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
-        "JoinRowSkeleton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["join-row-skeleton"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "JoinRow": {
-          "attributes": [
-            {
-              "name": "data-joined",
-              "values": [""]
-            },
-            {
-              "name": "data-kind",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "join-row",
-                "join-row-description",
-                "join-row-join",
-                "join-row-joined"
-              ]
             }
           ],
           "cssVariables": []
@@ -75968,7 +73533,8 @@
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/thread-block"
+        "@vegastack/thread-block",
+        "@vegastack/use-modal-inert"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -76041,7 +73607,10 @@
       "invariants": [
         "Present: →, ↓, Page Down, Space and Enter go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends, and focus returns to what started it"
       ],
-      "testFiles": ["packages/ui/registry/ui/deck-preview.test.tsx"]
+      "testFiles": [
+        "packages/ui/registry/ui/deck-preview.test.tsx",
+        "packages/ui/registry/ui/closing-dialogs.test.tsx"
+      ]
     },
     {
       "registryType": "registry:ui",
@@ -77356,6 +74925,42 @@
             "status": "not-applicable",
             "rationale": "FillValue does not forward a stable public ref."
           }
+        },
+        {
+          "name": "FillControl",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillControlProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillReason",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FillReasonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -77370,12 +74975,12 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default"],
+          "values": ["default", "reason-open"],
           "evidence": "packages/ui/registry/ui/fill-value.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["labeled"],
+          "values": ["labeled", "described"],
           "evidence": "packages/ui/registry/ui/fill-value.tsx"
         },
         "visual": {
@@ -77413,9 +75018,14 @@
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
+      "invariants": [
+        "A value's reason opens by hover, by keyboard focus and by touch, and a held control isn't pressed",
+        "FillControl keeps its picker mounted when the mark goes"
+      ],
+      "testFiles": ["packages/ui/registry/ui/fill-value.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -77428,7 +75038,21 @@
         "youSetThis": "You set this",
         "checkThis": "Check this"
       },
-      "dataAttributes": {}
+      "dataAttributes": {
+        "FillControl": {
+          "attributes": [
+            {
+              "name": "data-fill",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["fill-control"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "decision-line",
@@ -77482,7 +75106,13 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["collapsed", "expanded", "accept", "dismiss"],
+          "values": [
+            "collapsed",
+            "expanded",
+            "accept",
+            "dismiss",
+            "reason-open"
+          ],
           "evidence": "packages/ui/registry/ui/decision-line.tsx"
         },
         "accessibility": {
@@ -77521,9 +75151,13 @@
         "@vegastack/design@^0.49.0",
         "@vegastack/design-tokens@^0.49.0"
       ],
+      "invariants": [
+        "A decision's reason opens by hover, by keyboard focus and by a held touch, and holding it accepts nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/fill-value.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -82768,6 +80402,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "HELD_CLOSE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/use-modal-inert.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -82824,10 +80467,12 @@
         "Outside roots go inert while modal and restore their original value after",
         "Live regions stay reachable, but a control-local announcer cannot punch through",
         "Overlapping owners are reference-counted; enabled=false leaves the page interactive",
+        "Only what is behind a modal goes inert: a layer added or opened after it, a menu with its submenu open too, never does",
         "A popup that is closing takes no presses: nothing in it is clicked, submitted or started by a key until it is gone or open again, modal or not"
       ],
       "testFiles": [
         "packages/ui/registry/ui/use-modal-inert.test.tsx",
+        "packages/ui/registry/ui/modal-stack.test.tsx",
         "packages/ui/registry/ui/closing-dialogs.test.tsx"
       ],
       "coverage": {
@@ -93725,6 +91370,15 @@
         },
         {
           "name": "setMentionKindNouns",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionFromLink",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {

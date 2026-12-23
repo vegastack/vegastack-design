@@ -3361,8 +3361,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   line, at most four tabs), an Overview in the reading width that answers the record's one question
   first — `RecordBrief`, two sentences in Geist Sans body text (R3) with sources, at most two
   suggested actions and an agent's change with Undo — then `UpNext`, related `PreviewCard`s,
-  `PeopleStrip` ("People at {company}": small cards with face, name, role, last touch and one quiet
-  four-dot meter, R6) and Recent, all in `RecordOverview`; and a side panel of essentials with
+  the people ("People at {company}": one line of faces, `MembersStack`) and Recent, all in `RecordOverview`; and a side panel of essentials with
   the rest under `MoreDetails`, empty fields left out, never "—". Each fact is said once per
   screen; where a board is denser, the fact moves (Foundations › Record anatomy). Amendment 5
   (Regent operator, 2026-12-15): never a heading over nothing — an empty section is one quiet line
@@ -3642,7 +3641,7 @@ rows with its sheet tabs, a document's first page, a video's poster, an audio pl
 chat sits in one `AttachmentPreview`, so every picture, card and player pages through one viewer
 in reading order, and a file the reader loses access to leaves it. Office files are read inside
 hard caps (20 MB, a zip-bomb check before unpacking, the first rows only); a damaged one is the
-header alone. A record a step made or changed is a `RecordCard` led by "Created" or "Updated",
+header alone. A record a step made or changed is a card led by "Created" or "Updated",
 in the mention states' words: "Restricted task" with a lock and nothing identifying, "Deleted
 task", or the title muted with "In Trash".
 
@@ -3676,7 +3675,7 @@ line with a trailing link (MOT-21); a failed send keeps its line and adds a neut
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
-`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and groups read as
+`AgentCard`, drawn as the app's other directory cards so agents, spaces and groups read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
 one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
 where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the

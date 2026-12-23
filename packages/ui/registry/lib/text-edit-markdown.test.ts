@@ -65,6 +65,53 @@ test("normalizeMarkdown is what any writer's Markdown becomes once stored", () =
   );
 });
 
+test("a link inside a link's label is its words, never a link of its own", () => {
+  const evil = "[x](https://evil.example)";
+  expect(normalizeMarkdown(`[a **${evil}** \`b\`](https://real.example)`)).toBe(
+    "[a **x** `b`](https://real.example)",
+  );
+  // A name written into a mention without its escapes is no mention, and no way out either.
+  for (const label of [evil, `@${evil}`, "<https://evil.example>"])
+    expect(
+      JSON.stringify(markdownToDoc(`[${label}](mention://user/u1)`).toJSON()),
+    ).not.toContain('"href":"https://evil.example');
+});
+
+test("a link around a mention becomes text, and the link beside the mention keeps its address", () => {
+  const once = normalizeMarkdown(
+    "[see [docs](https://docs.example) by [@Ann](mention://user/u1)](https://real.example)",
+  );
+  expect(once).toContain("[docs](https://docs.example)");
+  expect(once).toContain("[@Ann](mention://user/u1)");
+  expect(once).toContain("https://real.example");
+  // Read again, the outer address is a bare URL, so a link of its own; nothing moves after that.
+  const twice = normalizeMarkdown(once);
+  expect(twice).toContain("[docs](https://docs.example)");
+  expect(normalizeMarkdown(twice)).toBe(twice);
+});
+
+test("a restricted mention with a bare bracket in its label never keeps its stored name", () => {
+  const read = markdownToDoc(
+    "[@Board [secret] plan](mention://page/restricted:p9)",
+  );
+  expect(JSON.stringify(read.toJSON())).not.toContain("ecret");
+  expect(docToMarkdown(read)).toBe(
+    "[@Restricted item](mention://page/restricted:p9)",
+  );
+});
+
+test("a restricted link in another link's label stays restricted, however it is written", () => {
+  for (const inner of ["[Board plan]", "[@Board [plan]]", "[**Board** plan]"]) {
+    const read = markdownToDoc(
+      `[see ${inner}(mention://page/restricted:p9) now](https://real.example)`,
+    );
+    expect(JSON.stringify(read.toJSON())).not.toContain("Board");
+    expect(docToMarkdown(read)).toContain(
+      "see [@Restricted item](mention://page/restricted:p9) now",
+    );
+  }
+});
+
 test("each manager has its own marked: building one leaves the global instance untouched", async () => {
   const { marked } = await import("marked");
   const before = marked.defaults.extensions;

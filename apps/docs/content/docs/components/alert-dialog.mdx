@@ -72,6 +72,7 @@ AlertDialog
     │   ├── AlertDialogMedia
     │   ├── AlertDialogTitle
     │   └── AlertDialogDescription
+    ├── AlertDialogBody (what stands here)
     └── AlertDialogFooter
         ├── AlertDialogCancel
         └── AlertDialogAction
@@ -79,6 +80,19 @@ AlertDialog
 
 <ComponentPreview
   name="alertDialogComposition"
+  file="components/preview/alert-dialog.tsx"
+/>
+
+### More than fits
+
+The title and the buttons stay in view; only what stands between them scrolls. `AlertDialogContent`
+puts an `AlertDialogBody` around it, in a Fragment too. Write that part yourself only where the header
+and the footer aren't straight inside the content, as around a `form`. A long description alone scrolls
+under its title. Where that would leave less than about four lines to read (large text, a low window, a
+very long title), the whole question scrolls instead, and opens at its title.
+
+<ComponentPreview
+  name="alertDialogLong"
   file="components/preview/alert-dialog.tsx"
 />
 
@@ -155,7 +169,7 @@ the trigger never reaches it.
 <ApiTable path="lib/api-props.ts" name="AlertDialogCancelProps" />
 
 `AlertDialog`, `AlertDialogTrigger`, `AlertDialogPortal`, `AlertDialogOverlay`,
-`AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogTitle` and `AlertDialogDescription` add no
+`AlertDialogHeader`, `AlertDialogBody`, `AlertDialogMedia`, `AlertDialogTitle` and `AlertDialogDescription` add no
 props of their own. `AlertDialogAction` is a `Button` and accepts every `Button` prop, `variant`
 and `size` included.
 
@@ -166,6 +180,8 @@ The root takes no `modal` prop: Base UI's AlertDialog omits it, so an alert dial
 - Renders Base UI's AlertDialog: the popup is `role="alertdialog"` with `aria-modal`, named by
   `AlertDialogTitle` through `aria-labelledby` and described by `AlertDialogDescription` through
   `aria-describedby`. Focus moves into the popup and returns to the trigger on close.
+- It opens on its first field or button. A text that scrolls is a tab stop, so a keyboard reads it to
+  the end.
 - Dismissal is deliberate: clicking the backdrop does not close an alert dialog. <kbd>Esc</kbd>
   still does, and it is treated as a cancel, so give it a real `AlertDialogCancel` to land on.
 - The background is made natively inert while the popup is open (A11Y-9), not merely focus-trapped;
@@ -202,10 +218,16 @@ Upstream's file plus `packages/ui/upstream/patches/alert-dialog.patch`. Every hu
 p-4` band, so it is as plain as the header; the actions stay right-aligned from `sm` (two equal
   columns at `size="sm"`). `AlertDialogCancel` defaults to `variant="secondary"`, not `outline`.
   MK, 2026-09-25.
+- **OVL-33** — below 640px it is the phone app's sheet: inset, with a grabber that cancels when it is
+  pulled down (`AlertDialogGrabber`), the title on the left and full-width capsules (52px the action,
+  48px Cancel). At every width the popup is never taller than the screen, and sits on the phone's
+  keyboard: `AlertDialogBody` scrolls, the header and footer don't, unless that leaves it under
+  5rem: then the popup is `data-cramped` and scrolls as a whole. `alertDialogSheet` holds the
+  classes, for a popup of your own, inside `AlertDialogViewport`.
 - **OVL-31** — stacked below `sm`, `AlertDialogFooter` keeps source order (upstream reverses it), so
   Cancel sits above and the action last. Regent operator, 16-12-2026.
-- **LAY-17** — `AlertDialogContent` takes `grid-cols-1` (one `minmax(0, 1fr)` column) in place of
-  the grid's implicit `auto` column, so a no-wrap child cannot widen the popup, and `wrap-break-word`,
+- **LAY-17** — `AlertDialogBody` takes `grid-cols-1` (one `minmax(0, 1fr)` column) in place of
+  a grid's implicit `auto` column, so a no-wrap child cannot widen it; `AlertDialogContent` takes `wrap-break-word`,
   so a long unbroken word — a file name in "Delete …?" — breaks inside it. `AlertDialogHeader`'s text
   tracks shrink too (`minmax(0, 1fr)`, beside the media from `sm`) with `wrap-anywhere`, with or
   without media. MK, 2026-10-13.

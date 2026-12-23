@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.192.0 sha256-ecHxwj5XqeM8ZXzYXJSLDJvQZJwCONBpjboEaWXTGko=
+// @vegastack dropdown-menu-form@0.192.0 sha256-WL7AmREm2mirIYRnA1Dujd/JhMxCsrkGG70PeiEf4cA=
 
 "use client";
 
@@ -215,13 +215,15 @@ export function DropdownMenuAtPoint({
       open={point !== null}
       onOpenChange={(open) => (open ? undefined : onClose())}
     >
+      {/* It jumps, never transitions: reduced motion gives every element a 0.01ms transition, and the
+          menu would be placed where the point still was. */}
       <DropdownMenuTrigger
         nativeButton={false}
         render={<span />}
         aria-hidden
         tabIndex={-1}
         data-slot="dropdown-menu-point"
-        className="pointer-events-none fixed top-(--anchor-y) left-(--anchor-x) size-0"
+        className="pointer-events-none fixed top-(--anchor-y) left-(--anchor-x) size-0 transition-none"
         style={
           {
             "--anchor-x": `${x}px`,

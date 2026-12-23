@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6e02d420bc75d964a761abf8a07776527c1e27c18b33dec79ec70bcd7c2fddb8",
+  "contractSha256": "a3d434f97ca6c0b5f37447c9932d252fc163a65d67805bac948d7c9ba5e84db5",
   "inventory": {
-    "expected": 964,
-    "actual": 964,
-    "unique": 964
+    "expected": 951,
+    "actual": 951,
+    "unique": 951
   },
   "classes": {
-    "components": 351,
+    "components": 338,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -17,8 +17,8 @@
   },
   "waves": {
     "Core controls": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 26,
+      "actual": 26,
       "members": [
         "avatar",
         "badge",
@@ -29,7 +29,6 @@
         "input",
         "kbd",
         "label",
-        "new-button",
         "notification-dot",
         "priority-icon",
         "progress",
@@ -50,11 +49,10 @@
       ]
     },
     "Forms/editing": {
-      "expected": 69,
-      "actual": 69,
+      "expected": 68,
+      "actual": 68,
       "members": [
         "accent-scope",
-        "activity-type-chips",
         "address-input",
         "auto-save-input",
         "avatar-picker",
@@ -161,8 +159,8 @@
       ]
     },
     "Overlays": {
-      "expected": 31,
-      "actual": 31,
+      "expected": 29,
+      "actual": 29,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -171,7 +169,6 @@
         "command-search",
         "confirm-dialog",
         "context-menu",
-        "create-sheet",
         "dialog",
         "drawer",
         "dropdown-menu",
@@ -186,7 +183,6 @@
         "place-icon-picker",
         "popover",
         "provider",
-        "record-menu",
         "responsive-dialog",
         "selection-bar",
         "share-dialog",
@@ -198,15 +194,13 @@
       ]
     },
     "Data display": {
-      "expected": 104,
-      "actual": 104,
+      "expected": 99,
+      "actual": 99,
       "members": [
         "activity-feed",
-        "activity-filters",
         "activity-item",
         "add-filter-menu",
         "answer-bar",
-        "block-header",
         "board-card",
         "brand-logo",
         "card",
@@ -231,7 +225,6 @@
         "diff-view",
         "display-menu",
         "empty-hero",
-        "entry-list",
         "feature-intro",
         "file-card",
         "file-chip",
@@ -264,7 +257,6 @@
         "mini-stages",
         "number-cells",
         "number-source",
-        "overview-grid",
         "people-row",
         "period-summary",
         "permission-table",
@@ -303,8 +295,7 @@
         "value-change",
         "vegastack-mark",
         "version-compare",
-        "version-list",
-        "view-tabs"
+        "version-list"
       ]
     },
     "Content/marketing": {
@@ -346,12 +337,11 @@
       ]
     },
     "AI/chat": {
-      "expected": 64,
-      "actual": 64,
+      "expected": 60,
+      "actual": 60,
       "members": [
         "agent-activity",
         "agent-card",
-        "agent-directory-card",
         "agent-edit-banner",
         "agent-face",
         "agent-panel",
@@ -377,9 +367,7 @@
         "made-card",
         "marker",
         "media-group",
-        "memory-group",
         "message",
-        "message-media",
         "message-parts",
         "message-scroller",
         "model-effort-menu",
@@ -389,7 +377,6 @@
         "question-option-row",
         "questionnaire",
         "record-brief",
-        "record-card",
         "record-changes",
         "request-card",
         "resource-pill",
@@ -1004,7 +991,7 @@
       ]
     }
   },
-  "componentRoutes": 344,
+  "componentRoutes": 331,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

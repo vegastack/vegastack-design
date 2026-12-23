@@ -151,9 +151,10 @@ test("a radio group selects exactly one value (Radio)", async () => {
     .element(screen.getByRole("menuitemradio", { name: "Dark" }))
     .toHaveAttribute("aria-checked", "false");
 
-  // A radio row does not close the menu, so the selection is observed in place — reopening would
-  // mean right-clicking through Base UI's own inert backdrop.
+  // One value, chosen: the menu closes. It shows the choice when it opens again.
   await userEvent.click(screen.getByRole("menuitemradio", { name: "Dark" }));
+  await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
+  await rightClick(screen.getByText("Right click here").element());
   await expect
     .element(screen.getByRole("menuitemradio", { name: "Dark" }))
     .toHaveAttribute("aria-checked", "true");

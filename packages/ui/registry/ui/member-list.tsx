@@ -1,4 +1,4 @@
-// @vegastack member-list@0.192.0 sha256-0nOhLFwPGgC1HU8MF4+3b2mK2UIhQ04nYTGc+pTTwXw=
+// @vegastack member-list@0.192.0 sha256-LnzkdQd8wsZjUSz/M3PJ/97ea52sLZyhoRatiWay6Fo=
 
 "use client";
 
@@ -641,7 +641,7 @@ export interface MemberListAddProps extends Omit<
 /**
  * `MemberListAdd` — the add row above a `MemberList`: the picker, an optional role for the new
  * members (a bordered menu that lines up with the picker), and Add. It follows its own width
- * (`@container/member-list-add`): narrower than 28rem, the role and Add go under the picker.
+ * (`@container/member-list-add`): narrower than 28rem it stacks, Add last at full width.
  *
  * @example
  * <MemberListAdd
@@ -680,7 +680,7 @@ export function MemberListAdd({
         <div data-slot="member-list-add-picker" className="min-w-0 flex-1">
           {picker}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-col gap-2 @md/member-list-add:flex-row @md/member-list-add:items-center">
           {roles ? (
             <PermissionMenu
               variant="outline"
@@ -690,11 +690,13 @@ export function MemberListAdd({
               onValueChange={onRoleChange}
               disabled={adding}
               aria-label={roleLabel(label)}
-              className="flex-1 @md/member-list-add:flex-none"
+              className="w-full @md/member-list-add:w-auto"
             />
           ) : null}
           <Button
             data-slot="member-list-add-button"
+            // Stacked, it is the row's main action: as wide as the picker, a finger high.
+            className="h-11 w-full @md/member-list-add:h-8 @md/member-list-add:w-auto"
             onClick={onAdd}
             loading={adding}
             disabled={disabled}

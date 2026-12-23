@@ -1,4 +1,4 @@
-// @vegastack command-search@0.192.0 sha256-lwrQIzyvprdCxe5d+DUWD4/10vLZWF+D8k1fABxLP9w=
+// @vegastack command-search@0.192.0 sha256-BRykOFJMKosSQb5EkJKgr+jijBgTqcqUkwwQ8Mvt3dE=
 
 "use client";
 
@@ -611,11 +611,7 @@ export function CommandSearchScopes({
                   onValueChange={(next) => onValueChange(String(next))}
                 >
                   {overflow.map((s) => (
-                    <DropdownMenuRadioItem
-                      key={s.value}
-                      value={s.value}
-                      closeOnClick
-                    >
+                    <DropdownMenuRadioItem key={s.value} value={s.value}>
                       {s.label}
                     </DropdownMenuRadioItem>
                   ))}

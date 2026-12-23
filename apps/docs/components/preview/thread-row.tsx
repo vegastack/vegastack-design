@@ -3,11 +3,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { Wrapper } from "./wrapper";
-import {
-  ThreadListEmpty,
-  ThreadRow,
-  ThreadRowSkeleton,
-} from "@/components/ui/thread-row";
+import { Empty } from "@/components/ui/empty";
+import { ThreadRow, ThreadRowSkeleton } from "@/components/ui/thread-row";
 
 const priya = { id: "p1", name: "Priya Shah" };
 const arjun = { id: "p2", name: "Arjun Mehta" };
@@ -129,7 +126,7 @@ export function threadRowStates(): ReactNode {
         <ThreadRowSkeleton />
         <ThreadRowSkeleton />
       </div>
-      <ThreadListEmpty />
+      <Empty tier="page" art="sketch-inbox" title="No threads yet" />
     </Frame>
   );
 }

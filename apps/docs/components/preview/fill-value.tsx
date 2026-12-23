@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { FillValue } from "@/components/ui/fill-value";
+import { DatePicker } from "@/components/ui/date-picker";
+import { FillControl, FillValue } from "@/components/ui/fill-value";
 
 /** By who filled it: sure, check, set by you, empty, plain. */
 export function fillValue(): ReactNode {
@@ -31,6 +32,30 @@ export function fillValueCompact(): ReactNode {
           Fri 25 Dec
         </FillValue>
       </span>
+    </Wrapper>
+  );
+}
+
+/** On a picker that draws its own value: marked, with the reason, until you pick another day. */
+export function fillControl(): ReactNode {
+  const [due, setDue] = useState<Date | undefined>(new Date(2026, 11, 25));
+  const [mine, setMine] = useState(false);
+  return (
+    <Wrapper>
+      <FillControl
+        fill={mine ? "set" : "check"}
+        reason="You typed “before Christmas”"
+      >
+        <DatePicker
+          aria-label="Due"
+          locale="en-US"
+          value={due}
+          onValueChange={(next) => {
+            setDue(next);
+            setMine(true);
+          }}
+        />
+      </FillControl>
     </Wrapper>
   );
 }

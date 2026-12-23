@@ -10,7 +10,9 @@ to hint at more content. It uses `mask-image` with a scroll-driven timeline — 
 JavaScript and no scroll listeners. An edge fades only while content runs past it: the ramp is
 eased (soft at the edge, no visible band), 10% of the box between 12px and 32px deep, and it reaches
 full size within 16px of scroll or half the overflow, whichever is less, so even a short overflow
-fades in full. Without scroll-driven-animation support it degrades to a static fade.
+fades in full. The bottom fade is gone 14px before the end, so a body that fits never fades over its
+last row when a control's touch area runs a few px past it. Without scroll-driven-animation support
+only the sideways fade is drawn, and it stays.
 
 ## Install
 
@@ -82,7 +84,7 @@ logical `-s`/`-e`).
 ## Notes
 
 - Relies on CSS scroll-driven animations (`animation-timeline: scroll()`); in
-  engines without support it falls back to a static bilateral fade.
+  engines without support there is no fade up and down, and a static one sideways.
 - Lists, menus and tables carry it already: the
   [Message Scroller](/docs/components/message-scroller) viewport, `ComboboxList`, `CommandList`,
   menu content, [Table](/docs/components/table) and the data grid. Don't add it at a call site.

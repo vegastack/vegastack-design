@@ -5,7 +5,7 @@ audience: public
 registry: fill-value
 status: preview
 since: 0.183.0
-a11y: the lock and the alert icon are named
+a11y: the icons are named; the reason describes its control
 preview: fillValue
 ---
 
@@ -21,9 +21,19 @@ import { FillValue } from "@/components/ui/fill-value";
 <FillValue fill="sure">Priya Nair</FillValue>;
 ```
 
-`FillValue` draws a field's value by who filled it: `sure` dotted, `check` amber with "Check this", `set` plain with a lock (never decided again), `empty` the muted placeholder, `plain` with no smart input. `aiOff` shows every value plain. `reason` is a workspace fact in a tooltip, never model prose. `SuggestionMark` and `fillOf` read a smart input suggestion.
+`FillValue` draws a field's value by who filled it: `sure` dotted, `check` amber with "Check this", `set` plain with a lock (never decided again), `empty` the muted placeholder, `plain` with no smart input. `aiOff` shows every value plain. `SuggestionMark` and `fillOf` read a smart input suggestion.
+
+`reason` is a workspace fact in a tooltip, never model prose. It opens for the pointer, for the keyboard when it reaches the control the value is in, and for a finger that holds that control: a tap still does what it did. A value outside any control is a tab stop of its own, and a tap opens it.
 
 <ComponentPreview name="fillValue" file="components/preview/fill-value.tsx" />
+
+## Anatomy
+
+<Anatomy name="fill-value" />
+
+- `FillValue` — a value drawn as text, with its marks and its reason.
+- `FillControl` — the same marks and reason around a control that draws its own value.
+- `FillReason` — the tooltip alone.
 
 ## Examples
 
@@ -36,6 +46,15 @@ In a chip, the amber icon stands for "Check this".
   file="components/preview/fill-value.tsx"
 />
 
+### On a picker
+
+`FillControl` puts the same marks and the reason on a control that draws its own value: a `Select`, a
+`DatePicker`, a `PeoplePicker`. It draws no box, and with no `fill` the picker looks as it did.
+
+<ComponentPreview name="fillControl" file="components/preview/fill-value.tsx" />
+
+`FillReason` is the tooltip alone, for a value you draw yourself.
+
 ## API Reference
 
 <ApiTable
@@ -43,9 +62,20 @@ In a chip, the amber icon stands for "Check this".
   name="FillValueProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/fill-value.tsx"
+  name="FillControlProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/fill-value.tsx"
+  name="FillReasonProps"
+/>
+
 ## Accessibility
 
 - "You set this" and "Check this" are named images, so a screen reader hears who decided.
+- The reason is the control's description, so it is read without opening the tooltip.
 
 <StatesTested name="fill-value" />
 

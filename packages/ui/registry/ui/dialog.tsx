@@ -1,4 +1,4 @@
-// @vegastack dialog@0.192.0 sha256-u2zMfIj7/z1yynYJGhKAq0uXx9eshH02iIULAX8ncTU=
+// @vegastack dialog@0.192.0 sha256-ZcXMvAza9Slth/dR9dyDUUTmwKlJP9ttijbxQi0PZYU=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import {
+  HELD_CLOSE,
   firstFocusTarget,
   useModalInert,
 } from "@/components/ui/use-modal-inert";
@@ -68,12 +69,20 @@ function DialogContent({
   showCloseButton = true,
   size = "default",
   closeLabel = "Close",
+  closeDisabled = false,
   overlayClassName,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
   size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen";
   closeLabel?: string;
+  /**
+   * Holds the ✕, as while a save runs: it looks and reads as unavailable, keeps the focus and does
+   * nothing when pressed. Only the ✕: Escape, a press outside (and, on a phone, a swipe) are yours to hold, in the
+   * root's `onOpenChange`.
+   * @default false
+   */
+  closeDisabled?: boolean;
   /** OVL-35: classes on the dialog's scrim (the command palette's `scrim-palette`). */
   overlayClassName?: string;
 }) {
@@ -118,6 +127,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
+            {...(closeDisabled ? HELD_CLOSE : undefined)}
             render={
               <Button
                 variant="ghost"
@@ -139,7 +149,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("title-hint flex flex-col gap-2", className)}
       {...props}
     />
   );

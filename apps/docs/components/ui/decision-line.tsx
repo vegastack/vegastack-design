@@ -1,4 +1,4 @@
-// @vegastack decision-line@0.192.0 sha256-4USYsjl7Gfz5f4VPRSD7V+qMurqQqwdf+CshHt5DTLI=
+// @vegastack decision-line@0.192.0 sha256-a94cjldBErmHQKncg9PH/oEAh4fmB+fXQ15XUC0rDHY=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { CircleAlert, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Fill } from "@/components/ui/fill-value";
+import { FillReason, type Fill } from "@/components/ui/fill-value";
 import { underlineValueClass } from "@/components/ui/underline";
 
 /* ---
@@ -14,7 +14,8 @@ import { underlineValueClass } from "@/components/ui/underline";
 above the composer: a glyph, then each decision as a short phrase with its value dotted ("for
 **Priya** · due **Fri 25 Dec**"). At most `max` show, the rest behind "+n more"; an unsure one
 ends the line in amber "Check this". A decision with `onAccept` is a button that puts it in its
-field. It fades in when the pause settles (150 ms), and values cross-fade, never jump.
+field. `reason` says why in a tooltip, by pointer, keyboard and touch (a finger holds a value it could
+tap into its field). It fades in when the pause settles (150 ms), and values cross-fade, never jump.
 --- */
 
 /** One decision on the line. */
@@ -26,6 +27,8 @@ export interface Decision {
   sentence: React.ReactNode;
   /** Who decided it: `check` turns the line's end amber. */
   fill: Fill;
+  /** Why it was suggested (a workspace fact), in a tooltip. Never model prose. @default undefined */
+  reason?: string | null;
 }
 
 /** Props accepted by `DecisionLine`. */
@@ -174,8 +177,19 @@ function DecisionPhrase({
       </span>
     </>
   );
-  if (!onAccept) return <span data-fill={decision.fill}>{inner}</span>;
-  return (
+  const { fill, reason } = decision;
+  const why = [
+    fill === "check" ? "Check this" : null,
+    reason ?? (onAccept ? "Press to use it" : null),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (!onAccept) {
+    const phrase = <span data-fill={fill}>{inner}</span>;
+    // The line's own end says "Check this": a value that says no more takes no tab stop.
+    return reason ? <FillReason why={why}>{phrase}</FillReason> : phrase;
+  }
+  const accept = (
     <button
       type="button"
       data-fill={decision.fill}
@@ -184,5 +198,10 @@ function DecisionPhrase({
     >
       {inner}
     </button>
+  );
+  return (
+    <FillReason around="control" why={why}>
+      {accept}
+    </FillReason>
   );
 }

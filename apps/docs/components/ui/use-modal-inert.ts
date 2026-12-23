@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.192.0 sha256-wPJjRAqc68bz2hxD5ZCp6gzQtuvzKV3X1sPpe1WP7CI=
+// @vegastack use-modal-inert@0.192.0 sha256-/zngo4FXe4Jl0fTkd2mDo2CiYFMEyOWIYXe+mXjvbzw=
 
 "use client";
 
@@ -13,6 +13,8 @@ const LIVE_REGION = '[aria-live][role="region"]';
 interface InertOwnership {
   owners: number;
   original: boolean;
+  /** It was a closed popup, which Base UI itself keeps inert until it opens. */
+  closed: boolean;
 }
 
 // One ownership table for every modal family importing this hook. Nested or overlapping modals may
@@ -24,7 +26,11 @@ function acquireInert(element: HTMLElement) {
   if (current) {
     current.owners += 1;
   } else {
-    inertOwnership.set(element, { owners: 1, original: element.inert });
+    inertOwnership.set(element, {
+      owners: 1,
+      original: element.inert,
+      closed: element.hasAttribute("data-closed"),
+    });
   }
   element.inert = true;
 }
@@ -34,20 +40,61 @@ function releaseInert(element: HTMLElement) {
   if (!current) return;
   current.owners -= 1;
   if (current.owners > 0) return;
-  element.inert = current.original;
+  element.inert =
+    current.original && !(current.closed && element.hasAttribute("data-open"));
   inertOwnership.delete(element);
 }
 
-function inertTargetsForMarkedRoot(element: HTMLElement) {
-  if (element.matches(LIVE_REGION)) return [];
-  if (!element.querySelector(LIVE_REGION)) return [element];
+const PORTAL = "[data-base-ui-portal]";
+
+/** Whether the popup a portal holds is open: its outermost part says so. Null when nothing does. */
+function portalOpen(portal: Element) {
+  const part = Array.from(
+    portal.querySelectorAll("[data-open], [data-closed]"),
+  ).find((element) => element.closest(PORTAL) === portal);
+  return part ? part.hasAttribute("data-open") : null;
+}
+
+/**
+ * What stands on top of one modal: every layer (a portal, or a child of `<body>`) that was added, or
+ * opened, after the modal opened. Base UI's markers don't say which popup set them, so a menu's
+ * submenu marks its parent menu, and a modal under that menu would take the mark for its own.
+ */
+function layersAbove(own: HTMLElement) {
+  const layers = () =>
+    [
+      ...Array.from(document.body.children),
+      ...Array.from(document.querySelectorAll(PORTAL)),
+    ].filter((layer) => !layer.contains(own) && !own.contains(layer));
+  const behind = new Set(layers());
+  const closed = new Set<Element>();
+  return () => {
+    for (const layer of behind) {
+      const open = layer.matches(PORTAL) ? portalOpen(layer) : null;
+      if (open === false) closed.add(layer);
+      // Kept mounted, or caught while it closed: it opens over the modal from here on.
+      else if (open && closed.has(layer)) behind.delete(layer);
+    }
+    return layers().filter((layer) => !behind.has(layer));
+  };
+}
+
+function inertTargetsForMarkedRoot(element: HTMLElement, above: Element[]) {
+  if (above.some((layer) => layer.contains(element))) return [];
+  const kept = (node: Element) =>
+    node.matches(LIVE_REGION) || above.includes(node);
+  const holdsKept = (node: Element) =>
+    node.querySelector(LIVE_REGION) !== null ||
+    above.some((layer) => node.contains(layer));
+  if (kept(element)) return [];
+  if (!holdsKept(element)) return [element];
 
   const targets: HTMLElement[] = [];
   const visit = (parent: HTMLElement) => {
     for (const child of Array.from(parent.children)) {
       if (!(child instanceof HTMLElement)) continue;
-      if (child.matches(LIVE_REGION)) continue;
-      if (child.querySelector(LIVE_REGION)) {
+      if (kept(child)) continue;
+      if (holdsKept(child)) {
         visit(child);
       } else {
         targets.push(child);
@@ -73,14 +120,23 @@ const PRESSES = [
  * A popup that is closing is still drawn, and its focused button still works: Escape then Enter
  * would run what was just cancelled. While Base UI says it is closed, a press inside does nothing.
  * It is swallowed rather than made `inert`: focus stays for Base UI to return to the trigger, and a
- * press doesn't fall through to the page behind. Escape and Tab keep working for the layer below.
+ * press doesn't fall through to the page behind. Escape and Tab keep working for the layer below, and
+ * so do the browser's and the app's own chords (copy, reload, ⌘K); ⌘Enter is a form's submit, so it
+ * doesn't.
+ *
+ * It listens on the popup's element, so two things are outside it. What the popup opened in a portal
+ * of its own (a menu, a select's list) is not inside that element. And React hears a capture first at
+ * the root, so an `on…Capture` handler in the popup still runs: put what a press does in the bubbling
+ * handler.
  */
 function swallowWhileClosing(event: Event) {
   const popup = event.currentTarget as HTMLElement;
   if (!popup.hasAttribute("data-closed")) return;
   if (
     event instanceof KeyboardEvent &&
-    (event.key === "Escape" || event.key === "Tab")
+    (event.key === "Escape" ||
+      event.key === "Tab" ||
+      ((event.ctrlKey || event.metaKey) && event.key !== "Enter"))
   )
     return;
   event.preventDefault();
@@ -101,15 +157,19 @@ export interface UseModalInertOptions<T extends HTMLElement> {
 
 /**
  * `useModalInert` — mirror Base UI's live `data-base-ui-inert` modal-stack markers to the native
- * `inert` property, and mark the popup `aria-modal="true"` while it is modal. Base UI owns WHICH subtrees are outside; this hook only makes that decision
- * effective for sequential keyboard focus when a focus guard transiently hands focus to `<body>`.
+ * `inert` property, and mark the popup `aria-modal="true"` while it is modal. Base UI owns which
+ * subtrees are outside; this hook makes that decision effective for sequential keyboard focus when a
+ * focus guard transiently hands focus to `<body>`, for what is behind the modal alone. A layer added
+ * or opened after the modal is on top of it (a menu, a select, a popover, another modal), wherever
+ * it is rendered, and is never made inert by it.
  * Ownership is reference-counted across Dialog, AlertDialog and Drawer, and each element's prior
  * inert value is restored after its final modal owner releases it. Region-level live surfaces
  * preserve Base UI's accessibility exception so portaled notifications remain announced and
  * interactive without making control-local announcers punch holes through the modal boundary.
  *
  * In every mode, a popup that is closing takes no presses: nothing in it can be clicked, submitted or
- * started by a key until it is gone or opens again.
+ * started by a key until it is gone or opens again. Shortcuts with Ctrl or ⌘ pass, ⌘Enter excepted.
+ * What it opened in its own portal, and an `on…Capture` handler in it, are not covered.
  *
  * Pass `enabled: false` for non-modal roots and `modal="trap-focus"`: native inert would also block
  * outside pointer interaction, which those modes explicitly preserve.
@@ -155,7 +215,17 @@ export function useModalInert<T extends HTMLElement>({
     if (!portal) return restoreModal;
 
     const acquired = new Set<HTMLElement>();
+    let above: (() => Element[]) | null = null;
     const sync = () => {
+      // Kept mounted, it is modal only while open, and what is behind it is settled as it opens.
+      if (popup.hasAttribute("data-closed")) {
+        above = null;
+        for (const element of acquired) releaseInert(element);
+        acquired.clear();
+        return;
+      }
+      above ??= layersAbove(portal);
+      const onTop = above();
       const markedRoots = Array.from(
         document.querySelectorAll<HTMLElement>(BASE_UI_INERT),
       ).filter(
@@ -164,7 +234,9 @@ export function useModalInert<T extends HTMLElement>({
           !portal.contains(element) &&
           !element.contains(portal),
       );
-      const marked = new Set(markedRoots.flatMap(inertTargetsForMarkedRoot));
+      const marked = new Set(
+        markedRoots.flatMap((root) => inertTargetsForMarkedRoot(root, onTop)),
+      );
       for (const element of acquired) {
         if (marked.has(element)) continue;
         releaseInert(element);
@@ -183,7 +255,13 @@ export function useModalInert<T extends HTMLElement>({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["aria-live", "data-base-ui-inert", "role"],
+      attributeFilter: [
+        "aria-live",
+        "data-base-ui-inert",
+        "data-closed",
+        "data-open",
+        "role",
+      ],
     });
     return () => {
       observer.disconnect();
@@ -194,6 +272,23 @@ export function useModalInert<T extends HTMLElement>({
 
   return mergedRef;
 }
+
+/**
+ * What a popup's own ✕ wears while its host holds it (`closeDisabled`): off to a reader and to the
+ * eye, as a disabled button is, yet it keeps the focus it has, and a press on it runs nothing and
+ * takes no focus from the field beside it.
+ *
+ * @example
+ * <BaseDialog.Close {...(closeDisabled ? HELD_CLOSE : undefined)} />
+ */
+export const HELD_CLOSE = {
+  "aria-disabled": true,
+  "data-disabled": "",
+  onMouseDown: (event: { preventDefault: () => void }) =>
+    event.preventDefault(),
+  onClick: (event: { preventBaseUIHandler: () => void }) =>
+    event.preventBaseUIHandler(),
+};
 
 const CONTROLS =
   'input:not([type="hidden"]), textarea, select, button, a[href], [contenteditable="true"], [tabindex]';

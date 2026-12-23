@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6e02d420bc75d964a761abf8a07776527c1e27c18b33dec79ec70bcd7c2fddb8",
+  "contractSha256": "a3d434f97ca6c0b5f37447c9932d252fc163a65d67805bac948d7c9ba5e84db5",
   "expectedCounts": {
-    "totalRegistryItems": 964,
-    "components": 351,
+    "totalRegistryItems": 951,
+    "components": 338,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -112,17 +112,6 @@
         "packages/ui/registry/ui/agent-card.tsx"
       ],
       "docsSlug": "/docs/components/agent-card",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "agent-directory-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/agent-directory-card.tsx"
-      ],
-      "docsSlug": "/docs/components/agent-directory-card",
       "contractStatus": "reconciled"
     },
     {
@@ -291,17 +280,6 @@
         "packages/ui/registry/ui/badge.tsx"
       ],
       "docsSlug": "/docs/components/badge",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "block-header",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "display",
-      "sourceFiles": [
-        "packages/ui/registry/ui/block-header.tsx"
-      ],
-      "docsSlug": "/docs/components/block-header",
       "contractStatus": "reconciled"
     },
     {
@@ -1213,17 +1191,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "entry-list",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "display",
-      "sourceFiles": [
-        "packages/ui/registry/ui/entry-list.tsx"
-      ],
-      "docsSlug": "/docs/components/entry-list",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "field",
       "inventoryClass": "component",
       "wave": "Forms/editing",
@@ -1774,17 +1741,6 @@
         "packages/ui/registry/ui/members-stack.tsx"
       ],
       "docsSlug": "/docs/components/members-stack",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "memory-group",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/memory-group.tsx"
-      ],
-      "docsSlug": "/docs/components/memory-group",
       "contractStatus": "reconciled"
     },
     {
@@ -2498,21 +2454,9 @@
       "sourceFiles": [
         "packages/ui/registry/ui/record-overview.tsx",
         "packages/ui/registry/ui/up-next.tsx",
-        "packages/ui/registry/ui/people-strip.tsx",
         "packages/ui/registry/ui/more-details.tsx"
       ],
       "docsSlug": "/docs/components/record-overview",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "create-sheet",
-      "inventoryClass": "component",
-      "wave": "Overlays",
-      "family": "overlay",
-      "sourceFiles": [
-        "packages/ui/registry/ui/create-sheet.tsx"
-      ],
-      "docsSlug": "/docs/components/create-sheet",
       "contractStatus": "reconciled"
     },
     {
@@ -3049,17 +2993,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "view-tabs",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "data",
-      "sourceFiles": [
-        "packages/ui/registry/ui/view-tabs.tsx"
-      ],
-      "docsSlug": "/docs/components/view-tabs",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "connection-icon",
       "inventoryClass": "component",
       "wave": "Data display",
@@ -3167,17 +3100,6 @@
         "packages/ui/registry/ui/streak-count.tsx"
       ],
       "docsSlug": "/docs/components/streak-count",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "activity-type-chips",
-      "inventoryClass": "component",
-      "wave": "Forms/editing",
-      "family": "forms",
-      "sourceFiles": [
-        "packages/ui/registry/ui/activity-type-chips.tsx"
-      ],
-      "docsSlug": "/docs/components/activity-type-chips",
       "contractStatus": "reconciled"
     },
     {
@@ -3324,17 +3246,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "activity-filters",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "data",
-      "sourceFiles": [
-        "packages/ui/registry/ui/activity-filters.tsx"
-      ],
-      "docsSlug": "/docs/components/activity-filters",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "contact-history",
       "inventoryClass": "component",
       "wave": "Data display",
@@ -3390,28 +3301,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "message-media",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/message-media.tsx"
-      ],
-      "docsSlug": "/docs/components/message-media",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "record-card",
-      "inventoryClass": "component",
-      "wave": "AI/chat",
-      "family": "chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/record-card.tsx"
-      ],
-      "docsSlug": "/docs/components/record-card",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "media-group",
       "inventoryClass": "component",
       "wave": "AI/chat",
@@ -3456,17 +3345,6 @@
       "contractStatus": "reconciled"
     },
     {
-      "name": "new-button",
-      "inventoryClass": "component",
-      "wave": "Core controls",
-      "family": "action",
-      "sourceFiles": [
-        "packages/ui/registry/ui/new-button.tsx"
-      ],
-      "docsSlug": "/docs/components/new-button",
-      "contractStatus": "reconciled"
-    },
-    {
       "name": "confirm-dialog",
       "inventoryClass": "component",
       "wave": "Overlays",
@@ -3486,17 +3364,6 @@
         "packages/ui/registry/ui/connect-notice.tsx"
       ],
       "docsSlug": "/docs/components/connect-notice",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "record-menu",
-      "inventoryClass": "component",
-      "wave": "Overlays",
-      "family": "overlay",
-      "sourceFiles": [
-        "packages/ui/registry/ui/record-menu.tsx"
-      ],
-      "docsSlug": "/docs/components/record-menu",
       "contractStatus": "reconciled"
     },
     {
@@ -3541,18 +3408,6 @@
         "packages/ui/registry/ui/place-icon.tsx"
       ],
       "docsSlug": "/docs/components/place-icon",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "overview-grid",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "display",
-      "sourceFiles": [
-        "packages/ui/registry/ui/overview-grid.tsx",
-        "packages/ui/registry/ui/join-row.tsx"
-      ],
-      "docsSlug": "/docs/components/overview-grid",
       "contractStatus": "reconciled"
     },
     {

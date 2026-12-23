@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.186.0 sha256-aaEK4dcu603Tzzqozz09Fm5efwa2UxUnYf6ZKqB56cc=
+// @vegastack email-kit@0.186.0 sha256-svE+CuyQj92YSweJ5ScmJmMnWxSMQfVDjId5i6Nv4e4=
 
 import {
   cloneElement,
@@ -17,7 +17,8 @@ import { emailColors, emailFontFamily, emailRadius } from "./email-tokens";
  * in-app notes use (`MarkdownView`'s prose — heading scale, lists, bold, task
  * checkboxes, quotes, code), with inline styles and the kit's `vs-*` dark-mode
  * hooks. Never injects HTML: raw HTML and images are dropped, mention links
- * (`mention://…`) read as their bold label, and only http(s) or in-app links stay links.
+ * (`mention://…`) read as their bold label, exactly as it is stored, and only http(s) or in-app
+ * links stay links. A link inside a link's label is its words, never a link of its own.
  * Relative imports only, so a worker can render it.
  *
  * @example
@@ -64,7 +65,8 @@ function safeHref(href: string, appUrl: string): string | null {
   }
 }
 
-type Ctx = { appUrl: string };
+/** `inLink`: inside a link's label, where a further link is only its words. */
+type Ctx = { appUrl: string; inLink?: boolean };
 
 function inline(tokens: readonly Token[] | undefined, ctx: Ctx): ReactNode {
   return (tokens ?? []).map((token, i) => (
@@ -107,20 +109,21 @@ function inlineToken(token: Token, ctx: Ctx): ReactNode {
       if (link.href.startsWith("mention://"))
         return (
           <strong style={{ fontWeight: 600 }}>
-            {restrictedMentionLabel(link.href) ?? inline(link.tokens, ctx)}
+            {restrictedMentionLabel(link.href) ?? storedLabel(link)}
           </strong>
         );
-      const href = safeHref(decode(link.href), ctx.appUrl);
+      const label = inline(link.tokens, { ...ctx, inLink: true });
+      const href = ctx.inLink ? null : safeHref(decode(link.href), ctx.appUrl);
       return href ? (
         <Link
           href={href}
           className="vs-text"
           style={{ color: c.text, textDecoration: "underline" }}
         >
-          {inline(link.tokens, ctx)}
+          {label}
         </Link>
       ) : (
-        inline(link.tokens, ctx)
+        label
       );
     }
     case "image":
@@ -170,6 +173,23 @@ const decode = (text: string) =>
     }
     return NAMED[entity.toLowerCase()] ?? match;
   });
+
+/**
+ * A mention's label as plain words, exactly as it is stored: a name is neither Markdown nor HTML, so
+ * a person called `[x](https://…)`, `**Ann**` or `&lt;b&gt;` reads as that. Read from the source,
+ * since marked has already taken the backslashes before brackets out of `text`: walking the two
+ * together, once, ends where the label does.
+ */
+function storedLabel({ raw, text }: Tokens.Link): string {
+  let end = 1;
+  for (let i = 0; i < text.length; i += 1, end += 1) {
+    if (raw[end] === "\\" && (raw[end + 1] === "[" || raw[end + 1] === "]"))
+      end += 1;
+    // `<https://…>` and the like: no brackets around a label.
+    if (raw[end] !== text[i]) return text;
+  }
+  return raw.slice(1, end).replace(/\\([!-/:-@[-`{-~])/g, "$1");
+}
 
 function block(token: Token, ctx: Ctx, key: number): ReactNode {
   switch (token.type) {
