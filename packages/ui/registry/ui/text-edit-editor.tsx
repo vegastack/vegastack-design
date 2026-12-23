@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.192.0 sha256-TsrvSEMSvWAZtNlYhWNcy/mU42NjNn1PM8ARJkG5phA=
+// @vegastack text-edit@0.193.1 sha256-DukLcSz95hmHZ6mQF2EEyrnz2DYlgVGX/Xved1J13uY=
 
 "use client";
 
@@ -2093,6 +2093,21 @@ function FileChipIcon({ name }: { name: string }) {
       name={name}
       className="me-1 inline size-[1em] align-[-0.125em] opacity-70"
     />
+  );
+}
+
+/**
+ * A click on a file link's icon puts the caret in that link. The browser leaves it before the icon,
+ * which is also the end of a link right before this one, and that link's card opened instead.
+ */
+function caretIntoFileChip(view: EditorView, target: Element) {
+  const chip = target.closest("svg")?.closest("a[data-slot=file-chip]");
+  if (!chip || !view.state.selection.empty) return;
+  const name = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT).nextNode();
+  if (!name) return;
+  const { tr, doc } = view.state;
+  view.dispatch(
+    tr.setSelection(TextSelection.create(doc, view.posAtDOM(name, 1))),
   );
 }
 
@@ -14515,7 +14530,11 @@ export function TextEditEditor({
       // Reading (not editing): a plain click on an in-app link opens it in place through the app's
       // router, not in the new tab the link's `target` asks for. A chip opens itself.
       click: (view, event) => {
-        if (view.editable || !isPlainClick(event)) return false;
+        if (!isPlainClick(event)) return false;
+        if (view.editable) {
+          caretIntoFileChip(view, event.target as Element);
+          return false;
+        }
         const anchor = (event.target as Element).closest?.<HTMLAnchorElement>(
           "a[href]",
         );

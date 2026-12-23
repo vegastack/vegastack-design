@@ -5825,6 +5825,29 @@ test("link card: the caret in a link shows where it goes, Edit and Remove", asyn
   );
 });
 
+test("file links side by side: a click on one's icon opens that file, not the one before it", async () => {
+  const screen = await markdownEditor({
+    defaultValue:
+      "[plan.pdf](/api/files/f1/download)[costs.xlsx](/api/files/f2/download)",
+    fileLinkPrefix: "/api/files/",
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const icon = await vi.waitFor(() => {
+    const found = box.element().querySelector('a[href*="f2"] svg');
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await userEvent.click(icon);
+  // The card's Open is for the file whose icon was clicked.
+  await vi.waitFor(() =>
+    expect(
+      document
+        .querySelector('[data-slot="text-edit-link-card"] button')
+        ?.getAttribute("title"),
+    ).toBe("/api/files/f2/download"),
+  );
+});
+
 test("external images: without onExternalImage a pasted image is kept as it is", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({ onValueChange });

@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.193.1
+
+### Patch Changes
+
+- [#1276](https://github.com/vegastack/vegastack-design/pull/1276) [`90925ad`](https://github.com/vegastack/vegastack-design/commit/90925ad285b479afe896cb4237ae3d6fb79f96a0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 In `TextEdit`, a click on a file link's icon opens that file's card, not the card of a link right before it. In `FileViewer`, the first Find in a long text or code file on a phone lands on the match.
+
 ## 0.193.0
 
 ### Minor Changes

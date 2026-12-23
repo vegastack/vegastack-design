@@ -750,6 +750,49 @@ test("page mode: the same viewer in place — a heading, no dialog and no Close;
     .toBeInTheDocument();
 });
 
+test("Find in a long file on a phone: the first match is in view", async () => {
+  mockPhone(true);
+  // Over 5,000 lines: only those near the view are built, and some wrap, so the lines built above
+  // the match on arrival are taller than they were guessed to be.
+  const code = Array.from(
+    { length: 900 },
+    (_, i) =>
+      `export function fade${i}(level: number, name = "scene ${i}") {\n  /* steps\n     held */\n  return level * ${i} + name.length;\n}\n`,
+  ).join("\n");
+  const src = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+  onTestFinished(() => URL.revokeObjectURL(src));
+  await render(
+    <div style={{ width: 390, height: 600 }}>
+      <FileViewer
+        mode="page"
+        items={[
+          {
+            id: "code",
+            name: "theme.ts",
+            contentType: "text/plain",
+            src,
+            downloadHref: "/download/code",
+          },
+        ]}
+        index={0}
+        onIndexChange={() => {}}
+      />
+    </div>,
+  );
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-line='1']")).not.toBeNull(),
+  );
+  await page.getByRole("button", { name: "Find" }).click();
+  await userEvent.keyboard('"scene 700"');
+  // Past the time the lines around it take to settle.
+  await new Promise((done) => setTimeout(done, 1_500));
+  const line = document.querySelector("[data-line='4201']")!;
+  const view = slotOf("file-viewer")!.getBoundingClientRect();
+  const row = line.getBoundingClientRect();
+  expect(row.top).toBeGreaterThan(view.top);
+  expect(row.bottom).toBeLessThan(view.bottom);
+});
+
 test("rail on a phone, controlled: railOpen opens the sheet outright and dismissing asks to close", async () => {
   mockPhone(true);
   const onRailOpenChange = vi.fn();

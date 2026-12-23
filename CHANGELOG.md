@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.193.1] — December 23, 2026
+
+<!-- assembled from 1 changeset: e7bdede922b2 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.193.0 → 0.193.1.
+
+### 🐛 Fixed
+
+- In `TextEdit`, a click on a file link's icon opens that file's card, not the card of a link right before it. In `FileViewer`, the first Find in a long text or code file on a phone lands on the match.
+  [`90925ad`](https://github.com/VegaStack/vegastack-design/commit/90925ad)
+
 ## [0.193.0] — December 23, 2026
 
 <!-- assembled from 1 changeset: 9b11eb7a3995 -->
