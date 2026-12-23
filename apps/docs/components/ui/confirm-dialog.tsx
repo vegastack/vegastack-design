@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.192.0 sha256-GNC0uWvmqu5OceLsCSCRjoTnDLgTowfusBn8qpG1OpA=
+// @vegastack confirm-dialog@0.192.0 sha256-xFGG4mt8z44U7arAqOtNU/onHHRGTRbM+RZ6uhN/DVk=
 
 "use client";
 
@@ -8,13 +8,16 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import { cn } from "@vegastack/design";
 import {
   AlertDialog,
+  AlertDialogBody,
   AlertDialogDescription,
   AlertDialogGrabber,
   AlertDialogOverlay,
   AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
+  AlertDialogViewport,
   alertDialogSheet,
+  questionFocus,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useModalInert } from "@/components/ui/use-modal-inert";
@@ -106,6 +109,7 @@ export interface ConfirmDialogProps extends ConfirmOptions {
   trigger?: React.ReactElement;
   /**
    * Anything more the person must see before deciding, between the consequence and the buttons.
+   * The only part that scrolls when the question is taller than the screen.
    * @default undefined
    */
   children?: React.ReactNode;
@@ -183,7 +187,9 @@ export function ConfirmDialog({
     opening.current += 1;
     running.current = false;
   }, [open]);
-  const popupRef = useModalInert<HTMLDivElement>();
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  const popupRef = useModalInert<HTMLDivElement>({ ref: nodeRef });
+  const hasBody = React.Children.toArray(children).length > 0;
 
   const setOpen = (next: boolean) => {
     if (!next && running.current) return;
@@ -226,71 +232,89 @@ export function ConfirmDialog({
       {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogPortal>
         <AlertDialogOverlay />
-        <AlertDialogPrimitive.Popup
-          ref={popupRef}
-          data-slot="confirm-dialog"
-          data-destructive={destructive ? "" : undefined}
-          aria-busy={pending || undefined}
-          className={cn(
-            "fixed z-50 grid grid-cols-1 gap-4 bg-popover wrap-break-word text-popover-foreground outline-none",
-            "transition-[translate,scale,opacity] duration-state ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0",
-            // A phone: the phone app's sheet, rising in.
-            alertDialogSheet.popup,
-            "max-sm:data-ending-style:translate-y-10 max-sm:data-starting-style:translate-y-10",
-            // From 640px: a centred dialog that settles from 95%.
-            "sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-overlay sm:border sm:border-border sm:p-4 sm:shadow-lg sm:data-ending-style:scale-95 sm:data-starting-style:scale-95 rtl:sm:translate-x-1/2",
-            className,
-          )}
-        >
-          <AlertDialogGrabber />
-          <div
-            data-slot="confirm-dialog-header"
-            className="grid min-w-0 gap-1.5 text-start"
-          >
-            <AlertDialogTitle>
-              {title ?? (name ? `${verb} ${name}?` : `${verb}?`)}
-            </AlertDialogTitle>
-            {description ? (
-              <AlertDialogDescription className="text-pretty">
-                {description}
-              </AlertDialogDescription>
-            ) : null}
-          </div>
-          {children}
-          {error ? (
-            <p
-              role="alert"
-              data-slot="confirm-dialog-error"
-              className="motion-enter-up text-sm text-destructive-text"
-            >
-              {error}
-            </p>
-          ) : null}
-          <div
-            data-slot="confirm-dialog-footer"
+        <AlertDialogViewport>
+          <AlertDialogPrimitive.Popup
+            ref={popupRef}
+            initialFocus={(openedBy) =>
+              questionFocus(nodeRef.current, openedBy)
+            }
+            data-slot="confirm-dialog"
+            data-destructive={destructive ? "" : undefined}
+            aria-busy={pending || undefined}
             className={cn(
-              "flex flex-col sm:flex-row sm:justify-end sm:gap-2",
-              alertDialogSheet.footer,
+              "fixed z-50 bg-popover wrap-break-word text-popover-foreground outline-none",
+              "transition-[translate,scale,opacity] duration-state ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0",
+              // A phone: the phone app's sheet, rising in.
+              alertDialogSheet.popup,
+              "max-sm:data-ending-style:translate-y-10 max-sm:data-starting-style:translate-y-10",
+              // From 640px: a centred dialog that settles from 95%.
+              "sm:start-1/2 sm:w-full sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-overlay sm:border sm:border-border sm:p-4 sm:shadow-lg sm:data-ending-style:scale-95 sm:data-starting-style:scale-95 rtl:sm:translate-x-1/2",
+              className,
             )}
           >
-            <AlertDialogPrimitive.Close
-              disabled={pending}
-              data-slot="confirm-dialog-cancel"
-              render={<Button variant="outline" />}
+            <AlertDialogGrabber />
+            <div
+              data-slot="confirm-dialog-header"
+              className={cn(
+                "grid min-w-0 grid-cols-1 gap-1.5 text-start",
+                alertDialogSheet.header,
+                hasBody ? "shrink-0" : "min-h-0",
+              )}
             >
-              {cancelLabel}
-            </AlertDialogPrimitive.Close>
-            <Button
-              data-slot="confirm-dialog-confirm"
-              variant={destructive ? "destructive" : "default"}
-              loading={pending}
-              disabled={disabled}
-              onClick={confirm}
+              <AlertDialogTitle>
+                {title ?? (name ? `${verb} ${name}?` : `${verb}?`)}
+              </AlertDialogTitle>
+              {description ? (
+                <AlertDialogDescription
+                  className={cn(
+                    "text-pretty",
+                    hasBody && "[@media(min-height:16rem)]:max-h-[30dvh]",
+                  )}
+                >
+                  {description}
+                </AlertDialogDescription>
+              ) : null}
+            </div>
+            {hasBody ? (
+              <AlertDialogBody data-slot="confirm-dialog-body">
+                {children}
+              </AlertDialogBody>
+            ) : null}
+            {error ? (
+              <p
+                role="alert"
+                data-slot="confirm-dialog-error"
+                className="motion-enter-up shrink-0 text-sm text-destructive-text"
+              >
+                {error}
+              </p>
+            ) : null}
+            <div
+              data-slot="confirm-dialog-footer"
+              className={cn(
+                "flex flex-col sm:flex-row sm:justify-end sm:gap-2",
+                alertDialogSheet.footer,
+              )}
             >
-              {confirmLabel ?? verb}
-            </Button>
-          </div>
-        </AlertDialogPrimitive.Popup>
+              <AlertDialogPrimitive.Close
+                disabled={pending}
+                data-slot="confirm-dialog-cancel"
+                render={<Button variant="outline" />}
+              >
+                {cancelLabel}
+              </AlertDialogPrimitive.Close>
+              <Button
+                data-slot="confirm-dialog-confirm"
+                variant={destructive ? "destructive" : "default"}
+                loading={pending}
+                disabled={disabled}
+                onClick={confirm}
+              >
+                {confirmLabel ?? verb}
+              </Button>
+            </div>
+          </AlertDialogPrimitive.Popup>
+        </AlertDialogViewport>
       </AlertDialogPortal>
     </AlertDialog>
   );

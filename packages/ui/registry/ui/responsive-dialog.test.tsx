@@ -423,3 +423,49 @@ test.each(["drawer", "dialog"] as const)(
     }
   },
 );
+
+test.each([
+  ["dialog", 1024, "dialog-close"],
+  ["phone drawer", 390, "drawer-dismiss"],
+])(
+  "closeDisabled holds the ✕ of a %s: off to a reader, no press, the focus where it was; Escape is still the host's",
+  async (_, width, slot) => {
+    await page.viewport(width, 800);
+    const onOpenChange = vi.fn();
+    const dialog = (closeDisabled?: boolean) => (
+      <ResponsiveDialog open onOpenChange={(open) => onOpenChange(open)}>
+        <ResponsiveDialogContent closeDisabled={closeDisabled}>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>Rename page</ResponsiveDialogTitle>
+          </ResponsiveDialogHeader>
+          <input aria-label="Name" />
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    );
+    const screen = await render(dialog(true));
+    const x = screen.getByRole("button", { name: "Close" });
+    await expect.element(x).toHaveAttribute("data-slot", slot);
+    await expect.element(x).toHaveAttribute("aria-disabled", "true");
+    const field = screen.getByRole("textbox", { name: "Name" });
+    await field.click();
+    await userEvent.click(x, { force: true });
+    await expect.element(field).toHaveFocus();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Held while it has the focus: it keeps it, and a key on it does nothing.
+    await screen.rerender(dialog());
+    await expect.element(x).not.toHaveAttribute("aria-disabled", "true");
+    (x.element() as HTMLElement).focus();
+    await screen.rerender(dialog(true));
+    await userEvent.keyboard("{Enter} ");
+    await expect.element(x).toHaveFocus();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+
+    await screen.rerender(dialog());
+    await expect.element(x).not.toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]]);
+  },
+);

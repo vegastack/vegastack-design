@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.192.0 sha256-KQs7wCJEUGUuzGYzl5XDStPaxI0SfXCONrMD3seZfB4=
+// @vegastack use-modal-inert@0.192.0 sha256-TS4TPFHwBgeB8BNkxHq1I4MYk1rrP3QHiJW0exdYg3A=
 
 "use client";
 
@@ -204,6 +204,23 @@ export function useModalInert<T extends HTMLElement>({
 
   return mergedRef;
 }
+
+/**
+ * What a popup's own ✕ wears while its host holds it (`closeDisabled`): off to a reader and to the
+ * eye, as a disabled button is, yet it keeps the focus it has, and a press on it runs nothing and
+ * takes no focus from the field beside it.
+ *
+ * @example
+ * <BaseDialog.Close {...(closeDisabled ? HELD_CLOSE : undefined)} />
+ */
+export const HELD_CLOSE = {
+  "aria-disabled": true,
+  "data-disabled": "",
+  onMouseDown: (event: { preventDefault: () => void }) =>
+    event.preventDefault(),
+  onClick: (event: { preventBaseUIHandler: () => void }) =>
+    event.preventBaseUIHandler(),
+};
 
 const CONTROLS =
   'input:not([type="hidden"]), textarea, select, button, a[href], [contenteditable="true"], [tabindex]';

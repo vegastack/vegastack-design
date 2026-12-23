@@ -373,3 +373,53 @@ export function responsiveDialogFinalFocus(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * A save that must finish: the ✕ and Cancel are held until it does, and `onOpenChange` keeps Escape,
+ * a press outside and a swipe from closing it.
+ */
+export function responsiveDialogHeld(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    if (!saving) return;
+    const timer = setTimeout(() => {
+      setSaving(false);
+      setOpen(false);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [saving]);
+  return (
+    <Wrapper>
+      <ResponsiveDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!saving) setOpen(next);
+        }}
+      >
+        <ResponsiveDialogTrigger render={<Button variant="outline" />}>
+          Make private
+        </ResponsiveDialogTrigger>
+        <ResponsiveDialogContent size="sm" closeDisabled={saving}>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>Make Design private</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
+              Only its 6 members can find and open it.
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogFooter>
+            <ResponsiveDialogClose
+              render={<Button variant="secondary" />}
+              disabled={saving}
+            >
+              Cancel
+            </ResponsiveDialogClose>
+            <Button loading={saving} onClick={() => setSaving(true)}>
+              Make private
+            </Button>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </Wrapper>
+  );
+}

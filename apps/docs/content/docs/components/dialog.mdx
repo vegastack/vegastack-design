@@ -221,7 +221,8 @@ Width is the `size` prop on `DialogContent` (OVL-16). At `size="default"` the ca
 - The popup portals to `<body>`, so `DialogPortal` re-applies the enclosing theme scope on a
   `display: contents` host inside the portal (OVL-13) — a scoped or dark surface survives the jump.
 - The corner close button is an icon-only `Button` carrying a `sr-only` label, "Close" unless
-  `closeLabel` names it.
+  `closeLabel` names it. `closeDisabled` holds it while a save runs: it reads as unavailable and keeps
+  the focus; Escape and a press outside stay yours, in `onOpenChange`.
 
 <StatesTested name="dialog" />
 

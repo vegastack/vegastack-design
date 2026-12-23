@@ -123,3 +123,30 @@ test("a picker keeps its place when the person's own choice takes the mark away"
   await expect.element(same).not.toHaveAccessibleDescription();
   await shows(undefined);
 });
+
+test.each(["menuitem", "menuitemradio", "tab", "treeitem", "summary"])(
+  "a value inside a %s is described by it, and is no button of its own",
+  async (role) => {
+    const value = (
+      <FillValue fill="sure" reason="Priya owns Halo Hotels">
+        Priya Nair
+      </FillValue>
+    );
+    const screen = await render(
+      role === "summary" ? (
+        <details>
+          <summary data-testid="control">{value}</summary>
+        </details>
+      ) : (
+        <div role={role} tabIndex={0} data-testid="control">
+          {value}
+        </div>
+      ),
+    );
+    const control = screen.getByTestId("control");
+    await expect
+      .element(control)
+      .toHaveAttribute("aria-description", "Priya owns Halo Hotels");
+    expect(control.element().querySelector("[tabindex],[role]")).toBeNull();
+  },
+);

@@ -4026,6 +4026,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "AlertDialogBody",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AlertDialogViewport",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "questionFocus",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/alert-dialog.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -4079,7 +4106,8 @@
       "docsSlug": "/docs/components/alert-dialog",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -4088,9 +4116,14 @@
       ],
       "invariants": [
         "The action button never closes the alert dialog; Cancel and Escape close it",
-        "An open alert dialog makes the background inert and restores it on close"
+        "An open alert dialog makes the background inert and restores it on close",
+        "Title and buttons stay in view at every width and height; only what is between them scrolls, and it can be read to its end by keyboard",
+        "On a phone the question sits on the keyboard"
       ],
-      "testFiles": ["packages/ui/registry/ui/alert-dialog.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/alert-dialog.test.tsx",
+        "packages/ui/registry/ui/question-layout.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -4137,6 +4170,15 @@
           ],
           "cssVariables": []
         },
+        "AlertDialogViewport": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-viewport"]
+            }
+          ],
+          "cssVariables": []
+        },
         "AlertDialogGrabber": {
           "attributes": [
             {
@@ -4164,6 +4206,15 @@
             {
               "name": "data-slot",
               "values": ["alert-dialog-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "AlertDialogBody": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["alert-dialog-body"]
             }
           ],
           "cssVariables": []
@@ -18915,10 +18966,7 @@
         "Escape closes; ArrowRight opens a submenu; checkbox and radio items toggle and select one",
         "Arrow keys reach a disabled item and Enter on it does nothing"
       ],
-      "testFiles": [
-        "packages/ui/registry/ui/context-menu.test.tsx",
-        "packages/ui/registry/ui/anchor-point.test.tsx"
-      ],
+      "testFiles": ["packages/ui/registry/ui/context-menu.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -52169,7 +52217,8 @@
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
         "A dirty phone form asks before closing, and FormDialog passes every root prop to its drawer",
-        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing"
+        "While FormDialog is pending every way out still asks and nothing typed is lost; only a second submit is blocked, and any submit once it is closing",
+        "closeDisabled holds the ✕ in both forms: read as unavailable, no press, the focus kept; Escape stays the host's"
       ],
       "testFiles": ["packages/ui/registry/ui/responsive-dialog.test.tsx"],
       "coverage": {
@@ -59641,10 +59690,7 @@
         "Empty results are announced politely; on a phone the sheet's search drives the keys",
         "An IME composition's Enter picks nothing"
       ],
-      "testFiles": [
-        "packages/ui/registry/ui/suggestion-menu.test.tsx",
-        "packages/ui/registry/ui/anchor-point.test.tsx"
-      ],
+      "testFiles": ["packages/ui/registry/ui/suggestion-menu.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -71965,9 +72011,14 @@
       ],
       "invariants": [
         "An async confirm runs once per press and stays open with the error when it fails; one that is closing runs nothing",
-        "Every useConfirm promise settles: a replaced ask or an unmount resolves false"
+        "Every useConfirm promise settles: a replaced ask or an unmount resolves false",
+        "Title and buttons stay in view at every width and height, over a phone's keyboard too; only what is between them scrolls",
+        "A sheet pulled down and opened again on its way out is back in its place"
       ],
-      "testFiles": ["packages/ui/registry/ui/confirm-dialog.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/confirm-dialog.test.tsx",
+        "packages/ui/registry/ui/question-layout.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -71988,6 +72039,7 @@
               "name": "data-slot",
               "values": [
                 "confirm-dialog",
+                "confirm-dialog-body",
                 "confirm-dialog-cancel",
                 "confirm-dialog-confirm",
                 "confirm-dialog-error",
@@ -80344,6 +80396,15 @@
         {
           "name": "firstFocusTarget",
           "kind": "function",
+          "source": "packages/ui/registry/ui/use-modal-inert.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HELD_CLOSE",
+          "kind": "component-constant",
           "source": "packages/ui/registry/ui/use-modal-inert.ts",
           "ref": {
             "status": "not-applicable",
@@ -91306,6 +91367,15 @@
         },
         {
           "name": "setMentionKindNouns",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionFromLink",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {

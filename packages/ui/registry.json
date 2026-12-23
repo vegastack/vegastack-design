@@ -186,7 +186,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {

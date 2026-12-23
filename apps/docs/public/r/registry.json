@@ -214,7 +214,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -227,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.192.0",
-        "integrity": "sha256-V7oTvGlA3Z+Zx+V2Dcjv/NV5EK8gBIovfaH50rYntHA="
+        "integrity": "sha256-Tws+epghNB0+o56ZwHHVyd7Cbcp8dlAhELAhNYMN1eA="
       }
     },
     {
@@ -3055,7 +3056,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.192.0",
-        "integrity": "sha256-LFpNinO0NfOgiBATcpOGEAA2Amx10+UhIJWwvn1W/NE="
+        "integrity": "sha256-ZcXMvAza9Slth/dR9dyDUUTmwKlJP9ttijbxQi0PZYU="
       }
     },
     {
@@ -3283,7 +3284,7 @@
         "version": "0.178.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-ARpg3+2FIDOiN8hqdV4ZoCE1kmU3fn/3KFmcV0ppk8Y="
+        "integrity": "sha256-8rx8kP80m9PuQhHAT4u0x58Zx9XU8okS1us1Xnb7fR0="
       }
     },
     {
@@ -3568,7 +3569,7 @@
         "version": "0.176.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-Pryiqph3P5eV5jICCIx9aJQ48wq27VYNywoPI+dHjPQ="
+        "integrity": "sha256-105V5LUQSQIZLdQkusn/3zg3oJ8jlJ3ZoNtMSKfoFSI="
       }
     },
     {
@@ -3962,7 +3963,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.192.0",
-        "integrity": "sha256-il/7JqL/cn/7aJnBBOm9zQ1mP8VWq7AEWDmWZcy9khU="
+        "integrity": "sha256-zZwTpJdvGS+f55hCqpfiJwy7hYEAg3VJZCax+LMIrbo="
       }
     },
     {
@@ -4303,7 +4304,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.192.0",
-        "integrity": "sha256-i9tjEjXlG0291MonJsgg5t9NAKUy0o7k+8y+gQKwXu8="
+        "integrity": "sha256-k28YWVc/pToi37L2bjN/aAnAWlLmZ+j4FXGzj7A0KsI="
       }
     },
     {
@@ -18077,7 +18078,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.192.0",
-        "integrity": "sha256-6qUG/gcyoCqt6V8qcngwuQPDbObt5dc7tCAqpRNXV8Y="
+        "integrity": "sha256-eePwiRGg/6Z62Nqq9hHHYTEUWQRJYwLSIl/HdIVZzxk="
       }
     },
     {
@@ -19378,7 +19379,7 @@
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
         "version": "0.192.0",
-        "integrity": "sha256-UaxwVlws4EkRszHfOUflRQkqSnxABzcZHnpepOxSBmQ="
+        "integrity": "sha256-25RB8ykc3kNhNr8Y2j+IRpqALgzG6zWWDYEtXB1HTb8="
       }
     },
     {
@@ -21050,7 +21051,7 @@
         "whenToUse": "Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control.",
         "whenNotToUse": "Voice input (the microphone) or a generic loading state (Spinner).",
         "version": "0.192.0",
-        "integrity": "sha256-fxqePVdHlENaAG85gOWWBHvyiOZ+Jj6abfeiCVIvBNs="
+        "integrity": "sha256-cgsESazSCvuyGdYXithLpjtsuvnN64oUd98SjbenDUw="
       }
     },
     {
@@ -23500,7 +23501,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.192.0",
-        "integrity": "sha256-KQs7wCJEUGUuzGYzl5XDStPaxI0SfXCONrMD3seZfB4="
+        "integrity": "sha256-TS4TPFHwBgeB8BNkxHq1I4MYk1rrP3QHiJW0exdYg3A="
       }
     },
     {
@@ -26343,7 +26344,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.186.0",
-        "integrity": "sha256-EJcUj3YbyIdtDwkI1YBJQ1RwM2rTq+dpReVCRSFfCZI="
+        "integrity": "sha256-svE+CuyQj92YSweJ5ScmJmMnWxSMQfVDjId5i6Nv4e4="
       }
     },
     {
@@ -27940,7 +27941,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.192.0",
-        "integrity": "sha256-GNC0uWvmqu5OceLsCSCRjoTnDLgTowfusBn8qpG1OpA="
+        "integrity": "sha256-xFGG4mt8z44U7arAqOtNU/onHHRGTRbM+RZ6uhN/DVk="
       }
     },
     {
@@ -28884,7 +28885,7 @@
         "whenToUse": "Any field smart input may fill.",
         "whenNotToUse": "A field smart input never touches (plain text).",
         "version": "0.192.0",
-        "integrity": "sha256-2Q5LIz1QqrC9BSlAaxM34YzKYMBqpDuhF12l0otnW5M="
+        "integrity": "sha256-rSYecsoW6uH87/X9oobUH+n7amfVVY1sJX6qvQG1Sv4="
       }
     },
     {

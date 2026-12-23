@@ -81,12 +81,14 @@
 #   API-36: Sheet's section parts are `DrawerSection`, `DrawerSectionLabel` and
 #     `DrawerSectionDescription`, on the shared `SectionHeader`.
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
+#   FOC-13 (the web app, 23-12-2026): `DrawerContent` takes `closeDisabled`, which holds the ✕ while a
+#     save runs (`HELD_CLOSE` of `use-modal-inert`): `aria-disabled`, no press, the focus kept.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..fe4afa4 100644
+index 42d7186..83a56b2 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,282 @@
+@@ -1,42 +1,283 @@
 -"use client"
 +"use client";
  
@@ -98,6 +100,7 @@ index 42d7186..fe4afa4 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import {
++  HELD_CLOSE,
 +  firstFocusTarget,
 +  useModalInert,
 +} from "@/components/ui/use-modal-inert";
@@ -387,7 +390,7 @@ index 42d7186..fe4afa4 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +284,98 @@ function Drawer({
+@@ -44,23 +285,98 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -493,7 +496,7 @@ index 42d7186..fe4afa4 100644
  }
  
  function DrawerOverlay({
-@@ -69,134 +384,386 @@ function DrawerOverlay({
+@@ -69,134 +385,399 @@ function DrawerOverlay({
  }: DrawerPrimitive.Backdrop.Props) {
    return (
      <DrawerPrimitive.Backdrop
@@ -543,6 +546,7 @@ index 42d7186..fe4afa4 100644
 +  size = "md",
 +  showCloseButton,
 +  closeLabel = "Close",
++  closeDisabled = false,
    ...props
 -}: DrawerPrimitive.Popup.Props) {
 -  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
@@ -561,6 +565,13 @@ index 42d7186..fe4afa4 100644
 +  showCloseButton?: boolean;
 +  /** The close ×'s accessible name. @default "Close" */
 +  closeLabel?: string;
++  /**
++   * Holds the ×, as while a save runs: it looks and reads as unavailable, keeps the focus and does
++   * nothing when pressed. Only the ×: Escape, a press outside and a swipe are yours to hold, in the
++   * root's `onOpenChange`.
++   * @default false
++   */
++  closeDisabled?: boolean;
 +}) {
 +  const {
 +    flush,
@@ -744,8 +755,12 @@ index 42d7186..fe4afa4 100644
 +              {closeButton && (
 +                <DrawerPrimitive.Close
 +                  data-slot="drawer-dismiss"
-+                  disabled={wayOutDisabled}
-+                  onClick={(event) => wayOut.current?.press(event)}
++                  {...(closeDisabled
++                    ? HELD_CLOSE
++                    : {
++                        disabled: wayOutDisabled,
++                        onClick: (event) => wayOut.current?.press(event),
++                      })}
 +                  render={
 +                    <Button
 +                      variant="ghost"
@@ -793,7 +808,8 @@ index 42d7186..fe4afa4 100644
 +              "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
 +              "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
 +              PHONE_FACE,
-+              // A line under it makes the title a step smaller.
++              // A line under it makes the title a step smaller. An info mark beside it follows.
++              "[--title-hint-size:var(--text-xl)] has-data-[slot=drawer-description]:[--title-hint-size:var(--text-lg)]",
 +              "has-data-[slot=drawer-description]:**:data-[slot=drawer-title]:text-lg",
 +            )
 +          : cn(
@@ -944,7 +960,7 @@ index 42d7186..fe4afa4 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +776,105 @@ function DrawerDescription({
+@@ -209,11 +790,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -1051,7 +1067,7 @@ index 42d7186..fe4afa4 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +882,13 @@ export {
+@@ -221,7 +896,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

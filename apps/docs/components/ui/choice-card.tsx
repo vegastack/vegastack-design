@@ -1,4 +1,4 @@
-// @vegastack choice-card@0.192.0 sha256-UaxwVlws4EkRszHfOUflRQkqSnxABzcZHnpepOxSBmQ=
+// @vegastack choice-card@0.192.0 sha256-25RB8ykc3kNhNr8Y2j+IRpqALgzG6zWWDYEtXB1HTb8=
 
 "use client";
 
@@ -124,7 +124,8 @@ export function ChoiceCard({
     >
       <Field
         data-disabled={disabled ? "true" : undefined}
-        className="gap-2.5 data-[slot=field]:p-4"
+        // Not choosable, the card dims as one: icon, title and description.
+        className="gap-2.5 data-[slot=field]:p-4 data-[disabled=true]:opacity-50"
       >
         {icon != null ? (
           <span
@@ -136,7 +137,9 @@ export function ChoiceCard({
           </span>
         ) : null}
         <FieldContent className={icon == null ? "pe-7" : undefined}>
-          <FieldTitle>{title}</FieldTitle>
+          <FieldTitle className="group-data-[disabled=true]/field:opacity-100">
+            {title}
+          </FieldTitle>
           {description != null ? (
             <FieldDescription className="text-small">
               {description}

@@ -1,4 +1,4 @@
-// @vegastack empty@0.192.0 sha256-i9tjEjXlG0291MonJsgg5t9NAKUy0o7k+8y+gQKwXu8=
+// @vegastack empty@0.192.0 sha256-k28YWVc/pToi37L2bjN/aAnAWlLmZ+j4FXGzj7A0KsI=
 
 "use client";
 
@@ -128,7 +128,7 @@ function Empty({
           // Composed from the parts: the same distances as the one-part empty.
           "[&>[data-slot=empty-header]]:gap-1.5 [&>*+[data-slot=empty-content]]:mt-5",
           tier === "inline" &&
-            "[&>*+[data-slot=empty-content]]:mt-2 [&>[data-slot=empty-content]]:items-start [&>[data-slot=empty-header]]:items-start",
+            "[&>[data-slot=empty-content]]:items-start [&>[data-slot=empty-header]]:items-start",
           t.root,
           className,
         )}
@@ -168,10 +168,7 @@ function Empty({
           </p>
         ) : null}
         {action ? (
-          <div
-            data-slot="empty-content"
-            className={tier === "inline" ? "mt-2" : "mt-5"}
-          >
+          <div data-slot="empty-content" className="mt-5">
             {action}
           </div>
         ) : null}

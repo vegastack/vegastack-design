@@ -1,4 +1,4 @@
-// @vegastack drawer@0.192.0 sha256-il/7JqL/cn/7aJnBBOm9zQ1mP8VWq7AEWDmWZcy9khU=
+// @vegastack drawer@0.192.0 sha256-zZwTpJdvGS+f55hCqpfiJwy7hYEAg3VJZCax+LMIrbo=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import {
+  HELD_CLOSE,
   firstFocusTarget,
   useModalInert,
 } from "@/components/ui/use-modal-inert";
@@ -426,6 +427,7 @@ function DrawerContent({
   size = "md",
   showCloseButton,
   closeLabel = "Close",
+  closeDisabled = false,
   ...props
 }: DrawerPrimitive.Popup.Props & {
   /**
@@ -442,6 +444,13 @@ function DrawerContent({
   showCloseButton?: boolean;
   /** The close ×'s accessible name. @default "Close" */
   closeLabel?: string;
+  /**
+   * Holds the ×, as while a save runs: it looks and reads as unavailable, keeps the focus and does
+   * nothing when pressed. Only the ×: Escape, a press outside and a swipe are yours to hold, in the
+   * root's `onOpenChange`.
+   * @default false
+   */
+  closeDisabled?: boolean;
 }) {
   const {
     flush,
@@ -579,8 +588,12 @@ function DrawerContent({
               {closeButton && (
                 <DrawerPrimitive.Close
                   data-slot="drawer-dismiss"
-                  disabled={wayOutDisabled}
-                  onClick={(event) => wayOut.current?.press(event)}
+                  {...(closeDisabled
+                    ? HELD_CLOSE
+                    : {
+                        disabled: wayOutDisabled,
+                        onClick: (event) => wayOut.current?.press(event),
+                      })}
                   render={
                     <Button
                       variant="ghost"
@@ -625,7 +638,8 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
               "@max-[13rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] @max-[13rem]/drawer:[--name:minmax(0,1fr)] in-data-close-button:@max-[13rem]/drawer:pt-13 has-data-[slot=drawer-action]:@max-[17rem]/drawer:grid-cols-[--spacing(4)_var(--title)_--spacing(4)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:[--name:minmax(0,1fr)] has-data-[slot=drawer-action]:@max-[17rem]/drawer:pt-13",
               "*:not-data-[slot=drawer-action]:col-start-2 *:not-data-[slot=drawer-action]:min-w-0",
               PHONE_FACE,
-              // A line under it makes the title a step smaller.
+              // A line under it makes the title a step smaller. An info mark beside it follows.
+              "[--title-hint-size:var(--text-xl)] has-data-[slot=drawer-description]:[--title-hint-size:var(--text-lg)]",
               "has-data-[slot=drawer-description]:**:data-[slot=drawer-title]:text-lg",
             )
           : cn(

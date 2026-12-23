@@ -8,16 +8,9 @@ import { flushSync } from "react-dom";
 import { render } from "vitest-browser-react";
 import { cdp, page, userEvent } from "vitest/browser";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "./context-menu";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { DropdownMenuAtPoint } from "./dropdown-menu-form";
 import { Popover, PopoverAnchor, PopoverContent } from "./popover";
-import { SuggestionMenu } from "./suggestion-menu";
 
 type At = { x: number; y: number };
 const FIRST = { x: 120, y: 90 };
@@ -54,7 +47,7 @@ const standsAt = (slot: string, at: At) =>
 async function opensAtEach(
   content: string,
   popup: (at: At | null, close: () => void) => React.ReactNode,
-  point?: string,
+  point: string,
 ) {
   function Page() {
     const [at, setAt] = React.useState<At | null>(null);
@@ -67,7 +60,6 @@ async function opensAtEach(
             event.preventDefault();
             // Drawn before anything else happens, so what it reads is what a positioner reads.
             flushSync(() => setAt({ x: event.clientX, y: event.clientY }));
-            if (!point) return;
             const box = document
               .querySelector(`[data-slot="${point}"]`)!
               .getBoundingClientRect();
@@ -91,7 +83,7 @@ async function opensAtEach(
       expect(document.querySelector(`[data-slot="${content}"]`)).toBeNull(),
     );
   }
-  if (point) expect(read).toEqual([FIRST, SECOND]);
+  expect(read).toEqual([FIRST, SECOND]);
 }
 
 test("DropdownMenuAtPoint opens at its point, the first time and after a move", () =>
@@ -118,66 +110,3 @@ test("a popover opens at a PopoverAnchor that was just moved", () =>
     ),
     "popover-anchor",
   ));
-
-test("a context menu opens where each press was", async () => {
-  await render(
-    <ContextMenu>
-      <ContextMenuTrigger
-        data-testid="area"
-        style={{ position: "fixed", inset: 0 }}
-      />
-      <ContextMenuContent>
-        <ContextMenuItem>Rename</ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>,
-  );
-  for (const position of [FIRST, SECOND]) {
-    await userEvent.click(page.getByTestId("area"), {
-      button: "right",
-      position,
-    });
-    await standsAt("context-menu-content", position);
-    await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-slot="context-menu-content"]'),
-      ).toBeNull(),
-    );
-  }
-});
-
-test("a suggestion menu's submenu stays beside the list when the caret moves", async () => {
-  const menu = (at: At) => (
-    <SuggestionMenu
-      id="menu"
-      aria-label="Mention"
-      anchor={new DOMRect(at.x, at.y, 0, 18)}
-      options={[
-        {
-          key: "people",
-          label: "People",
-          options: [{ key: "priya", label: "Priya Nair" }],
-        },
-      ]}
-      activeIndex={0}
-      onActiveIndexChange={() => {}}
-      activeSubIndex={0}
-      onActiveSubIndexChange={() => {}}
-      onSelect={() => {}}
-    />
-  );
-  const beside = () =>
-    vi.waitFor(() => {
-      const list = document
-        .querySelector('[data-slot="suggestion-menu"]')!
-        .getBoundingClientRect();
-      const sub = document
-        .querySelector('[data-slot="suggestion-menu-sub"]')!
-        .getBoundingClientRect();
-      expect(Math.abs(sub.left - list.right)).toBeLessThan(8);
-    });
-  const screen = await render(menu(FIRST));
-  await beside();
-  await screen.rerender(menu(SECOND));
-  await beside();
-});

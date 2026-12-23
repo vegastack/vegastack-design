@@ -19,6 +19,8 @@
 #     removed, so the page behind a modal stays legible and still and dark mode no longer smears.
 #   OVL-23 (operator D31, 2026-10-30): the backdrop sets `forceRender`, so a modal opened from
 #     inside another dialog or sheet dims too; Base UI skips a nested backdrop otherwise.
+#   FOC-13 (the web app, 23-12-2026): `DialogContent` takes `closeDisabled`, which holds the ✕ while a
+#     save runs (`HELD_CLOSE` of `use-modal-inert`): `aria-disabled`, no press, the focus kept.
 #   FOC-13: `DialogContent` passes `initialFocus` (overridable), which picks the first field or
 #     control in the content that can take focus (`firstFocusTarget`) and never the close ×, else the popup itself, so opening a dialog does
 #     not land focus on the × (MK, 2026-09-25). The popup ref is merged with a local one for it.
@@ -80,10 +82,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..afd0f41 100644
+index 0b42f3f..8e67360 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
-@@ -1,26 +1,45 @@
+@@ -1,26 +1,46 @@
 -"use client"
 +"use client";
  
@@ -95,6 +97,7 @@ index 0b42f3f..afd0f41 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import {
++  HELD_CLOSE,
 +  firstFocusTarget,
 +  useModalInert,
 +} from "@/components/ui/use-modal-inert";
@@ -141,7 +144,7 @@ index 0b42f3f..afd0f41 100644
  }
  
  function DialogOverlay({
-@@ -29,32 +48,67 @@ function DialogOverlay({
+@@ -29,32 +49,75 @@ function DialogOverlay({
  }: DialogPrimitive.Backdrop.Props) {
    return (
      <DialogPrimitive.Backdrop
@@ -166,6 +169,7 @@ index 0b42f3f..afd0f41 100644
    showCloseButton = true,
 +  size = "default",
 +  closeLabel = "Close",
++  closeDisabled = false,
 +  overlayClassName,
    ...props
  }: DialogPrimitive.Popup.Props & {
@@ -173,6 +177,13 @@ index 0b42f3f..afd0f41 100644
 +  showCloseButton?: boolean;
 +  size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen";
 +  closeLabel?: string;
++  /**
++   * Holds the ✕, as while a save runs: it looks and reads as unavailable, keeps the focus and does
++   * nothing when pressed. Only the ✕: Escape, a press outside (and, on a phone, a swipe) are yours to hold, in the
++   * root's `onOpenChange`.
++   * @default false
++   */
++  closeDisabled?: boolean;
 +  /** OVL-35: classes on the dialog's scrim (the command palette's `scrim-palette`). */
 +  overlayClassName?: string;
  }) {
@@ -216,7 +227,11 @@ index 0b42f3f..afd0f41 100644
          )}
          {...props}
        >
-@@ -65,56 +119,84 @@ function DialogContent({
+@@ -62,59 +125,88 @@ function DialogContent({
+         {showCloseButton && (
+           <DialogPrimitive.Close
+             data-slot="dialog-close"
++            {...(closeDisabled ? HELD_CLOSE : undefined)}
              render={
                <Button
                  variant="ghost"
@@ -315,7 +330,7 @@ index 0b42f3f..afd0f41 100644
  }
  
  function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-@@ -122,12 +204,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+@@ -122,12 +214,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
      <DialogPrimitive.Title
        data-slot="dialog-title"
        className={cn(
@@ -331,7 +346,7 @@ index 0b42f3f..afd0f41 100644
  }
  
  function DialogDescription({
-@@ -139,15 +221,16 @@ function DialogDescription({
+@@ -139,15 +231,16 @@ function DialogDescription({
        data-slot="dialog-description"
        className={cn(
          "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
@@ -350,7 +365,7 @@ index 0b42f3f..afd0f41 100644
    DialogClose,
    DialogContent,
    DialogDescription,
-@@ -157,4 +240,4 @@ export {
+@@ -157,4 +250,4 @@ export {
    DialogPortal,
    DialogTitle,
    DialogTrigger,

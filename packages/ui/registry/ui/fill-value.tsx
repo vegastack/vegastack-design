@@ -1,4 +1,4 @@
-// @vegastack fill-value@0.192.0 sha256-2Q5LIz1QqrC9BSlAaxM34YzKYMBqpDuhF12l0otnW5M=
+// @vegastack fill-value@0.192.0 sha256-rSYecsoW6uH87/X9oobUH+n7amfVVY1sJX6qvQG1Sv4=
 
 "use client";
 
@@ -53,7 +53,7 @@ export function fillOf(
 
 /** What takes the keyboard and the press around a value, or inside a wrapped picker. */
 const CONTROL =
-  'button, a[href], input:not([type="hidden"]), textarea, [role="button"], [role="combobox"], [role="radio"], [role="checkbox"], [role="switch"], [role="option"]';
+  'button, a[href], input:not([type="hidden"]), textarea, [role="button"], [role="combobox"], [role="radio"], [role="checkbox"], [role="switch"], [role="option"], [role^="menuitem"], [role="tab"], [role="treeitem"], summary';
 const HOLD_MS = 500;
 /** A finger that moves this far is scrolling, not holding. */
 const HOLD_SLOP_PX = 10;
