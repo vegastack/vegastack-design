@@ -24583,10 +24583,6 @@
         "DocumentLayoutIcon": {
           "attributes": [
             {
-              "name": "data-reveal",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": ["document-layout-icon"]
             }
@@ -27943,7 +27939,7 @@
       },
       "registryType": "registry:ui",
       "title": "File Card",
-      "summary": "One file as a card row: thumbnail or type icon, name, description lines and a ⋯ actions menu — opening the file viewer, or the whole card a link (download, navigate); with UploadCard for a file uploading into the same list.",
+      "summary": "One file as a card row: thumbnail or type icon, name, description lines and a ⋯ actions menu — opening the file viewer, or the whole card a link (download, navigate); with upload, a file uploading into the same list.",
       "status": "stable",
       "since": "0.25.22",
       "family": "media",
@@ -27987,25 +27983,7 @@
           }
         },
         {
-          "name": "UploadCard",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/file-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A composition that renders an Attachment tile; it has no single host element to target and takes no ref."
-          }
-        },
-        {
           "name": "UploadCardLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/file-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "UploadCardProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/file-card.tsx",
           "ref": {
@@ -28092,7 +28070,7 @@
             "link",
             "disabled"
           ],
-          "evidence": "A file opens the viewer, an href makes the whole card a link, muted dims the media; UploadCard shows progress, preparing, finishing or its error with Retry."
+          "evidence": "A file opens the viewer, an href makes the whole card a link, muted dims the media; upload shows progress, preparing, finishing or its error with Retry."
         },
         "accessibility": {
           "status": "observed",
@@ -48848,7 +48826,7 @@
       },
       "registryType": "registry:ui",
       "title": "Recent Strip",
-      "summary": "One row of the records a person opened last — compact cards in a sideways strip with edge fades and roving arrow keys, a single line of chips on a phone, collapsible, with a same-shape skeleton.",
+      "summary": "One row of the records a person opened last — compact cards in a sideways strip with edge fades and roving arrow keys, a single line of chips on a phone, with a same-shape skeleton.",
       "status": "stable",
       "since": "0.25.90",
       "family": "data",
@@ -48885,14 +48863,9 @@
         }
       ],
       "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "state",
-            "values": ["open", "closed"]
-          }
-        ],
-        "rationale": "A collapsible strip is open or folded to its heading; a strip that is not collapsible is always open."
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look: a heading over its strip."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -48905,7 +48878,6 @@
           "values": [
             "default",
             "max",
-            "collapsed",
             "loading",
             "empty",
             "empty-state",
@@ -48927,14 +48899,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": [
-            "default",
-            "hover",
-            "focus",
-            "collapsed",
-            "loading",
-            "chips"
-          ],
+          "values": ["default", "hover", "focus", "loading", "chips"],
           "evidence": "packages/ui/registry/ui/recent-strip.tsx"
         }
       },
@@ -48952,14 +48917,13 @@
         "mechanisms": [],
         "reducedMotion": {
           "status": "not-applicable",
-          "rationale": "No component-owned keyframes. The toggle chevron turns with a transition the global reduced-motion reset ends at once; the scroll buttons scroll smoothly, and instantly under prefers-reduced-motion (usePrefersReducedMotion); the edge fades are scroll-driven."
+          "rationale": "No component-owned keyframes. The scroll buttons scroll smoothly, and instantly under prefers-reduced-motion (usePrefersReducedMotion); the edge fades are scroll-driven."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/recent-strip",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/collapsible",
         "@vegastack/skeleton",
         "@vegastack/use-roving-focus",
         "@vegastack/use-media-query",
@@ -48972,8 +48936,7 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "The strip is one Tab stop; arrows, Home and End rove between the cards",
-        "Collapsible folds and reports the choice, and honours a controlled closed state"
+        "The strip is one Tab stop; arrows, Home and End rove between the cards"
       ],
       "testFiles": ["packages/ui/registry/ui/recent-strip.test.tsx"],
       "coverage": {
@@ -48989,25 +48952,12 @@
         "RecentStrip": {
           "attributes": [
             {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
               "name": "data-loading",
               "values": [""]
             },
             {
               "name": "data-slot",
-              "values": [
-                "recent-strip",
-                "recent-strip-content",
-                "recent-strip-empty",
-                "recent-strip-toggle"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": ["closed", "open"]
+              "values": ["recent-strip", "recent-strip-empty"]
             }
           ],
           "cssVariables": []
