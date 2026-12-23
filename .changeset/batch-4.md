@@ -12,3 +12,5 @@
 **Dialogs and sheets.** The bottom fade never covers the last row when nothing is left to scroll (Firefox, which can't tell, no longer fades up and down at all). An info mark in or beside a title follows its last word when the title wraps; the app can delete its own `flex` around the two.
 
 **`MemberListAdd`**, where it stacks, ends in a full-width button 44px high.
+
+**A closing dialog lets shortcuts pass.** Ctrl and ⌘ chords (copy, reload, ⌘K) work while a dialog, a sheet or a drawer closes; ⌘Enter still submits nothing.

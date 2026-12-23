@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.192.0 sha256-wPJjRAqc68bz2hxD5ZCp6gzQtuvzKV3X1sPpe1WP7CI=
+// @vegastack use-modal-inert@0.192.0 sha256-KQs7wCJEUGUuzGYzl5XDStPaxI0SfXCONrMD3seZfB4=
 
 "use client";
 
@@ -73,14 +73,23 @@ const PRESSES = [
  * A popup that is closing is still drawn, and its focused button still works: Escape then Enter
  * would run what was just cancelled. While Base UI says it is closed, a press inside does nothing.
  * It is swallowed rather than made `inert`: focus stays for Base UI to return to the trigger, and a
- * press doesn't fall through to the page behind. Escape and Tab keep working for the layer below.
+ * press doesn't fall through to the page behind. Escape and Tab keep working for the layer below, and
+ * so do the browser's and the app's own chords (copy, reload, ⌘K); ⌘Enter is a form's submit, so it
+ * doesn't.
+ *
+ * It listens on the popup's element, so two things are outside it. What the popup opened in a portal
+ * of its own (a menu, a select's list) is not inside that element. And React hears a capture first at
+ * the root, so an `on…Capture` handler in the popup still runs: put what a press does in the bubbling
+ * handler.
  */
 function swallowWhileClosing(event: Event) {
   const popup = event.currentTarget as HTMLElement;
   if (!popup.hasAttribute("data-closed")) return;
   if (
     event instanceof KeyboardEvent &&
-    (event.key === "Escape" || event.key === "Tab")
+    (event.key === "Escape" ||
+      event.key === "Tab" ||
+      ((event.ctrlKey || event.metaKey) && event.key !== "Enter"))
   )
     return;
   event.preventDefault();
@@ -109,7 +118,8 @@ export interface UseModalInertOptions<T extends HTMLElement> {
  * interactive without making control-local announcers punch holes through the modal boundary.
  *
  * In every mode, a popup that is closing takes no presses: nothing in it can be clicked, submitted or
- * started by a key until it is gone or opens again.
+ * started by a key until it is gone or opens again. Shortcuts with Ctrl or ⌘ pass, ⌘Enter excepted.
+ * What it opened in its own portal, and an `on…Capture` handler in it, are not covered.
  *
  * Pass `enabled: false` for non-modal roots and `modal="trap-focus"`: native inert would also block
  * outside pointer interaction, which those modes explicitly preserve.
