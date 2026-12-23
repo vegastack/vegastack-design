@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.192.0 sha256-xFGG4mt8z44U7arAqOtNU/onHHRGTRbM+RZ6uhN/DVk=
+// @vegastack confirm-dialog@0.192.0 sha256-3No987Roj4IktpuiNNcVSYuSCEuIRmfGVDeF8IomdLQ=
 
 "use client";
 
@@ -258,7 +258,9 @@ export function ConfirmDialog({
               className={cn(
                 "grid min-w-0 grid-cols-1 gap-1.5 text-start",
                 alertDialogSheet.header,
-                hasBody ? "shrink-0" : "min-h-0",
+                hasBody
+                  ? "shrink-0"
+                  : "[[role=alertdialog]:not([data-cramped])_&]:min-h-0",
               )}
             >
               <AlertDialogTitle>
@@ -268,7 +270,8 @@ export function ConfirmDialog({
                 <AlertDialogDescription
                   className={cn(
                     "text-pretty",
-                    hasBody && "[@media(min-height:16rem)]:max-h-[30dvh]",
+                    hasBody &&
+                      "[[role=alertdialog]:not([data-cramped])_&]:max-h-[30dvh]",
                   )}
                 >
                   {description}

@@ -85,10 +85,11 @@ AlertDialog
 
 ### More than fits
 
-The title and the buttons stay in view at every size; only what stands between them scrolls.
-`AlertDialogContent` puts an `AlertDialogBody` around it. Write that part yourself only where the header
+The title and the buttons stay in view; only what stands between them scrolls. `AlertDialogContent`
+puts an `AlertDialogBody` around it, in a Fragment too. Write that part yourself only where the header
 and the footer aren't straight inside the content, as around a `form`. A long description alone scrolls
-under its title.
+under its title. Where that would leave less than about four lines to read (large text, a low window, a
+very long title), the whole question scrolls instead, and opens at its title.
 
 <ComponentPreview
   name="alertDialogLong"
@@ -220,7 +221,8 @@ p-4` band, so it is as plain as the header; the actions stay right-aligned from 
 - **OVL-33** — below 640px it is the phone app's sheet: inset, with a grabber that cancels when it is
   pulled down (`AlertDialogGrabber`), the title on the left and full-width capsules (52px the action,
   48px Cancel). At every width the popup is never taller than the screen, and sits on the phone's
-  keyboard: `AlertDialogBody` scrolls, the header and footer don't. `alertDialogSheet` holds the
+  keyboard: `AlertDialogBody` scrolls, the header and footer don't, unless that leaves it under
+  5rem: then the popup is `data-cramped` and scrolls as a whole. `alertDialogSheet` holds the
   classes, for a popup of your own, inside `AlertDialogViewport`.
 - **OVL-31** — stacked below `sm`, `AlertDialogFooter` keeps source order (upstream reverses it), so
   Cancel sits above and the action last. Regent operator, 16-12-2026.

@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.192.0 sha256-Tws+epghNB0+o56ZwHHVyd7Cbcp8dlAhELAhNYMN1eA=
+// @vegastack alert-dialog@0.192.0 sha256-rKQPMXVhGV94onb7+xyPbySv18c7N9Y3WSev+Oc63Ro=
 
 "use client";
 
@@ -18,9 +18,10 @@ import { Button } from "@/components/ui/button";
 /**
  * What every question shares, `ConfirmDialog`'s own popup included. It is never taller than the
  * screen: the title and the buttons keep their size and only what is between them scrolls
- * (`AlertDialogBody`, or a long description). Where even that leaves no room (a window under 16rem
- * high: a small screen zoomed in), the whole popup scrolls. It sits on the phone's keyboard, whose
- * height `AlertDialogViewport` measures.
+ * (`AlertDialogBody`, or a long description). Where that would leave less than four lines of it to
+ * read (large text, a low window, a very long title), the whole popup scrolls instead:
+ * `AlertDialogViewport` measures that and marks the popup `data-cramped`. It measures the phone's
+ * keyboard too, which the popup sits on.
  *
  * Below 640px it is the phone app's sheet: inset from the screen's edges with a grabber, its title
  * on the left and full-width capsules, 52px for the action and 48px for the way out in grey.
@@ -31,27 +32,60 @@ const alertDialogSheet = {
     "flex max-h-[calc(100dvh-2rem-var(--drawer-keyboard-inset,0px))] flex-col gap-4 overflow-y-auto sm:top-[calc(50%-var(--drawer-keyboard-inset,0px)/2)] max-sm:inset-x-2 max-sm:bottom-[calc(--spacing(2)+var(--drawer-keyboard-inset,0px))] max-sm:mx-auto max-sm:max-h-[min(calc(100dvh-4rem),calc(100dvh-1rem-var(--drawer-keyboard-inset,0px)))] max-sm:[@media(max-height:24rem)]:max-h-[calc(100dvh-1rem-var(--drawer-keyboard-inset,0px))] max-sm:gap-3 max-sm:rounded-overlay max-sm:border max-sm:border-popover-border max-sm:px-5 max-sm:pt-7 max-sm:pb-[calc(--spacing(5)+env(safe-area-inset-bottom))] max-sm:shadow-lg max-sm:[--corner-overlay:2.125rem]",
   title: "max-sm:text-xl max-sm:font-semibold",
   /** The header while nothing else can scroll: its description gives way, never its title. */
-  header: "grid-rows-[auto_minmax(0,1fr)] [@media(max-height:16rem)]:shrink-0",
+  header: "grid-rows-[auto_minmax(0,1fr)] transition-none",
   // The way out is a step lower and grey, whatever variant it wears on the desktop.
   footer:
     "shrink-0 max-sm:gap-2.5 max-sm:pt-1 max-sm:[&>:is(button,a)]:h-auto max-sm:[&>:is(button,a)]:min-h-13 max-sm:[&>:is(button,a)]:w-full max-sm:[&>:is(button,a)]:rounded-capsule max-sm:[&>:is(button,a)]:px-4 max-sm:[&>:is(button,a)]:py-1.5 max-sm:[&>:is(button,a)]:text-base max-sm:[&>:is(button,a)]:font-semibold max-sm:[&>:is(button,a)]:whitespace-normal max-sm:[&>button[data-slot$=-cancel]]:min-h-12 max-sm:[&>button[data-slot$=-cancel]]:border-transparent max-sm:[&>button[data-slot$=-cancel]]:bg-secondary max-sm:[&>button[data-slot$=-cancel]]:text-secondary-foreground max-sm:[&>button[data-slot$=-cancel]]:shadow-none",
 } as const;
 
-/** The parts that scroll, as tab stops of their own: a question opens on its first control. */
+/**
+ * The parts of a question that scroll. They and the header wear `transition-none`: with reduced
+ * motion on, `base.css` gives every property a transition of an instant, and `fitQuestion` would
+ * measure the layout before its change.
+ */
 const SCROLLERS =
-  ':is([data-slot$="-dialog-description"],[data-slot$="-dialog-body"])[tabindex="0"]';
+  ':is([data-slot$="-dialog-description"],[data-slot$="-dialog-body"])';
+/** The least of one worth a scroll of its own: about four lines, at the reader's text size. */
+const LEAST_REM = 5;
+
+/**
+ * Decides how a question scrolls, and marks it: `data-cramped` when a part that is cut off would
+ * show less than `LEAST_REM`. A part that is whole never counts, so a short question stays as it is.
+ */
+function fitQuestion(popup: HTMLElement) {
+  const { scrollTop } = popup;
+  // Measured as it is with its title and buttons held in view.
+  popup.removeAttribute("data-cramped");
+  const least =
+    LEAST_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const cramped = Array.from(
+    popup.querySelectorAll<HTMLElement>(SCROLLERS),
+  ).some(
+    (part) =>
+      part.clientHeight < least &&
+      // More than the room under its last line is cut off.
+      part.scrollHeight - parseFloat(getComputedStyle(part).paddingBottom) >
+        part.clientHeight + 1,
+  );
+  popup.toggleAttribute("data-cramped", cramped);
+  if (popup.scrollTop !== scrollTop) popup.scrollTop = scrollTop;
+  return cramped;
+}
 
 /**
  * `questionFocus` — where a question opens: its first field or button, or by touch the popup itself,
- * so no keyboard comes up and nothing lights up. For a popup of your own (`alertDialogSheet`).
+ * so no keyboard comes up and nothing lights up. One that scrolls as a whole opens on the popup too,
+ * at its title. For a popup of your own (`alertDialogSheet`).
  *
  * @example
  * <AlertDialogPrimitive.Popup initialFocus={(openedBy) => questionFocus(popup.current, openedBy)} />
  */
 function questionFocus(popup: HTMLElement | null, openedBy: string) {
-  return openedBy === "touch"
-    ? (popup ?? true)
-    : firstFocusTarget(popup, SCROLLERS);
+  if (!popup) return true;
+  // A part that scrolls is a tab stop, and no place to open on.
+  return openedBy === "touch" || fitQuestion(popup)
+    ? popup
+    : firstFocusTarget(popup, `${SCROLLERS}[tabindex="0"]`);
 }
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -95,20 +129,65 @@ function AlertDialogOverlay({
 }
 
 /**
- * `AlertDialogViewport` — goes around the popup, takes no room of its own and measures the phone's
- * keyboard for it (`alertDialogSheet` reads it). `AlertDialogContent` draws it; use it only around a
- * popup of your own.
+ * `AlertDialogViewport` — goes around the popup, takes no room of its own and measures for it: the
+ * phone's keyboard, and whether its text has room to scroll under the title or the whole popup must
+ * (`alertDialogSheet` reads both). `AlertDialogContent` draws it; use it only around a popup of your
+ * own.
  *
  * @example
  * <AlertDialogViewport><AlertDialogPrimitive.Popup>…</AlertDialogPrimitive.Popup></AlertDialogViewport>
  */
 function AlertDialogViewport({
   className,
+  ref,
   ...props
 }: AlertDialogPrimitive.Viewport.Props) {
+  const viewport = React.useRef<HTMLDivElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, viewport), [ref]);
+  const room = React.useRef("");
+  // After every render: what stands in the popup may have changed. An observer's first word comes
+  // after layout and before paint, so a question is never seen changing.
+  React.useEffect(() => {
+    const popup =
+      viewport.current?.querySelector<HTMLElement>("[role=alertdialog]");
+    if (!popup) return;
+    let frame = 0;
+    const fit = () => {
+      const cramped = fitQuestion(popup);
+      const before = room.current;
+      room.current = `${popup.clientHeight} of ${popup.scrollHeight}`;
+      const field = document.activeElement;
+      // The keyboard came up, or the text grew: the field being typed in stays in view.
+      if (
+        cramped &&
+        before &&
+        before !== room.current &&
+        popup.contains(field) &&
+        field?.matches("input, textarea, [contenteditable=true]")
+      )
+        field.scrollIntoView({ block: "nearest" });
+    };
+    const observer = new ResizeObserver((entries) => {
+      cancelAnimationFrame(frame);
+      // A part alone: in the next frame, as a change beside it now would go unreported.
+      if (entries.some((entry) => entry.target === popup)) fit();
+      else frame = requestAnimationFrame(fit);
+    });
+    for (const part of [
+      popup,
+      ...Array.from(popup.children),
+      ...Array.from(popup.querySelectorAll(SCROLLERS)),
+    ])
+      observer.observe(part);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  });
   return (
     <DrawerPrimitive.VirtualKeyboardProvider>
       <AlertDialogPrimitive.Viewport
+        ref={mergedRef}
         data-slot="alert-dialog-viewport"
         className={cn("contents", className)}
         {...props}
@@ -190,12 +269,24 @@ function AlertDialogGrabber() {
   );
 }
 
+/** The children, those in a Fragment too, each with a key that stays its own. */
+function flat(children: React.ReactNode, within = ""): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((node) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(node))
+      return [node];
+    const key = `${within}${node.key}`;
+    return node.type === React.Fragment
+      ? flat(node.props.children, key)
+      : [within ? React.cloneElement(node, { key }) : node];
+  });
+}
+
 /**
  * What stands between a header and a footer goes in the part that scrolls. The three keep their keys
  * when it comes and goes (an error), so the focused Cancel is never drawn anew.
  */
 function withBody(children: React.ReactNode) {
-  const all = React.Children.toArray(children);
+  const all = flat(children);
   const is = (node: React.ReactNode, part: unknown) =>
     React.isValidElement(node) && node.type === part;
   const [header, ...between] = all;
@@ -217,8 +308,9 @@ function withBody(children: React.ReactNode) {
 
 /**
  * `AlertDialogContent` — the popup, with its backdrop and, on a phone, its grabber. Only what stands
- * between an `AlertDialogHeader` and an `AlertDialogFooter` scrolls. Written straight inside it,
- * nothing more is needed; around a form or a part of your own, use `AlertDialogBody`.
+ * between an `AlertDialogHeader` and an `AlertDialogFooter` scrolls. Written straight inside it, or
+ * in a Fragment there, nothing more is needed; around a form or a part of your own, use
+ * `AlertDialogBody`.
  *
  * @example
  * <AlertDialogContent>
@@ -280,7 +372,7 @@ function AlertDialogHeader({
       className={cn(
         "grid shrink-0 grid-cols-[minmax(0,1fr)] place-items-start gap-1.5 text-start wrap-anywhere has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_minmax(0,1fr)] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=sm]/alert-dialog-content:place-items-center sm:group-data-[size=sm]/alert-dialog-content:text-center sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_minmax(0,1fr)] sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_minmax(0,1fr)]",
         alertDialogSheet.header,
-        "has-[+[data-slot=alert-dialog-footer]]:min-h-0 has-[+[data-slot=alert-dialog-footer]]:shrink [@media(min-height:16rem)]:[&:has(+[data-slot=alert-dialog-body])>[data-slot=alert-dialog-description]]:max-h-[30dvh]",
+        "[[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:min-h-0 [[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-footer])]:shrink [[role=alertdialog]:not([data-cramped])_&:has(+[data-slot=alert-dialog-body])>[data-slot=alert-dialog-description]]:max-h-[30dvh]",
         className,
       )}
       {...props}
@@ -316,10 +408,8 @@ function AlertDialogBody({
       data-slot="alert-dialog-body"
       className={cn(
         // Out to the popup's edges, 4px up and 12px down, so no focus ring or field shadow is cut.
-        "relative -mx-4 -mt-1 -mb-3 grid min-h-0 scroll-fade-y grid-cols-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-3 focus-visible:-outline-offset-2 max-sm:-mx-5 max-sm:gap-3 max-sm:px-5",
-        // The field being typed in keeps its height when a keyboard leaves room for nothing else.
-        "has-[textarea:focus,input:not([type=checkbox],[type=radio]):focus,[contenteditable=true]:focus]:min-h-11",
-        "[@media(max-height:16rem)]:shrink-0 [@media(max-height:16rem)]:overflow-visible",
+        "relative -mx-4 -mt-1 -mb-3 grid min-h-0 scroll-fade-y transition-none grid-cols-1 content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-3 focus-visible:-outline-offset-2 max-sm:-mx-5 max-sm:gap-3 max-sm:px-5",
+        "in-data-cramped:max-h-none in-data-cramped:shrink-0 in-data-cramped:overflow-visible",
         className,
       )}
       {...props}
@@ -393,7 +483,7 @@ function AlertDialogDescription({
       data-slot="alert-dialog-description"
       className={cn(
         // Longer than the room there is, it scrolls under the title: see `alertDialogSheet`.
-        "relative -ms-1 -me-4 min-h-0 scroll-fade-y self-stretch overflow-y-auto overscroll-contain ps-1 pe-4 focus-visible:-outline-offset-2 max-sm:-me-5 max-sm:pe-5 [@media(max-height:16rem)]:overflow-visible",
+        "relative -ms-1 -me-4 min-h-0 scroll-fade-y self-stretch transition-none overflow-y-auto overscroll-contain ps-1 pe-4 focus-visible:-outline-offset-2 max-sm:-me-5 max-sm:pe-5 in-data-cramped:max-h-none in-data-cramped:overflow-visible",
         "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className,
       )}
