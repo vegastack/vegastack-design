@@ -203,7 +203,8 @@ inline "Your name" field until the visitor gives one (`onNameChange`, or `onRequ
 your own way when they send), "Commenting as \{name\}" under the box and a sign-in line
 (`signInHref`). A visitor's comment carries `guest: true`: "Guest" after the name, its body shown
 as the plain text they typed, never Markdown. `renderMeta` puts a moment to play from after the
-time. This replaces the public, guest and moment comment forks.
+time; `CommentThread` and `CommentStream` take it too, for a reply as well as the first comment (whose
+`meta` stays before it). This replaces the public, guest and moment comment forks.
 
 <ComponentPreview name="commentsGuest" file="components/preview/comments.tsx" />
 

@@ -1,4 +1,4 @@
-// @vegastack comments@0.192.0 sha256-dXFBg71kF7GgIXy4zAclzRl1aVnK618Uw5QKan+kKFM=
+// @vegastack comments@0.192.0 sha256-6TMv1tJe1kCr1xrtMe9TJua7IrZyup6PhUOpTCQr+Ic=
 
 "use client";
 
@@ -2365,6 +2365,11 @@ export interface CommentThreadProps {
   foldReplies?: boolean;
   /** Quiet words at the end of the first comment's header, an update's health (`CommentItem`'s `meta`). @default undefined */
   meta?: React.ReactNode;
+  /**
+   * Quiet controls after any comment's time, a reply's too (as in `CommentList`). On the first
+   * comment they sit after `meta`. Return `null` for a comment with none. @default undefined
+   */
+  renderMeta?: (comment: CommentData) => React.ReactNode;
   /** Called from a collapsed thread's "N replies" (shown as a button when set). @default undefined */
   onExpand?: () => void;
   /**
@@ -2508,6 +2513,7 @@ export function CommentThread({
   variant = "card",
   foldReplies = false,
   meta,
+  renderMeta,
   onExpand,
   hiddenReplies = 0,
   onShowReplies,
@@ -2706,6 +2712,18 @@ export function CommentThread({
       openReply();
   }, [focusReply, canReply]);
 
+  const metaOf = (comment: CommentData, isRoot: boolean) => {
+    const own = renderMeta?.(comment);
+    if (!isRoot || meta == null) return own;
+    if (own == null) return meta;
+    return (
+      <span className="flex items-center gap-2">
+        {meta}
+        {own}
+      </span>
+    );
+  };
+
   const item = (comment: CommentData, isRoot: boolean, inset = false) => (
     <CommentItem
       key={comment.id}
@@ -2734,7 +2752,7 @@ export function CommentThread({
       editHint={editHint}
       now={now}
       time={timeOf(comment, isRoot)}
-      meta={isRoot ? meta : undefined}
+      meta={metaOf(comment, isRoot)}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
       // text (16px padding + 20px avatar + 8px), Linear style.
