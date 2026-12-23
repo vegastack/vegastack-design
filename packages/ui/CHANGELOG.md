@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.192.1
+
+### Patch Changes
+
+- [#1274](https://github.com/vegastack/vegastack-design/pull/1274) [`3a08847`](https://github.com/vegastack/vegastack-design/commit/3a08847ee91b8587317d321f603f98dbbbea47b3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Present** in `FileViewer` and `DeckPresenter` fills the screen again, also from a viewer that is already full screen. Opening a spreadsheet no longer scrolls the page around it, finding in a text file scrolls only the file, and the page count follows small slides on a phone.
+
 ## 0.192.0
 
 ### Minor Changes
