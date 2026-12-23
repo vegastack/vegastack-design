@@ -338,6 +338,38 @@ const WAYS_OUT: Array<[string, () => Promise<unknown> | void]> = [
   ["a swipe", () => swipeAway()],
 ];
 
+test("a drawer swiped away takes no presses while it slides out", async () => {
+  const slow = document.createElement("style");
+  slow.textContent = `@keyframes slow-exit { to { opacity: 0.5 } }
+    [role="dialog"][data-closed] { animation: slow-exit 30s !important }`;
+  document.head.append(slow);
+  onTestFinished(() => slow.remove());
+  const run = vi.fn();
+  await render(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Settings</DrawerTitle>
+        </DrawerHeader>
+        <DrawerFooter>
+          <Button onClick={run}>Save</Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>,
+  );
+  const save = page
+    .getByRole("button", { name: "Save" })
+    .element() as HTMLElement;
+  await swipeAway();
+  await expect
+    .poll(() => popup()?.hasAttribute("data-closed") ?? false)
+    .toBe(true);
+  save.click();
+  save.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(run).not.toHaveBeenCalled();
+});
+
 test.each(WAYS_OUT)(
   "OVL-33: %s on a dirty drawer asks, and Keep editing keeps what was typed",
   async (_way, leave) => {

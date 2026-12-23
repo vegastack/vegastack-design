@@ -192,7 +192,8 @@ test("a nested dialog that closes leaves the one under it working, and focus goe
     </Dialog>,
   );
   const opener = page.getByTestId("open-inner").element() as HTMLElement;
-  await userEvent.click(opener);
+  opener.focus();
+  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByTestId("inner")).toBeInTheDocument();
   const innerButton = page.getByTestId("inner").element() as HTMLElement;
   await userEvent.keyboard("{Escape}");
