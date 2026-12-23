@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.191.1 sha256-7ABwwiC55eiaALwH9q5cWzj0JYPIJj3hUKB6GzThmiI=
+// @vegastack file-viewer@0.191.1 sha256-romaC2Xayg1sMKirkIb5RhM6vqttEu6/jR4H6Qa6luo=
 
 "use client";
 
@@ -2172,6 +2172,19 @@ export function FileViewer({
     },
     [itemId],
   );
+  // Where a server makes no copies the viewer reads the file itself, without its charts and layout:
+  // a blank slide would look like a broken file, so the facts say it.
+  const onBasic = React.useCallback(
+    (next: Kind, facts?: string | null, deck?: readonly DeckSlide[]) =>
+      onResolve(
+        next,
+        next === "card"
+          ? facts
+          : ["Basic preview", facts].filter(Boolean).join(" · "),
+        deck,
+      ),
+    [onResolve],
+  );
   const onCopy = React.useCallback(
     (info: FileCopyInfo, facts: string) =>
       onResolve(
@@ -2859,6 +2872,7 @@ export function FileViewer({
               fallback={
                 <PreviewStage
                   {...reading}
+                  onResolve={onBasic}
                   kind={(item.src && readKindOf(item)) || "card"}
                 />
               }
