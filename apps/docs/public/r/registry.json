@@ -228,7 +228,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.194.0",
-        "integrity": "sha256-cD6L1P/qxYorNO/uIKSPhwefJibBlwBbMmB8BSUSObc="
+        "integrity": "sha256-J0Yut4Eabex/JQ+jAen72wRpea7u7SQDTPmSaZS3aVc="
       }
     },
     {
@@ -1092,7 +1092,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.192.0",
-        "integrity": "sha256-Pg8XLk7utcmDf0xfs48Q5N/MhqQihliL1q/fjNH/s/M="
+        "integrity": "sha256-+ts1qM83Ab/7BJ0MbeW/aR5/QGNzdjK/aj/vAfbLACg="
       }
     },
     {
@@ -2158,7 +2158,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.192.0",
-        "integrity": "sha256-KioFLmdYJsHMC4MzdFSINIA776ktiUKA5YSDAuNEVkQ="
+        "integrity": "sha256-3Fw7LMkB5Y70vghTLA5w1vU19BHAumQ8HuA5XtbKVnU="
       }
     },
     {
@@ -2771,7 +2771,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.192.0",
-        "integrity": "sha256-TSpTmgbUEPJAWo4l6/UiW8NmxEF8PqAhT6Qr5mb+Cog="
+        "integrity": "sha256-ktu03WrRn6Swzpy7VqcRBtGx7G6DIMjeMQqpR9EjLbQ="
       }
     },
     {
@@ -20059,7 +20059,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.192.0",
-        "integrity": "sha256-haawIHuKYtuNyYFeS1MmHPyYJ7lobwg4EXS5OKnBDXI="
+        "integrity": "sha256-bqHbeBHepjRNYwivPDJJH7NHVHxbMGCltrgDntbA5ZI="
       }
     },
     {

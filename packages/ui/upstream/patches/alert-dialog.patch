@@ -50,7 +50,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/alert-dialog.tsx b/alert-dialog.tsx
-index a3d2ec0..cfd28be 100644
+index a3d2ec0..c9e52d6 100644
 --- a/alert-dialog.tsx
 +++ b/alert-dialog.tsx
 @@ -1,25 +1,117 @@
@@ -133,7 +133,7 @@ index a3d2ec0..cfd28be 100644
 +
 +/** What a person types in. A field that opens a list is none: focus may open it. */
 +const TYPED =
-+  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
++  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="submit"],[type="button"],[type="reset"],[type="image"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
 +
 +/**
 + * `questionFocus` — where a question opens: the field it asks to fill in, else Cancel, else the popup

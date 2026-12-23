@@ -495,10 +495,14 @@ for (const [name, Question] of Object.entries(asked))
   test(`${name}: opens on Cancel, never on a name in it that shows its card on focus; a field it asks to fill in comes first`, async () => {
     await size(1024, 768);
     const card = vi.fn();
+    // An input that is a button is no field to fill in.
     const names = (
-      <button type="button" onFocus={card}>
-        Priya Shah
-      </button>
+      <>
+        <button type="button" onFocus={card}>
+          Priya Shah
+        </button>
+        <input type="submit" value="Delete all" onFocus={card} />
+      </>
     );
     const screen = await render(
       <Question description="They keep their access.">{names}</Question>,

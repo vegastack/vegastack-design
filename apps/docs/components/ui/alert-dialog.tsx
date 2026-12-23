@@ -1,4 +1,4 @@
-// @vegastack alert-dialog@0.194.0 sha256-cD6L1P/qxYorNO/uIKSPhwefJibBlwBbMmB8BSUSObc=
+// @vegastack alert-dialog@0.194.0 sha256-J0Yut4Eabex/JQ+jAen72wRpea7u7SQDTPmSaZS3aVc=
 
 "use client";
 
@@ -74,7 +74,7 @@ function fitQuestion(popup: HTMLElement) {
 
 /** What a person types in. A field that opens a list is none: focus may open it. */
 const TYPED =
-  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
+  'input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="submit"],[type="button"],[type="reset"],[type="image"],[role="combobox"],[aria-haspopup]), textarea, [contenteditable="true"]';
 
 /**
  * `questionFocus` — where a question opens: the field it asks to fill in, else Cancel, else the popup

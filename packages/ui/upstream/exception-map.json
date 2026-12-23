@@ -251,6 +251,7 @@
       "button",
       "checkbox",
       "combobox",
+      "command",
       "context-menu",
       "dropdown-menu",
       "menubar",

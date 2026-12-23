@@ -463,12 +463,14 @@
       {
         "file": "packages/ui/test/touch-targets.browser.test.tsx",
         "owners": [
+          "add-filter-menu",
           "dropdown-menu",
           "dropdown-menu-form",
           "context-menu",
           "menubar",
           "select",
           "combobox",
+          "command",
           "reactions",
           "thread-message"
         ],
@@ -2224,7 +2226,8 @@
         "Typing narrows the fields and Enter picks the matching one",
         "An AI request is sent once; success closes the menu, a failure keeps the fields and shows why",
         "A field name never offers AI while a phrase or unmatched word offers it first",
-        "Text over the AI limit is never cut; onApplied fires once after a run that added filters"
+        "Text over the AI limit is never cut; onApplied fires once after a run that added filters",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/add-filter-menu.test.tsx"],
       "coverage": {
@@ -17352,7 +17355,8 @@
       "invariants": [
         "Filtering ranks and narrows; arrows, Home/End, loop and disabled-skip; Enter fires the active row",
         "Controlled value, late async rows and IME behave; the result count is announced politely",
-        "Footer actions never count as results and get no highlight on an unmatched search"
+        "Footer actions never count as results and get no highlight on an unmatched search",
+        "On a touch pointer every row is at least 44px tall and shows its words (A11Y-24); a mouse keeps its own height"
       ],
       "testFiles": ["packages/ui/registry/ui/command.test.tsx"],
       "coverage": {

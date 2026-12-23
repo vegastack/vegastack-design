@@ -3861,13 +3861,19 @@
    44px at least, 17/24 text over a 13/18 second line, a 20px glyph. Worn as
    `pointer-coarse:touch-row`: the variant puts it after the row's own mouse sizes, which stay. */
 @utility touch-row {
-  gap: calc(var(--spacing) * 3);
+  column-gap: calc(var(--spacing) * 3);
   min-height: calc(var(--spacing) * 11);
   font-size: 1.0625rem;
   line-height: 1.5rem;
 
-  /* Twice, to outrank the row's own `[&_svg:not([class*='size-'])]:size-4`, which sorts later. */
-  & svg:not([class*="size-"]):not([class*="size-"]) {
+  /* The row's own glyph, straight in it or in its text or media. One in a box that states a size (a key,
+     a chip, `IconGlyph`) keeps that size. Said twice, to outrank the row's own
+     `[&_svg:not([class*='size-'])]:size-4`, which sorts later. */
+  & > svg:not([class*="size-"]):not([class*="size-"]),
+  & > :not([class*="size-"]) > svg:not([class*="size-"]),
+  &
+    > [data-slot="item-media"][data-variant="icon"]
+    > svg:not([class*="size-"]) {
     width: calc(var(--spacing) * 5);
     height: calc(var(--spacing) * 5);
   }

@@ -1,4 +1,4 @@
-// @vegastack select@0.192.0 sha256-haawIHuKYtuNyYFeS1MmHPyYJ7lobwg4EXS5OKnBDXI=
+// @vegastack select@0.192.0 sha256-bqHbeBHepjRNYwivPDJJH7NHVHxbMGCltrgDntbA5ZI=
 
 "use client";
 
@@ -396,11 +396,6 @@ function SelectContent({
     retryLabel?: string;
   }) {
   const themeScope = useInternalThemeScope();
-  // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with them
-  // (never past the screen), unless it was given a width.
-  const touchWidth = !(
-    typeof className === "string" && /(^|[\s:])w-/.test(className)
-  );
 
   return (
     <SelectPrimitive.Portal>
@@ -419,19 +414,16 @@ function SelectContent({
           data-wrap={wrap ? "" : undefined}
           className={cn(
             "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
-            touchWidth &&
-              "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
+            // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with
+            // them, never past the screen.
+            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
             className,
           )}
           {...props}
         >
           <SelectPrimitive.List
             data-slot="select-list"
-            className={cn(
-              "relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25",
-              touchWidth &&
-                "pointer-coarse:min-w-[calc(var(--anchor-width)-2px)]",
-            )}
+            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:min-w-[calc(var(--anchor-width)-2px)]"
           >
             {children}
           </SelectPrimitive.List>

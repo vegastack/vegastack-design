@@ -6,6 +6,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { beforeEach, expect, test } from "vitest";
 import geometryCss from "./geometry.css?inline";
+import { AddFilterMenu } from "../registry/ui/add-filter-menu";
 import {
   Combobox,
   ComboboxContent,
@@ -13,6 +14,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "../registry/ui/combobox";
+import { Command, CommandItem, CommandList } from "../registry/ui/command";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -173,6 +175,24 @@ const menus: Record<string, React.ReactElement> = {
       </ComboboxContent>
     </Combobox>
   ),
+  Command: (
+    <Command>
+      <CommandList>
+        <CommandItem>Home</CommandItem>
+        <CommandItem data-checked="true">Inbox</CommandItem>
+      </CommandList>
+    </Command>
+  ),
+  AddFilterMenu: (
+    <AddFilterMenu
+      open
+      onOpenChange={() => {}}
+      fields={[
+        { key: "status", label: "Status" },
+        { key: "priority", label: "Priority", editor: "High" },
+      ]}
+    />
+  ),
 };
 
 /** So that a menu that never opened, or lost a kind of row, isn't a pass. */
@@ -184,6 +204,8 @@ const ROWS: Record<string, number> = {
   Menubar: 5,
   Select: 2,
   Combobox: 2,
+  Command: 2,
+  AddFilterMenu: 2,
 };
 
 /** Every row in the open popups; the bar's own triggers are no rows. */
@@ -195,25 +217,56 @@ const rows = () =>
   ].map((row) => ({
     row: row.textContent,
     height: Math.round(row.offsetHeight),
+    text: getComputedStyle(row).fontSize,
     cut: row.scrollWidth > row.clientWidth,
   }));
 
 test.each(Object.entries(menus))(
-  "%s: a finger's rows are 44px at least and show their words; a mouse's are as they were",
+  "%s: a finger's rows are 44px at least, in 17px, and show their words; a mouse's are as they were",
   async (name, menu) => {
     pointer("mouse");
     await render(menu);
     await expect.poll(() => rows().length).toBe(ROWS[name]);
-    const mouse = name.startsWith("a compact") ? 32 : 28;
+    const mouse = /^a compact|^Command$/.test(name) ? 32 : 28;
     await expect
       .poll(() => rows().filter((r) => r.height !== mouse))
       .toEqual([]);
     pointer("finger");
     await expect
-      .poll(() => rows().filter((r) => r.height < 44 || r.cut))
+      .poll(() =>
+        rows().filter((r) => r.height < 44 || r.text !== "17px" || r.cut),
+      )
       .toEqual([]);
   },
 );
+
+test("a long menu under a finger stays on the screen and scrolls to its last row", async () => {
+  pointer("finger");
+  await page.viewport(667, 375);
+  const screen = await render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        {Array.from({ length: 30 }, (_, i) => (
+          <DropdownMenuItem key={i}>Space {i + 1}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const last = screen.getByRole("menuitem", { name: "Space 30" });
+  await expect.element(last).toBeInTheDocument();
+  const scroller = document.querySelector<HTMLElement>(
+    '[data-slot="dropdown-menu-scroller"]',
+  )!;
+  await expect
+    .poll(() => {
+      scroller.scrollTop = scroller.scrollHeight;
+      const box = last.element().getBoundingClientRect();
+      const at = document.elementFromPoint(box.left + 20, box.top + 22);
+      return box.bottom <= innerHeight && last.element().contains(at);
+    })
+    .toBe(true);
+});
 
 test.each([
   ["finger", [-21, 0, 21]],
@@ -234,10 +287,12 @@ test.each([
           actions={actions}
           reactions={
             <Reactions
-              reactions={[
-                { emoji: "👍", count: 2, users: [], reacted: true },
-                { emoji: "🎉", count: 1, users: [], reacted: false },
-              ]}
+              reactions={[..."👍🎉🔥👀🙏🚀💯👏🤝"].map((emoji) => ({
+                emoji,
+                count: 2,
+                users: [],
+                reacted: false,
+              }))}
               onToggle={nothing}
               showAdd={false}
             />
@@ -266,10 +321,10 @@ test.each([
           document.elementFromPoint(x, y + step)?.closest("button") === button,
       );
     };
-    // Three rows (8 buttons), two pills, two pictures.
+    // Three rows (8 buttons), nine pills, which wrap, two pictures.
     await expect
       .poll(() => screen.container.querySelectorAll("button").length)
-      .toBe(12);
+      .toBe(19);
     await expect
       .poll(() =>
         [...screen.container.querySelectorAll("button")]
