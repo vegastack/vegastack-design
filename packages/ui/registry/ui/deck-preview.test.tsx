@@ -1,7 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { DeckPresenter, DeckSlideFace, type DeckSlide } from "./deck-preview";
 
 const SLIDES: DeckSlide[] = [
@@ -65,6 +65,30 @@ test("Present: the keys move through the deck, Esc ends it and focus returns", a
     .poll(() => document.querySelector('[data-slot="deck-presenter"]'))
     .toBeNull();
   expect(document.activeElement).toBe(opener.element());
+});
+
+test("Present asks for the full screen, and ends another part's when it is refused", async () => {
+  const ask = vi
+    .spyOn(Element.prototype, "requestFullscreen")
+    .mockRejectedValue(new TypeError("refused"));
+  const exit = vi.spyOn(document, "exitFullscreen").mockResolvedValue();
+  const holder = vi
+    .spyOn(document, "fullscreenElement", "get")
+    .mockReturnValue(document.body);
+  try {
+    const screen = await render(<Harness />);
+    await screen.getByRole("button", { name: "Present" }).click();
+    await expect.poll(() => ask.mock.contexts.length).toBe(1);
+    expect((ask.mock.contexts[0] as HTMLElement).dataset.slot).toBe(
+      "deck-presenter",
+    );
+    // What held it would cover the presenter.
+    await expect.poll(() => exit.mock.calls.length).toBe(1);
+  } finally {
+    holder.mockRestore();
+    exit.mockRestore();
+    ask.mockRestore();
+  }
 });
 
 test("a slide picture's alternative text shows a restricted mention only as its kind", async () => {

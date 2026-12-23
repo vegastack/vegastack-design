@@ -1046,7 +1046,14 @@ export function FileViewerGrid({
   // The open sheet's tab, in view: a workbook can open on its fortieth.
   const tabRef = React.useRef<HTMLButtonElement | null>(null);
   React.useEffect(() => {
-    tabRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const tab = tabRef.current;
+    const list = tab?.parentElement;
+    if (!tab || !list) return;
+    // The strip alone: `scrollIntoView` would also move a page this viewer sits in.
+    const box = tab.getBoundingClientRect();
+    const view = list.getBoundingClientRect();
+    if (box.left < view.left) list.scrollLeft += box.left - view.left;
+    else if (box.right > view.right) list.scrollLeft += box.right - view.right;
   }, [active]);
 
   const count = Math.max(0, info.rows - source.heads).toLocaleString();
