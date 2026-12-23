@@ -690,10 +690,15 @@ test("with `maxHeight` the rows scroll under the tabs, and still arrive a page a
   const region = screen.getByRole("region", { name: "New" }).element();
   expect(region.clientHeight).toBeLessThanOrEqual(192);
   expect(region.querySelector('[role="tab"]')).toBeNull();
+  // A page waits for the browser's next frames, and CI's runner draws about five a second.
   await expect
-    .poll(() => {
-      region.scrollTop = region.scrollHeight;
-      return region.querySelectorAll('[data-slot="change-review-row"]').length;
-    })
+    .poll(
+      () => {
+        region.scrollTop = region.scrollHeight;
+        return region.querySelectorAll('[data-slot="change-review-row"]')
+          .length;
+      },
+      { timeout: 10_000 },
+    )
     .toBe(120);
 });

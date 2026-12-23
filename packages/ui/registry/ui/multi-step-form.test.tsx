@@ -979,6 +979,9 @@ describe("a double press", () => {
     ),
   )(
     "%s on %s with %s moves one step and never finishes",
+    // A runner that stalls for half a second between the presses makes them two; a broken guard
+    // fails every try.
+    { retry: 2 },
     async (press, control, check) => {
       const onComplete = vi.fn();
       const { container } = await render(

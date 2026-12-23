@@ -2056,6 +2056,49 @@ test("`selecting` begins on the first row in sight, not one behind the bar over 
   expect(box.top - bar.bottom).toBeLessThan(60);
 });
 
+test.each([
+  ["with rows", false],
+  ["after a first load", true],
+])("`headerHidden` keeps every column that fits, %s", async (_, loads) => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const list = (rows: Row[], width = 900) => (
+    <div style={{ width }}>
+      <DataList
+        headerHidden
+        columns={[
+          { key: "name", header: "Name", minWidth: 200 },
+          { key: "role", header: "Role", minWidth: 80 },
+          {
+            key: "place",
+            header: "Place",
+            minWidth: 80,
+            render: () => "Everyone-in-the-workspace",
+          },
+          { key: "due", header: "Due", minWidth: 80, render: () => "Today" },
+        ]}
+        data={rows}
+        loading={rows.length === 0}
+        getRowId={(r) => r.id}
+      />
+    </div>
+  );
+  const screen = await render(list(loads ? [] : data));
+  if (loads) await screen.rerender(list(data));
+  const head = screen.container.querySelector("thead")!;
+  expect(head.getBoundingClientRect().width).toBeLessThan(2);
+  const cells = () =>
+    screen.container.querySelector('[data-slot="data-list-row"]')?.children
+      .length;
+  await expect.poll(cells).toBe(4);
+  // Too narrow for them all, it folds what it must and no more.
+  await screen.rerender(list(data, 450));
+  await expect.poll(cells).toBeLessThan(4);
+  expect(cells()).toBeGreaterThan(1);
+});
+
 /* The fit is measured, and each step of it is a second render before paint. */
 test("columns and rows written inline keep the fit: re-rendering the host fits nothing again", async () => {
   const sheet = document.createElement("style");

@@ -26,4 +26,5 @@
 - `PlaceCard`: "Needs you" is an amber dot with amber words.
 - `DocumentLayout`'s "Pages inside" leads each page with its tile and has no lines between them.
 - `CardHeader` in a narrow card: the text runs under the action, not in a thin column beside it.
+- `DataList` with `headerHidden` keeps every column that fits. It measured its hidden headings, so on a wide screen it folded them into the title; an app that styled around that can delete the workaround.
 - `NavTree` scrolls its current row clear of the faded edge. A phone's `Shell` bar hides the text that scrolls under its title.

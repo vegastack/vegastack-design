@@ -2430,37 +2430,36 @@ export function DataList<T>({
     // An empty list hides its header and has no cells: nothing to fit until rows come.
     if (!loading && rawData.length === 0) return;
     const overflowing = container.scrollWidth > container.clientWidth + 1;
-    // The fill column's header cell: after the selection head when there is one.
-    const fillHead = table.tHead?.rows[0]?.cells[boxColumn ? 1 : 0];
+    // Whether the header takes its place in the table: out of sight, its cells are 1px wide.
+    const headShown =
+      table.tHead != null &&
+      getComputedStyle(table.tHead).position !== "absolute";
+    // The columns' widths come from a row; from the header only while there is none.
+    const cells =
+      table.querySelector<HTMLTableRowElement>('[data-slot="data-list-row"]')
+        ?.cells ?? (headShown ? table.tHead?.rows[0]?.cells : undefined);
+    const widthOf = (index: number) =>
+      cells?.[index + (boxColumn ? 1 : 0)]?.getBoundingClientRect().width ?? 0;
     const fillBudget = Math.min(
       allColumns[0]?.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH,
       containerWidth - (boxColumn ? SELECTION_COLUMN_WIDTH : 0),
     );
-    const fillWidth = fillHead?.getBoundingClientRect().width ?? 0;
+    const fillWidth = widthOf(0);
     // Starved: the table already spans its container and the fit columns still leave the fill
     // column less than its budget. A table narrower than its container is never starved — its
     // fill value is simply short.
     const starved =
-      fillHead != null &&
+      cells != null &&
       visibleColumns.length > 1 &&
       table.getBoundingClientRect().width + 1 >= container.clientWidth &&
       fillWidth + 1 < fillBudget;
     if (fit.extra === 0) {
       folds.current.clear();
-      headerShown.current =
-        table.tHead != null &&
-        getComputedStyle(table.tHead).position !== "absolute";
+      headerShown.current = headShown;
     }
     const settledHere =
       settledFit.current != null &&
       sameFitInputs(settledFit.current.key, fit.key);
-
-    // The columns' widths come from a row: the header is out of sight in a list of one column.
-    const cells =
-      table.querySelector<HTMLTableRowElement>('[data-slot="data-list-row"]')
-        ?.cells ?? table.tHead?.rows[0]?.cells;
-    const widthOf = (index: number) =>
-      cells?.[index + (boxColumn ? 1 : 0)]?.getBoundingClientRect().width ?? 0;
 
     /** Whether someone is in the table: focus or an open popup, in the columns at `from` and on. */
     const inUse = (from = 0): boolean => {
@@ -2605,14 +2604,14 @@ export function DataList<T>({
     );
     const deficit = Math.max(
       container.scrollWidth - container.clientWidth,
-      starved && fillHead ? fillBudget - fillWidth : 0,
+      starved ? fillBudget - fillWidth : 0,
     );
     const taken: number[] = [];
     let freed = 0;
     for (let index = visibleColumns.length - 1; index > 0; index--) {
       if (visibleColumns[index]!.mobile === "visible") continue;
       taken.push(index);
-      freed += heads[index]?.getBoundingClientRect().width ?? 0;
+      freed += widthOf(index);
       if (freed >= deficit) break;
     }
     if (taken.length > 0) {
