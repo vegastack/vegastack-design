@@ -190,6 +190,32 @@ test("mentions render as chips: a page links through mentionHref, a person and a
   expect(screen.container.textContent).not.toContain("mention://");
 });
 
+test("a mention with a bare bracket in its label is still a mention: a restricted one never shows its stored name", async () => {
+  const screen = await render(
+    <MarkdownView mentionHref={(kind, id) => `/go/${kind}/${id}`}>
+      {[
+        "[@Board [secret] plan](mention://page/restricted:p9)",
+        "[[Secret]](mention://page/restricted:p8)",
+        "[@Board [open] plan](mention://page/p1)",
+      ].join("\n\n")}
+    </MarkdownView>,
+  );
+  const chips = [
+    ...screen.container.querySelectorAll('[data-slot="inline-chip"]'),
+  ];
+  expect(chips.map((chip) => chip.textContent)).toEqual([
+    "Restricted item",
+    "Restricted item",
+    "Board [open] plan",
+  ]);
+  expect(screen.container.innerHTML).not.toContain("ecret");
+  expect(
+    [...screen.container.querySelectorAll("a")].map((a) =>
+      a.getAttribute("href"),
+    ),
+  ).toEqual(["/go/page/p1"]);
+});
+
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
   const asked: string[] = [];
   const screen = await render(

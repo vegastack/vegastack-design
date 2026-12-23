@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.176.0 sha256-Pryiqph3P5eV5jICCIx9aJQ48wq27VYNywoPI+dHjPQ=
+// @vegastack text-edit-schema@0.176.0 sha256-105V5LUQSQIZLdQkusn/3zg3oJ8jlJ3ZoNtMSKfoFSI=
 
 import {
   Extension,
@@ -65,6 +65,7 @@ import {
   markdownDestination,
   markdownTitle,
   mediaMarkdown,
+  mentionFromLink,
   mentionMarkdown,
   parseCodeFenceInfo,
   parseImageAlt,
@@ -562,16 +563,26 @@ const LinkMd = Link.extend({
       href: decodeHtmlEntities(String(token.href ?? "")),
       title: token.title || null,
     };
+    // A target the reader may not open, its label not written as a mention's is: the words of its
+    // kind, as a mention would read (`mentionToken`).
+    const mention = mentionFromLink(attrs.href, String(token.text ?? ""));
+    if (mention?.restricted)
+      return helpers.createNode("mention", {
+        kind: mention.kind,
+        id: mention.id,
+        label: mention.label,
+      });
     const content = helpers.parseInline(withoutLinks(token.tokens || []));
     // A link around a mention is a link inside a link — CommonMark makes the outer one text. Keep
-    // it as its text, the destination included, rather than drop the URL.
+    // it as its text, the destination included, rather than drop the URL. No longer inside a link,
+    // the links in it are links again.
     if (content.some((node) => node.type === "mention")) {
       const title = attrs.title
         ? ` "${markdownTitle(String(attrs.title))}"`
         : "";
       return [
         helpers.createTextNode("["),
-        ...content,
+        ...helpers.parseInline(token.tokens || []),
         helpers.createTextNode(`](${markdownDestination(attrs.href)}${title})`),
       ];
     }

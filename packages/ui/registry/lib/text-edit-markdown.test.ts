@@ -77,6 +77,29 @@ test("a link inside a link's label is its words, never a link of its own", () =>
     ).not.toContain('"href":"https://evil.example');
 });
 
+test("a link around a mention becomes text, and the link beside the mention keeps its address", () => {
+  const once = normalizeMarkdown(
+    "[see [docs](https://docs.example) by [@Ann](mention://user/u1)](https://real.example)",
+  );
+  expect(once).toContain("[docs](https://docs.example)");
+  expect(once).toContain("[@Ann](mention://user/u1)");
+  expect(once).toContain("https://real.example");
+  // Read again, the outer address is a bare URL, so a link of its own; nothing moves after that.
+  const twice = normalizeMarkdown(once);
+  expect(twice).toContain("[docs](https://docs.example)");
+  expect(normalizeMarkdown(twice)).toBe(twice);
+});
+
+test("a restricted mention with a bare bracket in its label never keeps its stored name", () => {
+  const read = markdownToDoc(
+    "[@Board [secret] plan](mention://page/restricted:p9)",
+  );
+  expect(JSON.stringify(read.toJSON())).not.toContain("ecret");
+  expect(docToMarkdown(read)).toBe(
+    "[@Restricted item](mention://page/restricted:p9)",
+  );
+});
+
 test("each manager has its own marked: building one leaves the global instance untouched", async () => {
   const { marked } = await import("marked");
   const before = marked.defaults.extensions;

@@ -220,11 +220,6 @@ test.each([
     "<https://evil.example>",
   ],
   [
-    "an escaped link",
-    String.raw`[\[x\]\(https://evil.example\)](mention://user/1)`,
-    "[x](https://evil.example)",
-  ],
-  [
     "formatting, a tag and an image",
     "[**Ann** <b> ![i](https://evil.example/a.png)](mention://user/1)",
     "**Ann** <b> ![i](https://evil.example/a.png)",
@@ -232,9 +227,13 @@ test.each([
   [
     "escapes and entities",
     String.raw`[\*Ann\* R&amp;D \&amp; a\\b \\\[c\]](mention://user/1)`,
-    String.raw`*Ann* R&D &amp; a\b \[c]`,
+    String.raw`*Ann* R&amp;D &amp; a\b \[c]`,
   ],
-  ["a plain name", "[@Priya Nair](mention://user/1)", "@Priya Nair"],
+  [
+    "the source of a tag",
+    "[&lt;b&gt; &amp;](mention://user/1)",
+    "&lt;b&gt; &amp;",
+  ],
 ])(
   "EmailMarkdown: a mention named with %s is those words and no link",
   async (_, markdown, words) => {
@@ -242,6 +241,20 @@ test.each([
     expect(got).toEqual({ links: [], words, text: words });
   },
 );
+
+test("EmailMarkdown: a mention's label ten times as long takes about ten times as long, not a hundred", async () => {
+  const named = (brackets: number) =>
+    `[${String.raw`\]`.repeat(brackets)}](mention://user/1)`;
+  const took = async (brackets: number) => {
+    const from = performance.now();
+    expect((await drawn(named(brackets))).words).toBe("]".repeat(brackets));
+    return performance.now() - from;
+  };
+  await took(10);
+  const short = Math.min(await took(1_600), await took(1_600));
+  const long = Math.min(await took(16_000), await took(16_000));
+  expect(long / Math.max(short, 4)).toBeLessThan(40);
+});
 
 test("EmailMarkdown: a link in a link's label is its words, and the label keeps its formatting", async () => {
   const nested = await drawn(

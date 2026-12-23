@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.178.0 sha256-ARpg3+2FIDOiN8hqdV4ZoCE1kmU3fn/3KFmcV0ppk8Y=
+// @vegastack text-edit-grammar@0.178.0 sha256-8rx8kP80m9PuQhHAT4u0x58Zx9XU8okS1us1Xnb7fR0=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -303,6 +303,25 @@ export function parseMentionLink(
       unescapeLabel(match[1]!),
     ),
   };
+}
+
+/**
+ * The mention a parsed link points at, when its label isn't written as a mention's is (`parseMentionLink`
+ * reads those): a bracket left unescaped, or no `@`. It is the same target, so the same rule holds: a
+ * restricted one reads "Restricted item", never its stored label. `null` for any other link.
+ *
+ * @example
+ * mentionFromLink("mention://page/restricted:p9", "[Board] plan");
+ * // { kind: "page", id: "restricted:p9", label: "Restricted item", restricted: true }
+ */
+export function mentionFromLink(
+  href: string,
+  label: string,
+): MentionToken | null {
+  const [, kind = "", id = ""] = /^mention:\/\/([^/]*)\/(.+)$/.exec(href) ?? [];
+  if (id === "" || (!isMentionKind(kind) && !isMentionRestricted(id)))
+    return null;
+  return mentionToken(kind, id, unescapeLabel(label.replace(/^@/, "")));
 }
 
 /** A mention link's label as written, its `\` escapes undone. */

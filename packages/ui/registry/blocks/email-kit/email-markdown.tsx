@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.186.0 sha256-EJcUj3YbyIdtDwkI1YBJQ1RwM2rTq+dpReVCRSFfCZI=
+// @vegastack email-kit@0.186.0 sha256-svE+CuyQj92YSweJ5ScmJmMnWxSMQfVDjId5i6Nv4e4=
 
 import {
   cloneElement,
@@ -175,19 +175,20 @@ const decode = (text: string) =>
   });
 
 /**
- * A mention's label as plain words, exactly as it is stored: a name is never Markdown, so a person
- * called `[x](https://…)`, `**Ann**` or `<b>` reads as that. Read from the source, since marked has
- * already taken some of the backslashes out of `text` and parsed the rest into `tokens`.
+ * A mention's label as plain words, exactly as it is stored: a name is neither Markdown nor HTML, so
+ * a person called `[x](https://…)`, `**Ann**` or `&lt;b&gt;` reads as that. Read from the source,
+ * since marked has already taken the backslashes before brackets out of `text`: walking the two
+ * together, once, ends where the label does.
  */
 function storedLabel({ raw, text }: Tokens.Link): string {
-  let end = raw.indexOf("]");
-  while (end !== -1 && raw.slice(1, end).replace(/\\([[\]])/g, "$1") !== text)
-    end = raw.indexOf("]", end + 1);
-  const label = end === -1 ? text : raw.slice(1, end);
-  return label.replace(
-    /\\([!-/:-@[-`{-~])|&(?:#x[0-9a-f]+|#\d+|[a-z]+);/gi,
-    (match, escaped: string | undefined) => escaped ?? decode(match),
-  );
+  let end = 1;
+  for (let i = 0; i < text.length; i += 1, end += 1) {
+    if (raw[end] === "\\" && (raw[end + 1] === "[" || raw[end + 1] === "]"))
+      end += 1;
+    // `<https://…>` and the like: no brackets around a label.
+    if (raw[end] !== text[i]) return text;
+  }
+  return raw.slice(1, end).replace(/\\([!-/:-@[-`{-~])/g, "$1");
 }
 
 function block(token: Token, ctx: Ctx, key: number): ReactNode {
