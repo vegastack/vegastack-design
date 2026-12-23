@@ -2099,6 +2099,82 @@ test.each([
   expect(cells()).toBeGreaterThan(1);
 });
 
+test("a loading row holds the room its real row takes: the lead, the folded values and the ⋯", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const data = [{ id: "a", name: "Ada", role: "Engineer", due: "Today" }];
+  type Row = (typeof data)[number];
+  const list = (rows: Row[], media: "leading" | "thumbnail", width: number) => (
+    <div style={{ width }}>
+      <DataList<Row>
+        aria-label="People"
+        selectable
+        headerHidden
+        columns={[
+          {
+            key: "name",
+            header: "Name",
+            ...(media === "leading"
+              ? { leading: () => <svg className="size-4" /> }
+              : { thumbnail: () => null }),
+          },
+          { key: "role", header: "Role", minWidth: 240 },
+          { key: "due", header: "Due", minWidth: 240 },
+          rowActionsColumn<Row>({
+            getRowLabel: (r) => r.name,
+            actions: () => [{ label: "Rename", onSelect: () => {} }],
+          }),
+        ]}
+        data={rows}
+        loading={rows.length === 0}
+        loadingRows={1}
+        getRowId={(r) => r.id}
+      />
+    </div>
+  );
+  // The lane shortens every transition to an instant, not to none: a new class lands a frame later.
+  const settled = () =>
+    new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  for (const width of [360, 900])
+    for (const media of ["leading", "thumbnail"] as const) {
+      const screen = await render(list([], media, width));
+      const row = (slot: string) =>
+        screen.container.querySelector(`[data-slot="${slot}"]`)!;
+      // Folded, the row is its box, its title and its ⋯.
+      await expect
+        .poll(() => row("data-list-skeleton-row").children.length)
+        .toBe(width === 360 ? 3 : 5);
+      await settled();
+      const loading = row("data-list-skeleton-row");
+      const { height } = loading.getBoundingClientRect();
+      const [lead, title] = Array.from(
+        loading.children[1]!.querySelectorAll('[data-slot="skeleton"]'),
+        (el) => el.getBoundingClientRect(),
+      );
+      await screen.rerender(list(data, media, width));
+      await settled();
+      expect(row("data-list-row").getBoundingClientRect().height).toBeCloseTo(
+        height,
+        1,
+      );
+      const mark = row(
+        "data-list-media-cell",
+      ).firstElementChild!.getBoundingClientRect();
+      expect(lead!.left + lead!.width / 2).toBeCloseTo(
+        mark.left + mark.width / 2,
+        0,
+      );
+      const name = document.createRange();
+      name.selectNodeContents(screen.getByText("Ada").element());
+      expect(title!.left).toBeCloseTo(name.getBoundingClientRect().left, 0);
+      await screen.unmount();
+    }
+});
+
 /* The fit is measured, and each step of it is a second render before paint. */
 test("columns and rows written inline keep the fit: re-rendering the host fits nothing again", async () => {
   const sheet = document.createElement("style");

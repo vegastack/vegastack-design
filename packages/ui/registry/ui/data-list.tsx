@@ -1,4 +1,4 @@
-// @vegastack data-list@0.196.0 sha256-k3kRe2LYfxNRM0TMZTf2JmiKrsBfmf5bVU4NfIbxZvU=
+// @vegastack data-list@0.196.0 sha256-5Q9dTC1sfYVz9XKyjcZEA9KuEcJhTjxA3aowhCngNiQ=
 
 "use client";
 
@@ -2930,6 +2930,28 @@ export function DataList<T>({
   const fixedLead =
     leadBoxes ||
     (getRowGroup != null && (sections ?? []).some((s) => s.groups?.length));
+  // A loading row holds the place of what its real row draws: the first column's media, and the
+  // values folded under its title (a compact row keeps them on the title's own line).
+  const skeletonLead = columns[0]?.thumbnail ? (
+    <Skeleton
+      className={cn("shrink-0 rounded-tile", compactLine ? "size-6" : "size-8")}
+    />
+  ) : columns[0]?.leading ? (
+    <span
+      className={cn(
+        "flex h-5 shrink-0 items-center",
+        fixedLead && "min-w-5 justify-center",
+      )}
+    >
+      <Skeleton className="size-4 rounded-mark" />
+    </span>
+  ) : undefined;
+  const skeletonLines = compactLine
+    ? 0
+    : lineLayout === "line"
+      ? Math.min(1, mergedColumns.length)
+      : mergedColumns.length;
+
   const renderRow = (row: T, index: number) => {
     const id = rowIds[index]!;
     const isSelected = selected.has(id);
@@ -3817,7 +3839,7 @@ export function DataList<T>({
             // plain sections list (Tasks) has no hairlines either. Without hairlines the row fill
             // is inset with the item corner (`ROW_FILL_INSET_CLASS`).
             (singleColumn || variant === "sections") && [
-              "[&_[data-slot=data-list-row]]:border-b-0",
+              "[&_[data-slot=data-list-row]]:border-b-0 [&_[data-slot=data-list-skeleton-row]]:border-b-0",
               ROW_FILL_INSET_CLASS,
               !compactLine && PHONE_EDGE_CLASS,
               singleColumn && PHONE_FILE_CLASS,
@@ -3913,6 +3935,9 @@ export function DataList<T>({
                 rows={loadingRows}
                 selectable={boxColumn}
                 slot="data-list-skeleton-row"
+                lead={skeletonLead}
+                foldedLines={skeletonLines}
+                rowButton={visibleColumns.some((col) => col.interactive)}
               />
             </TableBody>
           ) : data.length === 0 ? (
@@ -3997,6 +4022,9 @@ export function DataList<T>({
                 rows={3}
                 selectable={boxColumn}
                 slot="data-list-skeleton-row"
+                lead={skeletonLead}
+                foldedLines={skeletonLines}
+                rowButton={visibleColumns.some((col) => col.interactive)}
               />
             </TableBody>
           ) : null}
