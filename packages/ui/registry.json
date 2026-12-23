@@ -125,6 +125,7 @@
         "@vegastack/input",
         "@vegastack/link-provider",
         "@vegastack/load-more",
+        "@vegastack/scroll-area",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner",

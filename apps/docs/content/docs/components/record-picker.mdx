@@ -97,7 +97,8 @@ With `browse`, `onPickFolder` adds a "Move here" bar under the list: open a fold
 button off and shows why — the folder the item is already in, or one the reader can't add to; a
 folder that can't even be opened (the item itself) carries its own `disabledReason` on its row.
 The bar hides while a search is typed: a folder found by search opens, and is picked from inside.
-In `RecordPickerDialog` a picked folder reports and closes. This replaces `DestinationPicker`.
+In `RecordPickerDialog` a picked folder reports and closes. For a Move to… dialog that shows the
+whole folder tree, use a [Destination Picker](/docs/components/destination-picker).
 
 <ComponentPreview
   name="recordPickerDestination"

@@ -1,4 +1,4 @@
-// @vegastack change-review@0.188.0 sha256-pqRgxI/+mMXKzbjq/UDSG+LVOQGKJZaJcZtFU5O/QyE=
+// @vegastack change-review@0.188.0 sha256-cX+lJf0tu0Fc/6+T5ZorsbmDPd/snF8lpjMSi1qNixI=
 
 "use client";
 
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AppLink } from "@/components/ui/link-provider";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -36,8 +37,9 @@ those from data and owns none of it. The host keeps the answers, re-reads the im
 one, and passes the new tabs back; the buttons (Cancel, Apply 4 changes) are the host's own, in its
 dialog's or page's footer beside `ChangeReviewStatus`.
 
-- Tabs are words with a count, never badges. A tab with nothing in it is disabled unless `keepOpen`;
-  when the open one empties, the first with rows takes over.
+- Tabs are words with a count, never badges. It opens on the first tab that can be used (it counts
+  something, lists a row or is `keepOpen`) or on `defaultTab`; the others are disabled. After that
+  only the person moves it: new counts never do, even when the open tab empties.
 - A row is a plain line. Its decision is `answers` (two or three segments, a select above that), a
   `field` (a choice, text or a number), or both: "Same for all | Per version" beside the one value,
   or over the versions' own rows.
@@ -46,7 +48,11 @@ dialog's or page's footer beside `ChangeReviewStatus`.
   whole tree on every read.
 - An answer can move its row to another tab ("Keep (Outdated)"). Focus then goes to the open
   tab's panel instead of being lost, and the move is said aloud.
+- What is typed goes to the host as it is typed, so its Apply never looks ready over a value it
+  doesn't have, and one press sends what is on screen. A value sent on blur would arrive with that
+  press: too late for a script's, and a host that then checks it turns the button off mid-press.
 - `held` keeps every control focusable and ignores it, so a check in flight never drops focus.
+  Typing that has begun goes on through it, and its last value is sent as the hold ends.
 --- */
 
 /** One choice of a row's decision. */
@@ -143,15 +149,18 @@ export interface ChangeReviewTab {
   id: string;
   /** "Changing", "Outdated", "Unchanged". */
   label: string;
-  /** How many records it covers, which may be more than the rows listed. */
+  /**
+   * How many records it covers: more than the rows listed, or none while a row still needs its
+   * answer (a value only lists hold). A tab is disabled when it counts nothing and lists nothing.
+   */
   count: number;
-  /** Keep it open with a count of 0 (Generate's "New"), instead of disabled. @default false */
+  /** Keep it usable with a count of 0 and no rows (Generate's "New"). @default false */
   keepOpen?: boolean;
   /** A sentence over the rows. @default undefined */
   intro?: React.ReactNode;
   /** The tab's own button ("Disable outdated"), beside the sentence. @default undefined */
   action?: React.ReactNode;
-  /** What an empty tab says. @default undefined */
+  /** What an empty tab says. @default "Nothing left here", unless it has an `intro` */
   empty?: React.ReactNode;
   /** The rows, under their headings. */
   groups: readonly ChangeReviewGroup[];
@@ -187,6 +196,8 @@ export interface ChangeReviewLabels {
   notANumber: string;
   /** @default "opens in a new tab" */
   newTab: string;
+  /** A tab that counts and lists nothing, with no words of its own. @default "Nothing left here" */
+  empty: string;
 }
 
 const DEFAULT_LABELS: ChangeReviewLabels = {
@@ -197,6 +208,7 @@ const DEFAULT_LABELS: ChangeReviewLabels = {
   moved: (tab) => `Moved to ${tab}`,
   notANumber: "Enter a number",
   newTab: "opens in a new tab",
+  empty: "Nothing left here",
 };
 
 /** Props accepted by `ChangeReview`. */
@@ -211,13 +223,25 @@ export interface ChangeReviewProps extends Omit<
   /** The person picked an answer. @default undefined */
   onAnswer?: (rowId: string, value: string) => void;
   /**
-   * The person filled in a value: a choice at once, text and numbers on blur or Enter. `null` when
-   * cleared. A `number` field sends text that isn't a number too, and shows "Enter a number": keep it
+   * The person filled in a value: a choice as it is picked, text and numbers as they are typed, so
+   * Apply can wait for the value on screen. `null` when cleared. A check that costs something waits
+   * for a pause in the calls, or sets `held`: the last value then comes once, as the hold ends. A
+   * `number` field sends text that isn't a number too, and says "Enter a number" once left: keep it
    * as the row's value and `missing`, so what shows is what you hold. @default undefined
    */
   onFieldChange?: (rowId: string, value: string | null) => void;
-  /** The change is being applied or checked: every control keeps its focus and does nothing. @default false */
+  /**
+   * The change is being applied or checked: every control keeps its focus and does nothing. A field
+   * being typed in goes on, and sends its last value when the hold ends. @default false
+   */
   held?: boolean;
+  /** The tab it opens on, when that one can be used. @default the first that can */
+  defaultTab?: string;
+  /**
+   * The height the rows scroll in, under the tabs ("24rem"), for a review inside a page. In a dialog
+   * the dialog's body scrolls. @default undefined
+   */
+  maxHeight?: string;
   /** The first read of the change: a skeleton in place of the rows. @default false */
   loading?: boolean;
   /** The words shown. @default English */
@@ -270,14 +294,16 @@ function usePagedRows(
   const local = rows.length > shown;
   return {
     visible: local ? rows.slice(0, shown) : rows,
+    // Keyed: one `LoadMore` serving both in turn would wait for the host's page to end the local one.
     tail: local ? (
       <LoadMore
+        key="local"
         hasMore
         skeleton={null}
         onLoadMore={() => setShown((count) => count + PAGE)}
       />
     ) : more ? (
-      <LoadMore {...more} />
+      <LoadMore key="host" {...more} />
     ) : null,
   };
 }
@@ -468,6 +494,62 @@ const ReviewRow = React.memo(
 const hasEnd = (row: ChangeReviewRow) =>
   row.fixed != null || row.progress != null || row.trailing != null;
 
+/** A row's select: a long label ends in an ellipsis, with the whole of it on hover. */
+function ChoiceSelect({
+  items,
+  value,
+  held,
+  onPick,
+  placeholder,
+  disabled,
+  ...trigger
+}: {
+  items: readonly { value: string; label: string; disabled?: boolean }[];
+  value: string | null;
+  held: boolean;
+  onPick: (value: string) => void;
+  placeholder: string;
+} & React.ComponentProps<typeof SelectTrigger>) {
+  const picked = items.find((item) => item.value === value);
+  return (
+    <Select
+      items={items}
+      value={value}
+      readOnly={held}
+      disabled={disabled}
+      onValueChange={(next: string | null) => {
+        if (next != null) onPick(next);
+      }}
+    >
+      <SelectTrigger
+        {...trigger}
+        size="sm"
+        title={picked?.label}
+        className="w-52 max-w-full"
+      >
+        <SelectValue placeholder={placeholder}>
+          {picked ? (
+            <span className="min-w-0 truncate">{picked.label}</span>
+          ) : undefined}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem
+            key={item.value}
+            value={item.value}
+            disabled={item.disabled}
+            title={item.label}
+            className="*:first:min-w-0 *:first:shrink"
+          >
+            <span className="min-w-0 truncate">{item.label}</span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function Answers({
   row,
   answers,
@@ -489,32 +571,17 @@ function Answers({
 }) {
   if (answers.length > SEGMENTS)
     return (
-      <Select
+      <ChoiceSelect
         items={answers}
         value={row.value ?? null}
-        readOnly={held}
+        held={held}
+        onPick={(value) => onAnswer(row.id, value)}
+        placeholder={choose}
         disabled={disabled}
-        onValueChange={(value: string | null) => {
-          if (value != null) onAnswer(row.id, value);
-        }}
-      >
-        <SelectTrigger
-          size="sm"
-          aria-labelledby={labelledBy}
-          aria-describedby={describedBy}
-          aria-invalid={row.missing || undefined}
-          className="w-52 max-w-full"
-        >
-          <SelectValue placeholder={choose} />
-        </SelectTrigger>
-        <SelectContent>
-          {answers.map((answer) => (
-            <SelectItem key={answer.value} value={answer.value}>
-              {answer.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-invalid={row.missing || undefined}
+      />
     );
   // Answered, a row goes quiet: only its pick keeps a fill. The ones still to decide keep their
   // edges, so they are what a long list shows.
@@ -570,20 +637,18 @@ function ValueField({
   onCommit: (value: string | null) => void;
 }) {
   const id = React.useId();
-  // What is being typed; null shows the host's value. It commits on blur or Enter, so a check of
-  // hundreds of records never runs per keystroke.
+  // What is being typed, until the field is left; null shows the host's value. The host gets it as it
+  // is typed (`sent` is what it has), but may write it another way ("1." is 1), or answer later.
   const [draft, setDraft] = React.useState<string | null>(null);
+  const [sent, setSent] = React.useState("");
+  const [left, setLeft] = React.useState(false);
   const shown = draft ?? field.value ?? "";
   const notANumber =
     field.kind === "number" &&
     shown.trim() !== "" &&
     !Number.isFinite(Number(shown));
-  const [checked, setChecked] = React.useState(false);
   const error =
-    notANumber && (checked || draft == null)
-      ? labels.notANumber
-      : field.invalid;
-  const input = React.useRef<HTMLInputElement>(null);
+    notANumber && (left || draft == null) ? labels.notANumber : field.invalid;
   const described =
     [
       error ? `${id}-error` : null,
@@ -592,30 +657,34 @@ function ValueField({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
-  // It was left during a check, which took nothing: it is sent once, when the check ends.
-  const waiting = React.useRef(false);
-  const commit = () => {
-    if (draft == null) return;
-    setChecked(true);
-    waiting.current = held;
-    if (held) return;
-    const next = draft.trim();
-    // Text that isn't a number stays as typed, whatever the host does with it.
-    setDraft(notANumber ? next : null);
-    if (next !== (field.value ?? "")) onCommit(next === "" ? null : next);
+  const send = (text: string) => {
+    const next = text.trim();
+    setSent(next);
+    onCommit(next === "" ? null : next);
   };
-  // The host holds what was typed: the draft has nothing more to say.
-  if (draft != null && draft === field.value) setDraft(null);
-  // Left while a check held the review: it goes to the host as the check ends, so the review never
-  // shows a value Apply doesn't have.
-  const commitRef = React.useRef(commit);
+  const type = (text: string) => {
+    const had = draft == null ? (field.value ?? "") : sent;
+    setLeft(false);
+    setDraft(text);
+    if (held || text.trim() === had) setSent(had);
+    else send(text);
+  };
+  // Typed during a hold: it goes as the hold ends, before Apply can show ready without it.
+  const waiting = !held && draft != null && draft.trim() !== sent;
+  const sendWaiting = React.useEffectEvent(() => send(draft ?? ""));
   React.useLayoutEffect(() => {
-    commitRef.current = commit;
-  });
-  React.useEffect(() => {
-    if (!held && waiting.current && document.activeElement !== input.current)
-      commitRef.current();
-  }, [held]);
+    if (waiting) sendWaiting();
+  }, [waiting]);
+  // Left, and the host has it: the host's value shows again. Text that isn't a number stays as
+  // typed, whatever the host does with it.
+  if (
+    left &&
+    draft != null &&
+    !held &&
+    !waiting &&
+    (!notANumber || draft.trim() === field.value)
+  )
+    setDraft(null);
   const shared = {
     "aria-label": field.label,
     "aria-invalid": error || missing ? true : undefined,
@@ -633,51 +702,31 @@ function ValueField({
     >
       <span className="flex min-w-0 items-center gap-2">
         {field.kind === "choice" ? (
-          <Select
+          <ChoiceSelect
+            {...shared}
             items={items}
             value={field.value}
-            readOnly={held}
-            disabled={disabled}
-            onValueChange={(value: string | null) => {
-              if (value != null) onCommit(value === CLEAR ? null : value);
-            }}
-          >
-            <SelectTrigger {...shared} size="sm" className="w-52 max-w-full">
-              <SelectValue placeholder={field.placeholder ?? labels.choose} />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  disabled={"disabled" in option ? option.disabled : undefined}
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            held={held}
+            onPick={(value) => onCommit(value === CLEAR ? null : value)}
+            placeholder={field.placeholder ?? labels.choose}
+          />
         ) : (
           <Input
             {...shared}
-            ref={input}
             size="sm"
             credential={false}
             inputMode={field.kind === "number" ? "decimal" : undefined}
             placeholder={field.placeholder}
             value={shown}
-            readOnly={held}
-            onChange={(event) => {
-              setChecked(false);
-              setDraft(event.target.value);
-            }}
-            onBlur={commit}
+            readOnly={held && draft == null}
+            onChange={(event) => type(event.target.value)}
+            onBlur={() => setLeft(true)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.nativeEvent.isComposing)
                 return;
-              // Enter keeps the value; it never submits the form around the review.
+              // Enter ends the typing; it never submits the form around the review.
               event.preventDefault();
-              commit();
+              setLeft(true);
             }}
             className={cn(
               field.kind === "number" ? "w-28 tabular-nums" : "w-52",
@@ -757,6 +806,9 @@ function TabBody({
   const groups = tab.groups.filter(
     (group) => group.rows.length > 0 || group.more || group.remaining,
   );
+  const empty =
+    tab.empty ??
+    (tab.count === 0 && tab.intro == null ? shared.labels.empty : null);
   return (
     <div className="flex min-w-0 flex-col gap-5">
       {tab.intro != null || tab.action != null ? (
@@ -809,14 +861,20 @@ function TabBody({
           </section>
         );
       })}
-      {groups.length === 0 && tab.empty != null ? (
+      {groups.length === 0 && empty != null ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          {tab.empty}
+          {empty}
         </p>
       ) : null}
     </div>
   );
 }
+
+/** A tab with something in it, whatever its count says: a row behind a disabled tab can't be answered. */
+const usable = (tab: ChangeReviewTab) =>
+  tab.count > 0 ||
+  !!tab.keepOpen ||
+  tab.groups.some((group) => group.rows.length > 0);
 
 /** The tab a row (or a row inside a row) is in now. */
 function tabOfRow(tabs: readonly ChangeReviewTab[], rowId: string) {
@@ -851,6 +909,8 @@ export function ChangeReview({
   onFieldChange,
   held = false,
   loading = false,
+  defaultTab,
+  maxHeight,
   labels: labelsProp,
   className,
   ...props
@@ -863,12 +923,15 @@ export function ChangeReview({
   if (!same(labelsRef.current, nextLabels)) labelsRef.current = nextLabels;
   const labels = labelsRef.current;
 
-  const openTabs = tabs.filter((tab) => tab.count > 0 || tab.keepOpen);
+  const openTabs = tabs.filter(usable);
+  const current = tabs.find((tab) => tab.id === chosen);
   const active =
-    openTabs.find((tab) => tab.id === chosen) ??
-    tabs.find((tab) => tab.count > 0) ??
+    current ??
+    openTabs.find((tab) => tab.id === defaultTab) ??
     openTabs[0] ??
     tabs[0];
+  // The tab it opens on is chosen from then on, so a later read of the counts never moves it.
+  if (!loading && !current && active && usable(active)) setChosen(active.id);
 
   const body = React.useRef<HTMLDivElement>(null);
   const answered = React.useRef<{ row: string; tab: string } | null>(null);
@@ -880,10 +943,7 @@ export function ChangeReview({
   const [handlers] = React.useState<RowHandlers>(() => {
     const note = (row: string) => {
       const tab = latest.current.tab;
-      if (!tab) return;
-      answered.current = { row, tab };
-      // Answering in a tab is choosing it: the review leaves it only once it is empty.
-      setChosen(tab);
+      if (tab) answered.current = { row, tab };
     };
     return {
       answer: (row, value) => {
@@ -910,7 +970,25 @@ export function ChangeReview({
       body.current?.focus({ preventScroll: true });
   }, [tabs, announce, labels]);
 
-  const shared = { held, handlers, labels };
+  const content = active ? (
+    <TabBody tab={active} held={held} handlers={handlers} labels={labels} />
+  ) : null;
+  const scrolled =
+    maxHeight && active ? (
+      <ScrollArea
+        aria-label={active.label}
+        // The gutter holds a new row's tint and a control's focus ring inside the scroller.
+        className="-mx-2.5"
+        viewportClassName="h-auto max-h-(--change-review-max-height) px-2.5 py-0.5"
+        style={
+          { "--change-review-max-height": maxHeight } as React.CSSProperties
+        }
+      >
+        {content}
+      </ScrollArea>
+    ) : (
+      content
+    );
   return (
     <div
       data-slot="change-review"
@@ -935,7 +1013,7 @@ export function ChangeReview({
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
-                disabled={!openTabs.includes(tab)}
+                disabled={tab !== active && !usable(tab)}
                 className="flex-none tabular-nums"
               >
                 {tab.label} · {tab.count.toLocaleString("en")}
@@ -948,12 +1026,12 @@ export function ChangeReview({
             value={active.id}
             tabIndex={-1}
           >
-            <TabBody tab={active} {...shared} />
+            {scrolled}
           </TabsContent>
         </Tabs>
       ) : active ? (
         <div ref={body} tabIndex={-1} className="outline-none">
-          <TabBody tab={active} {...shared} />
+          {scrolled}
         </div>
       ) : null}
       <Announcer />

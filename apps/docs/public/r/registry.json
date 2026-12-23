@@ -145,6 +145,7 @@
         "@vegastack/input",
         "@vegastack/link-provider",
         "@vegastack/load-more",
+        "@vegastack/scroll-area",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
@@ -164,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.188.0",
-        "integrity": "sha256-pqRgxI/+mMXKzbjq/UDSG+LVOQGKJZaJcZtFU5O/QyE="
+        "integrity": "sha256-cX+lJf0tu0Fc/6+T5ZorsbmDPd/snF8lpjMSi1qNixI="
       }
     },
     {
@@ -19271,7 +19272,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, SearchableSelect), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.188.0",
-        "integrity": "sha256-3f5YXjzzVUUFKCesiMV1MWYxFoY0mdqIjk4Qz+J/KdA="
+        "integrity": "sha256-MI+VfAs74UO2FSW/kKfZIWljTOrOski8/R316rGL/vY="
       }
     },
     {
@@ -19306,7 +19307,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.188.0",
-        "integrity": "sha256-HwFkpDAwVSJyjm6hnLdZv5+9nagXQCtuNgUZvCgywEg="
+        "integrity": "sha256-dHY9PZc7ramZQD2aiqMSy+omBGliJEPorTHUNJWnBFA="
       }
     },
     {
