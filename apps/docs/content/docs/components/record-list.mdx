@@ -62,6 +62,16 @@ a touch screen.
 
 <ComponentPreview name="recordList" file="components/preview/record-list.tsx" />
 
+### Names that differ at the end
+
+A name takes one line and is cut at its end. Variants often differ only there ("… 3000K White", "… 3000K
+Black"), so give them `titleLines={2}`; a longer name still opens whole on hover, focus or a tap.
+
+<ComponentPreview
+  name="recordListTitleLines"
+  file="components/preview/record-list.tsx"
+/>
+
 ### Loading more
 
 `RecordListMore` says how many records are not shown and, with `onShowMore`, loads the next batch

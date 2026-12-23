@@ -1,4 +1,4 @@
-// @vegastack use-modal-inert@0.194.0 sha256-iyBRbfS8/mHVNhQFw4pKDBuy+cNv7L6D5VIXvpYYhYc=
+// @vegastack use-modal-inert@0.194.0 sha256-OfKALafkkXzCwN3SbPlCb6uUNjlkQiDOlwGH7VTpW2U=
 
 "use client";
 
@@ -55,12 +55,19 @@ function portalOpen(portal: Element) {
   return part ? part.hasAttribute("data-open") : null;
 }
 
+// The open modals by their portal, with what each took to be behind it. Two that open in the same
+// tick each find the other already there: the one that settles later is on top.
+const openModals = new Map<
+  HTMLElement,
+  { behind: Set<Element>; sync: () => void }
+>();
+
 /**
  * What stands on top of one modal: every layer (a portal, or a child of `<body>`) that was added, or
  * opened, after the modal opened. Base UI's markers don't say which popup set them, so a menu's
  * submenu marks its parent menu, and a modal under that menu would take the mark for its own.
  */
-function layersAbove(own: HTMLElement) {
+function layersAbove(own: HTMLElement, sync: () => void) {
   const layers = () =>
     [
       ...Array.from(document.body.children),
@@ -68,6 +75,9 @@ function layersAbove(own: HTMLElement) {
     ].filter((layer) => !layer.contains(own) && !own.contains(layer));
   const behind = new Set(layers());
   const closed = new Set<Element>();
+  for (const other of openModals.values())
+    if (other.behind.delete(own)) other.sync();
+  openModals.set(own, { behind, sync });
   return () => {
     for (const layer of behind) {
       const open = layer.matches(PORTAL) ? portalOpen(layer) : null;
@@ -161,7 +171,8 @@ export interface UseModalInertOptions<T extends HTMLElement> {
  * subtrees are outside; this hook makes that decision effective for sequential keyboard focus when a
  * focus guard transiently hands focus to `<body>`, for what is behind the modal alone. A layer added
  * or opened after the modal is on top of it (a menu, a select, a popover, another modal), wherever
- * it is rendered, and is never made inert by it.
+ * it is rendered, and is never made inert by it. Of two modals opened at once, the one mounted later
+ * is on top.
  * Ownership is reference-counted across Dialog, AlertDialog and Drawer, and each element's prior
  * inert value is restored after its final modal owner releases it. Region-level live surfaces
  * preserve Base UI's accessibility exception so portaled notifications remain announced and
@@ -220,11 +231,12 @@ export function useModalInert<T extends HTMLElement>({
       // Kept mounted, it is modal only while open, and what is behind it is settled as it opens.
       if (popup.hasAttribute("data-closed")) {
         above = null;
+        openModals.delete(portal);
         for (const element of acquired) releaseInert(element);
         acquired.clear();
         return;
       }
-      above ??= layersAbove(portal);
+      above ??= layersAbove(portal, sync);
       const onTop = above();
       const markedRoots = Array.from(
         document.querySelectorAll<HTMLElement>(BASE_UI_INERT),
@@ -265,6 +277,7 @@ export function useModalInert<T extends HTMLElement>({
     });
     return () => {
       observer.disconnect();
+      openModals.delete(portal);
       for (const element of acquired) releaseInert(element);
       restoreModal();
     };

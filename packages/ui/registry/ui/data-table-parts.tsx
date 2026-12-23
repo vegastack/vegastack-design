@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.192.0 sha256-FkLz0GurOM6+zJ4cYSUVep383TlqiUSdZa8VdNCqS2g=
+// @vegastack data-table-parts@0.192.0 sha256-3rChrtW1i39Js07fYOq2E+hc6rV7Y9fy1AmQziffaoA=
 
 "use client";
 
@@ -1766,6 +1766,123 @@ export interface UseRowSelectionResult {
   toggleRow: (id: string) => void;
   /** Replace the whole selection — a range, select-all from the keyboard, or clear. */
   setSelected: (next: Set<string>) => void;
+}
+
+/**
+ * Interactive descendants that own their own click/keyboard activation. A click
+ * or key press landing on one of these inside a clickable row must NOT also
+ * activate the row (e.g. toggling the selection checkbox should not navigate).
+ */
+export const INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, label, [role="button"], [role="checkbox"], [role="menuitem"], [role="link"]';
+
+/** How long a touch holds still on a row before it selects (the platforms' long press). */
+const LONG_PRESS_MS = 500;
+/** How far (px) a held touch may drift and still count as a press, not a scroll. */
+const LONG_PRESS_SLOP = 10;
+
+/**
+ * `useTouchRowSelect` — touch selection for a selectable list: a long press on a row selects it (the
+ * phone posture shows no checkboxes until then), and while anything is selected a tap on a row toggles it instead of
+ * opening it, as a phone's own lists do. A press that moves is a scroll; the click a long press may
+ * end in is swallowed; the platform's long-press menu (Android's `contextmenu`, iOS's link callout)
+ * gives way. The row's own controls (its ⋯, a chip, its checkbox) keep their taps.
+ */
+export function useTouchRowSelect({
+  row: rowSlot,
+  opens,
+  enabled,
+  selecting,
+  toggle,
+}: {
+  /** The rows' `data-slot`; each carries its id in `data-row-id`. */
+  row: string;
+  /** The `data-slot`s of the controls that open a row: a press on one is the row's own. */
+  opens: readonly string[];
+  enabled: boolean;
+  selecting: boolean;
+  toggle: (id: string) => void;
+}): Pick<
+  React.HTMLAttributes<HTMLElement>,
+  | "onPointerDown"
+  | "onPointerMove"
+  | "onPointerUp"
+  | "onPointerCancel"
+  | "onContextMenu"
+  | "onClickCapture"
+> {
+  const press = React.useRef<{
+    timer: ReturnType<typeof setTimeout>;
+    x: number;
+    y: number;
+  } | null>(null);
+  const fired = React.useRef(false);
+  const touch = React.useRef(false);
+  const cancel = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  React.useEffect(() => cancel, []);
+  if (!enabled) return {};
+  /** The row a gesture is on, unless it began on one of the row's own controls. */
+  const rowOf = (event: React.SyntheticEvent) => {
+    const target = event.target as HTMLElement;
+    const row = target.closest<HTMLElement>(`[data-slot="${rowSlot}"]`);
+    const control = target.closest(INTERACTIVE_SELECTOR);
+    if (
+      control &&
+      row?.contains(control) &&
+      !opens.includes(control.getAttribute("data-slot") ?? "")
+    )
+      return null;
+    return row?.getAttribute("data-row-id") ?? null;
+  };
+  return {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      touch.current = event.pointerType === "touch";
+      fired.current = false;
+      cancel();
+      const id = touch.current && event.isPrimary ? rowOf(event) : null;
+      if (id === null) return;
+      press.current = {
+        timer: setTimeout(() => {
+          cancel();
+          fired.current = true;
+          toggle(id);
+        }, LONG_PRESS_MS),
+        x: event.clientX,
+        y: event.clientY,
+      };
+    },
+    onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+      const at = press.current;
+      if (
+        at &&
+        Math.hypot(event.clientX - at.x, event.clientY - at.y) > LONG_PRESS_SLOP
+      )
+        cancel();
+    },
+    onPointerUp: cancel,
+    onPointerCancel: cancel,
+    onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
+      if (touch.current && rowOf(event) !== null) event.preventDefault();
+    },
+    onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
+      if (fired.current && event.detail > 0) {
+        fired.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      // A keyboard's or an assistive technology's click (`detail` 0) is never the touch's.
+      if (!touch.current || !selecting || event.detail === 0) return;
+      const id = rowOf(event);
+      if (id === null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggle(id);
+    },
+  };
 }
 
 /**

@@ -62,6 +62,32 @@ export function recordList(): ReactNode {
   );
 }
 
+const VARIANTS = ["3000K", "4000K", "5000K"].flatMap((light) =>
+  ["White", "Black"].map(
+    (colour) => `Nova Recessed Downlight 10W ${light} ${colour}`,
+  ),
+);
+
+/** Variants that differ only at the end: two lines each, so they can be told apart. */
+export function recordListTitleLines(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-72">
+        <RecordList aria-label="Variants">
+          {VARIANTS.map((name) => (
+            <RecordListItem
+              key={name}
+              title={name}
+              titleLines={2}
+              href="#variant"
+            />
+          ))}
+        </RecordList>
+      </div>
+    </Wrapper>
+  );
+}
+
 /** Scrolling to the end appends to the same list, so the numbers continue: 1–10, then 11–20. */
 export function recordListShowMore(): ReactNode {
   const [shown, setShown] = useState(10);

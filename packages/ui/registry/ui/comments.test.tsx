@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { beforeAll, expect, test, vi } from "vitest";
+import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import {
   CommentComposer,
@@ -1522,4 +1522,96 @@ test("focusReply opens the reply with the caret in it once, and never takes it f
   );
   await screen.rerender(view(true));
   expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull();
+});
+
+/** A touch screen: `(pointer: coarse)` matches. */
+function coarsePointer() {
+  const real = window.matchMedia.bind(window);
+  const spy = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation((query: string) => {
+      const list = real(query);
+      if (query === "(pointer: coarse)")
+        Object.defineProperty(list, "matches", { value: true });
+      return list;
+    });
+  onTestFinished(() => spy.mockRestore());
+}
+
+test("on touch a plain comment's actions are all in the ⋯ a long press opens, and Reply and Add reaction keep the focus they take", async () => {
+  coarsePointer();
+  const onReactionToggle = vi.fn();
+  const onResolve = vi.fn();
+  const screen = await render(
+    <CommentThread
+      variant="plain"
+      density="compact"
+      thread={{ id: "t1", root: rootComment, replies: [] }}
+      onReply={async () => {}}
+      onResolve={onResolve}
+      onReactionToggle={onReactionToggle}
+      now={0}
+    />,
+  );
+  const names = () =>
+    [...document.querySelectorAll('[role="menuitem"]')].map(
+      (item) => item.textContent,
+    );
+  const hold = async () => {
+    const body = document.querySelector('[data-slot="comment-body"]')!;
+    const init = {
+      bubbles: true,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: 10,
+      clientY: 10,
+    };
+    body.dispatchEvent(new PointerEvent("pointerdown", init));
+    await expect.poll(names).toEqual(["Reply", "Add reaction", "Resolve"]);
+    body.dispatchEvent(new PointerEvent("pointerup", init));
+    body.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+  };
+  expect(document.querySelector('[data-slot="comment-reply"]')).toBeNull();
+  await hold();
+  (
+    screen.getByRole("menuitem", { name: "Reply" }).element() as HTMLElement
+  ).click();
+  await expect.poll(names).toEqual([]);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await hold();
+  (
+    screen
+      .getByRole("menuitem", { name: "Add reaction" })
+      .element() as HTMLElement
+  ).click();
+  await expect.poll(names).toEqual([]);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(
+    document.querySelector('[data-slot="emoji-picker"][data-open]') ??
+      document.querySelector('[data-slot^="emoji-picker"]'),
+  ).not.toBeNull();
+});
+
+test("under a day label a folded run says when its last reply came, as that reply does", async () => {
+  const at = (hour: number, minute: number) =>
+    new Date(2026, 11, 14, hour, minute).getTime();
+  await render(
+    <CommentThread
+      foldReplies
+      time="clock"
+      thread={{
+        id: "t1",
+        root: { ...rootComment, createdAt: at(9, 12) },
+        replies: [{ ...reply("c2", "Yes"), createdAt: at(9, 34) }],
+      }}
+      now={at(20, 0)}
+    />,
+  );
+  expect(
+    document.querySelector('[data-slot="comment-replies-fold"]')!.textContent,
+  ).toMatch(/last 0?9:34/);
 });

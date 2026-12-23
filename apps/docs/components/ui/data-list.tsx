@@ -1,4 +1,4 @@
-// @vegastack data-list@0.192.0 sha256-HBQqWcNoVdWwotObxTbXoIQFjT6dIlcG4Y4xvQUJRmk=
+// @vegastack data-list@0.192.0 sha256-u2aJoRLGIwmYEQHCUyGyUMaM6DpF1XiNxvI8Q8dBQo4=
 
 "use client";
 
@@ -23,6 +23,7 @@ import {
   DEFAULT_COLUMN_MIN_WIDTH,
   displayCount,
   EmptyRow,
+  INTERACTIVE_SELECTOR,
   mergedValueClass,
   offscreenSortSummary,
   revealColumns,
@@ -44,6 +45,7 @@ import {
   useContainerWidth,
   useControlledState,
   useRowSelection,
+  useTouchRowSelect,
   type DataTableColumnLayout,
   type GroupState,
   type DataTableColumnMobile,
@@ -1738,26 +1740,6 @@ function isEmptyMergedValue(node: React.ReactNode): boolean {
 export type DataListLoadMoreProps = Omit<LoadMoreProps, "className" | "ref">;
 
 /**
- * Interactive descendants that own their own click/keyboard activation. A click
- * or key press landing on one of these inside a clickable row must NOT also
- * activate the row (e.g. toggling the selection checkbox should not navigate).
- */
-const INTERACTIVE_SELECTOR =
-  'button, a, input, select, textarea, label, [role="button"], [role="checkbox"], [role="menuitem"], [role="link"]';
-
-/**
- * True when a click event originated from an interactive descendant of the row
- * (a checkbox, nested button/link, form control, …) rather than the row itself.
- * Used to gate row activation so those controls keep their own behaviour without
- * also firing `onRowClick`. Robust at the root — works for any interactive
- * descendant, not just the selection checkbox.
- */
-/** How long a touch holds still on a row before it selects (the platforms' long press). */
-const LONG_PRESS_MS = 500;
-/** How far (px) a held touch may drift and still count as a press, not a scroll. */
-const LONG_PRESS_SLOP = 10;
-
-/**
  * The list's phone posture (a touch screen, the list under 30rem): rows are a title and one meta
  * line, with no column header and no checkboxes in sight until a long press starts a selection;
  * both come back while anything is selected (Select all, and each row's tick). They are visually
@@ -1903,102 +1885,12 @@ function GroupLabelRow({
 }
 
 /**
- * Touch selection for a selectable list: a long press on a row selects it (the phone posture shows
- * no checkboxes until then), and while anything is selected a tap on a row toggles it instead of
- * opening it, as a phone's own lists do. A press that moves is a scroll; the click a long press may
- * end in is swallowed; the platform's long-press menu (Android's `contextmenu`, iOS's link callout)
- * gives way. The row's own controls (its ⋯, a chip, its checkbox) keep their taps.
+ * True when a click event originated from an interactive descendant of the row
+ * (a checkbox, nested button/link, form control, …) rather than the row itself.
+ * Used to gate row activation so those controls keep their own behaviour without
+ * also firing `onRowClick`. Robust at the root — works for any interactive
+ * descendant, not just the selection checkbox.
  */
-function useTouchRowSelect({
-  enabled,
-  selecting,
-  toggle,
-}: {
-  enabled: boolean;
-  selecting: boolean;
-  toggle: (id: string) => void;
-}): Pick<
-  React.HTMLAttributes<HTMLElement>,
-  | "onPointerDown"
-  | "onPointerMove"
-  | "onPointerUp"
-  | "onPointerCancel"
-  | "onContextMenu"
-  | "onClickCapture"
-> {
-  const press = React.useRef<{
-    timer: ReturnType<typeof setTimeout>;
-    x: number;
-    y: number;
-  } | null>(null);
-  const fired = React.useRef(false);
-  const touch = React.useRef(false);
-  const cancel = () => {
-    if (press.current) clearTimeout(press.current.timer);
-    press.current = null;
-  };
-  React.useEffect(() => cancel, []);
-  if (!enabled) return {};
-  /** The row a gesture is on, unless it began on one of the row's own controls. */
-  const rowOf = (event: React.SyntheticEvent) => {
-    const target = event.target as HTMLElement;
-    const row = target.closest<HTMLElement>('[data-slot="data-list-row"]');
-    const control = target.closest(INTERACTIVE_SELECTOR);
-    if (control && row?.contains(control)) {
-      const slot = control.getAttribute("data-slot");
-      if (slot !== "data-list-row-link" && slot !== "data-list-row-action")
-        return null;
-    }
-    return row?.getAttribute("data-row-id") ?? null;
-  };
-  return {
-    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
-      touch.current = event.pointerType === "touch";
-      fired.current = false;
-      cancel();
-      const id = touch.current && event.isPrimary ? rowOf(event) : null;
-      if (id === null) return;
-      press.current = {
-        timer: setTimeout(() => {
-          cancel();
-          fired.current = true;
-          toggle(id);
-        }, LONG_PRESS_MS),
-        x: event.clientX,
-        y: event.clientY,
-      };
-    },
-    onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
-      const at = press.current;
-      if (
-        at &&
-        Math.hypot(event.clientX - at.x, event.clientY - at.y) > LONG_PRESS_SLOP
-      )
-        cancel();
-    },
-    onPointerUp: cancel,
-    onPointerCancel: cancel,
-    onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
-      if (touch.current && rowOf(event) !== null) event.preventDefault();
-    },
-    onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
-      if (fired.current && event.detail > 0) {
-        fired.current = false;
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      // A keyboard's or an assistive technology's click (`detail` 0) is never the touch's.
-      if (!touch.current || !selecting || event.detail === 0) return;
-      const id = rowOf(event);
-      if (id === null) return;
-      event.preventDefault();
-      event.stopPropagation();
-      toggle(id);
-    },
-  };
-}
-
 function isFromInteractiveDescendant(
   event: React.MouseEvent<HTMLElement>,
 ): boolean {
@@ -3742,6 +3634,8 @@ export function DataList<T>({
     if (selectingProp) onSelectingChange?.(false);
   }, [setSelected, selectingProp, onSelectingChange]);
   const touchSelect = useTouchRowSelect({
+    row: "data-list-row",
+    opens: ["data-list-row-link", "data-list-row-action"],
     enabled: selectable && activeView === "list",
     selecting: picking,
     toggle: (id) => {
@@ -3914,9 +3808,10 @@ export function DataList<T>({
             // first line: a chevron or a count aligns with the title, never centres on the block
             // (micro-craft 3), and a bare 16px icon steps 2px down to centre on its 20px line.
             // One-line rows stay centred. The checkbox's cell joins them, its 16px box 2px down
-            // on the same 20px line, level with the title's icon.
+            // on the same 20px line, level with the title's icon; a ⋯'s 32px button reaches 6px past
+            // the line both ways, its dots on it.
             density !== "compact" &&
-              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5",
+              "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])]:-my-1.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>:is([data-slot=row-actions-menu-trigger],[data-slot=row-actions-menu-action])]:align-top",
             // Folded to one column it reads as a list: rows part by space, not hairlines (L1). The
             // plain sections list (Tasks) has no hairlines either. Without hairlines the row fill
             // is inset with the item corner (`ROW_FILL_INSET_CLASS`).

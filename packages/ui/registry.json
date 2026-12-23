@@ -510,6 +510,7 @@
         "@vegastack/field",
         "@vegastack/file-viewer",
         "@vegastack/input",
+        "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
@@ -15135,7 +15136,8 @@
         "@vegastack/button",
         "@vegastack/load-more",
         "@vegastack/skeleton",
-        "@vegastack/table"
+        "@vegastack/table",
+        "@vegastack/truncated-text"
       ],
       "files": [
         {

@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.193.0 sha256-qOfhqBYTxEzaqJdnN8olIJtam2ZlDkskexdt2iC1cQ4=
+// @vegastack update-stream@0.193.0 sha256-w+z7hrNuPsVZ0XF/sEBCQ+bu6RHBGbT33jneRZ/npC4=
 
 "use client";
 
@@ -194,6 +194,8 @@ export function UpdateStream({
                 <CommentThread
                   {...thread}
                   variant="plain"
+                  // An update's own replies hang from it on a hairline.
+                  className="[&_[data-slot=comment-thread-replies]]:border-s [&_[data-slot=comment-thread-replies]]:border-border/70 [&_[data-slot=comment-thread-replies]]:ps-4"
                   highlightedId={highlightedId}
                   foldReplies={i > 0}
                   meta={

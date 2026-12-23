@@ -47,7 +47,8 @@ import {
 - `DropdownMenuSwitchItem` is a checkbox item drawn as a switch row: a click anywhere on the row
   toggles, it keeps a menu item's focus and keys, and an optional `hint` sits under the label.
 - `DropdownMenuAtPoint` opens a menu beside a point in the viewport, for a request that has no trigger
-  to hang from (a "+" at the end of a header, a context click).
+  to hang from (a "+" at the end of a header, a context click). The point is the viewport's, also when the
+  menu is rendered inside a drawer or a dialog.
 - `stopMenuTyping(event)` is the same guard for a field that is not an `Input` (a textarea, a number
   field).
 - `DropdownMenuIdentity` heads a menu about one person or thing (an account menu): `media`, the

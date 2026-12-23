@@ -1,4 +1,4 @@
-// @vegastack record-list@0.192.0 sha256-ltif4k2pnGDufN+ZBCUkacRNvet71SLVk1X2ry2wwdA=
+// @vegastack record-list@0.192.0 sha256-C+fvjYpQ74vGdG+r9DWSKVE3NRvJlxaKMFzJLot2HSY=
 
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
@@ -7,6 +7,7 @@ import { cn } from "@vegastack/design";
 import { buttonVariants } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TruncatedText } from "@/components/ui/truncated-text";
 import {
   Table,
   TableBody,
@@ -89,6 +90,12 @@ export interface RecordListItemProps extends Omit<
   /** The record's name. */
   title: React.ReactNode;
   /**
+   * How many lines the name may take before it is cut: `2` for names that differ only at the end
+   * ("… 3000K White", "… 3000K Black"). A cut name opens whole on hover, focus or a tap.
+   * @default 1
+   */
+  titleLines?: number;
+  /**
    * One line under the name — what happens to this record.
    * @default undefined
    */
@@ -120,6 +127,7 @@ export interface RecordListItemProps extends Omit<
 export function RecordListItem({
   icon,
   title,
+  titleLines = 1,
   description,
   badge,
   href,
@@ -150,13 +158,23 @@ export function RecordListItem({
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="flex min-w-0 items-center gap-1">
-              <span
-                data-slot="record-list-title"
-                className="truncate font-medium text-foreground"
-              >
-                {title}
-              </span>
+            <span className="flex min-w-0 items-start gap-1">
+              {titleLines > 1 ? (
+                <TruncatedText
+                  lines={titleLines}
+                  data-slot="record-list-title"
+                  className="font-medium wrap-anywhere text-foreground"
+                >
+                  {title}
+                </TruncatedText>
+              ) : (
+                <span
+                  data-slot="record-list-title"
+                  className="truncate font-medium text-foreground"
+                >
+                  {title}
+                </span>
+              )}
               {href ? (
                 <a
                   href={href}

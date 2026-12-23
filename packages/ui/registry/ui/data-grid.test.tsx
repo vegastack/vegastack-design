@@ -2835,3 +2835,75 @@ test("D24: a sort set without onSortChange shows read-only — the glyph and ari
     screen.container.querySelector('[data-slot="data-table-sort"]'),
   ).toBeNull();
 });
+
+test('phoneLayout="rows": the code and one value under the title, one at the end; a long press selects, a tap opens or, while selecting, toggles', async () => {
+  const onRowOpen = vi.fn();
+  function Phone() {
+    const [selected, setSelected] = React.useState<Set<string>>(new Set());
+    return (
+      <div style={{ width: 358 }}>
+        <DataGrid
+          aria-label="Deals"
+          phoneLayout="rows"
+          rowCode={(deal) => `D-${deal.id}`}
+          columns={[
+            { key: "name", header: "Name" },
+            { key: "stage", header: "Stage" },
+            {
+              key: "amount",
+              header: "Amount",
+              render: (deal) => (deal.amount > 100 ? deal.amount : null),
+            },
+          ]}
+          data={DEALS}
+          getRowId={(deal) => deal.id}
+          getRowLabel={(deal) => deal.name}
+          onRowOpen={onRowOpen}
+          selectable
+          selectedIds={selected}
+          onSelectionChange={setSelected}
+        />
+      </div>
+    );
+  }
+  const screen = await render(<Phone />);
+  const parts = (row: Element) =>
+    ["title", "line", "end"].map(
+      (part) =>
+        row.querySelector(`[data-slot="data-grid-card-${part}"]`)!.textContent,
+    );
+  await expect
+    .poll(() =>
+      [...document.querySelectorAll('[data-slot="data-grid-card"]')].map(parts),
+    )
+    .toEqual([
+      ["Acme", "D-d1StageOpen", "300"],
+      ["Globex", "D-d2StageWon", ""],
+      ["Initech", "D-d3StageOpen", "200"],
+    ]);
+  const touch = async (name: string, ms: number) => {
+    const open = screen.getByRole("button", { name: `Open ${name}` }).element();
+    const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+    open.dispatchEvent(new PointerEvent("pointerdown", init));
+    await new Promise((r) => setTimeout(r, ms));
+    open.dispatchEvent(new PointerEvent("pointerup", init));
+    open.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  const picked = () =>
+    [...document.querySelectorAll("[data-selected][data-row-id]")].map((row) =>
+      row.getAttribute("data-row-id"),
+    );
+  await touch("Acme", 600);
+  await expect.poll(picked).toEqual(["d1"]);
+  await touch("Globex", 50);
+  await expect.poll(picked).toEqual(["d1", "d2"]);
+  expect(onRowOpen).not.toHaveBeenCalled();
+  await touch("Acme", 50);
+  await touch("Globex", 50);
+  await expect.poll(picked).toEqual([]);
+  await touch("Initech", 50);
+  expect(onRowOpen).toHaveBeenCalledOnce();
+});

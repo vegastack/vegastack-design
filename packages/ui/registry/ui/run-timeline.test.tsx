@@ -117,3 +117,26 @@ test("an opened fold stays open when a step in it turns live; a branch opens whe
     .element(page.getByRole("list", { name: "Steps of Supplier research" }))
     .toBeVisible();
 });
+
+test("a step's own `verb` takes the place of its kind's, and stays quiet when the step failed", async () => {
+  const screen = await render(
+    <RunTimeline
+      steps={[
+        tool("1", { verb: "Created", title: "a page" }),
+        tool("2", { verb: "Sent", title: "an email", status: "failed" }),
+        tool("3"),
+      ]}
+    />,
+  );
+  const verbs = [
+    ...screen.container.querySelectorAll('[data-slot="run-timeline-verb"]'),
+  ];
+  expect(verbs.map((verb) => verb.textContent)).toEqual([
+    "Created",
+    "Sent",
+    "Used",
+  ]);
+  expect(new Set(verbs.map((verb) => getComputedStyle(verb).color)).size).toBe(
+    1,
+  );
+});

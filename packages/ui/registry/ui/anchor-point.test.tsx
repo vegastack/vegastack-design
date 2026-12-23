@@ -8,6 +8,8 @@ import { flushSync } from "react-dom";
 import { render } from "vitest-browser-react";
 import { cdp, page, userEvent } from "vitest/browser";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { Dialog, DialogContent, DialogTitle } from "./dialog";
+import { Drawer, DrawerContent, DrawerTitle } from "./drawer";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { DropdownMenuAtPoint } from "./dropdown-menu-form";
 import { Popover, PopoverAnchor, PopoverContent } from "./popover";
@@ -110,3 +112,54 @@ test("a popover opens at a PopoverAnchor that was just moved", () =>
     ),
     "popover-anchor",
   ));
+
+test.each([
+  [
+    "a drawer",
+    (children: React.ReactNode) => (
+      <Drawer open>
+        <DrawerContent>
+          <DrawerTitle>Files</DrawerTitle>
+          {children}
+        </DrawerContent>
+      </Drawer>
+    ),
+  ],
+  [
+    "a dialog that is moved and scaled",
+    (children: React.ReactNode) => (
+      <Dialog open>
+        <DialogContent
+          style={{ transform: "translate(40px, 30px) scale(0.9)" }}
+        >
+          <DialogTitle>Files</DialogTitle>
+          {children}
+        </DialogContent>
+      </Dialog>
+    ),
+  ],
+] as const)(
+  "DropdownMenuAtPoint opens at its point when it is rendered inside %s",
+  async (_, inside) => {
+    const view = (point: At | null) =>
+      inside(
+        <DropdownMenuAtPoint point={point} onClose={() => {}}>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuAtPoint>,
+      );
+    const screen = await render(view(null));
+    await expect
+      .poll(() => document.querySelector("[role=dialog]"))
+      .not.toBeNull();
+    for (const at of [SECOND, FIRST]) {
+      await screen.rerender(view(at));
+      await standsAt("dropdown-menu-content", at);
+      await screen.rerender(view(null));
+      await vi.waitFor(() =>
+        expect(
+          document.querySelector('[data-slot="dropdown-menu-content"]'),
+        ).toBeNull(),
+      );
+    }
+  },
+);

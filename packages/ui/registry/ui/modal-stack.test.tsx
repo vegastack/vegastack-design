@@ -368,3 +368,32 @@ test("Tab stays in the modal, before and after a menu opened over it", async () 
   await expect.poll(() => document.querySelector("[role=menu]")).toBeNull();
   await stays();
 });
+
+test("of two modals opened at once, side by side, the later one works and the first is inert", async () => {
+  await page.viewport(1280, 800);
+  const picked = vi.fn();
+  function Page({ first, last }: { first: boolean; last: boolean }) {
+    return (
+      <>
+        {(["first", "last"] as const).map((name) => (
+          <Dialog key={name} open={name === "first" ? first : last}>
+            <DialogContent>
+              <DialogTitle>{name}</DialogTitle>
+              <button type="button" data-testid={name} onClick={picked}>
+                {name}
+              </button>
+            </DialogContent>
+          </Dialog>
+        ))}
+      </>
+    );
+  }
+  const screen = await render(<Page first last />);
+  await expect.poll(() => isInert("first")).toBe(true);
+  await aSecond();
+  expect(isInert("last")).toBe(false);
+  await userEvent.click(page.getByTestId("last"));
+  expect(picked).toHaveBeenCalledOnce();
+  await screen.rerender(<Page first last={false} />);
+  await expect.poll(() => isInert("first")).toBe(false);
+});

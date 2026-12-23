@@ -771,7 +771,8 @@ export function dataGridRecords(): ReactNode {
         onRowOpen={(id) => setOpen(id)}
         activeRowId={open}
         actionsRef={actions}
-        phoneLayout="cards"
+        phoneLayout="rows"
+        rowCode={(row) => `SR-${row.id}`}
         onCellCommit={(row, key, value) =>
           setRows((current) =>
             current.map((r) =>

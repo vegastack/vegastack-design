@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.194.0 sha256-EvVJ4/25RgQ6vf47fOQwpOSWwsTrYF9w2O5qJFDSUKs=
+// @vegastack dropdown-menu-form@0.194.0 sha256-aDYL/+NHKDD1oM/gYk3zWeG+z3E1fLWjgR7ACltVS+8=
 
 "use client";
 
@@ -190,9 +190,31 @@ export interface DropdownMenuAtPointProps {
 }
 
 /**
+ * Put a `position: fixed` element at a point of the viewport. Inside a drawer, or any box with a
+ * transform, `fixed` measures from that box (and its scale), so the element is asked where two places
+ * land and moved to the one that lands on the point.
+ */
+function standAt(node: HTMLElement | null, point: DropdownMenuPoint) {
+  if (!node) return;
+  const move = (x: number, y: number) => {
+    node.style.setProperty("--anchor-x", `${x}px`);
+    node.style.setProperty("--anchor-y", `${y}px`);
+    return node.getBoundingClientRect();
+  };
+  const box = move(point.x, point.y);
+  if (box.left === point.x && box.top === point.y) return;
+  const step = 100;
+  const next = move(point.x + step, point.y + step);
+  const to = (at: number, first: number, second: number) =>
+    second === first ? at : at + ((at - first) * step) / (second - first);
+  move(to(point.x, box.left, next.left), to(point.y, box.top, next.top));
+}
+
+/**
  * `DropdownMenuAtPoint` — a menu that opens beside a point in the viewport, for a request that
  * has no trigger to hang from: a "+" at the end of a header, an item in another menu, a context
- * click. The point is where it opens; it stays there while the menu closes.
+ * click. The point is where it opens; it stays there while the menu closes. It is a point of the
+ * viewport wherever the menu is rendered, inside a drawer or a dialog too.
  *
  * @example
  * <DropdownMenuAtPoint point={point} onClose={() => setPoint(null)}>
@@ -223,6 +245,8 @@ export function DropdownMenuAtPoint({
         aria-hidden
         tabIndex={-1}
         data-slot="dropdown-menu-point"
+        // A ref, not an effect: it runs before the menu, which comes after it, is placed.
+        ref={(node: HTMLElement | null) => standAt(node, { x, y })}
         className="pointer-events-none fixed top-(--anchor-y) left-(--anchor-x) size-0 transition-none"
         style={
           {

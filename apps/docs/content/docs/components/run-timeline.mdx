@@ -31,7 +31,9 @@ adds only an ordered list, per-step cost, the permission decision with "Why?", U
 that isn't confirmed yet, and folding.
 
 Each kind has its verb: Thought (`turn`), Used (`tool`), Subagent, Asked (`ask`, another agent:
-"Asked BOQ processor"), Asked permission (`approval`), Waited and Stopped (`error`).
+"Asked BOQ processor"), Asked permission (`approval`), Waited and Stopped (`error`). A step whose title
+needs another word gives its own `verb`: `verb: "Created"` with `title: "a page"` reads "Created a page",
+not "Used Created a page".
 
 <ComponentPreview
   name="runTimeline"

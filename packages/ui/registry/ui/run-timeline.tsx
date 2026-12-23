@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.192.0 sha256-x+PnSVM98vGeTpCw3FyhJ8LTuw0ktjwA4aOIURb4qiM=
+// @vegastack run-timeline@0.192.0 sha256-A7z4nSUMPaaBinCzxG8FyJ5IqA0zeIYASDvIvNJsLDc=
 
 "use client";
 
@@ -41,6 +41,12 @@ export type RunTimelineStep = {
   id: string;
   /** What it is; picks the muted verb before the title. */
   kind: RunStepKind;
+  /**
+   * The word before the title, when the kind's own ("Used") doesn't fit it: `verb: "Created"`,
+   * `title: "a page"`.
+   * @default the kind's word
+   */
+  verb?: string;
   /** The step's subject: "Searched “Acme supplier dates”", "Gmail › Send to ravi@acme.com". */
   title: string;
   /** Where it stands. */
@@ -228,7 +234,7 @@ function StepRow({
           data-slot="run-timeline-verb"
           className="shrink-0 text-muted-foreground"
         >
-          {KIND_VERB[step.kind]}
+          {step.verb ?? KIND_VERB[step.kind]}
         </span>{" "}
         <span
           data-slot="run-timeline-title"

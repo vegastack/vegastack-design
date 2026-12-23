@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.194.0 sha256-LP5PFajA5KZlpP6jrF5kecAjyfM+lEX/9YNb1Oy90Pg=
+// @vegastack option-list-editor@0.194.0 sha256-5/F0HDstz9CkzYiUSYrrsbV7HdQegCFMHLSQ3K0zVis=
 
 "use client";
 
@@ -513,7 +513,7 @@ export function OptionListEditor({
         data-slot="option-list-editor-usage"
         className={cn(
           "text-muted-foreground tabular-nums",
-          !page && "shrink-0 text-xs whitespace-nowrap",
+          !page && "shrink-0 whitespace-nowrap",
         )}
       >
         {option.usage}
@@ -549,10 +549,7 @@ export function OptionListEditor({
     hintOf(option) == null ? null : (
       <span
         data-slot="option-list-editor-note"
-        className={cn(
-          "text-muted-foreground",
-          !page && "max-w-2/5 min-w-0 shrink truncate text-xs",
-        )}
+        className={cn("text-muted-foreground", !page && "min-w-0 truncate")}
       >
         {hintOf(option)}
       </span>
@@ -725,27 +722,48 @@ export function OptionListEditor({
     );
   };
 
-  /** A compact row's content: everything but its handle and actions. */
-  const compactContent = (option: OptionListOption, readOnly = false) => (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className="flex min-w-0 items-center gap-2">
-        {colourControl(option, readOnly)}
-        {disabled ? (
-          <span
-            data-slot="option-list-editor-name"
-            className="min-w-0 flex-1 truncate text-sm"
-          >
-            {option.label}
-          </span>
-        ) : (
-          nameField(option, list.indexOf(option))
-        )}
-        {noteOf(option)}
-        {usageOf(option)}
+  /**
+   * A compact row's content: everything but its handle and actions. The note and the usage sit after
+   * the name, and under it in a narrow row (a drawer, a phone), so the name keeps the width.
+   */
+  const compactContent = (option: OptionListOption, readOnly = false) => {
+    const note = noteOf(option);
+    const usage = usageOf(option);
+    const facts = note != null || usage != null;
+    return (
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div
+          className={cn(
+            "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1",
+            facts &&
+              "@lg/options:grid-cols-[auto_minmax(0,1fr)_fit-content(50%)]",
+          )}
+        >
+          {colourControl(option, readOnly)}
+          {disabled ? (
+            <span
+              data-slot="option-list-editor-name"
+              className="min-w-0 truncate text-sm"
+            >
+              {option.label}
+            </span>
+          ) : (
+            nameField(option, list.indexOf(option))
+          )}
+          {facts ? (
+            <span
+              data-slot="option-list-editor-facts"
+              className="col-start-2 flex min-w-0 items-center gap-2 text-xs @lg/options:col-start-3"
+            >
+              {note}
+              {usage}
+            </span>
+          ) : null}
+        </div>
+        {errorOf(option)}
       </div>
-      {errorOf(option)}
-    </div>
-  );
+    );
+  };
 
   /** A page row: its marker, the name over its usage and hint, then its actions. */
   const pageRow = (
@@ -963,7 +981,10 @@ export function OptionListEditor({
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn(
-        !page && "flex flex-col gap-2",
+        !page && "@container/options flex flex-col gap-2",
+        // A narrow row's handle and actions stand on its name, not between the name and its facts.
+        !page &&
+          "@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @max-lg/options:[&_:has([data-slot=option-list-editor-facts])>[data-slot=sortable-list-handle]]:mt-0.5",
         inMenu && "w-70",
         className,
       )}

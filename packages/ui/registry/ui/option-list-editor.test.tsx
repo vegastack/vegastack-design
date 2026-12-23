@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   OptionListEditor,
   type OptionListEditorOption,
@@ -218,4 +219,49 @@ test("a page row added unnamed takes focus and stays a field while it is named",
   await userEvent.keyboard("{Enter}");
   expect(onCommit.mock.lastCall![0][2]).toEqual({ id: "new", label: "Events" });
   expect(screen.getByRole("textbox").elements()).toHaveLength(0);
+});
+
+test("in a narrow row the usage goes under the name, so the name keeps the row's width", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const editor = (width: number) => (
+    <div key={width} style={{ width }}>
+      <OptionListEditor
+        options={[
+          {
+            id: "a",
+            label: "Industrial Luminaires",
+            usage: "Used by 3 families",
+          },
+        ]}
+        onChange={() => {}}
+        onCommit={() => {}}
+        onOptionAction={() => {}}
+      />
+    </div>
+  );
+  const screen = await render(
+    <>
+      {editor(340)}
+      {editor(640)}
+    </>,
+  );
+  const [narrow, wide] = [
+    ...screen.container.querySelectorAll(
+      '[data-slot="option-list-editor-row"]',
+    ),
+  ].map((row) => ({
+    input: row.querySelector("input")!,
+    name: row.querySelector("input")!.getBoundingClientRect(),
+    usage: row
+      .querySelector('[data-slot="option-list-editor-usage"]')!
+      .getBoundingClientRect(),
+  }));
+  expect(narrow!.input.scrollWidth).toBeLessThanOrEqual(
+    narrow!.input.clientWidth,
+  );
+  expect(narrow!.usage.top).toBeGreaterThanOrEqual(narrow!.name.bottom);
+  expect(wide!.usage.left).toBeGreaterThanOrEqual(wide!.name.right);
 });

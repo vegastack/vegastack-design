@@ -1,4 +1,4 @@
-// @vegastack board@0.192.0 sha256-nwJWidcH/f+LfFNUnu5yc/cDqnuW4AgVopxlFGmtmCY=
+// @vegastack board@0.192.0 sha256-5DW32JyEgVvfRpvwz/CPqzPoljlxD+kL8eiEpcMUqCI=
 
 "use client";
 
@@ -363,7 +363,8 @@ export interface BoardProps<T> {
   /**
    * Open the board on its first lane with cards instead of an empty one: on a phone, where a lane
    * fills the screen. It moves once, at once, when the lanes have loaded, and only if that lane is
-   * not in view and nobody has scrolled yet; focus stays where it is. A `leading` lane counts as
+   * not in view and nobody has scrolled yet; focus stays where it is. From 768px the lane stops
+   * 40px in, clear of the faded edge; on a phone it starts at the edge. A `leading` lane counts as
    * one with cards. Give the board a new `key` to have it open again.
    * @default false
    */
@@ -588,6 +589,12 @@ const CARD_MENU_CLASS =
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
   "group/board-card relative flex min-w-0 flex-col rounded-block bg-surface px-3 py-2.5 text-start text-sm text-card-foreground [anchor-scope:--board-card-date] select-none [-webkit-touch-callout:none]";
+
+/**
+ * How far in `openOnFirstCard` stops a lane from `md` up: past the scroller's faded edge (at most
+ * 32px), so the lane's own edge reads whole.
+ */
+const FADE_CLEARANCE_PX = 40;
 
 /** A lane's width where the board has room, and the narrowest it gives way to (212px: a card's two-line
  * title and its footer still read). */
@@ -1594,12 +1601,13 @@ export function Board<T>({
     const box = lane.getBoundingClientRect();
     if (box.left >= area.left - 1 && box.right <= area.right + 1) return;
     const rtl = getComputedStyle(scroller).direction === "rtl";
+    const inset = isMobile ? 0 : FADE_CLEARANCE_PX;
     // To a place, not by a distance: every lane is a `snap-always` stop, and `scrollBy` counts as a
     // swipe, which ends at the first one it passes.
     scroller.scrollTo({
       left:
         scroller.scrollLeft +
-        (rtl ? box.right - area.right : box.left - area.left),
+        (rtl ? box.right - area.right + inset : box.left - area.left - inset),
       behavior: "instant",
     });
   });

@@ -49,15 +49,32 @@ export function miniStagesCard(): ReactNode {
   );
 }
 
-/** A deal's own page: every stage named under its segment from 1024px. */
+const LONG_STAGES = [
+  "New lead",
+  "Qualified",
+  "Site visit done",
+  "Quoted",
+  "Negotiation",
+  "Purchase order",
+  "Dispatched",
+  "Won",
+];
+
+/** A deal's own page: every stage named under its segment, or the current and the last where they don't fit. */
 export function miniStagesNames(): ReactNode {
   return (
-    <Wrapper className="bg-background">
+    <Wrapper className="flex-col gap-8 bg-background">
       <MiniStages
         variant="names"
         stages={STAGES}
         current={2}
         label="Proposal, stage 3 of 5"
+      />
+      <MiniStages
+        variant="names"
+        stages={LONG_STAGES}
+        current={4}
+        label="Negotiation, stage 5 of 8"
       />
     </Wrapper>
   );
