@@ -31,3 +31,21 @@ test("`titleLines` lets names that differ only at the end be read, the link stil
     expect(link.getBoundingClientRect().top).toBeLessThan(text.top + 20);
   }
 });
+
+test("beside a one-line name the link stands on the name's middle", async () => {
+  const screen = await render(
+    <RecordList aria-label="Products">
+      <RecordListItem title="Orbit Track 30W" href="#p" />
+    </RecordList>,
+  );
+  const middle = (node: Element) => {
+    const box = node.getBoundingClientRect();
+    return box.top + box.height / 2;
+  };
+  const title = screen.container.querySelector(
+    '[data-slot="record-list-title"]',
+  )!;
+  expect(
+    Math.abs(middle(title) - middle(title.parentElement!.querySelector("a")!)),
+  ).toBeLessThan(1);
+});

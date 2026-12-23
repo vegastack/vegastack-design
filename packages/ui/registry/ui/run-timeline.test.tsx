@@ -140,3 +140,28 @@ test("a step's own `verb` takes the place of its kind's, and stays quiet when th
     1,
   );
 });
+
+test("a step that didn't finish says so in words, and the hand is only for a step that waits for a person", async () => {
+  const screen = await render(
+    <RunTimeline
+      steps={[
+        tool("1", { status: "failed" }),
+        tool("2", { kind: "approval", status: "waiting" }),
+        tool("3"),
+      ]}
+    />,
+  );
+  const steps = [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="run-timeline-step"]',
+    ),
+  ];
+  expect(steps.map((step) => /Didn't finish/.test(step.innerText))).toEqual([
+    true,
+    false,
+    false,
+  ]);
+  expect(
+    steps.map((step) => !!step.querySelector('[data-status="needs-you"]')),
+  ).toEqual([false, true, false]);
+});

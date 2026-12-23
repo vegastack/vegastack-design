@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.194.0 sha256-5/F0HDstz9CkzYiUSYrrsbV7HdQegCFMHLSQ3K0zVis=
+// @vegastack option-list-editor@0.194.0 sha256-oqw3Ru3BDow1xwTQi5ooH2yjkOk4WBU+PsT0xSD5sGU=
 
 "use client";
 
@@ -756,6 +756,14 @@ export function OptionListEditor({
               className="col-start-2 flex min-w-0 items-center gap-2 text-xs @lg/options:col-start-3"
             >
               {note}
+              {note != null && usage != null ? (
+                <span
+                  aria-hidden="true"
+                  className="-mx-1 text-muted-foreground"
+                >
+                  ·
+                </span>
+              ) : null}
               {usage}
             </span>
           ) : null}
@@ -981,7 +989,9 @@ export function OptionListEditor({
       data-disabled={disabled ? "" : undefined}
       // In a menu it brings its own width (a sub-menu otherwise shrinks to the inputs' minimum).
       className={cn(
-        !page && "@container/options flex flex-col gap-2",
+        // The container has no width of its own content, so it states one for a box sized by it.
+        !page &&
+          "@container/options flex min-w-0 flex-col gap-2 [contain-intrinsic-inline-size:20rem]",
         // A narrow row's handle and actions stand on its name, not between the name and its facts.
         !page &&
           "@max-lg/options:[&_:is([data-slot=sortable-list-item],[data-slot=option-list-editor-row]):has([data-slot=option-list-editor-facts])]:items-start @max-lg/options:[&_:has([data-slot=option-list-editor-facts])>[data-slot=sortable-list-handle]]:mt-0.5",

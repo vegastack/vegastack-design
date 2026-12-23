@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.194.0 sha256-gIig3HwzAOZc1KSlEbCd5S1yaCQ62VYsYQj5aWWrVtM=
+// @vegastack data-grid@0.194.0 sha256-2c0luUSN0rzhImJQk6rs45kkrVK0NzcFTmyQWJ434ts=
 
 "use client";
 
@@ -2967,7 +2967,7 @@ function PhoneRow<T>({
       data-row-id={context.rowId}
       data-selected={context.selected ? "" : undefined}
       data-peek-active={active ? "" : undefined}
-      className="relative -mx-2 flex min-h-15 min-w-0 items-center gap-3 rounded-item px-2 py-1.5 [-webkit-touch-callout:none] data-[selected]:layer-selected data-peek-active:layer-selected pointer-coarse:select-none"
+      className="relative -mx-2 flex min-h-15 min-w-0 items-center gap-3 rounded-item px-2 py-1.5 [-webkit-touch-callout:none] data-[selected]:layer-selected data-[selected]:has-[+[data-selected]]:rounded-b-none [[data-selected]+&]:data-[selected]:rounded-t-none pointer-coarse:select-none"
     >
       {onOpen ? <CardOpen label={label} onOpen={onOpen} /> : null}
       {selectable ? (
@@ -2999,12 +2999,13 @@ function PhoneRow<T>({
           >
             {code ? <span className="shrink-0 font-mono">{code}</span> : null}
             {second ? (
-              <>
+              // An empty value takes its name with it.
+              <span className="min-w-0 truncate has-[>:last-child:empty]:hidden">
                 <span className="sr-only">{columnLabel(second)}</span>
-                <span className="min-w-0 truncate">
+                <span>
                   <Cell column={second} row={row} context={context} />
                 </span>
-              </>
+              </span>
             ) : null}
           </div>
         ) : null}

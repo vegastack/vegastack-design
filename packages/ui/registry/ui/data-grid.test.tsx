@@ -2907,3 +2907,38 @@ test('phoneLayout="rows": the code and one value under the title, one at the end
   await touch("Initech", 50);
   expect(onRowOpen).toHaveBeenCalledOnce();
 });
+
+test('phoneLayout="rows": a value that is empty takes its column\'s name with it', async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  await render(
+    <div style={{ width: 358 }}>
+      <DataGrid
+        aria-label="Deals"
+        phoneLayout="rows"
+        rowCode={(deal) => `D-${deal.id}`}
+        columns={[
+          { key: "name", header: "Name" },
+          {
+            key: "stage",
+            header: "Stage",
+            render: (deal) => (deal.id === "d1" ? null : deal.stage),
+          },
+        ]}
+        data={DEALS}
+        getRowId={(deal) => deal.id}
+        getRowLabel={(deal) => deal.name}
+      />
+    </div>,
+  );
+  // `innerText` leaves out what isn't rendered, as a screen reader does.
+  const lines = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-slot="data-grid-card-line"]',
+      ),
+    ].map((line) => line.innerText.includes("Stage"));
+  await expect.poll(lines).toEqual([false, true, true]);
+});

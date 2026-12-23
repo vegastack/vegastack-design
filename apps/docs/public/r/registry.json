@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.193.0",
-        "integrity": "sha256-lVS2YWvNWbDM6QSslKAtILSu8pZMZhBwb5qnn+5NGb8="
+        "integrity": "sha256-a32y19+A2tIJyBzRkTe4f4Z3qGSqP5RplZbq9CvEOMk="
       }
     },
     {
@@ -2273,7 +2273,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.194.0",
-        "integrity": "sha256-gIig3HwzAOZc1KSlEbCd5S1yaCQ62VYsYQj5aWWrVtM="
+        "integrity": "sha256-2c0luUSN0rzhImJQk6rs45kkrVK0NzcFTmyQWJ434ts="
       }
     },
     {
@@ -2375,7 +2375,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.194.0",
-        "integrity": "sha256-5/F0HDstz9CkzYiUSYrrsbV7HdQegCFMHLSQ3K0zVis="
+        "integrity": "sha256-oqw3Ru3BDow1xwTQi5ooH2yjkOk4WBU+PsT0xSD5sGU="
       }
     },
     {
@@ -4175,7 +4175,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.192.0",
-        "integrity": "sha256-EDwUYnLcV3ZujJcEEboIKoUqJaqbeh/Peuym2YGJu1A="
+        "integrity": "sha256-OFjk5gCi8mL4o4Py8odMflmBeTJUweJz0ZrOsujHpng="
       }
     },
     {
@@ -18558,7 +18558,7 @@
         "whenToUse": "The records a change will touch, listed in a confirmation dialog (the products a save affects, the products a delete leaves), each with a link to open it in a new tab.",
         "whenNotToUse": "Navigable or selectable lists (Item, DataList), pickers (Combobox), or a single linked record (RecordChip).",
         "version": "0.192.0",
-        "integrity": "sha256-C+fvjYpQ74vGdG+r9DWSKVE3NRvJlxaKMFzJLot2HSY="
+        "integrity": "sha256-Rtg9YmHJbMfR81nOetcma2OnzvhueyOThFdB4oeW7Wk="
       }
     },
     {
@@ -20272,7 +20272,7 @@
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.192.0",
-        "integrity": "sha256-NejIpfGDDA8VuhguCpyugu0SI+9ZN1aOP+o3SPX3mbo="
+        "integrity": "sha256-4sO0SNNbhG9L/fGEu2VBWH0G1RBo8f87yoROvhN53LU="
       }
     },
     {
@@ -21787,7 +21787,8 @@
       ],
       "dependencies": [
         "@vegastack/design@^0.49.0",
-        "@vegastack/design-tokens@^0.49.0"
+        "@vegastack/design-tokens@^0.49.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -21807,7 +21808,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.192.0",
-        "integrity": "sha256-A7z4nSUMPaaBinCzxG8FyJ5IqA0zeIYASDvIvNJsLDc="
+        "integrity": "sha256-v2wRHJfkD3iopTo2daiUsPqoRgyecOSwdLD/aKDOPYw="
       }
     },
     {
@@ -29262,7 +29263,7 @@
         "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
         "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
         "version": "0.193.0",
-        "integrity": "sha256-w+z7hrNuPsVZ0XF/sEBCQ+bu6RHBGbT33jneRZ/npC4="
+        "integrity": "sha256-mGeE8GLL+5SrtdWoJV/5IJUjClT5iEnIo7G+eJTOom0="
       }
     },
     {

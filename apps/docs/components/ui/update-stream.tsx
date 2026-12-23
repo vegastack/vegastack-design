@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.193.0 sha256-w+z7hrNuPsVZ0XF/sEBCQ+bu6RHBGbT33jneRZ/npC4=
+// @vegastack update-stream@0.193.0 sha256-mGeE8GLL+5SrtdWoJV/5IJUjClT5iEnIo7G+eJTOom0=
 
 "use client";
 
@@ -65,6 +65,7 @@ export interface UpdateStreamProps extends Pick<
   CommentThreadProps,
   | "onReactionToggle"
   | "onCopyLink"
+  | "onCopyText"
   | "highlightedId"
   | "agentMarkdown"
   | "now"

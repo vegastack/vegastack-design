@@ -1,4 +1,4 @@
-// @vegastack record-list@0.192.0 sha256-C+fvjYpQ74vGdG+r9DWSKVE3NRvJlxaKMFzJLot2HSY=
+// @vegastack record-list@0.192.0 sha256-Rtg9YmHJbMfR81nOetcma2OnzvhueyOThFdB4oeW7Wk=
 
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
@@ -158,7 +158,12 @@ export function RecordListItem({
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="flex min-w-0 items-start gap-1">
+            <span
+              className={cn(
+                "flex min-w-0 gap-1",
+                titleLines > 1 ? "items-start" : "items-center",
+              )}
+            >
               {titleLines > 1 ? (
                 <TruncatedText
                   lines={titleLines}

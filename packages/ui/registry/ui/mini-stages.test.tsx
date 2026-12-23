@@ -31,7 +31,7 @@ test("`names` shows every name whole, or the current and the last whole: never a
   const seen = (tracks: Element) => {
     const box = tracks.getBoundingClientRect();
     return [...tracks.querySelectorAll<HTMLElement>("span")]
-      .filter((node) => node.textContent)
+      .filter((node) => node.textContent && !node.children.length)
       .filter((node) => {
         const at = node.getBoundingClientRect();
         return at.width > 1 && at.top < box.bottom - 1;
@@ -47,4 +47,51 @@ test("`names` shows every name whole, or the current and the last whole: never a
   );
   expect(seen(wide!)).toEqual(STAGES);
   expect(seen(narrow!)).toEqual(["Negotiation", "Won"]);
+});
+
+test("where the names don't all fit, the current one stands under its own segment, or ends with the track", async () => {
+  const screen = await render(
+    <>
+      {[
+        [358, 0],
+        [358, 2],
+        [358, 3],
+        [220, 6],
+        [358, 7],
+      ].map(([width, current]) => (
+        <div key={current} style={{ width }}>
+          <MiniStages variant="names" stages={STAGES} current={current!} />
+        </div>
+      ))}
+    </>,
+  );
+  const seen = [
+    ...screen.container.querySelectorAll('[data-slot="mini-stages"]'),
+  ].map((stages) => {
+    const track = stages.getBoundingClientRect();
+    const part = (slot: string) =>
+      stages.querySelector<HTMLElement>(`[data-slot="mini-stages-${slot}"]`);
+    const name = part("current")!.getBoundingClientRect();
+    const segment = stages
+      .querySelector('[data-slot="mini-stages-segment"][data-current]')!
+      .getBoundingClientRect();
+    const last = part("last")?.getBoundingClientRect();
+    return {
+      at:
+        Math.abs(name.left - segment.left) < 1
+          ? "segment"
+          : Math.abs(name.right - track.right) < 1
+            ? "end"
+            : name.left - segment.left,
+      cut: part("current")!.scrollWidth > part("current")!.clientWidth,
+      last: !!last && last.top < track.bottom - 1,
+    };
+  });
+  expect(seen).toEqual([
+    { at: "segment", cut: false, last: true },
+    { at: "segment", cut: false, last: true },
+    { at: "segment", cut: false, last: true },
+    { at: "end", cut: false, last: false },
+    { at: "segment", cut: false, last: false },
+  ]);
 });

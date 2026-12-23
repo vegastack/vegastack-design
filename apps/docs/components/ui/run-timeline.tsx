@@ -1,9 +1,10 @@
-// @vegastack run-timeline@0.192.0 sha256-A7z4nSUMPaaBinCzxG8FyJ5IqA0zeIYASDvIvNJsLDc=
+// @vegastack run-timeline@0.192.0 sha256-v2wRHJfkD3iopTo2daiUsPqoRgyecOSwdLD/aKDOPYw=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { Circle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { formatThreadDuration } from "@/components/ui/thread-block-rows";
@@ -109,6 +110,7 @@ const DECISION_WORDS: Record<
 };
 
 /** Words for the statuses a row states; a done step says nothing. */
+const FAILED_WORDS = "Didn't finish";
 const STATUS_WORDS: Partial<Record<RunStepStatus, string>> = {
   waiting: "Waiting",
   skipped: "Skipped",
@@ -218,7 +220,7 @@ function StepRow({
     setNestedOpen(true);
   const detailId = React.useId();
   const failed = step.status === "failed" || step.kind === "error";
-  const words = STATUS_WORDS[step.status];
+  const words = STATUS_WORDS[step.status] ?? (failed ? FAILED_WORDS : null);
   return (
     <li
       data-slot="run-timeline-step"
@@ -228,7 +230,14 @@ function StepRow({
     >
       <div className="flex min-h-7 min-w-0 items-center gap-2 text-sm">
         {failed ? (
-          <StatusGlyph status="needs-you" label="Didn't finish" />
+          // The chat work log's mark for the same thing; the words under it say it aloud.
+          <Circle
+            aria-hidden
+            data-slot="run-timeline-failed"
+            className="size-2.5 shrink-0 fill-current text-destructive"
+          />
+        ) : step.kind === "approval" && step.status === "waiting" ? (
+          <StatusGlyph status="needs-you" />
         ) : null}
         <span
           data-slot="run-timeline-verb"

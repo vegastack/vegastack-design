@@ -13,6 +13,7 @@ import {
   type CommentStreamEntry,
   type CommentStreamProps,
 } from "./comments";
+import geometryCss from "../../test/geometry.css?inline";
 import { agentFaceFor } from "./agent-face";
 import { Button } from "./button";
 import { preloadTextEdit } from "./text-edit";
@@ -1524,6 +1525,14 @@ test("focusReply opens the reply with the caret in it once, and never takes it f
   expect(screen.getByRole("textbox", { name: "Reply" }).query()).toBeNull();
 });
 
+/** The components' real styles, for one test. */
+function withStyles() {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+}
+
 /** A touch screen: `(pointer: coarse)` matches. */
 function coarsePointer() {
   const real = window.matchMedia.bind(window);
@@ -1558,7 +1567,8 @@ test("on touch a plain comment's actions are all in the ⋯ a long press opens, 
       (item) => item.textContent,
     );
   const hold = async () => {
-    const body = document.querySelector('[data-slot="comment-body"]')!;
+    // The text itself stays the browser's while the ⋯ has no Copy text.
+    const body = document.querySelector('[data-slot="comment-header"]')!;
     const init = {
       bubbles: true,
       pointerType: "touch",
@@ -1614,4 +1624,95 @@ test("under a day label a folded run says when its last reply came, as that repl
   expect(
     document.querySelector('[data-slot="comment-replies-fold"]')!.textContent,
   ).toMatch(/last 0?9:34/);
+  // The fold is one button: nothing in it takes focus of its own.
+  expect(
+    document.querySelector(
+      '[data-slot="comment-replies-fold"] :is(a, button, [tabindex])',
+    ),
+  ).toBeNull();
+});
+
+for (const variant of ["card", "plain"] as const)
+  for (const density of ["default", "compact"] as const)
+    test(`on touch, Reply in the ⋯ of a ${density} ${variant} thread leaves the caret in the reply box`, async () => {
+      coarsePointer();
+      // With the real styles the menu fades out, and hands focus on only then.
+      withStyles();
+      const screen = await render(
+        <CommentThread
+          variant={variant}
+          density={density}
+          thread={{ id: "t1", root: rootComment, replies: [] }}
+          onReply={async () => {}}
+          onCopyText={() => {}}
+          now={0}
+        />,
+      );
+      (
+        document.querySelector('[data-slot="comment-actions"]') as HTMLElement
+      ).click();
+      // A card's compact thread keeps Reply beside the name, outside the menu.
+      const inMenu = screen.getByRole("menuitem", { name: "Reply" });
+      await expect
+        .element(screen.getByRole("menuitem", { name: "Copy text" }))
+        .toBeVisible();
+      if (inMenu.query()) (inMenu.element() as HTMLElement).click();
+      else {
+        await userEvent.keyboard("{Escape}");
+        (
+          document.querySelector('[data-slot="comment-reply"]') as HTMLElement
+        ).click();
+      }
+      await expect
+        .poll(() => document.querySelector('[role="menuitem"]'))
+        .toBeNull();
+      await new Promise((r) => setTimeout(r, 200));
+      expect(surfaceOf(screen).contains(document.activeElement)).toBe(true);
+    });
+
+test("a plain comment on a touch device: a mouse over it shows the ⋯, and a press the browser answers opens nothing", async () => {
+  coarsePointer();
+  withStyles();
+  const thread = (onCopyText?: () => void) => (
+    <CommentThread
+      variant="plain"
+      thread={{
+        id: "t1",
+        root: { ...rootComment, body: "See [the sheet](https://example.com)" },
+        replies: [],
+      }}
+      onReply={async () => {}}
+      onCopyText={onCopyText}
+      now={0}
+    />
+  );
+  const screen = await render(thread(() => {}));
+  const card = document.querySelector('[data-slot="comment-card"]')!;
+  const body = () => document.querySelector('[data-slot="comment-body"]')!;
+  const action = () =>
+    getComputedStyle(
+      document.querySelector('[data-slot="item-trailing-action"]')!,
+    );
+  await userEvent.hover(body());
+  await expect.poll(() => action().opacity).toBe("1");
+  await userEvent.unhover(card);
+  const menuAfterHold = async (target: Element) => {
+    const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+    target.dispatchEvent(new PointerEvent("pointerdown", init));
+    await new Promise((r) => setTimeout(r, 650));
+    target.dispatchEvent(new PointerEvent("pointerup", init));
+    return !!document.querySelector('[role="menuitem"]');
+  };
+  // A link keeps the browser's own menu, whatever the ⋯ holds.
+  await expect.poll(() => body().querySelector("a")).not.toBeNull();
+  expect(await menuAfterHold(body().querySelector("a")!)).toBe(false);
+  // Without Copy text the text stays selectable; the name still opens the ⋯.
+  await screen.rerender(thread());
+  expect(getComputedStyle(body()).userSelect).toBe("text");
+  expect(await menuAfterHold(body())).toBe(false);
+  expect(
+    await menuAfterHold(
+      document.querySelector('[data-slot="comment-header"]')!,
+    ),
+  ).toBe(true);
 });

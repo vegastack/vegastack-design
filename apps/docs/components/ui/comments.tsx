@@ -1,4 +1,4 @@
-// @vegastack comments@0.193.0 sha256-lVS2YWvNWbDM6QSslKAtILSu8pZMZhBwb5qnn+5NGb8=
+// @vegastack comments@0.193.0 sha256-a32y19+A2tIJyBzRkTe4f4Z3qGSqP5RplZbq9CvEOMk=
 
 "use client";
 
@@ -228,6 +228,12 @@ const AVATAR = "data-[size=sm]:size-5";
 /** A plain thread's avatar: 24px, the column its replies and the stream's changes line up on. */
 const PLAIN_AVATAR = "data-[size=sm]:size-6";
 
+/**
+ * The ⋯'s rows under a finger: 44px and a step larger, as the design draws a phone's menu. On touch a
+ * plain comment's menu is its only way to Reply.
+ */
+const TOUCH_MENU =
+  "pointer-coarse:[&_[role=menuitem]]:min-h-11 pointer-coarse:[&_[role=menuitem]]:gap-3 pointer-coarse:[&_[role=menuitem]]:px-3 pointer-coarse:[&_[role=menuitem]]:text-base";
 /** Where a reply was started, for focus to return to: Reply, or the ⋯ that holds it on touch. */
 const REPLY_FROM = '[data-slot="comment-reply"],[data-slot="comment-actions"]';
 
@@ -540,9 +546,24 @@ export function CommentItem({
   // every action in it, as `ItemTrailing swap` rows do.
   const quiet = plain && coarse;
   const [picking, setPicking] = React.useState(false);
+  /** A mouse is over the comment, on a device whose first pointer is a finger: it hovers. */
+  const [mouseOver, setMouseOver] = React.useState(false);
   /** The menu's item moved focus on (the reply box, the emoji picker): the ⋯ doesn't take it back. */
   const leavingMenu = React.useRef(false);
   const resolve = () => void Promise.resolve(onResolve?.()).catch(() => {});
+  /**
+   * A press the browser answers itself: on a link (its own menu), and on the text when the ⋯ has no
+   * Copy text (selecting it is then the one way to copy it). `data-long-press` tells `ItemTrailing`.
+   */
+  const leaveNativePress = (event: React.PointerEvent<HTMLElement>) => {
+    const at = event.target instanceof Element ? event.target : null;
+    event.currentTarget.toggleAttribute(
+      "data-long-press",
+      !!at?.closest(
+        canCopyText ? "a[href]" : 'a[href], [data-slot="comment-body"]',
+      ),
+    );
+  };
   const canReplyAction =
     !!onReply && replyAction && !editing && !guest && !quiet;
   const canResolve = !!onResolve && !editing;
@@ -579,12 +600,18 @@ export function CommentItem({
       <DropdownMenuContent
         align="end"
         data-slot="comment-actions-content"
-        className="w-auto min-w-0 whitespace-nowrap"
-        finalFocus={() => {
-          const back = !leavingMenu.current;
-          leavingMenu.current = false;
-          return back;
-        }}
+        className={cn("w-auto min-w-0 whitespace-nowrap", TOUCH_MENU)}
+        // Only where an item may keep focus: any function here overrides Base UI's own rule, which
+        // leaves focus with a field the menu's item opened.
+        finalFocus={
+          quiet
+            ? () => {
+                const back = !leavingMenu.current;
+                leavingMenu.current = false;
+                return back;
+              }
+            : undefined
+        }
       >
         {canReply ? (
           <DropdownMenuItem
@@ -700,6 +727,14 @@ export function CommentItem({
           // `ItemTrailing`'s row: what its long press and its focus styles read.
           quiet && "group/item",
         )}
+        {...(quiet
+          ? {
+              onPointerEnter: (event: React.PointerEvent) =>
+                setMouseOver(event.pointerType === "mouse"),
+              onPointerLeave: () => setMouseOver(false),
+              onPointerDownCapture: leaveNativePress,
+            }
+          : undefined)}
       >
         <div
           data-slot="comment-header"
@@ -844,7 +879,11 @@ export function CommentItem({
             // The ⋯ comes first: a long press on the comment presses the first button here.
             <ItemTrailing
               swap
-              className="relative -me-1"
+              className={cn(
+                "relative -me-1",
+                mouseOver &&
+                  "[&>[data-slot=item-trailing-action]]:pointer-events-auto [&>[data-slot=item-trailing-action]]:opacity-100",
+              )}
               action={
                 <>
                   {menu}
@@ -906,6 +945,12 @@ export function CommentItem({
             plain
               ? cn("mt-0.5", variant === "root" ? "ps-9" : "ps-8")
               : "mt-1 in-data-[variant=reply]:ps-7 in-data-[slot=comment-replies]:ps-7",
+            quiet &&
+              cn(
+                "[&_a]:[-webkit-touch-callout:default]",
+                (!canCopyText || mouseOver) &&
+                  "select-text [-webkit-touch-callout:default]",
+              ),
           )}
         >
           {comment.deleted ? (
@@ -2348,6 +2393,8 @@ function RepliesFold({
               date={last.createdAt}
               variant="time"
               options={now !== undefined ? { now } : undefined}
+              title={false}
+              focusable={false}
             />
           ) : (
             <RelativeTime
@@ -2435,7 +2482,7 @@ export interface CommentThreadProps {
   density?: "default" | "compact";
   /**
    * `card` — one bordered card. `plain` — no card: the first comment sits flat on the page, its
-   * text under the name at the thread size (15/24), its replies in one column behind a hairline;
+   * text under the name at the thread size (15/24), its replies in one column under it;
    * a comment stream's and a posted update's look. @default "card"
    */
   variant?: "card" | "plain";

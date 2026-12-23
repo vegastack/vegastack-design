@@ -265,3 +265,27 @@ test("in a narrow row the usage goes under the name, so the name keeps the row's
   expect(narrow!.usage.top).toBeGreaterThanOrEqual(narrow!.name.bottom);
   expect(wide!.usage.left).toBeGreaterThanOrEqual(wide!.name.right);
 });
+
+test("in a box sized by its content the list keeps a width of its own", async () => {
+  const style = document.createElement("style");
+  style.textContent = geometryCss;
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const editor = (
+    <OptionListEditor
+      options={[{ id: "a", label: "Downlights", usage: "Used by 3 families" }]}
+      onChange={() => {}}
+      onCommit={() => {}}
+    />
+  );
+  const screen = await render(
+    <>
+      <div style={{ display: "flex" }}>{editor}</div>
+      <div style={{ width: "fit-content" }}>{editor}</div>
+    </>,
+  );
+  for (const list of screen.container.querySelectorAll(
+    '[data-slot="option-list-editor"]',
+  ))
+    expect(list.getBoundingClientRect().width).toBeGreaterThanOrEqual(280);
+});

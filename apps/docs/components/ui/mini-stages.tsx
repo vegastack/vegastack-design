@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.192.0 sha256-NejIpfGDDA8VuhguCpyugu0SI+9ZN1aOP+o3SPX3mbo=
+// @vegastack mini-stages@0.192.0 sha256-4sO0SNNbhG9L/fGEu2VBWH0G1RBo8f87yoROvhN53LU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,7 +11,7 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
  * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
  * stays for routes. `variant="names"` is the same track on a deal's own page: every stage's name
  * under its segment from 1024px, the current one in the ink; below that, or where the names don't all
- * fit whole, it reads like the default.
+ * fit whole, the current one keeps its place under its segment and the last is named if it fits too.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `MiniStages`. */
@@ -28,8 +28,8 @@ export interface MiniStagesProps extends Omit<
   current: number;
   /**
    * `names` puts every stage's name under its segment from 1024px (a record's page), where they all
-   * fit whole; otherwise, as with `default`, only the current and the last stage are named (a
-   * preview card).
+   * fit whole; otherwise the current one stands under its segment, and the last at the end if both
+   * fit. `default` names the current and the last stage at the two ends (a preview card).
    * @default "default"
    */
   variant?: "default" | "names";
@@ -101,34 +101,46 @@ export function MiniStages({
           />
         ))}
       </div>
-      <div
-        data-slot="mini-stages-words"
-        // One line of words, picked by width alone: the row of every name takes the line while each
-        // fits its segment's share, and wraps out of sight when one doesn't, which leaves the line to
-        // the current and the last name.
-        className={cn(
-          "text-xs",
-          variant === "names" &&
-            "flex h-lh min-w-0 flex-wrap justify-end overflow-hidden",
-        )}
-      >
+      {variant === "names" ? (
         <div
-          data-slot="mini-stages-ends"
-          className="flex min-w-0 flex-[1_1_0] items-baseline justify-between gap-3 overflow-hidden"
+          data-slot="mini-stages-words"
+          // One line of words, picked by width alone. The row of every name takes the line while each
+          // fits its segment's share, and wraps out of sight when one doesn't. What stays is the current
+          // name behind a space as wide as the segments before it: the space gives way first, so a name
+          // that would run past the end stands against it. The last name wraps away in the same way.
+          className="@container/words flex h-lh min-w-0 flex-wrap justify-end overflow-hidden text-xs"
         >
-          <span
-            data-slot="mini-stages-current"
-            className="min-w-0 truncate font-medium text-foreground"
+          <div
+            data-slot="mini-stages-ends"
+            className="flex h-lh min-w-0 flex-[1_1_0] flex-wrap gap-x-3 overflow-hidden"
           >
-            {now !== undefined ? nameOf(now) : null}
-          </span>
-          {at < stages.length - 1 && last !== undefined ? (
-            <span className="min-w-0 truncate text-muted-foreground">
-              {nameOf(last)}
+            <span className="flex max-w-full min-w-0">
+              <span
+                aria-hidden="true"
+                className="w-(--before) shrink-[9999]"
+                style={
+                  {
+                    // A segment and the 4px gap after it, times the segments before the current one.
+                    "--before": `calc((100cqi + 4px) * ${at / Math.max(stages.length, 1)})`,
+                  } as React.CSSProperties
+                }
+              />
+              <span
+                data-slot="mini-stages-current"
+                className="min-w-0 truncate font-medium text-foreground"
+              >
+                {now !== undefined ? nameOf(now) : null}
+              </span>
             </span>
-          ) : null}
-        </div>
-        {variant === "names" ? (
+            {at < stages.length - 1 && last !== undefined ? (
+              <span
+                data-slot="mini-stages-last"
+                className="ms-auto truncate text-muted-foreground"
+              >
+                {nameOf(last)}
+              </span>
+            ) : null}
+          </div>
           <div
             data-slot="mini-stages-names"
             className="hidden flex-[9999_0_max-content] auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1 whitespace-nowrap lg:grid"
@@ -147,8 +159,25 @@ export function MiniStages({
               </span>
             ))}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : (
+        <div
+          data-slot="mini-stages-words"
+          className="flex min-w-0 items-baseline justify-between gap-3 text-xs"
+        >
+          <span
+            data-slot="mini-stages-current"
+            className="min-w-0 truncate font-medium text-foreground"
+          >
+            {now !== undefined ? nameOf(now) : null}
+          </span>
+          {at < stages.length - 1 && last !== undefined ? (
+            <span className="min-w-0 truncate text-muted-foreground">
+              {nameOf(last)}
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
