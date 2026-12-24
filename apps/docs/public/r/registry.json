@@ -4457,7 +4457,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.196.0",
-        "integrity": "sha256-VWhQvzB04+KTJ3LzW7kISAmW3nUDttj9xsFlQI+3ogw="
+        "integrity": "sha256-Qa6sDCZ4kkjjrwEyDy6Y/NOEI48w4hzz6IE6mV8d37I="
       }
     },
     {
@@ -21650,7 +21650,7 @@
         "whenToUse": "An immediate view or scope switch over the same content (Mine | Team, Grid | List) — pass deselectable={false} so one item always stays pressed — or related toggle buttons such as formatting; wrap lets a long option set fall onto rows on a narrow screen.",
         "whenNotToUse": "A form value (RadioGroup), swapping page regions (Tabs), moving between URLs (links), or a single on/off control (Toggle/Switch).",
         "version": "0.196.0",
-        "integrity": "sha256-V3xQwo4w+z7zjc5gC/eCttrlEAFW7u9Uxb6jh3qiLYU="
+        "integrity": "sha256-M7eYz/yxKyG4VUb6UubpYn3ae4m1WVCmfryXSC3QWuU="
       }
     },
     {
@@ -23214,7 +23214,7 @@
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
         "version": "0.196.0",
-        "integrity": "sha256-t5WmHafozi1id9U64XuQpwlwX0hVWgcnWax1NODA5Zc="
+        "integrity": "sha256-ZWkiEsPyrcuEiaALN5umw+Hm8ats0mOTv5uxG6qcvAY="
       }
     },
     {

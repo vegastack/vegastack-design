@@ -26,6 +26,9 @@
 #   A11Y-1: a pressed toggle names its ink (`aria-pressed:text-foreground`, `data-[state=on]:`)
 #     instead of inheriting it, so a selected chip inside a muted parent still reads at AA on the
 #     `muted` selected fill.
+#   API-39 (DS-2.12): Base UI's own Toggle never sets `data-state`, but upstream's `data-[state=on]:`
+#     forms stay: ChoiceChip (a radio, so no `aria-pressed`) and CommandSearch's More wear
+#     `toggleVariants` and set `data-state="on"` themselves to look pressed.
 #   API-39: a pressed toggle is filled so pressed never reads as hover — `aria-pressed:` /
 #     `data-[state=on]:` take `bg-primary/10` (upstream's `bg-muted` is the hover fill), a pressed
 #     toggle under the pointer deepens to `bg-primary/15`, and the `outline` variant's pressed border
