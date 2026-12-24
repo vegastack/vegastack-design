@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.196.0 sha256-DlOWsZQVQBjXLgQIzar1rRgsROU/I7AgSSSf6+2jmA0=
+// @vegastack settings-row@0.196.0 sha256-Jz0aY4tI9t1CXoVkVWJMYOcX1FmCwqiZUhHZngPZh+I=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -379,6 +379,12 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
    */
   children?: React.ReactNode;
   /**
+   * A button that goes with the control ("Set up" beside a switch). It sits before the control; on
+   * a narrow row it goes under the description, and the control stays beside the label.
+   * @default undefined
+   */
+  action?: React.ReactNode;
+  /**
    * ID of the form control rendered in `children`. When provided, the visual
    * row label renders as a real `<label htmlFor={controlId}>`.
 
@@ -448,6 +454,7 @@ export function SettingsRow({
   label,
   description,
   children,
+  action,
   controlId,
   labelProps,
   controlSize,
@@ -543,6 +550,8 @@ export function SettingsRow({
           data-slot="settings-row-lead"
           className={cn(
             "flex shrink-0 items-center [&>svg:not([class*='size-'])]:size-4.5",
+            // Beside two lines or more it starts with the label: an icon is centred on that line.
+            description != null && !inline && "mt-3.5 min-h-5 self-start",
             tone === "destructive"
               ? "text-destructive-text"
               : "text-muted-foreground",
@@ -559,15 +568,17 @@ export function SettingsRow({
             ? "items-center gap-4"
             : inline
               ? "flex-col gap-1 @xs/settings-row:flex-row @xs/settings-row:items-center @xs/settings-row:gap-4"
-              : [
-                  "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
-                  // A switch is narrow: its row stays side by side at every width, a phone's included.
-                  "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
-                  // So does a row whose control is its ⋯, or the × a sortable card gives it.
-                  "has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:flex-row has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:items-center has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:justify-between has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:gap-4",
-                  // The theme's pictures go under its words at every width.
-                  "@sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:flex-col @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:items-stretch @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:gap-3",
-                ],
+              : action != null
+                ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 @sm/settings-row:grid-cols-[minmax(0,1fr)_auto_auto]"
+                : [
+                    "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
+                    // A switch is narrow: its row stays side by side at every width, a phone's included.
+                    "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+                    // So does a row whose control is its ⋯, or the × a sortable card gives it.
+                    "has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:flex-row has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:items-center has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:justify-between has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:gap-4",
+                    // The theme's pictures go under its words at every width.
+                    "@sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:flex-col @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:items-stretch @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:gap-3",
+                  ],
         )}
       >
         <div
@@ -593,6 +604,14 @@ export function SettingsRow({
             </span>
           )}
         </div>
+        {action != null ? (
+          <div
+            data-slot="settings-row-action"
+            className="relative z-1 row-start-2 flex items-center justify-self-start @sm/settings-row:col-start-2 @sm/settings-row:row-start-1"
+          >
+            {action}
+          </div>
+        ) : null}
         {children != null || (fact && !press) ? (
           <div
             data-slot="settings-row-control"

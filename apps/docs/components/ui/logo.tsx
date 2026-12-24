@@ -1,4 +1,4 @@
-// @vegastack logo@0.196.0 sha256-vY47tIMLj2SNbqijlR1hvRqmjA9SckwSvOw7f62Kopc=
+// @vegastack logo@0.196.0 sha256-QdIOqal0IDpVzLpy5kGWylbfPLnP8fORqQeDokIlOLs=
 
 "use client";
 
@@ -9,6 +9,7 @@ import {
   brandIconUrl,
   brandSource,
   isServiceSite,
+  preloadBrandMark,
   type Brand,
 } from "@/components/ui/brand-logo";
 import {
@@ -104,6 +105,51 @@ const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
   "onedrive",
 ]);
 
+/** A provider's site icon. A previous product icon can still be in the browser cache for a week. */
+const providerIconUrl = (
+  provider: Brand,
+  { site, page }: { site: string; page: string },
+  iconUrl: (site: string, page: string) => string,
+) =>
+  OWN_LOGO_ONLY.has(provider) && iconUrl === brandIconUrl
+    ? `${iconUrl(site, page)}&v=2026`
+    : iconUrl(site, page);
+
+/** Held for the page's life: an image still referenced is drawn at once when a `Logo` asks for it. */
+const preloaded = new Map<string, HTMLImageElement>();
+
+/**
+ * Fetches providers' logos before a page draws them, so an integrations list opens with every logo
+ * in place. Call it once the page is idle.
+ *
+ * @example
+ * requestIdleCallback(() => preloadLogos(["gmail", "slack", "outlook"]));
+ */
+export function preloadLogos(
+  providers: readonly Brand[],
+  {
+    size = 32,
+    iconUrl = brandIconUrl,
+  }: Pick<LogoProps, "size" | "iconUrl"> = {},
+): void {
+  for (const provider of providers) {
+    const brand = brandSource(provider, Math.round(size * 0.68));
+    if (brand.hasMark) {
+      preloadBrandMark(provider);
+      continue;
+    }
+    const src = providerIconUrl(provider, brand, iconUrl);
+    if (preloaded.has(src)) continue;
+    const image = new Image();
+    image.referrerPolicy = "no-referrer";
+    image.fetchPriority = "low";
+    // Offline or refused: the next page that draws it asks again.
+    image.onerror = () => preloaded.delete(src);
+    image.src = src;
+    preloaded.set(src, image);
+  }
+}
+
 /** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
 const PLATE_WITH_MARK =
   "has-[>img]:bg-state-tile has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
@@ -171,21 +217,12 @@ export function Logo({
     ? brandSource(provider, Math.round(size * 0.68))
     : null;
   const host = domain ? hostOf(domain) : null;
-  const requested =
+  const imageSrc =
     src ||
     (host ? iconUrl(host, `https://${host}/`) : null) ||
-    (brand && !brand.hasMark ? iconUrl(brand.site, brand.page) : null);
-
-  // A previous product icon can still be immutable in the browser cache for a week.
-  const imageSrc =
-    requested &&
-    !src &&
-    !host &&
-    provider &&
-    OWN_LOGO_ONLY.has(provider) &&
-    iconUrl === brandIconUrl
-      ? `${requested}&v=2026`
-      : requested;
+    (provider && brand && !brand.hasMark
+      ? providerIconUrl(provider, brand, iconUrl)
+      : null);
 
   const [state, setState] = React.useState<{
     src: string | null;
@@ -255,7 +292,8 @@ export function Logo({
               src={imageSrc}
               alt=""
               decoding="async"
-              loading="lazy"
+              // A list of companies loads as it scrolls; a provider's logo is small and always kept.
+              loading={known ? "eager" : "lazy"}
               referrerPolicy="no-referrer"
               className={cn(
                 "relative size-[68%] object-contain",

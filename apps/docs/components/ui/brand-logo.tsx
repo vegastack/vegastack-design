@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.196.0 sha256-Xb/QXVu2GxB7B0Nt3bT445XZdJ32p/Ck2Pp4eF9d2m4=
+// @vegastack brand-logo@0.196.0 sha256-yYjIgNXnIqtcqCzkfsySurQaksgtWKYKWKgTMn6wkkk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -100,7 +100,7 @@ const RETRY_MS = 5_000;
 const mark = (
   load: () => Promise<{ default: React.ComponentType<BrandMarkProps> }>,
 ) => {
-  const entry = { Mark: attempt(), failed: false };
+  const entry = { Mark: attempt(), failed: false, load };
   function attempt() {
     return React.lazy(() =>
       load().catch(() => {
@@ -147,6 +147,11 @@ export function BrandMark({
       <entry.Mark {...props} />
     </React.Suspense>
   ) : null;
+}
+
+/** Fetches a brand's bundled mark ahead of the page that draws it. A failure waits for that page. */
+export function preloadBrandMark(brand: Brand): void {
+  void MARKS[brand]?.load().catch(() => {});
 }
 
 /** The tile sizes `BrandLogo` and `ConnectionIcon` draw. */
