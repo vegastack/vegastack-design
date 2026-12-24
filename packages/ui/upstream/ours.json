@@ -1784,7 +1784,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
-      "rationale": "Upstream's questionnaire is a review-step form with no per-question Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
+      "rationale": "Upstream's questionnaire is a review-step form with no Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
     },
     "placeholder": {
       "disposition": "keep",

@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.196.0",
-        "integrity": "sha256-vyF8CkNJ1r6Ji4hxCHTFxwHV6TWcFsrdPzn3LNosCvg="
+        "integrity": "sha256-mnWMeZOP13OkFpMFF2EnbkvBPcXoEi+9ZmZa1OVwf6Q="
       }
     },
     {
@@ -667,7 +667,7 @@
       "name": "version-list",
       "type": "registry:ui",
       "title": "Version List",
-      "description": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
+      "description": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox, or as rows that open in place.",
       "categories": [
         "display"
       ],
@@ -695,10 +695,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page's version history beside a DiffView, in a sheet.",
+        "whenToUse": "A page's version history beside a DiffView or in a sheet, or an agent's, each version opening in place.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.196.0",
-        "integrity": "sha256-VImNmNPLe75t2m8gegZNoujLgUTylwS3ZUeGxJ8t0Ps="
+        "integrity": "sha256-Bflze6nTYYW6E+ZiSvpLac+aiWdAPz7Ea0pNWRJhF3Y="
       }
     },
     {
@@ -1029,7 +1029,7 @@
       "name": "suggestion-chip",
       "type": "registry:ui",
       "title": "Suggestion Chip",
-      "description": "A value the app proposes for a field: a dashed chip reading \"Suggested: {label}\" with a sparkle, an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
+      "description": "A value the app proposes for a field: a dashed chip with a sparkle and the value (\"Suggested:\" is for a screen reader alone), an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
       "categories": [
         "display"
       ],
@@ -1053,7 +1053,7 @@
         "whenToUse": "Every \"Suggested: …\" value — a new task's space, a recording's project — shown beside the field until the person accepts it.",
         "whenNotToUse": "A value already set (RecordChip); a list of options to pick from (Select, Combobox).",
         "version": "0.196.0",
-        "integrity": "sha256-hjX5bKMR+BzbGnjw+6SbIvumWqr9N5F5d5Bqs1IihmM="
+        "integrity": "sha256-Wcn6br7wxQmHUzpIa5TA69CJKsh955zKlI67LS8wML4="
       }
     },
     {
@@ -22697,7 +22697,7 @@
         "whenToUse": "An agent, or a change to one, that waits for one press in a chat.",
         "whenNotToUse": "A permission ask (RequestCard), a message to send (DraftBlock) or the settings panel itself.",
         "version": "0.196.0",
-        "integrity": "sha256-R5QNvp5ParCtcazA8ZjpRxl9qBb5AZFpEd8CQzZst24="
+        "integrity": "sha256-CHQ5vaAoZmKBZBSL5+A4SSQ88plkxwtUWdVP9ZyrXWE="
       }
     },
     {
@@ -22728,7 +22728,7 @@
         "whenToUse": "Under a run's last line, for someone who may read what it took.",
         "whenNotToUse": "A run's full breakdown per model or call (RunUsagePanel).",
         "version": "0.196.0",
-        "integrity": "sha256-uzI3rOdy75vxbLxekGTe8njqo2J8+eNj1T2J19BtuZA="
+        "integrity": "sha256-d8cZi/Gj4uHzHDkb5ijh0USjDZ6HVvauOVYWndJ9zp8="
       }
     },
     {
@@ -22761,7 +22761,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-XJNUTF30W203u5mz2UQnoQNJatWeRflCnxrpJeQjYCs="
+        "integrity": "sha256-i7mOMa2fEAmf+Vu20I2zKUj5CbVoMzVEtmQ4jhJeWAA="
       }
     },
     {

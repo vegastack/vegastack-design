@@ -1,4 +1,4 @@
-// @vegastack run-details@0.196.0 sha256-uzI3rOdy75vxbLxekGTe8njqo2J8+eNj1T2J19BtuZA=
+// @vegastack run-details@0.196.0 sha256-d8cZi/Gj4uHzHDkb5ijh0USjDZ6HVvauOVYWndJ9zp8=
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
@@ -69,7 +69,9 @@ export function RunDetails({
       ["Tries", tries],
       ["Error", error],
     ] as const
-  ).filter(([, value]) => value != null && value !== "");
+  ).filter(
+    ([, value]) => value != null && value !== "" && typeof value !== "boolean",
+  );
   if (!lines.length && !runId) return null;
   return (
     <Collapsible

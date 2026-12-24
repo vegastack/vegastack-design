@@ -600,7 +600,7 @@
       "name": "version-list",
       "type": "registry:ui",
       "title": "Version List",
-      "description": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
+      "description": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox, or as rows that open in place.",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -626,7 +626,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page's version history beside a DiffView, in a sheet.",
+        "whenToUse": "A page's version history beside a DiffView or in a sheet, or an agent's, each version opening in place.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.196.0"
       }
@@ -924,7 +924,7 @@
       "name": "suggestion-chip",
       "type": "registry:ui",
       "title": "Suggestion Chip",
-      "description": "A value the app proposes for a field: a dashed chip reading \"Suggested: {label}\" with a sparkle, an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
+      "description": "A value the app proposes for a field: a dashed chip with a sparkle and the value (\"Suggested:\" is for a screen reader alone), an optional reason beside it, a click to accept and × to dismiss; pending and disabled states.",
       "categories": ["display"],
       "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.50.0"],
       "registryDependencies": [

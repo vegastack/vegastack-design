@@ -267,3 +267,29 @@ test("a version opens in its place with its own Restore, and the current one doe
   await screen.getByRole("button", { name: "Restore version 1" }).click();
   expect(onRestore).toHaveBeenCalledWith("a");
 });
+
+test("a restored version keeps focus on its row, says its kind, and stays folded once another is current", async () => {
+  const list = (currentId: string) => (
+    <VersionList
+      versions={[
+        { id: "b", author: asha, at: "2026-09-29T10:00:00Z", kind: "auto" },
+        { id: "a", author: asha, at: "2026-09-28T10:00:00Z", kind: "restore" },
+      ]}
+      currentId={currentId}
+      onRestore={() => {}}
+      renderVersion={() => <p>What changes</p>}
+    />
+  );
+  const screen = await render(list("b"));
+  await screen.getByRole("button", { name: /Before a restore/ }).click();
+  const restore = screen.getByRole("button", { name: "Restore this version" });
+  (restore.element() as HTMLElement).focus();
+  await screen.rerender(list("a"));
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-slot"))
+    .toBe("version-list-item");
+  await screen.rerender(list("b"));
+  await expect
+    .element(screen.getByText("What changes"))
+    .not.toBeInTheDocument();
+});

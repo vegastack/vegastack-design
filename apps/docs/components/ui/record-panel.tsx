@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.196.0 sha256-vyF8CkNJ1r6Ji4hxCHTFxwHV6TWcFsrdPzn3LNosCvg=
+// @vegastack record-layout@0.196.0 sha256-mnWMeZOP13OkFpMFF2EnbkvBPcXoEi+9ZmZa1OVwf6Q=
 
 "use client";
 
@@ -591,7 +591,8 @@ export interface RecordPanelProps extends Omit<
 > {
   /**
    * Its width where it docks or floats: `default` 320px, a record's details; `wide` 420px, a panel
-   * a person works in, such as an agent's settings.
+   * a person works in, such as an agent's settings: with it `dockAt` is 75 or more, as 69 leaves less
+   * than the 720px reading column.
    * @default "default"
    */
   width?: "default" | "wide";

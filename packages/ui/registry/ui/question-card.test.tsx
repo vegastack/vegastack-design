@@ -137,6 +137,34 @@ test("Skip ends the questions: what was answered before it is sent, the rest is 
   expect(onSkip).not.toHaveBeenCalled();
 });
 
+test("Skip sends what Next settled, whichever question is on screen, and never a pick left behind", async () => {
+  const onSubmit = vi.fn();
+  const onSkip = vi.fn();
+  const screen = await render(
+    <QuestionCard
+      mode="thread"
+      data={DATA}
+      onSubmit={onSubmit}
+      onSkip={onSkip}
+    />,
+  );
+  await userEvent.click(
+    screen.getByRole("radio", { name: /Google directory/ }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(screen.getByRole("radio", { name: "Warm" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: /Back to question 1/ }),
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Skip the questions" }),
+  );
+  expect(onSkip).not.toHaveBeenCalled();
+  expect(onSubmit).toHaveBeenCalledOnce();
+  expect(Object.keys(onSubmit.mock.calls[0]![0])).toHaveLength(1);
+  expect(onSubmit.mock.calls[0]![0]).not.toHaveProperty("tone");
+});
+
 test("Skip on a lone question skips rather than sending", async () => {
   const onSubmit = vi.fn();
   const onSkip = vi.fn();

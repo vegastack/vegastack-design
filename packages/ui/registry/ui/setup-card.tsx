@@ -1,4 +1,4 @@
-// @vegastack setup-card@0.196.0 sha256-R5QNvp5ParCtcazA8ZjpRxl9qBb5AZFpEd8CQzZst24=
+// @vegastack setup-card@0.196.0 sha256-CHQ5vaAoZmKBZBSL5+A4SSQ88plkxwtUWdVP9ZyrXWE=
 
 "use client";
 
@@ -74,7 +74,7 @@ export interface SetupCardProps extends Omit<
   allLines?: readonly SetupCardLine[];
   /** The act's words: "Create and turn on", "Create", "Save". @default "Create and turn on" */
   confirmLabel?: string;
-  /** Does it. Rejecting frees the buttons and says so. */
+  /** Does it. The buttons hold until `settled`; rejecting, or a new `error`, frees them and says so. */
   onConfirm: () => void | Promise<unknown>;
   /** Discard, on a change. @default undefined */
   onDiscard?: () => void;
@@ -166,6 +166,8 @@ export function SetupCard({
   settled,
   className,
   ref,
+  onFocus,
+  onBlur,
   ...props
 }: SetupCardProps) {
   const [sending, setSending] = React.useState(false);
@@ -188,12 +190,19 @@ export function SetupCard({
     else if (ref) (ref as React.RefObject<HTMLElement | null>).current = node;
   };
 
-  // A new error from the server frees the buttons, as a rejected press does.
+  // A new error from the server frees the buttons, as a rejected press does. New: it wasn't there
+  // when the press began, or it still stands when the press's `pending` ends.
+  const errorAtPress = React.useRef<string | null>(null);
+  const wasPending = React.useRef(pending);
   React.useEffect(() => {
-    if (!error) return;
-    pressed.current = false;
-    setSending(false);
-  }, [error]);
+    const ended = wasPending.current && !pending;
+    wasPending.current = pending;
+    if (!error) errorAtPress.current = null;
+    else if (!pending && (ended || error !== errorAtPress.current)) {
+      pressed.current = false;
+      setSending(false);
+    }
+  }, [error, pending]);
 
   React.useEffect(() => {
     if (settledWords !== undefined && !wasSettled.current) {
@@ -201,7 +210,10 @@ export function SetupCard({
       setSending(false);
       setAll(false);
       announce(settledWords);
-      if (focusInside.current) root.current?.focus();
+      // Only when it went with the buttons: never away from where the person is now.
+      const at = document.activeElement;
+      if (focusInside.current && (!at || at === document.body))
+        root.current?.focus();
     }
     wasSettled.current = settledWords !== undefined;
   }, [settledWords, announce]);
@@ -261,6 +273,7 @@ export function SetupCard({
   const confirm = async () => {
     if (busy || pressed.current) return;
     pressed.current = true;
+    errorAtPress.current = error || null;
     setSending(true);
     setFailed(false);
     // It holds until the card settles; only a press that failed lets go.
@@ -272,7 +285,7 @@ export function SetupCard({
       setFailed(true);
     }
   };
-  const message = error || (failed ? FAILED : null);
+  const message = busy ? null : error || (failed ? FAILED : null);
   const more = allLines !== undefined || lines.some((line) => line.rest);
 
   const act = (
@@ -287,12 +300,13 @@ export function SetupCard({
       aria-labelledby={`${id}-name`}
       aria-busy={busy || undefined}
       data-setup="open"
-      onFocus={() => {
+      onFocus={(event) => {
         focusInside.current = true;
+        onFocus?.(event);
       }}
       onBlur={(event) => {
-        // A button that holds loses focus to nothing: only focus that went elsewhere has left.
         if (event.relatedTarget) focusInside.current = false;
+        onBlur?.(event);
       }}
       className={cn("gap-0 p-0 max-sm:p-0", className)}
       {...props}
@@ -411,7 +425,8 @@ export interface SetupCardTextProps {
 }
 
 /**
- * `SetupCardText` — the instructions in a setup line: the first two lines, and the rest in place.
+ * `SetupCardText` — the instructions in a setup line: the first two lines, and the rest in place. One
+ * line shows whole.
  *
  * @example
  * <SetupCardText lines={["Find every quote sent more than 7 days ago.", "List the oldest first."]} />
@@ -431,7 +446,9 @@ export function SetupCardText({ lines }: SetupCardTextProps) {
             ))}
           </div>
         ) : (
-          <p className="line-clamp-2">{lines.join(" ")}</p>
+          <p className={cn(lines.length > 1 && "line-clamp-2")}>
+            {lines.join(" ")}
+          </p>
         )}
       </div>
       {lines.length > 1 && !whole ? (

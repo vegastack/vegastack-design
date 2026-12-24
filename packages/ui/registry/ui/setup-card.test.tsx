@@ -57,3 +57,35 @@ test("on a phone the rest of the setup waits under Show all, whole", async () =>
   await expect.element(sheet.getByText("Instructions")).toBeVisible();
   await expect.element(sheet.getByText("Line two.")).toBeVisible();
 });
+
+test("settling never takes the keyboard from where the person is typing", async () => {
+  const both = (props: Partial<SetupCardProps> = {}) => (
+    <>
+      {card(props)}
+      <p>Some words</p>
+      <textarea aria-label="Message" />
+    </>
+  );
+  const screen = await render(both());
+  await screen.getByRole("button", { name: "Show 2 lines" }).click();
+  await screen.getByText("Some words").click();
+  await screen.getByRole("textbox", { name: "Message" }).click();
+  await screen.rerender(
+    both({ settled: { words: "Updated below", replaced: true } }),
+  );
+  await expect
+    .element(screen.getByRole("textbox", { name: "Message" }))
+    .toHaveFocus();
+});
+
+test("the same refusal twice frees the button both times", async () => {
+  const screen = await render(card());
+  const button = screen.getByRole("button", { name: "Create and turn on" });
+  for (let i = 0; i < 2; i += 1) {
+    await button.click();
+    await screen.rerender(card({ pending: true, error: i ? "No" : null }));
+    await expect.element(button).toBeDisabled();
+    await screen.rerender(card({ error: "No" }));
+    await expect.element(button).toBeEnabled();
+  }
+});
