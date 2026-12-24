@@ -10,6 +10,52 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.197.0] — December 24, 2026
+
+### 🔧 Changed components
+
+- **Folded replies can be hidden again.** The line a `CommentThread` with `foldReplies` opens from now reads "Hide replies" while they show, in the same place and under the same `data-slot="comment-replies-fold"`. The focus stays on it instead of moving to the first reply. It isn't there while a reply is edited, has the focus, is being written, waits for an answer or shows an error. New `repliesOpen` and `onRepliesOpenChange`: leave them out and the thread keeps its own state. A thread opened by a link to a reply folds too, and stays folded; an app whose link can be followed twice sets `repliesOpen` each time.
+  [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+- **Lists don't jump when their rows arrive.** A loading `DataList` row draws a square for the first column's `leading` or `thumbnail`, and a bar for each line folded under the title on a narrow list, at the height the real row takes.
+  [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+- **Milestones start on the section's edge.** `MilestoneList` has no grip column any more, so its diamonds and "Add milestone" stand under the heading.
+
+  - The whole row drags, or a long press on touch. Move up and Move down join the row's ⋯ menu for the keyboard.
+  - An `editable` list keeps its grip, as its rows are fields.
+  - A test that looks for "Reorder …" in a list that is not `editable` uses the ⋯ menu.
+    [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+
+### 🗑 Removed / renamed
+
+- **Old parts nothing uses are gone.** Neither the web app nor the desktop app sets any of them.
+
+  - `UploadCard` and `UploadCardProps`: use `FileCard` with `upload={{ progress, error, finishing, onCancel, onRetry, labels }}`. Leaving out `onCancel` replaces `cancellable={false}`.
+  - `RecentStrip`'s `collapsible`, `open` and `onOpenChange`: leave them out, Recent is always open.
+  - `DocumentLayoutIcon`'s `reveal`: leave it out. A page's icon is its kind's `IconTile`, always shown.
+    [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.196.0 → 0.197.0.
+
+### 🐛 Fixed
+
+- **No sliver of a row under the top bar on a phone.** The bar's wash is solid to its own edge and fades over the 16px below it, so rows no longer show between it and a toolbar stuck under it.
+  [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+- **A borderless chip lines up with plain values inside an app's wrapper.** `PropertyValue` hangs a ghost `RecordChip` or `SpaceChip` by its padding also when a `<span className="contents">` stands around it.
+  [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+- **A select low on the screen opens where its list fits.** Near the bottom, as in a phone's bottom sheet, `Select` squeezed its list into the strip under the field (about 100px) with the whole screen free above. It now lies over the field only where five rows, or all of a shorter list, fit; otherwise it opens beside the field, on the side with room, by mouse and by keyboard. With room below nothing changes, and there is nothing to change in an app.
+  [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+- **A text box keeps the keys pressed straight after it is focused or filled.** `TextEdit`'s `focus()` waited a frame, and `Composer`'s `setValue` and a sent message built a new editor, so a fast typist lost the first letters.
+
+  - `focus()` puts the caret in at once.
+  - `Composer`'s `setValue` changes the text in the editor that is there. ⌘Z still stops at the new text: it never brings back a sent message or another thread's draft.
+  - Called from a menu's item, both keep the caret in the box as the menu closes.
+  - A new text starts clean: no heading or blank line left from the old one, and an open @, emoji or slash list of the old text writes nothing into it. A Send still waiting for the mic is dropped with the text it was for.
+  - `setValue(value, { focus: false })` leaves the focus where it is, in the box too; it used to drop it.
+  - `TextEditHandle` has a new `setValue(value)`. A hand-written stand-in for the handle (in a test) adds it.
+    [`419eab9`](https://github.com/VegaStack/vegastack-design/commit/419eab9)
+
 ## [0.196.0] — December 23, 2026
 
 ### 🔧 Changed components
