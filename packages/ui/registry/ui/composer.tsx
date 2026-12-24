@@ -1,4 +1,4 @@
-// @vegastack composer@0.200.0 sha256-cFEwpi5wW/a8jhu8FMAt0dw9wrTYwAZN09vRlPrhww4=
+// @vegastack composer@0.200.0 sha256-vz3lJGP+4a2NGCMOPEu5tsGUE4NefMZBs6jHXzaxe5Y=
 
 "use client";
 
@@ -1799,9 +1799,10 @@ function AttachmentItem({
           className={cn(
             tileOverlayButtonClasses,
             "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
-            // On a file's card there is no picture under it: a dark circle would be lost in dark.
+            // On a file's card there is no picture under it: the circle is a step darker in light, so
+            // the ✕ keeps 3:1, and light in dark, where a dark circle would be lost.
             !picture &&
-              "dark:bg-scrim-foreground/25 dark:hover:bg-scrim-foreground/35",
+              "bg-scrim/50 dark:bg-scrim-foreground/25 dark:hover:bg-scrim-foreground/35",
           )}
         >
           <X aria-hidden strokeWidth={2.5} />

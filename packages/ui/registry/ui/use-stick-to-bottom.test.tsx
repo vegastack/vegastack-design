@@ -399,3 +399,34 @@ test("moving up with the keyboard or the scrollbar, no wheel and no touch, lets 
   clearInterval(words);
   expect(pageEl.scrollTop).toBe(held);
 });
+
+test.each(["viewport", "page"] as const)(
+  "the browser's own scroll anchoring is off only while a %s thread follows its end",
+  async (kind) => {
+    const controls: { current: Controls | null } = { current: null };
+    const screen = await render(
+      kind === "page" ? (
+        <PageThread controls={controls} />
+      ) : (
+        <Thread controls={controls} />
+      ),
+    );
+    const scroller = screen.container.querySelector<HTMLElement>(
+      kind === "page"
+        ? '[data-testid="page"]'
+        : '[data-slot="message-scroller-viewport"]',
+    )!;
+    const anchor = () => scroller.style.overflowAnchor;
+    await expect.poll(() => isAtScrollBottom(scroller, 1)).toBe(true);
+    await expect.poll(anchor).toBe("none");
+    scrollUp(scroller, 300);
+    expect(anchor()).toBe("");
+    // Past the gesture's settling, so what follows is the return and not a provisional release.
+    await wait(100);
+    expect(anchor()).toBe("");
+    scroller.scrollTop = scroller.scrollHeight;
+    await expect.poll(anchor).toBe("none");
+    await screen.unmount();
+    expect(anchor()).toBe("");
+  },
+);
