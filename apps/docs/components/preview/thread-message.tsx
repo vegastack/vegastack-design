@@ -216,12 +216,14 @@ export function threadMessageThread(): ReactNode {
                 url: "#q-212",
                 mediaType: "application/pdf",
                 filename: "Quote Q-212.pdf",
+                size: "96 KB",
               },
               {
                 url: "#boq",
                 mediaType:
                   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 filename: "Halo Pune lobby fixture BOQ.xlsx",
+                size: "1.2 MB",
               },
             ]}
             time="09:12"

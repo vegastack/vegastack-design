@@ -67,7 +67,8 @@ before it scrolls inside. The box clears as it posts, and the words come back if
 whenever `onAttachFiles`, `onFileUpload` or `onImageUpload` is set, and `attachments` adds controls of
 your own after it. With `onAttachFiles`, files picked, pasted or dropped on the box go to the host,
 which gives them back as `files`, the same cards the chat has, with `onRemoveFile` and `onRetryFile`;
-they count as something to send, so a comment can be files alone. `CommentThread`'s `composer` takes the
+they count as something to send, so a comment can be files alone. Send waits while one uploads
+(`progress`); one that failed (`error`) doesn't hold it. `CommentThread`'s `composer` takes the
 same options for its reply row. `submitVariant="text"` puts `submitLabel`'s words in place of the arrow,
 `onCancel` adds Cancel before it, `lead` is a row at the top of the open card (a project update's
 health), `hint` a quiet line under it, and `size="sm"` the tighter box beside a page's text. <kbd>Esc</kbd>
@@ -196,8 +197,9 @@ comment. This replaces the public, guest and moment comment forks.
 ### Posting and error
 
 `posting` and `error` are controlled overrides. Without them the composer follows `onSubmit`'s
-promise: it shows as busy while the promise is pending, clears on success and keeps the text on
-failure.
+promise: the box clears at the press and shows as busy while the promise is pending; on failure the
+words come back, ahead of anything typed since. A thread's reply row keeps its text until the reply
+posts.
 
 <ComponentPreview
   name="commentsComposerStates"
@@ -207,7 +209,8 @@ failure.
 ### Drafts
 
 `defaultValue` restores text the viewer left behind. On `CommentComposer` the editor opens on it
-with Send enabled, and after a successful post the box starts empty (`onValueChange("")` fires).
+with Send enabled, and the box empties at the press (`onValueChange("")` fires); a post that fails
+reports the words again as they come back.
 On `CommentThread`, `composer={{ defaultValue }}` opens the reply box on the draft;
 `composer.onValueChange` reports every change and `""` once the reply posts, and
 `composer.posting` holds the box busy — Send shows its spinner and neither it nor

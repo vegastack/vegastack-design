@@ -1252,3 +1252,283 @@ test("the model shows only in the open card, after +, and never pushes Send out 
     expect(at(/^Model:/).right).toBeLessThan(at("Speak").left);
   });
 });
+
+const MODEL_MENU = {
+  models: [
+    { id: "a", name: "Model A", provider: "openai" },
+    { id: "b", name: "Model B", provider: "openai" },
+  ],
+  modelId: "a",
+  onModel: () => {},
+} as const;
+
+/** An empty box that may rest, its model menu opened with the keyboard's focus in it. */
+async function openModelMenu() {
+  await render(
+    <Composer onSubmit={() => {}}>
+      <ComposerInput />
+      <ComposerActions>
+        <ComposerActionsStart>
+          <ComposerAddButton />
+          <ModelEffortMenu {...MODEL_MENU} />
+        </ComposerActionsStart>
+        <ComposerActionsEnd>
+          <ComposerSubmit />
+        </ComposerActionsEnd>
+      </ComposerActions>
+    </Composer>,
+  );
+  await userEvent.click(box());
+  const model = page.getByRole("button", { name: /^Model:/ });
+  await userEvent.click(model);
+  await expect.element(page.getByRole("menu")).toBeVisible();
+  await vi.waitFor(() =>
+    expect(document.activeElement?.closest("[role=menu]")).not.toBeNull(),
+  );
+  return model;
+}
+
+test.each([
+  [
+    "a pick",
+    () => userEvent.click(page.getByRole("menuitemradio", { name: "Model B" })),
+  ],
+  ["Enter", () => userEvent.keyboard("{ArrowDown}{Enter}")],
+  ["Escape", () => userEvent.keyboard("{Escape}")],
+])(
+  "the model menu closed by %s leaves the empty box open with focus on its button",
+  async (_, close) => {
+    const model = await openModelMenu();
+    const card = document.querySelector("[data-slot=composer-box]")!;
+    let folded = false;
+    const watch = new MutationObserver(
+      () => (folded ||= card.hasAttribute("data-rest")),
+    );
+    watch.observe(card, { attributeFilter: ["data-rest"] });
+    onTestFinished(() => watch.disconnect());
+    await close();
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(model.element()),
+    );
+    expect(folded).toBe(false);
+    // Focus gone from the card, it goes back to one line.
+    (document.activeElement as HTMLElement).blur();
+    await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(true));
+  },
+);
+
+test("a menu that closes without giving focus back lets the empty box rest", async () => {
+  function Host() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <Composer onSubmit={() => {}}>
+        <ComposerInput />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <DropdownMenu open={open} onOpenChange={setOpen}>
+              <DropdownMenuTrigger>Tone</DropdownMenuTrigger>
+              <DropdownMenuContent finalFocus={false}>
+                <DropdownMenuItem>Plain</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </ComposerActionsStart>
+        </ComposerActions>
+      </Composer>
+    );
+  }
+  await render(<Host />);
+  await userEvent.click(box());
+  await userEvent.click(page.getByRole("button", { name: "Tone" }));
+  await userEvent.click(page.getByRole("menuitem", { name: "Plain" }));
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  await vi.waitFor(() =>
+    expect(
+      document
+        .querySelector("[data-slot=composer-box]")!
+        .hasAttribute("data-rest"),
+    ).toBe(true),
+  );
+});
+
+test("the + menu's mention list takes what is typed in its search field, however it opens", async () => {
+  const search = vi.fn(async () => [
+    { kind: "task", id: "t1", label: "Lobby boards" },
+    { kind: "task", id: "t2", label: "Quote check" },
+  ]);
+  await mount({
+    addMenu: <ComposerMentionItem />,
+    mentions: {
+      kinds: [{ id: "task", noun: "Task", plural: "Tasks", order: 0 }],
+      search,
+    },
+  });
+  const field = page.getByRole("searchbox", { name: "Search" });
+  const row = page.getByRole("menuitem", { name: "Mention a page or task" });
+  const shut = async () => {
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() =>
+      expect(document.querySelector("[role=menu]")).toBeNull(),
+    );
+  };
+  // Twice each way: the second time the answer is known and its rows are there at once.
+  for (const open of [
+    () => userEvent.click(row),
+    () => userEvent.keyboard("{ArrowRight}"),
+    () => userEvent.click(row),
+    () => userEvent.keyboard("{ArrowRight}"),
+  ]) {
+    await page.getByRole("button", { name: "Add" }).click();
+    await expect.element(row).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}");
+    await vi.waitFor(() => expect(document.activeElement).toBe(row.element()));
+    await open();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(field.element()),
+    );
+    await expect
+      .element(page.getByRole("menuitem", { name: "Quote check" }))
+      .toBeVisible();
+    await userEvent.keyboard("quo");
+    await expect.element(field).toHaveValue("quo");
+    await userEvent.keyboard("{ArrowDown}");
+    const rows = () =>
+      document.querySelectorAll("[data-slot=composer-mention-list] [role]");
+    await vi.waitFor(() => expect(document.activeElement).toBe(rows()[0]));
+    await userEvent.keyboard("{ArrowUp}");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(field.element()),
+    );
+    // A row under the pointer has the focus; what is typed is still the search.
+    await userEvent.hover(rows()[0]!);
+    await userEvent.keyboard("t");
+    await expect.element(field).toHaveValue("quot");
+    await shut();
+  }
+});
+
+test("Mention in the + menu goes after a restored draft nobody has focused", async () => {
+  const onValueChange = vi.fn();
+  await mount({
+    defaultValue: "Compare with",
+    onValueChange,
+    addMenu: <ComposerMentionItem />,
+    mentions: {
+      kinds: [{ id: "task", noun: "Task", plural: "Tasks", order: 0 }],
+      search: async () => [{ kind: "task", id: "t1", label: "Lobby boards" }],
+    },
+  });
+  await vi.waitFor(() =>
+    expect(document.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("menuitem", { name: "Mention a page or task" }).click();
+  await page.getByRole("menuitem", { name: /Lobby boards/ }).click();
+  await vi.waitFor(() =>
+    expect(onValueChange.mock.lastCall?.[0]).toMatch(
+      /^Compare with \[.*mention:\/\/task\/t1/,
+    ),
+  );
+});
+
+test("a message taken back goes ahead of what is half typed, and nothing is lost", async () => {
+  const handleRef = React.createRef<ComposerHandle>();
+  const onValueChange = vi.fn();
+  await mount({ handleRef, onValueChange });
+  await typeInto("and the ramp");
+  handleRef.current!.prepend("Check the lift");
+  await vi.waitFor(() =>
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      "Check the lift\n\nand the ramp",
+    ),
+  );
+  handleRef.current!.setValue("");
+  handleRef.current!.prepend("Check the lift");
+  expect(onValueChange).toHaveBeenLastCalledWith("Check the lift");
+});
+
+test("Backspace in a box of spaces or blank lines leaves the files alone", async () => {
+  const remove = vi.fn();
+  await mount({
+    attachments: [{ id: "a", name: "a.pdf", mediaType: "application/pdf" }],
+    onRemoveAttachment: remove,
+  });
+  await typeInto("  {Backspace}{Backspace}");
+  await userEvent.keyboard("{Shift>}{Enter}{/Shift}{Backspace}");
+  expect(remove).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Backspace}");
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+test("a send that fails leaves the focus in a field the person has moved to", async () => {
+  let fail!: () => void;
+  const onSubmit = () =>
+    new Promise<void>((_, reject) => (fail = () => reject(new Error("no"))));
+  await render(
+    <>
+      <Full onSubmit={onSubmit} />
+      <input aria-label="Title" />
+    </>,
+  );
+  await typeInto("Hello{Enter}");
+  const title = page.getByRole("textbox", { name: "Title" });
+  await userEvent.click(title);
+  fail();
+  await expect.element(box()).toHaveTextContent("Hello");
+  expect(document.activeElement).toBe(title.element());
+});
+
+test("disabled turns the model menu off with the rest of the card", async () => {
+  await render(
+    <Composer disabled holdOpen>
+      <ComposerInput />
+      <ComposerActions>
+        <ComposerActionsStart>
+          <ModelEffortMenu {...MODEL_MENU} shortcuts />
+        </ComposerActionsStart>
+      </ComposerActions>
+    </Composer>,
+  );
+  await expect
+    .element(page.getByRole("button", { name: /^Model:/ }))
+    .toBeDisabled();
+  await userEvent.keyboard("{Meta>}{Shift>}i{/Shift}{/Meta}");
+  await userEvent.keyboard("{Control>}{Shift>}i{/Shift}{/Control}");
+  expect(document.querySelector("[role=menu]")).toBeNull();
+});
+
+test("More models never covers the composer on a phone", async () => {
+  onTestFinished(() => page.viewport(414, 896));
+  await page.viewport(390, 844);
+  await render(
+    <div style={{ paddingTop: 560 }}>
+      <Composer holdOpen>
+        <ComposerInput />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ModelEffortMenu
+              {...MODEL_MENU}
+              moreModels={[
+                { id: "c", name: "Model C", provider: "google" },
+                { id: "d", name: "Model D", provider: "google" },
+              ]}
+              efforts={["low", "high"]}
+              effort="low"
+            />
+          </ComposerActionsStart>
+        </ComposerActions>
+      </Composer>
+    </div>,
+  );
+  await userEvent.click(page.getByRole("button", { name: /^Model:/ }));
+  await userEvent.click(page.getByRole("menuitem", { name: "More models" }));
+  const list = page.getByRole("menu", { name: "More models" });
+  await expect.element(list).toBeVisible();
+  const card = document.querySelector("[data-slot=composer-box]")!;
+  await vi.waitFor(() =>
+    expect(list.element().getBoundingClientRect().bottom).toBeLessThan(
+      card.getBoundingClientRect().top,
+    ),
+  );
+});

@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-CO/7yWrairnzhi9ZW34F0GMpY91kz774Ge9g99gML8o=
+// @vegastack composer@0.198.1 sha256-pT7USZT/BeL4uCjiONmzta4yQcV3Rd3AguJgB7Ebam8=
 
 "use client";
 
@@ -18,7 +18,10 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
-import { useComposerMenuOffset } from "@/lib/use-composer-menu-offset";
+import {
+  ComposerDisabledContext,
+  useComposerMenuOffset,
+} from "@/lib/use-composer-menu-offset";
 import { tileOverlayButtonClasses } from "@/lib/tile-overlay";
 
 import { Button } from "@/components/ui/button";
@@ -113,7 +116,7 @@ export type ComposerState = "idle" | "sending" | "running" | "stopping";
 export interface ComposerAttachment {
   /** A stable id; `onRemoveAttachment` and `onRetryAttachment` receive it. */
   id: string;
-  /** The file's name, shown with a middle ellipsis when long. */
+  /** The file's name; a long one is cut at its end, whole in the tooltip. */
   name: string;
   /** Its media type ("image/png", "application/pdf"); picks the icon. */
   mediaType: string;
@@ -147,6 +150,12 @@ export interface ComposerHandle {
    * A Send that still waits for the mic is dropped with the text it was for.
    */
   setValue: (value: string, options?: { focus?: boolean }) => void;
+  /**
+   * Put words ahead of what is in the box, a blank line between: a message taken back
+   * (`onTakeBack`), so nothing half typed is lost. Focus, and a Send that still waits for the mic,
+   * as in `setValue`.
+   */
+  prepend: (value: string, options?: { focus?: boolean }) => void;
   /**
    * Upload files into the text, as pasting them there would: for a `ComposerInput` with
    * `onImageUpload` or `onFileUpload`.
@@ -227,6 +236,8 @@ interface ComposerContextValue {
   onEditorChange: (value: string, generation: number) => void;
   onEditorSubmit: (value: string, generation: number) => void;
   submit: (text: string) => Promise<void>;
+  /** The caret into the text, without opening an empty card: it opens on the next key or press. */
+  settle: () => void;
   canSend: boolean;
   /** A send may go now, whatever the box holds. */
   sendOpen: boolean;
@@ -369,6 +380,23 @@ function motion(node: HTMLElement): KeyframeAnimationOptions {
 /** How long after a key a change of height is the typing's own: a new line opens at once. */
 const TYPED_MS = 100;
 
+/** Keys that only pass through: they never open a card that rests with the caret in it. */
+const STILL_KEYS = new Set(["Tab", "Shift", "Control", "Alt", "Meta"]);
+
+/** Nothing at all is in the text: spaces and blank lines read as nothing to send, and are there. */
+function isBlank(text: Element, body: string): boolean {
+  if (sendable(body)) return false;
+  if (!text.matches("[contenteditable=true]")) return !body;
+  const first = text.firstElementChild;
+  // An empty paragraph holds one <br>; a line break in it, one more.
+  return (
+    !text.textContent &&
+    text.childElementCount === 1 &&
+    first!.matches("p") &&
+    first!.childElementCount <= 1
+  );
+}
+
 /** A press on the card's own chrome (not a control, not the text) puts the caret in the text. */
 const CHROME_SLOTS = new Set([
   "composer-box",
@@ -450,7 +478,7 @@ export interface ComposerProps extends Omit<
   onLongPaste?: (text: string) => void;
   /** Messages that go next, in a strip behind the top of the card, the first on top. @default undefined */
   steers?: readonly ComposerSteer[];
-  /** Take back the first message that goes next: the host puts its words in the box (`setValue`). @default undefined */
+  /** Take back the first message that goes next: the host puts its words ahead of what is in the box (`prepend`). @default undefined */
   onTakeBack?: (id: string) => void;
   /** The message that failed to send, under the card; `onSubmit`'s rejection shows otherwise. @default undefined */
   error?: React.ReactNode;
@@ -658,6 +686,14 @@ export function Composer({
     },
     [onValueChange],
   );
+  // Ahead of what is there, so nothing typed is lost.
+  const prepend = React.useCallback(
+    (value: string, focus: boolean) => {
+      const since = latest.current;
+      replace(sendable(since) ? `${value}\n\n${since}` : value, focus);
+    },
+    [replace],
+  );
 
   React.useImperativeHandle(
     handleRef,
@@ -668,6 +704,11 @@ export function Composer({
         waits.current = false;
         setSettling(false);
         replace(value, options?.focus ?? true);
+      },
+      prepend: (value, options) => {
+        waits.current = false;
+        setSettling(false);
+        prepend(value, options?.focus ?? true);
       },
       uploadFiles: (files) => box.current?.uploadFiles(files),
       openMentionMenu: () => box.current?.openMentionMenu(),
@@ -691,7 +732,7 @@ export function Composer({
         box.current?.clearInterim();
       },
     }),
-    [replace],
+    [replace, prepend],
   );
 
   // The editor as it opens wants the caret: with `autoFocus`, or as a new generation.
@@ -749,10 +790,12 @@ export function Composer({
       return;
     if (box.current?.pendingUploads()) return;
     const value = sendable(text);
-    // Nothing typed may be lost, so what failed goes back ahead of what came after it.
+    // What failed goes back ahead of what came after it, and the caret with it, unless the person
+    // has gone on to another field.
     const putBack = () => {
-      const since = latest.current;
-      replace(since.trim() ? `${value}\n\n${since}` : value, true);
+      const doc = card.current?.ownerDocument;
+      const active = doc?.activeElement;
+      prepend(value, !active || active === doc.body || holdsFocus());
     };
     if (!working) sentAt.current = Date.now();
     // The hand-off: where the words left from, before the box empties.
@@ -883,26 +926,67 @@ export function Composer({
       motion(text),
     );
   }, [resting]); // eslint-disable-line react-hooks/exhaustive-deps -- only a change of shape moves the text
+  // What took focus last in the card or in a layer opened from it (a menu's portal: its focus events
+  // come through React).
+  const focusedLast = React.useRef<EventTarget | null>(null);
+  /** Focus is in the card, or in a layer opened from it. */
+  const holdsFocus = () => {
+    const active = card.current?.ownerDocument.activeElement;
+    return (
+      !!active &&
+      (card.current!.contains(active) || focusedLast.current === active)
+    );
+  };
+  const settled = React.useRef(false);
+  const layer = React.useRef<MutationObserver | null>(null);
+  React.useEffect(() => () => layer.current?.disconnect(), []);
   const evaluate = () => {
     const el = card.current;
     if (!el) return;
     const active = el.ownerDocument.activeElement;
+    // A menu that closes keeps focus for a moment, then gives it back to its button, which must still
+    // be there. Look again as the page's layers go, since focus may never come back.
+    const layered = holdsFocus() && !el.contains(active);
+    if (!layered) {
+      layer.current?.disconnect();
+      layer.current = null;
+    } else if (!layer.current) {
+      layer.current = new MutationObserver(() =>
+        requestAnimationFrame(() => evaluateLatest.current()),
+      );
+      layer.current.observe(el.ownerDocument.body, {
+        childList: true,
+        subtree: true,
+      });
+    }
     // A click on what the resting line keeps (Send, Stop, the agent) does its job without opening
     // the card under the pointer; the text, or a key that moves focus in, opens it. An open card
     // stays open while any of its controls has focus.
     const reached =
       !!active &&
       el.contains(active) &&
+      !settled.current &&
       !(
         wasResting.current &&
         active.closest("[data-rest-keep]") &&
         !active.matches(":focus-visible")
       );
-    const next = mayRest && !reached && !el.querySelector(HOLDS_OPEN);
+    const next =
+      mayRest && !reached && !layered && !el.querySelector(HOLDS_OPEN);
     // Where the text stood before the shape changes; asked again before it does, the first answer.
     textWas.current =
       next === wasResting.current ? null : (textWas.current ?? textOffset(el));
     setResting(next);
+  };
+  const settle = () => {
+    box.current?.focus("end");
+    settled.current = true;
+    evaluate();
+  };
+  const unsettle = () => {
+    if (!settled.current) return;
+    settled.current = false;
+    evaluate();
   };
   // The observers and handlers call the latest `evaluate` (what may rest changes with the props).
   const evaluateLatest = React.useRef(evaluate);
@@ -949,6 +1033,7 @@ export function Composer({
     onEditorChange,
     onEditorSubmit,
     submit,
+    settle,
     canSend,
     sendOpen,
     sending,
@@ -987,228 +1072,235 @@ export function Composer({
   };
   return (
     <ComposerContext.Provider value={context}>
-      <div
-        data-slot="composer"
-        data-state={state}
-        data-size={size}
-        className={cn(
-          "@container/composer-root relative flex min-w-0 flex-col",
-          className,
-        )}
-        {...props}
-      >
-        <NextStrip
-          steers={steers}
-          onTakeBack={onTakeBack}
-          disabled={disabled}
-          labels={labels}
-        />
+      <ComposerDisabledContext.Provider value={disabled}>
         <div
-          ref={card}
-          data-slot="composer-box"
-          data-rest={resting ? "" : undefined}
+          data-slot="composer"
+          data-state={state}
           data-size={size}
-          data-voice={context.voice.live ? "" : undefined}
-          // A bordered field group around text entry: its border is the text's focus cue, and
-          // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
-          data-field-group=""
-          data-disabled={disabled ? "" : undefined}
-          data-dragging={dragging ? "" : undefined}
           className={cn(
-            // One radius; the hairline darkens a little while the text has focus (FOC-14's
-            // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
-            "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
-            composerSurfaceVariants(),
-            disabled && "bg-muted/40",
+            "@container/composer-root relative flex min-w-0 flex-col",
+            className,
           )}
-          onFocus={(event) => {
-            // The caret is in the text now, and stays there after the Send.
-            if (event.target.matches("[contenteditable=true]"))
-              spokenFromRest.current = false;
-            evaluateLatest.current();
-          }}
-          onBlur={() => {
-            // Focus moves on after blur: look once it has landed.
-            requestAnimationFrame(() => evaluateLatest.current());
-          }}
-          onMouseDown={(event) => {
-            const slot = (event.target as HTMLElement).dataset?.slot;
-            if (disabled || !slot || !CHROME_SLOTS.has(slot)) return;
-            event.preventDefault();
-            box.current?.focus("end");
-          }}
-          onKeyDownCapture={(event) => {
-            const inBox = (event.target as HTMLElement).closest(
-              "[role=textbox]",
-            );
-            const plain =
-              !event.shiftKey &&
-              !event.altKey &&
-              !event.metaKey &&
-              !event.ctrlKey &&
-              !event.nativeEvent.isComposing;
-            if (
-              event.key === "Backspace" &&
-              !disabled &&
-              onRemoveAttachment &&
-              hasAttachments &&
-              !sendable(body) &&
-              inBox &&
-              plain
-            ) {
+          {...props}
+        >
+          <NextStrip
+            steers={steers}
+            onTakeBack={onTakeBack}
+            disabled={disabled}
+            labels={labels}
+          />
+          <div
+            ref={card}
+            data-slot="composer-box"
+            data-rest={resting ? "" : undefined}
+            data-size={size}
+            data-voice={context.voice.live ? "" : undefined}
+            // A bordered field group around text entry: its border is the text's focus cue, and
+            // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
+            data-field-group=""
+            data-disabled={disabled ? "" : undefined}
+            data-dragging={dragging ? "" : undefined}
+            className={cn(
+              // One radius; the hairline darkens a little while the text has focus (FOC-14's
+              // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
+              "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
+              composerSurfaceVariants(),
+              disabled && "bg-muted/40",
+            )}
+            onFocus={(event) => {
+              // The caret is in the text now, and stays there after the Send.
+              if (event.target.matches("[contenteditable=true]"))
+                spokenFromRest.current = false;
+              focusedLast.current = event.target;
+              evaluateLatest.current();
+            }}
+            onPointerDownCapture={unsettle}
+            onBlur={() => {
+              settled.current = false;
+              // Focus moves on after blur: look once it has landed.
+              requestAnimationFrame(() => evaluateLatest.current());
+            }}
+            onMouseDown={(event) => {
+              const slot = (event.target as HTMLElement).dataset?.slot;
+              if (disabled || !slot || !CHROME_SLOTS.has(slot)) return;
+              event.preventDefault();
+              box.current?.focus("end");
+            }}
+            onKeyDownCapture={(event) => {
+              const inBox = (event.target as HTMLElement).closest(
+                "[role=textbox]",
+              );
+              if (!STILL_KEYS.has(event.key)) unsettle();
+              const plain =
+                !event.shiftKey &&
+                !event.altKey &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.nativeEvent.isComposing;
+              if (
+                event.key === "Backspace" &&
+                !disabled &&
+                onRemoveAttachment &&
+                hasAttachments &&
+                inBox &&
+                isBlank(inBox, body) &&
+                plain
+              ) {
+                event.preventDefault();
+                event.stopPropagation();
+                onRemoveAttachment(attachments![attachments!.length - 1]!.id);
+                return;
+              }
+              if (
+                event.key !== "ArrowUp" ||
+                !onEditLast ||
+                !inBox ||
+                !isBlank(inBox, body) ||
+                hasAttachments ||
+                !plain
+              )
+                return;
               event.preventDefault();
               event.stopPropagation();
-              onRemoveAttachment(attachments![attachments!.length - 1]!.id);
-              return;
-            }
-            if (
-              event.key !== "ArrowUp" ||
-              !onEditLast ||
-              !inBox ||
-              sendable(body) ||
-              hasAttachments ||
-              !plain
-            )
-              return;
-            event.preventDefault();
-            event.stopPropagation();
-            onEditLast();
-          }}
-          onPasteCapture={
-            takesFiles || takesLongPaste
-              ? (event) => {
-                  const text = event.clipboardData?.getData("text/plain") ?? "";
-                  // Only a paste into the message editor; the length counts what the paste
-                  // replaces (the selection) as gone.
-                  const editor =
-                    event.target instanceof Element
-                      ? event.target.closest('[contenteditable="true"]')
-                      : null;
-                  const selection = editor ? window.getSelection() : null;
-                  const replaced =
-                    selection &&
-                    selection.rangeCount > 0 &&
-                    editor!.contains(selection.anchorNode) &&
-                    editor!.contains(selection.focusNode)
-                      ? selection.toString().length
-                      : 0;
-                  if (
-                    takesLongPaste &&
-                    text &&
-                    editor &&
-                    event.currentTarget.contains(editor) &&
-                    body.length - replaced + text.length > longPasteOver!
-                  ) {
+              onEditLast();
+            }}
+            onPasteCapture={
+              takesFiles || takesLongPaste
+                ? (event) => {
+                    const text =
+                      event.clipboardData?.getData("text/plain") ?? "";
+                    // Only a paste into the message editor; the length counts what the paste
+                    // replaces (the selection) as gone.
+                    const editor =
+                      event.target instanceof Element
+                        ? event.target.closest('[contenteditable="true"]')
+                        : null;
+                    const selection = editor ? window.getSelection() : null;
+                    const replaced =
+                      selection &&
+                      selection.rangeCount > 0 &&
+                      editor!.contains(selection.anchorNode) &&
+                      editor!.contains(selection.focusNode)
+                        ? selection.toString().length
+                        : 0;
+                    if (
+                      takesLongPaste &&
+                      text &&
+                      editor &&
+                      event.currentTarget.contains(editor) &&
+                      body.length - replaced + text.length > longPasteOver!
+                    ) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onLongPaste!(text);
+                      return;
+                    }
+                    if (!takesFiles) return;
+                    const files = Array.from(event.clipboardData?.files ?? []);
+                    // A spreadsheet's cells paste as text with a picture of them: the text is meant.
+                    if (!files.length || text) return;
                     event.preventDefault();
                     event.stopPropagation();
-                    onLongPaste!(text);
-                    return;
+                    onFiles?.(files);
                   }
-                  if (!takesFiles) return;
-                  const files = Array.from(event.clipboardData?.files ?? []);
-                  // A spreadsheet's cells paste as text with a picture of them: the text is meant.
-                  if (!files.length || text) return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  onFiles?.(files);
-                }
-              : undefined
-          }
-          onDragEnterCapture={
-            canDrop
-              ? (event) => {
-                  if (!takesDrag(event, takesFiles, dropTypes)) return;
-                  drags.current += 1;
-                  setDragging(true);
-                }
-              : undefined
-          }
-          onDragOverCapture={
-            canDrop
-              ? (event) => {
-                  if (takesDrag(event, takesFiles, dropTypes))
+                : undefined
+            }
+            onDragEnterCapture={
+              canDrop
+                ? (event) => {
+                    if (!takesDrag(event, takesFiles, dropTypes)) return;
+                    drags.current += 1;
+                    setDragging(true);
+                  }
+                : undefined
+            }
+            onDragOverCapture={
+              canDrop
+                ? (event) => {
+                    if (takesDrag(event, takesFiles, dropTypes))
+                      event.preventDefault();
+                  }
+                : undefined
+            }
+            onDragLeaveCapture={
+              canDrop
+                ? (event) => {
+                    if (!takesDrag(event, takesFiles, dropTypes)) return;
+                    drags.current = Math.max(0, drags.current - 1);
+                    if (drags.current === 0) setDragging(false);
+                  }
+                : undefined
+            }
+            onDropCapture={
+              canDrop
+                ? (event) => {
+                    if (!takesDrag(event, takesFiles, dropTypes)) return;
+                    drags.current = 0;
+                    setDragging(false);
                     event.preventDefault();
-                }
-              : undefined
-          }
-          onDragLeaveCapture={
-            canDrop
-              ? (event) => {
-                  if (!takesDrag(event, takesFiles, dropTypes)) return;
-                  drags.current = Math.max(0, drags.current - 1);
-                  if (drags.current === 0) setDragging(false);
-                }
-              : undefined
-          }
-          onDropCapture={
-            canDrop
-              ? (event) => {
-                  if (!takesDrag(event, takesFiles, dropTypes)) return;
-                  drags.current = 0;
-                  setDragging(false);
-                  event.preventDefault();
-                  event.stopPropagation();
-                  const files = Array.from(event.dataTransfer?.files ?? []);
-                  if (takesFiles && files.length) onFiles?.(files);
-                  else onDropData?.(event.dataTransfer);
-                }
-              : undefined
-          }
-        >
-          <div
-            ref={partsRef}
-            data-slot="composer-parts"
-            // At rest one row: 6px in, its 36px controls make it 50px tall with the card's edge
-            // (`composerRestClasses` says the same for a field that stands in for it).
-            className="relative flex min-w-0 shrink-0 flex-col group-data-rest/composer:flex-row group-data-rest/composer:items-center group-data-rest/composer:gap-1.5 group-data-rest/composer:p-1.5"
+                    event.stopPropagation();
+                    const files = Array.from(event.dataTransfer?.files ?? []);
+                    if (takesFiles && files.length) onFiles?.(files);
+                    else onDropData?.(event.dataTransfer);
+                  }
+                : undefined
+            }
           >
-            {lead ? (
+            <div
+              ref={partsRef}
+              data-slot="composer-parts"
+              // At rest one row: 6px in, its 36px controls make it 50px tall with the card's edge
+              // (`composerRestClasses` says the same for a field that stands in for it).
+              className="relative flex min-w-0 shrink-0 flex-col group-data-rest/composer:flex-row group-data-rest/composer:items-center group-data-rest/composer:gap-1.5 group-data-rest/composer:p-1.5"
+            >
+              {lead ? (
+                <div
+                  data-slot="composer-lead"
+                  className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 pt-3 group-data-rest/composer:hidden"
+                >
+                  {lead}
+                </div>
+              ) : null}
+              {children}
+            </div>
+            {dragging ? (
               <div
-                data-slot="composer-lead"
-                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 pt-3 group-data-rest/composer:hidden"
+                aria-hidden
+                data-slot="composer-drop"
+                className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[inherit] border-2 border-dashed border-primary bg-background/90 text-sm font-medium text-primary-text"
               >
-                {lead}
+                {labels?.drop ?? "Drop to add to chat"}
               </div>
             ) : null}
-            {children}
           </div>
-          {dragging ? (
-            <div
-              aria-hidden
-              data-slot="composer-drop"
-              className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[inherit] border-2 border-dashed border-primary bg-background/90 text-sm font-medium text-primary-text"
+          {error ? (
+            <p
+              id={errorId}
+              role="alert"
+              data-slot="composer-error"
+              className="mt-1.5 px-3.5 text-xs text-destructive-text"
             >
-              {labels?.drop ?? "Drop to add to chat"}
-            </div>
+              {error}
+            </p>
+          ) : null}
+          {hint ? (
+            <p
+              id={hintId}
+              data-slot="composer-hint"
+              className="mt-1.5 px-3.5 text-xs text-muted-foreground"
+            >
+              {hint}
+            </p>
+          ) : null}
+          {maxLength !== undefined ? (
+            <FieldCounter
+              value={sendable(body)}
+              maxLength={maxLength}
+              className="self-end px-3.5 pt-1"
+            />
           ) : null}
         </div>
-        {error ? (
-          <p
-            id={errorId}
-            role="alert"
-            data-slot="composer-error"
-            className="mt-1.5 px-3.5 text-xs text-destructive-text"
-          >
-            {error}
-          </p>
-        ) : null}
-        {hint ? (
-          <p
-            id={hintId}
-            data-slot="composer-hint"
-            className="mt-1.5 px-3.5 text-xs text-muted-foreground"
-          >
-            {hint}
-          </p>
-        ) : null}
-        {maxLength !== undefined ? (
-          <FieldCounter
-            value={sendable(body)}
-            maxLength={maxLength}
-            className="self-end px-3.5 pt-1"
-          />
-        ) : null}
-      </div>
+      </ComposerDisabledContext.Provider>
     </ComposerContext.Provider>
   );
 }
@@ -2050,6 +2142,7 @@ export interface ComposerInputProps {
    * with the caret and clear of the card: one plain list, each row its mark, its name and a line
    * under it. `ComposerMentionItem` opens the same list from the + menu. A row's mark is the
    * option's `icon` at 28px (an `IconTile`, a `FileTile`, a face), else its kind's icon on a tile.
+   * `submenus` is ignored: here the list is always one level.
    * @default undefined
    */
   mentions?: TextEditProps["mentions"];
@@ -2488,15 +2581,23 @@ export function ComposerMentionItem({
 }: ComposerMentionItemProps) {
   const { mentions, box, labels } = useComposer("ComposerMentionItem");
   const field = React.useRef<HTMLInputElement>(null);
+  // The menu puts focus on a first row of its own as it opens, a frame or more later: until the
+  // person points or presses a key in the list, focus belongs to the search field.
+  const used = React.useRef(false);
+  const use = () => {
+    used.current = true;
+  };
   return (
     <DropdownMenuSub
-      onOpenChange={(open, details) => {
-        // Opened on purpose, not in passing: the search field is next.
-        if (open && details.reason !== "trigger-hover")
-          requestAnimationFrame(() => field.current?.focus());
+      onOpenChange={(open) => {
+        if (open) used.current = false;
       }}
     >
-      <DropdownMenuSubTrigger data-slot="composer-mention">
+      <DropdownMenuSubTrigger
+        data-slot="composer-mention"
+        // The pointer opened the list on its way here; the press goes on to the search field.
+        onClick={() => requestAnimationFrame(() => field.current?.focus())}
+      >
         <AtSign aria-hidden />
         <span className="min-w-0 truncate">{children}</span>
       </DropdownMenuSubTrigger>
@@ -2507,6 +2608,27 @@ export function ComposerMentionItem({
         sideOffset={12}
         finalFocus={focusAfterMenu}
         className="w-73"
+        onPointerMoveCapture={use}
+        onPointerDownCapture={use}
+        onKeyDownCapture={(event) => {
+          use();
+          // A letter typed on a row is for the search, not the menu's own jump to a name.
+          if (
+            event.key.length !== 1 ||
+            event.key === " " ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.target === field.current
+          )
+            return;
+          event.stopPropagation();
+          field.current?.focus();
+        }}
+        onFocus={(event) => {
+          if (!used.current && event.target !== field.current)
+            field.current?.focus();
+        }}
       >
         {mentions.current ? (
           <MentionList
@@ -2532,7 +2654,7 @@ function MentionList({
   onPick,
 }: {
   source: TextEditMentions;
-  field: React.Ref<HTMLInputElement>;
+  field: React.RefObject<HTMLInputElement | null>;
   search: string;
   onPick: (option: MentionOption) => void;
 }) {
@@ -2564,6 +2686,14 @@ function MentionList({
       stop.abort();
     };
   }, [source, query, attempt]);
+  const list = React.useRef<HTMLDivElement>(null);
+  const rowsOf = () =>
+    list.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [];
+  // Once the popup has its place: focus before that would scroll the page to it.
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => field.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [field]);
   const failed = answer === "failed";
   const rows = Array.isArray(answer)
     ? groupResults(
@@ -2586,13 +2716,23 @@ function MentionList({
           onChange={(event) => setQuery(event.currentTarget.value)}
           // Typing stays in the field; the menu's typeahead would otherwise take the keys.
           onKeyDown={(event) => {
-            if (!["ArrowDown", "ArrowUp", "Escape", "Tab"].includes(event.key))
-              event.stopPropagation();
+            if (["Escape", "Tab"].includes(event.key)) return;
+            event.stopPropagation();
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            event.preventDefault();
+            [...rowsOf()].at(event.key === "ArrowDown" ? 0 : -1)?.focus();
           }}
         />
       </PanelSearch>
       <PanelList
+        ref={list}
         data-slot="composer-mention-list"
+        onKeyDownCapture={(event) => {
+          if (event.key !== "ArrowUp" || event.target !== rowsOf()[0]) return;
+          event.preventDefault();
+          event.stopPropagation();
+          field.current?.focus();
+        }}
         aria-busy={answer === null || undefined}
         className="py-0"
       >
@@ -3043,6 +3183,7 @@ export interface ComposerCancelProps extends Omit<
 export function ComposerCancel({
   children = "Cancel",
   disabled,
+  onClick,
   ...props
 }: ComposerCancelProps) {
   const composer = useComposer("ComposerCancel");
@@ -3053,6 +3194,13 @@ export function ComposerCancel({
       shape="pill"
       data-slot="composer-cancel"
       disabled={disabled || composer.disabled}
+      onClick={(event) => {
+        onClick?.(event);
+        // From the keyboard, focus stays with the box as its button goes.
+        const button = event.currentTarget;
+        if (event.detail === 0 && button.ownerDocument.activeElement === button)
+          composer.settle();
+      }}
       {...props}
     >
       {children}

@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-GC6siEpQxV4baTXCzutqJV0wnbkXCC6QxJIHlP1F+o0=
+// @vegastack comments@0.197.0 sha256-eIljuiBsUiHQt7lDcRGpVbwtHpRA/pCq3PPCS2R6/50=
 
 "use client";
 
@@ -1731,6 +1731,10 @@ function plainText(markdown: string): string {
   return markdown.replace(/\\([\\`*_{}\[\]()#+\-.!>|~<])/g, "$1");
 }
 
+/** A file still uploads: Send waits, as in the chat. One that failed doesn't hold it. */
+const filesOnTheWay = (files: readonly ComposerAttachment[] | undefined) =>
+  !!files?.some((file) => file.progress !== undefined && !file.error);
+
 /**
  * `CommentComposer` — the `Composer` for a comment: the same box without a model, one line at rest.
  * + attaches files, Enter breaks the line, ⌘/Ctrl+Enter or ↑ sends.
@@ -1797,11 +1801,13 @@ export function CommentComposer({
       return false;
     }
   };
-  const cancel = () => {
+  const cancel = (event: React.MouseEvent) => {
     setErrorState(null);
     handle.current?.setValue("", { focus: false });
-    // Nothing in the box keeps the focus, so it goes back to one line.
-    (document.activeElement as HTMLElement | null)?.blur();
+    // Pressed, nothing in the box keeps the focus and it goes back to one line; from the keyboard
+    // `ComposerCancel` keeps the caret in that line.
+    if (event.detail > 0)
+      (document.activeElement as HTMLElement | null)?.blur();
     onCancel?.();
   };
   const guestLine = guest && (guest.name?.trim() || guest.signInHref);
@@ -1815,6 +1821,7 @@ export function CommentComposer({
         // A lone "@" is a mention started and left: nothing to post.
         submitDisabled={
           nameMissing ||
+          filesOnTheWay(files) ||
           (!!body.trim() && !postable(body).trim() && !files?.length)
         }
         disabled={disabled}
@@ -2668,6 +2675,7 @@ export function CommentThread({
       (!body.trim() && !composer?.files?.length) ||
       posting ||
       uploading > 0 ||
+      filesOnTheWay(composer?.files) ||
       (box.current?.pendingUploads() ?? 0) > 0 ||
       overLimitMessage(raw, composer?.maxLength, composer?.maxLengthMessage) !==
         null
@@ -3123,6 +3131,7 @@ export function CommentThread({
                   disabled={
                     !!composer?.disabled ||
                     uploading > 0 ||
+                    filesOnTheWay(composer?.files) ||
                     overLimit !== null ||
                     (!postable(draft).trim() && !composer?.files?.length)
                   }
@@ -3742,7 +3751,7 @@ const entryDate = (entry: CommentStreamEntry) =>
  *   onFilterChange={setFilter}
  *   viewer={me}
  *   onReply={(threadId, body) => reply(threadId, body)}
- *   composer={<CommentComposer compact onSubmit={post} />}
+ *   composer={<CommentComposer onSubmit={post} />}
  * />
  */
 export function CommentStream({

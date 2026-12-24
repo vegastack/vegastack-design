@@ -1,4 +1,4 @@
-// @vegastack model-effort-menu@0.196.0 sha256-H7KoJGt7lgr5g3u3NsauZEH9qJ7oJVrgw/0Kc+p8GDg=
+// @vegastack model-effort-menu@0.196.0 sha256-LVJk4SjFaFvrgndj+4YBCUdQTkMRjN6JHk3/APE6oyc=
 
 "use client";
 
@@ -6,7 +6,10 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { useComposerMenuOffset } from "@/lib/use-composer-menu-offset";
+import {
+  ComposerDisabledContext,
+  useComposerMenuOffset,
+} from "@/lib/use-composer-menu-offset";
 import { brandSource, type Brand } from "@/components/ui/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,7 +121,7 @@ const isMac = () =>
 /**
  * `ModelEffortMenu` — the model and effort in the composer's open row, after +, opening one menu:
  * the models with their provider's logo, More models by provider, and the effort in one row. With
- * `readOnly`, the same words without a menu.
+ * `readOnly`, the same words without a menu. A `disabled` composer turns it off too.
  *
  * @example
  * <ComposerActionsStart>
@@ -155,7 +158,9 @@ export function ModelEffortMenu({
   className,
 }: ModelEffortMenuProps) {
   const [ownOpen, setOwnOpen] = React.useState(false);
-  const open = openProp ?? ownOpen;
+  // Turned off with the composer it stands in.
+  const disabled = React.useContext(ComposerDisabledContext);
+  const open = !disabled && (openProp ?? ownOpen);
   const setOpen = React.useCallback(
     (next: boolean) => {
       if (openProp === undefined) setOwnOpen(next);
@@ -222,7 +227,7 @@ export function ModelEffortMenu({
   // ⌘⇧I opens the menu; ⌘⇧E opens it with focus on the chat's level.
   const hasEffort = efforts.length > 0;
   React.useEffect(() => {
-    if (!shortcuts || readOnly) return;
+    if (!shortcuts || readOnly || disabled) return;
     const onKey = (event: KeyboardEvent) => {
       const mod = isMac() ? event.metaKey : event.ctrlKey;
       if (!mod || !event.shiftKey || event.altKey) return;
@@ -241,7 +246,7 @@ export function ModelEffortMenu({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shortcuts, readOnly, open, setOpen, hasEffort]);
+  }, [shortcuts, readOnly, disabled, open, setOpen, hasEffort]);
   React.useEffect(() => {
     if (!open || !toEffort.current) return;
     toEffort.current = false;
@@ -271,6 +276,7 @@ export function ModelEffortMenu({
           <Button
             variant="ghost"
             shape="pill"
+            disabled={disabled}
             aria-label={name}
             aria-keyshortcuts={
               shortcuts
@@ -375,7 +381,14 @@ export function ModelEffortMenu({
   );
 }
 
-/** More models: a row under the first ones, its list beside the menu with their feet level. */
+/** The width of the More models list (`w-62`) and the gap to the menu. */
+const MORE_WIDTH = 248;
+const MORE_GAP = 12;
+
+/**
+ * More models: a row under the first ones, its list beside the menu with their feet level. With no
+ * room on either side (a phone) it stands above its row, clear of the composer.
+ */
 function MoreModels({
   models,
   modelId,
@@ -391,17 +404,20 @@ function MoreModels({
 }) {
   const row = React.useRef<HTMLDivElement>(null);
   const [drop, setDrop] = React.useState(0);
+  const [beside, setBeside] = React.useState(true);
   const providers = [...new Set(models.map((m) => m.provider))];
   return (
     <DropdownMenuSub
       onOpenChange={(open) => {
         const menu = row.current?.closest("[data-slot=dropdown-menu-content]");
         if (!open || !row.current || !menu) return;
+        const box = menu.getBoundingClientRect();
         setDrop(
-          Math.round(
-            menu.getBoundingClientRect().bottom -
-              row.current.getBoundingClientRect().bottom,
-          ),
+          Math.round(box.bottom - row.current.getBoundingClientRect().bottom),
+        );
+        const { clientWidth } = menu.ownerDocument.documentElement;
+        setBeside(
+          Math.max(box.left, clientWidth - box.right) >= MORE_WIDTH + MORE_GAP,
         );
       }}
     >
@@ -410,9 +426,10 @@ function MoreModels({
         <span className="min-w-0 flex-1 truncate">{label}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent
+        side={beside ? "inline-end" : "top"}
         align="end"
-        alignOffset={-drop}
-        sideOffset={12}
+        alignOffset={beside ? -drop : 0}
+        sideOffset={MORE_GAP}
         className="w-62"
       >
         <DropdownMenuRadioGroup value={modelId} onValueChange={onPick}>

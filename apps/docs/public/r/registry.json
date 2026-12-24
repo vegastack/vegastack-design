@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.197.0",
-        "integrity": "sha256-GC6siEpQxV4baTXCzutqJV0wnbkXCC6QxJIHlP1F+o0="
+        "integrity": "sha256-eIljuiBsUiHQt7lDcRGpVbwtHpRA/pCq3PPCS2R6/50="
       }
     },
     {
@@ -3839,7 +3839,7 @@
         "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.188.0",
-        "integrity": "sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8="
+        "integrity": "sha256-p4WOGB2yPNe8NPgZYCRvdbvpQIL66w+RtwbUkVSPeXI="
       }
     },
     {
@@ -21512,7 +21512,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.198.1",
-        "integrity": "sha256-/Zn/XfxIHVZNYAs3/KzolVvv4rX1C2asuAqfBdmAHwU="
+        "integrity": "sha256-QQdhGvUMF4nm0klCTAPr7oKv9m3DOGMJ45g1WIgC/ZQ="
       }
     },
     {
@@ -22507,7 +22507,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-o2CaLBxEJCUy8A/6E1S2y9ce0mcn0e6kFhjvClv/zXU="
+        "integrity": "sha256-C3tipOZ84qiKUUOXF7Fpxbhs9Hfb3eJhjRVqIw31ds8="
       }
     },
     {
@@ -23070,7 +23070,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.198.1",
-        "integrity": "sha256-CO/7yWrairnzhi9ZW34F0GMpY91kz774Ge9g99gML8o="
+        "integrity": "sha256-pT7USZT/BeL4uCjiONmzta4yQcV3Rd3AguJgB7Ebam8="
       }
     },
     {
@@ -23194,7 +23194,7 @@
         "whenToUse": "Choosing the model and effort for a chat, in its composer's open row, after + (ComposerActionsStart).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.196.0",
-        "integrity": "sha256-H7KoJGt7lgr5g3u3NsauZEH9qJ7oJVrgw/0Kc+p8GDg="
+        "integrity": "sha256-LVJk4SjFaFvrgndj+4YBCUdQTkMRjN6JHk3/APE6oyc="
       }
     },
     {

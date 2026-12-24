@@ -232,6 +232,7 @@ test("an attached file says its name and a picture stays a tile", async () => {
     mediaType:
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     providerMetadata: { vegastack: { filename: "Halo Pune lobby BOQ.xlsx" } },
+    size: "1.2 MB",
   };
   const screen = await render(
     <ThreadMessage
@@ -248,7 +249,7 @@ test("an attached file says its name and a picture stays a tile", async () => {
   });
   await expect
     .element(file)
-    .toHaveTextContent("Halo Pune lobby BOQ.xlsxSpreadsheet");
+    .toHaveTextContent("Halo Pune lobby BOQ.xlsxSpreadsheet, 1.2 MB");
   await userEvent.click(file);
   expect(open).toHaveBeenCalledWith(sheet);
   const picture = screen.getByRole("button", { name: "Open plan.png" });

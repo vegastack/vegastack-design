@@ -330,7 +330,7 @@ export function composer(): ReactNode {
         onTakeBack={(id) => {
           const back = steers.find((steer) => steer.id === id);
           setSteers((all) => all.filter((steer) => steer.id !== id));
-          if (back) handle.current?.setValue(back.text);
+          if (back) handle.current?.prepend(back.text);
         }}
         onSubmit={(text) => {
           if (state === "running")
@@ -612,6 +612,7 @@ export function composerSent(): ReactNode {
             ? "video/quicktime"
             : file.mediaType,
           filename: file.name,
+          size: file.size,
         }))}
         onOpenFile={() => {}}
       />
@@ -639,7 +640,7 @@ export function composerRunning(): ReactNode {
         onTakeBack={(id) => {
           const back = steers.find((steer) => steer.id === id);
           setSteers((all) => all.filter((steer) => steer.id !== id));
-          if (back) box.current?.setValue(back.text);
+          if (back) box.current?.prepend(back.text);
         }}
       />
     );

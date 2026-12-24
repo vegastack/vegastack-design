@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.198.1 sha256-/Zn/XfxIHVZNYAs3/KzolVvv4rX1C2asuAqfBdmAHwU=
+// @vegastack text-edit@0.198.1 sha256-QQdhGvUMF4nm0klCTAPr7oKv9m3DOGMJ45g1WIgC/ZQ=
 
 "use client";
 
@@ -15293,6 +15293,28 @@ export function TextEditEditor({
     };
   }, [editor, serialize, leave, panel]);
 
+  // Until someone has been in the text its caret stands at the start, where nobody put it: what a
+  // host puts in at the caret goes to the end.
+  const entered = React.useRef(false);
+  React.useEffect(() => {
+    if (!editor) return;
+    entered.current = editor.isFocused;
+    const enter = () => {
+      entered.current = true;
+    };
+    editor.on("focus", enter);
+    editor.on("blur", enter);
+    return () => {
+      editor.off("focus", enter);
+      editor.off("blur", enter);
+    };
+  }, [editor]);
+  const toCaret = (ed: Editor) => {
+    if (entered.current || ed.isFocused) return;
+    const { doc, tr } = ed.state;
+    ed.view.dispatch(tr.setSelection(Selection.atEnd(doc)));
+  };
+
   // Outline: every heading's id, level and text — after load, then when idle after a change (300ms).
   React.useEffect(() => {
     if (!editor || !onOutlineChange) return;
@@ -15623,12 +15645,14 @@ export function TextEditEditor({
       uploadFiles: (files: readonly File[]) => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;
+        toCaret(ed);
         uploadFiles(files, ed.state.selection.from);
       },
       pickFiles: () => pickRef.current?.(),
       openMentionMenu: () => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;
+        toCaret(ed);
         const { $from } = ed.state.selection;
         const before = $from.parent.textBetween(
           Math.max(0, $from.parentOffset - 1),
@@ -15655,6 +15679,7 @@ export function TextEditEditor({
       insertMention: (mention: MentionOption) => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;
+        toCaret(ed);
         const { $from, from } = ed.state.selection;
         const before = $from.parent.textBetween(
           Math.max(0, $from.parentOffset - 1),

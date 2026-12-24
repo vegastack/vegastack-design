@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-o2CaLBxEJCUy8A/6E1S2y9ce0mcn0e6kFhjvClv/zXU=
+// @vegastack thread-message@0.196.0 sha256-C3tipOZ84qiKUUOXF7Fpxbhs9Hfb3eJhjRVqIw31ds8=
 
 "use client";
 
@@ -104,6 +104,8 @@ export interface ThreadMessageFile {
   url: string;
   mediaType: string;
   filename?: string;
+  /** Its size, after its type on the card: "4.2 MB". @default undefined */
+  size?: string;
   /** A thread keeps a file's name here when the part has no `filename` (a streamed `file` chunk carries none). */
   providerMetadata?: { vegastack?: { filename?: string } };
 }
@@ -473,7 +475,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. More than six stand as one pile that opens to their names. @default undefined */
+  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph, name, type and `size`. More than six stand as one pile that opens to their names. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -694,6 +696,7 @@ function ThreadMessage({
                   <FileLine
                     contentType={file.mediaType}
                     name={name ?? "File"}
+                    size={file.size}
                   />
                 )}
               </Button>

@@ -246,7 +246,7 @@ Sent, the same cards sit above the bubble on its side ([`ThreadMessage`](/docs/c
 
 While `running` the person can keep typing. With `queues`, Enter sends it and the host gives it back
 in `steers` until the agent reads it: a strip behind the top of the card, "Next" and the words, with
-one icon to take it back (`onTakeBack`: put the words in the box with `setValue`). Several stack, the
+one icon to take it back (`onTakeBack`: put the words ahead of what is in the box with the handle's `prepend`). Several stack, the
 first on top. With text in the box Send stands beside Stop, for a phone with no Enter.
 
 <ComponentPreview
@@ -338,7 +338,8 @@ At 320px +, the mic and Send keep their size and the model's name shortens. Ever
 ### Filling it from outside
 
 `handleRef` gives `setValue`, for a starter prompt that fills the box without sending, `focus`,
-`uploadFiles` and `openMentionMenu`. `setValue(draft, { focus: false })`
+`prepend`, `uploadFiles` and `openMentionMenu`. `prepend` puts words ahead of what is in the box, a
+blank line between, so a message taken back never costs what is half typed. `setValue(draft, { focus: false })`
 applies a draft that arrived after the box mounted and leaves the focus where it is, in the box too.
 Called from a menu's item, `setValue` and `focus` keep the caret in the box as the menu closes. A new
 text also drops a Send that still waits for the mic. The new text and the caret at its end are there when

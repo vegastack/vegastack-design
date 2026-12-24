@@ -318,6 +318,33 @@ test("text typed while a comment posts is never dropped, and a failed post gives
   );
 });
 
+test("a reply typed into while it posts keeps the box still too", async () => {
+  const post = deferred();
+  const onReply = vi.fn(() => post.promise);
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <CommentThread
+      thread={{ id: "t1", root: rootComment, replies: [] }}
+      onReply={onReply}
+      composer={{
+        defaultValue: "Agreed",
+        onValueChange,
+        onImageUpload: () => new Promise(() => {}),
+      }}
+    />,
+  );
+  await screen.getByRole("button", { name: "Send reply" }).click();
+  await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Agreed"));
+  await vi.waitFor(() =>
+    expect(surfaceOf(screen).getAttribute("contenteditable")).toBe("false"),
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Attach files" }))
+    .toBeDisabled();
+  post.resolve();
+  await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(""));
+});
+
 test("Send and Cmd/Ctrl+Enter wait for an upload into the text, for a comment and a reply", async () => {
   for (const kind of ["comment", "reply"] as const) {
     const upload = deferred<{ src: string }>();
@@ -2164,4 +2191,58 @@ test("Shift+Tab from the first reply is the line", async () => {
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   expect(foldLine()).not.toBeNull();
   expect(document.activeElement).toBe(foldLine());
+});
+
+test("a file still uploading holds Send in the comment box and in a reply; one that failed doesn't", async () => {
+  const onSubmit = vi.fn();
+  const onReply = vi.fn();
+  const files = (more: { progress?: number; error?: string }) => [
+    { id: "a", name: "a.pdf", mediaType: "application/pdf", ...more },
+  ];
+  const boxes = (more: { progress?: number; error?: string }) => (
+    <>
+      <CommentComposer
+        defaultValue="See the file"
+        files={files(more)}
+        onSubmit={onSubmit}
+      />
+      <CommentThread
+        thread={{ id: "t1", root: rootComment, replies: [] }}
+        onReply={onReply}
+        composer={{ defaultValue: "Agreed", files: files(more) }}
+      />
+    </>
+  );
+  const screen = await render(boxes({ progress: 0.4 }));
+  const send = screen.getByRole("button", { name: "Send comment" });
+  const reply = screen.getByRole("button", { name: "Send reply" });
+  await expect.element(send).toBeDisabled();
+  await expect.element(reply).toBeDisabled();
+  await userEvent.click(screen.getByRole("textbox", { name: "Comment" }));
+  await userEvent.keyboard("{Meta>}{Enter}{/Meta}{Control>}{Enter}{/Control}");
+  expect(onSubmit).not.toHaveBeenCalled();
+  await screen.rerender(boxes({ error: "Too big" }));
+  await expect.element(send).toBeEnabled();
+  await expect.element(reply).toBeEnabled();
+});
+
+test("Cancel from the keyboard leaves the caret in the resting line; the next key opens it", async () => {
+  const screen = await render(
+    <CommentComposer onSubmit={() => {}} onCancel={() => {}} />,
+  );
+  const card = screen.container.querySelector("[data-slot=composer-box]")!;
+  const box = screen.getByRole("textbox", { name: "Comment" });
+  await box.click();
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
+  await userEvent.keyboard("Looks right");
+  (
+    screen.getByRole("button", { name: "Cancel" }).element() as HTMLElement
+  ).focus();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(true));
+  expect(document.activeElement).toBe(box.element());
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
 });

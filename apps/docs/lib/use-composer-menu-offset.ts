@@ -1,8 +1,11 @@
-// @vegastack composer-surface@0.188.0 sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8=
+// @vegastack composer-surface@0.188.0 sha256-p4WOGB2yPNe8NPgZYCRvdbvpQIL66w+RtwbUkVSPeXI=
 
 "use client";
 
 import * as React from "react";
+
+/** The composer round a control is turned off, and the control with it (`ModelEffortMenu`). */
+export const ComposerDisabledContext = React.createContext(false);
 
 /** Where a menu stands from its trigger: `DropdownMenuContent`'s `sideOffset` and `alignOffset`. */
 export interface ComposerMenuOffset {
