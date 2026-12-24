@@ -335,3 +335,36 @@ test("with useStickToBottom, Jump to latest shows away from the end, goes there,
   await expect.poll(left, { timeout: 3000 }).toBeLessThanOrEqual(1);
   await expect.poll(() => jump.dataset.active).toBe("false");
 });
+
+test("a slow finger dragging up through the last pixels is never pulled back while words arrive", async () => {
+  const controls: { current: Controls | null } = { current: null };
+  const screen = await render(<PageThread controls={controls} />);
+  const pageEl = screen.container.querySelector<HTMLElement>(
+    '[data-testid="page"]',
+  )!;
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+  await wait(100);
+  const touch = (type: string, clientY: number) =>
+    pageEl.dispatchEvent(
+      new TouchEvent(type, {
+        bubbles: true,
+        touches: [
+          new Touch({ identifier: 1, target: pageEl, clientX: 40, clientY }),
+        ],
+      }),
+    );
+  const from = pageEl.scrollTop;
+  touch("touchstart", 100);
+  for (let moved = 1; moved <= 12; moved++) {
+    touch("touchmove", 100 + moved);
+    pageEl.scrollTop = from - moved;
+    controls.current!.stream("token token token token ");
+    await wait(40);
+    expect(pageEl.scrollTop).toBe(from - moved);
+  }
+  // Back down to the end, by hand: it follows again.
+  pageEl.scrollTop = pageEl.scrollHeight;
+  await wait(60);
+  await streamFor(controls.current!, 10);
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+});
