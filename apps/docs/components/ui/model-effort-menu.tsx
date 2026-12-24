@@ -1,36 +1,34 @@
-// @vegastack model-effort-menu@0.196.0 sha256-SVPNjeZ8vZHxSVg3nDTA496UHPQKKrPihT9t5TJTEwQ=
+// @vegastack model-effort-menu@0.196.0 sha256-H7KoJGt7lgr5g3u3NsauZEH9qJ7oJVrgw/0Kc+p8GDg=
 
 "use client";
 
 import * as React from "react";
-import { ChevronDown, TriangleAlert } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import { useComposerMenuOffset } from "@/lib/use-composer-menu-offset";
+import { brandSource, type Brand } from "@/components/ui/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Logo } from "@/components/ui/logo";
 
 /* ------------------------------------------------------------------------------------------------
- * ModelEffortMenu — the model and its effort, as quiet text in a chat composer's actions row ("Sonnet 5.5
- * Medium ▾"), opening one compact `DropdownMenu`: the models with a primary ✓ and a number shortcut sharing
- * the right slot, then "Effort  Medium ›" (only the levels the chosen model supports, Recommended on
- * its default, a usage warning on Max), then "More models ›" with the ones this person can't use,
- * muted, "Off · ask an admin". No detail pane: a model's purpose is a tooltip.
+ * ModelEffortMenu — the model and its effort in a composer's open row ("Sonnet 5.6 Med ▾", with the
+ * provider's logo), opening one menu over the card: the models, each with its logo, a line and the
+ * Default tag; More models, by provider; and the effort in one row, only the levels the chosen model
+ * has. It draws what it is given: a model someone can't use is left out, not greyed.
  * ----------------------------------------------------------------------------------------------*/
 
 /** How hard the model thinks: higher thinks longer and uses more of the limit. */
@@ -40,67 +38,55 @@ export type EffortLevel = "low" | "medium" | "high" | "max";
 export interface ModelOption {
   /** The model's id, passed to `onModel`. */
   id: string;
-  /** Its name: "Sonnet 5.5". */
-  label: string;
-  /** A one-line purpose, as a tooltip on hover: "Everyday work". @default undefined */
-  description?: string;
-  /** This person may pick it here. Only `moreModels` may hold unavailable ones, listed muted. */
-  available: boolean;
-  /** Why it's unavailable. @default "Off · ask an admin" */
-  offReason?: string;
+  /** Its name: "Sonnet 5.6". */
+  name: string;
+  /** What it is good for, under the name: "Balanced. Everyday work and writing". @default undefined */
+  line?: string;
+  /** Who makes it: the logo, and the heading under More models. */
+  provider: Brand;
+  /** The model a new chat starts on: a Default tag. @default false */
+  isDefault?: boolean;
 }
 
 /** The menu's words. */
 export interface ModelEffortMenuLabels {
-  /** The Effort row. @default "Effort" */
-  effort?: string;
-  /** The line at the top of the Effort submenu. @default "Higher effort thinks longer and uses more of your limit. For this chat." */
-  effortNote?: string;
-  /** Each level's name. @default Low, Medium, High, Max */
-  levels?: Partial<Record<EffortLevel, string>>;
-  /** The pill on the model's default level. @default "Recommended" */
-  recommended?: string;
+  /** The tag on the default model. @default "Default" */
+  isDefault?: string;
   /** The More models row. @default "More models" */
   moreModels?: string;
-  /** An unavailable model's line. @default "Off · ask an admin" */
-  off?: string;
+  /** Before the effort levels. @default "Effort" */
+  effort?: string;
+  /** Each level's name. @default Low, Med, High, Max */
+  levels?: Partial<Record<EffortLevel, string>>;
   /** The trigger's accessible name. @default (model, effort) => `Model: ${model}${effort ? `, effort ${effort}` : ""}` */
   trigger?: (model: string, effort: string | undefined) => string;
 }
 
 /** Props accepted by `ModelEffortMenu`. */
 export interface ModelEffortMenuProps {
-  /** The models listed first, each with a number shortcut (1–9). */
+  /** The models listed first. */
   models: readonly ModelOption[];
-  /** The rest, under More models; unavailable ones are muted. @default [] */
+  /** The rest, under More models, grouped by provider in the order given. @default [] */
   moreModels?: readonly ModelOption[];
   /** The chat's model. */
   modelId: string;
   /** A model was picked. @default undefined */
   onModel?: (id: string) => void;
-  /** The levels the chosen model supports, lowest first; none hides the Effort row. @default [] */
+  /** The levels the chosen model has, lowest first; none, no effort row. @default [] */
   efforts?: readonly EffortLevel[];
-  /** The model's default level, marked Recommended. @default undefined */
-  recommended?: EffortLevel;
-  /** The chat's level. @default recommended */
+  /** The chat's level. @default undefined */
   effort?: EffortLevel;
-  /** A level was picked. @default undefined */
+  /** A level was picked; the menu stays open. @default undefined */
   onEffort?: (effort: EffortLevel) => void;
-  /**
-   * Beside Max, in the warning ink: "about 3× usage" once measured, else "uses more of your limit".
-   * @default "uses more of your limit"
-   */
-  maxWarning?: string;
+  /** Under the levels while Max is chosen. @default undefined */
+  maxNote?: React.ReactNode;
   /**
    * The keys work while the page has focus: ⌘⇧I (Ctrl+Shift+I) opens the menu, ⌘⇧E (Ctrl+Shift+E)
-   * opens it at Effort. Turn on for the one composer on screen. @default false
+   * opens it with focus on the effort. Turn on for the one composer on screen. @default false
    */
   shortcuts?: boolean;
-  /**
-   * The person can't choose here: the same words as plain text, with this reason as a tooltip
-   * ("Set on the agent"). @default undefined
-   */
-  readOnly?: string;
+  /** The person can't choose here: the same words as plain text. @default false */
+  readOnly?: boolean;
   /** Controlled open state. @default undefined */
   open?: boolean;
   /** Called when the menu opens or closes. @default undefined */
@@ -113,13 +99,16 @@ export interface ModelEffortMenuProps {
 
 const LEVELS: Record<EffortLevel, string> = {
   low: "Low",
-  medium: "Medium",
+  medium: "Med",
   high: "High",
   max: "Max",
 };
 
 const TRIGGER =
-  "h-8 min-w-0 shrink gap-1 px-3 text-xs font-normal text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3";
+  "h-9 min-w-0 shrink gap-1.5 px-2.5 text-small font-normal text-muted-foreground";
+
+/** The provider's own name: "Anthropic". */
+const providerName = (provider: Brand) => brandSource(provider, 16).name;
 
 /** Is this a Mac (⌘) or everything else (Ctrl)? */
 const isMac = () =>
@@ -127,25 +116,27 @@ const isMac = () =>
   /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /**
- * `ModelEffortMenu` — the model and effort as quiet text ("Sonnet 5.5 Medium ▾") that opens one
- * compact menu: models with number shortcuts, an Effort submenu with only the chosen model's levels,
- * and More models. With `readOnly`, the same words without a menu.
+ * `ModelEffortMenu` — the model and effort in the composer's open row, after +, opening one menu:
+ * the models with their provider's logo, More models by provider, and the effort in one row. With
+ * `readOnly`, the same words without a menu.
  *
  * @example
- * <ModelEffortMenu
- *   models={[
- *     { id: "sonnet", label: "Sonnet 5.5", description: "Everyday work", available: true },
- *     { id: "opus", label: "Opus 5.5", description: "Hard problems", available: true },
- *   ]}
- *   moreModels={[{ id: "gpt", label: "GPT-6", available: false }]}
- *   modelId="sonnet"
- *   onModel={setModel}
- *   efforts={["low", "medium", "high", "max"]}
- *   recommended="medium"
- *   effort={effort}
- *   onEffort={setEffort}
- *   shortcuts
- * />
+ * <ComposerActionsStart>
+ *   <ComposerAddButton menu={add} />
+ *   <ModelEffortMenu
+ *     models={[
+ *       { id: "sonnet", name: "Sonnet 5.6", line: "Balanced. Everyday work and writing", provider: "anthropic", isDefault: true },
+ *       { id: "opus", name: "Opus 5.6", line: "Most capable. The hardest problems", provider: "anthropic" },
+ *     ]}
+ *     moreModels={[{ id: "sol", name: "GPT-6.2 Sol", line: "Balanced", provider: "openai" }]}
+ *     modelId={model}
+ *     onModel={setModel}
+ *     efforts={["low", "medium", "high", "max"]}
+ *     effort={effort}
+ *     onEffort={setEffort}
+ *     maxNote="Max thinks longest and uses more of your limit."
+ *   />
+ * </ComposerActionsStart>
  */
 export function ModelEffortMenu({
   models,
@@ -153,12 +144,11 @@ export function ModelEffortMenu({
   modelId,
   onModel,
   efforts = [],
-  recommended,
   effort: effortProp,
   onEffort,
-  maxWarning,
+  maxNote,
   shortcuts = false,
-  readOnly,
+  readOnly = false,
   open: openProp,
   onOpenChange,
   labels,
@@ -173,39 +163,64 @@ export function ModelEffortMenu({
     },
     [openProp, onOpenChange],
   );
-  const [effortOpen, setEffortOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const levels = React.useRef<HTMLDivElement>(null);
+  const toEffort = React.useRef(false);
+  const offset = useComposerMenuOffset(open, trigger);
 
   const model =
     models.find((m) => m.id === modelId) ??
     moreModels.find((m) => m.id === modelId);
   const effort =
-    effortProp && efforts.includes(effortProp) ? effortProp : recommended;
+    effortProp && efforts.includes(effortProp) ? effortProp : undefined;
   const levelName = (level: EffortLevel) =>
     labels?.levels?.[level] ?? LEVELS[level];
-  const modelName = model?.label ?? modelId;
-  const effortName =
-    efforts.length > 0 && effort ? levelName(effort) : undefined;
+  const modelName = model?.name ?? modelId;
+  const effortName = effort ? levelName(effort) : undefined;
   const name =
     labels?.trigger?.(modelName, effortName) ??
     `Model: ${modelName}${effortName ? `, effort ${effortName}` : ""}`;
 
   const words = (
     <>
+      {model ? (
+        <Logo
+          provider={model.provider}
+          name={providerName(model.provider)}
+          size={16}
+          aria-hidden
+        />
+      ) : null}
       <span
         data-slot="model-effort-menu-model"
-        className="min-w-0 truncate text-foreground"
+        className="min-w-0 truncate font-medium text-foreground"
       >
         {modelName}
       </span>
       {effortName ? (
-        <span data-slot="model-effort-menu-effort" className="shrink-0">
+        <span
+          data-slot="model-effort-menu-effort"
+          className={cn(
+            "shrink-0",
+            effort === "max" && "font-medium text-tag-purple-text",
+          )}
+        >
           {effortName}
         </span>
       ) : null}
     </>
   );
 
-  // ⌘⇧I opens the menu; ⌘⇧E opens it at Effort and puts focus on the chat's level.
+  const focusLevel = () => {
+    const row = levels.current;
+    (
+      row?.querySelector<HTMLElement>("[data-checked]") ??
+      row?.querySelector<HTMLElement>("[role=menuitemradio]")
+    )?.focus();
+  };
+
+  // ⌘⇧I opens the menu; ⌘⇧E opens it with focus on the chat's level.
+  const hasEffort = efforts.length > 0;
   React.useEffect(() => {
     if (!shortcuts || readOnly) return;
     const onKey = (event: KeyboardEvent) => {
@@ -214,79 +229,48 @@ export function ModelEffortMenu({
       const key = event.key.toLowerCase();
       if (key === "i") {
         event.preventDefault();
-        setEffortOpen(false);
         setOpen(!open);
-      } else if (key === "e" && efforts.length > 0) {
+      } else if (key === "e" && hasEffort) {
         event.preventDefault();
-        setOpen(true);
-        setEffortOpen(true);
+        if (open) focusLevel();
+        else {
+          toEffort.current = true;
+          setOpen(true);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shortcuts, readOnly, open, setOpen, efforts.length]);
-
-  // Opened at Effort by its key: focus lands on the chat's level, so numbers and arrows work there.
+  }, [shortcuts, readOnly, open, setOpen, hasEffort]);
   React.useEffect(() => {
-    if (!open || !effortOpen) return;
-    const frame = requestAnimationFrame(() => {
-      // Effort is the only submenu open at this point.
-      const sub = document.querySelector<HTMLElement>(
-        "[data-slot=dropdown-menu-sub-content]",
-      );
-      const target =
-        sub?.querySelector<HTMLElement>(
-          "[data-slot=dropdown-menu-radio-item][data-checked]",
-        ) ??
-        sub?.querySelector<HTMLElement>("[data-slot=dropdown-menu-radio-item]");
-      target?.focus();
-    });
+    if (!open || !toEffort.current) return;
+    toEffort.current = false;
+    const frame = requestAnimationFrame(focusLevel);
     return () => cancelAnimationFrame(frame);
-  }, [open, effortOpen]);
+  }, [open]);
 
   if (readOnly) {
     return (
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <span
-              tabIndex={0}
-              aria-label={name}
-              data-slot="model-effort-menu"
-              data-readonly=""
-              className={cn(
-                "inline-flex h-8 min-w-0 items-center gap-1 rounded-control px-3 text-xs text-muted-foreground",
-                className,
-              )}
-            />
-          }
-        >
-          {words}
-        </TooltipTrigger>
-        <TooltipContent>{readOnly}</TooltipContent>
-      </Tooltip>
+      <span
+        data-slot="model-effort-menu"
+        data-readonly=""
+        className={cn("inline-flex items-center", TRIGGER, className)}
+      >
+        {words}
+      </span>
     );
   }
 
   const pick = (id: string) => onModel?.(id);
-  const off = labels?.off ?? "Off · ask an admin";
-  const chosenMore = moreModels.find((m) => m.id === modelId);
-  const keys = isMac() ? "⌘⇧I" : "Ctrl+Shift+I";
 
   return (
-    <DropdownMenu
-      density="compact"
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setEffortOpen(false);
-        setOpen(next);
-      }}
-    >
+    <DropdownMenu density="compact" open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
+        ref={trigger}
         render={
           <Button
             variant="ghost"
-            size="sm"
+            shape="pill"
             aria-label={name}
             aria-keyshortcuts={
               shortcuts
@@ -295,107 +279,95 @@ export function ModelEffortMenu({
                   : "Control+Shift+I"
                 : undefined
             }
-            title={shortcuts ? keys : undefined}
             data-slot="model-effort-menu"
             className={cn(TRIGGER, className)}
           />
         }
       >
         {words}
-        <ChevronDown aria-hidden className="shrink-0" />
+        <ChevronDown aria-hidden className="size-3.5 shrink-0" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" className="min-w-48">
+      <DropdownMenuContent
+        side="top"
+        align="start"
+        sideOffset={offset.side}
+        className="w-78"
+      >
         <DropdownMenuRadioGroup value={modelId} onValueChange={pick}>
-          {models.map((option, index) => (
+          {models.map((option) => (
             <ModelRow
               key={option.id}
               option={option}
-              shortcut={
-                index < 9 && option.id !== modelId
-                  ? String(index + 1)
-                  : undefined
-              }
-              keys={index < 9 ? String(index + 1) : undefined}
+              defaultTag={labels?.isDefault}
             />
           ))}
         </DropdownMenuRadioGroup>
-        {efforts.length > 0 ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuSub open={effortOpen} onOpenChange={setEffortOpen}>
-              <DropdownMenuSubTrigger>
-                <span className="min-w-0 flex-1 truncate">
-                  {labels?.effort ?? "Effort"}
-                </span>
-                {effortName ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {effortName}
-                  </span>
-                ) : null}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="min-w-56">
-                <p
-                  data-slot="model-effort-menu-note"
-                  className="max-w-64 px-2 pt-1 pb-1.5 text-xs text-muted-foreground"
-                >
-                  {labels?.effortNote ??
-                    "Higher effort thinks longer and uses more of your limit. For this chat."}
-                </p>
-                <DropdownMenuRadioGroup
-                  value={effort ?? null}
-                  onValueChange={(level: EffortLevel) => onEffort?.(level)}
-                >
-                  {efforts.map((level) => (
-                    <DropdownMenuRadioItem key={level} value={level}>
-                      <span className="inline-flex min-w-0 items-center gap-2">
-                        <span>{levelName(level)}</span>
-                        {level === recommended ? (
-                          <span
-                            data-slot="model-effort-menu-recommended"
-                            className="rounded-chip border border-border px-1.5 text-xs leading-4 text-muted-foreground"
-                          >
-                            {labels?.recommended ?? "Recommended"}
-                          </span>
-                        ) : null}
-                        {level === "max" ? (
-                          <span
-                            data-slot="model-effort-menu-warning"
-                            className="inline-flex items-center gap-1 text-xs text-warning-text"
-                          >
-                            <TriangleAlert aria-hidden className="size-3" />
-                            {maxWarning ?? "uses more of your limit"}
-                          </span>
-                        ) : null}
-                      </span>
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          </>
-        ) : null}
         {moreModels.length > 0 ? (
+          <MoreModels
+            models={moreModels}
+            modelId={modelId}
+            onPick={pick}
+            label={labels?.moreModels ?? "More models"}
+            defaultTag={labels?.isDefault}
+          />
+        ) : null}
+        {hasEffort ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <span className="min-w-0 flex-1 truncate">
-                  {labels?.moreModels ?? "More models"}
-                </span>
-                {chosenMore ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {chosenMore.label}
-                  </span>
-                ) : null}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="min-w-56">
-                <DropdownMenuRadioGroup value={modelId} onValueChange={pick}>
-                  {moreModels.map((option) => (
-                    <ModelRow key={option.id} option={option} off={off} />
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+            <div className="flex items-center gap-3 px-2 py-1">
+              <span aria-hidden className="shrink-0 text-small">
+                {labels?.effort ?? "Effort"}
+              </span>
+              <DropdownMenuRadioGroup
+                ref={levels}
+                aria-label={labels?.effort ?? "Effort"}
+                value={effort ?? null}
+                onValueChange={(level: EffortLevel) => onEffort?.(level)}
+                // The levels stand side by side, so ← and → step between them too.
+                onKeyDown={(event) => {
+                  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+                  if (!step) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const items = [
+                    ...event.currentTarget.querySelectorAll<HTMLElement>(
+                      "[role=menuitemradio]",
+                    ),
+                  ];
+                  const rtl =
+                    getComputedStyle(event.currentTarget).direction === "rtl";
+                  const at = items.indexOf(
+                    document.activeElement as HTMLElement,
+                  );
+                  items[at + (rtl ? -step : step)]?.focus();
+                }}
+                className="ms-auto flex min-w-0 rounded-capsule bg-state-selected p-0.75"
+              >
+                {efforts.map((level) => (
+                  <DropdownMenuRadioItem
+                    key={level}
+                    value={level}
+                    closeOnClick={false}
+                    className={cn(
+                      "min-h-7 justify-center rounded-capsule ps-3 pe-3 text-small data-checked:bg-background data-checked:font-medium data-checked:shadow-xs pointer-coarse:ps-3 pointer-coarse:pe-3 dark:data-checked:bg-state-selected *:data-[slot=dropdown-menu-radio-item-indicator]:hidden",
+                      level === "max"
+                        ? "text-tag-purple-text focus:text-tag-purple-text"
+                        : "not-data-checked:text-muted-foreground",
+                    )}
+                  >
+                    {levelName(level)}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </div>
+            {maxNote && effort === "max" ? (
+              <p
+                data-slot="model-effort-menu-note"
+                className="px-2 pt-0.5 pb-1.5 text-xs text-tag-purple-text"
+              >
+                {maxNote}
+              </p>
+            ) : null}
           </>
         ) : null}
       </DropdownMenuContent>
@@ -403,61 +375,104 @@ export function ModelEffortMenu({
   );
 }
 
-/**
- * One model row: its name, the ✓ when chosen (the radio's check), the number key on the others,
- * and an unavailable model muted and disabled with its reason as the hint. A model's purpose is a
- * tooltip beside the row, never a pane.
- */
+/** More models: a row under the first ones, its list beside the menu with their feet level. */
+function MoreModels({
+  models,
+  modelId,
+  onPick,
+  label,
+  defaultTag,
+}: {
+  models: readonly ModelOption[];
+  modelId: string;
+  onPick: (id: string) => void;
+  label: string;
+  defaultTag: string | undefined;
+}) {
+  const row = React.useRef<HTMLDivElement>(null);
+  const [drop, setDrop] = React.useState(0);
+  const providers = [...new Set(models.map((m) => m.provider))];
+  return (
+    <DropdownMenuSub
+      onOpenChange={(open) => {
+        const menu = row.current?.closest("[data-slot=dropdown-menu-content]");
+        if (!open || !row.current || !menu) return;
+        setDrop(
+          Math.round(
+            menu.getBoundingClientRect().bottom -
+              row.current.getBoundingClientRect().bottom,
+          ),
+        );
+      }}
+    >
+      {/* Under the names, past the logos. */}
+      <DropdownMenuSubTrigger ref={row} className="min-h-9 ps-10.5">
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent
+        align="end"
+        alignOffset={-drop}
+        sideOffset={12}
+        className="w-62"
+      >
+        <DropdownMenuRadioGroup value={modelId} onValueChange={onPick}>
+          {providers.map((provider) => (
+            <DropdownMenuGroup key={provider}>
+              <DropdownMenuLabel>{providerName(provider)}</DropdownMenuLabel>
+              {models
+                .filter((option) => option.provider === provider)
+                .map((option) => (
+                  <ModelRow
+                    key={option.id}
+                    option={option}
+                    defaultTag={defaultTag}
+                  />
+                ))}
+            </DropdownMenuGroup>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+/** One model: its provider's logo, its name (and Default), its line, and ✓ when it is the chat's. */
 function ModelRow({
   option,
-  shortcut,
-  keys,
-  off,
+  defaultTag = "Default",
 }: {
   option: ModelOption;
-  /** The number drawn at the end (not on the chosen row: the ✓ takes the slot). */
-  shortcut?: string;
-  /** The key that picks the row, chosen or not. */
-  keys?: string;
-  /** An unavailable model's default reason. */
-  off?: string;
+  defaultTag?: string;
 }) {
-  const unavailable = !option.available;
-  const row = (
+  return (
     <DropdownMenuRadioItem
       value={option.id}
-      disabled={unavailable}
-      aria-keyshortcuts={keys}
-      aria-description={option.description}
+      className="min-h-10.5 gap-2.5 *:data-[slot=dropdown-menu-radio-item-indicator]:inset-y-0"
     >
-      <span
-        className={cn(
-          "flex min-w-0 flex-1 flex-col",
-          unavailable && "text-muted-foreground",
-        )}
-      >
-        <span className="min-w-0 truncate">{option.label}</span>
-        {unavailable ? (
-          <span
-            data-slot="model-effort-menu-off"
-            className="line-clamp-2 max-w-64 min-w-0 text-xs text-pretty text-muted-foreground"
-          >
-            {option.offReason ?? off ?? "Off · ask an admin"}
+      <Logo
+        provider={option.provider}
+        name={providerName(option.provider)}
+        size={24}
+        aria-hidden
+      />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 truncate">{option.name}</span>
+          {option.isDefault ? (
+            <span
+              data-slot="model-effort-menu-default"
+              className="shrink-0 rounded-chip bg-state-selected px-1.5 text-xs leading-4.5 text-muted-foreground"
+            >
+              {defaultTag}
+            </span>
+          ) : null}
+        </span>
+        {option.line ? (
+          <span className="truncate text-xs text-muted-foreground">
+            {option.line}
           </span>
         ) : null}
       </span>
-      {shortcut ? (
-        <DropdownMenuShortcut aria-hidden>
-          <span className="w-3 text-center tabular-nums">{shortcut}</span>
-        </DropdownMenuShortcut>
-      ) : null}
     </DropdownMenuRadioItem>
-  );
-  if (!option.description) return row;
-  return (
-    <Tooltip>
-      <TooltipTrigger render={row} />
-      <TooltipContent side="left">{option.description}</TooltipContent>
-    </Tooltip>
   );
 }

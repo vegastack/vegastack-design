@@ -1,6 +1,6 @@
 ---
 title: Context Usage
-description: How full a chat's context window is, as a still ring and its share in the line under the composer, opening what fills it on hover, focus or click.
+description: How full a chat's context window is, as a still ring and its share in the composer's row, opening what fills it on hover, focus or click.
 audience: public
 registry: context-usage
 status: stable
@@ -38,7 +38,7 @@ import { ContextRing } from "@/components/ui/context-usage";
 ```
 
 `used` is what the last request carried and `window` the working window of the model the chat runs
-on, both in tokens. The ring sits in the composer's actions row, before the model
+on, both in tokens. The ring sits in the composer's actions row, before the mic
 (`ComposerActionsEnd`, see [`Composer`](/docs/components/composer)). It is still — it never spins — and shows nothing until the
 chat's first answer measures it. Hover or focus opens [`ContextUsage`](/docs/components/context-usage)
 after 150ms, so passing over it does nothing; a click toggles it. Tokens and shares only, never

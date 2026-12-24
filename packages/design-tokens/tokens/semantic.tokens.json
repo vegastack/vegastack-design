@@ -35,7 +35,7 @@
   "raised": {
     "$type": "color",
     "$value": "{color.white}",
-    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
   },
   "card": {
     "$type": "color",
@@ -129,7 +129,7 @@
       "components": [0.56, 0.095, 276],
       "alpha": 1
     },
-    "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot and the composer's focus glow. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+    "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
   },
   "presence-glow": {
     "$type": "color",
@@ -138,7 +138,7 @@
       "components": [0.62, 0.105, 276],
       "alpha": 0.16
     },
-    "$description": "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo — the presence hue at low alpha, with the grain. Never a fill a person reads text on."
+    "$description": "COL-32: the presence hue at low alpha, for the phone app (`presenceGlow`). The web draws no glow. Never a fill a person reads text on."
   },
   "unread": {
     "$type": "color",
@@ -2380,7 +2380,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.05
     },
-    "$description": "DS-2.4: the neutral file tile on thread surfaces (`FileTile mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink."
+    "$description": "DS-2.4: the phone app's neutral file tile (`DesignFileColors.mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink. The web draws a file in its type colour."
   },
   "file-mono-ink": {
     "$type": "color",

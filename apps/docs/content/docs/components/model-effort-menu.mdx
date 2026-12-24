@@ -1,6 +1,6 @@
 ---
 title: Model Effort Menu
-description: A chat's model and effort as quiet text opening one compact menu — models with numbers, an Effort submenu with the model's levels, More models.
+description: The model and effort in a composer's open row — each model with its provider's logo and a line, More models by provider, and the effort in one row.
 audience: public
 registry: model-effort-menu
 status: stable
@@ -21,42 +21,40 @@ import { ModelEffortMenu } from "@/components/ui/model-effort-menu";
 <ModelEffortMenu
   models={[
     {
-      id: "sonnet",
-      label: "Sonnet 5.5",
-      description: "Everyday work",
-      available: true,
-    },
-    {
-      id: "opus",
-      label: "Opus 5.5",
-      description: "Hard problems",
-      available: true,
-    },
-    {
       id: "haiku",
-      label: "Haiku 5.5",
-      description: "Quick answers",
-      available: true,
+      name: "Haiku 5.5",
+      line: "Fast. Quick answers and sorting",
+      provider: "anthropic",
+    },
+    {
+      id: "sonnet",
+      name: "Sonnet 5.6",
+      line: "Balanced. Everyday work and writing",
+      provider: "anthropic",
+      isDefault: true,
     },
   ]}
-  moreModels={[{ id: "gpt", label: "GPT-6", available: false }]}
+  moreModels={[
+    { id: "sol", name: "GPT-6.2 Sol", line: "Balanced", provider: "openai" },
+  ]}
   modelId={modelId}
   onModel={setModel}
   efforts={["low", "medium", "high", "max"]}
-  recommended="medium"
   effort={effort}
   onEffort={setEffort}
-  shortcuts
+  maxNote="Max thinks longest and uses more of your limit."
 />;
 ```
 
-The model and its effort, "Sonnet 5.5 Medium ▾", in the composer's actions row
-(`ComposerActionsEnd`, see [`Composer`](/docs/components/composer)), just before Send. It opens one compact [`DropdownMenu`](/docs/components/dropdown-menu) about 240px wide: the models,
-each a radio row with its ✓ when chosen or its number key otherwise and its purpose as a tooltip — never a detail
-pane; then **Effort Medium ›**, whose submenu opens with a one-line explainer and lists only the
-levels the chosen model supports (`efforts`), "Recommended" on its default and a usage warning, the
-only amber, on Max; then **More models ›**, where models this person can't use are muted with
-"Off · ask an admin". Effort lasts for the thread; a new thread starts from the agent's setting.
+It stands after + in the composer's open row (`ComposerActionsStart`, see
+[`Composer`](/docs/components/composer)): the provider's logo, the model and the effort. It opens one
+menu over the card: each model with its logo, a line on what it is good at and the **Default** tag;
+**More models**, in a list beside it under each provider's name; then the effort in one row, with only
+the levels the chosen model has. Max is purple, here and in the row, and `maxNote` stands under it.
+Picking a model closes the menu; picking a level keeps it open.
+
+The part adds no rule: a model someone can't use is left out by the host, never shown grey, and what
+isn't given isn't drawn.
 
 <ComponentPreview
   name="modelEffortMenu"
@@ -67,8 +65,7 @@ only amber, on Max; then **More models ›**, where models this person can't use
 
 ### Read only
 
-Where the person can't choose, `readOnly` shows the same words as plain text, with the reason as
-its tooltip.
+Where the person can't choose, `readOnly` shows the same words as plain text.
 
 <ComponentPreview
   name="modelEffortMenuReadOnly"
@@ -77,7 +74,7 @@ its tooltip.
 
 ### A model without effort levels
 
-With no `efforts`, the Effort row is gone and the trigger shows the model alone.
+With no `efforts`, the effort row is gone and the trigger shows the model alone.
 
 <ComponentPreview
   name="modelEffortMenuNoEffort"
@@ -98,17 +95,15 @@ With no `efforts`, the Effort row is gone and the trigger shows the model alone.
 
 ## Accessibility
 
-- The trigger is named "Model: Sonnet 5.5, effort Medium"; the menu has Base UI's roles and focus
-  management, and each number shortcut is declared with `aria-keyshortcuts`.
-- A model's purpose is its item's description, so a screen reader hears it without the tooltip.
+- The trigger is named "Model: Sonnet 5.6, effort Medium"; the models are one radio group and the
+  levels another, with Base UI's roles and focus management.
 
-| Key                                  | Action                               |
-| ------------------------------------ | ------------------------------------ |
-| <kbd>⌘</kbd><kbd>⇧</kbd><kbd>I</kbd> | Open the menu (with `shortcuts`)     |
-| <kbd>⌘</kbd><kbd>⇧</kbd><kbd>E</kbd> | Open it at Effort (with `shortcuts`) |
-| <kbd>1</kbd>–<kbd>9</kbd>            | Pick that model                      |
-| <kbd>→</kbd>                         | Open Effort or More models           |
-| <kbd>Escape</kbd>                    | Close                                |
+| Key                                  | Action                                     |
+| ------------------------------------ | ------------------------------------------ |
+| <kbd>⌘</kbd><kbd>⇧</kbd><kbd>I</kbd> | Open the menu (with `shortcuts`)           |
+| <kbd>⌘</kbd><kbd>⇧</kbd><kbd>E</kbd> | Open it at the effort (with `shortcuts`)   |
+| <kbd>←</kbd> <kbd>→</kbd>            | Move along the levels; → opens More models |
+| <kbd>Escape</kbd>                    | Close                                      |
 
 On Windows and Linux, Ctrl stands for ⌘.
 
@@ -117,6 +112,6 @@ On Windows and Linux, Ctrl stands for ⌘.
 ## Do / Don't
 
 <DoDont
-  do="List only the effort levels the chosen model accepts, and put models this person can't use under More models."
-  dont="Add a detail pane, or offer a level the provider will refuse."
+  do="List only the models this person can use and the levels the chosen model accepts."
+  dont="Add a detail pane, a greyed-out model, or a level the provider will refuse."
 />

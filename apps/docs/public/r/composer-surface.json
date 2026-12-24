@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "composer-surface",
   "title": "Composer Surface",
-  "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
+  "description": "The composer card's surface (a white card, a thin edge that darkens a little on hover and while its text has focus, a soft drop), the size of its resting line, and where a menu stands over it.",
   "dependencies": [
     "class-variance-authority@^0.7.1"
   ],
@@ -10,16 +10,22 @@
   "files": [
     {
       "path": "packages/ui/registry/lib/composer-surface.ts",
-      "content": "// @vegastack composer-surface@0.188.0 sha256-l5JuB+mhkCYgjFvIMTWIsTewEZJJv56MITmI9UXV19I=\n\nimport { cva } from \"class-variance-authority\";\n\n/* ---\nThe composer card's surface, on its own so a part that only borrows the look (`CommentComposer`)\ndoes not ship `Composer`. Its own registry lib, so `comments` depends on it and not on `composer`.\n--- */\n\n/**\n * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard\n * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which\n * steps up on hover and again while the text has focus; while anything in it has focus it\n * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.\n *\n * @example\n * <div className={composerSurfaceVariants()}>…</div>\n */\nexport const composerSurfaceVariants = cva(\n  \"border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus\",\n);\n",
+      "content": "// @vegastack composer-surface@0.188.0 sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8=\n\nimport { cva } from \"class-variance-authority\";\n\n/* ---\nThe composer card's surface and its resting line, on their own so a part can match the box without\nshipping `Composer`.\n--- */\n\n/**\n * The composer card's surface: the page's white, a thin `border` edge that steps up on hover and\n * again while the text has focus (FOC-14's text-entry cue), and one soft drop. Focus adds nothing\n * else: no tone, tint or glow. Every composer wears it, a comment's included.\n *\n * @example\n * <div className={composerSurfaceVariants()}>…</div>\n */\nexport const composerSurfaceVariants = cva(\n  \"border border-border bg-background shadow-composer transition-[border-color] duration-quick ease-standard hover:border-input-hover has-[[contenteditable=true]:focus]:border-input-focus dark:shadow-none\",\n);\n\n/**\n * The composer's resting line, for a plain field that stands in its place before the composer's\n * code is in: 50px tall, 6px in from the edge to its 36px round buttons, the card's own corner.\n * Wear it with `composerSurfaceVariants()`, so nothing moves as the real one arrives.\n *\n * @example\n * <div className={cn(composerSurfaceVariants(), composerRestClasses)}>\n *   <span className=\"size-9\" />\n *   <Input variant=\"ghost\" placeholder=\"Ask the Assistant\" />\n * </div>\n */\nexport const composerRestClasses =\n  \"flex h-12.5 min-w-0 items-center gap-1.5 rounded-overlay p-1.5\";\n",
       "type": "registry:lib",
       "target": "@lib/composer-surface.ts"
+    },
+    {
+      "path": "packages/ui/registry/lib/use-composer-menu-offset.ts",
+      "content": "// @vegastack composer-surface@0.188.0 sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8=\n\n\"use client\";\n\nimport * as React from \"react\";\n\n/** Where a menu stands from its trigger: `DropdownMenuContent`'s `sideOffset` and `alignOffset`. */\nexport interface ComposerMenuOffset {\n  /** `sideOffset` with `side=\"top\"`: 8px above the card's top edge, however tall the card is. */\n  side: number;\n  /** `alignOffset` with `align=\"start\"`: level with the card's own start edge. */\n  align: number;\n}\n\n/** The gap between the card and a menu over it. */\nconst MENU_GAP = 8;\n\n/**\n * `useComposerMenuOffset` — a menu opened from the actions row stands over the whole card, not over\n * its button. Measured from the card as it will be, so a menu that opens it is in place at once.\n * Outside a composer it is 8px above the trigger.\n *\n * @example\n * const offset = useComposerMenuOffset(open, trigger);\n * <DropdownMenuContent side=\"top\" sideOffset={offset.side} alignOffset={offset.align}>…</DropdownMenuContent>\n */\nexport function useComposerMenuOffset(\n  open: boolean,\n  trigger: React.RefObject<HTMLElement | null>,\n): ComposerMenuOffset {\n  const [offset, setOffset] = React.useState<ComposerMenuOffset>({\n    side: MENU_GAP,\n    align: 0,\n  });\n  React.useLayoutEffect(() => {\n    const button = trigger.current;\n    const parts = button?.closest(\"[data-slot=composer-parts]\");\n    if (!open || !button || !parts) return;\n    const measure = () => {\n      const from = button.getBoundingClientRect();\n      const card = parts.getBoundingClientRect();\n      const rtl = getComputedStyle(button).direction === \"rtl\";\n      // 1px: the card's own border, outside its parts.\n      const side = Math.round(from.top - card.top) + 1 + MENU_GAP;\n      const align =\n        Math.round(rtl ? from.right - card.right : card.left - from.left) - 1;\n      setOffset((was) =>\n        was.side === side && was.align === align ? was : { side, align },\n      );\n    };\n    measure();\n    const observer = new ResizeObserver(measure);\n    observer.observe(parts);\n    return () => observer.disconnect();\n  }, [open, trigger]);\n  return offset;\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/use-composer-menu-offset.ts"
     }
   ],
   "meta": {
-    "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
+    "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
     "whenNotToUse": "Any other card or input — use Card or InputGroup.",
     "version": "0.188.0",
-    "integrity": "sha256-l5JuB+mhkCYgjFvIMTWIsTewEZJJv56MITmI9UXV19I="
+    "integrity": "sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8="
   },
   "categories": [
     "chat"

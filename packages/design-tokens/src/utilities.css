@@ -2676,18 +2676,16 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * The chat composer where it floats over its conversation (operator, 22-12-2026, from the phone
- * app's glass): `composer-glass:` holds in a window under 640px, and in a composer whose own width
- * (its `composer-root` container) is under 24rem, such as a side panel on a wide screen. It outranks
- * the card's focus and hover fills, which are written for the solid card.
+ * `composer-narrow:` holds in a window under 640px, and in a composer whose own width (its
+ * `composer-root` container) is under 24rem, such as a side panel on a wide screen.
  *
  * `composer-veil` lies behind a docked composer (`ComposerDock`): the ground it stands on, solid
- * under the card and the row below it, so nothing shows through behind small print. It is the
- * ground's own colour from the card's top edge down. On a wide screen it fades in over 12px above the
- * card; behind the glass over 24px, eased as `scroll-fade-y` is, so the text is gone before the card
- * and neither end of the fade shows as a line.
+ * under the card, so nothing shows through beside or below it. It is the ground's own colour from
+ * the card's top edge down. On a wide screen it fades in over 12px above the card; on a narrow one
+ * over 24px, eased as `scroll-fade-y` is, so the text is gone before the card and neither end of the
+ * fade shows as a line.
  * ------------------------------------------------------------------------------------------- */
-@custom-variant composer-glass {
+@custom-variant composer-narrow {
   @media (width < 40rem) {
     &&& {
       @slot;
@@ -2708,7 +2706,7 @@
     #000 calc(var(--spacing) * 3)
   );
 
-  @variant composer-glass {
+  @variant composer-narrow {
     mask-image: linear-gradient(
       to bottom,
       transparent 0,
@@ -2968,23 +2966,6 @@
 
 @utility motion-send {
   animation: vs-send var(--duration-state) var(--motion-ease-enter);
-}
-
-/* ---------------------------------------------------------------------------------------------
- * COL-32 (ours, Regent operator 2026-12-15, polish amendment 1 L11): agent presence, the one warm
- * note. `glow-presence` is a soft halo in `--presence-glow` (the accent's, or Black's warm amber)
- * for the composer while it is focused and an agent's face while it works. It is not a focus cue
- * (FOC-13 still has none) and it never sits on chrome, lists or controls. Forced colours drop it.
- * ------------------------------------------------------------------------------------------- */
-@utility glow-presence {
-  box-shadow:
-    0 0 0 1px var(--presence-glow),
-    0 calc(var(--spacing) * 2) calc(var(--spacing) * 8)
-      calc(var(--spacing) * -2) var(--presence-glow);
-
-  @media (forced-colors: active) {
-    box-shadow: none;
-  }
 }
 
 /* ---------------------------------------------------------------------------------------------

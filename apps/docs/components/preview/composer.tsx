@@ -8,10 +8,9 @@ import {
   type RefObject,
 } from "react";
 import {
-  AtSign,
-  Clock,
+  FileText,
   FolderOpen,
-  ListChecks,
+  History,
   Plus,
   SquareCheck,
   Upload,
@@ -19,7 +18,6 @@ import {
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/composer` (dogfoods the registry) → auto-scanned.
-import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import {
   Composer as ChatComposer,
@@ -30,45 +28,25 @@ import {
   ComposerAttachments,
   ComposerDock,
   ComposerInput,
-  ComposerMeta,
-  ComposerMetaButton,
+  ComposerMentionItem,
+  ComposerMic,
   ComposerNotice,
   ComposerQuote,
   ComposerSubmit,
-  ComposerMic,
+  type ComposerAttachment,
   type ComposerHandle,
   type ComposerMicProps,
   type ComposerProps,
-  type ComposerAttachment,
   type ComposerState,
   type ComposerSteer,
 } from "@/components/ui/composer";
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
-import { ComposerChip } from "@/components/ui/composer-chip";
 import { ContextRing } from "@/components/ui/context-usage";
-import {
-  ModelEffortMenu,
-  type EffortLevel,
-} from "@/components/ui/model-effort-menu";
-import {
-  SplitChip,
-  SplitChipButton,
-  SplitChipSeparator,
-  splitChipIconActionClassName,
-} from "@/components/ui/record-chip";
-import type { TextEditMentions } from "@/components/ui/text-edit";
-import type { Agent as AgentRecord } from "@/components/ui/person-hover-card";
+import { FileTile } from "@/components/ui/file-tile";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { ReplyRow } from "@/components/ui/message-parts";
 import {
@@ -78,24 +56,73 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import { Toggle } from "@/components/ui/toggle";
+import {
+  ModelEffortMenu,
+  type EffortLevel,
+  type ModelOption,
+} from "@/components/ui/model-effort-menu";
+import {
+  SplitChip,
+  SplitChipButton,
+  SplitChipSeparator,
+  splitChipIconActionClassName,
+} from "@/components/ui/record-chip";
+import type { TextEditMentions } from "@/components/ui/text-edit";
 import {
   ThreadJumpToLatest,
   ThreadMessage,
 } from "@/components/ui/thread-message";
+import { Toggle } from "@/components/ui/toggle";
 
 const mentions: TextEditMentions = {
   kinds: [
-    { id: "agent", noun: "Agent", plural: "Agents", order: 0 },
-    { id: "user", noun: "Person", plural: "People", order: 1 },
+    { id: "page", noun: "Page", plural: "Pages", order: 0, icon: <FileText /> },
+    {
+      id: "task",
+      noun: "Task",
+      plural: "Tasks",
+      order: 1,
+      icon: <SquareCheck />,
+    },
+    { id: "file", noun: "File", plural: "Files", order: 2 },
+    { id: "user", noun: "Person", plural: "People", order: 3 },
+    { id: "agent", noun: "Agent", plural: "Agents", order: 4 },
   ],
-  sections: ["people", "agents"],
+  order: "answer",
   search: async (query) =>
     [
-      { kind: "agent", id: "boq", label: "BOQ processor" },
-      { kind: "agent", id: "assistant", label: "Assistant" },
-      { kind: "agent", id: "quote-check", label: "Quote check" },
-      { kind: "user", id: "asha", label: "Asha Rao" },
+      {
+        kind: "page",
+        id: "lobby",
+        label: "Lobby lighting brief",
+        description: "Page in Pune flagship",
+      },
+      {
+        kind: "task",
+        id: "sr-12",
+        label: "Fix the IES upload",
+        description: "Task SR-12, in review",
+      },
+      {
+        kind: "file",
+        id: "prices",
+        label: "Price list v7.xlsx",
+        description: "File in Library",
+        icon: (
+          <FileTile
+            name="Price list v7.xlsx"
+            contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            size={28}
+          />
+        ),
+      },
+      { kind: "user", id: "asha", label: "Asha Rao", description: "Projects" },
+      {
+        kind: "agent",
+        id: "quote-check",
+        label: "Quote check",
+        description: "Checks quotes against the price list",
+      },
     ].filter((option) =>
       option.label.toLowerCase().includes(query.toLowerCase()),
     ),
@@ -111,15 +138,6 @@ const THUMB = scene("rgb(154 145 134)", "rgb(234 241 246)", "rgb(255 226 176)");
 const PENDANT = scene("rgb(58 46 38)", "rgb(31 31 33)", "rgb(255 241 214)");
 const CORRIDOR = scene("rgb(27 23 21)", "rgb(42 36 33)", "rgb(255 224 179)");
 const LOBBY = scene("rgb(169 141 111)", "rgb(246 240 231)", "rgb(255 217 160)");
-
-/** The thread's agent: first in the `@` list, named under the card. */
-const QUOTE_CHECK: AgentRecord = {
-  id: "quote-check",
-  name: "Quote check",
-  face: null,
-  status: "active",
-  description: "Checks quotes against the price list",
-};
 
 function ContextChip(): ReactNode {
   return (
@@ -154,49 +172,6 @@ function Column({
   );
 }
 
-const MODELS = [
-  {
-    id: "sonnet",
-    label: "Sonnet 5.5",
-    description: "Everyday work",
-    available: true,
-  },
-  {
-    id: "opus",
-    label: "Opus 5.5",
-    description: "Hard problems, longer thinking",
-    available: true,
-  },
-  {
-    id: "haiku",
-    label: "Haiku 5.5",
-    description: "Quick answers",
-    available: true,
-  },
-];
-const MORE = [
-  { id: "gpt", label: "GPT-6", available: false },
-  { id: "gemini", label: "Gemini 3 Pro", available: true },
-];
-
-function Model({ className }: { className?: string }): ReactNode {
-  const [model, setModel] = useState("sonnet");
-  const [effort, setEffort] = useState<EffortLevel>("medium");
-  return (
-    <ModelEffortMenu
-      models={MODELS}
-      moreModels={MORE}
-      modelId={model}
-      onModel={setModel}
-      efforts={["low", "medium", "high", "max"]}
-      recommended="medium"
-      effort={effort}
-      onEffort={setEffort}
-      className={className}
-    />
-  );
-}
-
 function Ring(): ReactNode {
   return (
     <ContextRing
@@ -213,178 +188,109 @@ function Ring(): ReactNode {
   );
 }
 
-function AddMenu({
-  onMention,
-  plan,
-  onPlan,
-}: {
-  onMention: () => void;
-  plan?: boolean;
-  onPlan?: (on: boolean) => void;
-}): ReactNode {
-  return (
-    <>
-      <DropdownMenuItem>
-        <Upload aria-hidden />
-        Upload files
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <FolderOpen aria-hidden />
-        From Library
-      </DropdownMenuItem>
-      <DropdownMenuItem>
-        <Clock aria-hidden />
-        Recent outputs
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={onMention}>
-        <AtSign aria-hidden />
-        Mention a page or task
-      </DropdownMenuItem>
-      {onPlan ? (
-        <>
-          <DropdownMenuSeparator />
-          <DropdownMenuCheckboxItem
-            checked={plan ?? false}
-            onCheckedChange={(on) => onPlan(on)}
-            closeOnClick
-          >
-            <ListChecks aria-hidden className="self-start mt-0.5" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span>Plan first</span>
-              <span className="max-w-64 text-xs text-pretty text-muted-foreground">
-                It proposes a plan and waits for your go-ahead · ⇧Tab
-              </span>
-            </span>
-          </DropdownMenuCheckboxItem>
-        </>
-      ) : null}
-    </>
-  );
-}
-
-const PICKER = [
-  { name: "Quote check", role: "Checks quotes against the price list" },
-  { name: "Assistant", role: "Your day, your check-ins, anything" },
-  { name: "Sales agent", role: "Writes quotes, follow-ups and CRM upkeep" },
-  { name: "Meeting notes", role: "Turns recordings into notes and tasks" },
+const MODELS: ModelOption[] = [
+  {
+    id: "haiku",
+    name: "Haiku 5.5",
+    line: "Fast. Quick answers and sorting",
+    provider: "anthropic",
+  },
+  {
+    id: "sonnet",
+    name: "Sonnet 5.6",
+    line: "Balanced. Everyday work and writing",
+    provider: "anthropic",
+    isDefault: true,
+  },
+  {
+    id: "opus",
+    name: "Opus 5.6",
+    line: "Most capable. The hardest problems",
+    provider: "anthropic",
+  },
+];
+const MORE: ModelOption[] = [
+  { id: "luna", name: "GPT-6 Luna", line: "Fast", provider: "openai" },
+  { id: "sol", name: "GPT-6.2 Sol", line: "Balanced", provider: "openai" },
+  {
+    id: "carbon",
+    name: "Gemini 4 Carbon",
+    line: "Most capable",
+    provider: "google",
+  },
 ];
 
-/** Who the message goes to, in the quiet row under the card: its name opens the agents, the current one checked. */
-function Agent({
-  name = "Quote check",
-  open,
-}: {
-  name?: string;
-  open?: boolean;
-}): ReactNode {
+function Model(): ReactNode {
+  const [model, setModel] = useState("sonnet");
+  const [effort, setEffort] = useState<EffortLevel>("medium");
   return (
-    <DropdownMenu density="compact" open={open}>
-      <DropdownMenuTrigger
-        render={<ComposerMetaButton>{name}</ComposerMetaButton>}
-      />
-      <DropdownMenuContent side="top" align="end" className="w-72">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="font-normal">
-            Ask an agent · type @ in the field
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuRadioGroup value={name}>
-          {[
-            PICKER.find((a) => a.name === name) ?? { name, role: "" },
-            ...PICKER.filter((a) => a.name !== name),
-          ].map((agent) => (
-            <DropdownMenuRadioItem key={agent.name} value={agent.name}>
-              <AgentFace name={agent.name} size={20} label="" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="min-w-0 truncate">{agent.name}</span>
-                {agent.role ? (
-                  <span className="min-w-0 truncate text-xs text-muted-foreground">
-                    {agent.role}
-                  </span>
-                ) : null}
-              </span>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ModelEffortMenu
+      models={MODELS}
+      moreModels={MORE}
+      modelId={model}
+      onModel={setModel}
+      efforts={
+        model === "haiku"
+          ? ["low", "medium", "high"]
+          : ["low", "medium", "high", "max"]
+      }
+      effort={effort}
+      onEffort={setEffort}
+      maxNote="Max thinks longest and uses more of your limit."
+    />
   );
 }
 
-/** Plan while it is on: a pressed chip that turns it off, and keeps a resting card open. */
-function PlanChip({ onOff }: { onOff: () => void }): ReactNode {
-  return (
-    <ComposerChip
-      data-composer-hold=""
-      pressed
-      onPressedChange={onOff}
-      tooltip="Plan first, then wait for your go-ahead · click to turn off"
-    >
-      Plan
-    </ComposerChip>
-  );
-}
+/** The + menu: files first, then the mention list beside it. */
+const ADD = (
+  <>
+    <DropdownMenuItem>
+      <Upload aria-hidden />
+      Upload files
+      <DropdownMenuShortcut>⌘U</DropdownMenuShortcut>
+    </DropdownMenuItem>
+    <DropdownMenuItem>
+      <FolderOpen aria-hidden />
+      From Library
+    </DropdownMenuItem>
+    <DropdownMenuItem>
+      <History aria-hidden />
+      Files from this chat
+    </DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <ComposerMentionItem />
+  </>
+);
 
 /** One composer the way a chat lays it out; the examples vary its root props. */
 function Composer({
-  placeholder = "Ask Quote check anything…",
-  restPlaceholder,
-  workingPlaceholder,
-  typePlaceholder,
-  agent = true,
-  agentName,
-  pickerOpen,
+  placeholder = "Reply to Assistant",
   notice,
   quote,
-  note,
   chips,
-  start,
   ring = false,
   mic,
   ...props
 }: Omit<ComposerProps, "children"> & {
   placeholder?: string;
-  restPlaceholder?: string;
-  workingPlaceholder?: string;
-  typePlaceholder?: string | { examples: readonly string[] };
-  /** The quiet row under the card (agent and model). */
-  agent?: boolean;
-  agentName?: string;
-  pickerOpen?: boolean;
   notice?: ReactNode;
   /** What the message quotes, above the text. */
   quote?: ReactNode;
-  /** At the start of the row under the card. */
-  note?: ReactNode;
   chips?: ReactNode;
-  /** After + in the actions row: a mode that is on (Plan). */
-  start?: ReactNode;
   ring?: boolean;
   /** Replaces the idle `ComposerMic` just before Send. */
   mic?: ReactNode;
 }): ReactNode {
   return (
-    <ChatComposer
-      target={agent ? QUOTE_CHECK : undefined}
-      onSubmit={() => {}}
-      onStop={() => {}}
-      {...props}
-    >
+    <ChatComposer onSubmit={() => {}} onStop={() => {}} {...props}>
       {notice}
       {quote}
       <ComposerAttachments>{chips}</ComposerAttachments>
-      <ComposerInput
-        placeholder={placeholder}
-        restPlaceholder={restPlaceholder}
-        workingPlaceholder={workingPlaceholder}
-        typePlaceholder={typePlaceholder}
-        mentions={mentions}
-      />
+      <ComposerInput placeholder={placeholder} mentions={mentions} />
       <ComposerActions>
         <ComposerActionsStart>
-          <ComposerAddButton onClick={() => {}} />
-          {start}
+          <ComposerAddButton menu={ADD} />
+          <Model />
         </ComposerActionsStart>
         <ComposerActionsEnd>
           {ring ? <Ring /> : null}
@@ -392,162 +298,110 @@ function Composer({
           <ComposerSubmit />
         </ComposerActionsEnd>
       </ComposerActions>
-      {/* A direct part of the root, so it draws under the card. */}
-      {agent ? (
-        <ComposerMeta
-          note={note}
-          // With a note the row stays short: the note names the agent.
-          agent={note ? null : <Agent name={agentName} open={pickerOpen} />}
-          model={<Model className="h-6 px-1.5" />}
-        />
-      ) : null}
     </ChatComposer>
   );
 }
 
+/** The whole box: open it, change the model, speak, and send to it while it works. */
 export function composer(): ReactNode {
   function Demo(): ReactNode {
     const [state, setState] = useState<ComposerState>("idle");
-    const [plan, setPlan] = useState(false);
     const [steers, setSteers] = useState<ComposerSteer[]>([]);
     const handle = useRef<ComposerHandle>(null);
+    const mic = usePlayedVoice(handle);
     // The host moves sending → running after ~300ms; Stop winds down, then idle.
     useEffect(() => {
-      if (state === "sending") {
-        const t = setTimeout(() => setState("running"), 300);
-        return () => clearTimeout(t);
-      }
-      if (state === "stopping") {
-        const t = setTimeout(() => {
-          setState("idle");
-          setSteers([]);
-        }, 1200);
-        return () => clearTimeout(t);
-      }
+      if (state !== "sending" && state !== "stopping") return;
+      const t = setTimeout(
+        () => {
+          if (state === "stopping") setSteers([]);
+          setState(state === "sending" ? "running" : "idle");
+        },
+        state === "sending" ? 300 : 1200,
+      );
+      return () => clearTimeout(t);
     }, [state]);
     return (
-      <ChatComposer
+      <Composer
         handleRef={handle}
-        target={QUOTE_CHECK}
         state={state}
         queues
         steers={steers}
-        onCancelSteer={(id) =>
-          setSteers((all) => all.filter((steer) => steer.id !== id))
-        }
+        onTakeBack={(id) => {
+          const back = steers.find((steer) => steer.id === id);
+          setSteers((all) => all.filter((steer) => steer.id !== id));
+          if (back) handle.current?.setValue(back.text);
+        }}
         onSubmit={(text) => {
-          if (state === "running") {
-            setSteers((all) => [
-              ...all,
-              { id: String(Date.now()), text, state: "queued" },
-            ]);
-            return;
-          }
-          setState("sending");
+          if (state === "running")
+            setSteers((all) => [...all, { id: String(Date.now()), text }]);
+          else setState("sending");
         }}
         onStop={() => setState("stopping")}
-      >
-        {state === "stopping" ? (
-          <ComposerNotice tone="progress">Stopping…</ComposerNotice>
-        ) : null}
-        <ComposerAttachments />
-        <ComposerInput
-          placeholder={
-            state === "running"
-              ? "Type to steer, or wait…"
-              : plan
-                ? "Describe the job. It plans first."
-                : "Ask Quote check anything…"
-          }
-          restPlaceholder={
-            state === "running"
-              ? "Add to this while it works"
-              : "Reply to Quote check"
-          }
-          mentions={mentions}
+        placeholder={
+          state === "running"
+            ? "Add to this while it works"
+            : "Reply to Assistant"
+        }
+        mic={<ComposerMic {...mic} />}
+      />
+    );
+  }
+  return (
+    <Wrapper className="min-h-96 items-end justify-center">
+      <div className="w-full max-w-xl">
+        <Demo />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** At rest: empty, while the agent works, and with a draft, which keeps it open. */
+export function composerRest(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-center justify-start gap-4">
+      <div className="w-full max-w-xl">
+        <Composer />
+      </div>
+      <div className="w-full max-w-xl">
+        <Composer
+          state="running"
+          queues
+          placeholder="Add to this while it works"
         />
+      </div>
+      <div className="w-full max-w-xl">
+        <Composer defaultValue="Draft the follow-up email to Simran with the revised quote, and attach the spec sheet." />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** A page's own ask: no +, no mic, and the page's chip only once the box is open. */
+export function composerContext(): ReactNode {
+  return (
+    <Column width="max-w-md">
+      <ChatComposer onSubmit={() => {}}>
+        <ComposerAttachments rest="hide">
+          <ContextChip />
+        </ComposerAttachments>
+        <ComposerInput placeholder="Ask about this page" />
         <ComposerActions>
-          <ComposerActionsStart>
-            <ComposerAddButton
-              menu={
-                <AddMenu
-                  plan={plan}
-                  onPlan={setPlan}
-                  onMention={() => handle.current?.openMentionMenu()}
-                />
-              }
-            />
-            {plan ? <PlanChip onOff={() => setPlan(false)} /> : null}
-          </ComposerActionsStart>
           <ComposerActionsEnd>
-            <Ring />
-            <ComposerMic state="idle" onToggle={() => {}} />
             <ComposerSubmit />
           </ComposerActionsEnd>
         </ComposerActions>
-        <ComposerMeta
-          agent={<Agent />}
-          model={<Model className="h-6 px-1.5" />}
-        />
       </ChatComposer>
-    );
-  }
-  return (
-    <Column>
-      <Demo />
     </Column>
-  );
-}
-
-export function composerQuickAsk(): ReactNode {
-  return (
-    <Column width="max-w-md">
-      <Composer agent={false} placeholder="Ask anything…" autoFocus={false} />
-    </Column>
-  );
-}
-
-/**
- * MOT-18: the hero prompt types its placeholder once, on the surface's first view, then holds it
- * still. "Show it again" mounts the prompt as a new surface, the only way it ever types twice.
- */
-export function composerTypedPlaceholder(): ReactNode {
-  function Demo() {
-    const [view, setView] = useState(0);
-    return (
-      <div className="flex w-full max-w-180 flex-col items-start gap-3">
-        <Composer
-          key={view}
-          className="w-full"
-          variant="hero"
-          agent={false}
-          autoFocus={false}
-          placeholder="What are you working on?"
-          typePlaceholder={`docs-typed-placeholder-${view}`}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setView((n) => n + 1)}
-        >
-          Show it again
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <Wrapper className="items-stretch">
-      <Demo />
-    </Wrapper>
   );
 }
 
 // What a person would see in each state, never the prop value (C18).
 const STATE_PLACEHOLDER = {
-  idle: "Ask anything…",
-  sending: "Sending…",
-  running: "Type to steer, or wait…",
-  stopping: "Ask a follow-up…",
+  idle: "Reply to Assistant",
+  sending: "Reply to Assistant",
+  running: "Add to this while it works",
+  stopping: "Reply to Assistant",
 } as const;
 
 export function composerStates(): ReactNode {
@@ -556,15 +410,9 @@ export function composerStates(): ReactNode {
       {(["idle", "sending", "running", "stopping"] as const).map((state) => (
         <div key={state} className="w-full max-w-xl">
           <Composer
-            agent={false}
             placeholder={STATE_PLACEHOLDER[state]}
             defaultValue={state === "idle" ? "Plan my day" : undefined}
             state={state}
-            notice={
-              state === "stopping" ? (
-                <ComposerNotice tone="progress">Stopping…</ComposerNotice>
-              ) : undefined
-            }
           />
         </div>
       ))}
@@ -572,7 +420,7 @@ export function composerStates(): ReactNode {
   );
 }
 
-/** The design's row: three pictures, a video, then files as neutral tiles. */
+/** The design's row: three pictures, a video, then files as cards. */
 const ROW: ComposerAttachment[] = [
   {
     id: "p1",
@@ -618,26 +466,24 @@ const ROW: ComposerAttachment[] = [
   },
 ];
 
-/** Uploading and didn't upload, beside ready ones. */
+/** One ready, one on its way and one that didn't upload, beside a picture. */
 const UPLOADING: ComposerAttachment[] = [
   ROW[0]!,
-  { ...ROW[1]!, progress: 0.62 },
+  ROW[3]!,
+  { ...ROW[4]!, progress: 0.62 },
+  { ...ROW[5]!, error: "It is over 50 MB" },
+];
+
+/** More than the card holds: the row scrolls sideways under a fade. */
+const MANY: ComposerAttachment[] = [
+  ...ROW.slice(0, 2),
   {
     id: "p3",
     name: "Corridor at night.jpg",
     mediaType: "image/jpeg",
     thumbUrl: CORRIDOR,
     size: "3.1 MB",
-    error: "Didn't upload",
   },
-  { ...ROW[4]!, progress: 0.3 },
-  ROW[3]!,
-];
-
-/** More than the card holds: the row scrolls sideways under a fade. */
-const MANY: ComposerAttachment[] = [
-  ...ROW.slice(0, 2),
-  { ...UPLOADING[2]!, id: "p3", error: undefined },
   ...ROW.slice(2),
   {
     id: "f4",
@@ -654,8 +500,6 @@ const MANY: ComposerAttachment[] = [
   },
 ];
 
-const FILES = UPLOADING;
-
 const ATT_TEXT =
   "Compare these with the lobby concept and add anything off to the snag list";
 
@@ -666,8 +510,6 @@ export function composerQuote(): ReactNode {
     <Wrapper className="flex-col items-center gap-8">
       <div className="w-full max-w-xl">
         <Composer
-          placeholder="Ask Quote check anything…"
-          note="AI can make mistakes"
           quote={
             long ? (
               <ComposerQuote
@@ -682,7 +524,6 @@ export function composerQuote(): ReactNode {
       <div className="w-full max-w-xl">
         <Composer
           defaultValue="Which call was that?"
-          note="AI can make mistakes"
           quote={
             short ? (
               <ComposerQuote
@@ -730,31 +571,88 @@ export function composerAttachments(): ReactNode {
   );
 }
 
-export function composerRunning(): ReactNode {
+/** Uploading (Send waits) and didn't upload (Try again), for a picture and a file. */
+export function composerAttachmentStates(): ReactNode {
   return (
     <Column>
       <Composer
-        placeholder="Type to steer, or wait…"
-        state="running"
-        queues
-        steers={[
-          { id: "1", text: "use the 2025 price list instead", state: "queued" },
-        ]}
-        onCancelSteer={() => {}}
-        notice={
-          <ComposerNotice
-            tone="progress"
-            action={
-              <Button size="xs" variant="ghost">
-                Reload
-              </Button>
-            }
-          >
-            Reconnecting — your agent kept working
-          </ComposerNotice>
-        }
+        attachments={UPLOADING}
+        defaultValue={ATT_TEXT}
+        submitDisabled
+        onRemoveAttachment={() => {}}
+        onRetryAttachment={() => {}}
       />
     </Column>
+  );
+}
+
+/** Many: the row scrolls sideways and fades at the edge that has more. */
+export function composerAttachmentsMany(): ReactNode {
+  return (
+    <Column>
+      <Composer
+        attachments={MANY}
+        defaultValue={ATT_TEXT}
+        onRemoveAttachment={() => {}}
+      />
+    </Column>
+  );
+}
+
+/** Sent: the same tiles above your bubble, on its side; each opens the viewer. */
+export function composerSent(): ReactNode {
+  return (
+    <Column>
+      <ThreadMessage
+        typeScale="chat"
+        text={ATT_TEXT}
+        files={ROW.map((file) => ({
+          url: file.thumbUrl ?? `/files/${file.id}`,
+          mediaType: file.mediaType.startsWith("video/")
+            ? "video/quicktime"
+            : file.mediaType,
+          filename: file.name,
+        }))}
+        onOpenFile={() => {}}
+      />
+    </Column>
+  );
+}
+
+/** Messages that go next, behind the top of the box: one, and two stacked. */
+export function composerRunning(): ReactNode {
+  function Demo({ count }: { count: number }): ReactNode {
+    const [steers, setSteers] = useState<ComposerSteer[]>(
+      [
+        { id: "1", text: "Use the 2025 price list instead" },
+        { id: "2", text: "And leave out the freight" },
+      ].slice(0, count),
+    );
+    const box = useRef<ComposerHandle>(null);
+    return (
+      <Composer
+        handleRef={box}
+        placeholder="Add to this while it works"
+        state="running"
+        queues
+        steers={steers}
+        onTakeBack={(id) => {
+          const back = steers.find((steer) => steer.id === id);
+          setSteers((all) => all.filter((steer) => steer.id !== id));
+          if (back) box.current?.setValue(back.text);
+        }}
+      />
+    );
+  }
+  return (
+    <Wrapper className="flex-col items-center gap-10">
+      <div className="w-full max-w-xl">
+        <Demo count={1} />
+      </div>
+      <div className="w-full max-w-xl">
+        <Demo count={2} />
+      </div>
+    </Wrapper>
   );
 }
 
@@ -763,8 +661,6 @@ export function composerNotice(): ReactNode {
     const [shown, setShown] = useState(true);
     return (
       <Composer
-        agent={false}
-        placeholder="Ask a follow-up…"
         notice={
           shown ? (
             <ComposerNotice
@@ -817,18 +713,18 @@ export function composerError(): ReactNode {
 export function composerDisabled(): ReactNode {
   return (
     <Column>
-      <Composer placeholder="Quote check is paused" disabled />
+      <Composer placeholder="Assistant is paused" disabled />
     </Column>
   );
 }
 
-/** Main chat's own placeholder: long, and specific to where the person is. */
+/** One line, however long: the end is cut with an ellipsis. */
 export function composerLongPlaceholder(): ReactNode {
   return (
-    <Column>
+    <Column width="max-w-sm">
       <Composer
-        rest={false}
-        placeholder="Message Pune flagship showroom fit-out… type @ to give an agent work"
+        holdOpen
+        placeholder="Message Pune flagship showroom fit-out, or type @ to name a page"
       />
     </Column>
   );
@@ -856,7 +752,7 @@ export function composerNarrow(): ReactNode {
       <div className="w-full max-w-80">
         <Composer
           defaultValue="Summarise yesterday's site reports"
-          attachments={FILES.slice(0, 3)}
+          attachments={UPLOADING.slice(0, 3)}
         />
       </div>
     </Wrapper>
@@ -868,68 +764,10 @@ export function composerRtl(): ReactNode {
     <Column>
       <div dir="rtl">
         <Composer
-          placeholder="اسأل ويليام أي شيء…"
-          attachments={FILES.slice(2, 4)}
+          placeholder="الرد على المساعد"
+          attachments={UPLOADING.slice(0, 2)}
         />
       </div>
-    </Column>
-  );
-}
-
-/**
- * At rest: one line (placeholder · Send) until focused — empty, and while the agent works (Stop).
- * Focus reveals + · agent · model; a draft keeps the card open.
- */
-export function composerRest(): ReactNode {
-  return (
-    <Wrapper className="flex-col items-center justify-start gap-4">
-      <div className="w-full max-w-xl">
-        <Composer
-          rest
-          placeholder="Ask a follow-up…"
-          restPlaceholder="Reply to Quote check"
-        />
-      </div>
-      <div className="w-full max-w-xl">
-        {/* A draft: never at rest, so the words and the pickers stay in view. */}
-        <Composer
-          rest
-          placeholder="Ask a follow-up…"
-          restPlaceholder="Reply to Quote check"
-          defaultValue="Draft the follow-up email to Simran with the revised quote, and attach the spec sheet."
-        />
-      </div>
-      <div className="w-full max-w-xl">
-        <Composer
-          rest
-          state="running"
-          queues
-          placeholder="Type to steer, or wait…"
-          restPlaceholder="Steer or queue a message…"
-        />
-      </div>
-      <div className="w-full max-w-xl">
-        <Composer
-          rest
-          agent={false}
-          placeholder="Message BOQ processor…"
-          restPlaceholder="Reply to BOQ processor…"
-        />
-      </div>
-    </Wrapper>
-  );
-}
-
-/** A long agent name truncates in the row under the card; its menu shows it whole. */
-export function composerAgentName(): ReactNode {
-  return (
-    <Column width="max-w-sm">
-      {/* Open; the name under the card truncates, its menu says it whole. */}
-      <Composer
-        rest={false}
-        agentName="Regional distributor pricing reconciliation agent"
-        placeholder="Ask anything…"
-      />
     </Column>
   );
 }
@@ -958,10 +796,55 @@ function useFakeLevel(on: boolean): number {
   return level;
 }
 
+/** The host's side of dictation, played: words arrive, settle, and stop takes a moment. */
+function usePlayedVoice(box: RefObject<ComposerHandle | null>) {
+  const [state, setState] = useState<ComposerMicProps["state"]>("idle");
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const partial = useRef("");
+  const hear = (text: string) => {
+    partial.current = text;
+    box.current?.setInterim(text);
+  };
+  const settle = (text: string) => {
+    partial.current = "";
+    if (text) box.current?.commitInterim(text);
+  };
+  const at = (ms: number, run: () => void) =>
+    timers.current.push(setTimeout(run, ms));
+  const quiet = () => timers.current.splice(0).forEach(clearTimeout);
+  useEffect(() => quiet, []);
+  return {
+    state,
+    level: useFakeLevel(state === "listening"),
+    onToggle: () => {
+      quiet();
+      if (state !== "idle") {
+        setState("stopping");
+        at(500, () => {
+          settle(partial.current);
+          box.current?.clearInterim({ finished: true });
+          setState("idle");
+        });
+        return;
+      }
+      setState("connecting");
+      at(400, () => setState("listening"));
+      at(4400, () => hear("Change the corridor to"));
+      at(5600, () => settle("Change the corridor to 3000 K"));
+      at(6800, () => hear("and add the two"));
+    },
+    onCancel: () => {
+      quiet();
+      partial.current = "";
+      setState("idle");
+    },
+  };
+}
+
 const DICTATED = "Met Rao at the Pune site, he wants samples by Monday";
 
 /**
- * Dictation: the mic starts listening, words not yet settled show at the caret in muted italic,
+ * Dictation: the mic starts listening, words not yet settled show at the caret in grey,
  * then settle into the text. Send while it listens stops it, and sends once they have settled.
  */
 export function composerDictation(): ReactNode {
@@ -989,7 +872,6 @@ export function composerDictation(): ReactNode {
       <div className="flex w-full flex-col gap-3">
         <Composer
           handleRef={box}
-          placeholder="Ask Quote check anything…"
           onSubmit={(value) => setSent(value)}
           mic={<ComposerMic state={state} level={level} onToggle={toggle} />}
         />
@@ -1038,7 +920,7 @@ export function composerDictation(): ReactNode {
   );
 }
 
-/** The small mic in each state: idle, connecting, listening at a steady level, stopping, turned off. */
+/** The mic in each state: idle, connecting, listening at a steady level, stopping, turned off. */
 export function composerMicStates(): ReactNode {
   const states: {
     caption: string;
@@ -1059,12 +941,8 @@ export function composerMicStates(): ReactNode {
         {states.map(({ caption, state, level, disabled }, index) => (
           <div key={index} className="flex flex-col gap-1.5">
             <p className="text-xs text-muted-foreground">{caption}</p>
-            {/* Awake, so the idle, connecting and turned-off mics show too (at rest only a
-                listening one stays in reach). */}
             <Composer
-              rest={false}
-              placeholder="Ask Quote check anything…"
-              agent={false}
+              holdOpen
               mic={
                 <ComposerMic
                   state={state}
@@ -1078,33 +956,6 @@ export function composerMicStates(): ReactNode {
         ))}
       </div>
     </Column>
-  );
-}
-
-/** The one composer in its three places: a thread, the point of the screen, a record's comments. */
-export function composerVariants(): ReactNode {
-  return (
-    <Wrapper className="items-stretch">
-      <div className="flex w-full max-w-180 flex-col gap-6">
-        <Composer
-          variant="hero"
-          placeholder="Ask Quote check anything…"
-          agent={false}
-        />
-        <Composer variant="chat" placeholder="Ask a follow-up…" />
-        <ChatComposer variant="comment" onSubmit={() => {}}>
-          <ComposerInput placeholder="Add a comment…" mentions={mentions} />
-          <ComposerActions>
-            <ComposerActionsStart>
-              <ComposerAddButton onClick={() => {}} />
-            </ComposerActionsStart>
-            <ComposerActionsEnd>
-              <ComposerSubmit />
-            </ComposerActionsEnd>
-          </ComposerActions>
-        </ChatComposer>
-      </div>
-    </Wrapper>
   );
 }
 
@@ -1125,7 +976,6 @@ export function composerSendMotion(): ReactNode {
           ))}
         </ol>
         <Composer
-          agent={false}
           placeholder="Type and press Enter"
           onSent={({ text }) =>
             setSent((list) => [...list.slice(-2), { id: Date.now(), text }])
@@ -1141,156 +991,38 @@ export function composerSendMotion(): ReactNode {
   );
 }
 
-/* ------------------------------------------------------------------------------------------------
- * The thread composer's states (design: Thread › Composer, Attachments; style › Composer; Home's Ask)
- * ----------------------------------------------------------------------------------------------*/
-
-/** Resting: a 48px capsule — +, the hint, the mic, Send — with agent and model quietly under it. */
-export function composerThreadRest(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        rest
-        placeholder="Ask Quote check anything…"
-        restPlaceholder="Reply to Quote check"
-      />
-    </Column>
-  );
-}
-
-/** Focused, with something in it: the capsule has grown into the card; chips nest in its corner. */
-export function composerThreadFocus(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        rest
-        attachments={[ROW[3]!]}
-        defaultValue="Draft the follow-up to Rohit and attach the revised quote"
-        start={<PlanChip onOff={() => {}} />}
-      />
-    </Column>
-  );
-}
-
-/** The agent's name under the card opens the picker with the current agent checked. */
-export function composerThreadPicker(): ReactNode {
-  return (
-    <Wrapper className="min-h-96 items-end justify-center">
-      <div className="w-full max-w-xl">
-        <Composer
-          rest
-          placeholder="Ask Quote check anything…"
-          restPlaceholder="Reply to Quote check"
-          pickerOpen
-        />
-      </div>
-    </Wrapper>
-  );
-}
-
-/** Working: Send is Stop; the hint invites adding to the work. No strip. */
-export function composerThreadWorking(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        rest
-        state="running"
-        queues
-        placeholder="Add to this while it works"
-        restPlaceholder="Add to this while it works"
-      />
-    </Column>
-  );
-}
-
-/** Attachments: one row, one height — pictures, a video, neutral file tiles. */
-export function composerAttachmentRow(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        attachments={ROW}
-        defaultValue={ATT_TEXT}
-        onRemoveAttachment={() => {}}
-      />
-    </Column>
-  );
-}
-
-/** Uploading (a ring fills, Send waits) and didn't upload (Try again in the tile). */
-export function composerAttachmentStates(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        attachments={UPLOADING}
-        defaultValue={ATT_TEXT}
-        submitDisabled
-        onRemoveAttachment={() => {}}
-        onRetryAttachment={() => {}}
-      />
-    </Column>
-  );
-}
-
-/** Many: the row scrolls sideways and fades at the edge that has more. */
-export function composerAttachmentsMany(): ReactNode {
-  return (
-    <Column>
-      <Composer
-        attachments={MANY}
-        defaultValue={ATT_TEXT}
-        onRemoveAttachment={() => {}}
-      />
-    </Column>
-  );
-}
-
-/** Sent: the same tiles above your bubble, on its side; each opens the viewer. */
-export function composerSent(): ReactNode {
-  return (
-    <Column>
-      <ThreadMessage
-        typeScale="chat"
-        text={ATT_TEXT}
-        files={ROW.map((file) => ({
-          url: file.thumbUrl ?? `/files/${file.id}`,
-          mediaType: file.mediaType.startsWith("video/")
-            ? "video/quicktime"
-            : file.mediaType,
-          filename: file.name,
-        }))}
-        onOpenFile={() => {}}
-      />
-    </Column>
-  );
-}
-
 const ASKS = [
   "Check Q-219 for Orchid against Price list v7",
   "Why did Halo's margin drop in November?",
   "Is the 12% discount on Q-212 safe?",
 ];
 
-/** Home's Ask: the capsule types the person's own asks, with + beside it opening Create. */
+/** Home's Ask: the box types the person's own asks, with Create beside it, so it has no + at rest. */
 export function composerAsk(): ReactNode {
   return (
     <Wrapper className="items-center justify-center">
-      <div className="flex w-full max-w-160 items-center gap-2">
+      <div className="flex w-full max-w-160 items-end gap-2">
         <Button
           aria-label="Create"
           variant="outline"
           shape="pill"
           size="icon-lg"
-          className="size-12 shrink-0"
+          className="size-12.5 shrink-0"
         >
           <Plus aria-hidden />
         </Button>
-        <ChatComposer className="min-w-0 flex-1" rest onSubmit={() => {}}>
+        <ChatComposer className="min-w-0 flex-1" onSubmit={() => {}}>
+          <ComposerAttachments />
           <ComposerInput
-            placeholder="Ask anything…"
+            placeholder="Ask anything"
             typePlaceholder={{ examples: ASKS }}
             mentions={mentions}
           />
           <ComposerActions>
+            <ComposerActionsStart>
+              <ComposerAddButton menu={ADD} rest="hide" />
+              <Model />
+            </ComposerActionsStart>
             <ComposerActionsEnd>
               <ComposerMic state="idle" onToggle={() => {}} />
               <ComposerSubmit />
@@ -1332,55 +1064,9 @@ const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
   },
 ];
 
-/** The host's side of dictation, played: words arrive, settle, and stop takes a moment. */
-function usePlayedVoice(box: RefObject<ComposerHandle | null>) {
-  const [state, setState] = useState<ComposerMicProps["state"]>("idle");
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const partial = useRef("");
-  const hear = (text: string) => {
-    partial.current = text;
-    box.current?.setInterim(text);
-  };
-  const settle = (text: string) => {
-    partial.current = "";
-    if (text) box.current?.commitInterim(text);
-  };
-  const at = (ms: number, run: () => void) =>
-    timers.current.push(setTimeout(run, ms));
-  const quiet = () => timers.current.splice(0).forEach(clearTimeout);
-  useEffect(() => quiet, []);
-  return {
-    state,
-    level: useFakeLevel(state === "listening"),
-    onToggle: () => {
-      quiet();
-      if (state !== "idle") {
-        setState("stopping");
-        at(500, () => {
-          settle(partial.current);
-          box.current?.clearInterim({ finished: true });
-          setState("idle");
-        });
-        return;
-      }
-      setState("connecting");
-      at(400, () => setState("listening"));
-      at(4400, () => hear("Change the corridor to"));
-      at(5600, () => settle("Change the corridor to 3000 K"));
-      at(6800, () => hear("and add the two"));
-    },
-    onCancel: () => {
-      quiet();
-      partial.current = "";
-      setState("idle");
-    },
-  };
-}
-
 /**
  * The composer over its thread, as a page lays it out: docked at the scroller's foot, the messages
- * fading out behind it, ↓ 8px above it. Under 640px, and in a narrow panel, it is glass. Turn on what
- * it holds; the mic plays a phrase.
+ * fading out behind it, ↓ 8px above it. Turn on what it holds; the mic plays a phrase.
  */
 export function composerThread(): ReactNode {
   function Demo(): ReactNode {
@@ -1438,12 +1124,6 @@ export function composerThread(): ReactNode {
                           onRate={() => {}}
                           time={turn.time}
                         />
-                        {index === TALK.length - 1 ? (
-                          // In a phone's window the composer is the card alone: its note stands here.
-                          <p className="mt-2 text-xs text-muted-foreground sm:hidden">
-                            AI can make mistakes
-                          </p>
-                        ) : null}
                       </div>
                     )}
                   </MessageScrollerItem>
@@ -1462,12 +1142,14 @@ export function composerThread(): ReactNode {
                 <ThreadJumpToLatest count={on["New messages"] ? 2 : 0} />
                 <Composer
                   handleRef={box}
-                  restPlaceholder="Reply to Quote check"
-                  placeholder="Reply to Quote check"
-                  note="AI can make mistakes"
+                  placeholder={
+                    on.Answering
+                      ? "Add to this while it works"
+                      : "Reply to Quote check"
+                  }
                   state={on.Answering ? "running" : "idle"}
                   onStop={() => setOn((was) => ({ ...was, Answering: false }))}
-                  attachments={on.Files ? FILES : undefined}
+                  attachments={on.Files ? UPLOADING : undefined}
                   onRemoveAttachment={() =>
                     setOn((was) => ({ ...was, Files: false }))
                   }

@@ -1,6 +1,6 @@
 ---
 title: Composer Chip
-description: A small round chip for the chat composer's toolbar, for a mode such as Plan or a choice such as the model.
+description: A small round chip for the chat composer's toolbar, for a mode or a choice.
 audience: public
 registry: composer-chip
 status: stable
@@ -19,23 +19,21 @@ preview: composerChip
 import { ComposerChip } from "@/components/ui/composer-chip";
 
 <ComposerChip
-  icon={<ListChecks />}
-  pressed={plan}
-  onPressedChange={setPlan}
-  tooltip="Plan first: it changes nothing until you accept"
+  icon={<Globe />}
+  pressed={web}
+  onPressedChange={setWeb}
+  tooltip="Look things up on the web for this message"
 >
-  Plan
+  Web search
 </ComposerChip>;
 ```
 
 One look, three forms. With `pressed` or `defaultPressed` it is a toggle: a quiet outline when off,
 the primary tint when on. With `menu` it is a picker's trigger with a chevron, and it spreads every
 prop onto its button so a menu can render it (`render={<ComposerChip menu … />}`). With `readOnly` it
-shows the same words with no control, for a reader who may not change them. Plan is a row in
-[`Composer`](/docs/components/composer)'s + menu; while it is on, a pressed chip after
-
-- says so and turns it off (mark it `data-composer-hold` so a resting card stays open). For what
-  travels with the message, use the composer's own chips (`ComposerAttachments`' children).
+shows the same words with no control, for a reader who may not change them. Mark one that is on
+`data-composer-hold` so a resting [`Composer`](/docs/components/composer) stays open. For what travels
+with the message, use the composer's own chips (`ComposerAttachments`' children).
 
 <ComponentPreview
   name="composerChip"
@@ -89,6 +87,6 @@ A paste too long for the box (`Composer`'s `onLongPaste`) is kept as an attachme
 ## Do / Don't
 
 <DoDont
-  do="Keep the toolbar to two or three chips: a mode and the model."
+  do="Keep the row to one or two chips."
   dont="Use a chip for an action that sends or changes something; that is a button."
 />

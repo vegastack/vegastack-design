@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-kimrp1s/nr2ZlZIb3svkkUP/8JPDcUu60HCBkDFvRPA=
+// @vegastack composer@0.198.1 sha256-Kws+PV2tXX5da4MM65mOkuaixlPnVZQDqxMq0NGMp48=
 
 "use client";
 
@@ -6,8 +6,6 @@ import * as React from "react";
 import {
   ArrowUp,
   AtSign,
-  ChevronDown,
-  CornerDownRight,
   Info,
   Mic,
   Play,
@@ -15,26 +13,42 @@ import {
   RotateCw,
   Square,
   TriangleAlert,
+  Undo2,
   X,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
+import { useComposerMenuOffset } from "@/lib/use-composer-menu-offset";
 import { tileOverlayButtonClasses } from "@/lib/tile-overlay";
 
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FieldCounter } from "@/components/ui/field";
 import {
+  PanelList,
+  PanelSearch,
+  PanelSearchField,
+} from "@/components/ui/panel-search";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  mentionAnswers,
   TextEdit,
   type MentionOption,
   type TextEditHandle,
+  type TextEditMentions,
   type TextEditProps,
 } from "@/components/ui/text-edit";
+import { groupResults, MentionMark } from "@/components/ui/mention-mark";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
-import { FileTile } from "@/components/ui/file-tile";
+import { FileLine } from "@/components/ui/file-tile";
 import type { Agent } from "@/components/ui/person-hover-card";
 import {
   useTypingPlaceholder,
@@ -44,10 +58,7 @@ import { useShownText } from "@/components/ui/inline-chip";
 import { Spinner } from "@/components/ui/spinner";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import {
-  useMediaQuery,
-  usePrefersReducedMotion,
-} from "@/components/ui/use-media-query";
+import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
   Tooltip,
   TooltipContent,
@@ -55,44 +66,40 @@ import {
 } from "@/components/ui/tooltip";
 
 /* ------------------------------------------------------------------------------------------------
- * Composer — the box a person talks to an agent in, as a compound. The root is the card and
- * owns the turn: the text, the send, Stop, the files, the drop. Its parts lay the card out, top to
- * bottom:
+ * Composer — the box a person writes in, as a compound: to an agent, or a comment. The root is the
+ * card and owns the turn: the text, the send, Stop, the files, the drop. Its parts lay the card out,
+ * top to bottom:
  *
- *   ╭──────────────────────────────────────────────────────╮
+ *      ╭────────────────────────────────────────────────╮
+ *      │ Also check the bar area.              Next  (↶)│     the messages that go next (`steers`)
+ *   ╭──┴────────────────────────────────────────────────┴──╮
  *   │ ┃ The margin on Q-212 stays at 21% after…          × │  ComposerQuote
- *   │ [▣][▣][▤]                                            │  ComposerAttachments (56px tiles)
- *   │ Ask Quote check anything…                            │  ComposerInput
- *   │ (+) [Plan]                                   (🎙) (↑) │  ComposerActions
+ *   │ [▣][▤ Lobby drawings.pdf][▤ Fixtures.xlsx]           │  ComposerAttachments
+ *   │ Is this the right finish?                            │  ComposerInput
+ *   │ (+) Sonnet 5.6 Med ▾                         (🎙) (↑) │  ComposerActions
  *   ╰──────────────────────────────────────────────────────╯
- *     AI can make mistakes                      Sonnet 5.5 ▾    ComposerMeta (under the card; in a
- *                                                              window under 640px the model is a pill
- *                                                              beside + and the note is the thread's)
  *
  *   ╭──────────────────────────────────────────────────────╮
- *   │ (+)  Reply to Quote check                    (🎙) (↑) │  the same card at rest (`rest`)
+ *   │ (+)  Reply to Assistant                      (🎙) (↑) │  the same card at rest
  *   ╰──────────────────────────────────────────────────────╯
  *
- * One radius: the card is `rounded-overlay` (24px, the grown composer). Everything inside is
- * concentric with it: the actions row sits 7px in (1px border + 6px padding), so 24 − 7 leaves a full
- * circle on its 32px controls (`corner-scope`: pills and circles), and the attachment tiles sit 10px
- * in with `--corner-composer-inner` (24 − 10 = 14). A `ComposerNotice` runs edge to edge on the top
- * edge. Steers wait above the card; the quiet `ComposerMeta` row (agent, model, scope) and a failed
- * send sit under it. No agent tag in the card: the thread's agent (`target`) is first in the `@` list.
+ * One box that changes size, never two that swap. At rest (nothing in the card focused, nothing to
+ * keep in view) it is one 50px line: +, the words, the mic, Send. Focus, a click or a key opens it:
+ * the card grows from its foot, so the row stays where it is; the text glides from beside the + to
+ * its own line; what only the open card has (the model, a page's chip) shows. The size, the text,
+ * the strip and the voice row share one motion, `duration-state` on the spring; under reduced
+ * motion nothing moves and the card fades in place.
  *
- * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
- * capsule: 1px border + 7px + a 32px control + 7px + 1px, so the 24px corner makes a capsule and the
- * circles inside sit 8px in, concentric (24 − 8 = 16). +, the mic and `ComposerSubmit` stay; the
- * text shows one line. Focus, a click or a key grows it back into the card (MOT-13): its height
- * eases on `duration-quick ease-enter`, the +, the mic and Send stay where they are at its foot, and
- * the text glides from beside the + to its own line on the same motion, so nothing jumps.
+ * One radius: the card is `rounded-overlay` (24px) and its round 36px controls sit 6px in from its
+ * edge. Files and the quote stand on the text's inset with `--corner-composer-inner`. A
+ * `ComposerNotice` runs edge to edge on the top edge.
  *
- * Speaking keeps the shape it starts from: + becomes ✕, a line of sound fills the middle, the mic
- * becomes a stop square and Send stays bright. With words it is the card, that row under them.
+ * Speaking keeps the shape it starts from: + becomes ✕, a line of sound takes the model's place, the
+ * mic becomes a stop square and Send stays bright. With words it is the open card, that row under
+ * them.
  *
- * In a window under 640px, or in a panel under 24rem, the chat card is glass over the conversation
- * (`composer-glass:`); `ComposerDock` stands it at the foot of the scroller, with the conversation
- * fading out behind it and the ↓ button 8px above it.
+ * `ComposerDock` stands the card at the foot of a conversation's scroller, with the messages fading
+ * out behind it and the ↓ button 8px above it.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -102,7 +109,7 @@ import {
  */
 export type ComposerState = "idle" | "sending" | "running" | "stopping";
 
-/** A file going with the message: one 56px tile, a picture or video as its thumbnail, any other file as a neutral `FileTile mono`. */
+/** A file going with the message: a picture or video as its 56px thumbnail, any other file as a card. */
 export interface ComposerAttachment {
   /** A stable id; `onRemoveAttachment` and `onRetryAttachment` receive it. */
   id: string;
@@ -112,24 +119,22 @@ export interface ComposerAttachment {
   mediaType: string;
   /** A preview URL: a picture or a video's frame fills its 56px tile. @default undefined */
   thumbUrl?: string;
-  /** Its size, after the name in the tile's tooltip: "2.4 MB". @default undefined */
+  /** Its size, after its type on the card: "4.2 MB". @default undefined */
   size?: string;
   /** A video's length, in the tile's corner: "0:48". @default undefined */
   duration?: string;
   /** Upload progress 0–1 while it uploads; `undefined` once it's ready. @default undefined */
   progress?: number;
-  /** Why it failed to upload, in a few words. @default undefined */
+  /** It didn't upload: why, in a few words (the tooltip; the card says "Didn't upload"). @default undefined */
   error?: string;
 }
 
-/** A message typed while the agent works, waiting to be read at its next step. */
+/** A message sent while the agent works: it goes at the agent's next step. */
 export interface ComposerSteer {
-  /** A stable id; `onCancelSteer` receives it. */
+  /** A stable id; `onTakeBack` receives it. */
   id: string;
   /** The words, as typed. */
   text: string;
-  /** `queued` — waiting for the next step (it can be taken back); `read` — the agent has it. */
-  state: "queued" | "read";
 }
 
 /** Reach into the box from outside: a starter prompt filling it, an add menu's Mention item. */
@@ -142,10 +147,15 @@ export interface ComposerHandle {
    * A Send that still waits for the mic is dropped with the text it was for.
    */
   setValue: (value: string, options?: { focus?: boolean }) => void;
+  /**
+   * Upload files into the text, as pasting them there would: for a `ComposerInput` with
+   * `onImageUpload` or `onFileUpload`.
+   */
+  uploadFiles: (files: File[]) => void;
   /** Open the `@` list at the caret, as typing `@` would; close it when it is open. Never a second `@`. */
   openMentionMenu: () => void;
   /**
-   * Dictation: show words not yet settled at the caret, muted italic, never part of the text and
+   * Dictation: show words not yet settled at the caret, muted, never part of the text and
    * never sent (null removes them). Each call replaces them.
    */
   setInterim: (text: string | null) => void;
@@ -174,23 +184,25 @@ export interface ComposerLabels {
   stopping?: string;
   /** `ComposerAddButton`'s name. @default "Add" */
   add?: string;
-  /** `ComposerMentionButton`'s name. @default "Mention" */
-  mention?: string;
+  /** The search field in `ComposerMentionItem`'s list. @default "Search" */
+  searchMentions?: string;
   /** Over the card while files are dragged on it. @default "Drop to add to chat" */
   drop?: string;
   /** Under the card when a send fails, unless `error` says more. @default "Couldn't send. Try again." */
   sendFailed?: string;
-  /** The steers list's name. @default "Waiting to be read" */
-  steers?: string;
-  /** A queued steer's state. @default "read after this step" */
-  steerQueued?: string;
-  /** A steer the agent has read. @default "read" */
-  steerRead?: string;
-  /** Takes a queued steer back. @default "Take back" */
-  cancelSteer?: string;
+  /** Beside a message that goes next, and the strip's name. @default "Next" */
+  next?: string;
+  /** Takes a message that goes next back. @default "Take back" */
+  takeBack?: string;
+  /** On a file's card while it uploads. @default (percent) => `Uploading ${percent}%` */
+  uploading?: (percent: number) => string;
+  /** On the card of a file that failed. @default "Didn't upload" */
+  notUploaded?: string;
+  /** The words of that card's button. @default "Try again" */
+  tryAgain?: string;
   /** Takes an attachment off. @default (name) => `Remove ${name}` */
   removeAttachment?: (name: string) => string;
-  /** Uploads a failed attachment again. @default (name) => `Try ${name} again` */
+  /** The button's name for a screen reader. @default (name) => `Try ${name} again` */
   retryAttachment?: (name: string) => string;
   /** What a screen reader calls `ComposerQuote`. @default (author) => author ? `Quote from ${author}` : "Quote" */
   quote?: (author?: string) => string;
@@ -204,7 +216,7 @@ export interface ComposerLabels {
 
 interface ComposerContextValue {
   state: ComposerState;
-  variant: ComposerVariant;
+  size: ComposerSize;
   /** The card rests at one line now. */
   resting: boolean;
   disabled: boolean;
@@ -224,16 +236,20 @@ interface ComposerContextValue {
   empty: boolean;
   queues: boolean;
   stop: (() => void) | undefined;
-  errorId: string | undefined;
+  /** What describes the text: the error, the hint. */
+  describedBy: string | undefined;
+  /** The text is over `maxLength`. */
+  over: boolean;
+  /** How many files are still on their way into the text: nothing sends until they are in. */
+  onUploads: (count: number) => void;
+  /** The `@` list's source, from `ComposerInput`: the + menu's list reads the same one. */
+  mentions: React.RefObject<TextEditMentions | undefined>;
+  /** The card's contents: a list over the card stands clear of it. */
+  parts: React.RefObject<HTMLDivElement | null>;
   attachments: readonly ComposerAttachment[] | undefined;
   onRemoveAttachment: ((id: string) => void) | undefined;
   onRetryAttachment: ((id: string) => void) | undefined;
   target: Agent | undefined;
-  /**
-   * `ComposerMeta`'s model, when the root can place it by width: beside + (`inCard`), under the card
-   * (`under`), or both until the window is known. Undefined, it stays where it was given.
-   */
-  model: { node: React.ReactNode; inCard: boolean; under: boolean } | undefined;
   /** Dictation, as the card draws it: `ComposerMic` reports it, the other parts follow. */
   voice: ComposerVoice;
 }
@@ -257,19 +273,6 @@ interface ComposerVoice {
 }
 
 const ComposerContext = React.createContext<ComposerContextValue | null>(null);
-
-/** Whether a slot was given anything to draw. */
-const drawn = (node: React.ReactNode) =>
-  node !== undefined && node !== null && node !== false;
-
-/** Whether `part` is among the parts as given, through every level of plain children. */
-function holdsPart(node: React.ReactNode, part: React.ElementType): boolean {
-  return React.Children.toArray(node).some(
-    (child) =>
-      React.isValidElement<{ children?: React.ReactNode }>(child) &&
-      (child.type === part || holdsPart(child.props.children, part)),
-  );
-}
 
 function useComposer(part: string): ComposerContextValue {
   const context = React.useContext(ComposerContext);
@@ -302,11 +305,11 @@ function takesDrag(
 
 /**
  * Something in the card that keeps it open at rest: a menu opened from one of its controls (focus
- * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips, or the host's
- * own `data-composer-hold` (a mode that is on).
+ * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips (unless
+ * `rest="hide"`), or the host's own `data-composer-hold` (a mode that is on).
  */
 const HOLDS_OPEN =
-  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"],[data-composer-hold]';
+  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"]:not([data-rest-hide]),[data-composer-hold]';
 
 /**
  * The same holds, read from the parts as given (before anything renders), through every level of
@@ -319,6 +322,7 @@ function holdsOpen(node: React.ReactNode): boolean {
     if (!React.isValidElement(child)) return false;
     const props = child.props as {
       children?: React.ReactNode;
+      rest?: string;
       "data-composer-hold"?: unknown;
     };
     const hold = props["data-composer-hold"];
@@ -326,34 +330,49 @@ function holdsOpen(node: React.ReactNode): boolean {
       return true;
     if (hold !== undefined && hold !== null && hold !== false) return true;
     if (child.type === ComposerAttachments)
-      return React.Children.toArray(props.children).length > 0;
+      return (
+        props.rest !== "hide" &&
+        React.Children.toArray(props.children).length > 0
+      );
     return props.children != null && holdsOpen(props.children);
   });
 }
 
-/** Where the text stands in the card, from the card's top left corner. */
+/** Where the text stands in the card, from its bottom left corner: the card grows from its foot. */
 function textOffset(card: HTMLElement): { x: number; y: number } | null {
   const text = card.querySelector("[data-slot=composer-input] [role=textbox]");
   if (!text) return null;
   const from = card.getBoundingClientRect();
   const at = text.getBoundingClientRect();
-  return { x: at.left - from.left, y: at.top - from.top };
+  return { x: at.left - from.left, y: at.top - from.bottom };
 }
 
-/** The card's growth as an animation's options: `duration-quick ease-enter`, read from the tokens. */
-function growth(node: HTMLElement): KeyframeAnimationOptions {
+/** A motion token's time in milliseconds; a minified stylesheet may write 220ms as .22s. */
+function tokenMs(style: CSSStyleDeclaration, name: string): number {
+  const time = style.getPropertyValue(name).trim();
+  return (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1);
+}
+
+/** The card's one motion as an animation's options: `duration-state` on the spring. */
+function motion(node: HTMLElement): KeyframeAnimationOptions {
   const style = getComputedStyle(node);
-  const time = style.getPropertyValue("--duration-quick").trim();
+  const easing = style.getPropertyValue("--motion-ease-spring").trim();
   return {
-    // A minified stylesheet may write 180ms as .18s.
-    duration: (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1),
-    easing: style.getPropertyValue("--motion-ease-enter").trim() || "ease",
+    duration: tokenMs(style, "--duration-state"),
+    easing:
+      easing && CSS.supports("animation-timing-function", easing)
+        ? easing
+        : style.getPropertyValue("--motion-ease-enter").trim() || undefined,
   };
 }
+
+/** How long after a key a change of height is the typing's own: a new line opens at once. */
+const TYPED_MS = 100;
 
 /** A press on the card's own chrome (not a control, not the text) puts the caret in the text. */
 const CHROME_SLOTS = new Set([
   "composer-box",
+  "composer-parts",
   "composer-input",
   "text-edit",
   "composer-actions",
@@ -365,15 +384,8 @@ const CHROME_SLOTS = new Set([
  * Root
  * ----------------------------------------------------------------------------------------------*/
 
-/**
- * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
- * desktop's quick ask — and `comment` — a task's or record's comments — rest at one line
- * (placeholder · Send) until focused or given something to send, then open to the full card with
- * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new thread) — is three
- * lines with its pickers in view and never rests: there the composer IS the next step, it is
- * usually focused already, and choosing the agent or model is part of starting.
- */
-export type ComposerVariant = "chat" | "hero" | "comment";
+/** The card's size: `sm` beside a page's text (a comment in its margin), 28px controls. */
+export type ComposerSize = "default" | "sm";
 
 /** What `onSent` receives: the words that left and where the card stood as they left it. */
 export interface ComposerSent {
@@ -391,7 +403,7 @@ export interface ComposerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "onSubmit" | "defaultValue"
 > {
-  /** The card's parts: `ComposerNotice`, `ComposerQuote`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
+  /** The card's parts: `ComposerNotice`, `ComposerQuote`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`. An element of your own between the files and the text is a line in the open card (say what will go with the message). @default undefined */
   children?: React.ReactNode;
   /**
    * Send the message, as Markdown. The box clears at once, so the person can start the next one. A
@@ -419,7 +431,7 @@ export interface ComposerProps extends Omit<
   attachments?: readonly ComposerAttachment[];
   /** × on an attachment; Backspace in the empty box takes the last one off. @default undefined */
   onRemoveAttachment?: (id: string) => void;
-  /** ↻ on a failed attachment. @default undefined */
+  /** Try again on a failed attachment. @default undefined */
   onRetryAttachment?: (id: string) => void;
   /** Files pasted or dropped on the card. Without it, they go nowhere. @default undefined */
   onFiles?: (files: File[]) => void;
@@ -436,12 +448,26 @@ export interface ComposerProps extends Omit<
   longPasteOver?: number;
   /** A paste too long for the box (`longPasteOver`): the host attaches it as a file. @default undefined */
   onLongPaste?: (text: string) => void;
-  /** Steers waiting above the card. @default undefined */
+  /** Messages that go next, in a strip behind the top of the card, the first on top. @default undefined */
   steers?: readonly ComposerSteer[];
-  /** × on a queued steer. @default undefined */
-  onCancelSteer?: (id: string) => void;
+  /** Take back the first message that goes next: the host puts its words in the box (`setValue`). @default undefined */
+  onTakeBack?: (id: string) => void;
   /** The message that failed to send, under the card; `onSubmit`'s rejection shows otherwise. @default undefined */
   error?: React.ReactNode;
+  /** A quiet line under the card: what the message will do ("Asha can't see this page yet"). @default undefined */
+  hint?: React.ReactNode;
+  /**
+   * The most characters the text may hold, counted as it sends. A `n/max` count shows under the card
+   * from 80% of it; past it the text is invalid with `maxLengthMessage` and does not send. Typing
+   * and pasting are never cut. @default undefined
+   */
+  maxLength?: number;
+  /** What is said under the card while the text is too long. @default (excess) => `Remove ${excess} characters` */
+  maxLengthMessage?: (excess: number) => string;
+  /** A row at the top of the open card: what goes with the text (a project update's health). @default undefined */
+  lead?: React.ReactNode;
+  /** `sm` beside a page's text: 28px controls and a tighter card. @default "default" */
+  size?: ComposerSize;
   /** The starting text, as Markdown: a restored draft. @default undefined */
   defaultValue?: string;
   /** Every change of the text, as Markdown, and `""` once it sent. @default undefined */
@@ -452,29 +478,14 @@ export interface ComposerProps extends Omit<
   handleRef?: React.Ref<ComposerHandle>;
   /** The composer's words. @default undefined */
   labels?: ComposerLabels;
-  /**
-   * The agent this thread talks to: first in the `@` list (among the agents) and named by
-   * `ComposerMeta` when it is given no `agent`. The card itself carries no agent tag. @default undefined
-   */
+  /** The agent this thread talks to: first in the `@` list, among the agents. @default undefined */
   target?: Agent;
   /**
-   * The card rests at one 48px line — the placeholder and Send (or Stop) — while it is empty,
-   * nothing in it has focus and it holds nothing to keep in view (files, a notice, steers, an
-   * error, an open menu, `holdOpen`). Focus, a click on it or a key the host sends to the box opens
-   * it and reveals the pickers (polish L15) without moving focus; it rests again on blur only when
-   * empty, so a draft stays open. Its height eases on `duration-quick ease-enter` (CSS
-   * `interpolate-size`, set by `base.css`; browsers without it switch at once). The `hero` composer never rests.
-   * @default true (false for `variant="hero"`)
+   * Keep the card open for the host's own reason. It rests at one line while it is empty, nothing in
+   * it has focus and it holds nothing to keep in view (files, a notice, an error, an open menu).
+   * @default false
    */
-  rest?: boolean;
-  /** Keep a resting card open for the host's own reason. @default false */
   holdOpen?: boolean;
-  /**
-   * Which composer this is: `chat` (a thread, an agent page, quick ask) or `comment` (a record's
-   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new thread:
-   * three lines with the pickers in view, never at rest). @default "chat"
-   */
-  variant?: ComposerVariant;
   /**
    * The message just left the box: its words and the card's rect as it left. The thread renders
    * the new bubble with `motion-send` (an 8px rise on `state`), so the message reads as lifting
@@ -484,25 +495,37 @@ export interface ComposerProps extends Omit<
 }
 
 /**
- * `Composer` — the root: a card (one `rounded-overlay` radius, one hairline that darkens a little
- * while the text has focus) that owns the turn. Enter sends and Shift+Enter breaks the line, except on a
- * phone, where return breaks the line and Send sends. Send morphs in place — the bolt while
- * the message goes (`state="sending"`), Stop while the agent works (`running`), Stop held while it
- * winds down (`stopping`). Typing carries on meanwhile; with `queues`, Enter sends it as a steer,
- * which the host shows in `steers` above the card. Files dropped or pasted on the card go to
- * `onFiles`.
+ * `Composer` — the root: a white card with a thin edge that darkens a little while the text has
+ * focus, one line at rest and open while someone writes. It owns the turn. Enter sends and
+ * Shift+Enter breaks the line, except on a phone, where return breaks the line and Send sends. Send
+ * morphs in place — the bolt while the message goes (`state="sending"`), Stop while the agent works
+ * (`running`), Stop held while it winds down (`stopping`). Typing carries on meanwhile; with
+ * `queues`, Enter sends it to go next, which the host shows in `steers`. Files dropped or pasted on
+ * the card go to `onFiles`.
  *
  * @example
- * <Composer rest state={state} onSubmit={send} onStop={stop} attachments={files} onFiles={upload}>
+ * <Composer state={state} onSubmit={send} onStop={stop} attachments={files} onFiles={upload}>
  *   <ComposerAttachments />
- *   <ComposerInput placeholder="Ask a follow-up…" restPlaceholder="Reply to William…" mentions={mentions} />
+ *   <ComposerInput placeholder="Reply to Assistant" mentions={mentions} />
  *   <ComposerActions>
  *     <ComposerActionsStart>
  *       <ComposerAddButton menu={add} />
+ *       <ModelEffortMenu {...model} />
  *     </ComposerActionsStart>
  *     <ComposerActionsEnd>
- *       <ModelEffortMenu {...model} />
+ *       <ComposerMic {...mic} />
  *       <ComposerSubmit />
+ *     </ComposerActionsEnd>
+ *   </ComposerActions>
+ * </Composer>
+ *
+ * @example
+ * <Composer size="sm" onSubmit={post} hint={hint} maxLength={10000}>
+ *   <ComposerInput placeholder="Add a comment" submitOnEnter={false} />
+ *   <ComposerActions>
+ *     <ComposerActionsEnd>
+ *       <ComposerCancel onClick={close} />
+ *       <ComposerSubmit>Post</ComposerSubmit>
  *     </ComposerActionsEnd>
  *   </ComposerActions>
  * </Composer>
@@ -525,48 +548,28 @@ export function Composer({
   longPasteOver,
   onLongPaste,
   steers,
-  onCancelSteer,
+  onTakeBack,
   error: errorProp,
+  hint,
+  maxLength,
+  maxLengthMessage,
+  lead,
+  size = "default",
   defaultValue,
   onValueChange,
   autoFocus = false,
   handleRef,
   labels,
-  rest: restProp,
   holdOpen = false,
-  variant = "chat",
   onSent,
   target,
   className,
   ...props
 }: ComposerProps) {
-  // The quiet row under the card is given among the parts; it is drawn after the card.
-  const parts = React.Children.toArray(children);
-  const meta = parts.filter(
-    (child) => React.isValidElement(child) && child.type === ComposerMeta,
-  );
-  const inCard = meta.length
-    ? parts.filter((child) => !meta.includes(child))
-    : children;
-  // The model is given once and drawn in one place: beside + in a window under 640px, under the card
-  // in a wider one. Before the window is known (the server, the first paint) both are there and CSS
-  // shows one, so nothing moves on load; from then on only that one exists.
-  const phone = useMediaQuery("phone", { serverFallback: true });
-  const wide = useMediaQuery("(width >= 40rem)", { serverFallback: true });
-  const metaModel = meta
-    .map(
-      (child) => (child as React.ReactElement<ComposerMetaProps>).props.model,
-    )
-    .find(drawn);
-  const model =
-    metaModel !== undefined && holdsPart(inCard, ComposerActionsStart)
-      ? { node: metaModel, inCard: phone, under: wide }
-      : undefined;
-  // The chat and comment boxes rest by default; the hero never does.
-  const rest = variant === "hero" ? false : (restProp ?? true);
   const [body, setBody] = React.useState(defaultValue ?? "");
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [uploading, setUploading] = React.useState(0);
   // What the editor opens on. A new text goes into the living editor (`replace`); a new generation
   // is only for when there is none.
   const [draft, setDraft] = React.useState({
@@ -587,6 +590,8 @@ export function Composer({
   const [thrown, setThrown] = React.useState(false);
   const [settling, setSettling] = React.useState(false);
   const waits = React.useRef(false);
+  // One send at a time, from the press itself: a second press in the same moment finds it on its way.
+  const going = React.useRef(false);
   // The same facts for the host's calls, which come between renders.
   const spokenFromRest = React.useRef(false);
   const wasResting = React.useRef(false);
@@ -598,15 +603,27 @@ export function Composer({
     finished: false,
   });
   const card = React.useRef<HTMLDivElement>(null);
+  const partsRef = React.useRef<HTMLDivElement>(null);
+  const mentions = React.useRef<TextEditMentions | undefined>(undefined);
   const sentAt = React.useRef(0);
+  const typedAt = React.useRef(-Infinity);
   const errorId = React.useId();
+  const hintId = React.useId();
 
   const hasAttachments = !!attachments?.length;
   const working = state === "running" || state === "stopping";
   const sending = state === "sending" || (pending && !working);
+  const excess =
+    maxLength === undefined ? 0 : sendable(body).length - maxLength;
+  const over = excess > 0;
   const error =
-    errorProp ??
-    (failed ? (labels?.sendFailed ?? "Couldn't send. Try again.") : null);
+    errorProp ||
+    (failed
+      ? (labels?.sendFailed ?? "Couldn't send. Try again.")
+      : over
+        ? maxLengthMessage?.(excess) ||
+          `Remove ${excess} ${excess === 1 ? "character" : "characters"}`
+        : null);
   const empty = !sendable(body) && !hasAttachments;
   // One send at a time, a steer included; while it works only `running` takes one, never
   // `stopping`, so nothing races the stop.
@@ -615,6 +632,8 @@ export function Composer({
     !!onSubmit &&
     !disabled &&
     !submitDisabled &&
+    !over &&
+    uploading === 0 &&
     !sending &&
     !pending &&
     (!working || (queues && state === "running"));
@@ -650,6 +669,7 @@ export function Composer({
         setSettling(false);
         replace(value, options?.focus ?? true);
       },
+      uploadFiles: (files) => box.current?.uploadFiles(files),
       openMentionMenu: () => box.current?.openMentionMenu(),
       // Words that settle after ✕ are thrown away with the rest.
       setInterim: (text) => {
@@ -725,7 +745,9 @@ export function Composer({
     }
     // The words given, not the last render's: typed before the editor loaded, they reach it with
     // the Enter that sends them, in the same moment.
-    if (!sendOpen || (!sendable(text) && !hasAttachments)) return;
+    if (going.current || !sendOpen || (!sendable(text) && !hasAttachments))
+      return;
+    if (box.current?.pendingUploads()) return;
     const value = sendable(text);
     // Nothing typed may be lost, so what failed goes back ahead of what came after it.
     const putBack = () => {
@@ -738,6 +760,7 @@ export function Composer({
       onSent({ text: value, rect: card.current.getBoundingClientRect() });
     // Sent from the resting line (its Send), the card stays at rest; otherwise the caret stays.
     replace("", keepCaret);
+    going.current = true;
     setPending(true);
     try {
       if ((await onSubmit?.(value)) === false) putBack();
@@ -745,6 +768,7 @@ export function Composer({
       putBack();
       setFailed(true);
     } finally {
+      going.current = false;
       setPending(false);
     }
   };
@@ -775,6 +799,7 @@ export function Composer({
 
   const onEditorChange = (value: string, from: number) => {
     if (from !== generation.current || value === latest.current) return;
+    typedAt.current = performance.now();
     latest.current = value;
     setBody(value);
     setFailed(false);
@@ -789,22 +814,53 @@ export function Composer({
   // it open is read from its parts as given, so the first frame (the server's too) already has the
   // right shape.
   const mayRest =
-    rest &&
     !sendable(body) &&
     !hearing &&
     !holdOpen &&
     !error &&
-    !steers?.length &&
     !hasAttachments &&
+    uploading === 0 &&
     state !== "sending" &&
-    !holdsOpen(inCard);
+    !holdsOpen(children);
   const [resting, setResting] = React.useState(mayRest);
   React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);
-  // At rest the text sits beside the +; in the open card it has its own line from the card's inset.
-  // It glides between the two as the card's height eases, instead of jumping a button's width.
   const reducedMotion = usePrefersReducedMotion();
+  // One box that changes size. Its parts are as tall as they are at once and stand on its foot; the
+  // card follows them on its one motion, clipping them at the top, so the row under the text never
+  // moves. A line typed in opens at once.
+  React.useLayoutEffect(() => {
+    const el = card.current;
+    const inner = partsRef.current;
+    if (!el || !inner || typeof ResizeObserver === "undefined") return;
+    let natural = inner.offsetHeight;
+    let moving: Animation | undefined;
+    const observer = new ResizeObserver(() => {
+      const next = inner.offsetHeight;
+      if (next === natural) return;
+      const edges = el.offsetHeight - el.clientHeight;
+      const from =
+        moving?.playState === "running" ? el.offsetHeight : natural + edges;
+      const shown = natural > 0 && next > 0;
+      natural = next;
+      moving?.cancel();
+      moving = undefined;
+      if (!shown || reducedMotion || typeof el.animate !== "function") return;
+      if (performance.now() - typedAt.current < TYPED_MS) return;
+      moving = el.animate(
+        [{ height: `${from}px` }, { height: `${next + edges}px` }],
+        motion(el),
+      );
+    });
+    observer.observe(inner);
+    return () => {
+      observer.disconnect();
+      moving?.cancel();
+    };
+  }, [reducedMotion]);
+  // At rest the text sits beside the +; in the open card it has its own line. It glides between the
+  // two with the card's size. Under reduced motion the card's parts fade in where they stand.
   const textWas = React.useRef<{ x: number; y: number } | null>(null);
   React.useLayoutEffect(() => {
     const from = textWas.current;
@@ -812,14 +868,19 @@ export function Composer({
     const el = card.current;
     const text = el?.querySelector<HTMLElement>("[data-slot=composer-input]");
     const to = from && el ? textOffset(el) : null;
-    if (!from || !to || !text || reducedMotion) return;
-    if (typeof text.animate !== "function") return;
+    if (!from || !to || !text || typeof text.animate !== "function") return;
+    if (reducedMotion) {
+      partsRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: tokenMs(getComputedStyle(text), "--duration-quick"),
+      });
+      return;
+    }
     text.animate(
       [
         { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
         { transform: "none" },
       ],
-      growth(text),
+      motion(text),
     );
   }, [resting]); // eslint-disable-line react-hooks/exhaustive-deps -- only a change of shape moves the text
   const evaluate = () => {
@@ -851,7 +912,7 @@ export function Composer({
   }, [mayRest, body]); // eslint-disable-line react-hooks/exhaustive-deps -- `evaluate` reads only these and refs
   React.useEffect(() => {
     const el = card.current;
-    if (!rest || !el) return;
+    if (!el) return;
     // A menu opening or closing, a notice or a chip coming or going.
     const observer = new MutationObserver(() => evaluateLatest.current());
     observer.observe(el, {
@@ -861,8 +922,7 @@ export function Composer({
       attributeFilter: ["aria-expanded", "data-composer-hold"],
     });
     return () => observer.disconnect();
-  }, [rest]);
-  const restKind = resting ? "empty" : undefined;
+  }, []);
 
   // Enter and leave fire for every child the drag crosses, so count them.
   const drags = React.useRef(0);
@@ -879,7 +939,7 @@ export function Composer({
 
   const context: ComposerContextValue = {
     state,
-    variant,
+    size,
     resting,
     disabled,
     labels,
@@ -903,12 +963,18 @@ export function Composer({
             if (Date.now() - sentAt.current > STOP_GUARD_MS) onStop();
           }
         : undefined,
-    errorId: error ? errorId : undefined,
+    describedBy:
+      [error ? errorId : null, hint ? hintId : null]
+        .filter(Boolean)
+        .join(" ") || undefined,
+    over,
+    onUploads: setUploading,
+    mentions,
+    parts: partsRef,
     attachments,
     onRemoveAttachment,
     onRetryAttachment,
     target,
-    model,
     voice: {
       live:
         (micState === "listening" || micState === "stopping" || settling) &&
@@ -919,42 +985,29 @@ export function Composer({
       cancel: cancelVoice,
     },
   };
-  // The chat composer is the one that stands over what it talks about.
-  const floats = variant === "chat";
-
   return (
     <ComposerContext.Provider value={context}>
       <div
         data-slot="composer"
         data-state={state}
-        data-variant={variant}
+        data-size={size}
         className={cn(
-          "@container/composer-root relative flex min-w-0 flex-col gap-1",
+          "@container/composer-root relative flex min-w-0 flex-col",
           className,
         )}
         {...props}
       >
-        {steers?.length ? (
-          <ul
-            data-slot="composer-steers"
-            aria-label={labels?.steers ?? "Waiting to be read"}
-            className="flex min-w-0 flex-col"
-          >
-            {steers.map((steer) => (
-              <SteerRow
-                key={steer.id}
-                steer={steer}
-                onCancel={onCancelSteer}
-                disabled={disabled}
-                labels={labels}
-              />
-            ))}
-          </ul>
-        ) : null}
+        <NextStrip
+          steers={steers}
+          onTakeBack={onTakeBack}
+          disabled={disabled}
+          labels={labels}
+        />
         <div
           ref={card}
           data-slot="composer-box"
-          data-rest={restKind}
+          data-rest={resting ? "" : undefined}
+          data-size={size}
           data-voice={context.voice.live ? "" : undefined}
           // A bordered field group around text entry: its border is the text's focus cue, and
           // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
@@ -963,47 +1016,21 @@ export function Composer({
           data-dragging={dragging ? "" : undefined}
           className={cn(
             // One radius; the hairline darkens a little while the text has focus (FOC-14's
-            // text-entry cue), and the card rises a tone with the grain and the presence glow
-            // while anything in it has focus (`composerSurfaceVariants`). Nothing on it ever
-            // turns red: a failed send says so under it.
-            "group/composer @container/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay corner-scope",
+            // text-entry cue). Nothing on it ever turns red: a failed send says so under it.
+            "group/composer @container/composer relative flex min-w-0 flex-col justify-end overflow-clip rounded-overlay corner-scope",
             composerSurfaceVariants(),
-            // The design's composer: the page's white with a soft drop, a hairline in dark. The
-            // focus tone and glow above still take over while anything in it has focus.
-            "bg-background shadow-composer",
-            // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
-            // ease the card's height between 48px and its natural height on the quick motion —
-            // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.
-            // Its controls keep to the card's foot and its text to the top while the height moves.
-            rest &&
-              "transition-[border-color,background-color,box-shadow,height] duration-quick ease-enter",
-            "data-rest:h-12 data-rest:flex-row data-rest:items-end data-rest:p-[calc(0.5rem-1px)]",
-            disabled && "bg-muted/40 focus-within:bg-muted/40",
-            // Floating, one glass at rest and open. In a phone's window its edge stays the glass's
-            // own, as in the phone app; in a narrow panel it is darker while the text has focus.
-            // On a dock the veil behind keeps the ordinary muted ink readable; alone over content
-            // it takes the glass's own.
-            floats &&
-              "composer-glass:border-glass-edge composer-glass:bg-none composer-glass:chrome-lift composer-glass:surface-chrome composer-glass:not-in-data-[slot=composer-dock]:[--muted-foreground:var(--glass-ink-muted)] composer-glass:before:hidden sm:composer-glass:has-[[contenteditable=true]:focus]:border-input-focus",
+            disabled && "bg-muted/40",
           )}
-          onFocus={
-            rest
-              ? (event) => {
-                  // The caret is in the text now, and stays there after the Send.
-                  if (event.target.matches("[contenteditable=true]"))
-                    spokenFromRest.current = false;
-                  evaluateLatest.current();
-                }
-              : undefined
-          }
-          onBlur={
-            rest
-              ? () => {
-                  // Focus moves on after blur: look once it has landed.
-                  requestAnimationFrame(() => evaluateLatest.current());
-                }
-              : undefined
-          }
+          onFocus={(event) => {
+            // The caret is in the text now, and stays there after the Send.
+            if (event.target.matches("[contenteditable=true]"))
+              spokenFromRest.current = false;
+            evaluateLatest.current();
+          }}
+          onBlur={() => {
+            // Focus moves on after blur: look once it has landed.
+            requestAnimationFrame(() => evaluateLatest.current());
+          }}
           onMouseDown={(event) => {
             const slot = (event.target as HTMLElement).dataset?.slot;
             if (disabled || !slot || !CHROME_SLOTS.has(slot)) return;
@@ -1128,7 +1155,23 @@ export function Composer({
               : undefined
           }
         >
-          {inCard}
+          <div
+            ref={partsRef}
+            data-slot="composer-parts"
+            // At rest one row: 6px in, its 36px controls make it 50px tall with the card's edge
+            // (`composerRestClasses` says the same for a field that stands in for it).
+            className="relative flex min-w-0 shrink-0 flex-col group-data-rest/composer:flex-row group-data-rest/composer:items-center group-data-rest/composer:gap-1.5 group-data-rest/composer:p-1.5"
+          >
+            {lead ? (
+              <div
+                data-slot="composer-lead"
+                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 pt-3 group-data-rest/composer:hidden"
+              >
+                {lead}
+              </div>
+            ) : null}
+            {children}
+          </div>
           {dragging ? (
             <div
               aria-hidden
@@ -1139,16 +1182,31 @@ export function Composer({
             </div>
           ) : null}
         </div>
-        {meta}
         {error ? (
           <p
             id={errorId}
             role="alert"
             data-slot="composer-error"
-            className="px-3.5 text-xs text-destructive-text"
+            className="mt-1.5 px-3.5 text-xs text-destructive-text"
           >
             {error}
           </p>
+        ) : null}
+        {hint ? (
+          <p
+            id={hintId}
+            data-slot="composer-hint"
+            className="mt-1.5 px-3.5 text-xs text-muted-foreground"
+          >
+            {hint}
+          </p>
+        ) : null}
+        {maxLength !== undefined ? (
+          <FieldCounter
+            value={sendable(body)}
+            maxLength={maxLength}
+            className="self-end px-3.5 pt-1"
+          />
         ) : null}
       </div>
     </ComposerContext.Provider>
@@ -1322,7 +1380,7 @@ export function ComposerDock({
       <div
         aria-hidden
         data-slot="composer-veil"
-        className="pointer-events-none absolute inset-x-0 -top-3 bottom-0 -z-10 composer-veil composer-glass:-top-6"
+        className="pointer-events-none absolute inset-x-0 -top-3 bottom-0 -z-10 composer-veil composer-narrow:-top-6"
       />
       {children}
     </div>
@@ -1372,7 +1430,7 @@ const NOTICE_LEAD = {
 /**
  * `ComposerNotice` — a line on the card's top edge, edge to edge with a hairline under it: a
  * lead, the words, an optional action and an optional ✕. Put it first in the card: reconnecting,
- * offline, a held send, a limit.
+ * offline, a held send, a limit. One shows at a time, the first given.
  *
  * @example
  * <Composer submitDisabled={!online}>
@@ -1397,7 +1455,8 @@ export function ComposerNotice({
       data-tone={tone}
       role={live ? "status" : undefined}
       className={cn(
-        "flex min-h-9 min-w-0 animate-in items-center gap-2 border-b border-thread-hairline py-1 ps-3.5 pe-3.5 text-xs text-muted-foreground duration-quick ease-enter fade-in-0 has-[button]:pe-1.5",
+        // One at a time: the first given is the one that shows.
+        "flex min-h-9.5 min-w-0 animate-in items-center gap-2 border-b border-thread-hairline px-4 py-1 text-small text-muted-foreground duration-state ease-enter fade-in-0 has-[button]:pe-1.5 [&~[data-slot=composer-notice]]:hidden",
         className,
       )}
       {...props}
@@ -1438,46 +1497,30 @@ export function ComposerNotice({
  * Attachments
  * ----------------------------------------------------------------------------------------------*/
 
-/** Upload progress as a still ring (0–1): a quiet track and the done arc, over a picture in glass. */
-function ProgressRing({
-  value,
-  onPicture,
-}: {
-  value: number;
-  onPicture: boolean;
-}) {
+/** A picture's upload as a still ring in glass (0–1): a quiet track and the done arc. */
+function ProgressRing({ value }: { value: number }) {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
-  const ring = (
-    <span
-      aria-hidden
-      data-slot="composer-attachment-progress"
-      className={cn(
-        "block shrink-0 rounded-full [mask-image:radial-gradient(farthest-side,transparent_calc(100%-2.5px),black_calc(100%-2px))]",
-        onPicture ? "size-5" : "size-5.5",
-      )}
-      style={{
-        backgroundImage: onPicture
-          ? `conic-gradient(var(--scrim-foreground) ${percent}%, color-mix(in oklab, var(--scrim-foreground) 35%, transparent) 0)`
-          : `conic-gradient(color-mix(in oklab, var(--foreground) 70%, transparent) ${percent}%, color-mix(in oklab, var(--foreground) 15%, transparent) 0)`,
-      }}
-    />
-  );
-  return onPicture ? (
+  return (
     <span className="grid size-8 place-items-center rounded-full bg-scrim/45 backdrop-blur-sm">
-      {ring}
+      <span
+        aria-hidden
+        data-slot="composer-attachment-progress"
+        className="block size-5 shrink-0 rounded-full [mask-image:radial-gradient(farthest-side,transparent_calc(100%-2.5px),black_calc(100%-2px))]"
+        style={{
+          backgroundImage: `conic-gradient(var(--scrim-foreground) ${percent}%, color-mix(in oklab, var(--scrim-foreground) 35%, transparent) 0)`,
+        }}
+      />
     </span>
-  ) : (
-    ring
   );
 }
 
 /**
- * One attachment: a 56px tile for every kind, its corner nested in the card's
- * (`--corner-composer-inner`, through the row's `corner-scope`). A picture or a video's frame fills it (a video adds a play mark and
- * its length); any other file is a neutral `FileTile mono`. Uploading dims it under a filling ring;
- * one that didn't upload shows Try again in its centre. ✕ shows on hover and keyboard focus
- * (always on a touch screen, where the tile is 64px with its name under it); Backspace or Delete on
- * the focused tile takes it off.
+ * One attachment, 56px tall, its corner nested in the card's (`--corner-composer-inner`, through the
+ * row's `corner-scope`). A picture or a video's frame fills a square (a video adds a play mark and
+ * its length; uploading dims it under a filling ring, and one that failed shows Try again in its
+ * centre). Any other file is a card: its coloured tile and name, and under it the type and size, how
+ * far it uploaded, or "Didn't upload" with Try again. ✕ shows on hover and keyboard focus (always on
+ * a touch screen); Backspace or Delete on it takes it off.
  */
 function AttachmentItem({
   attachment,
@@ -1509,151 +1552,170 @@ function AttachmentItem({
       : error
         ? `${name}, ${error}`
         : name;
+  const tile = (
+    <span
+      role={picture ? "img" : "group"}
+      tabIndex={0}
+      aria-label={named}
+      data-slot="composer-attachment-tile"
+      onKeyDown={(event) => {
+        if (
+          (event.key === "Backspace" || event.key === "Delete") &&
+          onRemove &&
+          !disabled
+        ) {
+          event.preventDefault();
+          onRemove(id);
+        }
+      }}
+      className={cn(
+        "block rounded-[inherit] outline-none",
+        picture ? "absolute inset-0 bg-muted" : "flex h-full items-center",
+      )}
+    />
+  );
   return (
     <li
       data-slot="composer-attachment"
       data-kind={picture ? (video ? "video" : "image") : "file"}
       data-state={state}
-      className="group/attachment w-14 shrink-0 pointer-coarse:w-16"
+      className={cn(
+        "group/attachment relative h-14 shrink-0 rounded-(--corner-inner)",
+        picture
+          ? "w-14 overflow-hidden"
+          : "max-w-60 border border-border bg-background px-2.5",
+        // On a touch screen the ✕ always shows: the name ends before it.
+        !picture && onRemove && "pointer-coarse:pe-7",
+      )}
     >
-      <div className="relative aspect-square overflow-hidden rounded-(--corner-inner)">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span
-                role="img"
-                tabIndex={0}
-                aria-label={named}
-                data-slot="composer-attachment-tile"
-                onKeyDown={(event) => {
-                  if (
-                    (event.key === "Backspace" || event.key === "Delete") &&
-                    onRemove &&
-                    !disabled
-                  ) {
-                    event.preventDefault();
-                    onRemove(id);
-                  }
-                }}
+      {picture ? (
+        <>
+          <Tooltip>
+            <TooltipTrigger render={tile}>
+              <img
+                src={thumbUrl}
+                alt=""
                 className={cn(
-                  "absolute inset-0 block rounded-[inherit] outline-none",
-                  picture && "bg-muted",
+                  "size-full object-cover",
+                  state !== "ready" && "opacity-45",
                 )}
               />
-            }
-          >
-            <span
-              className={cn(
-                "absolute inset-0",
-                (uploading || error) && "opacity-45",
-              )}
-            >
-              {picture ? (
-                <img src={thumbUrl} alt="" className="size-full object-cover" />
-              ) : uploading || error ? (
-                // A file on its way, or one that didn't upload: the neutral tile alone under the
-                // ring or Try again.
-                <span className="block size-full bg-file-mono" />
-              ) : (
-                <FileTile
-                  aria-hidden
-                  mono
-                  contentType={mediaType}
-                  name={name}
-                  size={44}
-                  className="size-full rounded-none"
-                />
-              )}
-            </span>
-            {picture ? (
-              // A hairline inside the picture, so a white photo keeps its edge.
+              {/* A hairline inside the picture, so a white photo keeps its edge. */}
               <span
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
               />
-            ) : null}
-            {video && picture && state === "ready" ? (
-              <>
-                <span
-                  aria-hidden
-                  className="absolute inset-0 grid place-items-center"
-                >
-                  <span className="grid size-6 place-items-center rounded-full bg-scrim/40 text-scrim-foreground backdrop-blur-sm">
-                    <Play className="ms-px size-3 fill-current" />
-                  </span>
-                </span>
-                {duration ? (
+              {video && state === "ready" ? (
+                <>
                   <span
                     aria-hidden
-                    className="absolute end-1 bottom-1 rounded-mark bg-scrim/50 px-1 text-2xs leading-3.5 font-medium text-scrim-foreground tabular-nums"
+                    className="absolute inset-0 grid place-items-center"
                   >
-                    {duration}
+                    <span className="grid size-6 place-items-center rounded-full bg-scrim/40 text-scrim-foreground backdrop-blur-sm">
+                      <Play className="ms-px size-3 fill-current" />
+                    </span>
                   </span>
-                ) : null}
-              </>
-            ) : null}
-            {uploading ? (
-              <span className="absolute inset-0 grid place-items-center">
-                <ProgressRing value={progress} onPicture={picture} />
-              </span>
-            ) : null}
-            {error && !onRetry ? (
-              <span className="absolute inset-0 grid place-items-center">
-                <TriangleAlert
+                  {duration ? (
+                    <span
+                      aria-hidden
+                      className="absolute end-1 bottom-1 rounded-mark bg-scrim/50 px-1 text-2xs leading-3.5 font-medium text-scrim-foreground tabular-nums"
+                    >
+                      {duration}
+                    </span>
+                  ) : null}
+                </>
+              ) : null}
+              {uploading ? (
+                <span className="absolute inset-0 grid place-items-center">
+                  <ProgressRing value={progress} />
+                </span>
+              ) : null}
+              {error && !onRetry ? (
+                <span className="absolute inset-0 grid place-items-center">
+                  <TriangleAlert
+                    aria-hidden
+                    className="size-4 text-warning-text"
+                  />
+                </span>
+              ) : null}
+            </TooltipTrigger>
+            <TooltipContent>
+              {name}
+              {size ? <span className="opacity-70"> · {size}</span> : null}
+            </TooltipContent>
+          </Tooltip>
+          {error && onRetry ? (
+            <Button
+              variant="ghost"
+              aria-label={retryLabel}
+              data-slot="composer-attachment-retry"
+              disabled={disabled}
+              onClick={() => onRetry(id)}
+              className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent hover:bg-none dark:hover:bg-transparent"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
+                <RotateCw
                   aria-hidden
-                  className="size-4 text-warning-text"
+                  className="size-3.5 text-destructive-text"
+                  strokeWidth={2.2}
                 />
               </span>
-            ) : null}
+            </Button>
+          ) : null}
+        </>
+      ) : (
+        <Tooltip>
+          <TooltipTrigger render={tile}>
+            <FileLine
+              contentType={mediaType}
+              name={name}
+              size={size}
+              detail={
+                error ? (
+                  <span className="flex min-w-0 gap-1">
+                    <span className="truncate text-destructive-text">
+                      {labels?.notUploaded ?? "Didn't upload"}
+                    </span>
+                    {onRetry ? (
+                      <Button
+                        variant="inline"
+                        aria-label={retryLabel}
+                        data-slot="composer-attachment-retry"
+                        disabled={disabled}
+                        onClick={() => onRetry(id)}
+                        className="text-xs text-foreground underline underline-offset-2"
+                      >
+                        {labels?.tryAgain ?? "Try again"}
+                      </Button>
+                    ) : null}
+                  </span>
+                ) : percent !== null ? (
+                  <span className="tabular-nums">
+                    {labels?.uploading?.(percent) ?? `Uploading ${percent}%`}
+                  </span>
+                ) : undefined
+              }
+            />
           </TooltipTrigger>
-          <TooltipContent>
-            {name}
-            {size ? <span className="opacity-70"> · {size}</span> : null}
-          </TooltipContent>
+          <TooltipContent>{error ? `${name}: ${error}` : name}</TooltipContent>
         </Tooltip>
-        {error && onRetry ? (
-          <Button
-            variant="ghost"
-            aria-label={retryLabel}
-            data-slot="composer-attachment-retry"
-            disabled={disabled}
-            onClick={() => onRetry(id)}
-            className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent hover:bg-none dark:hover:bg-transparent"
-          >
-            <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
-              <RotateCw
-                aria-hidden
-                className="size-3.5 text-destructive-text"
-                strokeWidth={2.2}
-              />
-            </span>
-          </Button>
-        ) : null}
-        {onRemove ? (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={removeLabel}
-            data-slot="composer-attachment-remove"
-            disabled={disabled}
-            onClick={() => onRemove(id)}
-            className={cn(
-              tileOverlayButtonClasses,
-              "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
-            )}
-          >
-            <X aria-hidden strokeWidth={2.5} />
-          </Button>
-        ) : null}
-      </div>
-      {/* No tooltip on a touch screen: the name stands under the tile. */}
-      <span
-        aria-hidden
-        data-slot="composer-attachment-name"
-        className="mt-1 hidden truncate text-center text-2xs text-muted-foreground pointer-coarse:block"
-      >
-        {name}
-      </span>
+      )}
+      {onRemove ? (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={removeLabel}
+          data-slot="composer-attachment-remove"
+          disabled={disabled}
+          onClick={() => onRemove(id)}
+          className={cn(
+            tileOverlayButtonClasses,
+            "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
+          )}
+        >
+          <X aria-hidden strokeWidth={2.5} />
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -1678,7 +1740,7 @@ export interface ComposerQuoteProps extends Omit<
 /**
  * `ComposerQuote` — the words being replied to, inside the card above the text: a 2px rule, the
  * quote wrapped at the card's width and cut at three lines with a fade (a screen reader gets all of
- * it), and ✕ level with its first line on hover and keyboard focus (always on a touch screen). It keeps a resting card open.
+ * it), and ✕ level with its first line. It keeps a resting card open.
  * Give it first, before `ComposerAttachments`; sending the quote with the message is the host's job.
  *
  * @example
@@ -1718,20 +1780,16 @@ export function ComposerQuote({
       aria-label={
         labels?.quote?.(author) ?? (author ? `Quote from ${author}` : "Quote")
       }
-      className={cn(
-        // It opens the card by its own height, on the card's own motion.
-        "group/composer-quote h-auto shrink-0 overflow-hidden transition-[height,opacity] duration-quick ease-enter starting:h-0 starting:opacity-0",
-        className,
-      )}
+      className={cn("min-w-0 shrink-0", className)}
       {...props}
     >
       {/* The rule stands on the text's own inset. */}
-      <div className="px-3.5 pt-3 pb-0.5">
+      <div className="px-4 pt-3 pb-0.5">
         <div className="flex min-w-0 items-start gap-1 border-s-2 border-input ps-3">
           <blockquote
             ref={words}
             data-clipped={clipped ? "" : undefined}
-            className="max-h-[3lh] min-w-0 flex-1 overflow-hidden text-sm wrap-anywhere whitespace-pre-line text-muted-foreground data-clipped:mask-b-from-[calc(100%-1.25lh)] data-clipped:mask-b-to-100%"
+            className="max-h-[3lh] min-w-0 flex-1 overflow-hidden text-small wrap-anywhere whitespace-pre-line text-muted-foreground data-clipped:mask-b-from-[calc(100%-1.25lh)] data-clipped:mask-b-to-100%"
           >
             {shown}
           </blockquote>
@@ -1752,7 +1810,7 @@ export function ComposerQuote({
                 onRemove();
                 if (held) box.current?.focus("end");
               }}
-              className="-my-0.5 -me-1.5 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/composer-quote:opacity-100 group-hover/composer-quote:opacity-100 pointer-coarse:opacity-100"
+              className="-my-0.5 -me-1.5"
             >
               <X aria-hidden />
             </Button>
@@ -1773,14 +1831,20 @@ export interface ComposerAttachmentsProps extends Omit<
    * turn. @default undefined
    */
   children?: React.ReactNode;
+  /**
+   * What the row does to a card at rest. `keep`: it holds the card open. `hide`: a chip that is only
+   * context (the page being read) leaves the card at one line and shows once it opens. The root's
+   * `attachments` always hold it open. @default "keep"
+   */
+  rest?: "keep" | "hide";
 }
 
 /**
- * `ComposerAttachments` — one row above the text, one height: the root's `attachments` as 56px
- * tiles 8px apart (pictures and videos as thumbnails, other files as neutral tiles with a
- * monochrome glyph; a ring while uploading, Try again when it didn't upload, ✕ on hover; 64px with
- * the name under it on a touch screen), then its children. Many scroll sideways and fade at the edge that has more (`scroll-edge-x`); with
- * nothing in it, it renders nothing.
+ * `ComposerAttachments` — one row above the text, one height: the root's `attachments` 8px apart
+ * (pictures and videos as 56px thumbnails, other files as cards with their coloured tile, name, type
+ * and size; how far they uploaded, Try again when they didn't, ✕ on hover), then its children. Many
+ * scroll sideways and fade at the edge that has more (`scroll-edge-x`); with nothing in it, it
+ * renders nothing.
  *
  * @example
  * <Composer attachments={files} onRemoveAttachment={remove} onRetryAttachment={retry}>
@@ -1789,18 +1853,65 @@ export interface ComposerAttachmentsProps extends Omit<
  * </Composer>
  */
 export function ComposerAttachments({
+  rest = "keep",
+  className,
+  ...props
+}: ComposerAttachmentsProps) {
+  const composer = useComposer("ComposerAttachments");
+  return (
+    <ComposerFileRow
+      data-slot="composer-attachments"
+      data-rest-hide={rest === "hide" ? "" : undefined}
+      attachments={composer.attachments}
+      onRemove={composer.onRemoveAttachment}
+      onRetry={composer.onRetryAttachment}
+      disabled={composer.disabled}
+      labels={composer.labels}
+      // On the text's inset.
+      className={cn(
+        "px-4 pt-3 pb-1 group-data-rest/composer:hidden",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `ComposerFileRow`. */
+export interface ComposerFileRowProps extends Omit<
+  ComposerAttachmentsProps,
+  "rest"
+> {
+  /** The files. @default undefined */
+  attachments?: readonly ComposerAttachment[];
+  /** ✕ on a file. @default undefined */
+  onRemove?: (id: string) => void;
+  /** Try again on a file that didn't upload. @default undefined */
+  onRetry?: (id: string) => void;
+  /** Its buttons are off. @default false */
+  disabled?: boolean;
+  /** Its words. @default undefined */
+  labels?: ComposerLabels;
+}
+
+/**
+ * `ComposerFileRow` — `ComposerAttachments`' row on its own, for a box that is not a `Composer` (a
+ * thread's reply line), so a file going with a message looks the same everywhere.
+ *
+ * @example
+ * <ComposerFileRow attachments={files} onRemove={remove} onRetry={retry} />
+ */
+export function ComposerFileRow({
+  attachments,
+  onRemove,
+  onRetry,
+  disabled = false,
+  labels,
   children,
   className,
   ref: refProp,
   ...props
-}: ComposerAttachmentsProps) {
-  const {
-    attachments,
-    onRemoveAttachment,
-    onRetryAttachment,
-    disabled,
-    labels,
-  } = useComposer("ComposerAttachments");
+}: ComposerFileRowProps) {
   const row = React.useRef<HTMLUListElement | null>(null);
   const [edges, setEdges] = React.useState({ start: false, end: false });
   const measure = React.useCallback(() => {
@@ -1829,7 +1940,7 @@ export function ComposerAttachments({
   return (
     <ul
       ref={setRef}
-      data-slot="composer-attachments"
+      data-slot="composer-file-row"
       data-fade-start={edges.start ? "" : undefined}
       data-fade-end={edges.end ? "" : undefined}
       // A11Y-6: while the row overflows it is a tab stop, so a keyboard can scroll to the chips past
@@ -1837,9 +1948,8 @@ export function ComposerAttachments({
       tabIndex={edges.start || edges.end ? 0 : undefined}
       onScroll={measure}
       className={cn(
-        // 10px in from the card's outer edge (1px border + 9px), so the card's 24 less 10 leaves
-        // the tiles and chips `--corner-composer-inner` (14): their own corner scope.
-        "relative flex min-w-0 items-start gap-2 overflow-x-auto px-[9px] pt-[9px] corner-scope scroll-edge-x [--corner-outer:var(--corner-composer-inner)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        // The files take the card's inner corner through their own scope.
+        "relative flex min-w-0 items-start gap-2 overflow-x-auto corner-scope scroll-edge-x [--corner-outer:var(--corner-composer-inner)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       {...props}
@@ -1848,8 +1958,8 @@ export function ComposerAttachments({
         <AttachmentItem
           key={attachment.id}
           attachment={attachment}
-          onRemove={onRemoveAttachment}
-          onRetry={onRetryAttachment}
+          onRemove={onRemove}
+          onRetry={onRetry}
           disabled={disabled}
           labels={labels}
         />
@@ -1870,79 +1980,8 @@ export function ComposerAttachments({
  * Input
  * ----------------------------------------------------------------------------------------------*/
 
-/**
- * MOT-18 (Regent operator 2026-12-16, Round 4 via coordinator, idea 2): a prompt's placeholder
- * types itself out once, the first time a surface is seen in this browser session, then is still.
- * The surfaces already typed live in `sessionStorage` (memory when storage is unavailable), so a
- * remount, a route back or a second composer on the surface never types it again: it never loops.
- */
-const TYPED_SURFACES_KEY = "vegastack:typed-placeholders";
-const typedSurfaces = new Set<string>();
-
-/** Claim a surface's one typing: `true` only the first time it is seen this session. */
-function claimFirstView(surface: string): boolean {
-  if (typedSurfaces.has(surface)) return false;
-  typedSurfaces.add(surface);
-  try {
-    const raw = window.sessionStorage.getItem(TYPED_SURFACES_KEY);
-    const stored: unknown = raw ? JSON.parse(raw) : [];
-    const seen = new Set(Array.isArray(stored) ? stored : []);
-    if (seen.has(surface)) return false;
-    seen.add(surface);
-    window.sessionStorage.setItem(
-      TYPED_SURFACES_KEY,
-      JSON.stringify([...seen]),
-    );
-  } catch {
-    /* Storage is optional: memory alone keeps it to once per page load. */
-  }
-  return true;
-}
-
-/** A beat before the first letter, then an even, unhurried hand. */
-const TYPE_START_MS = 320;
-const TYPE_CHAR_MS = 30;
-
-/**
- * The placeholder as it is shown: whole, or — on a surface's first view, with motion allowed — the
- * part typed so far. It claims the surface before the first paint, so the placeholder never shows
- * whole and then restarts; under reduced motion it is whole and still from the start (MOT-5).
- */
-function useTypedOnce(
-  text: string | undefined,
-  surface: string | undefined,
-): string | undefined {
-  const reduced = usePrefersReducedMotion();
-  const [typed, setTyped] = React.useState<number | null>(null);
-  const textRef = React.useRef(text);
-  textRef.current = text;
-  // The first mount only: a placeholder that changes later (rest to open) is never typed again.
-  React.useLayoutEffect(() => {
-    if (surface && textRef.current && claimFirstView(surface)) setTyped(0);
-  }, [surface]);
-  const typing = typed !== null;
-  React.useEffect(() => {
-    if (!typing) return;
-    if (reduced) {
-      setTyped(null);
-      return;
-    }
-    let count = 0;
-    let timer = window.setTimeout(function step() {
-      count += 1;
-      if (count >= (textRef.current?.length ?? 0)) {
-        setTyped(null);
-        return;
-      }
-      setTyped(count);
-      timer = window.setTimeout(step, TYPE_CHAR_MS);
-    }, TYPE_START_MS);
-    return () => window.clearTimeout(timer);
-  }, [typing, reduced]);
-  return typing && text ? text.slice(0, typed ?? undefined) : text;
-}
-
 const NO_EXAMPLES: readonly string[] = [];
+const NO_COMMANDS: NonNullable<TextEditProps["slashCommands"]> = [];
 
 /**
  * The `@` list with the thread's agent first among the agents: when the menu offers agents, the
@@ -1999,17 +2038,20 @@ export interface ComposerInputProps {
    * starts on the first example whole; under reduced motion that one stays, still; no examples,
    * `placeholder`. Focus holds it on the whole current ask. For a prompt on a start page (Home's
    * Ask), not a thread's reply box.
-   *
-   * A string (deprecated, kept until R2) names a surface whose `placeholder` types itself out once,
-   * on that surface's first view in a browser session, then stays still (MOT-18).
    * @default undefined
    */
-  typePlaceholder?: string | TypingExamples;
-  /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
+  typePlaceholder?: TypingExamples;
+  /** Lines tall while the card is open. @default 1 */
   minRows?: number;
-  /** Lines it grows to before it scrolls inside. @default 8 */
+  /** Lines it grows to before it scrolls inside, fading at the edge that has more. @default 6 */
   maxRows?: number;
-  /** `@` mentions (see `TextEdit`'s `mentions`): typing `@` opens the list its `search` fills. @default undefined */
+  /**
+   * `@` mentions (see `TextEdit`'s `mentions`): typing `@` opens the list its `search` fills, level
+   * with the caret and clear of the card: one plain list, each row its mark, its name and a line
+   * under it. `ComposerMentionItem` opens the same list from the + menu. A row's mark is the
+   * option's `icon` at 28px (an `IconTile`, a `FileTile`, a face), else its kind's icon on a tile.
+   * @default undefined
+   */
   mentions?: TextEditProps["mentions"];
   /** Where a mention chip links (see `TextEdit`'s `mentionHref`). @default undefined */
   mentionHref?: TextEditProps["mentionHref"];
@@ -2017,58 +2059,77 @@ export interface ComposerInputProps {
   mentionImage?: TextEditProps["mentionImage"];
   /** How a mention chip shows its target's state (see `TextEdit`'s `mentionStatus`). @default undefined */
   mentionStatus?: TextEditProps["mentionStatus"];
+  /**
+   * Enter sends. Off (a comment), Enter breaks the line and ⌘/Ctrl+Enter sends. @default true
+   */
+  submitOnEnter?: boolean;
+  /** The `/` menu's commands (see `TextEdit`'s `slashCommands`); none, no menu. @default [] */
+  slashCommands?: TextEditProps["slashCommands"];
+  /** Put a pasted or dropped image in the text (see `TextEdit`'s `onImageUpload`); Send waits for it. @default undefined */
+  onImageUpload?: TextEditProps["onImageUpload"];
+  /** Put any other file in the text, as a link (see `TextEdit`'s `onFileUpload`). @default undefined */
+  onFileUpload?: TextEditProps["onFileUpload"];
+  /** An upload into the text failed. @default undefined */
+  onUploadError?: TextEditProps["onUploadError"];
   /** Extra classes on the text's container. @default undefined */
   className?: string;
 }
 
 /**
- * `ComposerInput` — the text: Markdown, `@` mentions as the same chips a comment has, two
- * lines at rest, growing line by line to `maxRows`, then scrolling inside. Enter sends, Shift+Enter
+ * `ComposerInput` — the text: Markdown, `@` mentions as the same chips a comment has, one line
+ * growing line by line to `maxRows`, then scrolling inside. Enter sends, Shift+Enter
  * breaks the line, ⌘/Ctrl+Enter sends from anywhere, Esc leaves the box with the text kept. Named
- * by `labels.message` and described by the error under the card.
+ * by `labels.message` and described by the hint and the error under the card.
  *
  * @example
  * <ComposerInput placeholder="Ask William anything…" maxRows={10} mentions={mentions} />
  *
  * @example
- * <ComposerInput placeholder="What are you working on?" typePlaceholder="home" />
+ * <ComposerInput placeholder="Ask anything…" typePlaceholder={{ examples }} />
  */
 export function ComposerInput({
   placeholder,
   restPlaceholder,
   workingPlaceholder,
   typePlaceholder,
-  minRows: minRowsProp,
-  maxRows = 8,
+  minRows = 1,
+  maxRows = 6,
   mentions,
   mentionHref,
   mentionImage,
   mentionStatus,
+  submitOnEnter = true,
+  slashCommands = NO_COMMANDS,
+  onImageUpload,
+  onFileUpload,
+  onUploadError,
   className,
 }: ComposerInputProps) {
   const composer = useComposer("ComposerInput");
-  const minRows = minRowsProp ?? (composer.variant === "hero" ? 3 : 2);
   const [focused, setFocused] = React.useState(false);
-  const examples =
-    typeof typePlaceholder === "object"
-      ? typePlaceholder.examples
-      : NO_EXAMPLES;
+  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
   const typed = useTypingPlaceholder(examples, { paused: focused });
   const asked = examples.length ? typed : placeholder;
-  const shownPlaceholder = useTypedOnce(
-    composer.resting
-      ? (restPlaceholder ?? asked)
-      : composer.working
-        ? (workingPlaceholder ?? placeholder)
-        : asked,
-    typeof typePlaceholder === "string" ? typePlaceholder : undefined,
-  );
+  const shownPlaceholder = composer.resting
+    ? (restPlaceholder ?? asked)
+    : composer.working
+      ? (workingPlaceholder ?? placeholder)
+      : asked;
   // The thread's agent leads the agents in the `@` list.
   const target = composer.target;
   const targeted = React.useMemo(
-    () => (mentions && target ? targetFirst(mentions, target) : mentions),
+    () =>
+      mentions && {
+        ...(target ? targetFirst(mentions, target) : mentions),
+        submenus: undefined,
+        headings: false,
+      },
     [mentions, target],
   );
+  // The + menu's list asks the same source.
+  React.useLayoutEffect(() => {
+    composer.mentions.current = targeted;
+  }, [composer.mentions, targeted]);
   return (
     <div
       data-slot="composer-input"
@@ -2076,11 +2137,12 @@ export function ComposerInput({
       onBlur={examples.length ? () => setFocused(false) : undefined}
       className={cn(
         "min-w-0",
-        // At rest: one line on the controls' centre line (a resting card is always empty).
-        "group-data-rest/composer:flex group-data-rest/composer:flex-1 group-data-rest/composer:items-center group-data-rest/composer:self-start group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1.5rem] group-data-rest/composer:[--chat-composer-min-h:1.5rem]",
+        // At rest: one line on the controls' centre line (a resting card is always empty). While
+        // someone speaks from it, the sound line takes its place.
+        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh]",
       )}
     >
-      <div className="relative min-w-0 group-data-rest/composer:flex-1">
+      <div className="relative min-w-0">
         <TextEdit
           key={composer.draft.generation}
           handleRef={composer.box}
@@ -2091,16 +2153,17 @@ export function ComposerInput({
           defaultValue={composer.draft.value}
           placeholder={shownPlaceholder}
           aria-label={composer.labels?.message ?? "Message"}
-          aria-describedby={composer.errorId}
+          aria-invalid={composer.over || undefined}
+          aria-describedby={composer.describedBy}
           onValueChange={(value) =>
             composer.onEditorChange(value, composer.draft.generation)
           }
           onSubmit={(value) =>
             composer.onEditorSubmit(value, composer.draft.generation)
           }
-          submitOnEnter
+          submitOnEnter={submitOnEnter}
           escapeBehavior="blur"
-          slashCommands={[]}
+          slashCommands={slashCommands}
           slashHint={false}
           dragHandles={false}
           inset="none"
@@ -2110,23 +2173,23 @@ export function ComposerInput({
           mentionHref={mentionHref}
           mentionImage={mentionImage}
           mentionStatus={mentionStatus}
+          onImageUpload={onImageUpload}
+          onFileUpload={onFileUpload}
+          onUploadError={onUploadError}
+          onPendingUploadsChange={
+            onImageUpload || onFileUpload ? composer.onUploads : undefined
+          }
+          menuSize="lg"
+          menuClear={composer.parts}
           // `lh` follows the text's own line height, a phone's larger type included.
           // A resting card sets both to one line through these variables.
           minHeight={`var(--chat-composer-min-h, ${Math.max(1, minRows)}lh)`}
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
-            "px-3.5 pt-2.5 pb-0.5 text-sm",
-            // The placeholder wraps to at most two lines, then ends with an ellipsis, laid over the
-            // empty first line (not a zero-height float, which spilled a wrapped placeholder past
-            // the box into the + / @ row on a phone), so the caret stays at the line's start. The
-            // box keeps two lines of height while it is empty, whatever `minRows`, so the
-            // placeholder always sits inside the text's own padding box; typed text uses the same
-            // box. At rest the card is one line and the placeholder truncates (below).
-            "[&_p.is-editor-empty:first-child]:relative [&_p.is-editor-empty:first-child]:before:absolute [&_p.is-editor-empty:first-child]:before:inset-x-0 [&_p.is-editor-empty:first-child]:before:top-0 [&_p.is-editor-empty:first-child]:before:float-none [&_p.is-editor-empty:first-child]:before:h-auto [&_p.is-editor-empty:first-child]:before:line-clamp-2",
-            "not-group-data-rest/composer:[&_[role=textbox]:has(>p.is-editor-empty:only-child)]:min-h-[2lh]",
-            // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
-            // matches the 32px controls, so the placeholder sits on their centre line.
-            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:static group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:inline group-data-rest/composer:[&_[role=textbox]>p:first-child]:static group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
+            "px-4 pt-3 pb-1.5 text-sm group-data-[size=sm]/composer:px-3 group-data-[size=sm]/composer:pt-2 group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
+            // The placeholder is one line ending in an ellipsis, laid over the empty first line, so
+            // the caret stays at the line's start.
+            "[&_p.is-editor-empty:first-child]:relative [&_p.is-editor-empty:first-child]:before:absolute [&_p.is-editor-empty:first-child]:before:inset-x-0 [&_p.is-editor-empty:first-child]:before:top-0 [&_p.is-editor-empty:first-child]:before:float-none [&_p.is-editor-empty:first-child]:before:h-auto [&_p.is-editor-empty:first-child]:before:truncate",
             // Turned off, its words say why ("William is paused"): the box's muted wash carries the
             // state, and the words stay in the muted ink at full strength, never faded (C24).
             composer.disabled && "opacity-100",
@@ -2147,7 +2210,7 @@ export type ComposerActionsProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `ComposerActions` — the row under the text, 6px in from the card's edge: a
- * `ComposerActionsStart` (+, @) and a `ComposerActionsEnd` (the model, then Send).
+ * `ComposerActionsStart` (+, the model) and a `ComposerActionsEnd` (the mic, then Send).
  *
  * @example
  * <ComposerActions>
@@ -2165,8 +2228,7 @@ export function ComposerActions({
     <div
       data-slot="composer-actions"
       className={cn(
-        // Held to the card's foot, so + and Send stay in view while the card's height grows.
-        "sticky bottom-0 flex min-w-0 items-center gap-1 p-1.5",
+        "flex min-w-0 items-center gap-1.5 p-1.5",
         // At rest its two groups join the text's row: the start before it, the end after it.
         "group-data-rest/composer:contents",
         className,
@@ -2180,7 +2242,7 @@ export function ComposerActions({
           tooltip={voice.cancelLabel}
           data-slot="composer-mic-cancel"
           data-rest-keep=""
-          className="animate-in duration-quick ease-enter fade-in-0 group-data-rest/composer:-order-1"
+          className="animate-in duration-state ease-spring spin-in-45 fade-in-0 group-data-rest/composer:-order-1"
           // A press leaves the caret (or a resting card) as it is; from the keyboard, focus goes on
           // to the text rather than away with the button.
           onMouseDown={(event) => event.preventDefault()}
@@ -2200,106 +2262,33 @@ export function ComposerActions({
   );
 }
 
-/**
- * The model menu as the pill beside +: the phone app's, one line high. The effort goes whole when
- * the two don't fit (it wraps out of sight), then the name shortens. A card under 16rem is a phone
- * at a very large text size.
- */
-const MODEL_PILL =
-  "**:data-[slot=model-effort-menu]:h-8 **:data-[slot=model-effort-menu]:min-w-0 **:data-[slot=model-effort-menu]:flex-wrap **:data-[slot=model-effort-menu]:content-start **:data-[slot=model-effort-menu]:gap-x-1.5 **:data-[slot=model-effort-menu]:gap-y-0 **:data-[slot=model-effort-menu]:overflow-hidden **:data-[slot=model-effort-menu]:rounded-capsule **:data-[slot=model-effort-menu]:border-0 **:data-[slot=model-effort-menu]:bg-state-selected **:data-[slot=model-effort-menu]:px-3 @max-3xs/composer:**:data-[slot=model-effort-menu]:px-1.5 **:data-[slot=model-effort-menu]:text-sm [&_[data-slot=model-effort-menu]>span]:h-8 [&_[data-slot=model-effort-menu]>span]:leading-8 [&_[data-slot=model-effort-menu]>svg]:hidden";
-
 /** Props accepted by `ComposerActionsStart`. */
 export type ComposerActionsStartProps = React.ComponentPropsWithRef<"div">;
 
 /**
- * `ComposerActionsStart` — the row's leading controls: round icon buttons, all one size.
+ * `ComposerActionsStart` — the row's leading controls: + and, in the open card only, the model and
+ * effort (`ModelEffortMenu`). At rest it keeps what says so (`data-rest-keep`): +. While someone
+ * speaks, ✕ stands in its place.
  *
  * @example
  * <ComposerActionsStart>
- *   <ComposerAddButton onClick={pick} />
- *   <ComposerMentionButton />
+ *   <ComposerAddButton menu={add} />
+ *   <ModelEffortMenu {...model} />
  * </ComposerActionsStart>
  */
 export function ComposerActionsStart({
   className,
-  children,
   ...props
 }: ComposerActionsStartProps) {
-  const { model } = useComposer("ComposerActionsStart");
-  const parts = React.Children.toArray(children);
   return (
     <div
       data-slot="composer-actions-start"
       className={cn(
-        // On a narrow card the model gives way first: this group shrinks a quarter as fast.
-        "flex min-w-0 shrink-[0.25] items-center gap-1",
-        // At rest: only what it keeps (+), before the text; nothing kept, nothing.
+        "flex min-w-0 items-center gap-1.5",
         "group-data-rest/composer:-order-1 group-data-rest/composer:shrink-0 group-data-rest/composer:*:not-data-rest-keep:hidden group-data-rest/composer:not-has-data-rest-keep:hidden",
-        // While someone speaks, ✕ stands in its place.
         "group-data-voice/composer:hidden",
-        // With the model in it, it is what gives way, never Send; a mode beside it scrolls into view.
-        model && "relative max-sm:shrink max-sm:overflow-x-auto no-scrollbar",
-        className,
-      )}
-      {...props}
-    >
-      {parts.slice(0, 1)}
-      {model?.inCard ? (
-        <div
-          key="composer-model"
-          data-slot="composer-model"
-          className={cn(
-            "flex min-w-16 shrink sm:hidden @max-3xs/composer:min-w-0",
-            MODEL_PILL,
-          )}
-        >
-          {typeof model.node === "string" ? (
-            <span className="truncate rounded-capsule bg-state-selected px-3 text-sm leading-8 text-foreground">
-              {model.node}
-            </span>
-          ) : (
-            model.node
-          )}
-        </div>
-      ) : null}
-      {parts.slice(1)}
-    </div>
-  );
-}
-
-/** Props accepted by `ComposerActionsEnd`. */
-export type ComposerActionsEndProps = React.ComponentPropsWithRef<"div">;
-
-/**
- * `ComposerActionsEnd` — the row's trailing controls, at its end: a `ModelEffortMenu` (and a
- * `ContextRing`), then `ComposerSubmit`. The model gives way first on a narrow card.
- *
- * @example
- * <ComposerActionsEnd>
- *   <ModelEffortMenu {...model} />
- *   <ComposerSubmit />
- * </ComposerActionsEnd>
- */
-export function ComposerActionsEnd({
-  className,
-  ...props
-}: ComposerActionsEndProps) {
-  const { model } = useComposer("ComposerActionsEnd");
-  return (
-    <div
-      data-slot="composer-actions-end"
-      className={cn(
-        "ms-auto flex min-w-0 items-center gap-1",
-        // A card under 384px (a phone) keeps every control whole and apart: the context ring
-        // drops its percentage (the ring stays, its name carries the number) and the model menu
-        // its words, so the agent's face and name stay whole beside Send; the model is one tap
-        // away and the trigger's name still says it (operator 16-12-2026, MK26).
-        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
-        // At rest: the mic, then Send or Stop.
-        "group-data-rest/composer:*:not-data-rest-keep:hidden",
-        // While someone speaks: the sound line, stop and Send, whatever else stood here.
-        "group-data-voice/composer:flex-1 group-data-voice/composer:*:not-data-rest-keep:hidden",
-        model && "max-sm:not-group-data-voice/composer:shrink-0",
+        // What the open card adds fades in late, once the gliding text has left its place.
+        "*:not-data-rest-keep:animate-in *:not-data-rest-keep:duration-state *:not-data-rest-keep:ease-exit *:not-data-rest-keep:fade-in-0",
         className,
       )}
       {...props}
@@ -2307,198 +2296,49 @@ export function ComposerActionsEnd({
   );
 }
 
-/* ------------------------------------------------------------------------------------------------
- * Meta — the quiet row under the card
- * ----------------------------------------------------------------------------------------------*/
-
-/** Props accepted by `ComposerMeta`. */
-export interface ComposerMetaProps extends Omit<
-  React.ComponentPropsWithRef<"div">,
-  "children"
-> {
-  /**
-   * A quiet note at the row's start, on the card's text inset ("AI can make mistakes"). It keeps its
-   * words on a narrow card: the model's name shortens first. In a window under 640px it is not
-   * drawn: put the same line under the thread's last reply there (`sm:hidden`).
-   * @default undefined
-   */
-  note?: React.ReactNode;
-  /**
-   * Who the message goes to: a picker's trigger (`ComposerMetaButton`) that opens the agents with
-   * the current one checked. `null` leaves it out (the agent is chosen with `@`).
-   * @default the root's `target` name, as text
-   */
-  agent?: React.ReactNode;
-  /**
-   * The model and effort: a `ModelEffortMenu` (`className="h-6 px-1.5"`) or its words. In a window
-   * under 640px it is the pill beside + instead, in the open card (it needs a `ComposerActionsStart`
-   * among the card's parts; without one it stays here). Give it once.
-   * @default undefined
-   */
-  model?: React.ReactNode;
-  /** Where the thread is about, when it says: a record or a place. @default undefined */
-  scope?: React.ReactNode;
-}
+/** Props accepted by `ComposerActionsEnd`. */
+export type ComposerActionsEndProps = React.ComponentPropsWithRef<"div">;
 
 /**
- * `ComposerMeta` — one quiet row 6px under the card, 12px muted: the note at its start, on the
- * card's text inset, and agent, model and scope at its end, apart by a middle dot (the card itself
- * carries no agent tag). Give it as a direct part of `Composer` (not inside your own component,
- * which the root can't see into); the root draws it under the card, at rest too. In a window under
- * 640px the card stands alone, as in the phone app: the model is a pill beside + while the card is
- * open, the note and the default agent name are not drawn, and only an `agent` or `scope` you give
- * keeps the row. Give the agent or the model only to people who can change them.
+ * `ComposerActionsEnd` — the row's trailing controls, at its end: a `ContextRing` while the chat
+ * fills up, the mic, then `ComposerSubmit`.
  *
  * @example
- * <ComposerMeta
- *   note="AI can make mistakes"
- *   agent={null}
- *   model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
- * />
- *
- * @example
- * <Composer target={agent}>
- *   <ComposerInput placeholder="Reply to Quote check" />
- *   <ComposerActions>…</ComposerActions>
- *   <ComposerMeta
- *     agent={<DropdownMenu density="compact"><DropdownMenuTrigger render={<ComposerMetaButton>Quote check</ComposerMetaButton>} /><DropdownMenuContent side="top" align="end">{agents}</DropdownMenuContent></DropdownMenu>}
- *     model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
- *   />
- * </Composer>
+ * <ComposerActionsEnd>
+ *   <ComposerMic {...mic} />
+ *   <ComposerSubmit />
+ * </ComposerActionsEnd>
  */
-export function ComposerMeta({
-  note,
-  agent,
-  model,
-  scope,
+export function ComposerActionsEnd({
   className,
   ...props
-}: ComposerMetaProps) {
-  const { target, model: placed } = useComposer("ComposerMeta");
-  // `wide`: drawn only in a window from 640px.
-  const parts = [
-    { node: scope, wide: false },
-    agent === undefined
-      ? { node: target?.name, wide: true }
-      : { node: agent, wide: false },
-    { node: placed && !placed.under ? undefined : model, wide: !!placed },
-  ].filter(({ node }) => drawn(node));
-  const said = drawn(note);
-  if (!parts.length && !said) return null;
-  const everywhere = parts.findIndex((part) => !part.wide);
+}: ComposerActionsEndProps) {
   return (
     <div
-      data-slot="composer-meta"
+      data-slot="composer-actions-end"
       className={cn(
-        // The card's own border, unseen, plus its 14px: both ends stand on the text's inset.
-        "mt-0.5 flex min-h-6 min-w-0 items-start gap-x-3 border-x border-transparent px-3.5 text-xs text-muted-foreground",
-        everywhere < 0 && "max-sm:hidden",
+        "ms-auto flex min-w-0 shrink-0 items-center gap-1.5",
+        // In a narrow card the context ring drops its percentage (its name carries the number).
+        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2",
+        // At rest: the mic, then Send or Stop.
+        "group-data-rest/composer:*:not-data-rest-keep:hidden",
+        // While someone speaks: the sound line, stop and Send, whatever else stood here.
+        "group-data-voice/composer:flex-1 group-data-voice/composer:shrink group-data-voice/composer:*:not-data-rest-keep:hidden",
         className,
       )}
       {...props}
-    >
-      {said ? (
-        // It gives way last: only a note longer than the row itself wraps.
-        <div
-          data-slot="composer-meta-note"
-          className="min-w-0 shrink py-1 text-pretty max-sm:hidden"
-        >
-          {note}
-        </div>
-      ) : null}
-      {parts.length ? (
-        <div
-          data-slot="composer-meta-parts"
-          // A trigger's own 6px goes past the inset, so its words end on it.
-          className="ms-auto -me-1.5 flex min-h-6 min-w-10 shrink-9999 items-center gap-1.5"
-        >
-          {parts.map(({ node, wide }, index) => (
-            <React.Fragment key={index}>
-              {index ? (
-                <span
-                  aria-hidden
-                  className={cn(
-                    (wide || everywhere < 0 || index <= everywhere) &&
-                      "max-sm:hidden",
-                  )}
-                >
-                  ·
-                </span>
-              ) : null}
-              {typeof node === "string" ? (
-                <span
-                  className={cn(
-                    "min-w-0 truncate last:pe-1.5",
-                    wide && "max-sm:hidden",
-                  )}
-                >
-                  {node}
-                </span>
-              ) : wide ? (
-                <span className="contents max-sm:hidden">{node}</span>
-              ) : (
-                node
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    />
   );
 }
 
-/** Props accepted by `ComposerMetaButton`. */
-export interface ComposerMetaButtonProps extends Omit<
-  React.ComponentProps<typeof Button>,
-  "size" | "variant"
-> {
-  /** Its words: the agent's name. */
-  children: React.ReactNode;
-}
-
-/**
- * `ComposerMetaButton` — a quiet trigger for `ComposerMeta`: the words and a small ▾, muted until
- * hovered or open. A picker renders it (`<DropdownMenuTrigger render={<ComposerMetaButton>…</ComposerMetaButton>} />`).
- *
- * @example
- * <ComposerMetaButton>Quote check</ComposerMetaButton>
- */
-export function ComposerMetaButton({
-  children,
-  className,
-  disabled,
-  ...props
-}: ComposerMetaButtonProps) {
-  // Off with the card it sits under; it also renders on its own.
-  const off = React.useContext(ComposerContext)?.disabled;
-  return (
-    <Button
-      variant="ghost"
-      data-slot="composer-meta-button"
-      disabled={disabled || off}
-      className={cn(
-        "h-6 min-w-0 gap-1 rounded-capsule px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground aria-expanded:bg-state-hover aria-expanded:text-foreground [&_svg:not([class*='size-'])]:size-3",
-        className,
-      )}
-      {...props}
-    >
-      <span className="min-w-0 truncate">{children}</span>
-      <ChevronDown aria-hidden />
-    </Button>
-  );
-}
-
-/**
- * In a window under 640px the actions row's circles are filled, as in the phone app: + (✕ while
- * someone speaks), @ and the mic in the quiet fill Send has while there is nothing to send.
- */
-const PHONE_CIRCLE =
-  "max-sm:bg-state-selected max-sm:text-foreground max-sm:[&_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground";
+/** The row's round controls: a quiet fill with an ink glyph, 36px (28px in a `sm` composer). */
+const CIRCLE =
+  "shrink-0 bg-state-selected text-foreground hover:bg-state-pressed hover:text-foreground aria-expanded:bg-state-pressed [&_svg:not([class*='size-'])]:size-4.5 group-data-[size=sm]/composer:size-7 group-data-[size=sm]/composer:[&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-foreground";
 
 /** Props accepted by `ComposerIconButton`. */
 export interface ComposerIconButtonProps extends Omit<
   React.ComponentProps<typeof Button>,
-  "size" | "variant"
+  "size" | "variant" | "shape"
 > {
   /** The button's name: icon-only controls always carry one. */
   "aria-label": string;
@@ -2507,8 +2347,8 @@ export interface ComposerIconButtonProps extends Omit<
 }
 
 /**
- * `ComposerIconButton` — a round 32px ghost button for the actions row, the size Send is, so
- * the row's controls share one hit area. Turned off with the card.
+ * `ComposerIconButton` — a round 36px button for the actions row, the size Send is, so the row's
+ * controls share one hit area. Turned off with the card.
  *
  * @example
  * <ComposerIconButton aria-label="Dictate" tooltip="Dictate"><Mic /></ComposerIconButton>
@@ -2523,14 +2363,11 @@ export function ComposerIconButton({
   const button = (
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-lg"
+      shape="pill"
       data-slot="composer-icon-button"
       disabled={disabled || composer.disabled}
-      className={cn(
-        "shrink-0 text-muted-foreground hover:text-foreground",
-        PHONE_CIRCLE,
-        className,
-      )}
+      className={cn(CIRCLE, className)}
       {...props}
     />
   );
@@ -2549,44 +2386,67 @@ export interface ComposerAddButtonProps extends Omit<
   "aria-label" | "children" | "tooltip"
 > {
   /**
-   * The + menu's items (`DropdownMenuItem`, `DropdownMenuSeparator`): Upload files, From Library. Without
-   * it, + is a button: give it `onClick` to open the host's file picker. @default undefined
+   * The + menu's rows: `DropdownMenuItem` with an icon and a `DropdownMenuShortcut`,
+   * `DropdownMenuSeparator`, a `DropdownMenuSub`, and `ComposerMentionItem` last. Without it, + is a
+   * button: give it `onClick` to open the host's file picker. @default undefined
    */
   menu?: React.ReactNode;
+  /** Whether the resting line keeps it. `hide`: it shows once the card opens. @default "keep" */
+  rest?: "keep" | "hide";
   /** The button's name. @default labels.add ?? "Add" */
   "aria-label"?: string;
 }
 
 /**
- * `ComposerAddButton` — + in the actions row: opens `menu` above it, or calls `onClick`.
+ * `ComposerAddButton` — + in the actions row: opens `menu` over the card, or calls `onClick`.
  *
  * @example
- * <ComposerAddButton menu={<DropdownMenuItem onClick={upload}>Upload files</DropdownMenuItem>} />
+ * <ComposerAddButton
+ *   menu={
+ *     <>
+ *       <DropdownMenuItem onClick={upload}><Upload />Upload files<DropdownMenuShortcut>⌘U</DropdownMenuShortcut></DropdownMenuItem>
+ *       <DropdownMenuSeparator />
+ *       <ComposerMentionItem />
+ *     </>
+ *   }
+ * />
  */
 export function ComposerAddButton({
   menu,
+  rest = "keep",
   "aria-label": ariaLabel,
   ...props
 }: ComposerAddButtonProps) {
   const { labels } = useComposer("ComposerAddButton");
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const offset = useComposerMenuOffset(open, trigger);
   const label = ariaLabel ?? labels?.add ?? "Add";
+  const keep = rest === "keep" ? "" : undefined;
   if (menu) {
     return (
-      <DropdownMenu density="compact">
+      <DropdownMenu density="compact" open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger
+          ref={trigger}
           render={
             <ComposerIconButton
               aria-label={label}
               data-slot="composer-add"
-              // The resting capsule keeps + (the design's rest: +, the hint, the mic, Send).
-              data-rest-keep=""
+              data-rest-keep={keep}
               {...props}
             >
               <Plus aria-hidden />
             </ComposerIconButton>
           }
         />
-        <DropdownMenuContent side="top" align="start">
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          sideOffset={offset.side}
+          alignOffset={offset.align}
+          finalFocus={focusAfterMenu}
+          className="min-w-65"
+        >
           {menu}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -2597,7 +2457,7 @@ export function ComposerAddButton({
       aria-label={label}
       tooltip={label}
       data-slot="composer-add"
-      data-rest-keep=""
+      data-rest-keep={keep}
       {...props}
     >
       <Plus aria-hidden />
@@ -2605,44 +2465,189 @@ export function ComposerAddButton({
   );
 }
 
-/** Props accepted by `ComposerMentionButton`. */
-export interface ComposerMentionButtonProps extends Omit<
-  ComposerIconButtonProps,
-  "aria-label" | "children" | "tooltip"
-> {
-  /** The button's name. @default labels.mention ?? "Mention" */
-  "aria-label"?: string;
+/** A closed menu gives focus back to its button, unless what was picked put the caret in the text. */
+const focusAfterMenu = () =>
+  !document.activeElement?.closest("[data-slot=composer-input]");
+
+/** Props accepted by `ComposerMentionItem`. */
+export interface ComposerMentionItemProps {
+  /** The row's words. @default "Mention a page or task" */
+  children?: React.ReactNode;
 }
 
 /**
- * `ComposerMentionButton` — @ in the actions row: opens the input's `@` list at the caret, as
- * typing `@` would (pressed again, it closes it), then calls `onClick`. Needs `mentions` on `ComposerInput`.
+ * `ComposerMentionItem` — the + menu's last row: opens, beside the menu, the list typing `@` opens
+ * in the text, with a search field. Picking puts the mention in the text and the caret after it. It
+ * reads `ComposerInput`'s `mentions`; there is no second source.
  *
  * @example
- * <ComposerMentionButton />
+ * <ComposerAddButton menu={<><DropdownMenuItem>Upload files</DropdownMenuItem><ComposerMentionItem /></>} />
  */
-export function ComposerMentionButton({
-  "aria-label": ariaLabel,
-  onClick,
-  ...props
-}: ComposerMentionButtonProps) {
-  const { labels, box } = useComposer("ComposerMentionButton");
-  const label = ariaLabel ?? labels?.mention ?? "Mention";
+export function ComposerMentionItem({
+  children = "Mention a page or task",
+}: ComposerMentionItemProps) {
+  const { mentions, box, labels } = useComposer("ComposerMentionItem");
+  const field = React.useRef<HTMLInputElement>(null);
   return (
-    <ComposerIconButton
-      aria-label={label}
-      tooltip={label}
-      data-slot="composer-mention"
-      // The caret stays in the text, so a list that is open is still open when the press lands.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={(event) => {
-        box.current?.openMentionMenu();
-        onClick?.(event);
+    <DropdownMenuSub
+      onOpenChange={(open, details) => {
+        // Opened on purpose, not in passing: the search field is next.
+        if (open && details.reason !== "trigger-hover")
+          requestAnimationFrame(() => field.current?.focus());
       }}
-      {...props}
     >
-      <AtSign aria-hidden />
-    </ComposerIconButton>
+      <DropdownMenuSubTrigger data-slot="composer-mention">
+        <AtSign aria-hidden />
+        <span className="min-w-0 truncate">{children}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent
+        align="end"
+        // Its foot is level with the menu's: the row's own inset in it, and the edge.
+        alignOffset={-6}
+        sideOffset={12}
+        finalFocus={focusAfterMenu}
+        className="w-73"
+      >
+        {mentions.current ? (
+          <MentionList
+            source={mentions.current}
+            field={field}
+            search={labels?.searchMentions ?? "Search"}
+            onPick={(option) => box.current?.insertMention(option)}
+          />
+        ) : null}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+/** How long a key in the list's search field waits for the next. */
+const MENTION_SEARCH_MS = 120;
+
+/** The `@` list as menu rows: the same source, answers, order and marks as the one typed. */
+function MentionList({
+  source,
+  field,
+  search,
+  onPick,
+}: {
+  source: TextEditMentions;
+  field: React.Ref<HTMLInputElement>;
+  search: string;
+  onPick: (option: MentionOption) => void;
+}) {
+  const [query, setQuery] = React.useState("");
+  const [attempt, setAttempt] = React.useState(0);
+  const [answer, setAnswer] = React.useState<MentionOption[] | "failed" | null>(
+    () => mentionAnswers.peek(source, "")?.options ?? null,
+  );
+  React.useEffect(() => {
+    const asked = query.trim();
+    const kept = mentionAnswers.peek(source, asked);
+    if (kept) setAnswer(kept.options);
+    if (kept?.fresh) return;
+    const stop = new AbortController();
+    const timer = setTimeout(
+      () =>
+        mentionAnswers.ask(source, asked, undefined, stop.signal).then(
+          (options) => {
+            if (!stop.signal.aborted) setAnswer(options);
+          },
+          () => {
+            if (!stop.signal.aborted) setAnswer("failed");
+          },
+        ),
+      asked ? MENTION_SEARCH_MS : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      stop.abort();
+    };
+  }, [source, query, attempt]);
+  const failed = answer === "failed";
+  const rows = Array.isArray(answer)
+    ? groupResults(
+        answer,
+        source.kinds,
+        query.trim(),
+        source.sections,
+        undefined,
+        source.order,
+      )
+    : [];
+  return (
+    <>
+      <PanelSearch className="static mb-1 h-8.5 rounded-capsule border-0 bg-state-hover">
+        <PanelSearchField
+          ref={field}
+          aria-label={search}
+          placeholder={search}
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          // Typing stays in the field; the menu's typeahead would otherwise take the keys.
+          onKeyDown={(event) => {
+            if (!["ArrowDown", "ArrowUp", "Escape", "Tab"].includes(event.key))
+              event.stopPropagation();
+          }}
+        />
+      </PanelSearch>
+      <PanelList
+        data-slot="composer-mention-list"
+        aria-busy={answer === null || undefined}
+        className="py-0"
+      >
+        {rows.map((option) => (
+          <DropdownMenuItem
+            key={`${option.kind}:${option.id}`}
+            className="min-h-11 gap-2.5"
+            onClick={() => onPick(option)}
+          >
+            <MentionMark
+              option={option}
+              config={source.kinds.find((kind) => kind.id === option.kind)}
+              face={option.kind === "user" || option.kind === "agent"}
+              size={28}
+            />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate">{option.label}</span>
+              {option.description ? (
+                <span className="truncate text-xs text-muted-foreground">
+                  {option.description}
+                </span>
+              ) : null}
+            </span>
+          </DropdownMenuItem>
+        ))}
+        {answer === null ? (
+          <div aria-hidden className="flex flex-col gap-3 p-2">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-5 w-3/5" />
+          </div>
+        ) : failed ? (
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-sm text-muted-foreground">
+            <span role="status">Couldn't search.</span>
+            <Button
+              size="xs"
+              variant="ghost"
+              onClick={() => {
+                setAnswer(null);
+                setAttempt((was) => was + 1);
+              }}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : rows.length === 0 ? (
+          <p
+            role="status"
+            className="px-2 py-1.5 text-sm text-muted-foreground"
+          >
+            No matches
+          </p>
+        ) : null}
+      </PanelList>
+    </>
   );
 }
 
@@ -2660,7 +2665,9 @@ const SOUND_MARKS = 160;
 /** How often the line takes the loudest level since the last mark, so a syllable is never missed. */
 const SOUND_MARK_MS = 90;
 /** A mark's height in silence and at full voice, as a share of the line's height. */
-const SOUND_DOT = 0.15;
+const SOUND_DOT = 0.125;
+/** How strong a silent mark is; at full voice it is solid. */
+const SOUND_QUIET = 0.35;
 
 /**
  * The voice as a line of dots that rise into bars, the latest at its end, older ones moving along.
@@ -2685,7 +2692,7 @@ function SoundLine({ level, moving }: { level: number; moving: boolean }) {
       levels.forEach((value, at) => {
         const mark = marks[at] as HTMLElement;
         mark.style.height = `${(SOUND_DOT + (1 - SOUND_DOT) * value) * 100}%`;
-        mark.style.opacity = String(0.5 + value / 2);
+        mark.style.opacity = String(Math.min(1, SOUND_QUIET + value * 2));
       });
     }, SOUND_MARK_MS);
     return () => clearInterval(timer);
@@ -2696,13 +2703,13 @@ function SoundLine({ level, moving }: { level: number; moving: boolean }) {
       aria-hidden
       data-slot="composer-sound"
       data-rest-keep=""
-      className="ms-auto me-1.5 flex h-5 min-w-0 flex-1 animate-in items-center justify-end gap-0.5 overflow-hidden mask-l-from-[calc(100%-2rem)] rtl:mask-l-from-100% rtl:mask-r-from-[calc(100%-2rem)] duration-quick ease-enter fade-in-0 not-group-data-rest/composer:max-w-40 group-data-rest/composer:ms-1.5"
+      className="me-auto flex h-6 min-w-0 flex-1 animate-in items-center justify-end gap-0.75 overflow-hidden mask-l-from-[calc(100%-2rem)] px-1 rtl:mask-l-from-100% rtl:mask-r-from-[calc(100%-2rem)] duration-state ease-enter fade-in-0 not-group-data-rest/composer:max-w-96"
     >
       {Array.from({ length: SOUND_MARKS }, (_, at) => (
         <span
           key={at}
-          className="w-0.75 shrink-0 rounded-full bg-foreground opacity-50"
-          style={{ height: `${SOUND_DOT * 100}%` }}
+          className="w-0.75 shrink-0 rounded-full bg-foreground"
+          style={{ height: `${SOUND_DOT * 100}%`, opacity: SOUND_QUIET }}
         />
       ))}
     </span>
@@ -2799,46 +2806,28 @@ export function ComposerMic({
       {drawn ? (
         <SoundLine level={micLevel(level)} moving={state === "listening"} />
       ) : null}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={label}
-              aria-pressed={live}
-              aria-busy={busy || undefined}
-              data-slot="composer-mic"
-              data-state={state}
-              // The resting capsule keeps the mic, so speaking starts from it and a listening mic
-              // can always be stopped.
-              data-rest-keep=""
-              disabled={!live && (disabled || composer.disabled)}
-              onClick={onToggle}
-              className={cn(
-                "shrink-0",
-                live
-                  ? "bg-state-selected text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-                PHONE_CIRCLE,
-                className,
-              )}
-            />
-          }
-        >
-          {busy ? (
-            <Spinner aria-hidden role={undefined} aria-label={undefined} />
-          ) : live ? (
-            <Square
-              aria-hidden
-              className="size-3 fill-current text-foreground"
-            />
-          ) : (
-            <Mic aria-hidden />
-          )}
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      <ComposerIconButton
+        aria-label={label}
+        tooltip={label}
+        aria-pressed={live}
+        aria-busy={busy || undefined}
+        data-slot="composer-mic"
+        data-state={state}
+        // The resting line keeps the mic, so speaking starts from it and a listening mic can always
+        // be stopped.
+        data-rest-keep=""
+        disabled={!live && (disabled || composer.disabled)}
+        onClick={onToggle}
+        className={className}
+      >
+        {busy ? (
+          <Spinner aria-hidden role={undefined} aria-label={undefined} />
+        ) : live ? (
+          <Square aria-hidden className="size-3 fill-current" />
+        ) : (
+          <Mic aria-hidden />
+        )}
+      </ComposerIconButton>
       {/* Kept while the card is at rest or listening: a hidden live region says nothing. */}
       <Announcer data-rest-keep="" />
     </>
@@ -2879,7 +2868,8 @@ function ActionButton({
       <TooltipTrigger
         render={
           <Button
-            size="icon"
+            size="icon-lg"
+            shape="pill"
             variant={primary ? "default" : "secondary"}
             aria-label={label}
             aria-busy={face === "sending" || undefined}
@@ -2889,13 +2879,11 @@ function ActionButton({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-              "relative shrink-0 overflow-hidden",
-              // An empty box's Send is a quiet fill with no outline, not a faded primary: nothing on
-              // the card may weigh more than the card's own edge. The fill is the phone app's
-              // quiet circle and the ↑ stays `muted-foreground` at full strength, so Button's own
+              "relative shrink-0 overflow-hidden group-data-[size=sm]/composer:size-7 [&_svg:not([class*='size-'])]:size-4.5 group-data-[size=sm]/composer:[&_svg:not([class*='size-'])]:size-4",
+              // An empty box's Send is the row's quiet circle, not a faded primary, so Button's own
               // disabled fade is turned off here.
               !primary &&
-                "bg-state-selected text-muted-foreground data-disabled:not-data-loading:opacity-100",
+                "bg-state-selected text-foreground data-disabled:not-data-loading:opacity-100",
             )}
           />
         }
@@ -2907,7 +2895,7 @@ function ActionButton({
           <TextSpinner
             label=""
             className={cn(
-              primary ? "text-primary-foreground" : "text-muted-foreground",
+              primary ? "text-primary-foreground" : "text-foreground",
             )}
           />
         </span>
@@ -2920,17 +2908,27 @@ function ActionButton({
   );
 }
 
+/** Props accepted by `ComposerSubmit`. */
+export interface ComposerSubmitProps {
+  /** Words in place of the arrow: a comment's "Post". There is no Stop then. @default undefined */
+  children?: React.ReactNode;
+}
+
 /**
  * `ComposerSubmit` — the one round action at the end of the row, the size of the icon buttons:
  * ↑ Send (a quiet fill while there is nothing to send), the bolt while the message goes,
  * ■ Stop while the agent works (with the root's `onStop`), held while it winds down. Its name
  * follows its face. A double click on Send never lands on the Stop that replaces it. With `queues`
- * and text in the box while it works, a Send stands beside Stop, for a phone with no Enter.
+ * and text in the box while it works, a Send stands beside Stop, for a phone with no Enter. With
+ * words as `children` it is a button that says them.
  *
  * @example
  * <ComposerActionsEnd><ComposerSubmit /></ComposerActionsEnd>
+ *
+ * @example
+ * <ComposerActionsEnd><ComposerCancel onClick={close} /><ComposerSubmit>Post</ComposerSubmit></ComposerActionsEnd>
  */
-export function ComposerSubmit() {
+export function ComposerSubmit({ children }: ComposerSubmitProps) {
   const composer = useComposer("ComposerSubmit");
   const {
     labels,
@@ -2954,6 +2952,22 @@ export function ComposerSubmit() {
     ? (labels?.sending ?? "Sending")
     : (labels?.send ?? "Send");
   const send = () => void composer.submit(composer.body);
+  if (children) {
+    return (
+      <Button
+        size={composer.size === "sm" ? "sm" : "default"}
+        shape="pill"
+        data-slot="composer-send"
+        data-rest-keep=""
+        loading={going}
+        disabled={!canSend || voice.settling}
+        onClick={send}
+        className="shrink-0"
+      >
+        {children}
+      </Button>
+    );
+  }
   // While someone speaks Send is there to stop and send, with words on screen or not yet; the
   // agent's Stop waits its turn when the box takes a steer.
   if (voice.live && (!stop || queues)) {
@@ -3010,56 +3024,152 @@ export function ComposerSubmit() {
   );
 }
 
+/** Props accepted by `ComposerCancel`. */
+export interface ComposerCancelProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "size" | "variant" | "shape"
+> {
+  /** The button's words. @default "Cancel" */
+  children?: React.ReactNode;
+}
+
+/**
+ * `ComposerCancel` — leaves a box opened for one message (a comment beside a page's text), before
+ * `ComposerSubmit`.
+ *
+ * @example
+ * <ComposerCancel onClick={close} />
+ */
+export function ComposerCancel({
+  children = "Cancel",
+  disabled,
+  ...props
+}: ComposerCancelProps) {
+  const composer = useComposer("ComposerCancel");
+  return (
+    <Button
+      variant="ghost"
+      size={composer.size === "sm" ? "sm" : "default"}
+      shape="pill"
+      data-slot="composer-cancel"
+      disabled={disabled || composer.disabled}
+      {...props}
+    >
+      {children}
+    </Button>
+  );
+}
+
 /* ------------------------------------------------------------------------------------------------
- * Steers (drawn by the root, above the card)
+ * Next (drawn by the root, behind the top of the card)
  * ----------------------------------------------------------------------------------------------*/
 
-function SteerRow({
-  steer,
-  onCancel,
+/**
+ * The messages that go next: a strip tucked behind the top of the card, the first on top and a
+ * second one's edge over it. It comes up from behind the card and goes back there.
+ */
+function NextStrip({
+  steers = NO_STEERS,
+  onTakeBack,
   disabled,
   labels,
 }: {
-  steer: ComposerSteer;
+  steers?: readonly ComposerSteer[];
+  onTakeBack?: (id: string) => void;
   disabled: boolean;
-  onCancel?: (id: string) => void;
   labels?: ComposerLabels;
 }) {
-  const queued = steer.state === "queued";
-  // A steer is the person's Markdown: its mentions read as shown (a restricted one as
-  // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted mentions).
-  const shown = useShownText()(steer.text);
+  const shownText = useShownText();
+  // The last one stays drawn while the strip goes back behind the card.
+  const [kept, setKept] = React.useState<readonly ComposerSteer[]>(steers);
+  if (steers.length > 0 && steers !== kept) setKept(steers);
+  const leaving = steers.length === 0 && kept.length > 0;
+  const rows = leaving ? kept : steers;
+  const front = rows[0];
+  if (!front) return null;
+  const takeBack = labels?.takeBack ?? "Take back";
+  const stacked = rows.length > 1;
   return (
-    <li
-      data-slot="composer-steer"
-      data-state={steer.state}
-      className="flex min-h-7 min-w-0 animate-in items-center gap-1.5 ps-3.5 pe-1 text-xs text-muted-foreground duration-layout ease-enter fade-in-0 slide-in-from-bottom-1"
+    // 20px of it stands behind the card, and nothing of it shows past them as it moves.
+    <div
+      data-slot="composer-steers"
+      data-leaving={leaving ? "" : undefined}
+      aria-hidden={leaving || undefined}
+      className="relative mx-3.5 -mb-5 min-w-0 overflow-clip"
     >
-      <CornerDownRight
-        aria-hidden
-        className="size-3.5 shrink-0 rtl:-scale-x-100"
-      />
-      <span className="min-w-0 truncate text-foreground">“{shown}”</span>
-      <span aria-hidden className="shrink-0">
-        ·
-      </span>
-      <span className="shrink-0">
-        {queued
-          ? (labels?.steerQueued ?? "read after this step")
-          : (labels?.steerRead ?? "read")}
-      </span>
-      {queued && onCancel ? (
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${shown}`}
-          disabled={disabled}
-          onClick={() => onCancel(steer.id)}
-          className="ms-auto size-6 text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3.5"
+      <div
+        className={cn(
+          "relative min-w-0",
+          stacked && "pt-2",
+          leaving
+            ? "animate-out fill-mode-forwards duration-state-exit ease-exit fade-out-0 slide-out-to-bottom-full"
+            : "animate-in duration-state ease-spring fade-in-0 slide-in-from-bottom-full",
+        )}
+        onAnimationEnd={(event) => {
+          if (leaving && event.target === event.currentTarget) setKept([]);
+        }}
+      >
+        {stacked ? (
+          <span
+            aria-hidden
+            className="absolute inset-x-3 top-0 h-10 rounded-t-card border border-border bg-surface"
+          />
+        ) : null}
+        <ul
+          aria-label={labels?.next ?? "Next"}
+          className="relative min-w-0 rounded-t-card border border-b-0 border-border bg-muted pb-5"
         >
-          <X aria-hidden />
-        </Button>
-      ) : null}
-    </li>
+          {rows.map((steer, index) => {
+            // A steer is the person's Markdown: its mentions read as shown (a restricted one as
+            // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted
+            // mentions).
+            const text = shownText(steer.text);
+            if (index > 0) {
+              return (
+                <li key={steer.id} className="sr-only">
+                  {text}
+                </li>
+              );
+            }
+            return (
+              <li
+                key={steer.id}
+                data-slot="composer-steer"
+                className="flex h-10.5 min-w-0 animate-in items-center gap-2 ps-3.5 pe-1.5 text-sm duration-quick ease-enter fade-in-0"
+              >
+                <span className="min-w-0 flex-1 truncate">{text}</span>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-xs text-muted-foreground"
+                >
+                  {labels?.next ?? "Next"}
+                </span>
+                {onTakeBack ? (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          shape="pill"
+                          aria-label={takeBack}
+                          disabled={disabled || leaving}
+                          onClick={() => onTakeBack(steer.id)}
+                        >
+                          <Undo2 aria-hidden />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent>{takeBack}</TooltipContent>
+                  </Tooltip>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }
+
+const NO_STEERS: readonly ComposerSteer[] = [];

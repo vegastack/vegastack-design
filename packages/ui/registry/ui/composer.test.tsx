@@ -19,8 +19,7 @@ import {
   ComposerAttachments,
   ComposerDock,
   ComposerInput,
-  ComposerMentionButton,
-  ComposerMeta,
+  ComposerMentionItem,
   ComposerMic,
   ComposerNotice,
   ComposerQuote,
@@ -63,11 +62,10 @@ type FullProps = Omit<ComposerProps, "children"> &
     chips?: React.ReactNode;
     notice?: React.ReactNode;
     quote?: React.ReactNode;
-    mention?: boolean;
+    rest?: boolean;
   };
 
-/** The composer laid out as a chat lays it out; each test varies the root's props. */
-/** The composer laid out as a chat lays it out, open (`rest` off unless a test turns it on). */
+/** The composer laid out as a chat lays it out, held open unless a test lets it `rest`. */
 function Full({
   rest = false,
   placeholder,
@@ -78,11 +76,10 @@ function Full({
   chips,
   notice,
   quote,
-  mention = false,
   ...props
 }: FullProps) {
   return (
-    <Composer rest={rest} {...props}>
+    <Composer holdOpen={!rest} {...props}>
       {notice}
       {quote}
       <ComposerAttachments>{chips}</ComposerAttachments>
@@ -96,7 +93,6 @@ function Full({
           {onAttach || addMenu ? (
             <ComposerAddButton onClick={onAttach} menu={addMenu} />
           ) : null}
-          {mention ? <ComposerMentionButton /> : null}
         </ComposerActionsStart>
         <ComposerActionsEnd>
           <ComposerSubmit />
@@ -704,32 +700,22 @@ test("while running with queues, Enter steers and a Send stands beside Stop", as
   );
 });
 
-test("steers wait above the box; a queued one can be taken back, a read one can't", async () => {
-  const cancel = vi.fn();
-  const screen = await mount({
-    steers: [
-      { id: "1", text: "use the 2025 list", state: "queued" },
-      { id: "2", text: "skip page 3", state: "read" },
-    ],
-    onCancelSteer: cancel,
-  });
-  const list = screen.container.querySelector<HTMLElement>(
-    "[data-slot=composer-steers]",
-  )!;
-  const frame = screen.container.querySelector<HTMLElement>(
-    "[data-slot=composer-box]",
-  )!;
-  expect(
-    list.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  await expect.element(page.getByText("read after this step")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Take back: use the 2025 list" })
-    .click();
-  expect(cancel).toHaveBeenCalledWith("1");
-  expect(
-    page.getByRole("button", { name: "Take back: skip page 3" }).query(),
-  ).toBeNull();
+test("the first message to go next can be taken back; the others wait behind it", async () => {
+  const takeBack = vi.fn();
+  const steers = [
+    { id: "1", text: "use the 2025 list" },
+    { id: "2", text: "skip page 3" },
+  ];
+  const screen = await mount({ steers, onTakeBack: takeBack });
+  const strip = screen.getByRole("list", { name: "Next" });
+  await expect.element(strip).toBeVisible();
+  expect(strip.element().textContent).toContain("skip page 3");
+  await page.getByRole("button", { name: "Take back" }).click();
+  expect(takeBack).toHaveBeenCalledWith("1");
+  await screen.rerender(<Full steers={[]} onTakeBack={takeBack} />);
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-slot=composer-steers]")).toBeNull(),
+  );
 });
 
 test("one steer at a time: a pending one holds Send, and stopping takes none", async () => {
@@ -767,14 +753,14 @@ test("a turned-off box takes nothing off and takes no steer back", async () => {
     disabled: true,
     attachments: [{ id: "a", name: "a.pdf", mediaType: "application/pdf" }],
     onRemoveAttachment: remove,
-    steers: [{ id: "1", text: "x", state: "queued" }],
-    onCancelSteer: cancel,
+    steers: [{ id: "1", text: "x" }],
+    onTakeBack: cancel,
   });
   await expect
     .element(page.getByRole("button", { name: "Remove a.pdf" }))
     .toHaveAttribute("aria-disabled", "true");
   await expect
-    .element(page.getByRole("button", { name: "Take back: x" }))
+    .element(page.getByRole("button", { name: "Take back" }))
     .toHaveAttribute("aria-disabled", "true");
   (
     page.getByRole("button", { name: "Remove a.pdf" }).element() as HTMLElement
@@ -782,20 +768,31 @@ test("a turned-off box takes nothing off and takes no steer back", async () => {
   expect(remove).not.toHaveBeenCalled();
 });
 
-test("@ opens the mention list at the caret", async () => {
+test("Mention in the + menu lists what typing @ lists, and puts the pick in the text", async () => {
   const search = vi.fn(async () => [
-    { kind: "agent", id: "a1", label: "BOQ processor" },
+    { kind: "task", id: "t1", label: "Lobby boards", description: "Task" },
   ]);
+  const onValueChange = vi.fn();
+  const onPick = vi.fn();
   await mount({
-    mention: true,
+    onValueChange,
+    addMenu: <ComposerMentionItem />,
     mentions: {
-      kinds: [{ id: "agent", noun: "Agent", plural: "Agents", order: 0 }],
+      kinds: [{ id: "task", noun: "Task", plural: "Tasks", order: 0 }],
       search,
+      onPick,
     },
   });
-  await page.getByRole("button", { name: "Mention" }).click();
-  await vi.waitFor(() => expect(search).toHaveBeenCalled());
-  await expect.element(page.getByText("BOQ processor")).toBeVisible();
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("menuitem", { name: "Mention a page or task" }).click();
+  await page.getByRole("menuitem", { name: /Lobby boards/ }).click();
+  await vi.waitFor(() =>
+    expect(onValueChange.mock.lastCall?.[0]).toContain("mention://task/t1"),
+  );
+  expect(onPick).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
 });
 
 test("a press on the card's padding puts the caret in the text", async () => {
@@ -812,7 +809,7 @@ test("a press on the card's padding puts the caret in the text", async () => {
   );
 });
 
-test("a steer shows a restricted mention only as its kind, in its text and its Take back name", async () => {
+test("a steer shows a restricted mention only as its kind, in the strip", async () => {
   const text =
     "Ask [@Secret plan](mention://task/restricted:t8) about [@Board plan](mention://task/t9)";
   const screen = await render(
@@ -823,8 +820,8 @@ test("a steer shows a restricted mention only as its kind, in its text and its T
     >
       <Full
         placeholder="Ask anything"
-        steers={[{ id: "1", text, state: "queued" }]}
-        onCancelSteer={() => {}}
+        steers={[{ id: "1", text }]}
+        onTakeBack={() => {}}
       />
     </InlineChipProvider>,
   );
@@ -1209,64 +1206,49 @@ test("a screen reader hears that the mic listens: the live region is never hidde
   });
 });
 
-test("the model given once is one control: beside + in a phone's window, where it never pushes Send out, and under the card in a wider one", async () => {
+test("the model shows only in the open card, after +, and never pushes Send out of a narrow one", async () => {
   onTestFinished(() => page.viewport(414, 896));
   await page.viewport(320, 640);
-  const model = {
-    id: "a",
-    label: "A model with a long name",
-    available: true,
-  };
   await render(
-    <Composer onSubmit={() => {}} rest={false}>
+    <Composer onSubmit={() => {}}>
       <ComposerInput />
       <ComposerActions>
         <ComposerActionsStart>
           <ComposerAddButton />
-        </ComposerActionsStart>
-        <ComposerActionsEnd>
-          <ComposerMic state="idle" onToggle={() => {}} />
-          <ComposerSubmit />
-        </ComposerActionsEnd>
-      </ComposerActions>
-      <ComposerMeta
-        note="AI can make mistakes"
-        model={
           <ModelEffortMenu
-            models={[model]}
+            models={[
+              {
+                id: "a",
+                name: "A model with a long name",
+                provider: "openai",
+              },
+            ]}
             modelId="a"
             onModel={() => {}}
             efforts={["high"]}
             effort="high"
             onEffort={() => {}}
           />
-        }
-      />
+        </ComposerActionsStart>
+        <ComposerActionsEnd>
+          <ComposerMic state="idle" onToggle={() => {}} />
+          <ComposerSubmit />
+        </ComposerActionsEnd>
+      </ComposerActions>
     </Composer>,
   );
-  const menus = () =>
-    document.querySelectorAll<HTMLElement>("[data-slot=model-effort-menu]");
-  const card = document
-    .querySelector("[data-slot=composer-box]")!
-    .getBoundingClientRect();
-  expect(menus()).toHaveLength(1);
-  expect(menus()[0]!.getBoundingClientRect().bottom).toBeLessThan(card.bottom);
-  expect(send().element().getBoundingClientRect().right).toBeLessThan(
-    card.right,
-  );
-  expect(menus()[0]!.getBoundingClientRect().right).toBeLessThan(
-    page
-      .getByRole("button", { name: "Speak" })
-      .element()
-      .getBoundingClientRect().left,
-  );
-  await page.viewport(1024, 768);
-  await vi.waitFor(() =>
-    expect(menus()[0]!.getBoundingClientRect().top).toBeGreaterThan(
-      document
-        .querySelector("[data-slot=composer-box]")!
-        .getBoundingClientRect().bottom,
-    ),
-  );
-  expect(menus()).toHaveLength(1);
+  const model = page.getByRole("button", { name: /^Model:/ });
+  expect(model.query()).toBeNull();
+  await box().click();
+  await expect.element(model).toBeVisible();
+  const at = (name: string | RegExp) =>
+    page.getByRole("button", { name }).element().getBoundingClientRect();
+  await vi.waitFor(() => {
+    const card = document
+      .querySelector("[data-slot=composer-box]")!
+      .getBoundingClientRect();
+    expect(at("Send").right).toBeLessThan(card.right);
+    expect(at(/^Model:/).left).toBeGreaterThanOrEqual(at("Add").right);
+    expect(at(/^Model:/).right).toBeLessThan(at("Speak").left);
+  });
 });

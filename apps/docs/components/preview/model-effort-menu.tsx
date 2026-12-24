@@ -6,60 +6,77 @@ import { Wrapper } from "./wrapper";
 import {
   ModelEffortMenu,
   type EffortLevel,
+  type ModelOption,
 } from "@/components/ui/model-effort-menu";
 
-const MODELS = [
+const MODELS: ModelOption[] = [
+  {
+    id: "haiku",
+    name: "Haiku 5.5",
+    line: "Fast. Quick answers and sorting",
+    provider: "anthropic",
+  },
   {
     id: "sonnet",
-    label: "Sonnet 5.5",
-    description: "Everyday work",
-    available: true,
+    name: "Sonnet 5.6",
+    line: "Balanced. Everyday work and writing",
+    provider: "anthropic",
+    isDefault: true,
   },
   {
     id: "opus",
-    label: "Opus 5.5",
-    description: "Hard problems, longer thinking",
-    available: true,
-  },
-  {
-    id: "haiku",
-    label: "Haiku 5.5",
-    description: "Quick answers",
-    available: true,
+    name: "Opus 5.6",
+    line: "Most capable. The hardest problems",
+    provider: "anthropic",
   },
 ];
-const MORE = [
+const MORE: ModelOption[] = [
+  { id: "luna", name: "GPT-6 Luna", line: "Fast", provider: "openai" },
+  { id: "sol", name: "GPT-6.2 Sol", line: "Balanced", provider: "openai" },
   {
-    id: "gemini",
-    label: "Gemini 3 Pro",
-    description: "Long documents",
-    available: true,
+    id: "astra",
+    name: "GPT-6.3 Astra",
+    line: "Most capable",
+    provider: "openai",
   },
-  { id: "gpt", label: "GPT-6", available: false },
+  {
+    id: "flash",
+    name: "Gemini 3.5 Flash-Lite",
+    line: "Fast",
+    provider: "google",
+  },
+  {
+    id: "helium",
+    name: "Gemini 3.5 Helium",
+    line: "Balanced",
+    provider: "google",
+  },
+  {
+    id: "carbon",
+    name: "Gemini 4 Carbon",
+    line: "Most capable",
+    provider: "google",
+  },
 ];
+
 const LEVELS: Record<string, EffortLevel[]> = {
-  sonnet: ["low", "medium", "high", "max"],
-  opus: ["low", "medium", "high", "max"],
-  haiku: ["low", "medium", "high", "max"],
-  gemini: ["low", "medium", "high"],
+  haiku: ["low", "medium", "high"],
 };
 
 export function modelEffortMenu(): ReactNode {
   function Demo(): ReactNode {
     const [model, setModel] = useState("sonnet");
-    const [effort, setEffort] = useState<EffortLevel>("high");
-    const efforts = LEVELS[model] ?? [];
+    const [effort, setEffort] = useState<EffortLevel>("medium");
     return (
       <ModelEffortMenu
         models={MODELS}
         moreModels={MORE}
         modelId={model}
         onModel={setModel}
-        efforts={efforts}
-        recommended={model === "sonnet" ? "high" : "medium"}
+        efforts={LEVELS[model] ?? ["low", "medium", "high", "max"]}
         effort={effort}
         onEffort={setEffort}
-        maxWarning="about 3× usage"
+        maxNote="Max thinks longest and uses more of your limit."
       />
     );
   }
@@ -76,10 +93,9 @@ export function modelEffortMenuReadOnly(): ReactNode {
       <ModelEffortMenu
         models={MODELS}
         modelId="haiku"
-        efforts={["low", "medium", "high", "max"]}
-        recommended="medium"
+        efforts={["low", "medium", "high"]}
         effort="high"
-        readOnly="Set on the agent"
+        readOnly
       />
     </Wrapper>
   );
@@ -88,11 +104,7 @@ export function modelEffortMenuReadOnly(): ReactNode {
 export function modelEffortMenuNoEffort(): ReactNode {
   return (
     <Wrapper>
-      <ModelEffortMenu
-        models={[{ id: "mini", label: "Mini 2", available: true }]}
-        modelId="mini"
-        onModel={() => {}}
-      />
+      <ModelEffortMenu models={MODELS} modelId="haiku" onModel={() => {}} />
     </Wrapper>
   );
 }

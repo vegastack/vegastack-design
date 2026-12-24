@@ -34,7 +34,7 @@
   "raised": {
     "$type": "color",
     "$value": "{color.neutral.900}",
-    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+    "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
   },
   "card": {
     "$type": "color",
@@ -124,7 +124,7 @@
       "components": [0.68, 0.09, 276],
       "alpha": 1
     },
-    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
   },
   "presence-glow": {
     "$type": "color",
@@ -133,7 +133,7 @@
       "components": [0.66, 0.1, 276],
       "alpha": 0.22
     },
-    "$description": "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
+    "$description": "COL-32: the presence hue at low alpha, for the phone app (`presenceGlow`). The web draws no glow. Never a fill a person reads text on."
   },
   "unread": {
     "$type": "color",

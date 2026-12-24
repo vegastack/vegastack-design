@@ -152,7 +152,7 @@ function RolesExample({ accent }: { accent: AccentId }) {
 }
 
 /**
- * Agent presence (COL-32) in one accent: the focused composer's glow, a working line in Geist Pixel
+ * Agent presence (COL-32) in one accent: the composer, plain in every accent, a working line in Geist Pixel
  * with the bolt, and an agent's presence dot — the one warm note, drawn in that accent.
  */
 function PresenceExample({ accent }: { accent: AccentId }) {
@@ -163,7 +163,7 @@ function PresenceExample({ accent }: { accent: AccentId }) {
       inert
       className="grid gap-3 text-sm @min-[34rem]/accent-row:grid-cols-2"
     >
-      <div className="flex h-12 min-w-0 items-center rounded-overlay border border-input-focus bg-raised px-3.5 text-muted-foreground glow-presence surface-grain">
+      <div className="flex h-12 min-w-0 items-center rounded-overlay border border-input-focus bg-background px-3.5 text-muted-foreground shadow-composer dark:shadow-none">
         Ask William anything…
       </div>
       <div className="flex min-w-0 items-center gap-3 px-1">
