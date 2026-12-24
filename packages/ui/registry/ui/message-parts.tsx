@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-7P2RmJEsHsLch1gSKRJG7mVuyBGBc+LYscToIW/h3FE=
+// @vegastack message-parts@0.196.0 sha256-scrQ1eZPxeAmYeJzfLWTg1YCgTY/qAmcrYg42W52uJ4=
 
 "use client";
 
@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CircleCheck,
   CircleMinus,
   CircleX,
   CornerDownRight,
@@ -17,6 +16,7 @@ import {
   Minus,
   Quote,
   RotateCcw,
+  Undo2,
   SmilePlus,
   ThumbsDown,
   ThumbsUp,
@@ -59,7 +59,7 @@ import {
 } from "@/components/ui/inline-chip";
 import { QUICK_REACTIONS } from "@/components/ui/reactions";
 import { SiteIcon } from "@/components/ui/source-list";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Toggle } from "@/components/ui/toggle";
 import {
   Tooltip,
@@ -69,7 +69,7 @@ import {
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
-import { HelpersBlock } from "@/components/ui/helpers";
+import { HelpersBlock, type HelpersBlockProps } from "@/components/ui/helpers";
 import {
   ErrorRow,
   WorkLog,
@@ -77,7 +77,6 @@ import {
   isToolPart,
   isToolRunning,
   isWorkPart,
-  toolNameOf,
   wordsOf,
   type ChatDetail,
   type ChatPart,
@@ -205,14 +204,14 @@ const STEP_STATUS_LABELS: Record<MessageStepStatus, string> = {
 
 const STEP_ICONS: Record<MessageStepStatus, React.ReactNode> = {
   pending: <Circle aria-hidden className="text-muted-foreground/50" />,
-  running: <Spinner aria-hidden role={undefined} aria-label={undefined} />,
-  done: <Check aria-hidden className="text-check" />,
+  running: <StatusGlyph state="working" size={14} label={null} />,
+  done: <StatusGlyph status="done" size={14} label={null} />,
   failed: <X aria-hidden className="text-muted-foreground" />,
   stopped: <Minus aria-hidden />,
 };
 
 /**
- * `MessageStep` — one step in `MessageSteps`: a `ToolCallChip` with a spinner, a check, a cross or a
+ * `MessageStep` — one step in `MessageSteps`: a `ToolCallChip` with the working bolt, a check, a cross or a
  * dash, and the reason under it when it failed.
  *
  * @example
@@ -291,15 +290,8 @@ const PLAN_STATE_LABELS: Record<MessagePlanItemState, string> = {
 
 const PLAN_ICONS: Record<MessagePlanItemState, React.ReactNode> = {
   todo: <Circle aria-hidden className="text-muted-foreground" />,
-  doing: (
-    <Spinner
-      aria-hidden
-      role={undefined}
-      aria-label={undefined}
-      className="size-3.5"
-    />
-  ),
-  done: <CircleCheck aria-hidden className="text-check" />,
+  doing: <StatusGlyph state="working" size={14} label={null} />,
+  done: <StatusGlyph status="done" size={14} label={null} />,
   failed: <CircleX aria-hidden className="text-muted-foreground" />,
   stopped: <CircleMinus aria-hidden className="text-muted-foreground" />,
 };
@@ -570,9 +562,10 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
   /**
    * `always` — the latest answer's row, in view. `hover` — an older reply's: the whole row shows
    * while the pointer is over the reply (a `Message`, or any element carrying `group/thread-reply`)
-   * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 34px in
-   * all (6 under the content, then 28), so showing it moves nothing; the thread takes an older
-   * row's 34px back from the turn gap under it (`-mb-8.5` on the item).
+   * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 30px in
+   * all (6 under the content, then 24), so showing it moves nothing; the thread takes an older
+   * row's 30px back from the turn gap under it (`-mb-7.5` on the item). On touch 10px stay free under it, so an item that
+   * clips leaves each target its 44px (`pointer-coarse:-mb-10`).
    * @default "always"
    */
   reveal?: "hover" | "always";
@@ -618,6 +611,8 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
    * @default false
    */
   pending?: boolean;
+  /** Undoes what this answer changed: Undo, in words, at the row's end. @default undefined */
+  onUndo?: () => void;
   /** More actions, in the ratings' place (a host's own 👍 · 👎 with a "What went wrong?" step). @default undefined */
   children?: React.ReactNode;
 }
@@ -635,11 +630,12 @@ const REVEAL_ON_REPLY_HOVER =
 
 /**
  * One size for every action in the row, the host's own included (a `Button`, `CopyButton` or
- * `Toggle` of any size, bare or in a trigger): a 28px square, a 16px glyph, stroke 1.5. A button is
+ * `Toggle` of any size, bare or in a trigger): a 24px square, a 14px glyph, stroke 1.5, and on touch a
+ * 44px high target no wider than the square, so neighbours never overlap. A button is
  * an action here when it is named by `aria-label`; one with its words in view keeps its own size.
  */
 const ONE_ACTION =
-  "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
+  "[&_button[aria-label]:not([data-label-visible])]:size-6 [&_button[aria-label]:not([data-label-visible])]:min-w-6 [&_button[aria-label]:not([data-label-visible])]:rounded-segment [&_button[aria-label]:not([data-label-visible])]:px-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:relative pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:absolute pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:inset-x-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:-inset-y-2.75 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:content-[''] [&_button[aria-label]_svg]:size-3.5 [&_button[aria-label]_svg]:stroke-[1.5]";
 
 /** An icon-only action's word, on hover and focus. */
 function RowTip({
@@ -660,11 +656,12 @@ function RowTip({
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
  * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
- * back by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under
- * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
+ * back by the buttons' 5px inset, so the first glyph is flush with the text: place it straight under
+ * the text, with no inset of your own, and leave 5px beside it wherever the item clips. The latest
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
- * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
+ * (`reveal="hover"`), its place kept. Every action is 24px with a 14px glyph, side by side with no gap, whatever
  * size a host's own button has, and its word is in its tooltip.
+ * An answer whose changes can be undone ends its row with Undo in words (`onUndo`).
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
  * holds the writes while one is in flight.
  *
@@ -685,6 +682,7 @@ export function ReplyRow({
   onQuote,
   onReact,
   onAddToPage,
+  onUndo,
   model,
   pending = false,
   className,
@@ -712,8 +710,8 @@ export function ReplyRow({
       aria-label={label}
       aria-busy={pending || undefined}
       className={cn(
-        "mt-1.5 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1 text-muted-foreground",
-        align === "end" ? "-me-1.5 justify-end" : "-ms-1.5",
+        "mt-1.5 flex min-h-6 min-w-0 flex-wrap items-center text-muted-foreground pointer-coarse:mb-2.5",
+        align === "end" ? "-me-1.25 justify-end" : "-ms-1.25",
         ONE_ACTION,
         reveal === "hover" && [REVEAL_ON_HOVER, REVEAL_ON_REPLY_HOVER],
         className,
@@ -830,14 +828,27 @@ export function ReplyRow({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
+      {onUndo ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          data-slot="reply-row-undo"
+          disabled={pending}
+          onClick={onUndo}
+          className="ms-1 h-6 gap-1 px-2 text-small text-foreground pointer-coarse:after:-inset-y-2.75"
+        >
+          <Undo2 aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+          Undo
+        </Button>
+      ) : null}
       {align === "end" ? null : sent}
       {took ? (
         // One line high: with no room for all of it after the empty first item, it wraps out of sight.
         <span
           data-slot="reply-row-usage"
-          className="flex h-7 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-7 whitespace-nowrap tabular-nums"
+          className="flex h-6 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-6 whitespace-nowrap tabular-nums"
         >
-          <span className="h-7" />
+          <span className="h-6" />
           <span>
             {sent ? <span aria-hidden>· </span> : null}
             {took}
@@ -1162,7 +1173,7 @@ function useElapsed(
  * `MessageActivity` — what the agent thought and did on the way to its answer, above the text: one
  * disclosure. Closed, a single line: the current note or step with a shimmer and a live timer while
  * it works, a summary and the time it took once done. Open, a timeline on a thin rule: notes in
- * muted text, and steps with their markers (a spinner while running, a check or the step's icon
+ * muted text, and steps with their markers (the bolt while running, a check or the step's icon
  * when done, a faint circle while pending, a cross when failed). A step with children opens in
  * place, indented on a rule of its own (a search's results). Every string is the caller's.
  *
@@ -1472,7 +1483,7 @@ export interface MessageActivityStepProps extends Omit<
   /** How long the step took, at the row's end in tabular figures; shown from half a second. @default undefined */
   ms?: number | null;
   /**
-   * The step's marker once done (a magnifier, a globe). Running shows a spinner, pending a faint
+   * The step's marker once done (a magnifier, a globe). Running shows the bolt, pending a faint
    * circle, failed a cross, stopped a dash.
    * @default a check
    */
@@ -1492,7 +1503,7 @@ export interface MessageActivityStepProps extends Omit<
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
   /**
    * What opens under the step: `MessageActivityResults`, or a `MessageActivityGroup` of nested
-   * steps (Subagents, a fold). With it, the step is a disclosure.
+   * steps (helpers, a fold). With it, the step is a disclosure.
    * @default undefined
    */
   children?: React.ReactNode;
@@ -1508,7 +1519,7 @@ export interface MessageActivityStepProps extends Omit<
  * `MessageActivityStep` — one thing the agent did, on `MessageActivity`'s timeline: its marker,
  * the verb, what it acted on in ink, the result muted and its time at the end. A failed step says
  * why under it, with the next step. A step with children is a button that opens them in place — a
- * search's results, or a `MessageActivityGroup` of nested steps for Subagents — indented on a rule
+ * search's results, or a `MessageActivityGroup` of nested steps for helpers — indented on a rule
  * of their own.
  *
  * @example
@@ -1668,20 +1679,20 @@ export function MessageActivityStep({
 
 /** Props accepted by `MessageActivityGroup`. */
 export interface MessageActivityGroupProps extends React.ComponentProps<"ol"> {
-  /** Names the nested list for a screen reader: "Subagents", "Records read". */
+  /** Names the nested list for a screen reader: "Helpers", "Records read". */
   label: string;
-  /** A muted count line over the list: "Subagents: 4 of 4 done". @default undefined */
+  /** A muted count line over the list: "Helpers: 4 of 4 done". @default undefined */
   summary?: React.ReactNode;
 }
 
 /**
- * `MessageActivityGroup` — a nested timeline inside a `MessageActivityStep`: the Subagents a step
+ * `MessageActivityGroup` — a nested timeline inside a `MessageActivityStep`: the helpers a step
  * started, each its own step that opens on its own steps, or the steps a fold stands for. It
  * draws the same rule and markers one level in.
  *
  * @example
- * <MessageActivityStep icon={<Users />} verb="Ran Subagents" summary="4 of 4 done">
- *   <MessageActivityGroup label="Subagents" summary="Subagents: 4 of 4 done">
+ * <MessageActivityStep icon={<Users />} verb="Ran 4 helpers" summary="4 of 4 done">
+ *   <MessageActivityGroup label="Helpers" summary="Helpers: 4 of 4 done">
  *     <MessageActivityStep verb="Triaged" target="Billing tickets" summary="12 tickets" />
  *   </MessageActivityGroup>
  * </MessageActivityStep>
@@ -1852,20 +1863,13 @@ export function MessageActivityResults({
  *
  * Layout, top to bottom: the work log (`WorkLog`: the live ring and step while the turn runs, the
  * past-tense summary once the answer starts, the steps under it; a task list's tasks are its
- * steps); then, in the order they arrived, the
- * Subagents block, the answer's text (never folded), files, and the cards the app draws for data
- * parts (`renderData`); last, an error row if the turn couldn't finish.
+ * steps), with a row for each helper under the live line while one still runs and inside the closed
+ * log after; then, in the order they arrived, the answer's text (never folded), files, and the cards
+ * the app draws for data parts (`renderData`); last, an error row if the turn couldn't finish.
  *
- * The reader setting decides how much work shows: Summary keeps the log closed; Normal opens it while
- * the turn runs and folds it when the answer starts; Verbose also opens the notes and each call's
- * input. A person's own toggle wins until the setting changes.
+ * The log is closed until the person presses its line. Verbose also opens each call's input in it.
  * ----------------------------------------------------------------------------------------------*/
 
-/**
- * The tool an agent asks another agent with — the app's `vegastack__ask_agent`. A running call
- * names the agent a turn waits on.
- */
-export const ASK_AGENT_TOOL = "vegastack__ask_agent";
 /** The turn's facts, under `metadata.turn` (the chat contract's `ChatMetadata`). */
 export interface ChatTurn {
   state?: "running" | "paused" | "done" | "stopped" | "failed";
@@ -1886,8 +1890,6 @@ export interface ChatTurn {
   };
   /** What a running turn waits on; `null` once it isn't waiting (a streamed update can't drop a key). */
   waitingOn?: "subagents" | "agents" | "person" | "limit" | "model" | null;
-  /** When the last event arrived (ISO); the stuck line shows 45s later. */
-  lastEventAt?: string;
 }
 
 /** A `UIMessage`, structurally: any app message whose parts are AI SDK parts fits. */
@@ -1927,32 +1929,18 @@ export interface MessagePartsProps {
   agentName?: string;
   /** The reader setting. @default "summary" */
   detail?: ChatDetail;
-  /** The turn is running: the live line shows, with its spinner and timer. @default false */
+  /** The turn is running: the live line shows, with its bolt and timer. @default false */
   live?: boolean;
   /** The cards for data parts, keyed by part type: `{ "data-plan": (part) => <ChatPlanCard … /> }`. `data-tasklist` has a default. @default undefined */
   renderData?: Partial<Record<`data-${string}`, ChatDataRenderer>>;
   /** Draws any other part this component doesn't (sources, custom parts); return `undefined` to skip. @default undefined */
   renderPart?: (part: ChatPart, index: number) => React.ReactNode;
-  /** Opens a Subagent's steps beside the chat. @default undefined */
-  onOpenSubagent?: (callId: string) => void;
-  /** Opens the request a waiting Subagent asked. @default undefined */
-  onOpenSubagentRequest?: (callId: string) => void;
-  /** Re-runs a Subagent that stopped. @default undefined */
-  onRetrySubagent?: (callId: string) => void;
+  /** A helper's own steps (`StepRow`s), drawn under its row once it is opened. @default undefined */
+  renderHelperSteps?: HelpersBlockProps["renderSteps"];
   /** Opens a file the agent made. @default undefined */
   onOpenFile?: (url: string, mediaType: string, filename?: string) => void;
   /** Retries the step the turn couldn't finish (only offered when the error is retryable). @default undefined */
   onRetry?: () => void;
-  /** The stuck line's Stop. @default undefined */
-  onStop?: () => void;
-  /** The stuck line's Keep waiting. @default undefined */
-  onKeepWaiting?: () => void;
-  /**
-   * The logo of the connected app each work-log step used (`ConnectionIcon`), before its verb;
-   * `null` for VegaStack's own tools. Passed to `WorkLog`.
-   * @default undefined
-   */
-  toolIcon?: WorkLogProps["toolIcon"];
   /**
    * What each work-log step produced, under its row: an `AttachmentPreview`, a card, a few source
    * chips; `null` for none. Passed to `WorkLog`.
@@ -1982,15 +1970,16 @@ const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
 /**
- * The live line's words: the server's status, else the running step, else "Thinking" — and
- * whether any of that is work yet (`started`), which picks the spinner's Strike over its Pulse. A
- * status is work only in its `working` phase (or with no phase); thinking, stopping and
- * reconnecting wait.
+ * The live line's words: the server's status, else the running step, else "Thinking"; whether any
+ * of that is work yet (`started`); and whether its bolt fades (`waits`): it thinks before its first
+ * step, stops or reconnects. A status is work only in its `working` phase (or with no phase).
  */
 function liveLineOf(parts: readonly ChatPart[]): {
   words: string;
   started: boolean;
+  waits: boolean;
 } {
+  const worked = parts.some(isToolPart);
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i]!;
     if (part.type === "data-status") {
@@ -2000,58 +1989,35 @@ function liveLineOf(parts: readonly ChatPart[]): {
         return {
           words: status.words,
           started: (status.phase ?? "working") === "working",
+          waits:
+            status.phase === "thinking"
+              ? !worked
+              : (status.phase ?? "working") !== "working",
         };
     }
   }
-  const subagents = parts.filter(isSubagentPart);
+  const waitedOn = parts
+    .filter(isSubagentPart)
+    .filter((part) => isToolRunning(part)).length;
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i]!;
     if (!isToolPart(part) || !isToolRunning(part)) continue;
     if (isSubagentPart(part))
       return {
-        words: `Running ${plural(subagents.length, "Subagent")}`,
+        words: `Waiting for ${plural(waitedOn, "helper")}`,
         started: true,
+        waits: false,
       };
     const words = wordsOf(part);
-    if (words.doing) return { words: words.doing, started: true };
+    if (words.doing) return { words: words.doing, started: true, waits: false };
     if (words.verb || words.subject)
       return {
         words: [words.verb, words.subject].filter(Boolean).join(" "),
         started: true,
+        waits: false,
       };
   }
-  return { words: "Thinking", started: false };
-}
-
-function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
-  switch (turn.waitingOn) {
-    case "subagents": {
-      const running = parts
-        .filter(isSubagentPart)
-        .filter((p) => isToolRunning(p)).length;
-      return running ? plural(running, "helper") : "helpers";
-    }
-    case "agents": {
-      const asked = parts
-        .filter(isToolPart)
-        .filter((p) => toolNameOf(p) === ASK_AGENT_TOOL && isToolRunning(p))
-        .map((p) => wordsOf(p).subject)
-        .filter((name): name is string => !!name);
-      return asked.length === 1
-        ? asked[0]
-        : asked.length > 1
-          ? plural(asked.length, "agent")
-          : "another agent";
-    }
-    case "person":
-      return "you";
-    case "limit":
-      return "a usage limit";
-    case "model":
-      return "the model";
-    default:
-      return undefined;
-  }
+  return { words: "Thinking", started: false, waits: !worked };
 }
 
 /** How long the model must have been thinking again before the live line comes back. */
@@ -2073,13 +2039,13 @@ function useHeldFor(on: boolean, ms: number): boolean {
 
 /**
  * One agent turn from its AI SDK parts: the task list, one live line (or its settled sentence) over
- * the work log, the Subagents block, the answer (never folded), files and the app's cards. At most
- * one spinner, whatever the parts.
+ * the work log, its helpers, the answer (never folded), files and the app's cards. The
+ * live line has the turn's bolt; a running helper has its own.
  *
  * @example
  * <MessageParts message={message} detail={detail} live={running}
  *   renderData={{ "data-plan": (part) => <ChatPlanCard data={part.data as PlanData} … /> }}
- *   onOpenSubagent={openBeside} />
+ *   renderHelperSteps={(callId) => <HelperSteps callId={callId} />} />
  */
 function MessageParts({
   message,
@@ -2088,14 +2054,9 @@ function MessageParts({
   live = false,
   renderData,
   renderPart,
-  onOpenSubagent,
-  onOpenSubagentRequest,
-  onRetrySubagent,
+  renderHelperSteps,
   onOpenFile,
   onRetry,
-  onStop,
-  onKeepWaiting,
-  toolIcon,
   renderResult,
   markdownProps,
   className,
@@ -2113,16 +2074,6 @@ function MessageParts({
     (part, index) =>
       part.type === "text" && index > lastWork && textOf(part).trim(),
   );
-
-  // The reader setting opens the log; a person's own toggle wins until the setting changes.
-  const auto = detail !== "summary" && live && !answerStarted;
-  const [manual, setManual] = React.useState<boolean | null>(null);
-  const [seenDetail, setSeenDetail] = React.useState(detail);
-  if (seenDetail !== detail) {
-    setSeenDetail(detail);
-    setManual(null);
-  }
-  const open = manual ?? auto;
 
   // With interleaved thinking the model can think again after some of its reply: the turn is live,
   // its last text is done and nothing runs. Not while it waits on a person or a limit, and not once
@@ -2165,41 +2116,30 @@ function MessageParts({
   // The settled line fades in only when it replaces a live line, never on a history load.
   const [wasLive, setWasLive] = React.useState(showLive);
   if (showLive && !wasLive) setWasLive(true);
-  // A settled turn whose only work was Subagents says so once: the Subagents block's own line
-  // carries the turn's summary, and no second line repeats it.
-  const subagentsOnly = !live && workParts.length === 0 && subagents.length > 0;
   const showWork =
     showLive ||
     logParts.length > 0 ||
-    (wasLive &&
-      !subagentsOnly &&
-      (subagents.length > 0 || turn.summary != null));
+    subagents.length > 0 ||
+    (wasLive && turn.summary != null);
+  // A row for each helper: in view while one still runs, inside the closed log after.
+  const helpers = subagents.length ? (
+    <HelpersBlock parts={subagents} renderSteps={renderHelperSteps} />
+  ) : null;
+  const helpersRun =
+    live &&
+    subagents.some(
+      (part) => isToolRunning(part) || part.state === "approval-requested",
+    );
   const summary =
     turn.summary ??
     (workParts.length
       ? plural(workParts.length, "step")
-      : `Ran ${plural(subagents.length, "Subagent")}`);
+      : `Ran ${plural(subagents.length, "helper")}`);
 
   const body: React.ReactNode[] = [];
-  let subagentsPlaced = false;
   parts.forEach((part, index) => {
     const key = `${part.type}-${index}`;
-    if (isSubagentPart(part)) {
-      if (subagentsPlaced) return;
-      subagentsPlaced = true;
-      body.push(
-        <HelpersBlock
-          key="subagents"
-          parts={subagents}
-          live={live}
-          summary={subagentsOnly ? (turn.summary ?? undefined) : undefined}
-          onOpen={(callId) => onOpenSubagent?.(callId)}
-          onOpenRequest={onOpenSubagentRequest}
-          onRetry={onRetrySubagent}
-        />,
-      );
-      return;
-    }
+    if (isSubagentPart(part)) return;
     if (isWorkPart(part) || part === taskList) return;
     if (part.type === "text") {
       const text = textOf(part);
@@ -2279,23 +2219,22 @@ function MessageParts({
           parts={logParts}
           live={showLive}
           waiting={showLive && turn.waitingOn === "person" ? true : undefined}
+          thinking={liveLine.waits}
           label={liveLine.started || thinkingAgain ? liveLine.words : undefined}
           summary={summary}
           startedAt={Number.isFinite(startedAt) ? startedAt : undefined}
           workedMs={turn.workedMs}
           countedAt={showLive ? turn.countedAt : undefined}
-          open={open}
-          onOpenChange={setManual}
           detail={detail}
-          toolIcon={toolIcon}
           renderResult={renderResult}
           agentName={agentName}
-          lastEventAt={turn.lastEventAt}
-          waitingOn={waitingWords(turn, parts)}
-          onStop={onStop}
-          onKeepWaiting={onKeepWaiting}
-        />
+          // 8 to the answer, 12 between the answer's own parts.
+          className="-mb-1"
+        >
+          {helpersRun ? null : helpers}
+        </WorkLog>
       ) : null}
+      {helpersRun ? helpers : null}
       {body}
       {turn.error && !live ? (
         <ErrorRow
@@ -2303,7 +2242,7 @@ function MessageParts({
           changed={turn.error.changed}
           action={
             turn.error.retryable && onRetry
-              ? { label: "Try this step again", onClick: onRetry }
+              ? { label: "Try again", onClick: onRetry }
               : undefined
           }
         />

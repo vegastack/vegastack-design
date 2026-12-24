@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-DrBePojMvN+dNpEy1CwxblZrE8dPBUySXEQfg8f4ijE=
+// @vegastack thread-block@0.196.0 sha256-xl1VaJibJC6VLgKAky7Zj/aGKBuK1Q+LCcHSvuBvPkc=
 
 "use client";
 
@@ -235,7 +235,7 @@ export interface ThreadBlockGroupProps {
 /**
  * A fold of work: one quiet summary line and a chevron that turns, then the rows behind a hairline
  * guide. It opens and closes on the chat motion (MOT-14, through `Collapsible`). While `live`, the
- * summary carries the turn's one moving thing, the bolt spinner.
+ * summary carries the turn's one moving thing, the bolt.
  *
  * @example
  * <ThreadBlockGroup summary="Worked for 41s · searched 3 times, opened 4 sites">
@@ -306,7 +306,7 @@ function ThreadBlockGroup({
  * `ThreadState` and draws the same `ThreadMark` and `ThreadStateLine`, so every surface says a
  * thread's state one way (the main-chat plan's one state function, `threadGroup`).
  *
- *   working     the agent's face breathing, its one periwinkle corner dot; the working line in
+ *   working     the agent's plain face and the dotted bolt; the working line in
  *               Geist Pixel with the live sweep (`shimmer-live`, MOT-19). Its words are the
  *               server's: the tool's action, the checklist item, or the turn's one thinking verb.
  *   waiting-on  someone else decides (a lent connection's owner): the face, still; "Waiting on …"
@@ -314,8 +314,8 @@ function ThreadBlockGroup({
  *               question with up to four fixed choices, or an approval with Show details
  *   failed      a muted ✗-circle; the reason, with Retry
  *   stopped     a muted stop square; who stopped it, with Continue
- *   ready/idle  a check in the check ink; the summary is the line (ready keeps the title in weight)
- *   resolved    a muted check; "Resolved by you", with Reopen
+ *   ready/idle  `StatusGlyph`'s muted disc; the summary is the line (ready keeps the title in weight)
+ *   resolved    a muted check; "Done", or the server's words, with Reopen
  *   suggested   a bulb; the agent proposes it from a brief and nothing exists yet, so there is no
  *               link: Start creates the thread and opens it, Dismiss drops the suggestion
  *
@@ -323,7 +323,7 @@ function ThreadBlockGroup({
  * the title, the status word and its reason ("Needs you · Post the result in #sales-quotes?"),
  * the time and an Open chevron — the whole line is the link, with no buttons in it.
  *
- * One moving mark per row: only the working face moves. Any button pair puts the secondary first
+ * One moving mark per row: only the bolt moves. Any button pair puts the secondary first
  * and the primary action last (D11).
  * ----------------------------------------------------------------------------------------------*/
 
@@ -372,7 +372,7 @@ export type ThreadState =
        * @default "Thinking" while `thinking`, else "Working"
        */
       words?: string;
-      /** The model thinks with no tool running: the face breathes at Pulse's slower pace. @default false */
+      /** The model thinks with no tool running. @default false */
       thinking?: boolean;
       /** Quiet facts after the words, in sans: "step 1 of 4", "12s". @default undefined */
       meta?: React.ReactNode;
@@ -405,7 +405,7 @@ export type ThreadState =
   | { kind: "idle" }
   | {
       kind: "resolved";
-      /** "Resolved by you", "Resolved automatically". @default "Resolved" */
+      /** The server's words, when it has more to say than "Done". @default "Done" */
       words?: string;
     }
   | {
@@ -460,7 +460,7 @@ export interface ThreadLabels {
   working: string;
   /** A thinking line with no words from the server. @default "Thinking" */
   thinking: string;
-  /** A resolved line with no words from the server. @default "Resolved" */
+  /** A resolved line with no words from the server. @default "Done" */
   resolved: string;
   /** A suggested thread's action. @default "Start" */
   start: string;
@@ -490,7 +490,7 @@ export const THREAD_LABELS: ThreadLabels = {
   resolve: "Resolve",
   working: "Working",
   thinking: "Thinking",
-  resolved: "Resolved",
+  resolved: "Done",
   start: "Start",
   dismiss: "Dismiss",
   spoken: {
@@ -501,7 +501,7 @@ export const THREAD_LABELS: ThreadLabels = {
     stopped: "stopped",
     ready: "ready for review",
     idle: "done",
-    resolved: "resolved",
+    resolved: "done",
     suggested: "suggested",
   },
   status: {
@@ -512,7 +512,7 @@ export const THREAD_LABELS: ThreadLabels = {
     stopped: "Stopped",
     ready: "Done",
     idle: "Done",
-    resolved: "Resolved",
+    resolved: "Done",
     suggested: "Suggested",
   },
 };
@@ -566,11 +566,11 @@ export interface ThreadMarkProps extends Omit<
   state: ThreadState;
   /** The agent, for the working and waiting-on face. @default undefined */
   agent?: ThreadAgent;
-  /** The colour beneath, for the face's presence-dot gap. @default "var(--background)" */
+  /** The colour beneath, for the cut-out behind the face's cue. @default "var(--background)" */
   surface?: string;
   /**
    * `mark` — the conversation's mark (the agent's face while it works, ✋ for Needs you).
-   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working ring, the amber Needs you
+   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working bolt, the amber Needs you
    * ring, the suggested bulb, done, queued for waiting on someone, failed. @default "mark"
    */
   variant?: "mark" | "glyph";
@@ -589,8 +589,8 @@ const GLYPH_STATE: Partial<Record<ThreadState["kind"], StatusGlyphState>> = {
 };
 
 /**
- * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face breathing with
- * its corner dot while it works, still while someone else decides; ✋ for Needs you; a muted
+ * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face while it
+ * works or someone else decides, the bolt with no agent; ✋ for Needs you; a muted
  * ✗-circle failed; a muted stop square stopped; ✓ done; a muted ✓ resolved. Decorative: the row
  * says the state in words.
  *
@@ -609,7 +609,12 @@ function ThreadMark({
   const glyph = variant === "glyph" ? GLYPH_STATE[kind] : undefined;
   let mark: React.ReactNode;
   if (glyph) {
-    mark = <StatusGlyph state={glyph} label={null} />;
+    mark = (
+      <StatusGlyph
+        state={kind === "working" && state.thinking ? "thinking" : glyph}
+        label={null}
+      />
+    );
   } else if (kind === "suggested") {
     mark = <StatusGlyph state="suggested" label={null} />;
   } else if ((kind === "working" || kind === "waiting-on") && agent) {
@@ -619,13 +624,8 @@ function ThreadMark({
         faceSize={14}
         surface={surface}
         agent={agent}
-        state={
-          kind === "waiting-on"
-            ? "idle"
-            : state.thinking
-              ? "thinking"
-              : "working"
-        }
+        // Plain while it works: the line's words say it.
+        state="idle"
       />
     );
   } else if (kind === "working") {
@@ -1002,7 +1002,9 @@ function compactReason(
   labels: ThreadLabels,
   summary?: string,
 ): string | undefined {
-  const words = "words" in state ? state.words : undefined;
+  // "Done" says it all: who resolved it is not the reason, the thread's last line is.
+  const words =
+    "words" in state && state.kind !== "resolved" ? state.words : undefined;
   const own = labels.status[state.kind];
   const trimmed =
     words && words.startsWith(`${own} · `)
@@ -1082,7 +1084,7 @@ function ThreadStatusWords({
  * tone: the mark in the glyph column, the title and its time (with Stop while it works, Reopen once
  * resolved), then one line: the state line while it works, waits on you or someone, failed or was
  * stopped, else the summary and what it produced. "Needs you" is a still ✋ and the words in
- * weight, never amber; only a working face moves.
+ * weight, never amber; only the bolt moves.
  *
  * @example
  * <ThreadLine title="Compare Marina Bay driver quotes" time="4m" agent={scout} onStop={stop}
@@ -1250,6 +1252,14 @@ function ThreadLine({
         <div className="flex min-h-5 min-w-0 items-start gap-2 max-sm:flex-col max-sm:gap-0.5">
           <span className="flex min-w-0 flex-1 items-baseline gap-1 max-sm:w-full">
             {titleNode}
+            {kind === "working" && agent ? (
+              <StatusGlyph
+                state={state.thinking ? "thinking" : "working"}
+                size={14}
+                label={null}
+                className="self-center"
+              />
+            ) : null}
             {agentLabel ? (
               // At phone width the name leads the meta line under the title instead.
               <span className="shrink-0 text-xs text-muted-foreground max-sm:hidden">

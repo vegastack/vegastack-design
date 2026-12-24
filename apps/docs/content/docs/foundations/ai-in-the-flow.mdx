@@ -44,27 +44,27 @@ strip above the header.
 ## Where agents show activity
 
 An agent working inside the product shows it, in one vocabulary
-([Agent Activity](/docs/components/agent-activity)) and in the agent-presence colour, small: Pulse
-while it thinks, Strike and the real step while it works ("Reading 3 files"), a still ✋ and "Needs
+([Agent Activity](/docs/components/agent-activity)) and small: one dotted bolt in
+the text's colour, with the real step while it works ("Reading 3 files"), a still ✋ and "Needs
 you" when it waits on a person, one settle when it finishes, a still ✗ when it couldn't. Its
 character is in timing and words, not in more colour.
 
-| Where                                           | How it shows                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| A chat in a list (`ThreadRow`)                  | inline at the row's far right, with the step                             |
-| The message being written                       | the turn's live line: the bolt in the gutter and the step in Geist Pixel |
-| A grouped step summary, a request's result      | the working mark leading the line (`AgentActivityMark`)                  |
-| A run on a record (`RunTimeline`, `AgentPanel`) | inline in the run's header; the working mark in the agent's state badge  |
-| An agent's face in a list, card or sidebar      | `size="face"`: the face breathes, with a 6px presence dot at its corner  |
-| An agent with nothing yet                       | `Empty` with the `sketch-agent` drawing, one sentence, one action        |
+| Where                                           | How it shows                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| A chat in a list (`ThreadRow`)                  | inline at the row's far right, with the step                            |
+| The message being written                       | the turn's live line: the bolt and the step                             |
+| A grouped step summary, a request's result      | the working mark leading the line (`AgentActivityMark`)                 |
+| A run on a record (`RunTimeline`, `AgentPanel`) | inline in the run's header; the working mark in the agent's state badge |
+| An agent's face in a list, card or sidebar      | the face, plain, with the bolt beside it (`size="face"`)                |
+| An agent with nothing yet                       | `Empty` with the `sketch-agent` drawing, one sentence, one action       |
 
 The limits hold everywhere:
 
-- **One moving mark per row**, and none when idle. A face beside a moving bolt holds its still pose.
+- **One moving mark per row**, and none when idle. A face beside the bolt holds its still pose.
 - **Nothing moves without a real state behind it.** The words change when the step changes; a run
   that ended is still.
-- **Presence stays small**: the mark only. The words are in the body or muted ink; rows, titles,
-  buttons and backgrounds never take the presence colour.
+- **No coloured bolt.** The bolt is in the text's colour and the words are in the body or muted
+  ink; rows, titles, buttons and backgrounds never take the presence colour.
 - **The live words sweep (MOT-19).** While a state is live its words carry `shimmer-live`: one soft
   band of a slightly stronger ink through the muted words every 2.1s (the live line's "Thinking"
   and step verbs, a row's step, a running Subagent, the Assistant's "Reading…", a composer notice

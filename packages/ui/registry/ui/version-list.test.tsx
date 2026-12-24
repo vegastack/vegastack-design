@@ -240,3 +240,56 @@ test("two versions from the same earlier day never read the same, named or not",
     .element(screen.getByRole("option", { name: /28 Sep 2026 · 09:30/ }))
     .toBeVisible();
 });
+
+test("a version opens in its place with its own Restore, and the current one doesn't open", async () => {
+  const onRestore = vi.fn();
+  const screen = await render(
+    <VersionList
+      versions={[
+        { id: "b", n: 2, author: null, at: 2, kind: "auto", summary: "Second" },
+        { id: "a", n: 1, author: null, at: 1, kind: "auto", summary: "First" },
+      ]}
+      currentId="b"
+      onRestore={onRestore}
+      renderVersion={(version) => <p>Goes back to {version.summary}</p>}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: /Second/ }))
+    .not.toBeInTheDocument();
+  const row = screen.getByRole("button", { name: /First/ });
+  await expect.element(row).toHaveAttribute("aria-expanded", "false");
+  await row.click();
+  await expect.element(row).toHaveAttribute("aria-expanded", "true");
+  await expect
+    .element(screen.getByText("Goes back to First"))
+    .toBeInTheDocument();
+  await screen.getByRole("button", { name: "Restore version 1" }).click();
+  expect(onRestore).toHaveBeenCalledWith("a");
+});
+
+test("a restored version keeps focus on its row, says its kind, and stays folded once another is current", async () => {
+  const list = (currentId: string) => (
+    <VersionList
+      versions={[
+        { id: "b", author: asha, at: "2026-09-29T10:00:00Z", kind: "auto" },
+        { id: "a", author: asha, at: "2026-09-28T10:00:00Z", kind: "restore" },
+      ]}
+      currentId={currentId}
+      onRestore={() => {}}
+      renderVersion={() => <p>What changes</p>}
+    />
+  );
+  const screen = await render(list("b"));
+  await screen.getByRole("button", { name: /Before a restore/ }).click();
+  const restore = screen.getByRole("button", { name: "Restore this version" });
+  (restore.element() as HTMLElement).focus();
+  await screen.rerender(list("a"));
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-slot"))
+    .toBe("version-list-item");
+  await screen.rerender(list("b"));
+  await expect
+    .element(screen.getByText("What changes"))
+    .not.toBeInTheDocument();
+});

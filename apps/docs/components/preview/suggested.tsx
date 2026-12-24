@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { Board, type BoardColumn } from "@/components/ui/board";
 import { BoardCard } from "@/components/ui/board-card";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import {
   NeedsChip,
   SuggestedCard,
@@ -53,13 +54,28 @@ const PROPOSED = [
     id: "s1",
     title: "Send Orchid the drawing comments from the site walk",
     reason: "Orchid site walk · Sara asked for them by Friday",
-    place: "Design",
+    place: (
+      <>
+        <PlaceIcon
+          kind="space"
+          icon={{ kind: "icon", name: "palette" }}
+          hue="purple"
+          size="2xs"
+        />
+        <span>Design</span>
+      </>
+    ),
   },
   {
     id: "s2",
     title: "Confirm the dimmer count with the electrician",
     reason: "Halo weekly · no one took it",
-    place: "Halo Pune rollout",
+    place: (
+      <>
+        <PlaceIcon kind="project" hue="orange" size="2xs" />
+        <span>Halo Pune rollout</span>
+      </>
+    ),
   },
 ];
 
@@ -96,7 +112,7 @@ export function suggested(): ReactNode {
                 reason={s.reason}
                 place={s.place}
                 faded={only}
-                onStart={() => drop(s.id)}
+                onAdd={() => drop(s.id)}
                 onDismiss={() => drop(s.id)}
               />
             ))}
@@ -142,8 +158,8 @@ export function suggestedRailFolded(): ReactNode {
             by={{ name: "Meeting notes" }}
             title={PROPOSED[0]!.title}
             reason={PROPOSED[0]!.reason}
-            place="Design"
-            onStart={() => {}}
+            place={PROPOSED[0]!.place}
+            onAdd={() => {}}
             onDismiss={() => {}}
           />
         </SuggestedRail>
@@ -152,7 +168,7 @@ export function suggestedRailFolded(): ReactNode {
   );
 }
 
-/** One card's states: at rest, starting, and quiet while Needs you is pressed. */
+/** One card's states: at rest, being added, and quiet while Needs you is pressed. */
 export function suggestedCardStates(): ReactNode {
   const card = PROPOSED[1]!;
   return (
@@ -162,7 +178,7 @@ export function suggestedCardStates(): ReactNode {
         title={card.title}
         reason={card.reason}
         place={card.place}
-        onStart={() => {}}
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
       <SuggestedCard
@@ -170,8 +186,8 @@ export function suggestedCardStates(): ReactNode {
         title={card.title}
         reason={card.reason}
         place={card.place}
-        pending="start"
-        onStart={() => {}}
+        pending="add"
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
       <SuggestedCard
@@ -180,7 +196,7 @@ export function suggestedCardStates(): ReactNode {
         reason={card.reason}
         place={card.place}
         faded
-        onStart={() => {}}
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
     </Wrapper>

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 950,
-    "components": 337,
+    "totalRegistryItems": 952,
+    "components": 339,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 98,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 60,
+    "AI/chat": 62,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -365,6 +365,8 @@
       "record-brief",
       "record-changes",
       "request-card",
+      "setup-card",
+      "run-details",
       "resource-pill",
       "review-block",
       "run-timeline",
@@ -2415,7 +2417,8 @@
         "@vegastack/agent-face",
         "@vegastack/card",
         "@vegastack/cover",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
@@ -3138,7 +3141,8 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -3393,7 +3397,7 @@
         "@vegastack/agent-face",
         "@vegastack/agent-panel",
         "@vegastack/button",
-        "@vegastack/text-spinner",
+        "@vegastack/spinner",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],
@@ -3821,9 +3825,13 @@
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
+      "invariants": [
+        "Plain buttons come before the action and the dismiss last, on screen and by keyboard, whatever order they are passed in"
+      ],
+      "testFiles": ["packages/ui/registry/ui/alert.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -3885,6 +3893,10 @@
         },
         "AlertDismiss": {
           "attributes": [
+            {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["alert-dismiss"]
@@ -7269,7 +7281,7 @@
       "name": "suggested",
       "phone": "planned",
       "copy": {
-        "start": "Start",
+        "add": "Add",
         "dismiss": "Dismiss",
         "suggested": "Suggested",
         "collapse": "Collapse",
@@ -7475,7 +7487,7 @@
       },
       "registryType": "registry:ui",
       "title": "People Row",
-      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, agents wear their state ring, and it wraps instead of clipping.",
+      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the names while an agent works, and it wraps instead of clipping.",
       "status": "stable",
       "since": "0.184.0",
       "family": "data",
@@ -7595,7 +7607,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/skeleton",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
@@ -10686,7 +10699,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
+        "@vegastack/spinner",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
@@ -10696,7 +10711,6 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/dropdown-menu",
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
@@ -11531,7 +11545,7 @@
         "resolve": "Resolve",
         "working": "Working",
         "thinking": "Thinking",
-        "resolved": "Resolved",
+        "resolved": "Done",
         "start": "Start",
         "dismiss": "Dismiss",
         "working2": "working",
@@ -12283,11 +12297,14 @@
       "phone": "AppBubble",
       "copy": {
         "showMore": "Show more",
-        "readAtItsNextStep": "Read at its next step",
-        "takeBack": "Take back",
         "editMessage": "Edit message",
         "quoting": "Quoting",
-        "removeQuote": "Remove quote"
+        "removeQuote": "Remove quote",
+        "answeringNext": "Answering next",
+        "edit": "Edit",
+        "copy": "Copy",
+        "quote": "Quote",
+        "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Thread Message",
@@ -12397,6 +12414,34 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MessageHold",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "MessageHoldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageHoldActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -12416,12 +12461,14 @@
             "own",
             "other",
             "queued",
+            "file-pile",
             "clipped",
             "expanded",
             "reply-actions",
             "quote-chip",
             "day-divider",
-            "jump-count"
+            "jump-count",
+            "held"
           ],
           "evidence": "packages/ui/registry/ui/thread-message.tsx"
         },
@@ -12454,6 +12501,8 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-tile",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
@@ -12462,7 +12511,6 @@
         "@vegastack/date-time",
         "@vegastack/inline-chip",
         "@vegastack/agent-face",
-        "@vegastack/file-tile",
         "@vegastack/message-parts",
         "@vegastack/use-stick-to-bottom"
       ],
@@ -12474,10 +12522,12 @@
       "invariants": [
         "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token",
         "With useStickToBottom’s atBottom, Jump to latest is inert at the end and goes there when pressed",
-        "With actions or reactions, a message's buttons, pills and files never lie on one another or under the next message; on touch their 44px targets neither"
+        "With actions or reactions, a message's buttons, pills and files never lie on one another or under the next message; on touch their 44px targets neither",
+        "Holding a message with a finger opens its menu at the message, never a scroll, a mouse press or a press on something inside it, and lifting the finger leaves it open"
       ],
       "testFiles": [
         "packages/ui/registry/ui/thread-message.test.tsx",
+        "packages/ui/registry/ui/message-hold.test.tsx",
         "packages/ui/registry/ui/use-stick-to-bottom.test.tsx"
       ],
       "coverage": {
@@ -12499,6 +12549,15 @@
             {
               "name": "data-slot",
               "values": ["agent-scope"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MessageHold": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-hold"]
             }
           ],
           "cssVariables": []
@@ -12534,8 +12593,7 @@
                 "thread-message-foot",
                 "thread-message-more",
                 "thread-message-queued",
-                "thread-message-reactions",
-                "thread-message-take-back"
+                "thread-message-reactions"
               ]
             },
             {
@@ -12831,12 +12889,10 @@
         "whatsappMessage": "WhatsApp message",
         "teamsMessage": "Teams message",
         "attachments": "Attachments",
-        "saveLabel": "Save as draft",
         "needsAConnection": "Needs a connection",
         "edit": "Edit",
         "when": "When",
         "guests": "Guests",
-        "location": "Location",
         "description": "Description",
         "fillIt": "Fill it",
         "moreDraftActions": "More draft actions",
@@ -12846,19 +12902,26 @@
         "subject": "Subject",
         "noSubject": "No subject",
         "channelOrPerson": "Channel or person",
-        "chooseAChannelOrPerson": "Choose a channel or person",
         "ccBcc": "Cc, Bcc",
         "from": "From",
         "chooseAnAccount": "Choose an account",
         "body": "Body",
-        "title": "Title",
         "starts": "Starts",
         "ends": "Ends",
-        "addPeopleOrAddresses": "Add people or addresses"
+        "addPeopleOrAddresses": "Add people or addresses",
+        "where": "Where",
+        "dontSend": "Don't send",
+        "dontPost": "Don't post",
+        "sendBoth": "Send both",
+        "notSent": "Not sent",
+        "tryAgain": "Try again",
+        "leftOut": "Left out",
+        "putBack": "Put back",
+        "leaveThisOneOut": "Leave this one out"
       },
       "registryType": "registry:ui",
       "title": "Draft Block",
-      "summary": "An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.",
+      "summary": "An agent's draft to send — an email, several emails, a Slack message or an invitation, whole, every field edited where it stands as the host allows, placeholders Send waits on, and its answers in the open — or a text, WhatsApp or Teams message to send from your own app.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -13008,6 +13071,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "EmailDraftItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -13036,6 +13108,7 @@
             "reopened",
             "editable-fields",
             "host-actions",
+            "left-out",
             "placeholder-empty",
             "placeholder-filled",
             "send-waits-on-placeholder",
@@ -13058,11 +13131,13 @@
           "status": "observed",
           "values": [
             "email",
+            "several-emails",
             "slack",
             "event",
             "message",
             "settled",
             "settled-link",
+            "error-line",
             "error-alert",
             "sending-bolt",
             "attachments",
@@ -13070,13 +13145,10 @@
             "attachment-supporting-text",
             "attachment-actions",
             "add-files",
-            "clamped",
             "read-only",
-            "inline-rows",
             "cc-bcc-link",
             "placeholder",
-            "send-check",
-            "settled-row"
+            "send-check"
           ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx"
         }
@@ -13084,7 +13156,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query); under 28rem a long body clamps to six lines with Show all."
+        "rationale": "In a narrow card (container query) an address sits under its name and the answers share the width."
       },
       "motion": {
         "status": "covered",
@@ -13102,8 +13174,6 @@
         "@vegastack/chip-input",
         "@vegastack/connection-icon",
         "@vegastack/date-picker",
-        "@vegastack/input",
-        "@vegastack/label",
         "@vegastack/select",
         "@vegastack/text-edit",
         "@vegastack/textarea",
@@ -13121,7 +13191,8 @@
         "@vegastack/file-tile",
         "@vegastack/file-kind",
         "@vegastack/placeholder",
-        "@vegastack/progress"
+        "@vegastack/progress",
+        "@vegastack/request-card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -13129,13 +13200,16 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "While sending the actions hold and a failure is shown under the fields",
+        "While sending the actions hold; a failure is said over the buttons, and an email or a Slack message that did not go offers Copy, then Try again",
         "A kept draft cannot be sent while offline or while another action is in flight",
         "A double press sends once; the host's next answer frees Send",
         "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
         "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
         "The settled line follows only an http(s) link",
-        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls"
+        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls",
+        "An address half typed or wrong is never dropped when its field is left",
+        "With every email left out there is nothing to send",
+        "The main button is last, on a draft it sends and on one it opens elsewhere"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {
@@ -13274,14 +13348,11 @@
       "name": "request-card",
       "phone": "AppRequestCard",
       "copy": {
-        "working": "Working",
-        "done": "Done",
-        "tryAgain": "Try again",
-        "agentPermissions": "Agent permissions"
+        "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Request Card",
-      "summary": "Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.",
+      "summary": "Something only a person decides: the change as its title, the old value and the new, plain answers side by side, Waiting for someone else, and one settled line.",
       "status": "preview",
       "since": "0.183.0",
       "family": "chat",
@@ -13308,26 +13379,8 @@
           }
         },
         {
-          "name": "RequestCardAnswerId",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/request-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "RequestCardFact",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/request-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RequestCardKind",
-          "kind": "type",
           "source": "packages/ui/registry/ui/request-card.tsx",
           "ref": {
             "status": "not-applicable",
@@ -13342,38 +13395,47 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "cardAnswerClass",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "cardAnswersClass",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "kind",
-            "values": ["permission", "reminder", "blocked", "agent-ask"],
-            "evidence": "packages/ui/registry/ui/request-card.tsx"
-          }
-        ],
-        "rationale": "kind picks grouped Allow and Deny pills (permission) or one pill per answer; no CVA."
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; an answer's kind picks its Button variant."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "Fixed structural sizing; pills are Button size sm, shape pill."
+        "rationale": "Fixed structural sizing; answers are pill Buttons, 44px in a narrow card."
       },
       "states": {
         "behavior": {
           "status": "covered",
           "values": [
             "open",
-            "grouped",
-            "every-time",
             "waiting",
             "answering",
             "disabled",
             "error",
-            "deny-note",
             "settled",
-            "saved",
+            "settled-link",
             "result-running",
             "result-done",
             "result-failed"
@@ -13394,7 +13456,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "The pills wrap to a second line on a narrow card; no pill shrinks."
+        "rationale": "In a narrow card the answers share the width; with three, the first takes a row of its own."
       },
       "motion": {
         "status": "covered",
@@ -13408,10 +13470,9 @@
       "docsSlug": "/docs/components/request-card",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
-        "@vegastack/answer-menu",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -13419,9 +13480,10 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "A failed, pending or disabled answer holds then frees the pills; one press sends once",
-        "A reader who cannot answer sees waitingFor and no pills",
-        "Escape leaves the deny note with focus back on Deny; settling announces and keeps focus"
+        "A failed, pending or disabled answer holds then frees the buttons; one press sends once",
+        "A reader who cannot answer sees waitingFor and no buttons",
+        "Settling announces and keeps focus",
+        "The no comes first and the yes last, on screen and by keyboard, whatever order the answers come in"
       ],
       "testFiles": ["packages/ui/registry/ui/request-card.test.tsx"],
       "coverage": {
@@ -13445,10 +13507,6 @@
               "values": []
             },
             {
-              "name": "data-kind",
-              "values": []
-            },
-            {
               "name": "data-result",
               "values": []
             },
@@ -13459,14 +13517,10 @@
                 "request-card-answers",
                 "request-card-error",
                 "request-card-facts",
-                "request-card-footnote",
-                "request-card-hint",
-                "request-card-label",
                 "request-card-logo",
-                "request-card-note",
                 "request-card-result",
-                "request-card-saved",
                 "request-card-settled",
+                "request-card-settled-link",
                 "request-card-settled-words",
                 "request-card-title",
                 "request-card-waiting"
@@ -13480,6 +13534,311 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "setup-card",
+      "registryType": "registry:ui",
+      "title": "Setup Card",
+      "summary": "A draft agent, or a change to one, in a chat: a line per part of its setup, one press, and one settled row.",
+      "status": "preview",
+      "since": "0.199.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/setup-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SetupCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "The ref reaches the part's root."
+          }
+        },
+        {
+          "name": "SetupCardAccess",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardAccessItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardAccessProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardChange",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardChangeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardLine",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardSettled",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardTextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["open", "saving", "error", "settled", "replaced"],
+          "evidence": "packages/ui/registry/ui/setup-card.tsx + packages/ui/registry/ui/setup-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["busy", "alert-error", "announced-settle", "focus-return"],
+          "evidence": "packages/ui/registry/ui/setup-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled", "replaced"],
+          "evidence": "packages/ui/registry/ui/setup-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "On a phone the labels narrow, and the lines marked rest wait in a sheet."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Nothing in it moves."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/setup-card",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/responsive-dialog",
+        "@vegastack/thread-block",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "invariants": [
+        "One press creates once and holds; a refused one frees the button and says so",
+        "Settling announces and keeps focus on the row",
+        "On a phone the rest of the setup is reachable under Show all",
+        "The main button is last, on screen and by keyboard"
+      ],
+      "testFiles": ["packages/ui/registry/ui/setup-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "setup-card",
+      "dataAttributes": {
+        "SetupCard": {
+          "attributes": [
+            {
+              "name": "data-setup",
+              "values": ["open", "settled"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["setup-card-actions", "setup-card-settled"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
+    },
+    {
+      "name": "run-details",
+      "registryType": "registry:ui",
+      "title": "Run Details",
+      "summary": "What one agent run took, folded under Details, with the run's ID to copy.",
+      "status": "preview",
+      "since": "0.199.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/run-details.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RunDetails",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/run-details.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "The ref reaches the part's root."
+          }
+        },
+        {
+          "name": "RunDetailsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/run-details.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["expanded-trigger", "description-list"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Labels keep 96px; values wrap."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The chevron turns on a state token, which reduced motion zeroes."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/run-details",
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/copy-button"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "invariants": ["A line with no value is left out"],
+      "testFiles": ["packages/ui/registry/ui/run-details.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "run-details",
+      "dataAttributes": {
+        "RunDetails": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["run-details", "run-details-list"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
     },
     {
       "name": "question-card",
@@ -13868,7 +14227,8 @@
         "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading",
         "while discarding, Discard spins and nothing else can be pressed",
         "With barContainer a list’s bar is last on the page, named by its list, and still confirms",
-        "The bar’s slot is on what sticks, so an app’s own bottom for it holds with barContainer too"
+        "The bar’s slot is on what sticks, so an app’s own bottom for it holds with barContainer too",
+        "The buttons read Discard, Edit, Apply, the main one last"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -14237,7 +14597,8 @@
       ],
       "invariants": [
         "A failed or pending answer holds then frees the buttons",
-        "Escape leaves the decline note with focus back on Decline; settling announces and keeps focus"
+        "Escape leaves the decline note with focus back on Decline; settling announces and keeps focus",
+        "Decline is first and the filled answer last, whatever order the server sends"
       ],
       "testFiles": ["packages/ui/registry/ui/thread-request-card.test.tsx"],
       "coverage": {
@@ -14444,13 +14805,9 @@
     {
       "name": "helpers",
       "phone": "n/a",
-      "copy": {
-        "needsYou": "needs you",
-        "tryAgain": "Try again"
-      },
       "registryType": "registry:ui",
       "title": "Helpers",
-      "summary": "A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.",
+      "summary": "A turn's helpers, one row each, opening in place to its steps; BackgroundWork.",
       "status": "stable",
       "since": "0.79.0",
       "family": "chat",
@@ -14505,15 +14862,6 @@
         {
           "name": "HelpersBlockProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/helpers.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "subagentsSummary",
-          "kind": "function",
           "source": "packages/ui/registry/ui/helpers.tsx",
           "ref": {
             "status": "not-applicable",
@@ -14595,7 +14943,8 @@
         "@vegastack/thread-block",
         "@vegastack/work-chip",
         "@vegastack/work-log",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/collapsible"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -14615,12 +14964,8 @@
         "HelpersBlock": {
           "attributes": [
             {
-              "name": "data-live",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": ["helpers-block", "helpers-rows"]
+              "values": ["helpers-block"]
             }
           ],
           "cssVariables": []
@@ -14809,13 +15154,11 @@
       "phone": "AppWorkLog",
       "copy": {
         "didntFinish": "Didn't finish",
-        "retryLabel": "Try again",
-        "stop": "Stop",
-        "keepWaiting": "Keep waiting"
+        "retryLabel": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Work Log",
-      "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
+      "summary": "A turn's work as one line that opens to its steps: WorkLog, StepRow, StepError, StreamText, WorkTimer and ErrorRow.",
       "status": "stable",
       "since": "0.79.0",
       "family": "chat",
@@ -15100,6 +15443,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "WorkSteps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkStepsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15147,8 +15508,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/status-glyph",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -15209,6 +15570,15 @@
           ],
           "cssVariables": []
         },
+        "WorkSteps": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["work-steps"]
+            }
+          ],
+          "cssVariables": []
+        },
         "WorkLog": {
           "attributes": [
             {
@@ -15216,8 +15586,8 @@
               "values": [
                 "work-log",
                 "work-log-header",
+                "work-log-label",
                 "work-log-steps",
-                "work-log-stuck",
                 "work-timer"
               ]
             },
@@ -15253,8 +15623,9 @@
       },
       "invariants": [
         "The live line's words reach screen readers politely",
-        "After 45s with no event the line offers Stop and Keep waiting; Keep waiting quiets it",
-        "The clock counts on from the server's worked time and holds while paused"
+        "The log is closed until its line is pressed; a failed step says why with no press",
+        "The clock counts on from the server's worked time and holds while paused",
+        "A finished step shows a check; the live one keeps its own icon and the bolt stays on the live line"
       ],
       "testFiles": ["packages/ui/registry/ui/work-log.test.tsx"]
     },
@@ -40168,8 +40539,7 @@
         "showLessLabel": "Show less",
         "groupLabel": "Steps",
         "results": "Results",
-        "newTabLabel": "(opens in new tab)",
-        "tryThisStepAgain": "Try this step again"
+        "newTabLabel": "(opens in new tab)"
       },
       "registryType": "registry:ui",
       "title": "Message Parts",
@@ -40543,15 +40913,6 @@
           }
         },
         {
-          "name": "ASK_AGENT_TOOL",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/message-parts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "ChatDataPart",
           "kind": "interface",
           "source": "packages/ui/registry/ui/message-parts.tsx",
@@ -40738,7 +41099,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/separator",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/status-line",
         "@vegastack/tool-call-chip",
         "@vegastack/bubble",
@@ -40890,7 +41251,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["reply-row", "reply-row-time", "reply-row-usage"]
+              "values": [
+                "reply-row",
+                "reply-row-time",
+                "reply-row-undo",
+                "reply-row-usage"
+              ]
             }
           ],
           "cssVariables": []
@@ -46081,7 +46447,8 @@
         "@vegastack/skeleton",
         "@vegastack/streak-count",
         "@vegastack/toast",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
@@ -46656,7 +47023,8 @@
         "Thread: one decision per version — a press holds every answer until a new state or version",
         "Thread: with nothing that needs an OK there is one Approve (ask_before_changes)",
         "Thread: without handlers the plan is read-only (Waiting for approval, no answers)",
-        "Thread: Reject carries its note from inside Keep planning"
+        "Thread: Reject carries its note from inside Keep planning",
+        "The main button is last in both modes, on screen and by keyboard"
       ],
       "testFiles": ["packages/ui/registry/ui/plan-card.test.tsx"],
       "coverage": {
@@ -52332,7 +52700,7 @@
       },
       "registryType": "registry:ui",
       "title": "Run Timeline",
-      "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
+      "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one loader for the run and folding of long tool runs.",
       "status": "stable",
       "since": "0.123.0",
       "family": "chat",
@@ -56246,7 +56614,8 @@
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
         "A drag on the phone sheet moves the sheet, never the page, and closes it",
         "At phone width the top bar has no ground: a start circle, the title centred and one actions capsule in glass; a pushed page's own title is hidden",
-        "--shell-topbar-height is the top bar’s and the column header’s height at every width"
+        "--shell-topbar-height is the top bar’s and the column header’s height at every width",
+        "At phone width nothing covers the page's first line until it has scrolled under the top bar"
       ],
       "testFiles": ["packages/ui/registry/ui/shell.test.tsx"],
       "coverage": {
@@ -58696,11 +59065,13 @@
         "suggested": "Suggested",
         "queued": "Queued",
         "didntFinish": "Didn't finish",
-        "unread": "Unread"
+        "unread": "Unread",
+        "thinking": "Thinking",
+        "loading": "Loading"
       },
       "registryType": "registry:ui",
       "title": "Status Glyph",
-      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
+      "summary": "One glyph per state: the dotted bolt while an agent works or thinks, lucide's loader while anything else loads, then needs you, suggested, done, queued, didn't finish and unread.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -58757,6 +59128,20 @@
               "failed",
               "needs-you"
             ]
+          },
+          {
+            "name": "state",
+            "values": [
+              "working",
+              "thinking",
+              "loading",
+              "needs",
+              "suggested",
+              "done",
+              "queued",
+              "failed",
+              "unread"
+            ]
           }
         ],
         "rationale": "One glyph and one ink per state (COL-25)."
@@ -58810,16 +59195,16 @@
         "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "covered",
+        "mechanisms": ["css-loop"],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
+          "status": "covered",
+          "rationale": "The bolt's keyframes end on the full bolt and the loader's turn stops, both through the global reset; no motion-reduce override."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/status-glyph",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/text-spinner"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
@@ -58827,7 +59212,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -58848,7 +59233,11 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "An agent at work is the dotted bolt and anything else that loads is the loader: the bolt is one drawing, 14 or 16 square whatever holds it, and still and full under reduced motion"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-glyph.test.tsx"]
     },
     {
       "name": "workflow-icon",
@@ -61001,7 +61390,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/date-time",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
@@ -61029,10 +61418,6 @@
           "attributes": [
             {
               "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-icon-tone",
               "values": [""]
             },
             {
@@ -62223,7 +62608,7 @@
       },
       "registryType": "registry:ui",
       "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.",
+      "summary": "What an agent is doing, said one way everywhere (R15): one turning loader while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the loader beside it.",
       "status": "preview",
       "since": "0.174.0",
       "family": "chat",
@@ -62329,7 +62714,7 @@
             "values": ["dot", "inline", "mark", "face"]
           }
         ],
-        "rationale": "A bare dot, the mark with words, the agent's face in its state ring, or the face at work, breathing with a presence dot."
+        "rationale": "The mark alone, the mark with words, or the agent's face with the loader beside it."
       },
       "states": {
         "behavior": {
@@ -62383,16 +62768,14 @@
         "mechanisms": ["css-loop", "keyed-presence"],
         "reducedMotion": {
           "status": "covered",
-          "rationale": "Strike and Pulse end lit and the loader tokens read 0ms, so reduced motion is a still mark; the done settle is motion-check, collapsed by the global reset."
+          "rationale": "The loader stands still under reduced motion (StatusGlyph); the done settle is motion-check, collapsed by the global reset."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/agent-activity",
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/agent-face-anchor"
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -62417,7 +62800,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["agent-activity-dot", "agent-activity-mark"]
+              "values": ["agent-activity-mark"]
             },
             {
               "name": "data-state",
@@ -62453,7 +62836,7 @@
       },
       "registryType": "registry:ui",
       "title": "Text Spinner",
-      "summary": "The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
+      "summary": "The mark of an agent at work, at the size of the words: a dotted bolt, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -62471,6 +62854,24 @@
         },
         {
           "name": "TextSpinnerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-spinner.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkingBolt",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-spinner.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkingBoltProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-spinner.tsx",
           "ref": {
@@ -62514,7 +62915,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside a min-w-0 row; the bolt sits in a fixed 0.6em slot sized in em, so it scales with the text beside it."
+        "rationale": "Text truncates inside a min-w-0 row; the bolt sits in a slot one em square, so it scales with the text beside it."
       },
       "motion": {
         "status": "covered",
@@ -65271,7 +65672,7 @@
       },
       "registryType": "registry:ui",
       "title": "Version List",
-      "summary": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
+      "summary": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox, or as rows that open in place.",
       "status": "stable",
       "since": "0.23.74",
       "family": "display",
@@ -65385,7 +65786,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
-        "@vegastack/design-tokens@^0.50.0"
+        "@vegastack/design-tokens@^0.50.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Named only reports its toggle; arrow keys move the selection, across day groups too",
@@ -65661,10 +66063,10 @@
       "docsSlug": "/docs/components/video-player",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/media-dock",
         "@vegastack/media-player-controls",
-        "@vegastack/text-spinner",
-        "@vegastack/use-media-query",
-        "@vegastack/media-dock"
+        "@vegastack/spinner",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -66099,7 +66501,7 @@
       },
       "registryType": "registry:ui",
       "title": "Suggestion Chip",
-      "summary": "A value the app proposes: a dashed SplitChip reading \"Suggested: {label}\" with a sparkle, a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.",
+      "summary": "A value the app proposes: a dashed SplitChip with a sparkle and the value (\"Suggested:\" is for a screen reader alone), a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.",
       "status": "stable",
       "since": "0.159.0",
       "family": "forms",
@@ -73156,7 +73558,7 @@
         "slides": "Slides"
       },
       "title": "Deck Preview",
-      "summary": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover, the other slides as thumbnails, then Present first and Open. DeckSlideFace draws one 16:9 slide that steps its type with its width; DeckPresenter shows the deck full screen, a slide at a time (API-63).",
+      "summary": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover, the other slides as thumbnails, then Open and, last, Present. DeckSlideFace draws one 16:9 slide that steps its type with its width; DeckPresenter shows the deck full screen, a slide at a time (API-63).",
       "family": "media",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/deck-preview.tsx"],
@@ -75694,8 +76096,7 @@
       "previewModule": "fill-from-text",
       "phone": "n/a",
       "copy": {
-        "describeItInASentence": "Describe it in a sentence",
-        "fillFromTextFillsOnly": "Fill from text · fills only the empty fields"
+        "describeItInASentence": "Describe it in a sentence"
       },
       "dataAttributes": {
         "FillFromText": {
@@ -75706,7 +76107,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["fill-from-text"]
+              "values": ["fill-from-text", "fill-from-text-helper"]
             }
           ],
           "cssVariables": []
@@ -85227,49 +85628,13 @@
       "name": "agent-face-anchor",
       "registryType": "registry:lib",
       "title": "Agent Face Anchor",
-      "summary": "Where each agent face preset carries its presence dot, generated by tooling/agent-face-spec.mjs from the preset's own silhouette, plus the name hash that picks a face.",
+      "summary": "The name hash that picks an agent's face, generated by tooling/agent-face-spec.mjs.",
       "family": "lib",
       "wave": "Libs",
       "sourceFiles": ["packages/ui/registry/lib/agent-face-anchor.ts"],
       "publicSymbols": [
         {
-          "name": "FACE_DOT_ANCHORS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PRESETS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PALETTES",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "faceNameHash",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "faceDotAnchor",
           "kind": "function",
           "source": "packages/ui/registry/lib/agent-face-anchor.ts",
           "ref": {

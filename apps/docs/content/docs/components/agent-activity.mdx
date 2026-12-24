@@ -1,6 +1,6 @@
 ---
 title: Agent Activity
-description: What an agent is doing, one way everywhere — Pulse while it thinks, Strike and the real step while it works, one settle when done.
+description: What an agent is doing, one way everywhere — its plain face and a bolt while it works, with the real step, and one settle when done.
 audience: public
 registry: agent-activity
 status: preview
@@ -22,8 +22,8 @@ import { AgentActivity } from "@/components/ui/agent-activity";
 ```
 
 Every place an agent can be active shows it with this one part: a chat row's status, a run's
-header, a card's corner, the agent's face in a list or the sidebar. It is the bolt loader
-([Text Spinner](/docs/components/text-spinner)) in the agent-presence colour, with words. The
+header, a card's corner, the agent's face in a list or the sidebar. It is one dotted bolt
+in the text's colour ([Status Glyph](/docs/components/status-glyph)'s `working`), with words. The
 words are the real step as the server says it ("Reading 3 files", "Searching the web") and change
 only when the step changes; there is no "Thinking…" loop with nothing behind it.
 
@@ -43,15 +43,15 @@ steps and settles once when the answer arrives.
 
 ### States
 
-| State       | Mark                                      | Words                             |
-| ----------- | ----------------------------------------- | --------------------------------- |
-| `idle`      | nothing (a face shows on its own)         | none                              |
-| `thinking`  | the bolt's Pulse, in the presence colour  | "Thinking", muted                 |
-| `working`   | the bolt's Strike, in the presence colour | the real step, muted              |
-| `queued`    | a still clock                             | "Queued", muted                   |
-| `needs-you` | a still ✋ in the body ink                | "Needs you", in the body ink, 500 |
-| `done`      | a muted ✓ that settles once               | "Done", muted                     |
-| `failed`    | a still muted ✗                           | "Didn't finish", muted            |
+| State       | Mark                              | Words                             |
+| ----------- | --------------------------------- | --------------------------------- |
+| `idle`      | nothing (a face shows on its own) | none                              |
+| `thinking`  | the bolt, fading                  | "Thinking", muted                 |
+| `working`   | the bolt, filling                 | the real step, muted              |
+| `queued`    | a still clock                     | "Queued", muted                   |
+| `needs-you` | a still ✋ in the body ink        | "Needs you", in the body ink, 500 |
+| `done`      | a muted ✓ that settles once       | "Done", muted                     |
+| `failed`    | a still muted ✗                   | "Didn't finish", muted            |
 
 "Needs you" is the person's turn: not an error, so not ⚠ or amber, and not the agent's presence.
 It is a still ✋ in the body ink, its emphasis in the words' weight (COL-25, amended 2026-12-15);
@@ -79,16 +79,10 @@ page that opens on a finished run shows a still ✓.
 
 ### Sizes
 
-`inline` is the mark and its words at the size of the line it sits in. `dot` is a 6px presence dot
-for the tightest places (a sidebar item, a card's corner), its words read to screen readers. `face`
-draws the agent's face (`agent`) itself at work: while it thinks or works the face breathes — its
-own gentle 3% swell, 2.4s while it works and on Pulse's 1.8s while it thinks — and carries one 6px
-presence dot where its own silhouette meets the lower-right (each preset's spot is generated
-with the shapes, so the dot is in the server HTML), cut out of the surface by a 2px gap
-(`surface`), like an online-status dot. A custom face takes the corner. The dot is the face's only presence colour and the same at every size, a 24px row
-included. The face's pose badge says what kind of work (a gear in neutral ink while it works, a
-thought cloud while it thinks). Idle, done, needs you and failed are still, with no dot. At this size
-the face never takes a ring, a halo or a background (R15, operator 15-12-2026).
+`inline` is the mark and its words at the size of the line it sits in. `dot` is the mark alone, for the
+tightest places (beside a card's title), its words read to screen readers. `face` draws the agent's
+face (`agent`), plain, with the bolt beside it while it thinks or works: nothing moves on the face
+or round it. Every other state is the face alone.
 
 <ComponentPreview
   name="agentActivitySizes"
@@ -96,7 +90,7 @@ the face never takes a ring, a halo or a background (R15, operator 15-12-2026).
 />
 
 The face at work: an "Agents at work" card at 40px, an agent's header at 48px, and a dense 24px
-row — the same dot at every size.
+row — the same bolt at every size.
 
 <ComponentPreview
   name="agentActivityFace"
@@ -105,11 +99,10 @@ row — the same dot at every size.
 
 ### On a record
 
-Where an agent works on a task or a deal, its small face sits in a state ring (the refreshed Tasks
-screens): the ring turns in the accent while it thinks or works, is still and amber when it needs
-you, and is not drawn otherwise. Pass `agent` at `inline` for the ring with its words ("Drafting the
-quote"), add `showName` to lead with the agent's name, or use `size="mark"` for the ring alone (a
-board card's `agent`, `PeopleRow`). `queued` names the agent and says what it waits for: "Quote check
+Where an agent works on a task or a deal, its small face stands for it: plain while it works, in a
+still amber ring when it needs you. Pass `agent` at `inline` for the face with its words ("Drafting
+the quote"), add `showName` to lead with the agent's name, or use `size="mark"` where no words stand
+beside it (a board card's `agent`): the bolt follows the face while it works. `queued` names the agent and says what it waits for: "Quote check
 · After Sales agent".
 
 <ComponentPreview
@@ -144,8 +137,8 @@ change, once, or for as long as the state lasts, and is still under reduced moti
 
 #### In the sidebar
 
-A chat's 16px face (`size="face"`, `faceSize={16}`, as a `NavTreeItem` icon) breathes and
-carries the presence dot at its corner while its run is live.
+A chat's icon is the bolt (`StatusGlyph state="working"`, as a `NavTreeItem` icon) while its run is live,
+and its agent's 16px face otherwise.
 
 <ComponentPreview
   name="characterSidebar"
@@ -158,10 +151,6 @@ carries the presence dot at its corner while its run is live.
 with its `label`.
 
 <ComponentPreview name="workLog" file="components/preview/work-log.tsx" />
-
-After 45 seconds with no news, the second line says who waits on what: "Scout is waiting on Xero".
-
-<ComponentPreview name="workLogStuck" file="components/preview/work-log.tsx" />
 
 #### What happened while you were away
 
@@ -177,9 +166,9 @@ icon.
 
 #### A record with a run
 
-While the agent is still changing the record, the brief's change line leads with the working bolt
+While the agent is still changing the record, the brief's change line leads with the bolt
 (`changes.live`); the face returns when it is done. The brief's loading and writing states use the
-same marks: Pulse while it reads, Strike while it writes.
+same bolt.
 
 <ComponentPreview
   name="characterRecordRun"
@@ -189,7 +178,7 @@ same marks: Pulse while it reads, Strike while it writes.
 #### The composer
 
 While the agent works, the box invites a steer (`workingPlaceholder="Steer Scout…"`), and
-reconnecting leads with the agent's Pulse — the mark the person already reads as "waiting".
+reconnecting leads with a slow pulse — the mark the person already reads as "waiting".
 
 <ComponentPreview
   name="characterComposer"
@@ -208,7 +197,7 @@ useAgentActivityTitle(turn.state);
 
 #### On the phone
 
-The phone app draws the same vocabulary with its own motion tokens: the bolt's Strike and Pulse,
+The phone app draws the same vocabulary with its own motion tokens: the bolt,
 the ✋ for Needs you, a still mark with the same words under reduced motion, and one light haptic
 on done only when that chat is open in the foreground.
 
@@ -233,8 +222,7 @@ own layout (a badge, a gutter):
   visually hidden text; at `face` and `mark` the part is an image named "Scout, Thinking".
 - It is not a live region: a list of rows would talk over itself. The host announces the change that
   matters once (a chat turn's live line already does).
-- Under reduced motion every mark is still — Strike and Pulse end on the full bolt and the loader
-  tokens read 0ms; the done settle collapses — and the words stay the same, in plain muted ink
+- Under reduced motion every mark is still — the bolt stands still and the done settle collapses — and the words stay the same, in plain muted ink
   with no sweep.
 - Colour is never the only cue: each state has its own words and, except thinking and working, its
   own glyph shape.
@@ -250,5 +238,5 @@ own layout (a badge, a gutter):
 
 <DoDont
   do="Show one activity per row, in the status slot or on the face."
-  dont="Put a moving face, a moving face and a moving bolt in the same row, or tint the row, its title or its button in the presence colour."
+  dont="Turn a ring round a face, put two bolts in one row, or colour the bolt."
 />

@@ -1420,7 +1420,7 @@ export function composerThread(): ReactNode {
                     messageId={turn.time}
                     className={`-mx-1.5 mt-10 px-1.5 first:mt-0 ${
                       turn.from === "agent" && index < TALK.length - 1
-                        ? "-mb-8.5"
+                        ? "-mb-7.5 pointer-coarse:-mb-10"
                         : ""
                     }`}
                   >

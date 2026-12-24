@@ -67,4 +67,4 @@
 - `value-change`: One field's old and new value in an activity feed, audit log, impact review or version note. Not for: Comparing whole texts or documents (DiffView), or a number's trend (Stat).
 - `vegastack-mark`: The product's own mark: the app frame, sign-in, a splash, the download page, docs chrome. Not for: A provider or tool's logo (BrandLogo), an agent (AgentFace).
 - `version-compare`: A document's full history in DialogContent size="fullscreen": read a version or its changes beside the list, and restore or copy it. Not for: A short history beside a page (VersionList alone), an activity feed (ActivityFeed), or comparing two arbitrary texts (DiffView).
-- `version-list`: A page's version history beside a DiffView, in a sheet. Not for: An activity feed (ActivityFeed) or a list of records (DataList).
+- `version-list`: A page's version history beside a DiffView or in a sheet, or an agent's, each version opening in place. Not for: An activity feed (ActivityFeed) or a list of records (DataList).

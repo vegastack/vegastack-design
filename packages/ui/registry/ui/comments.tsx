@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-BAHmYiqUbx0fcD/Xr72Xs/sRYaunpZ9QNP0Q9M9PpFE=
+// @vegastack comments@0.197.0 sha256-Qcqm514kEnnA80xmZeePeJ/nIotNODMKjM65oKAq+l4=
 
 "use client";
 
@@ -2167,12 +2167,12 @@ export function CommentComposer({
 export interface CommentWorkingRowProps extends React.ComponentPropsWithRef<"div"> {
   /**
    * Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. An agent's
-   * face shows the row's state (working: its presence dot; error: couldn't finish) unless the
+   * face shows the row's state (error: couldn't finish) unless the
    * avatar passes its own `faceState`. @default undefined
    */
   avatar?: React.ReactNode;
   /**
-   * `working` — a spinner after the text. `error` — it couldn't finish: an alert icon, and the text
+   * `working` — the bolt after the text. `error` — it couldn't finish: an alert icon, and the text
    * in the destructive ink.
    * @default "working"
    */
@@ -2235,7 +2235,7 @@ export function CommentWorkingRow({
       {avatar ? (
         <span className="inline-flex h-6 shrink-0 items-center">
           <AgentFaceStateProvider
-            state={status === "error" ? "failed" : "working"}
+            state={status === "error" ? "failed" : "idle"}
           >
             {avatar}
           </AgentFaceStateProvider>
@@ -2251,7 +2251,7 @@ export function CommentWorkingRow({
             {status === "error" ? (
               <CircleAlert />
             ) : (
-              <Spinner aria-hidden role={undefined} aria-label={undefined} />
+              <StatusGlyph state="working" size={14} label={null} />
             )}
           </span>
         </span>

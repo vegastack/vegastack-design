@@ -15,7 +15,7 @@ be right. This skill, its evals and its negative examples quote these words on p
 | Needs input                              | Needs you                                                      | Everywhere (MANDATE, copy.md)                                                        |
 | Added from outside                       | Also on this project                                           | Everywhere (P1)                                                                      |
 | New chat                                 | New thread                                                     | Everywhere (copy.md conflict 11, decision 45)                                        |
-| Queued                                   | Read at its next step · Take back                              | A message sent while an agent works (call 7); upload and job states keep their words |
+| Queued                                   | Answering next                                                 | A message sent while an agent works (call 7); upload and job states keep their words |
 | Retry                                    | Try again                                                      | A button or action label (call 6, conflict 9, P34)                                   |
 | Reconnect                                | Sign in again when a sign-in failed; Try again when it retries | A button or action label (call 6, conflict 16)                                       |
 | Something went wrong                     | Couldn't {verb} {object} + the reason                          | Everywhere (copy.md conflict 15)                                                     |

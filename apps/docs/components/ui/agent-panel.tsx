@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.196.0 sha256-iRYhY7GQ5tQ6mPCQLPsfJf52jaj3Gbu7wiiJZG7CLoc=
+// @vegastack agent-panel@0.196.0 sha256-cU+gQsmbvww54bfV1fCZgN8lqbhvrQanoGthC33QPC4=
 
 "use client";
 
@@ -7,7 +7,6 @@ import {
   ArrowUp,
   ChevronRight,
   Hand,
-  CircleCheck,
   Clock,
   Ellipsis,
   MessageSquare,
@@ -54,6 +53,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { FieldCounter } from "@/components/ui/field";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import {
@@ -111,7 +111,7 @@ export function mostUrgentAgentState(
 
 /**
  * `faceStateOfAgentState` — what an agent's face shows for its state: queued sleeps, working
- * works, needs you needs you, done replied.
+ * is the plain face (the bolt stands beside it), needs you needs you, done replied.
  *
  * @example faceStateOfAgentState("needs-you") // "needs-you"
  */
@@ -120,7 +120,7 @@ export function faceStateOfAgentState(state: AgentState): FaceState {
     case "queued":
       return "scheduled";
     case "working":
-      return "working";
+      return "idle";
     case "needs-you":
       return "needs-you";
     case "done":
@@ -152,8 +152,7 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 }
 
 /**
- * Each state's ink: queued muted, working the text colour (its bolt is `AgentActivityMark`, in the
- * presence colour), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
+ * Each state's ink: queued muted, working the text colour (its bolt too), needs you the ✋ in the body ink, done the check ink for its word, beside `StatusGlyph`'s green disc.
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
@@ -167,7 +166,7 @@ type NeedKind =
   "question" | "approval" | "failed" | "blocked" | "paused" | "stopped";
 
 /**
- * The state's glyph, always beside its word: a clock (queued), the bolt loader (working), ✋
+ * The state's glyph, always beside its word: a clock (queued), the bolt (working), ✋
  * (needs you) or ✓ (done).
  */
 function AgentStateIcon({
@@ -183,7 +182,7 @@ function AgentStateIcon({
       return <Clock aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "working":
       return (
-        // R15: the working mark is `AgentActivity`'s, the bolt in the presence colour.
+        // R15: the working mark is `AgentActivity`'s, the bolt in the text's colour.
         <AgentActivityMark
           state="working"
           data-slot="agent-state-icon"
@@ -194,7 +193,13 @@ function AgentStateIcon({
       return <Hand aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "done":
       return (
-        <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
+        <StatusGlyph
+          state="done"
+          size={14}
+          label={null}
+          data-slot="agent-state-icon"
+          className={className}
+        />
       );
   }
 }
@@ -244,14 +249,14 @@ export interface AgentStateBadgeProps extends Omit<
 
 /**
  * `AgentStateBadge` — an agent's state as its icon and word in the state's ink: ◷ Queued,
- * the bolt loader and Working, ✋ Needs you (the body ink), ✓ Done (the check ink). In a narrow row
+ * the bolt and Working, ✋ Needs you (the body ink), ✓ Done (a green disc, its word in the check ink). In a narrow row
  * the word gives way before the name beside it: it truncates, then drops out, leaving the icon
  * whole. `iconOnly` shows only the icon, with the word in a tooltip.
  *
  * @example <AgentStateBadge state="working" />
  * @example <AgentStateBadge state="needs-you" iconOnly />
  *
- * @deprecated Use `AgentActivity` (`agent` for the face in its state ring). Kept until the pages move.
+ * @deprecated Use `AgentActivity` (`agent` for the face). Kept until the pages move.
  */
 export function AgentStateBadge({
   state,
@@ -328,8 +333,8 @@ export interface AgentStateRingProps extends React.ComponentPropsWithRef<"span">
 
 /**
  * `AgentStateRing` — wraps an avatar in a list, a board card or a grid row header with its
- * agent's state. An agent's face shows the state itself (`faceStateOfAgentState`: its cue,
- * or its badge at the row steps), so no ring is drawn round a face; anyone else gets an ink
+ * agent's state. An agent's face shows the state itself (`faceStateOfAgentState`), with the bolt
+ * beside it while it works, so no ring is drawn round a face; anyone else gets an ink
  * ring while it needs you, and none in the other states. The colour is never
  * the only cue: the state is said to screen readers, and the host shows its word where there is
  * room, or badges the state's icon (`glyph`) on an avatar that isn't a face.
@@ -351,6 +356,8 @@ export function AgentStateRing({
   // Only Needs you rings.
   const needsYou = state === "needs-you";
   const badged = glyph && needsYou;
+  // With the state said beside it (`srLabel={false}`), that badge has the bolt.
+  const turns = state === "working" && srLabel;
   const word = { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
   return (
     <span
@@ -358,6 +365,7 @@ export function AgentStateRing({
       data-state={state}
       className={cn(
         "inline-flex shrink-0 rounded-full",
+        turns && "items-center gap-1",
         badged && "relative",
         needsYou && "outline-2 outline-foreground",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
@@ -369,6 +377,7 @@ export function AgentStateRing({
       <AgentFaceStateProvider state={faceStateOfAgentState(state)}>
         {children}
       </AgentFaceStateProvider>
+      {turns ? <StatusGlyph state="working" size={14} label={null} /> : null}
       {badged ? (
         <span
           aria-hidden

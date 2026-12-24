@@ -84,6 +84,6 @@ test("queued: After the agent before it and Start now; pending start marks the r
   const busy = slot(screen.container, "contributor-row")!;
   expect(busy.getAttribute("aria-busy")).toBe("true");
   const start = slot(busy, "contributor-row-start")!;
-  expect(start.querySelector("[data-slot=text-spinner]")).not.toBeNull();
+  expect(start.querySelector("[data-slot=spinner]")).not.toBeNull();
   expect(start.getAttribute("aria-disabled")).toBe("true");
 });

@@ -23,6 +23,7 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
 import { useDateTimeNow } from "@/components/ui/relative-time";
 import { MessageSquare } from "lucide-react";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { ThreadRow } from "@/components/ui/thread-row";
 
 const scout = { name: "Scout" };
@@ -198,7 +199,7 @@ export function agentActivitySettle(): ReactNode {
   );
 }
 
-/** The three sizes: a dot for the tightest places, the inline line, and the face itself. */
+/** The three sizes: the mark alone for the tightest places, the inline line, and the face. */
 export function agentActivitySizes(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-4 text-sm">
@@ -246,7 +247,7 @@ export function agentActivitySizes(): ReactNode {
   );
 }
 
-/** An agent on a record: its face in a state ring, with the words or on its own. */
+/** An agent on a record: its face, with the words or on its own. */
 export function agentActivityRing(): ReactNode {
   const sales = { name: "Sales agent" };
   const quote = { name: "Quote check" };
@@ -328,7 +329,7 @@ const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
 const HOUR = 3_600_000;
 
-/** The sidebar's chats: the busy chat's 16px face breathes and carries the presence dot; the rest are plain. */
+/** The sidebar's chats: the busy chat's icon is the bolt; the rest keep theirs. */
 export function characterSidebar(): ReactNode {
   return (
     <Wrapper className="items-start justify-start">
@@ -338,16 +339,7 @@ export function characterSidebar(): ReactNode {
             <NavTreeItem
               href="#"
               label="Weekly sales summary"
-              icon={
-                <AgentActivity
-                  size="face"
-                  surface="var(--card)"
-                  state="working"
-                  agent={ledger}
-                  faceSize={16}
-                  label="Reading 2 sheets"
-                />
-              }
+              icon={<StatusGlyph state="working" size={16} />}
             />
             <NavTreeItem
               href="#"

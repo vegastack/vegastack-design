@@ -11,7 +11,7 @@ The web app's copy guard fails on these.
 - Needs input → Needs you
 - Added from outside → Also on this project
 - New chat → New thread
-- Queued → Read at its next step · Take back — only: A message sent while an agent works; upload and job states keep their words
+- Queued → Answering next — only: A message sent while an agent works; upload and job states keep their words
 - Retry → Try again — only: A button or action label
 - Reconnect → Sign in again when a sign-in failed; Try again when it retries — only: A button or action label
 - Something went wrong → Couldn't {verb} {object} + the reason
@@ -26,7 +26,7 @@ The web app's copy guard fails on these.
 
 - **Needs you** (amber word in the meta line: "Needs you · reason") — never: Needs input, Needs review, To review, Waiting on you, Waiting for an answer, a status badge — where: Home Your work, Inbox, Tasks, Agents, Recordings, Spaces, Settings callouts
 - **Working** (accent word, with a leading ring) — never: Running (on rows), a status badge — where: Lists, task rows
-- **Queued** (dashed ring: an agent's work that hasn't started; "Atlas is queued") — never: Queued for a message sent while an agent works (that's **Read at its next step**) — where: Agent rows, task contributors
+- **Queued** (dashed ring: an agent's work that hasn't started; "Atlas is queued") — never: Queued for a message sent while an agent works (that's **Answering next**) — where: Agent rows, task contributors
 - **Suggested** (bulb icon, small **Start** pill) — never: Ideas, recommendations, "Suggested setup" (for threads) — where: Home, agent panel, Tasks, All threads
 - **Didn't finish** — never: Failed, Couldn't finish — where: Agent Activity, recordings
 - **Stopped by you** (· after step 2 of 4) — never: Stopped (bare) — where: Thread status line
@@ -81,7 +81,7 @@ The web app's copy guard fails on these.
 - **conversation** (your ongoing talk with one agent, the agent page) — where: Agent page
 - **run** (one go of work) · **Test run** — never: session, Playground — where: Activity, run page
 - **automation** · "Automations let Quote check work on its own, on a schedule or when something happens." — never: schedule, routine, trigger, "Works on its own" (as a label) — where: Agent sections, Settings
-- **Read at its next step** · **Take back** — never: Queued, read after this step, Sends when … finishes, "will read this at its next step" — where: Messages sent while an agent works
+- **Answering next** — never: Queued, Read at its next step, read after this step, Sends when … finishes, "will read this at its next step" — where: Messages sent while an agent works
 - **helpers** ("Running 3 helpers") — never: Subagents — where: Working line
 - Working line: a **plain live step** in present tense ("Updating Q-212"), a timer only after 5 s ("12s", then "1m 04s"), then a past-tense summary **"Read 2 records, updated 1 quote, drafted 1 email · 14s"** — never: "Thinking", a flat word, a playful word ("Jitterbugging"), two timers, "Worked 1m 21s · 4 steps", "Waiting on you" — where: Thread
 - **Agents** · **All agents** — never: Directory — where: Agents tabs, column
@@ -94,12 +94,12 @@ The web app's copy guard fails on these.
 - **Connect an AI app** (one entry, on New agent) — where: Agents
 - **Usage** (agent metrics) — never: Analytics (for agents) — where: Agent ⋯
 - **Agent permissions** (account page) · **Workspace permissions** (Admin push row) — never: Permissions (AI) as a separate page — where: Settings
-- Permission ask: **Allow ▾** (once / always in …) · **Deny ▾** (with a note / block all …) — never: Decline, Approve (for permissions), Allow once as a button, "Block all Slack posts" as a button — where: Thread, phone
+- What only a person decides: the change as the title, then **Allow** · **Don't allow** — never: Decline, Deny, Approve (for permissions), a menu of Always or Block — where: Thread, phone
 - Settled and settings states: **Allowed · Blocked** ("Allowed once by you · Posted in #sales-quotes") — where: Thread line, Agent permissions
-- Drafts: **Send** · **Save as draft** · **Don't send** (in ⋯). Everything in a draft is editable, recipients and From included. A gap shows only as a **placeholder in a draft**; Send checks for unfilled placeholders and won't send until they are filled — never: Edit, Approve (for a send); blanks in agent answers (answers ask through the question card) — where: Draft card
+- Drafts: **Send** · **Don't send**, both in the open. Everything in a draft is editable, recipients and From included. A gap shows only as a **placeholder in a draft**; Send checks for unfilled placeholders and won't send until they are filled — never: Edit, Approve (for a send); blanks in agent answers (answers ask through the question card) — where: Draft card
 - Review: **Create 2 tasks** · **Discard** — never: Edit, Change — where: Review card
 - Questions: **Skip** and **Next** on each question; the last button is **Send** for one question and **Send all** for several · **Something else** · "1 of 3" · **Recommended** as a muted suffix — never: Other, Submit, Submit answers, Answer (one button), No answer, "Type an answer", "Or say it in your own words", a Recommended chip — where: Agent question form
-- **Read at its next step**, **Stop**, **Try again**, **Run again** — where: Thread
+- **Answering next**, **Stop**, **Try again**, **Run again** — where: Thread
 - **Shared threads** — never: Shared with me (as a group on phone) — where: Phone Agents
 - Thread filters: **Mine · Suggested · Shared with me · Everyone's** — never: Automations (as a filter) — where: All threads
 - Activity tabs: **All · Didn't finish · Undone** — never: Edits, Background (now filters in ⋯) — where: Activity

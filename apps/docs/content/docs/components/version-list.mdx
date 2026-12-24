@@ -101,6 +101,17 @@ versions with Original last, and says so in `hint`.
   file="components/preview/version-list.tsx"
 />
 
+### Opened in its place
+
+With `renderVersion` a press unfolds the version under its row: what going back would change, then
+Restore; one is open at a time, and the current one doesn't open. `n` puts "Version 4" on the
+second line and in the button ("Restore version 4"). An agent's Version history works this way. `groupBy` and `layout` don't combine with it.
+
+<ComponentPreview
+  name="versionListInPlace"
+  file="components/preview/version-list.tsx"
+/>
+
 ### One line each
 
 `layout="line"` is for a small menu such as the clip editor's Versions: the name, "Current" or the
@@ -137,6 +148,8 @@ title — a sheet's.
   (`aria-labelledby`), before the page hydrates.
 - "Restore this version" is a button under the list, never inside a row: an option holds no
   control of its own.
+- With `renderVersion` the rows are a plain list of buttons that say whether they are open
+  (`aria-expanded`), so Restore can sit inside the one it opens.
 - By day, each day is a `group` inside the listbox, named by its heading.
 
 | Key                              | Action                             |

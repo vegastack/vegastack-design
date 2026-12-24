@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.196.0 sha256-ELVas4VxczyfqPVJkhZuPvoF1w5VEcs/ILg6yzuETU8=
+// @vegastack agent-card@0.196.0 sha256-xDIT2KIKQlzt5u2//wS8f9Myx+Ry7f5sV7XdJ6c3ngQ=
 
 "use client";
 
@@ -13,20 +13,22 @@ import {
 import { Card } from "@/components/ui/card";
 import { Cover } from "@/components/ui/cover";
 import { AppLink } from "@/components/ui/link-provider";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentCard — one agent, as the Agents directory, the New agent page and the agent's own page draw
  * it (DS-2.43, decisions 18, 34, 46). Everything it shows is the agent's digest: the role line
  * (Does), the week in a sentence (Did) and the one thing it needs from you (Needs). Status shows
- * once: "Needs you · reason" in amber, or "Paused · by Dev"; a working agent's face breathes with
- * its presence dot, with no spinner and no badge.
+ * once: "Needs you · reason" in amber, or "Paused · by Dev"; a week that ended badly reads
+ * "Failed · reason" in its line's place; a working agent has the
+ * bolt after its name, never on the face.
  *
  *   card      a face on a band of the agent's hue with the card pattern (decision 28), the name,
  *             the role in up to two lines, the week line, and the needs or paused line on a
  *             hairline at the foot. Hover changes its background fill only (MOT-20).
  *   row       the list form: face, name, role, and the needs, paused or week line at the end.
- *   template  a template to start from: face, name and the role in up to two lines; no Did or
- *             Needs.
+ *   template  a template to start from: face, name, the role in up to two lines and when it runs;
+ *             no Did or Needs.
  *
  * The whole card is one link (`href`) or one button (`onClick`): put no other control inside it.
  * ----------------------------------------------------------------------------------------------*/
@@ -56,7 +58,7 @@ export interface AgentCardAgent {
    * box. @default undefined
    */
   logo?: React.ReactNode;
-  /** It is working now: the face breathes with its presence dot. @default false */
+  /** It is working now: the bolt stands after its name. @default false */
   working?: boolean;
   /** The band's hue. @default the face palette's hue */
   tone?: AgentCardTone;
@@ -83,6 +85,14 @@ export interface AgentCardProps extends Omit<
   role: React.ReactNode;
   /** The week in a sentence (Did): "12 quotes checked this week, 2 flagged". @default undefined */
   week?: React.ReactNode;
+  /**
+   * Its last work failed, and why, in the week's place: "One recording had no sound" reads
+   * "Failed · One recording had no sound". Its one button ("Try again") goes in `action`.
+   * @default undefined
+   */
+  failed?: React.ReactNode;
+  /** On a template, when it runs: "Every weekday at 09:00". Not drawn on a phone. @default undefined */
+  when?: React.ReactNode;
   /** The one thing it needs from you (Needs); it takes the paused line's place. @default undefined */
   needs?: AgentCardNeeds;
   /** Paused, and by whom: "by Dev" reads "Paused · by Dev". `true` reads "Paused". @default undefined */
@@ -95,7 +105,7 @@ export interface AgentCardProps extends Omit<
   onClick?: () => void;
   /** The band's texture (decision 28): the person's card texture choice. @default "grain" */
   pattern?: "grain" | "dots" | "iso" | "none";
-  /** The status words, to translate or reword. @default { needs: "Needs you", paused: "Paused", more: (n) => `+${n} more` } */
+  /** The status words, to translate or reword. @default { needs: "Needs you", paused: "Paused", failed: "Failed", more: (n) => `+${n} more` } */
   labels?: Partial<AgentCardLabels>;
   /**
    * The name as drawn, when it is more than `agent.name` (a link to its card, a Retired badge).
@@ -115,6 +125,8 @@ export interface AgentCardLabels {
   needs: string;
   /** @default "Paused" */
   paused: string;
+  /** @default "Failed" */
+  failed: string;
   /** @default (n) => `+${n} more` */
   more: (count: number) => string;
 }
@@ -122,6 +134,7 @@ export interface AgentCardLabels {
 const LABELS: AgentCardLabels = {
   needs: "Needs you",
   paused: "Paused",
+  failed: "Failed",
   more: (count) => `+${count} more`,
 };
 
@@ -135,7 +148,7 @@ const PALETTE_TONE: Record<string, AgentCardTone> = {
   teal: "cyan",
 };
 
-const FACE_SIZE = { card: 48, row: 32, template: 36 } as const;
+const FACE_SIZE = { card: 48, row: 32, template: 32 } as const;
 
 /** The agent's face, or its app's logo, at the variant's size. */
 function CardFace({ agent, size }: { agent: AgentCardAgent; size: number }) {
@@ -154,8 +167,7 @@ function CardFace({ agent, size }: { agent: AgentCardAgent; size: number }) {
       face={agent.face}
       name={agent.name}
       size={size}
-      state={agent.working ? "working" : undefined}
-      motion={agent.working}
+
       label=""
       className="shrink-0"
     />
@@ -206,6 +218,24 @@ function StatusLine({
   );
 }
 
+/** "Failed · One recording had no sound", in the week's place. */
+function FailedWords({
+  failed,
+  label,
+}: {
+  failed: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <>
+      <span className="font-medium text-destructive-text">{label}</span>
+      {failed !== true ? (
+        <span className="text-muted-foreground"> · {failed}</span>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * `AgentCard` — one agent as a character card (its face on a band of its hue), a list row, or a
  * template tile, from its digest: role (Does), week (Did) and needs (Needs). Status shows once.
@@ -226,8 +256,8 @@ function StatusLine({
  *
  * @example
  * <AgentCard variant="template" onClick={useTemplate}
- *   agent={{ name: "Email triage", tone: "blue" }}
- *   role="Sorts your inbox and drafts replies in your voice" />
+ *   agent={{ name: "Inbox replies", tone: "blue" }}
+ *   role="Drafts a reply to every client email" when="When mail arrives" />
  */
 function AgentCard({ action, ...props }: AgentCardProps) {
   if (action == null) return <AgentCardBody {...props} />;
@@ -266,7 +296,9 @@ function AgentCardBody({
   agent,
   name = agent.name,
   role,
-  week,
+  week: weekWords,
+  failed,
+  when,
   needs,
   paused,
   href,
@@ -280,12 +312,22 @@ function AgentCardBody({
   const labels = labelsProp ? { ...LABELS, ...labelsProp } : LABELS;
   const size = FACE_SIZE[variant];
   const face = <CardFace agent={agent} size={size} />;
+  const working = agent.working ? (
+    <StatusGlyph state="working" size={14} />
+  ) : null;
+  const hasFailed = failed != null && failed !== false;
+  const week = hasFailed ? (
+    <FailedWords failed={failed} label={labels.failed} />
+  ) : (
+    weekWords
+  );
   const status = needs != null || (paused != null && paused !== false);
   const slot = {
     "data-slot": "agent-card",
     "data-variant": variant,
     "data-needs": needs ? "" : undefined,
     "data-paused": !needs && status ? "" : undefined,
+    "data-failed": hasFailed ? "" : undefined,
     "data-working": agent.working ? "" : undefined,
   } as const;
 
@@ -328,9 +370,10 @@ function AgentCardBody({
           <span
             data-slot="agent-card-name"
             title={agent.name}
-            className="min-w-0 truncate text-chat font-semibold"
+            className="flex min-w-0 items-center gap-1.5 text-chat font-semibold"
           >
-            {name}
+            <span className="min-w-0 truncate">{name}</span>
+            {working}
           </span>
           <p
             data-slot="agent-card-role"
@@ -366,7 +409,7 @@ function AgentCardBody({
     "flex min-w-0 text-start text-inherit no-underline outline-none row-surface state-layer focus-visible:layer-focus",
     variant === "row"
       ? "min-h-15 items-center gap-3 px-3 py-2"
-      : "items-start gap-3 p-2.5",
+      : "items-start gap-3 p-3 max-sm:items-center max-sm:px-1 max-sm:py-2",
     className,
   );
   const body =
@@ -378,9 +421,10 @@ function AgentCardBody({
           <span
             data-slot="agent-card-name"
             title={agent.name}
-            className="block w-55 shrink-0 truncate text-sm font-medium max-md:w-auto"
+            className="flex w-55 shrink-0 items-center gap-1.5 text-sm font-medium max-md:w-auto"
           >
-            {name}
+            <span className="min-w-0 truncate">{name}</span>
+            {working}
           </span>
           <span
             data-slot="agent-card-role"
@@ -420,10 +464,18 @@ function AgentCardBody({
           </span>
           <span
             data-slot="agent-card-role"
-            className="line-clamp-2 text-small text-muted-foreground"
+            className="line-clamp-2 text-sm text-muted-foreground max-sm:line-clamp-1 max-sm:text-small"
           >
             {role}
           </span>
+          {when != null ? (
+            <span
+              data-slot="agent-card-when"
+              className="mt-1 block text-small text-muted-foreground max-sm:hidden"
+            >
+              {when}
+            </span>
+          ) : null}
         </span>
       </>
     );

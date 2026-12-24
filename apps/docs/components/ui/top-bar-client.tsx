@@ -1,4 +1,4 @@
-// @vegastack top-bar@0.196.0 sha256-3lbsXSV/hNIwdllJUky3pJ6WT1UGT5H5Zymt/nOZuP8=
+// @vegastack top-bar@0.196.0 sha256-VqbVvZ/uomvLNG1EpAbaj6KSTFGN78VCilDFUalhsiI=
 
 "use client";
 
@@ -81,7 +81,7 @@ export function TopBarSearch({
         variant="ghost"
         size="sm"
         aria-keyshortcuts={os === "mac" ? "Meta+K" : "Control+K"}
-        className="h-6.5 min-w-0 flex-1 justify-start gap-2 rounded-capsule ps-2.5 pe-2 text-sm font-normal text-muted-foreground [&_svg:not([class*='size-'])]:size-4 hover:bg-transparent aria-expanded:bg-transparent"
+        className="h-6.5 min-w-0 flex-1 justify-start gap-2 rounded-capsule ps-2.5 pe-2 text-sm font-normal text-muted-foreground [&_svg:not([class*='size-'])]:size-4 hover:bg-transparent hover:bg-none aria-expanded:bg-transparent"
         {...props}
       >
         <Search aria-hidden="true" />

@@ -1,4 +1,4 @@
-// @vegastack video-player@0.196.0 sha256-fUHeXgit4qNieFx7kJe17g6aE6ByYbJEt7F1B8BHY8c=
+// @vegastack video-player@0.196.0 sha256-6DH+THhSK5O8q4UGx1NNQn/w/3msd/v9Hw1WcErJbfQ=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { DownloadIcon, PlayIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   MediaDockControls,
@@ -37,7 +37,7 @@ const VIDEO_CONTROLS_HIDE_DELAY_MS = 1000;
 // While the video plays, the controls step aside after this long without the pointer moving.
 const VIDEO_CONTROLS_IDLE_MS = 2500;
 const VIDEO_CONTROLS_FADE_MS = 150;
-// The loading bolt appears only when a wait outlasts this, so a quick seek never flashes it.
+// The loader appears only when a wait outlasts this, so a quick seek never flashes it.
 const VIDEO_LOADING_REVEAL_MS = 400;
 // An `hls` source is renewed this long before its `expiresAt`.
 const HLS_RENEW_AHEAD_MS = 60_000;
@@ -1523,7 +1523,10 @@ export function VideoPlayer({
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
             <span className="flex size-12 items-center justify-center rounded-capsule bg-media-scrim-strong text-2xl">
-              <TextSpinner label="Loading" className="text-media-foreground" />
+              <Spinner
+                aria-label="Loading"
+                className="size-6 text-media-foreground"
+              />
             </span>
           </div>
         ) : null}

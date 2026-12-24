@@ -1,4 +1,4 @@
-// @vegastack fill-from-text@0.196.0 sha256-DKIYaZQLx0vl3Uo4TfSvMmxTy3cjQFI4JMwHVhzCgZI=
+// @vegastack fill-from-text@0.196.0 sha256-Kv1ESsNCmIqgLCaD4F7gPGy5Qt9D89IuCoHpXWLaYjg=
 
 "use client";
 
@@ -21,6 +21,8 @@ export interface FillFromTextProps extends Omit<
   onFill: (text: string) => void;
   /** The field's hint. @default "Describe it in a sentence" */
   placeholder?: string;
+  /** A line under the field, in the caller's words; none, no line. @default undefined */
+  helper?: React.ReactNode;
   /** Filling is in flight: the field holds still. @default false */
   pending?: boolean;
 }
@@ -34,6 +36,7 @@ export interface FillFromTextProps extends Omit<
 export function FillFromText({
   onFill,
   placeholder = "Describe it in a sentence",
+  helper,
   pending = false,
   className,
   ...props
@@ -56,7 +59,7 @@ export function FillFromText({
       />
       <div className="min-w-0 flex-1">
         <textarea
-          aria-describedby={id}
+          aria-describedby={helper != null ? id : undefined}
           rows={1}
           value={text}
           readOnly={pending}
@@ -70,9 +73,15 @@ export function FillFromText({
           }}
           className="block w-full resize-none bg-transparent text-base leading-6 outline-none [field-sizing:content] placeholder:text-muted-foreground"
         />
-        <div id={id} className="mt-0.5 text-xs text-muted-foreground">
-          Fill from text · fills only the empty fields
-        </div>
+        {helper != null ? (
+          <div
+            id={id}
+            data-slot="fill-from-text-helper"
+            className="mt-0.5 text-xs text-muted-foreground"
+          >
+            {helper}
+          </div>
+        ) : null}
       </div>
     </div>
   );

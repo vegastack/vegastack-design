@@ -37,7 +37,7 @@ import {
   MessageGroup,
   MessageHeader,
 } from "@/components/ui/message";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /*
  * Upstream's own examples (`vendor/shadcn/4.21.0/docs/message.md`), adapted only for import paths
@@ -511,7 +511,7 @@ export function messageAccessibility(): ReactNode {
           <MessageContent>
             <Marker role="status">
               <MarkerIcon>
-                <Spinner />
+                <StatusGlyph state="working" label={null} />
               </MarkerIcon>
               <MarkerContent>Checking the logs...</MarkerContent>
             </Marker>

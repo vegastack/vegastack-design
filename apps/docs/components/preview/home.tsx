@@ -5,7 +5,6 @@ import {
   CalendarDays,
   CircleAlert,
   CircleCheck,
-  Contrast,
   FileText,
   FolderOpen,
   Lightbulb,
@@ -50,6 +49,7 @@ import {
   type WorkCardBaseProps,
   type WorkRowStatus,
 } from "@/components/ui/home";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 const TIME_ZONE =
   typeof Intl === "undefined"
@@ -386,7 +386,7 @@ function CheckIn() {
 /* The leading state marks: `StatusGlyph` draws them once DS-2.26 lands; lucide stands in here. */
 const LEAD = {
   needs: <CircleAlert aria-hidden className="size-4.5 text-warning-text" />,
-  working: <Contrast aria-hidden className="size-4.5 text-info-text" />,
+  working: <StatusGlyph state="working" size={18} label={null} />,
   done: <CircleCheck aria-hidden className="size-4.5 text-success-text" />,
   suggested: (
     <Lightbulb aria-hidden className="size-4.5 text-muted-foreground" />

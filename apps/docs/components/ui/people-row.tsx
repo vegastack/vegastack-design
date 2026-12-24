@@ -1,4 +1,4 @@
-// @vegastack people-row@0.196.0 sha256-EP0oR4lvnyjPsJR0IaACsOMg2Mn4Frt8kD9NaY3l46g=
+// @vegastack people-row@0.196.0 sha256-bnU+CdhrR6JauYvsESwpps/nSOqYEkVCQnM5kZjZATc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/person-avatar";
 import { PersonName } from "@/components/ui/person-hover-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   Tooltip,
   TooltipContent,
@@ -24,8 +25,7 @@ import {
 
 /* ---
 `PeopleRow` is a task's people on one line, under its title (decision 36: faces): the Assignee, then
-the Contributors, each a label and one chip, then whatever the host adds (Due). An agent among the
-Contributors wears its state ring, so the row says who works and who waits without another line. It
+the Contributors, each a label and one chip, then whatever the host adds (Due). While an agent among the Contributors works, one bolt follows the names; one that needs you keeps its ring, and its name says either. It
 wraps, never clips.
 
 With `renderField` a chip is the trigger of the host's picker; without it the row is read-only and
@@ -35,7 +35,7 @@ says so, the row does not filter.
 
 /** One Contributor: a person, or an agent with what it is doing. */
 export interface PeopleRowContributor extends Person {
-  /** What the agent is doing, drawn as its state ring; people have none. @default "idle" */
+  /** What the agent is doing, drawn as the bolt or the ring; people have none. @default "idle" */
   state?: AgentActivityState;
 }
 
@@ -52,6 +52,10 @@ export interface PeopleRowLabels {
   contributors: string;
   /** The Contributors' chip when there are none and the viewer can add one. @default "Add" */
   add: string;
+  /** After the name of an agent at work, in the row's name and tooltip. @default "working" */
+  working: string;
+  /** After the name of an agent that waits for a person. @default "needs you" */
+  needsYou: string;
 }
 
 const LABELS: PeopleRowLabels = {
@@ -59,6 +63,8 @@ const LABELS: PeopleRowLabels = {
   nobody: "Nobody",
   contributors: "Contributors",
   add: "Add",
+  working: "working",
+  needsYou: "needs you",
 };
 
 /** Props accepted by `PeopleRow`. */
@@ -212,6 +218,10 @@ function AssigneeFace({
   );
 }
 
+const isBusy = (person: PeopleRowContributor) =>
+  person.kind === "agent" &&
+  (person.state === "working" || person.state === "thinking");
+
 function Contributors({
   people,
   max,
@@ -225,7 +235,18 @@ function Contributors({
 }) {
   const shown = people.slice(0, Math.max(1, max));
   const extra = people.length - shown.length;
-  const all = people.map((p) => personAccessibleName(p)).join(", ");
+  const all = people
+    .map((p) => {
+      const word = isBusy(p)
+        ? labels.working
+        : p.kind === "agent" && p.state === "needs-you"
+          ? labels.needsYou
+          : null;
+      return word
+        ? `${personAccessibleName(p)} (${word})`
+        : personAccessibleName(p);
+    })
+    .join(", ");
   const face =
     people.length === 0 ? (
       labels.add
@@ -241,7 +262,8 @@ function Contributors({
                 <AgentActivity
                   size="mark"
                   faceSize={20}
-                  state={person.state ?? "idle"}
+                  // The bolt stands after the names, never between two faces.
+                  state={isBusy(person) ? "idle" : (person.state ?? "idle")}
                   agent={person}
                 />
               ) : (
@@ -250,6 +272,7 @@ function Contributors({
             </span>
           ))}
         </span>
+
         <span className="min-w-0 wrap-break-word">
           {shown.map(shortName).join(", ")}
         </span>
@@ -257,6 +280,9 @@ function Contributors({
           <span className="shrink-0 text-muted-foreground tabular-nums">
             +{extra}
           </span>
+        ) : null}
+        {shown.some(isBusy) ? (
+          <StatusGlyph state="working" size={14} label={null} />
         ) : null}
       </>
     );

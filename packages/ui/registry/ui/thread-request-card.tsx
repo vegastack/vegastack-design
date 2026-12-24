@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.196.0 sha256-t6KhnrmIghu/n+l2uQYkJhtMHUjNcKWigWnzTOsCOK8=
+// @vegastack thread-request-card@0.196.0 sha256-/FgwCutLbdcyq866ZfAngtaXH8VIJi2oc2LgGktt5ag=
 
 "use client";
 
@@ -23,9 +23,9 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadRequestCard — an agent asking a person's permission, in a thread. It draws the answers the
- * server offers, in the server's order, with the server's words, and builds none of its own:
- * Allow once, one "Always allow ▾" menu with its widths, Save as a draft, and a quiet "Decline ▾"
- * whose word declines at once and whose arrow offers Decline with a note and Block in the same
+ * server offers, with the server's words, and builds none of its own: a quiet "Decline ▾" first,
+ * then Save as a draft, one "Always allow ▾" menu with its widths, and Allow once, filled, last.
+ * Decline's word declines at once and whose arrow offers Decline with a note and Block in the same
  * widths as Always allow. Once answered it settles into a `RequestLine`.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -83,7 +83,7 @@ export interface RequestLineProps extends Omit<
 
 /**
  * A settled request as muted lines: a ✓ or ✗ with the server's words, then "Saved for … Agent
- * permissions" when the answer saved a permission, then the result — "Running" with the loader,
+ * permissions" when the answer saved a permission, then the result — "Running" with the bolt,
  * "Done" with what happened, or "Couldn't finish" with Retry. No Undo, Revoke or expiry.
  *
  * @example
@@ -237,10 +237,10 @@ export interface ThreadRequestCardProps extends Omit<
 
 /**
  * An agent's permission request in a thread, shaped to the server's request view: the label as the
- * header, the title and its facts, then the answers in the server's order — Allow once (filled),
- * Always allow ▾ (its widths, each label over its line), Save as a draft, and Decline ▾ (the word
- * declines at once; the arrow offers Decline with a note, then Block in the same widths). With
- * `alwaysFirst` Always allow leads and is filled; with no `once` it is filled. While an answer is on
+ * header, the title and its facts, then the answers at the right edge: Decline ▾ (the word
+ * declines at once; the arrow offers Decline with a note, then Block in the same widths), Save as a
+ * draft and Always allow ▾ (its widths, each label over its line) as the server orders them, and
+ * Allow once, filled, last. With `alwaysFirst` Always allow is the filled one, last; with no `once` it is filled. While an answer is on
  * its way the buttons hold (`aria-busy`); a failure frees them with a line. Settled, it is a
  * `RequestLine`.
  *
@@ -358,14 +358,21 @@ function ThreadRequestCard({
   );
   const filledAlways = lead?.id.startsWith("always:") ?? false;
 
-  const groups: React.ReactNode[] = [];
-  const drawn = new Set<string>();
-  for (const a of answers) {
-    const group = a.id.startsWith("always:")
+  const groupOf = (a: ThreadRequestAnswer) =>
+    a.id.startsWith("always:")
       ? "always"
       : a.id === "decline" || a.id.startsWith("block:")
         ? "decline"
         : a.id;
+  // The no first, the filled yes last, at the right edge; the server's order between them.
+  const filled = filledAlways ? "always" : "once";
+  const placeOf = (a: ThreadRequestAnswer) =>
+    groupOf(a) === "decline" ? 0 : groupOf(a) === filled ? 2 : 1;
+
+  const groups: React.ReactNode[] = [];
+  const drawn = new Set<string>();
+  for (const a of [...answers].sort((x, y) => placeOf(x) - placeOf(y))) {
+    const group = groupOf(a);
     if (drawn.has(group)) continue;
     drawn.add(group);
     if (group === "once") {
@@ -425,7 +432,11 @@ function ThreadRequestCard({
       );
     } else if (group === "decline") {
       groups.push(
-        <ButtonGroup key="decline" aria-label={decline?.label ?? "Decline"}>
+        <ButtonGroup
+          key="decline"
+          aria-label={decline?.label ?? "Decline"}
+          className="max-sm:*:first:flex-1"
+        >
           {decline ? (
             <Button
               data-answer="decline"

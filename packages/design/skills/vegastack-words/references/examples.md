@@ -25,7 +25,7 @@ Illustrations of the templates, not strings to reuse on another surface.
 
 - **Start check-in** (the one large CTA on Home) — not: "Speak or type" fake input
 - **Skip** · **Next** · **Send** / **Send all** — not: Submit answers, one Answer button
-- **Send** · Save as draft · Don't send — not: Edit · Approve
+- **Send** · Don't send — not: Edit · Approve
 - **Create 2 tasks** (count follows what is kept) — not: A "Change" chip in the header
 - **Allow** ▾ · **Deny** ▾ (28 px pills) — not: Allow once · Always allow · Decline (as buttons)
 - **Start** (28 px pill on a suggested row)
@@ -41,7 +41,7 @@ Illustrations of the templates, not strings to reuse on another surface.
 - "Blocked · waiting on #152" — not: A Blocked pill
 - "Updating Q-212 · 12s" then "Read 2 records, updated 1 quote · 14s" — not: "Thinking" with two timers
 - "Stopped by you · after step 2 of 4 · Run again" — not: "Stopped"
-- "Read at its next step · Take back" — not: "Queued"
+- "Answering next" — not: "Queued"
 - "Allowed once by you · Posted in #sales-quotes"
 - "Missing: Beam angle, IP rating" (amber) — not: A Missing 3 badge
 - "Deletes in 28 days" — not: A hard-coded "30 days"

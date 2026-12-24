@@ -1,4 +1,4 @@
-// @vegastack tool-call-chip@0.196.0 sha256-ux1XMH9MEXrRTGGnpTdQ1YKqFJVAU8aiag8JTCwDSqg=
+// @vegastack tool-call-chip@0.196.0 sha256-/EYhNr/CwMmflfadzPzvNaPZrAoY6LHEb30Wn9/afrE=
 
 "use client";
 
@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
  *
  * Polymorphic via Base UI `render`, exactly as `Badge` is, so it can render as a button that
  * expands the call's detail or stay a static span. Compose a leading status icon as `children`
- * before the label — a Spinner while running, a check when done.
+ * before the label — the working bolt while running, a check when done.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `ToolCallChip`. */
@@ -47,9 +47,9 @@ export interface ToolCallChipProps extends React.ComponentPropsWithRef<"span"> {
  * </ToolCallChip>
  *
  * @example
- * // running state: spinner + no meta yet
+ * // running state: the bolt + no meta yet
  * <ToolCallChip label="Searching attributes…">
- *   <Spinner aria-hidden role={undefined} aria-label={undefined} />
+ *   <StatusGlyph state="working" size={14} label={null} />
  * </ToolCallChip>
  */
 export function ToolCallChip({

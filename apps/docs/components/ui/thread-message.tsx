@@ -1,10 +1,10 @@
-// @vegastack thread-message@0.196.0 sha256-p/tIBNpoXQbTUWVY04Azyvtj/M3JRxv70TuQe5K6qmQ=
+// @vegastack thread-message@0.196.0 sha256-hHoNO86ZPNsn5Tt1QHXc0/D/FVPjgRvIc8lBKCJQ8+o=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowDown, Clock3, Pencil, Quote, X } from "lucide-react";
+import { ArrowDown, Copy, Pencil, Quote, RotateCcw, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -13,8 +13,21 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
-import { FileGlyph } from "@/components/ui/file-tile";
-import { useShownText } from "@/components/ui/inline-chip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { FileGlyph, FileTile } from "@/components/ui/file-tile";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+} from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
   MessageScrollerButton,
@@ -114,6 +127,344 @@ const OTHER_TINT = "[--bubble-tint:var(--muted)] bg-(--bubble-tint)";
 const QUEUED_TINT =
   "[--bubble-tint:var(--background)] bg-transparent shadow-[inset_0_0_0_1px_var(--thread-hairline)]";
 
+/** How many files a message shows as tiles; more stand as one pile. */
+const MAX_TILES = 6;
+/** How many names the opened pile lists before "and N more". */
+const PILE_NAMES = 8;
+
+/** Many files on one message: three tiles and a count, a button that opens to their names. */
+function FilePile({
+  files,
+  own,
+  onOpenFile,
+}: {
+  files: readonly ThreadMessageFile[];
+  own: boolean;
+  onOpenFile?: (file: ThreadMessageFile) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [all, setAll] = React.useState(false);
+  const listId = React.useId();
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const listed = all ? files : files.slice(0, PILE_NAMES);
+  const rest = files.length - listed.length;
+  return (
+    <div
+      data-slot="thread-message-pile"
+      className={cn(
+        "mb-2 flex max-w-full min-w-0 flex-col gap-2",
+        own ? "items-end" : "items-start",
+      )}
+    >
+      <Button
+        variant="ghost"
+        data-disclosure=""
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => setOpen(!open)}
+        className="h-11 gap-2.5 rounded-item px-1.5 font-normal aria-expanded:bg-transparent"
+      >
+        <span aria-hidden="true" className="isolate flex">
+          {files.slice(0, 3).map((file, index) => (
+            <FileTile
+              key={file.url}
+              contentType={file.mediaType}
+              name={nameOf(file)}
+              size={32}
+              // The first stands in front: each next one is under the one before it.
+              className={cn(
+                "relative shadow-[0_0_0_2px_var(--background)]",
+                index === 0 ? "z-20" : index === 1 ? "z-10 -ms-2" : "-ms-2",
+              )}
+            />
+          ))}
+        </span>
+        {files.length} files
+      </Button>
+      {open ? (
+        <ul
+          ref={listRef}
+          id={listId}
+          aria-label="Files"
+          tabIndex={-1}
+          className={cn(
+            "outline-none w-72 max-w-full rounded-card border border-chat-hairline px-3 py-2",
+            SMALL_TYPE,
+          )}
+        >
+          {listed.map((file) => {
+            const name = nameOf(file) ?? "File";
+            return (
+              <li key={file.url} className="min-w-0">
+                {onOpenFile ? (
+                  <Button
+                    variant="link"
+                    onClick={() => onOpenFile(file)}
+                    className={cn(
+                      "h-6 max-w-full justify-start rounded-inline px-0 font-normal text-foreground pointer-coarse:h-11 pointer-coarse:after:content-none",
+                      SMALL_TYPE,
+                    )}
+                  >
+                    <span className="min-w-0 truncate">{name}</span>
+                  </Button>
+                ) : (
+                  <span className="block truncate leading-6">{name}</span>
+                )}
+              </li>
+            );
+          })}
+          {rest > 0 ? (
+            <li>
+              <Button
+                variant="inline"
+                onClick={() => {
+                  setAll(true);
+                  // The button goes with its press: the list keeps the focus.
+                  listRef.current?.focus();
+                }}
+                className={cn("h-6 font-normal", SMALL_TYPE)}
+              >
+                and {rest} more
+              </Button>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** How long a finger rests on a message before its menu opens. */
+const HOLD_MS = 450;
+/** How long after the finger lifts a press still counts as its own. */
+const LIFTED_MS = 500;
+/** How far it may drift meanwhile and still be a hold, not a scroll. */
+const HOLD_SLOP = 10;
+/** What a finger does something else with, inside a message. */
+const HOLDS_ITS_OWN =
+  "a, button, input, textarea, label, summary, video, [role=button], [contenteditable]:not([contenteditable=false])";
+/** The room the menu wants under a message, or over it. */
+const HOLD_ROOM = 260;
+
+/** What a message held with a finger offers: only the ones given, in this order. */
+export interface MessageHoldActions {
+  /** Edit: the reader's own message. @default undefined */
+  onEdit?: () => void;
+  /** Quote it in the composer: an answer. @default undefined */
+  onQuote?: () => void;
+  /** Try again: an answer, or the reader's own message whose answer failed or never came. @default undefined */
+  onRetry?: () => void;
+  /** When it was sent, at the menu's foot ("Today, 7:30 PM"). @default undefined */
+  time?: React.ReactNode;
+}
+
+/**
+ * The menu of a message held with a finger: the handlers for the element that is the message, and
+ * the menu to draw inside it (that element is `relative`). A mouse has the message's row instead.
+ */
+function useMessageHold({
+  text,
+  align,
+  actions,
+}: {
+  text: string;
+  align: "start" | "end";
+  actions: MessageHoldActions | undefined;
+}) {
+  const resolver = useInlineChipResolver();
+  const [open, setOpen] = React.useState(false);
+  // A message taller than the screen has no edge in view: its menu opens where the finger is.
+  const [at, setAt] = React.useState<number | null>(null);
+  const timer = React.useRef<number | undefined>(undefined);
+  const from = React.useRef({ x: 0, y: 0 });
+  // The finger that opened it is still down, or just up: a touch screen then sends the mouse press
+  // it stands for, which isn't a press outside the menu.
+  const held = React.useRef(false);
+  const lifted = React.useRef<number | undefined>(undefined);
+  const stop = () => window.clearTimeout(timer.current);
+  // Its host may take the menu away under the finger: it doesn't come back open by itself.
+  const offered = actions !== undefined;
+  React.useEffect(() => {
+    if (!offered) return;
+    return () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(lifted.current);
+      held.current = false;
+      setOpen(false);
+    };
+  }, [offered]);
+  if (!actions)
+    return { handlers: undefined, className: undefined, menu: null };
+  const { onEdit, onQuote, onRetry, time } = actions;
+  const copy = markdownAsShown(text, resolver);
+  const release = () => {
+    stop();
+    window.clearTimeout(lifted.current);
+    lifted.current = window.setTimeout(() => (held.current = false), LIFTED_MS);
+  };
+  const handlers = {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      stop();
+      const message = event.currentTarget;
+      const target = event.target as Element;
+      // A press in the menu itself reaches here through its portal; a control keeps its own hold.
+      if (
+        event.pointerType !== "touch" ||
+        !event.isPrimary ||
+        !message.contains(target) ||
+        target.closest(HOLDS_ITS_OWN)
+      )
+        return;
+      const y = event.clientY;
+      from.current = { x: event.clientX, y };
+      timer.current = window.setTimeout(() => {
+        const box = message.getBoundingClientRect();
+        const fits =
+          window.innerHeight - box.bottom >= HOLD_ROOM || box.top >= HOLD_ROOM;
+        setAt(fits ? null : y - box.top);
+        window.clearTimeout(lifted.current);
+        held.current = true;
+        setOpen(true);
+      }, HOLD_MS);
+    },
+    onPointerMove: (event: React.PointerEvent) => {
+      if (
+        Math.hypot(
+          event.clientX - from.current.x,
+          event.clientY - from.current.y,
+        ) > HOLD_SLOP
+      )
+        stop();
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    // The browser's own long-press menu would open over this one.
+    onContextMenu: (event: React.MouseEvent) => {
+      if (held.current) event.preventDefault();
+    },
+  };
+  const menu = (
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next, { reason }) => {
+        if (!next && held.current && reason === "outside-press") return;
+        setOpen(next);
+      }}
+    >
+      {/* Only where the menu stands: the message is held, never this pressed. */}
+      <DropdownMenuTrigger
+        nativeButton={false}
+        tabIndex={-1}
+        aria-hidden="true"
+        data-slot="message-hold-anchor"
+        render={<span />}
+        className="pointer-events-none absolute inset-0"
+        style={at == null ? undefined : { top: at, bottom: "auto", height: 0 }}
+      />
+      <DropdownMenuContent
+        align={align}
+        sideOffset={6}
+        aria-label="Message actions"
+        // Its trigger has no words to name it by.
+        aria-labelledby={undefined}
+        data-slot="message-hold-menu"
+        // Edit takes the focus to its field; the message itself never had it.
+        finalFocus={false}
+        className="w-52 min-w-0"
+      >
+        {onEdit ? (
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil aria-hidden="true" />
+            Edit
+          </DropdownMenuItem>
+        ) : null}
+        {copy.trim() ? (
+          <DropdownMenuItem
+            onClick={() =>
+              void navigator.clipboard?.writeText(copy).catch(() => undefined)
+            }
+          >
+            <Copy aria-hidden="true" />
+            Copy
+          </DropdownMenuItem>
+        ) : null}
+        {onQuote ? (
+          <DropdownMenuItem onClick={onQuote}>
+            <Quote aria-hidden="true" />
+            Quote
+          </DropdownMenuItem>
+        ) : null}
+        {onRetry ? (
+          <DropdownMenuItem onClick={onRetry}>
+            <RotateCcw aria-hidden="true" />
+            Try again
+          </DropdownMenuItem>
+        ) : null}
+        {time != null ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="font-normal">
+                {time}
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  return {
+    handlers,
+    // A hold is the menu's, not a text selection's; a link keeps its own. Under the open menu
+    // nothing is pressed: the tap that closes it can't open a link.
+    className: cn(
+      "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none] pointer-coarse:[&_a]:[-webkit-touch-callout:default]",
+      open && "pointer-events-none",
+    ),
+    menu,
+  };
+}
+
+/** Props accepted by `MessageHold`. */
+export interface MessageHoldProps extends React.ComponentPropsWithRef<"div"> {
+  /** The answer's words as Markdown: what Copy takes. */
+  text: string;
+  /** What else its menu offers; `undefined`: it opens none, such as while the answer streams. */
+  actions: MessageHoldActions | undefined;
+}
+
+/**
+ * An answer that can be held with a finger: the menu opens under it, their left edges in line, or
+ * above it when there is no room: Copy, then Quote and Try again when given, and when it was sent.
+ * Wrap the answer's words, not its row of buttons. A person's own message has it with
+ * `ThreadMessage`'s `hold`.
+ *
+ * @example
+ * <MessageHold text={answer} actions={{ onQuote: quote, onRetry: retry, time: "Today, 7:31 PM" }}>
+ *   <MarkdownView typeScale="chat">{answer}</MarkdownView>
+ * </MessageHold>
+ */
+function MessageHold({
+  text,
+  actions,
+  className,
+  children,
+  ...props
+}: MessageHoldProps) {
+  const hold = useMessageHold({ text, align: "start", actions });
+  return (
+    <div
+      data-slot="message-hold"
+      className={cn("relative min-w-0", hold.className, className)}
+      {...props}
+      {...hold.handlers}
+    >
+      {children}
+      {hold.menu}
+    </div>
+  );
+}
+
 /** Props accepted by `ThreadMessage`. */
 export interface ThreadMessageProps {
   /** What the person wrote, as Markdown (the composer's stored form). */
@@ -122,7 +473,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. @default undefined */
+  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. More than six stand as one pile that opens to their names. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -136,6 +487,11 @@ export interface ThreadMessageProps {
   clampLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
+  /**
+   * Holding the bubble with a finger opens a menu at it, their outer edges in line: Edit, Copy and
+   * Try again as given, and when it was sent. @default undefined
+   */
+  hold?: MessageHoldActions;
   /** More actions in the message's own row, after Copy and Edit: `ReactionAdd`. The row gives each its size. @default undefined */
   actions?: React.ReactNode;
   /** The message's reactions (`Reactions showAdd={false}`): beside the row at the bubble's edge, and on touch under it. Nothing drawn takes no room. @default undefined */
@@ -143,13 +499,11 @@ export interface ThreadMessageProps {
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
   time?: React.ReactNode;
   /**
-   * Sent while the agent works: a transparent bubble with a hairline, and "Read at its next step"
-   * under it until the agent takes it.
+   * Sent while the agent works: a transparent bubble with a hairline, and "Answering next" under it
+   * until the agent takes it.
    * @default false
    */
   queued?: boolean;
-  /** Takes a queued message back; shows "Take back" beside its line. @default undefined */
-  onTakeBack?: () => void;
   /** Where a mention links to; passed to the Markdown view. @default undefined */
   mentionHref?: React.ComponentProps<typeof MarkdownView>["mentionHref"];
   /** Extra classes on the root. @default undefined */
@@ -158,12 +512,12 @@ export interface ThreadMessageProps {
 
 /**
  * A person's message in a thread: their Markdown rendered (mentions as chips), its files 6 above
- * it (a picture as a 56px thumbnail, any other file named), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
+ * it (a picture as a 56px thumbnail, any other file named; more than six as one pile that opens to their names), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
  * bubble's own tint into "Show more", which opens it in place. On hover or focus your own show the
  * time, Copy and Edit 6 under the bubble, flush with its edge, without reserving a row; others' show
- * Copy. On touch the row is always there and takes its room, so nothing under it is covered.
+ * Copy. With `hold`, a finger held on the bubble opens its menu. On touch the row is always there and takes its room, so nothing under it is covered.
  * `actions` puts more in that row (Add reaction) and `reactions` shows the pills; with either, the row
  * keeps its room for a mouse too, so the next message never covers it. Its root carries `data-turn="you"` for the `thread-rhythm`.
  *
@@ -184,11 +538,11 @@ function ThreadMessage({
   typeScale = "chat",
   clampLines = 9,
   onEdit,
+  hold: holdActions,
   actions,
   reactions,
   time,
   queued = false,
-  onTakeBack,
   mentionHref,
   className,
 }: ThreadMessageProps) {
@@ -199,6 +553,11 @@ function ThreadMessage({
   const bodyId = React.useId();
   const own = side === "own";
   const chat = typeScale === "chat";
+  const hold = useMessageHold({
+    text,
+    align: own ? "end" : "start",
+    actions: holdActions,
+  });
 
   React.useLayoutEffect(() => {
     const body = bodyRef.current;
@@ -221,8 +580,8 @@ function ThreadMessage({
 
   const shares = Boolean(actions || reactions);
   // The replies' own row: 6 under the bubble, its glyphs flush with its edge. For a mouse it shows in
-  // the turn gap and gives its 34px back, so it never reserves a row. On touch it is always in view, so
-  // it keeps its room, and 8px round it for its buttons' 44px targets.
+  // the turn gap and gives its 30px back, so it never reserves a row. On touch it is always in view, so
+  // it keeps its room, and 10px round it for its buttons' 44px targets.
   const row =
     text.trim() || actions || (own && (onEdit || time != null)) ? (
       <ReplyRow
@@ -231,8 +590,8 @@ function ThreadMessage({
         time={own ? time : undefined}
         text={text}
         className={cn(
-          "pointer-coarse:my-2",
-          shares ? "shrink-0" : "-mb-8.5",
+          "pointer-coarse:my-2.5",
+          shares ? "shrink-0" : "-mb-7.5",
           // For this message alone: it may stand inside an answer, whose row shows for the answer.
           "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
         )}
@@ -284,7 +643,9 @@ function ThreadMessage({
           ) : null}
         </div>
       ) : null}
-      {files?.length ? (
+      {files && files.length > MAX_TILES ? (
+        <FilePile files={files} own={own} onOpenFile={onOpenFile} />
+      ) : files?.length ? (
         // What you attached, above the bubble on its side; each opens the viewer. A picture is the
         // composer's 56px tile and keeps its box before it loads (T2); any other file says its name,
         // as glyphs alone can't tell two sheets apart.
@@ -354,8 +715,11 @@ function ThreadMessage({
             "relative max-w-[82%] min-w-0 rounded-bubble px-(--bubble-padding-x) py-(--bubble-padding-y) text-foreground",
             queued ? QUEUED_TINT : own ? OWN_TINT : OTHER_TINT,
             chat ? CHAT_TYPE : "text-sm leading-6",
+            hold.className,
           )}
+          {...hold.handlers}
         >
+          {hold.menu}
           <div className="relative min-w-0">
             <div
               ref={bodyRef}
@@ -416,26 +780,11 @@ function ThreadMessage({
         <p
           data-slot="thread-message-queued"
           className={cn(
-            "mt-1 flex items-center gap-1.5 text-muted-foreground",
+            "mt-1 text-muted-foreground pointer-coarse:text-chat",
             SMALL_TYPE,
           )}
         >
-          <Clock3 aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
-          Read at its next step
-          {onTakeBack ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <Button
-                variant="link"
-                size="xs"
-                onClick={onTakeBack}
-                className={cn("h-auto px-0 text-link", SMALL_TYPE)}
-                data-slot="thread-message-take-back"
-              >
-                Take back
-              </Button>
-            </>
-          ) : null}
+          Answering next
         </p>
       ) : shares ? (
         // With `actions` or `reactions` the row keeps its room for a mouse too: what follows may be 8px
@@ -454,7 +803,7 @@ function ThreadMessage({
             <div
               data-slot="thread-message-reactions"
               className={cn(
-                "mt-2 flex min-w-0 empty:hidden pointer-coarse:mt-2.5 pointer-coarse:mb-2 pointer-coarse:max-w-[82%]",
+                "mt-1.5 flex min-w-0 empty:hidden pointer-coarse:mt-2.5 pointer-coarse:mb-2 pointer-coarse:max-w-[82%]",
                 own ? "*:justify-end" : "order-first pointer-coarse:order-none",
               )}
             >
@@ -750,6 +1099,7 @@ function ThreadJumpToLatest({
 
 export {
   AgentScope,
+  MessageHold,
   ThreadMessage,
   QuotedReplyChip,
   ThreadDayDivider,

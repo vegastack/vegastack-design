@@ -1,6 +1,6 @@
 ---
 title: Deck Preview
-description: A slide deck in a chat — the cover, the other slides as thumbnails, Present first — drawn from slides the host read, with a full-screen presenter.
+description: A slide deck in a chat — the cover, the other slides as thumbnails, Present as the main button — drawn from slides the host read, with a full-screen presenter.
 audience: public
 registry: deck-preview
 status: stable
@@ -27,8 +27,8 @@ import { DeckPreview, type DeckSlide } from "@/components/ui/deck-preview";
 ```
 
 A deck an agent made shows as a chat card: the header line (glyph · name · how many slides ·
-Download), the cover slide, the other slides as a row of thumbnails, then **Present** first and
-**Open**. The cover and each thumbnail open the viewer at that slide; Present shows the deck full
+Download), the cover slide, the other slides as a row of thumbnails, then **Open** and,
+last, **Present**. The cover and each thumbnail open the viewer at that slide; Present shows the deck full
 screen. Without `onPresent` the card presents its own slides; pass it to read the deck afresh
 first.
 

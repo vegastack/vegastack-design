@@ -110,8 +110,8 @@ The agent page answers the same three questions with no prior knowledge.
 
 Show the thing proposed itself (the tasks with title, owner, due date and source; the field values; the
 rows), not a header and a count. Then its own words: a suggestion **Start** · **Dismiss**; an agent's
-review **Create {n} tasks** · **Discard**; a go-ahead **Approve**; a permission ask **Allow ▾** ·
-**Deny ▾** as small pills. Nothing is created until the person acts.
+review **Create {n} tasks** · **Discard**; a go-ahead **Approve**; a permission ask **Allow** ·
+**Don't allow**. Nothing is created until the person acts.
 
 ## Empty states
 

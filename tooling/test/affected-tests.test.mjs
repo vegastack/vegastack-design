@@ -103,6 +103,7 @@ describe("affected component closure", () => {
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
+      "packages/ui/registry/ui/message-hold.test.tsx",
       "packages/ui/registry/ui/message-parts.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
       "packages/ui/registry/ui/source-mark.test.tsx",
@@ -228,6 +229,8 @@ describe("affected component closure", () => {
       "record-files",
       // record-overview composes PropertyList, which copies with CopyButton (polish Phase A).
       "record-overview",
+      // run-details copies the run's ID with CopyButton.
+      "run-details",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",

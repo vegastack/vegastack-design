@@ -12,7 +12,7 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/marker` (dogfoods the registry) → auto-scanned.
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /*
  * Upstream's own examples, adapted for our import paths and for one behaviour: upstream's "Links
@@ -36,7 +36,7 @@ export function marker(): ReactNode {
         </Marker>
         <Marker role="status">
           <MarkerIcon>
-            <Spinner />
+            <StatusGlyph state="thinking" label={null} />
           </MarkerIcon>
           <MarkerContent className="shimmer">Thinking...</MarkerContent>
         </Marker>
@@ -94,7 +94,7 @@ export function markerFeatures(): ReactNode {
         {/* The shimmer utility, on a status marker. */}
         <Marker role="status">
           <MarkerIcon>
-            <Spinner />
+            <StatusGlyph state="working" label={null} />
           </MarkerIcon>
           <MarkerContent className="shimmer">Reading 4 files</MarkerContent>
         </Marker>
@@ -134,13 +134,13 @@ export function markerStatus(): ReactNode {
       <div className={COLUMN}>
         <Marker role="status">
           <MarkerIcon>
-            <Spinner />
+            <StatusGlyph state="thinking" label={null} />
           </MarkerIcon>
           <MarkerContent>Compacting conversation</MarkerContent>
         </Marker>
         <Marker variant="separator" role="status">
           <MarkerIcon>
-            <Spinner />
+            <StatusGlyph state="working" label={null} />
           </MarkerIcon>
           <MarkerContent>Running tests</MarkerContent>
         </Marker>
@@ -275,7 +275,7 @@ export function markerAccessibility(): ReactNode {
         {/* Streaming progress announces itself. */}
         <Marker role="status">
           <MarkerIcon>
-            <Spinner />
+            <StatusGlyph state="thinking" label={null} />
           </MarkerIcon>
           <MarkerContent>Compacting conversation</MarkerContent>
         </Marker>

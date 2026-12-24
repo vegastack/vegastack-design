@@ -15,6 +15,7 @@ import {
   AgentScope,
   ThreadDayDivider,
   ThreadJumpToLatest,
+  MessageHold,
   ThreadMessage,
 } from "@/components/ui/thread-message";
 import { ReplyRow } from "@/components/ui/message-parts";
@@ -236,11 +237,38 @@ export function threadMessageThread(): ReactNode {
           <AgentAnswer agent={QUOTE_CHECK}>
             Checking line 7 against Price list v7.
           </AgentAnswer>
+          <ThreadMessage text="And post the result in #sales-quotes." queued />
+        </div>
+      </AgentScope>
+    </Wrapper>
+  );
+}
+
+/** Hold either with a finger: its menu opens at it, with when it was sent. */
+export function threadMessageHold(): ReactNode {
+  return (
+    <Wrapper className="items-start bg-background">
+      <AgentScope agent={QUOTE_CHECK}>
+        <div className="thread-rhythm w-full max-w-180">
           <ThreadMessage
-            text="And post the result in #sales-quotes."
-            queued
-            onTakeBack={() => {}}
+            text="Is the 12% discount on Q-212 safe?"
+            time="09:12"
+            onEdit={() => {}}
+            hold={{ onEdit: () => {}, time: "Today, 09:12" }}
           />
+          <MessageHold
+            data-turn="agent"
+            text="Yes. After 12% off the margin is 21.4%, above the 18% floor."
+            actions={{
+              onQuote: () => {},
+              onRetry: () => {},
+              time: "Today, 09:13",
+            }}
+          >
+            <AgentAnswer agent={QUOTE_CHECK}>
+              Yes. After 12% off the margin is 21.4%, above the 18% floor.
+            </AgentAnswer>
+          </MessageHold>
         </div>
       </AgentScope>
     </Wrapper>
@@ -273,6 +301,37 @@ export function threadMessageColour(): ReactNode {
           </div>
         </AgentScope>
       ))}
+    </Wrapper>
+  );
+}
+
+const DRAWINGS = [
+  "Lobby plan",
+  "Lobby ceiling",
+  "Reception desk",
+  "Corridor",
+  "Stairs",
+  "Terrace",
+  "Restaurant",
+  "Meeting rooms",
+  "Guest rooms",
+  "Facade",
+];
+
+/** More files than fit as tiles are one line; a press lists them. */
+export function threadMessagePile(): ReactNode {
+  return (
+    <Wrapper className="items-start bg-background">
+      <div className="w-full max-w-170">
+        <ThreadMessage
+          text="Compare these with the fixture schedule."
+          files={DRAWINGS.map((name) => ({
+            url: `#${name}`,
+            mediaType: "application/pdf",
+            filename: `${name}.pdf`,
+          }))}
+        />
+      </div>
     </Wrapper>
   );
 }

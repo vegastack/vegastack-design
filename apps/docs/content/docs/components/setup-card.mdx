@@ -1,0 +1,139 @@
+---
+title: Setup Card
+description: A draft agent, or a change to one, in a chat — a line per part of its setup and one press — settling into one row.
+audience: public
+registry: setup-card
+status: preview
+since: 0.199.0
+a11y: Named by the agent; busy while saving; settling is announced
+preview: setupCard
+---
+
+## Install
+
+<InstallSteps name="setup-card" />
+
+## Usage
+
+```tsx
+import { SetupCard, SetupCardText } from "@/components/ui/setup-card";
+
+<SetupCard
+  agent={{ name: "Weekly quote chaser", face }}
+  kind="New agent"
+  description="Lists quotes with no reply for 7 days"
+  lines={[
+    { label: "Instructions", value: <SetupCardText lines={instructions} /> },
+    {
+      label: "Automation",
+      value: "Every Monday at 09:00",
+      detail: "Runs as you · Sends: nothing",
+    },
+  ]}
+  onConfirm={() => create(draft.id)}
+  onTry={() => tryIt(draft.id)}
+/>;
+```
+
+The lines are the setup's parts in the settings panel's order and words. A new agent shows every
+line that says something; a change shows only what changes. Nothing exists until the press, and
+`confirmLabel` says what the press does: "Create and turn on", or "Create" when something it needs
+isn't connected yet. Pass `onEdit` only where the page doesn't show the settings beside the chat.
+
+`onConfirm` holds the buttons until `settled` arrives; if it rejects, or `error` does, they free and
+a line says so. `settled` folds the card to one row. `replaced` is for the older card when the
+person asks for something else: "Updated below".
+
+In a narrow card a line's label stands above its value, which takes the whole width. The card goes
+by its own width, so a narrow panel gets this too.
+
+On a phone the lines marked `rest` wait under Show all, a sheet with every line and the same press.
+On a change, `allLines` gives that sheet the whole setup.
+
+<ComponentPreview name="setupCard" file="components/preview/setup-card.tsx" />
+
+## Anatomy
+
+<Anatomy name="setup-card" />
+
+## Examples
+
+### Something isn't connected
+
+`SetupCardAccess` puts the warning after the name and Connect in the level's place.
+
+<ComponentPreview
+  name="setupCardMissing"
+  file="components/preview/setup-card.tsx"
+/>
+
+### A change
+
+`SetupCardChange` marks one value, before → after.
+
+<ComponentPreview
+  name="setupCardChange"
+  file="components/preview/setup-card.tsx"
+/>
+
+### On its way, and a failed press
+
+<ComponentPreview
+  name="setupCardStates"
+  file="components/preview/setup-card.tsx"
+/>
+
+### Settled
+
+<ComponentPreview
+  name="setupCardSettled"
+  file="components/preview/setup-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/setup-card.tsx"
+  name="SetupCardProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/setup-card.tsx"
+  name="SetupCardLine"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/setup-card.tsx"
+  name="SetupCardSettled"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/setup-card.tsx"
+  name="SetupCardAccessItem"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/setup-card.tsx"
+  name="SetupCardChangeProps"
+/>
+
+## Accessibility
+
+- The card is a section named by the agent, and busy (`aria-busy`) while the press is on its way; a
+  failed one is an alert.
+- The lines are a description list. A change reads as the old value, "becomes", the new one.
+- When the card settles its words are announced, and if focus was in the card it moves to the row.
+
+<StatesTested name="setup-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Say on the card what it will send, and as whom."
+  dont="Create the agent before the press."
+/>
+
+<DoDont
+  do="Show only the lines that change on a change."
+  dont="Repeat the whole setup for one changed value."
+/>

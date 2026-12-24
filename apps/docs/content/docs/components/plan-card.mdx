@@ -51,9 +51,9 @@ above, with its four answers and seven states; a call without `mode` is this one
 `mode` is required. `mode="thread"` is the plan inside an agent's turn (it replaces `ChatPlanCard`,
 which stays published until R2): `data: PlanData` as the thread carries it, drawn as a transparent
 card with a hairline, the steps as a checklist (each may say its `effect` and what it `touches`),
-then small pills under it: **Approve and run** and **Approve, ask before changes** when a step
-still needs an OK, else one **Approve**; then **Keep planning ▾** with Keep planning… ("Tell the
-agent what to change") and Reject… ("Nothing runs"), each taking an optional note. One decision per
+then small pills under it, at the right: **Keep planning ▾** with Keep planning… ("Tell the agent what
+to change") and Reject… ("Nothing runs"), each taking an optional note; then **Approve, ask before
+changes** and, last, **Approve and run** when a step still needs an OK, else one **Approve**. One decision per
 version: the pills hold from the press until a new state or version arrives, and a rejected promise
 frees them. Leave every handler out for a reader who can't decide: the plan reads "Waiting for
 approval" and offers nothing. Settled, it becomes one muted line that can show the plan again.

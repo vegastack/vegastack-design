@@ -15,10 +15,9 @@ good, bad or done (COL-27).
 
 Agent presence (COL-32, amended by R14, 15-12-2026) does **not** follow the accent: it is one muted,
 fixed blue-violet in every accent and both themes (B, periwinkle: oklch 0.56 0.095 276 in light, 0.68 0.09 276 in dark).
-It appears only as small signals — the 6px working dot (`bg-presence`), a face's presence ring or
-pulse, the composer's faint focus glow (`glow-presence`) and the agent alert's icon — never as a
+It appears only as small signals — the composer's faint focus glow (`glow-presence`) and an agent toast's dot — never as a
 fill, a button, a heading or text. Agent words ("Scout is reading…") stay ink or muted, with the
-bolt beside them. At most one presence mark per row, and none when nothing is working.
+bolt beside them in the text's colour. At most one presence mark per row.
 
 ## One attribute
 
@@ -80,6 +79,6 @@ client; `accents.json` the colours as hex; `accents.dart` the Flutter app's copy
 an `accent` on each template.
 
 <DoDont
-  do="Name the role: text-link in a sentence, text-check for done, bg-primary-hover on a hovered solid."
+  do="Name the role: text-link in a sentence, text-check for a selected mark, bg-primary-hover on a hovered solid."
   dont="Write text-primary or hover:bg-primary/80, or use the accent to say something succeeded."
 />

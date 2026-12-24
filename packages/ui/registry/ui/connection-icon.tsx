@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.196.0 sha256-MBNWN1haJeC/7/bCFxOLP2kd039f4PFQxHyxlyU+rVA=
+// @vegastack connection-icon@0.196.0 sha256-FCgfzEodDEj+o+N6y7rXhm2Iw5S6myRunBG5Yj9cWZk=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -51,6 +51,7 @@ const BUILTIN_BRANDS: Readonly<Record<string, Brand>> = {
   claude: "claude",
   claude_code: "claude-code",
   chatgpt: "chatgpt",
+  codex: "codex",
   cursor: "cursor",
   gemini: "gemini",
   perplexity: "perplexity",
@@ -67,7 +68,7 @@ export interface ConnectionIconProps {
    * `google_meet`, `slack`, `github`, `microsoft`, `microsoft_365`, `outlook`, `outlook_mail`,
    * `outlook_calendar`, `outlook_contacts`, `microsoft_calendar`, `microsoft_contacts`, `onedrive`,
    * `microsoft_teams`, `zoom`), or an AI app's that connects to VegaStack (`claude`, `claude_code`, `chatgpt`,
-   * `cursor`, `gemini`, `perplexity`), picks its provider's logo; a custom connection's starts with
+   * `codex`, `cursor`, `gemini`, `perplexity`), picks its provider's logo; a custom connection's starts with
    * `outside:`.
    */
   connectionKey: string;

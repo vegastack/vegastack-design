@@ -1,6 +1,6 @@
 ---
 title: Suggestion Chip
-description: 'A value the app proposes for a field — "Suggested: …" in a dashed chip, accepted with a click and dismissed with ×.'
+description: "A value the app proposes for a field — the value in a dashed chip, accepted with a click and dismissed with ×."
 audience: public
 registry: suggestion-chip
 status: stable
@@ -26,9 +26,9 @@ import { SuggestionChip } from "@/components/ui/suggestion-chip";
 />;
 ```
 
-`SuggestionChip` is the one part for every "Suggested: …" value — the space for a new task, the
+`SuggestionChip` is the one part for every suggested value — the space for a new task, the
 project for a recording. It stays a proposal until the person accepts it: a dashed chip with a
-sparkle reads `Suggested: {label}`, an optional muted line beside it says why, and × dismisses it.
+sparkle holds the value, and a screen reader hears `Suggested: {label}`; an optional muted line beside it says why, and × dismisses it.
 The phone app's `SuggestionChip` has the same words, actions and states.
 
 <ComponentPreview

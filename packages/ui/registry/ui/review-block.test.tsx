@@ -322,3 +322,14 @@ test("with barContainer the list's bar is last on the page, at its foot, and sti
   await confirm.click();
   expect(onApply).toHaveBeenCalledOnce();
 });
+
+test("the main button is last", async () => {
+  const screen = await render(
+    <ReviewBlock items={items} onApply={noop} onEdit={noop} onDiscard={noop} />,
+  );
+  expect(
+    [...screen.container.querySelectorAll("[data-action]")].map((b) =>
+      b.getAttribute("data-action"),
+    ),
+  ).toEqual(["discard", "edit", "apply"]);
+});

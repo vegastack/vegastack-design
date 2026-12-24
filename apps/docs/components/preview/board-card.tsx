@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
-import { AgentFace } from "@/components/ui/agent-face";
+import { AgentActivity } from "@/components/ui/agent-activity";
 import {
   BoardCard,
   BoardCardChip,
@@ -327,11 +327,11 @@ export function boardCardDeal(): ReactNode {
         title="Halo Pune: lobby and rooms"
         context="Halo Hotels"
         agent={
-          <AgentFace
-            name="Sales agent"
+          <AgentActivity
+            size="mark"
             state="working"
-            size={18}
-            label="Sales agent, working"
+            faceSize={18}
+            agent={{ name: "Sales agent" }}
           />
         }
         quiet="Quote sent 3 days ago"

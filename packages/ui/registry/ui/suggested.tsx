@@ -1,4 +1,4 @@
-// @vegastack suggested@0.198.2 sha256-8ESw3PKp0b4KBzntT1XcpLCXgq4qwzbJbkqSLJZpmc8=
+// @vegastack suggested@0.198.2 sha256-t2kOJxYXQNii3QMOTZzmV5JiE11djm0E1tju2MflgAo=
 
 "use client";
 
@@ -21,13 +21,13 @@ The Tasks board's own parts (decision 59, "Tasks keeps both groups"): what an ag
 what waits on you.
 
 - `SuggestedCard` is a proposal, not a task yet: no fill and a dashed hairline, who proposed it, the
-  title, where it came from and why, then the place with Start and Dismiss.
+  title, where it came from and why, then the place with Add and Dismiss.
 - `SuggestedRail` is the quiet lane those cards sit in, for the board's `leading` slot. It folds to a
   40px rail that reads "2 suggested" upwards. The host remembers the choice per person.
 - `NeedsChip` is the board header's "Needs you · 2": a toggle. Pressed, the host fades every other
   card (`BoardCard faded`, `SuggestedCard faded`); the lanes never move.
 
-Deliberately NOT done here: no data, no storage and no toast. Start and Dismiss are the host's.
+Deliberately NOT done here: no data, no storage and no toast. Add and Dismiss are the host's.
 --- */
 
 /** Props accepted by `SuggestedCard`. */
@@ -45,17 +45,17 @@ export interface SuggestedCardProps extends Omit<
    * @default undefined
    */
   reason?: React.ReactNode;
-  /** The place it will go to when started: a mark and a name. @default undefined */
+  /** The place it will go to when added: a mark and a name. @default undefined */
   place?: React.ReactNode;
   /** Makes it a task. */
-  onStart: () => void;
+  onAdd: () => void;
   /** Takes the suggestion away. */
   onDismiss: () => void;
   /**
-   * The press in flight: both controls wait, and Start shows its loader.
+   * The press in flight: both controls wait, and Add shows its loader.
    * @default undefined
    */
-  pending?: "start" | "dismiss";
+  pending?: "add" | "dismiss";
   /**
    * Quieten the card to 35% while "Needs you" is pressed; its controls stop taking input.
    * @default false
@@ -72,7 +72,7 @@ export interface SuggestedCardProps extends Omit<
  *   title="Send Orchid the drawing comments from the site walk"
  *   reason="Orchid site walk · Sara asked for them by Friday"
  *   place="Design"
- *   onStart={start}
+ *   onAdd={add}
  *   onDismiss={dismiss}
  * />
  */
@@ -81,7 +81,7 @@ export function SuggestedCard({
   title,
   reason,
   place,
-  onStart,
+  onAdd,
   onDismiss,
   pending,
   faded = false,
@@ -144,11 +144,11 @@ export function SuggestedCard({
             variant="secondary"
             shape="pill"
             aria-describedby={titleId}
-            loading={pending === "start"}
+            loading={pending === "add"}
             disabled={busy}
-            onClick={onStart}
+            onClick={onAdd}
           >
-            Start
+            Add
           </Button>
           <Tooltip>
             <TooltipTrigger
@@ -198,7 +198,7 @@ export interface SuggestedRailProps extends Omit<
  * <Board
  *   leading={
  *     <SuggestedRail count={suggested.length} open={open} onOpenChange={setOpen}>
- *       {suggested.map((s) => <SuggestedCard key={s.id} {...s} onStart={…} onDismiss={…} />)}
+ *       {suggested.map((s) => <SuggestedCard key={s.id} {...s} onAdd={…} onDismiss={…} />)}
  *     </SuggestedRail>
  *   }
  *   …

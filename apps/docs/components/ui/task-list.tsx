@@ -1,4 +1,4 @@
-// @vegastack task-list@0.196.0 sha256-J+/JQos36O7nIKyAC6qvjhMYD4pRnQzDMfJvW2aVwNc=
+// @vegastack task-list@0.196.0 sha256-ElEEOze6Ahs69+Y/l/wtpFoGDro04R4NaQRzRGDG5OU=
 
 "use client";
 
@@ -6,7 +6,6 @@ import * as React from "react";
 import {
   ChevronRight,
   Circle,
-  CircleCheck,
   CircleDashed,
   CircleStop,
   Hand,
@@ -21,7 +20,7 @@ import {
 } from "@/components/ui/collapsible";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { formatDuration } from "@/lib/date-time";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /* ------------------------------------------------------------------------------------------------
@@ -414,19 +413,14 @@ const ROW_ICON =
 function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
   switch (tone) {
     case "in_progress":
-      return (
-        <Spinner
-          aria-hidden
-          role={undefined}
-          aria-label={undefined}
-          className="size-3.5 text-foreground"
-        />
-      );
+      return <StatusGlyph state="working" size={14} label={null} />;
     case "completed":
       return (
-        <CircleCheck
-          aria-hidden
-          className={cn("text-check", ticked && "motion-pop-in")}
+        <StatusGlyph
+          status="done"
+          size={14}
+          label={null}
+          className={cn(ticked && "motion-pop-in")}
         />
       );
     case "skipped":
@@ -671,9 +665,7 @@ export function TaskList({
   let headerText: string;
   let headerCount: string | null = labels.count(doneCount, total);
   if (state === "done") {
-    headerIcon = (
-      <CircleCheck aria-hidden data-icon-tone="" className="text-check" />
-    );
+    headerIcon = <StatusGlyph state="done" size={14} label={null} />;
     headerText = labels.done(total);
     headerCount = null;
   } else if (state === "stopped") {
@@ -684,28 +676,14 @@ export function TaskList({
     headerIcon = <Hand aria-hidden className="text-foreground" />;
     headerText = labels.waitingHeader(liveRow.item.text);
   } else if (liveRow) {
-    headerIcon = (
-      <Spinner
-        aria-hidden
-        role={undefined}
-        aria-label={undefined}
-        className="size-3.5"
-      />
-    );
+    headerIcon = <StatusGlyph state="working" size={14} label={null} />;
     headerText =
       open && liveRow.item.doing
         ? labels.working(liveRow.item.doing)
         : labels.step(liveRow.index + 1, total, liveRow.item.text);
     if (!open || !liveRow.item.doing) headerCount = null;
   } else {
-    headerIcon = (
-      <Spinner
-        aria-hidden
-        role={undefined}
-        aria-label={undefined}
-        className="size-3.5"
-      />
-    );
+    headerIcon = <StatusGlyph state="working" size={14} label={null} />;
     headerText = labels.count(doneCount, total);
     headerCount = null;
   }
@@ -790,13 +768,7 @@ export function TaskList({
               focusProps={folded.foldFocus("done")}
               open={doneOpen}
               onOpenChange={(next) => setFold("done", next)}
-              icon={
-                <CircleCheck
-                  aria-hidden
-                  data-icon-tone=""
-                  className="text-check"
-                />
-              }
+              icon={<StatusGlyph status="done" size={14} label={null} />}
               label={labels.doneFold(
                 countOf(doneItems, "completed"),
                 countOf(doneItems, "skipped"),
@@ -1131,11 +1103,7 @@ export function TaskListProgress({
           {waiting ? (
             <Hand className="text-foreground" />
           ) : (
-            <Spinner
-              role={undefined}
-              aria-label={undefined}
-              className="size-3.5"
-            />
+            <StatusGlyph state="working" size={14} label={null} />
           )}
         </span>
         <span className="min-w-0 truncate">

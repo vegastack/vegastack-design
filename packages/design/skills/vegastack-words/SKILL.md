@@ -30,8 +30,7 @@ shows the templates applied, and isn't a list of strings to reuse.
    connection). **Sign in again** only when a sign-in failed or access was removed. No button when a
    re-run can't help.
 8. **Status is a word in the meta line:** "**Needs you** · reason", "**Working** · the live step",
-   "Blocked · waiting on #152", "Didn't finish". A message sent while an agent works reads "**Read at
-   its next step** · Take back"; "Queued" stays right for an upload or a job.
+   "Blocked · waiting on #152", "Didn't finish". A message sent while an agent works reads "**Answering next**"; "Queued" stays right for an upload or a job.
 9. **Name the object:** "Couldn't save the page", not "Couldn't save that".
 10. **No internal words:** table, enum, engine, session, metadata, p99, a vendor. A model's name appears
     only where a person picks or sees a model; elsewhere name the agent that acted.

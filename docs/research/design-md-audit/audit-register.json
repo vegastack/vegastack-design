@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "f1248180ad36edad042b1664ec29647f267077c0c5ef06f7e8b9a61edd67a9de",
+  "contractSha256": "5e64c173eb4216156d80282f4bffc893b33a0d79df114eb70aa817769bbf201b",
   "expectedCounts": {
-    "totalRegistryItems": 950,
-    "components": 337,
+    "totalRegistryItems": 952,
+    "components": 339,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -654,6 +654,28 @@
         "packages/ui/registry/ui/request-card.tsx"
       ],
       "docsSlug": "/docs/components/request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "setup-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/setup-card.tsx"
+      ],
+      "docsSlug": "/docs/components/setup-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "run-details",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/run-details.tsx"
+      ],
+      "docsSlug": "/docs/components/run-details",
       "contractStatus": "reconciled"
     },
     {

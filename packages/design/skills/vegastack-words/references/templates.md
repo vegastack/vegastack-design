@@ -35,9 +35,9 @@
   "Read 2 records, updated 1 quote, drafted 1 email · 14s".
 - **Questions:** each has Skip and Next; the last button is Send for one, Send all for several;
   "Something else" for a free answer.
-- **Drafts:** Send · Save as draft · ⋯ › Don't send. Send approves exactly what is shown.
-- **Permission asks:** Allow ▾ · Deny ▾; settled as "Allowed once by you · Posted in #sales-quotes" or
-  "Denied by Priya".
+- **Drafts:** Send · Don't send, both in the open. Send approves exactly what is shown.
+- **What only a person decides:** the change as the title ("Make Priya an Admin?"), Allow · Don't allow;
+  settled as "Made Priya an Admin at 09:12" or "You didn't allow it".
 - **Agents leaving:** Retire, Bring back, Retired. Spaces and projects keep Archived.
 
 ## Settings rows

@@ -100,9 +100,9 @@ through the one `useAnnouncer` region.
 `ReplyRow` is a reply's one action row, on its last message, 6 under the content: Copy · Try again ·
 👍 · 👎 · ⋯ (Quote, React, Add to page, who answered and what it took), then the `time` and the `usage` ("1 min ·
 2.4M tokens"), which leaves the row, never the ⋯, where it has no room. The row pulls itself back
-by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under the
-text, with no inset of your own. Every action is 28px with a 16px glyph, 4px apart, a host's own
-buttons included. The latest answer's row stays in view (`reveal="always"`, the default). An older
+by the buttons' 5px inset, so the first glyph is flush with the text: place it straight under the
+text, with no inset of your own. Every action is 24px with a 14px glyph, side by side with no gap, a host's own
+buttons included; by touch each is 44px high and no wider. The latest answer's row stays in view (`reveal="always"`, the default). An older
 reply's (`reveal="hover"`) shows on hover anywhere on the reply, on keyboard focus and while its ⋯ is
 open; it keeps its place, so nothing moves, and on touch it stays in view. The reply's root is a
 `Message`, or anything carrying `group/thread-reply`. Under your own bubble, `align="end"` puts the
@@ -112,10 +112,10 @@ time first and the last glyph flush with the bubble's edge. Each icon's word is 
 that clips its items (`overflow: hidden`, `content-visibility: auto`) never cuts it. Two things are
 the list's:
 
-- **6px at each side**, for the hover fill past the text's edge: `-mx-1.5 px-1.5` on the item.
-- **An older row's height, taken back.** The row is 34px (6 + 28). For it to sit inside the 40px
+- **5px at each side**, for the hover fill past the text's edge: `-mx-1.25 px-1.25` on the item.
+- **An older row's height, taken back.** The row is 30px (6 + 24). For it to sit inside the 40px
   gap between turns instead of adding to it, make it the last thing in the item and give the item
-  `-mb-8.5`. The next turn's own 40px gap then starts at the text. The latest reply's item keeps no
+  `-mb-7.5`; by touch the row keeps 10px more under it, so give it `pointer-coarse:-mb-10`. The next turn's own 40px gap then starts at the text. The latest reply's item keeps no
   such margin.
 
 An action without its handler is not shown: a reader who may not act gets Copy alone, and a host
@@ -140,17 +140,16 @@ import { MessageParts } from "@/components/ui/message-parts";
   renderData={{
     "data-plan": (part) => <ChatPlanCard data={part.data as PlanData} />,
   }}
-  onOpenSubagent={openBeside}
+  renderHelperSteps={(callId) => <HelperSteps callId={callId} />}
 />;
 ```
 
 `message` is an AI SDK `UIMessage` (typed structurally, so the registry needs no `ai` dependency).
-From the top: the task list when there is one (it **is** the turn's progress); the work line —
-`LiveLine` while the turn runs, the only moving thing, then `WorkSummary`, the same 28px so the
-swap never reflows — over the work log (a turn whose only work was Subagents settles into the
-Subagents line alone, which then carries the turn's summary); then the Subagents block, the answer's text (never folded,
-new prose fading in while it streams), files and the cards the app draws for data parts; last, an
-error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
+From the top: the task list when there is one (it **is** the turn's progress); the work line, which is
+the live step while the turn runs and the summary after, opening to the work log; the helpers, in the
+open under the live line while one still runs or waits, and with the rest of the work once the turn
+settles; the answer's text (never folded, new prose fading in while it streams), files and the cards
+the app draws for data parts; last, an error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
 
 The live line steps aside while the answer streams. A model can think again after some of its reply:
 while the turn is live, its last text is done and no call runs, the line comes back ("Thinking", or
@@ -162,13 +161,8 @@ A `renderData` card that reports progress too (a compaction, say) reads `liveLin
 argument: when it is true the live line shows the latest `data-status` words, so the card draws
 nothing.
 
-The reader setting decides how much work shows: **Summary** (the default) keeps the log closed;
-**Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
-the thinking notes and each call's input. A person's own toggle wins until the setting changes.
-
-Pass `toolIcon` to lead each work-log step that used a connected app with that app's logo
-(`ConnectionIcon` from the tool's connector key); return `null` for VegaStack's own tools, which
-read as words. It is `WorkLog`'s own `toolIcon`, passed through.
+The work is closed until the reader presses its line, whatever the reader setting. Opened, **Summary**
+(the default) and **Normal** show the steps and the thoughts; **Verbose** also opens each call's input.
 
 Pass `renderResult` to draw what a step produced under its work-log row: an `AttachmentPreview` for
 images and video, a card for a record it made, a few source chips; return `null`
@@ -256,8 +250,8 @@ A one-step turn names that step on the closed line.
   file="components/preview/message-parts.tsx"
 />
 
-Subagents nest under the step that started them: a `MessageActivityGroup` with its own count line
-("Subagents: 4 of 4 done"), and each Subagent a step that opens on its own steps.
+Helpers nest under the step that started them: a `MessageActivityGroup` with its own count line
+("Helpers: 4 of 4 done"), and each helper a step that opens on its own steps.
 
 <ComponentPreview
   name="messagePartsActivitySubagents"
@@ -347,7 +341,7 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
 
 #### Settled
 
-The turn settled into one muted sentence over a closed log, the Subagents into one line, and the answer below — never clipped.
+The turn settled into one muted sentence over its closed work, the helpers with it, and the answer below — never clipped.
 
 <ComponentPreview
   name="messagePartsTurnSettled"
@@ -356,7 +350,7 @@ The turn settled into one muted sentence over a closed log, the Subagents into o
 
 #### Summary while live
 
-The default reader setting: one live line, the log closed.
+The default reader setting: one live line, the log closed, the helpers under it.
 
 <ComponentPreview
   name="messagePartsTurnSummary"
@@ -374,7 +368,7 @@ Part of the reply is written and the model is thinking again, so the live line i
 
 #### Verbose
 
-Thinking notes open in full and each call shows its input.
+Opened, each call also shows its input.
 
 <ComponentPreview
   name="messagePartsTurnVerbose"
@@ -392,7 +386,7 @@ The task list leads; its header is a count and a time, never a second spinner.
 
 #### Didn't finish
 
-A quiet row with the amber glyph, what was and wasn't changed, and one action.
+A red dot, what was and wasn't changed, and one action.
 
 <ComponentPreview
   name="messagePartsTurnError"
@@ -517,7 +511,7 @@ muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`
 
 - The live words are a polite status for screen readers; the ticking timer is hidden from them.
 - The work line is a disclosure button (`aria-expanded`) for the log.
-- A message renders at most one `TextSpinner`, whatever its parts (a tested invariant).
+- A message renders at most one bolt on its live line, whatever its parts (a tested invariant).
 
 ## Do / Don't
 

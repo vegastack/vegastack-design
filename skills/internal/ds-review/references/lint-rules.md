@@ -106,7 +106,7 @@ that catch bugs nobody can see in review.
    `not-focus:aria-invalid:border-destructive`). A control keeps its resting `border-border` /
    `border-input` in every state; the focus cue is `base.css`'s background tint. **The one
    exemption is text entry (MK 2026-09-27)**: in `TEXT_ENTRY_FOCUS_BORDER_FILES` (input, textarea,
-   input-group, combobox, panel-search, questionnaire, text-edit) a token ending in
+   input-group, combobox, panel-search, questionnaire, text-edit, draft-block) a token ending in
    `:border-input-focus` passes — that exact shape only, any other colour there still fails. Invalid
    holds its destructive border in every state, so the old `not-focus:` / `not-focus-within:` /
    `not-data-[active=true]:` guards are rejected too (the text-entry class carries a
@@ -263,7 +263,7 @@ that catch bugs nobody can see in review.
     `className` — a literal, `cn()` arguments, or any `const` it reads, module map or local class
     string alike — names `success`, `green` or `emerald`; and an object literal pairing a check icon
     with such a class (`{ Icon: BookmarkCheck, className: "text-success-text" }`). The operator's
-    rule: checks are primary (`text-primary`, `StatusGlyph`), never green.
+    rule: a done check is `StatusGlyph`'s, and any other check is `text-check`, never green.
     `vegastack-design doctor` runs the same pattern over an app's own code as a failure.
 27. **`no-status-fill`** (COL-25, **new 2026-11-13**) — in the agent component set (`message-*`,
     `task-list`, `plan-card`, `memory-*`, `agent-*`, `chat-*`,
@@ -300,6 +300,8 @@ that catch bugs nobody can see in review.
     are the keys of `semantic.tokens.json`; chart series keys (`--color-desktop`) are not the bridge.
     One named exemption: `ui/chart.tsx`'s `border-(--color-border)`, upstream's local variable
     assigned on the indicator's own style.
+    One exception (operator, 2026-12-24): `--alert-icon` in `alert.tsx`, an alert's icon being in its
+    family's colour.
 
 31. **`accent-role`** (COL-27, **new 2026-11-25**) — `text-primary` in any spelling (`text-check` for a
     done check, `text-link` for a link in text, `text-primary-text` for accent ink), and an opacity as

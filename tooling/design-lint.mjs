@@ -308,6 +308,8 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/composer.tsx",
   // The same card's surface (a lib of its own), shared by CommentComposer without ChatComposer.
   "lib/composer-surface.ts",
+  // A draft's fields read as words and wear the outline only while typed in (operator, 2026-12-24).
+  "ui/draft-block.tsx",
 ];
 const TEXT_ENTRY_FOCUS_BORDER = /:border-input-focus$/;
 const isTextEntryFocusBorderFile = (file) => {
@@ -486,8 +488,10 @@ function importantModifierTokens(lit) {
 // hand-drawn set (DS-2.23, decision 27): drawings with an ink and an accent layer and the sketch
 // filter, generated from registry/illustrations/*.svg, which no icon could stand in for.
 // `media-dock-timeline` draws the recording's waveform as one path: a data graphic, not an icon.
+// `status-glyph` draws two state marks lucide has no glyph for: the done disc with its check cut out,
+// in the phone app's own geometry (operator, 2026-12-24), and the needs-you ring with its dot.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
+  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|status-glyph|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
@@ -2061,7 +2065,7 @@ for (const root of tokenCssRoots) {
                 continue;
               if (stringsIn(attribute.initializer).some(greenClass)) {
                 console.log(
-                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
                 );
                 violations++;
               }
@@ -2083,7 +2087,7 @@ for (const root of tokenCssRoots) {
               )
             ) {
               console.log(
-                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
               );
               violations++;
             }
@@ -2096,6 +2100,8 @@ for (const root of tokenCssRoots) {
         // through a custom property (`*:[svg]:text-(--alert-icon)`, or any `--…-icon`) must not
         // assign a success or green colour to it (`[--alert-icon:var(--success-text)]`), because a
         // consumer's check glyph lands in that slot. Read over every class literal in the file.
+        // One exception (operator, 2026-12-24): an alert's icon is in its family's colour in every
+        // variant, so the success alert's is green.
         {
           const literalsIn = [];
           const collect = (node) => {
@@ -2125,6 +2131,8 @@ for (const root of tokenCssRoots) {
               const [, name, value] = assigned;
               if (!(iconProps.has(name) || /(?:^|-)icon$/.test(name))) continue;
               if (!GREEN_VALUE.test(value)) continue;
+              if (name === "alert-icon" && file.endsWith("/alert.tsx"))
+                continue;
               console.log(
                 `${file}:${lineOf(node)} [no-success-check] a success/green colour assigned to the icon property --${name} (COL-25): a check glyph in that slot reads green; give the icon \`var(--check)\` and keep the tone on the fill and the actions`,
               );

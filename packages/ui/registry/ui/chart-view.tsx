@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.196.0 sha256-2oqpJwTSvp4Q3SiQLaWA84zrmYtaJ9dO3uykMNqNlFA=
+// @vegastack chart-view@0.196.0 sha256-K6WWqIdEO0og8LZuxcRYt3rI5YstVvm91wVp5YY/6Ig=
 
 "use client";
 
@@ -280,7 +280,7 @@ export function ChartLegendList({
                 aria-pressed={!off}
                 onClick={() => onToggle(item.key)}
                 className={cn(
-                  "-mx-1 h-6 min-w-0 gap-1.5 px-1 font-normal text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-transparent",
+                  "-mx-1 h-6 min-w-0 gap-1.5 px-1 font-normal text-muted-foreground hover:bg-transparent hover:bg-none hover:text-foreground aria-pressed:bg-transparent",
                   off && "line-through opacity-45",
                 )}
               >

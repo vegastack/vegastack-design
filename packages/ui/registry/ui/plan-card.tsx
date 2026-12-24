@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.198.2 sha256-f+8lr8G4FuG3eZnk2wGUnR/9Mb0mwcQs3d4tI4Gv7a8=
+// @vegastack plan-card@0.198.2 sha256-yTMgmxy++hWXF4uwmL/AQ2JTICyOLMwsrOICwE6iy2w=
 
 "use client";
 
@@ -6,7 +6,6 @@ import * as React from "react";
 import {
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   CircleX,
   ClipboardList,
   Clock,
@@ -354,12 +353,12 @@ function settledLine(
     case "accepted":
       return {
         text: words.accepted(by, live),
-        icon: <CircleCheck aria-hidden className={cn(ICON, "text-check")} />,
+        icon: <StatusGlyph state="done" label={null} />,
       };
     case "accepted_allowed":
       return {
         text: words.acceptedAllowed(by, live),
-        icon: <CircleCheck aria-hidden className={cn(ICON, "text-check")} />,
+        icon: <StatusGlyph state="done" label={null} />,
       };
     case "changes_requested":
       return {
@@ -755,7 +754,7 @@ function PermissionPlanCard({
           disabled={busy}
           autoFocus={focusStep === null}
         />
-        <div className="flex flex-col-reverse gap-2 @md/plan-card:flex-row @md/plan-card:items-center">
+        <div className="flex flex-col gap-2 @md/plan-card:flex-row @md/plan-card:items-center">
           <span className="text-xs text-muted-foreground @md/plan-card:me-auto">
             {words.tip}
           </span>
@@ -788,32 +787,19 @@ function PermissionPlanCard({
     ) : (
       <div
         data-slot="plan-card-actions"
-        className="flex min-w-0 flex-col gap-2 @md/plan-card:flex-row @md/plan-card:flex-wrap @md/plan-card:items-center"
+        className="flex min-w-0 flex-col gap-2 @md/plan-card:flex-row @md/plan-card:flex-wrap @md/plan-card:items-center @md/plan-card:justify-end"
       >
-        {onAccept ? (
+        {onReject ? (
           <Button
-            variant="default"
+            variant="ghost"
             aria-describedby={titleId}
-            data-answer="accept"
-            loading={loading("accept")}
-            disabled={busy && pressed !== "accept"}
-            onClick={() => press("accept", onAccept)}
+            data-answer="reject"
+            loading={loading("reject")}
+            disabled={busy && pressed !== "reject"}
+            onClick={() => press("reject", onReject)}
             className={full}
           >
-            {words.accept}
-          </Button>
-        ) : null}
-        {onAcceptAndAllow ? (
-          <Button
-            variant="outline"
-            aria-describedby={titleId}
-            data-answer="accept-allow"
-            loading={loading("allow")}
-            disabled={busy && pressed !== "allow"}
-            onClick={() => press("allow", onAcceptAndAllow)}
-            className={cn(full, "h-auto min-h-8 py-1.5 whitespace-normal")}
-          >
-            {words.acceptAndAllow}
+            {words.reject}
           </Button>
         ) : null}
         {onRequestChanges ? (
@@ -829,17 +815,30 @@ function PermissionPlanCard({
             {words.requestChanges}
           </Button>
         ) : null}
-        {onReject ? (
+        {onAcceptAndAllow ? (
           <Button
-            variant="ghost"
+            variant="outline"
             aria-describedby={titleId}
-            data-answer="reject"
-            loading={loading("reject")}
-            disabled={busy && pressed !== "reject"}
-            onClick={() => press("reject", onReject)}
+            data-answer="accept-allow"
+            loading={loading("allow")}
+            disabled={busy && pressed !== "allow"}
+            onClick={() => press("allow", onAcceptAndAllow)}
+            className={cn(full, "h-auto min-h-8 py-1.5 whitespace-normal")}
+          >
+            {words.acceptAndAllow}
+          </Button>
+        ) : null}
+        {onAccept ? (
+          <Button
+            variant="default"
+            aria-describedby={titleId}
+            data-answer="accept"
+            loading={loading("accept")}
+            disabled={busy && pressed !== "accept"}
+            onClick={() => press("accept", onAccept)}
             className={full}
           >
-            {words.reject}
+            {words.accept}
           </Button>
         ) : null}
       </div>
@@ -1306,7 +1305,7 @@ function ThreadPlanCardBody({
           className="-mx-2 flex min-h-7 min-w-0 items-center gap-2 px-2 text-sm text-muted-foreground"
         >
           {data.state === "approved" ? (
-            <StatusGlyph status="done" label={null} />
+            <StatusGlyph state="done" label={null} />
           ) : null}
           <span className="min-w-0 flex-1 truncate">{planWords(data)}</span>
           <Button
@@ -1443,7 +1442,10 @@ function ThreadPlanCardBody({
               if (event.key === "Escape") cancelNote();
             }}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 max-sm:[&>button]:flex-1">
+            <Button {...pill} variant="ghost" onClick={cancelNote}>
+              Back
+            </Button>
             <Button
               {...pill}
               variant="outline"
@@ -1452,47 +1454,13 @@ function ThreadPlanCardBody({
             >
               {noting === "reject" ? "Reject plan" : "Keep planning"}
             </Button>
-            <Button {...pill} variant="ghost" onClick={cancelNote}>
-              Back
-            </Button>
           </div>
         </div>
       ) : (
         <div
           data-slot="plan-card-actions"
-          className="flex min-w-0 flex-wrap items-center gap-2"
+          className="flex min-w-0 flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1"
         >
-          {!onApprove ? null : data.needsOk.length ? (
-            <>
-              <Button
-                {...pill}
-                data-answer="run"
-                disabled={decided}
-                onClick={() => decide(() => onApprove("run"))}
-              >
-                Approve and run
-              </Button>
-              <Button
-                {...pill}
-                variant="outline"
-                data-answer="ask-before-changes"
-                disabled={decided}
-                onClick={() => decide(() => onApprove("ask_before_changes"))}
-              >
-                Approve, ask before changes
-              </Button>
-            </>
-          ) : (
-            // Nothing still asks, so there is nothing to allow: one Approve.
-            <Button
-              {...pill}
-              data-answer="approve"
-              disabled={decided}
-              onClick={() => decide(() => onApprove("ask_before_changes"))}
-            >
-              Approve
-            </Button>
-          )}
           {onKeepPlanning || onReject ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger
@@ -1538,6 +1506,37 @@ function ThreadPlanCardBody({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
+          {!onApprove ? null : data.needsOk.length ? (
+            <>
+              <Button
+                {...pill}
+                variant="outline"
+                data-answer="ask-before-changes"
+                disabled={decided}
+                onClick={() => decide(() => onApprove("ask_before_changes"))}
+              >
+                Approve, ask before changes
+              </Button>
+              <Button
+                {...pill}
+                data-answer="run"
+                disabled={decided}
+                onClick={() => decide(() => onApprove("run"))}
+              >
+                Approve and run
+              </Button>
+            </>
+          ) : (
+            // Nothing still asks, so there is nothing to allow: one Approve.
+            <Button
+              {...pill}
+              data-answer="approve"
+              disabled={decided}
+              onClick={() => decide(() => onApprove("ask_before_changes"))}
+            >
+              Approve
+            </Button>
+          )}
         </div>
       )}
     </div>
@@ -1550,14 +1549,14 @@ function ThreadPlanCardBody({
  * `PlanCard` — an agent's plan, put to the person before it acts, in one of two modes.
  *
  * `mode="permission"` (the default until R2): the goal, the steps with their effects, what it
- * assumes and won't do, what it will still ask, the risk, and Accept · Accept and allow these in
- * this conversation · Request changes (overall and per step) · Reject; a reader who can't answer
+ * assumes and won't do, what it will still ask, the risk, and Reject · Request changes (overall and
+ * per step) · Accept and allow these in this conversation · Accept; a reader who can't answer
  * (`canAnswer={false}`) sees "Waiting for {waitingFor}'s answer"; answered, it closes to one line
  * that is announced.
  *
  * `mode="thread"` (was `ChatPlanCard`): the plan inside the turn as a hairline checklist, then the
- * pills Approve and run · Approve, ask before changes (only when a step needs an OK; else one
- * Approve) · Keep planning ▾ (Keep planning…, Reject…). One decision per version; without
+ * pills Keep planning ▾ (Keep planning…, Reject…) · Approve, ask before changes · Approve and run
+ * (only when a step needs an OK; else one Approve). One decision per version; without
  * handlers it is read-only ("Waiting for approval"). Settled, it becomes one line that can show the
  * plan again.
  *

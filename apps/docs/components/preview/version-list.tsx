@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { DiffView } from "@/components/ui/diff-view";
 import { VersionList, type VersionItem } from "@/components/ui/version-list";
 
 const NOW = Date.parse("2026-09-29T10:00:00Z");
@@ -130,6 +131,51 @@ export function versionListByDay(): ReactNode {
           selectedId={selected}
           onSelect={setSelected}
           groupBy="day"
+          now={NOW}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+const AGENT_VERSIONS: VersionItem[] = [
+  {
+    n: 6,
+    author: ASHA,
+    summary: "The floor stays at 12% until the list is out",
+  },
+  { n: 5, author: BO, summary: "Added Outlook, and the reply to suppliers" },
+  { n: 4, author: ASHA, summary: "Added a post in #purchase" },
+  { n: 3, author: ASHA, summary: "Margin floor from 15% to 18%" },
+].map((version, index) => ({
+  ...version,
+  id: `a${version.n}`,
+  at: NOW - (index * 40 + 2) * HOUR,
+  kind: "auto",
+}));
+
+/** An agent's history: a version opens in its place, with what going back would change. */
+export function versionListInPlace(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-105">
+        <VersionList
+          headingHidden
+          versions={AGENT_VERSIONS}
+          currentId="a6"
+          selectedId="a4"
+          onRestore={() => {}}
+          renderVersion={(version) => (
+            <>
+              <p className="text-small text-muted-foreground">
+                What going back to version {version.n} changes
+              </p>
+              <DiffView
+                before={"Flag a discount above 10%.\n\nKeep the floor at 12%."}
+                after="Flag a discount above 10%."
+              />
+            </>
+          )}
           now={NOW}
         />
       </div>

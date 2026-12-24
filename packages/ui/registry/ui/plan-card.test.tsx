@@ -319,3 +319,16 @@ test("thread: a cancelled note never goes with a different decision", async () =
   );
   expect(p.onReject).not.toHaveBeenCalled();
 });
+
+test("the main button is last, in both modes", async () => {
+  const order = (root: Element) =>
+    [...root.querySelectorAll("button")].map((b) => b.textContent);
+  const permission = await render(
+    <PlanCard mode="permission" plan={plan} state="pending" {...handlers()} />,
+  );
+  expect(order(permission.container).at(-1)).toBe("Accept");
+  const thread = await render(
+    <PlanCard mode="thread" data={THREAD_PLAN} {...threadHandlers()} />,
+  );
+  expect(order(thread.container).at(-1)).toBe("Approve and run");
+});

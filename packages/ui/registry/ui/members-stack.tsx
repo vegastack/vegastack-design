@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.196.0 sha256-5Mmv0ofPIX9QAKWpALNmhYVepPi3IUsTy5gCIPNyIr8=
+// @vegastack members-stack@0.196.0 sha256-z9wPpQDIJtClioAE9Li0A4rTyIRvjJLRftOohefpc4g=
 
 "use client";
 
@@ -52,7 +52,7 @@ import {
 
 /**
  * Whether a face shows that its person is here now (the green dot, or the viewer's hue ring).
- * People only: an agent's presence is its face's own working dot, never a person's green (R14).
+ * People only: an agent has no presence dot, never a person's green (R14).
  */
 function here(person: Pick<MembersStackPerson, "active" | "kind">): boolean {
   return Boolean(person.active) && person.kind !== "agent";
@@ -101,8 +101,7 @@ const TUCKED_INITIALS: Record<MembersStackSize, string> = {
 
 /**
  * The classes that tuck one face under the face before it, first on top: a mask cut-out that reads
- * as the surface's colour on any fill. For a stack that draws its own faces (`PeopleRow`'s agents in
- * their state ring); every other stack is a `MembersStack`.
+ * as the surface's colour on any fill. For a stack that draws its own faces (`PeopleRow`); every other stack is a `MembersStack`.
  *
  * @example
  * <span className={cn("inline-flex", i > 0 && membersTuck(20))}>{face}</span>

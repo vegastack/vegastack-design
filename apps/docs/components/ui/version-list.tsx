@@ -1,9 +1,10 @@
-// @vegastack version-list@0.196.0 sha256-rOuTjUGe+Ul8JjR6PTXrw8Az+DC36a9KopBB7UNF3Ek=
+// @vegastack version-list@0.196.0 sha256-Bflze6nTYYW6E+ZiSvpLac+aiWdAPz7Ea0pNWRJhF3Y=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { ChevronDown, ChevronRight, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
@@ -82,6 +83,11 @@ export interface VersionItem {
   label?: string;
   /** A muted second line — "12 words added". @default undefined */
   summary?: string;
+  /**
+   * Its number, where the host counts them: a row that opens in place says "Version 4", and its
+   * button "Restore version 4". @default undefined
+   */
+  n?: number;
 }
 
 /** Props for `VersionList`. */
@@ -116,12 +122,13 @@ export interface VersionListProps {
   /**
    * `line` draws each version on one line for a small menu (the clip editor's Versions): its name,
    * "Current" or the time at the start; its `summary` and the time muted at the end; no face and
-   * no badge but Approved. @default "default"
+   * no badge but Approved. Not with `renderVersion`. @default "default"
    */
   layout?: "default" | "line";
   /**
    * `day` groups the rows under a heading per calendar day ("Today", "Yesterday", "26 October"),
-   * in the viewer's time zone, and an unnamed row shows its time of day only.
+   * in the viewer's time zone, and an unnamed row shows its time of day only. Not with
+   * `renderVersion`.
    * @default undefined
    */
   groupBy?: "day";
@@ -138,6 +145,13 @@ export interface VersionListProps {
   onRestore?: (id: string) => void;
   /** The version being restored: its Restore shows progress and the others wait. @default null */
   restoringId?: string | null;
+  /**
+   * Opens a version in its place: a press unfolds what this returns under the row (what going back
+   * would change), then Restore; another press folds it. One is open at a time, `selectedId` at
+   * first, and the current one doesn't open. The rows are then a plain list of buttons instead of a
+   * listbox, with no `groupBy` and no `layout`. @default undefined
+   */
+  renderVersion?: (version: VersionItem) => React.ReactNode;
   /** Classes for the list. @default undefined */
   className?: string;
 }
@@ -171,7 +185,8 @@ function badgeOf(version: VersionItem): string | null {
  * the selection. A "Named only" switch in the header, and the next page loads on scroll.
  * `groupBy="day"` puts the rows under a heading per day. An agent author (`kind: "agent"`) shows
  * the agent avatar. Picking a row previews it; with `onRestore`, a previewed version that is not
- * the current one offers "Restore this version" (`restoringId` while it runs).
+ * the current one offers "Restore this version" (`restoringId` while it runs). With `renderVersion` a
+ * row opens in place instead.
  *
  * @example
  * <VersionList versions={versions} selectedId={selected} onSelect={setSelected}
@@ -181,6 +196,9 @@ function badgeOf(version: VersionItem): string | null {
  * <VersionList versions={clipVersions.slice(0, 10)} selectedId={previewing} onSelect={preview}
  *   currentId={currentId} hint="Preview a version before restoring it · last 10"
  *   onRestore={canEdit ? restore : undefined} restoringId={restoring} />
+ * @example
+ * <VersionList headingHidden versions={versions} currentId={current} onRestore={restore}
+ *   renderVersion={(version) => <VersionChanges id={version.id} />} />
  */
 export function VersionList({
   versions,
@@ -200,6 +218,7 @@ export function VersionList({
   hint,
   onRestore,
   restoringId = null,
+  renderVersion,
   className,
 }: VersionListProps) {
   const headingId = React.useId();
@@ -239,6 +258,40 @@ export function VersionList({
       if (last && last.key === key) last.rows.push({ version, index });
       else groups.push({ key, rows: [{ version, index }] });
     });
+
+  const [openId, setOpenId] = React.useState(selectedId);
+  const [asked, setAsked] = React.useState(selectedId);
+  // The version this list last reported: the host's own word of it, late or not, opens nothing.
+  const [told, setTold] = React.useState<string | null>(null);
+  if (asked !== selectedId) {
+    setAsked(selectedId);
+    setTold(null);
+    if (selectedId !== told) setOpenId(selectedId);
+  }
+  // Restored, it is the current one: it doesn't spring open when another takes its place.
+  if (openId !== null && openId === currentId) setOpenId(null);
+
+  const openRow = (version: VersionItem) => (
+    <VersionInPlace
+      key={version.id}
+      version={version}
+      current={version.id === currentId}
+      open={version.id === openId && version.id !== currentId}
+      onToggle={() => {
+        const next = version.id === openId ? null : version.id;
+        setOpenId(next);
+        if (next === null) return;
+        setTold(next);
+        onSelect?.(next);
+      }}
+      onRestore={onRestore ? () => onRestore(version.id) : undefined}
+      restoring={restoringId === version.id}
+      held={restoringId != null}
+      now={now}
+    >
+      {renderVersion ?? (() => null)}
+    </VersionInPlace>
+  );
 
   const row = (version: VersionItem, index: number) => {
     const selected = version.id === selectedId;
@@ -460,6 +513,14 @@ export function VersionList({
         >
           {emptyState}
         </p>
+      ) : renderVersion ? (
+        <ul
+          aria-labelledby={headingId}
+          data-slot="version-list-items"
+          className="flex flex-col gap-1"
+        >
+          {versions.map(openRow)}
+        </ul>
       ) : (
         <div
           role="listbox"
@@ -499,6 +560,7 @@ export function VersionList({
         </div>
       )}
       {onRestore &&
+      !renderVersion &&
       !loading &&
       selectedId != null &&
       selectedId !== currentId &&
@@ -529,6 +591,171 @@ export function VersionList({
         />
       ) : null}
     </section>
+  );
+}
+
+/** One version that opens in its place: the row is the button, its changes and Restore under it. */
+function VersionInPlace({
+  version,
+  current,
+  open,
+  onToggle,
+  onRestore,
+  restoring,
+  held,
+  now,
+  children: render,
+}: {
+  version: VersionItem;
+  current: boolean;
+  open: boolean;
+  onToggle: () => void;
+  onRestore?: () => void;
+  restoring: boolean;
+  held: boolean;
+  now?: number;
+  children: (version: VersionItem) => React.ReactNode;
+}) {
+  const id = React.useId();
+  const time = (
+    <RelativeTime
+      date={version.at}
+      clock
+      now={now}
+      focusable={false}
+      className="tabular-nums"
+    />
+  );
+  const Chevron = open ? ChevronDown : ChevronRight;
+  const badge = badgeOf(version);
+  const lead = version.name || version.summary || badge;
+  // Its button and its panel go once it is the current one: focus that was there stays on the row.
+  const row = React.useRef<HTMLLIElement>(null);
+  const focusInside = React.useRef(false);
+  const wasCurrent = React.useRef(current);
+  React.useEffect(() => {
+    const at = document.activeElement;
+    if (
+      current &&
+      !wasCurrent.current &&
+      focusInside.current &&
+      (!at || at === document.body)
+    )
+      row.current?.focus();
+    wasCurrent.current = current;
+  }, [current]);
+  const words = (
+    <>
+      {version.author ? (
+        <PersonAvatar person={version.author} size="sm" />
+      ) : null}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">{lead || time}</span>
+        <span className="flex min-w-0 items-baseline text-small whitespace-pre text-muted-foreground">
+          {version.n !== undefined ? (
+            <span className="shrink-0">Version {version.n} · </span>
+          ) : null}
+          {version.author ? (
+            <>
+              <span className="min-w-0 truncate">
+                {/* The row is a button: its name is text, with no card of its own. */}
+                <NoNameCards>
+                  <PersonName person={version.author} variant="compact" />
+                </NoNameCards>
+              </span>
+              {version.author.kind !== "agent" && version.author.badge ? (
+                <span className="shrink-0"> · {version.author.badge}</span>
+              ) : null}
+            </>
+          ) : null}
+          {lead ? (
+            <span className="shrink-0">
+              {version.author ? " · " : null}
+              {time}
+            </span>
+          ) : null}
+          {badge && badge !== lead ? (
+            <span className="shrink-0"> · {badge}</span>
+          ) : null}
+        </span>
+      </span>
+    </>
+  );
+  const line = "flex w-full min-w-0 items-start gap-3 px-3 py-2.5 text-start";
+  return (
+    <li
+      ref={row}
+      tabIndex={-1}
+      onFocus={() => {
+        focusInside.current = true;
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget) focusInside.current = false;
+      }}
+      data-slot="version-list-item"
+      data-open={open ? "" : undefined}
+      className={cn(
+        "rounded-card border border-transparent outline-none",
+
+        open && "border-border",
+      )}
+    >
+      {current ? (
+        <div className={line}>
+          {words}
+          <span
+            data-slot="version-list-current"
+            className="shrink-0 text-small text-muted-foreground"
+          >
+            Current
+          </span>
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+          onClick={onToggle}
+          className={cn(
+            line,
+            "h-auto justify-start rounded-card font-normal whitespace-normal aria-expanded:bg-transparent",
+          )}
+        >
+          {words}
+          <Chevron
+            aria-hidden
+            className={cn(
+              "mt-1 size-4 shrink-0 text-muted-foreground",
+              !open && "rtl:rotate-180",
+            )}
+          />
+        </Button>
+      )}
+      {open ? (
+        <div
+          id={id}
+          data-slot="version-list-open"
+          className="flex min-w-0 flex-col gap-4 border-t px-3 py-3"
+        >
+          {render(version)}
+          {onRestore ? (
+            <div data-slot="version-list-restore" className="flex justify-end">
+              <Button
+                size="sm"
+                loading={restoring}
+                disabled={held}
+                onClick={onRestore}
+              >
+                <Undo2 aria-hidden />
+                {version.n !== undefined
+                  ? `Restore version ${version.n}`
+                  : "Restore this version"}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
   );
 }
 

@@ -42,7 +42,7 @@ them running. This skill is the decision guide.
 | Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
 | Sent message                       | `motion-send`                                                                                                  |
 | Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
-| Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                       |
+| Agent working or thinking          | `StatusGlyph state="working"`, the dotted bolt; a working line wears `text-working`                            |
 | Route change                       | Nothing: the new page or its skeleton is there at once; a fade over a page already on screen blinks white      |
 | Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
 
@@ -59,7 +59,8 @@ animated gradient, filter or blend. A skeleton band is a layer moved by `transfo
 
 Page and history load, focus rings, selection, sort and filter results, scrolling, typing, streaming
 code, tables and maths, polled refreshes, celebrations (confetti, bounces on completion), and the
-exclusions MOT-13 lists. Completion is a state change. One moving thing per thread turn.
+exclusions MOT-13 lists. Completion is a state change. One moving thing per thread turn: the live
+line's bolt, which the running step repeats when the steps are open.
 
 ## Reduced motion (MOT-5)
 

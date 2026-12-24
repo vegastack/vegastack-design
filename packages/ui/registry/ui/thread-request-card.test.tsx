@@ -127,3 +127,12 @@ test("settling announces the server's words and keeps focus on the card's line",
     .poll(() => screen.container.querySelector("[aria-live]")?.textContent)
     .toContain("Allowed once by you");
 });
+
+test("Decline is first and the filled answer last, whatever order the server sends", async () => {
+  const screen = await card();
+  const words = [...screen.container.querySelectorAll("button")]
+    .map((b) => b.textContent)
+    .filter(Boolean);
+  expect(words[0]).toBe("Decline");
+  expect(words.at(-1)).toBe("Allow once");
+});

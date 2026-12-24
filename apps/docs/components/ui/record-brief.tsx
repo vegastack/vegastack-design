@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.196.0 sha256-Pv1L8SmUUIr/y9KNBf9Gk4GT8TemJDspyHHipz2q79s=
+// @vegastack record-brief@0.196.0 sha256-VpYkQDglRp6XGPPeIu1dQf7pk1YYb7MQA/m0FGW6pTU=
 
 "use client";
 
@@ -280,7 +280,7 @@ export function RecordBrief({
           data-slot="record-brief-loading"
           className="flex min-h-10 items-start gap-2 text-sm text-muted-foreground"
         >
-          {/* R15: reading is thinking — the bolt's Pulse in the presence colour. */}
+          {/* R15: reading is thinking — the bolt. */}
           <AgentActivityMark state="thinking" />
           {/* MOT-19: the live words carry the sweep until the brief arrives. */}
           <span className="shimmer-live">{labels.loading}</span>
@@ -314,7 +314,7 @@ export function RecordBrief({
           {state === "generating" ? (
             <>
               <StreamedWords text={briefText} />{" "}
-              {/* R15: writing is working — Strike, at the end of the words as they arrive. */}
+              {/* R15: writing is working — the bolt, at the end of the words as they arrive. */}
               <AgentActivityMark state="working" className="align-baseline" />
               <span className="sr-only">{labels.generating}</span>
             </>

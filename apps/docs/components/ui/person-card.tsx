@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-WOqEQW/yp+rE/ytMppgJrw1hDCFUIEwnoauK+5pjGLk=
+// @vegastack person-hover-card@0.198.2 sha256-7eM3ymP+MGPM4w8Vk2VQG2/oeiSAjA6OoOykVAHCu04=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   PersonName,
   type Agent,
 } from "@/components/ui/person-hover-card";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * person-card — the bodies of the name cards: `PersonCard` and `AgentCard`. Part of the
@@ -320,6 +321,10 @@ export function AgentCard({
   labels: labelsProp,
   className,
 }: AgentCardProps) {
+  // The face stays plain at work: the bolt after the name says it.
+  const busy =
+    agent.status !== "removed" &&
+    (faceState === "working" || faceState === "thinking");
   const labels = { ...DEFAULT_AGENT_CARD_LABELS, ...labelsProp };
   const removed = agent.status === "removed";
   const loading = !removed && agent.canOpen === undefined;
@@ -339,13 +344,20 @@ export function AgentCard({
         <PersonAvatar
           person={agentPerson(agent)}
           size="lg"
-          faceState={faceState}
+          faceState={busy ? "idle" : faceState}
           motion
         />
+
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="text-sm font-medium wrap-anywhere text-foreground">
             {agent.name}
           </span>
+          {busy ? (
+            <StatusGlyph
+              state={faceState === "thinking" ? "thinking" : "working"}
+              size={14}
+            />
+          ) : null}
           {removed ? (
             <Badge
               variant="outline"

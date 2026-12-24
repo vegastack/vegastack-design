@@ -1,4 +1,4 @@
-// @vegastack suggestion-chip@0.196.0 sha256-5Mif77VxCNMtoKXF3U5+ti2kRBvKj6nWrmopV01tf4Y=
+// @vegastack suggestion-chip@0.196.0 sha256-Wcn6br7wxQmHUzpIa5TA69CJKsh955zKlI67LS8wML4=
 
 "use client";
 
@@ -16,14 +16,14 @@ import {
 
 /* ------------------------------------------------------------------------------------------------
  * SuggestionChip — a value the app proposes for a field, before the person accepts it: a dashed
- * pill reading "Suggested: {label}" with a sparkle, an optional muted reason beside it, and a ×
- * that dismisses it. A click (or Enter) accepts; Backspace, or the ×, dismisses. The one part for
- * every "Suggested: …" chip.
+ * pill with a sparkle and the value itself, an optional muted reason beside it, and a × that
+ * dismisses it. The sparkle and the dashes say it is a proposal; a screen reader hears "Suggested"
+ * before the value. A click (or Enter) accepts; Backspace, or the ×, dismisses.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `SuggestionChip`. */
 export interface SuggestionChipProps {
-  /** The proposed value, drawn as "Suggested: {label}". */
+  /** The proposed value, drawn as it is. */
   label: React.ReactNode;
   /** Why it is proposed: one muted line beside the chip, and its title. @default undefined */
   reason?: string;
@@ -91,7 +91,7 @@ export function SuggestionChip({
         >
           <Sparkles aria-hidden className="text-muted-foreground" />
           <span className="min-w-0 truncate">
-            <span className="text-muted-foreground">Suggested: </span>
+            <span className="sr-only">Suggested: </span>
             {label}
           </span>
         </SplitChipButton>

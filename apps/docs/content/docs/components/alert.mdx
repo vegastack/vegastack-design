@@ -79,8 +79,7 @@ Use `variant="destructive"` for a failure the user has to act on.
 ### Status
 
 Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12). Each paints
-a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon; the words and actions stay ink (R10). The success icon is the check, in the `check` ink like
-every check (COL-25); its tone is on the fill and the action. Give every one an icon, so the hue is
+a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon, the success check included, and on its buttons; the title and description stay ink (R10). Give every one an icon, so the hue is
 never the only signal.
 
 <ComponentPreview name="alertStatus" file="components/preview/alert.tsx" />
@@ -88,15 +87,17 @@ never the only signal.
 ### Agent
 
 Ours: `variant="agent"` is an agent speaking. It keeps the neutral ground and the ink of every
-other variant; its one presence mark is the agent's `AgentFace` at 16px, which the variant rings in
-the presence hue (COL-32). Never pass a sparkle or tint the words: agent text stays ink and muted.
+other variant, with the agent's `AgentFace` at 16px, plain, as its icon. Never pass a sparkle or tint the words: agent text stays ink and muted.
 
 <ComponentPreview name="alertAgent" file="components/preview/alert.tsx" />
 
 ### Action
 
 Use `AlertAction` for the alert's actions, as `Button variant="ghost"` (its 14px label sits on the text's baseline). A ghost button
-inside an alert stays neutral: ink label, neutral hover, whatever the variant (R10). A filled `default` button stays ink (COL-27) for the rare
+and an `outline` one are in the alert's own colour, with nothing to pass: a label in its family, a faint
+tint of it under the pointer, no fill, and a line round the outline one; in `default` and `agent` they are ink.
+The dismiss follows in the same colour, a step quieter. The part sets the order: plain buttons first, the
+action last, then the dismiss, for the eye and the keyboard alike, whatever order you pass them in. It reads `variant` on each child, or on a trigger's `render`; a component of your own counts as an action. A filled `default` button stays ink (COL-27) for the rare
 alert whose action is the page's next step.
 
 When you move focus to an alert (after a failed submit, say), it shows no focus ring: it is a
@@ -199,8 +200,8 @@ A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` 
 ## Do / Don't
 
 <DoDont
-  do="Pair every status variant with an icon and a written title, and write actions as ghost buttons."
-  dont="Add a border, an outline button or a second accent: the icon and the faint fill carry the tone; actions stay ink."
+  do="Pair every status variant with an icon and a written title, and write its action as a ghost button, or an outline one when it is the way out."
+  dont="Add a border to the alert, colour a button by hand or bring in a second accent: the outline button already takes the alert's."
 />
 
 ## Deviations
@@ -213,9 +214,11 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
   spacing lives on the parts. The icon sits on the first line; `AlertAction` is its own column
   centred on the first line from `@md` up and drops below the text under it; `AlertDismiss` is a
   new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
-- **API-29** — no hunk since R10: actions are neutral ghost buttons, ink and neutral hover in every
-  variant.
-- **COL-32** — an `agent` variant: the neutral ground and ink, the agent's face ringed in the presence hue.
+- **API-29** — ghost, link and outline actions take the family's `-text` ink with its hover at 10%, an
+  outline one see-through with its line at 35%, the dismiss the same ink at 75%; the foreground, at 18%
+  and 6%, in `default` and `agent`. `AlertAction` puts plain buttons before the action (operator,
+  24-12-2026).
+- **COL-32** — an `agent` variant: the neutral ground and ink, the agent's face plain.
 - **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
   every accent.
 - **COL-12** — `success`, `warning` and `info` beside upstream's `destructive`, in the same shape.

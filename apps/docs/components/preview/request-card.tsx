@@ -2,286 +2,137 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { Logo } from "@/components/ui/logo";
+import { Landmark, UserRound } from "lucide-react";
 import {
   RequestCard,
   type RequestCardAnswer,
   type RequestCardProps,
 } from "@/components/ui/request-card";
 
-const ONCE: RequestCardAnswer = {
-  id: "once",
-  label: "Allow once",
-  line: "Only this post",
-  kind: "primary",
-};
-const ALWAYS: RequestCardAnswer[] = [
+const ALLOW: RequestCardAnswer[] = [
+  { id: "once", label: "Allow", line: "Only this change", kind: "primary" },
   {
-    id: "always:place",
-    label: "Always allow in #sales-quotes",
-    line: "Quote check posts in #sales-quotes without asking",
-    kind: "neutral",
-  },
-  {
-    id: "always:kind",
-    label: "Always allow all Slack posts",
-    line: "Quote check posts anywhere in Slack without asking",
-    kind: "neutral",
-  },
-];
-const DENY: RequestCardAnswer = {
-  id: "decline",
-  label: "Deny",
-  line: "Quote check is told no",
-  kind: "decline",
-};
-const BLOCK: RequestCardAnswer[] = [
-  {
-    id: "block:place",
-    label: "Block in #sales-quotes",
-    line: "Quote check never posts in #sales-quotes",
-    kind: "decline",
-  },
-  {
-    id: "block:kind",
-    label: "Block all Slack posts",
-    line: "Quote check never posts in Slack",
+    id: "decline",
+    label: "Don't allow",
+    line: "Nothing changes",
     kind: "decline",
   },
 ];
 const noop = () => {};
 
-const ASK = {
-  logo: <Logo provider="slack" name="Slack" size={24} aria-hidden />,
-  label: "Quote check wants to post in #sales-quotes",
-  title: "“Halo Q-212 checked: margin 21.4%, above the 18% floor.”",
+const BANK = {
+  logo: <Landmark aria-hidden="true" />,
+  title: "Change where Halo is paid?",
+  facts: [
+    { label: "Account", from: "•••• 4417", value: "•••• 9902" },
+    { label: "Branch code", from: "•••• 0112", value: "•••• 0348" },
+    { label: "From", value: "Priya Shah's email, today, 08:41" },
+  ],
   onAnswer: noop,
 } satisfies Partial<RequestCardProps>;
-const SETTLED = {
-  ...ASK,
-  logo: <Logo provider="slack" name="Slack" size={16} aria-hidden />,
-  state: "settled",
-  answers: [],
+
+const ADMIN = {
+  logo: <UserRound aria-hidden="true" />,
+  title: "Make Priya Shah an Admin?",
+  facts: [{ label: "Role", from: "Member", value: "Admin" }],
+  onAnswer: noop,
 } satisfies Partial<RequestCardProps>;
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <Wrapper className="flex-col items-stretch">
-      <div className="w-full max-w-170">{children}</div>
+    <Wrapper className="flex-col items-stretch bg-background">
+      <div className="grid w-full max-w-170 gap-3">{children}</div>
     </Wrapper>
   );
 }
 
-/** A permission ask: Allow once ▾ (with Always allow in #sales-quotes) and Deny ▾ (a note, then Block). */
+/** Something only a person decides: the change as its title, the old value and the new, two answers. */
 export function requestCard(): ReactNode {
   return (
     <Frame>
-      <RequestCard {...ASK} answers={[ONCE, ALWAYS[0]!, DENY, ...BLOCK]} />
+      <RequestCard {...BANK} answers={ALLOW} />
     </Frame>
   );
 }
 
-/** Allowed three times: the server lists Always allow first, and it is the filled pill. */
-export function requestCardRepeat(): ReactNode {
+/** What changes, when lines don't say it: the host's own words as the body. */
+export function requestCardBody(): ReactNode {
   return (
     <Frame>
       <RequestCard
-        {...ASK}
-        hint="You've allowed this 3 times"
-        answers={[...ALWAYS, ONCE, DENY, ...BLOCK]}
-      />
+        logo={<UserRound aria-hidden="true" />}
+        title="Send this as Priya?"
+        answers={[
+          { id: "once", label: "Send", kind: "primary" },
+          { id: "decline", label: "Don't send", kind: "decline" },
+        ]}
+        onAnswer={noop}
+      >
+        <p className="px-4 py-1 text-sm leading-5.5">
+          The lobby samples reach you on Wednesday. I will call to agree who
+          signs for them.
+        </p>
+      </RequestCard>
     </Frame>
   );
 }
 
-/** An every-time ask: Allow once and Deny only, plain pills, the reason as a footnote. */
-export function requestCardEveryTime(): ReactNode {
-  return (
-    <Frame>
-      <RequestCard
-        {...ASK}
-        answers={[ONCE, DENY]}
-        footnote="Posts to Slack ask every time in this workspace."
-      />
-    </Frame>
-  );
-}
-
-/** From an automation's run: no Allow once; Always allow saves for the automation. */
-export function requestCardAutomation(): ReactNode {
-  return (
-    <Frame>
-      <RequestCard
-        {...ASK}
-        hint="From an automatic run · When a quote is ready to send"
-        answers={[...ALWAYS, DENY, ...BLOCK]}
-      />
-    </Frame>
-  );
-}
-
-/** A reader who can't answer: who it waits for, in place of the pills. */
+/** A reader who can't answer: who it waits for, in place of the buttons. */
 export function requestCardWaiting(): ReactNode {
   return (
     <Frame>
-      <RequestCard {...ASK} answers={[]} waitingFor="Waiting for Priya" />
+      <RequestCard {...ADMIN} answers={[]} waitingFor="Waiting for Arjun" />
     </Frame>
   );
 }
 
-/** Answering (the pills hold), and an answer someone else gave first. */
+/** Answering (the buttons hold), and an answer someone else gave first. */
 export function requestCardStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch">
-      <div className="grid w-full max-w-170 gap-3">
-        <RequestCard {...ASK} answers={[ONCE, ALWAYS[0]!, DENY]} pending />
-        <RequestCard
-          {...ASK}
-          answers={[ONCE, ALWAYS[0]!, DENY]}
-          error="Already answered by Priya."
-        />
-      </div>
-    </Wrapper>
-  );
-}
-
-/** Settled: allowed once and done. */
-export function requestCardAllowed(): ReactNode {
-  return (
     <Frame>
+      <RequestCard {...ADMIN} answers={ALLOW} pending />
       <RequestCard
-        {...SETTLED}
-        settledWords="Allowed once by you"
-        result="done"
-        resultWords="Posted in #sales-quotes"
+        {...ADMIN}
+        answers={ALLOW}
+        error="Already answered by Arjun."
       />
     </Frame>
   );
 }
 
-/** Settled with a saved rule: a second line links to Agent permissions. */
-export function requestCardSaved(): ReactNode {
+/** Answered: one line. Allowed with a way in, the allowed work running, and work that couldn't finish. */
+export function requestCardSettled(): ReactNode {
+  const settled = {
+    title: ADMIN.title,
+    onAnswer: noop,
+    state: "settled",
+    answers: [],
+  } satisfies Partial<RequestCardProps>;
   return (
     <Frame>
       <RequestCard
-        {...SETTLED}
-        settledWords="Always allowed in #sales-quotes by you"
-        savedWords="Saved for your runs of Quote check."
-        savedHref="#"
+        {...settled}
+        settledWords="Made Priya Shah an Admin at 09:12"
+        settledLink={{ href: "#", label: "Open" }}
       />
-    </Frame>
-  );
-}
-
-/** Settled while the allowed work runs. */
-export function requestCardRunning(): ReactNode {
-  return (
-    <Frame>
       <RequestCard
-        {...SETTLED}
-        settledWords="Allowed once by you"
+        {...settled}
+        settledStatus="declined"
+        settledWords="You didn't allow it"
+      />
+      <RequestCard
+        {...settled}
+        settledWords="Allowed by you"
         result="running"
       />
-    </Frame>
-  );
-}
-
-/** Settled, the work couldn't finish: destructive ink and Try again. */
-export function requestCardFailed(): ReactNode {
-  return (
-    <Frame>
       <RequestCard
-        {...SETTLED}
-        settledWords="Allowed once by you"
+        {...settled}
+        settledWords="Allowed by you"
         result="failed"
-        resultWords="the agent didn't do it."
+        resultWords="the role was changed by someone else."
         retryable
         onRetry={noop}
       />
     </Frame>
-  );
-}
-
-/** Settled: denied. */
-export function requestCardDenied(): ReactNode {
-  return (
-    <Frame>
-      <RequestCard
-        {...SETTLED}
-        settledStatus="declined"
-        settledWords="Denied by you"
-      />
-    </Frame>
-  );
-}
-
-/** The other kinds: the server's answers as small pills, in its order. */
-export function requestCardKinds(): ReactNode {
-  return (
-    <Wrapper className="flex-col items-stretch">
-      <div className="grid w-full max-w-170 gap-3">
-        <RequestCard
-          kind="reminder"
-          label="Reminder from Priya"
-          title="Send Halo the revised quote by Friday"
-          answers={[
-            {
-              id: "done",
-              label: "Mark done",
-              line: "The task is done",
-              kind: "primary",
-            },
-            {
-              id: "snooze",
-              label: "Remind me tomorrow",
-              line: "Ask again tomorrow",
-              kind: "neutral",
-            },
-          ]}
-          onAnswer={noop}
-        />
-        <RequestCard
-          kind="blocked"
-          label="Install plan is blocked"
-          title="Waiting on the purchase order from Halo"
-          facts={[{ label: "Blocked by", value: "PO-4471" }]}
-          answers={[
-            {
-              id: "unblock",
-              label: "Unblock",
-              line: "Carry on without it",
-              kind: "primary",
-            },
-            {
-              id: "ask",
-              label: "Ask Rohit",
-              line: "Email Rohit for the PO",
-              kind: "neutral",
-            },
-          ]}
-          onAnswer={noop}
-        />
-        <RequestCard
-          kind="agent-ask"
-          label="Sales agent needs your OK"
-          title="Move the Halo deal to Negotiation"
-          answers={[
-            {
-              id: "yes",
-              label: "Move it",
-              line: "Update the stage",
-              kind: "primary",
-            },
-            {
-              id: "no",
-              label: "Not now",
-              line: "Leave the stage",
-              kind: "decline",
-            },
-          ]}
-          onAnswer={noop}
-        />
-      </div>
-    </Wrapper>
   );
 }

@@ -1,6 +1,6 @@
 ---
 title: Thread Request Card
-description: An agent asking permission in a thread — the server's answers in its order — settling into one line.
+description: An agent asking permission in a thread — the server's answers, the main one last — settling into one line.
 audience: public
 registry: thread-request-card
 status: stable
@@ -30,7 +30,8 @@ import { ThreadRequestCard } from "@/components/ui/thread-request-card";
 />;
 ```
 
-The card draws only the answers the server sends, in its order and with its words. Allow once is
+The card draws only the answers the server sends, with its words: Decline first and the filled one
+last, at the right edge. Allow once is
 the filled button. Always allow ▾ lists its widths — this place, or this kind of action — each
 label over the line saying what it does. Save as a draft shows when the server offers it. Decline
 is quiet: its word declines at once, and its arrow offers Decline with a note and Block in the
@@ -122,8 +123,8 @@ and the card is busy. The server's `error` (or a rejected `onAnswer`) frees them
 ## Do / Don't
 
 <DoDont
-  do="Draw the server's answers in the server's order, with its words."
-  dont="Add an answer, rename one or reorder them in the client."
+  do="Draw the server's answers with its words; the card orders them."
+  dont="Add an answer or rename one in the client."
 />
 
 <DoDont

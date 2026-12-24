@@ -866,7 +866,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-8 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, text-spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
+      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
     },
     "agent-panel": {
       "disposition": "keep",
@@ -1039,13 +1039,13 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph4 design-system foundations — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2)",
-      "rationale": "Upstream ships only an icon spinner. The dot-matrix bolt text loader the operator chose (ICO-8 amended 2026-11-15): CSS-only `motion-strike` / `motion-pulse` on an aria-hidden SVG, a still bolt under reduced motion; no patch."
+      "rationale": "Upstream ships only an icon spinner. The dot-matrix bolt that marks an agent at work, the operator's choice (ICO-8 amended 2026-11-15 and 2026-12-24): CSS-only `motion-strike` / `motion-pulse` on an aria-hidden SVG, a still bolt under reduced motion; no patch."
     },
     "status-glyph": {
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph4 design-system foundations — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2)",
-      "rationale": "Upstream has no agent status set. Six lucide outline glyphs with one ink each per COL-25 (the check in the blue accent, never green); no patch."
+      "rationale": "Upstream has no agent status set. Lucide outline glyphs with one ink each per COL-25, and two drawings of its own: the done disc with its check cut out (green, or muted in a finished step) and the needs-you ring; no patch."
     },
     "chat-card": {
       "disposition": "keep",
@@ -1442,7 +1442,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
-      "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
+      "rationale": "Upstream ships no agent-state part. One vocabulary: StatusGlyph's dotted bolt in the text's colour and its still marks, beside a plain AgentFace; no patch."
     },
     "template-card": {
       "disposition": "keep",
@@ -1784,7 +1784,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
-      "rationale": "Upstream's questionnaire is a review-step form with no per-question Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
+      "rationale": "Upstream's questionnaire is a review-step form with no Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
     },
     "placeholder": {
       "disposition": "keep",
@@ -1957,6 +1957,18 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of file-viewer (the spreadsheet and CSV stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "setup-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Library parts, second change (assistant simplification), operator-approved design of 24-12-2026",
+      "rationale": "Upstream ships no agent-setup card. Composed from thread-block, agent-face, button and responsive-dialog; no patch."
+    },
+    "run-details": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Library parts, second change (assistant simplification), operator-approved design of 24-12-2026",
+      "rationale": "Upstream ships no run read-out. Composed from upstream's collapsible and our copy-button; no patch."
     }
   }
 }

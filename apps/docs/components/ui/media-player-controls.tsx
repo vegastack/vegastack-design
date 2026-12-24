@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.196.0 sha256-+r2Oic9qSQkbRTXn8OdPuzuD5iDiKHrZK6nReDdhSkc=
+// @vegastack media-player-controls@0.196.0 sha256-1bca54X4UR0nSnUP29A7UJ0YhLWBZJ2wNiFXhX+Co3g=
 
 "use client";
 
@@ -1446,7 +1446,7 @@ function MarkerPin({
         // An avatar pin is the avatars: no box of its own, the count beside them on the surface.
         avatars &&
           cn(
-            "gap-0 border-0 p-0 hover:bg-transparent",
+            "gap-0 border-0 p-0 hover:bg-transparent hover:bg-none",
             surface === "overlay"
               ? "text-media-foreground [&_[data-slot=media-player-pin-count]]:bg-media-scrim-strong"
               : "text-foreground [&_[data-slot=media-player-pin-count]]:bg-muted",

@@ -1,4 +1,4 @@
-// @vegastack question-card@0.196.0 sha256-LTR34HHIQdGEPH+bHf3z++MHbi+Kytkp4PbK0r1o/w0=
+// @vegastack question-card@0.196.0 sha256-zpzwFkAkHeBmIxEUlrEdkxRPlwT+jBpUuM+xC1Ka5Ww=
 
 "use client";
 
@@ -13,8 +13,8 @@ import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 
 /* ------------------------------------------------------------------------------------------------
  * QuestionCard — an agent asking the person to choose (decision 49): transparent with a hairline,
- * one question at a time. Several questions show their dots and "2 of 3"; each has Skip (that
- * question only) and Next, and the last says Send all; one question has Skip and Send. Options are
+ * one question at a time. Several questions show their dots and "2 of 3"; each has Next
+ * and one Skip that ends them all, and the last says Send all; one question has Skip and Send. Options are
  * grouped rows with inset dividers (`QuestionOptionRow`), "Recommended" only where the agent sent
  * it, and "Something else" opens a field in place. A tap on an earlier dot goes back.
  *
@@ -24,7 +24,7 @@ import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
  * answered together. `QuestionAnswers` reads a form's answers back, read-only.
  *
  * It draws its own steps rather than composing upstream `Questionnaire`: the design's dots, the
- * per-question Skip and the end without a review step are not in that primitive's model.
+ * Skip that ends them and the end without a review step are not in that primitive's model.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One question the agent asks in a thread. */
@@ -142,7 +142,7 @@ export type QuestionCardProps =
        * hands it back with the answers kept, the error shown, so the person can try again or skip.
        */
       onSubmit: (answers: Record<string, string>) => void | Promise<void>;
-      /** Skips the questions (Skip with nothing answered). Held like a send; a rejected promise lets go. */
+      /** Skips the questions: Skip with nothing answered before it. With an answer, Skip sends what there is by `onSubmit`. Held like a send; a rejected promise lets go. */
       onSkip: () => void | Promise<void>;
     })
   | (QuestionCardCommon & {
@@ -201,7 +201,6 @@ type Draft = {
   other: string;
   notesOn: boolean;
   notes: string;
-  skipped: boolean;
 };
 
 const OTHER = "\u0000other";
@@ -209,6 +208,9 @@ const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
 /** The thread's reading type (`text-chat`, 15/24) and its quiet lines (`text-small`, 13/20) (TYP-21). */
 const CHAT_TYPE = "text-chat";
 const SMALL_TYPE = "text-small";
+/** In a narrow card Skip and the send share the row, at the size of a request's answers. */
+const NARROW_BUTTON =
+  "@max-sm/question-card:h-11 @max-sm/question-card:flex-1 @max-sm/question-card:text-sm";
 
 const emptyDraft = (): Draft => ({
   picked: [],
@@ -216,7 +218,6 @@ const emptyDraft = (): Draft => ({
   other: "",
   notesOn: false,
   notes: "",
-  skipped: false,
 });
 
 function isAnswered(draft: Draft | undefined): boolean {
@@ -350,6 +351,11 @@ function Stepper(props: QuestionCardProps) {
 
   const [page, setPage] = React.useState(0);
   const [drafts, setDrafts] = React.useState<Record<string, Draft>>({});
+  // The questions answered with Next and not touched since: what Skip still sends.
+  const [settledKeys, setSettledKeys] = React.useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  const [skipping, setSkipping] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent">(
     "idle",
   );
@@ -424,8 +430,17 @@ function Stepper(props: QuestionCardProps) {
     setShownOption(null);
     setPage(next);
   };
-  const setDraft = (next: Draft) =>
+  const settle = (key: string, on: boolean) =>
+    setSettledKeys((keys) => {
+      const next = new Set(keys);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  const setDraft = (next: Draft) => {
     setDrafts((all) => ({ ...all, [question.key]: next }));
+    settle(question.key, false);
+  };
 
   /** Picks (or, for several, toggles) one choice; returns the draft after it. */
   const pick = (key: string): Draft => {
@@ -436,7 +451,6 @@ function Stepper(props: QuestionCardProps) {
         ...draft,
         otherOn: on,
         picked: question.multi ? draft.picked : [],
-        skipped: false,
       };
       if (on) requestAnimationFrame(() => otherRef.current?.focus());
     } else {
@@ -449,7 +463,6 @@ function Stepper(props: QuestionCardProps) {
         ...draft,
         picked,
         otherOn: question.multi ? draft.otherOn : false,
-        skipped: false,
       };
     }
     setDraft(next);
@@ -465,10 +478,18 @@ function Stepper(props: QuestionCardProps) {
 
   /** The thread's answer to one question: option ids, own words last, joined by ", ". */
   const threadAnswer = (q: Question, d: Draft): string | null => {
-    if (!isAnswered(d) || d.skipped) return null;
+    if (!isAnswered(d)) return null;
     const words = d.otherOn ? d.other.trim() : "";
     const parts = [...d.picked, ...(words ? [words] : [])];
     return q.multi ? parts.join(", ") : (parts[0] ?? null);
+  };
+  const threadAnswers = (of: Question[], all: Record<string, Draft>) => {
+    const answers: Record<string, string> = {};
+    for (const q of of) {
+      const a = threadAnswer(q, draftOf(q, all));
+      if (a !== null) answers[q.key] = a;
+    }
+    return answers;
   };
   const formAnswer = (q: Question, d: Draft): QuestionFormAnswer => {
     const answer: QuestionFormAnswer = {
@@ -488,9 +509,10 @@ function Stepper(props: QuestionCardProps) {
    * its answered or skipped state replaces the card; a throw or rejection lets the person try again.
    * A form send resolves with an error to show, or `null` once sent.
    */
-  const decide = (send: () => void | Promise<unknown>) => {
+  const decide = (send: () => void | Promise<unknown>, skipped = false) => {
     if (deciding.current) return;
     deciding.current = true;
+    setSkipping(skipped);
     errorAtDecide.current = hostError || null;
     setStatus("sending");
     setFailure(null);
@@ -517,26 +539,16 @@ function Stepper(props: QuestionCardProps) {
   const send = (over?: Record<string, Draft>) => {
     if (locked) return;
     const all = { ...drafts, ...over };
-    // Every question needs an answer or a skip; the first open one takes the person back.
-    const open = questions.findIndex((q) => {
-      const d = draftOf(q, all);
-      return !isAnswered(d) && !d.skipped;
-    });
+    // Every question needs an answer; the first open one takes the person back.
+    const open = questions.findIndex((q) => !isAnswered(draftOf(q, all)));
     if (open !== -1) {
       go(open);
       return;
     }
     if (props.mode === "thread") {
-      const answers: Record<string, string> = {};
-      for (const q of questions) {
-        const a = threadAnswer(q, draftOf(q, all));
-        if (a !== null) answers[q.key] = a;
-      }
+      const answers = threadAnswers(questions, all);
       const onSubmit = props.onSubmit;
-      const onSkip = props.onSkip;
-      decide(() =>
-        Object.keys(answers).length ? onSubmit(answers) : onSkip(),
-      );
+      decide(() => onSubmit(answers));
       return;
     }
     const onSubmit = props.onSubmit;
@@ -547,16 +559,25 @@ function Stepper(props: QuestionCardProps) {
   /** Moves on, or sends on the last question; `over` carries a pick made in the same keystroke. */
   const advance = (over?: Record<string, Draft>) => {
     if (locked || !isAnswered(draftOf(question, over))) return;
-    if (last) send(over);
-    else go(index + 1);
+    if (last) return send(over);
+    settle(question.key, true);
+    go(index + 1);
   };
-  /** Skips this question only; on the last one, sends what was answered (or skips them all). */
+  /**
+   * Ends the questions: what was answered with Next still goes, and the agent decides the rest. With
+   * nothing answered they are skipped.
+   */
   const skip = () => {
-    if (locked) return;
-    const next = { ...draft, picked: [], otherOn: false, skipped: true };
-    setDraft(next);
-    if (last) send({ [question.key]: next });
-    else go(index + 1);
+    if (locked || props.mode !== "thread") return;
+    const { onSubmit, onSkip } = props;
+    const answers = threadAnswers(
+      questions.filter((q) => settledKeys.has(q.key)),
+      drafts,
+    );
+    decide(
+      () => (Object.keys(answers).length ? onSubmit(answers) : onSkip()),
+      true,
+    );
   };
 
   /** Keys on an option row: arrows rove (and pick, for one answer), Enter picks and moves on. */
@@ -583,8 +604,7 @@ function Stepper(props: QuestionCardProps) {
       const next = choices[(at + delta + choices.length) % choices.length]!;
       // A single-answer group selects as focus moves (the radio pattern), but focus stays on Other's row.
       if (!question.multi) {
-        if (next === OTHER)
-          setDraft({ ...draft, picked: [], otherOn: true, skipped: false });
+        if (next === OTHER) setDraft({ ...draft, picked: [], otherOn: true });
         else pick(next);
       }
       focusChoice(next);
@@ -619,11 +639,7 @@ function Stepper(props: QuestionCardProps) {
     question.options[0];
   const error = failure ?? hostError;
   const sending = hostPending || status === "sending";
-  const hint = last
-    ? fallback
-    : skippable && many
-      ? "Skip skips this question only."
-      : null;
+  const hint = last ? fallback : null;
 
   const row = (key: string, at: number, option?: Option) => {
     const selected = key === OTHER ? draft.otherOn : draft.picked.includes(key);
@@ -721,7 +737,7 @@ function Stepper(props: QuestionCardProps) {
           setActive(false);
       }}
       className={cn(
-        "flex min-w-0 flex-col rounded-card border border-chat-hairline px-4 pt-3 pb-3",
+        "@container/question-card flex min-w-0 flex-col rounded-card border border-chat-hairline px-4 pt-3 pb-3",
         className,
       )}
       {...(divProps as React.HTMLAttributes<HTMLDivElement>)}
@@ -741,7 +757,7 @@ function Stepper(props: QuestionCardProps) {
                   aria-label={`Back to question ${at + 1}`}
                   disabled={locked}
                   onClick={() => go(at)}
-                  className="-mx-1 -my-2 h-5 w-auto min-w-0 rounded-capsule px-1 hover:bg-transparent"
+                  className="-mx-1 -my-2 h-5 w-auto min-w-0 rounded-capsule px-1 hover:bg-transparent hover:bg-none"
                 >
                   <span className="block h-1 w-1.5 rounded-full bg-foreground/40" />
                 </Button>
@@ -883,11 +899,11 @@ function Stepper(props: QuestionCardProps) {
       ) : null}
       <div
         data-slot="question-card-footer"
-        className="mt-1 flex min-w-0 items-center gap-2"
+        className="mt-1 flex min-w-0 items-center gap-2 @max-sm/question-card:mt-2 @max-sm/question-card:flex-wrap"
       >
         <span
           data-slot="question-card-hint"
-          className="min-w-0 flex-1 text-xs text-muted-foreground"
+          className="min-w-0 flex-1 text-xs text-muted-foreground @max-sm/question-card:basis-full @max-sm/question-card:empty:hidden"
         >
           {hint}
         </span>
@@ -897,12 +913,14 @@ function Stepper(props: QuestionCardProps) {
             size="sm"
             shape="pill"
             data-slot="question-card-skip"
-            aria-label={
-              many ? `Skip question ${index + 1}` : "Skip this question"
-            }
+            aria-label={many ? "Skip the questions" : "Skip this question"}
+            loading={sending && skipping}
             disabled={locked}
             onClick={skip}
-            className="px-3 text-muted-foreground hover:text-foreground"
+            className={cn(
+              NARROW_BUTTON,
+              "px-3 text-muted-foreground hover:text-foreground @max-sm/question-card:bg-secondary @max-sm/question-card:text-secondary-foreground",
+            )}
           >
             Skip
           </Button>
@@ -911,10 +929,10 @@ function Stepper(props: QuestionCardProps) {
           size="sm"
           shape="pill"
           data-slot="question-card-send"
-          loading={sending && (last || !many)}
+          loading={sending && !skipping && (last || !many)}
           disabled={locked || !answered}
           onClick={() => advance()}
-          className="px-3"
+          className={cn(NARROW_BUTTON, "px-3")}
         >
           {!many ? "Send" : last ? "Send all" : "Next"}
         </Button>
@@ -962,6 +980,9 @@ function QuestionLine({
       </div>
     );
   }
+  const answered = data.questions.filter((q) =>
+    answerWords(q, data.answers?.[q.id]),
+  ).length;
   const line = (question: QuestionItem, prompt?: string) => {
     const words = answerWords(question, data.answers?.[question.id]);
     return (
@@ -990,7 +1011,9 @@ function QuestionLine({
       {total === 1 ? (
         line(data.questions[0]!)
       ) : (
-        <ThreadBlockGroup summary={`Answered ${total} questions`}>
+        <ThreadBlockGroup
+          summary={`Answered ${answered} ${answered === 1 ? "question" : "questions"}`}
+        >
           {data.questions.map((question) => line(question, question.prompt))}
         </ThreadBlockGroup>
       )}

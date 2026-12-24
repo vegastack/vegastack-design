@@ -1,4 +1,4 @@
-// @vegastack contributor-row@0.196.0 sha256-OfpH/3UdfbdGiEeEnwD1UZIOZGshfYXL9OrqVo6seQc=
+// @vegastack contributor-row@0.196.0 sha256-qHTHeEKGR8rIvMwflQG5rIcs+MosSuK5KxXqlP9RCB4=
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
   type AgentState,
 } from "@/components/ui/agent-panel";
 import { Button } from "@/components/ui/button";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Tooltip,
   TooltipContent,
@@ -93,7 +93,7 @@ export interface ContributorRowProps extends Omit<
   onRemove?: () => void;
   /** The × button's accessible name and tooltip: "Remove Scout". */
   removeLabel: string;
-  /** A press in flight: the row is busy and the pressed control shows the bolt loader. @default undefined */
+  /** A press in flight: the row is busy and the pressed control shows the loader. @default undefined */
   pending?: "start" | "remove";
   /** Replace any of the strings (`ContributorRowLabels`). @default undefined */
   labels?: Partial<ContributorRowLabels>;
@@ -206,7 +206,7 @@ export function ContributorRow({
               }
             >
               {pending === "remove" ? (
-                <TextSpinner label="" aria-hidden />
+                <Spinner aria-hidden role={undefined} aria-label={undefined} />
               ) : (
                 <X aria-hidden />
               )}
@@ -233,7 +233,12 @@ export function ContributorRow({
               className="shrink-0 px-0"
             >
               {pending === "start" ? (
-                <TextSpinner label="" aria-hidden data-icon="inline-start" />
+                <Spinner
+                  aria-hidden
+                  role={undefined}
+                  aria-label={undefined}
+                  data-icon="inline-start"
+                />
               ) : null}
               {labels.startNow}
             </Button>

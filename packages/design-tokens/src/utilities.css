@@ -1836,33 +1836,6 @@
   animation: vs-pulse calc(var(--duration-loader-dots) * 6) step-end infinite;
 }
 
-/* motion-breathe — an agent face breathing while it works or thinks (R15 v3, Regent operator
- * 2026-12-15: no background behind faces; "the face moves"). A gentle 3% swell from the bottom of the
- * face, smooth: eight loader-dot frames (2.4s) while it works; `motion-breathe-think` on Pulse's
- * six (1.8s) while it thinks. Both end on the resting scale, so reduced motion (the 0ms loader token)
- * is a still face. */
-@keyframes vs-breathe {
-  0%,
-  100% {
-    scale: 1;
-  }
-  50% {
-    scale: 1.03;
-  }
-}
-
-@utility motion-breathe {
-  transform-origin: 50% 100%;
-  animation: vs-breathe calc(var(--duration-loader-dots) * 8)
-    var(--motion-ease-standard) infinite;
-}
-
-@utility motion-breathe-think {
-  transform-origin: 50% 100%;
-  animation: vs-breathe calc(var(--duration-loader-dots) * 6)
-    var(--motion-ease-standard) infinite;
-}
-
 /* ---------------------------------------------------------------------------
  * motion-face-* — agent faces (`AgentFace`; operator 27-11-2026, "Approve, go dark",
  * MOT-15). Every keyframe starts and ends on the face's resting pose, so the
@@ -1876,7 +1849,7 @@
  *   eyes     blink · glance · drift · scan · read · mouth (talking)
  *   inside   light (the drifting highlight) · orbit (thinking glow)
  *            sheen (working) · flash (writing) · warm (needs you)
- *   cue      float (the thought cloud and its beads) · orbit (the gear) · type (the speech
+ *   cue      float (the thought cloud and its beads) · type (the speech
  *            bubble's dots) · flare (amber ticks) · twinkle (sparkles) · rise (z's)
  *            ping (the amber badge) · moon (a ring's moon)
  *   once     change (a state change: a squash and a blink) · pop (the new cue gathers and springs)
@@ -2709,9 +2682,10 @@
  * the card's focus and hover fills, which are written for the solid card.
  *
  * `composer-veil` lies behind a docked composer (`ComposerDock`): the ground it stands on, solid
- * under the card and the row below it, so nothing shows through behind small print. On a wide
- * screen it fades in over 12px above the solid card; behind the glass it rises over 24px and is
- * thinner under the card, with a light blur, so the text nears, softens and is gone.
+ * under the card and the row below it, so nothing shows through behind small print. It is the
+ * ground's own colour from the card's top edge down. On a wide screen it fades in over 12px above the
+ * card; behind the glass over 24px, eased as `scroll-fade-y` is, so the text is gone before the card
+ * and neither end of the fade shows as a line.
  * ------------------------------------------------------------------------------------------- */
 @custom-variant composer-glass {
   @media (width < 40rem) {
@@ -2738,16 +2712,11 @@
     mask-image: linear-gradient(
       to bottom,
       transparent 0,
-      rgb(0 0 0 / 45%) calc(var(--spacing) * 6),
-      #000 calc(100% - var(--spacing) * 10)
+      rgb(0 0 0 / 16%) calc(var(--spacing) * 1.5),
+      rgb(0 0 0 / 50%) calc(var(--spacing) * 3),
+      rgb(0 0 0 / 84%) calc(var(--spacing) * 4.5),
+      #000 calc(var(--spacing) * 6)
     );
-    backdrop-filter: blur(calc(var(--glass-blur) / 6));
-  }
-
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    &&&& {
-      backdrop-filter: none;
-    }
   }
 }
 

@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102456
-      sha256: "024526252e094ace8fed24b5b9226d341c16d81849a15f6523e969a26db6e28d"
+      bytes: 102424
+      sha256: "caa28ac8825f0e80e3772d2cb9b22c4b247db9af81b73a0e31b214d9cc54ae79"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44968
-      sha256: "73bc3299a0fe24065ec6e9ddfb146d536e1c2c49bac827c15f6c9664c108921c"
+      bytes: 44956
+      sha256: "1363a7f4f59f7b6cdee64e161d8f9b3c9cd0038a0c8e678fbe2892a599de16bc"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -1010,7 +1010,7 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.56 0.095 276)"
-      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot and the composer's focus glow. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
     presence-glow:
       type: "color"
       value: "oklch(0.62 0.105 276 / 0.16)"
@@ -2444,7 +2444,7 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.68 0.09 276)"
-      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
     presence-glow:
       type: "color"
       value: "oklch(0.66 0.1 276 / 0.22)"
@@ -3112,8 +3112,8 @@ every wrapper, keeps its resting `border-border`/`border-input` in every state �
 `focus-visible:`, `focus-within:`, `data-focused:` or `data-popup-open:` border change. Text entry —
 Input, Textarea, the Questionnaire answer, the InputOTP active slot, the bordered field groups that
 frame a text control (InputGroup and everything built on it: NumberField, ChipInput, Combobox,
-Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
-variant (the comment composer) — shows focus as `border-input-focus` easing in over
+Command, the popup search rows; the combobox chips), a `DraftBlock`'s fields (no border at rest) and
+TextEdit's `boxed` variant (the comment composer) — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
 it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
 (FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
@@ -3266,7 +3266,7 @@ size (TYP-14). Icons are lucide,
 the lucide-animated mirrors and `thesvg` brand glyphs through `Icon`/`BrandIcon` and nothing else
 (ICO-1); no inline `<svg>` as an icon (ICO-3); the animated-icon factory owns the trigger and
 reduced-motion rules (ICO-6); **the indeterminate loading mark is lucide `Loader`, never
-`Loader2`/`LoaderCircle`**, and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
+`Loader2`/`LoaderCircle`**, for anything that loads or saves, and an agent or AI at work is the dotted bolt everywhere, one drawing behind `StatusGlyph state="working"` and `TextSpinner` (ICO-8). The token additions themselves are the next section.
 
 **COL-20 is narrower than it was.** `bg-black/10` and `bg-white` pass — they are upstream's own scrim
 vocabulary — and a raw `/NN` alpha or an `opacity-50` is ordinary Tailwind now, because the alpha and
@@ -3290,8 +3290,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (MOT-14) is the one cadence for agent UI — `instant` 100, `quick` 160/120, `state` 220/160,
   `layout` 280, `ease-enter` in and `ease-exit` out — and `CollapsibleContent` animates its height
   both ways on it. Motion never shifts layout (fixed-width glyphs, tabular figures), completion is a
-  state change rather than a celebration, and nothing animates on history load. The dot-bolt
-  `TextSpinner` is the one inline text loader (ICO-8, amended), Strike for work and Pulse for waiting; a turn shows at most one.
+  state change rather than a celebration, and nothing animates on history load. The dotted
+  bolt marks an agent at work (ICO-8, amended 2026-12-24), Strike for work and Pulse for waiting; a row shows at most one, never on or round a face.
 - **Dictation** (composer and check-in, Regent operator 12-12-2026) — dictation's words not yet settled are
   italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
@@ -3385,12 +3385,11 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (`tooling/agent-face-spec.mjs` fails the build). A vendor's logo goes in the hover card's footer,
   never on the face. The face shows what the agent is doing (`FaceState`): motion means busy, the
   cue's colour says who acts next, grey means it can't act; it moves only where the person is
-  looking at that agent (MOT-15). On the Pebble each busy state has its own cue: a thought cloud
-  (thinking), a turning gear (working), a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
+  looking at that agent (MOT-15). A face at work beside the bolt stays plain (operator, 2026-12-24); on its own page a
+  Pebble has a thought cloud (thinking) and a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
   `AgentStateRing` hands its state to the face instead of ringing it. The one ring is the small mark
   beside a record's title, in a task's people and on a board card (`AgentActivity size="mark"`,
-  refresh decision 36): a thin arc that turns in the accent while the agent works, still and amber
-  when it needs you, and none otherwise.
+  refresh decision 36): the plain face with the bolt beside it while the agent works, a still amber ring when it needs you, and none otherwise.
 - **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
   line of text (title, description, meta) starts in one text column beside it, and trailing parts
   (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.
@@ -3620,13 +3619,17 @@ hover and press on it while open, and a table row holding it is not painted sele
 amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
-Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
-(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
+A done check is `StatusGlyph`'s, one drawing: a disc in its ink with the check cut out, so the surface
+shows through, green (`success`) for `state="done"` (beside a name, an accepted plan) and
+`muted-foreground` for a finished step (`status="done"`; COL-25, amended 2026-12-24). A check
+that says something else (selected, allowed, remembered, uploaded) is the `check` ink (`text-check`: a
+near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a
+success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
 always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
 person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
 (COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
-and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
+and never the ink of any other check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
 task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
@@ -3651,7 +3654,7 @@ task", or the title muted with "In Trash".
 **What an agent made shows in place, and opens in one viewer (chat artifacts, operator 16-12-2026,
 A5, A6, A8; OVL-34, API-62, API-63).** Stills an agent looked at in a recording are a `FrameStrip`
 (16:9 `Thumbnail`s with their `m:ss` moments, each playing from there) and a deck is a
-`DeckPreview` (the cover, the other slides as thumbnails, Present first), both on the `ChatCard`
+`DeckPreview` (the cover, the other slides as thumbnails, Present the main button, last), both on the `ChatCard`
 surface. The design system never parses a file the host should read: a deck's slides come from the
 host, as words or rendered pages. Every file in a chat opens one `FileViewer` that pages through
 them all in reading order, with "In this chat" in its rail, Present for a deck, and on a phone a
@@ -3659,22 +3662,22 @@ bottom drawer with detents.
 
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
-`ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the
-server offered, in its order and with its words, so a press can never be refused: Allow once is the
-filled button (Always allow ▾ instead when the server lists it first, or offers no Allow once),
-Always allow ▾ and Save as a draft are outline, and Decline ▾ is a quiet ghost split button whose
-arrow offers Decline with a note and Block in the same widths as Always allow. Answered, it settles
-into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
+`RequestCard`, on the web and in the phone's push sheet. It draws only the answers the
+server offered, with its words, the no first and the yes last at the right edge, so a press can never be refused, and settles into
+one line with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
 a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
 one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
-its words before its buttons. A draft to send is a `DraftBlock` (API-57): editable in place, Send
-is the approval, Copy and the host's ⋯ items at the header's end, files in a row, a long body
-clamped to six lines on a phone; who may edit is the host's `editable`, never the block's. A message
+its words before its buttons. What only a person decides, a payment or a permission, is a `RequestCard`: the
+change as its title, the old value and the new, and plain answers side by side, with no menu, Always or
+Block. A draft to send is a `DraftBlock` (API-57), the same card: the finished message, whole, under a
+title that names the act, edited where it stands; Send is the approval, beside an Always when the
+host offers one and Don't send; who may edit is the host's `editable`, never the block's. A message
 the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
 its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
-line with a trailing link (MOT-21); a failed send keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
+line with a trailing link (MOT-21); a send that failed says why in red over
+its buttons and offers Copy beside Try again; one that may have gone keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
