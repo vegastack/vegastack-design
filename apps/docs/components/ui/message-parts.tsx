@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-yldZzodU5s311S4GnYwD8TZ0NMz5cSuWPoYV9fEtb8c=
+// @vegastack message-parts@0.196.0 sha256-PTil6B/yKk4J7d9JMDW+6fI1HHuTUv1iBqg9w/Ixr2Q=
 
 "use client";
 
@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
-  CircleCheck,
   CircleMinus,
   CircleX,
   CornerDownRight,
@@ -292,7 +291,7 @@ const PLAN_STATE_LABELS: Record<MessagePlanItemState, string> = {
 const PLAN_ICONS: Record<MessagePlanItemState, React.ReactNode> = {
   todo: <Circle aria-hidden className="text-muted-foreground" />,
   doing: <StatusGlyph state="working" size={14} label={null} />,
-  done: <CircleCheck aria-hidden className="text-check" />,
+  done: <StatusGlyph status="done" size={14} label={null} />,
   failed: <CircleX aria-hidden className="text-muted-foreground" />,
   stopped: <CircleMinus aria-hidden className="text-muted-foreground" />,
 };

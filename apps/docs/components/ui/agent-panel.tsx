@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.196.0 sha256-/91vu21Q1SAjfh79ucAM1/1X9PNk2gzaP5v5CLT09A0=
+// @vegastack agent-panel@0.196.0 sha256-KkEunpdK1jDklNiwaRtU2vQU/7fBEe7aLWjNCULhxxg=
 
 "use client";
 
@@ -7,7 +7,6 @@ import {
   ArrowUp,
   ChevronRight,
   Hand,
-  CircleCheck,
   Clock,
   Ellipsis,
   MessageSquare,
@@ -194,7 +193,12 @@ function AgentStateIcon({
       return <Hand aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "done":
       return (
-        <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
+        <StatusGlyph
+          state="done"
+          size={14}
+          label={null}
+          className={className}
+        />
       );
   }
 }

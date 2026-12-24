@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.198.2 sha256-EOA2pcwpxgUIoENnscdFt2WQ/y5N5C3UgLzxgp0QTPM=
+// @vegastack plan-card@0.198.2 sha256-yTMgmxy++hWXF4uwmL/AQ2JTICyOLMwsrOICwE6iy2w=
 
 "use client";
 
@@ -6,7 +6,6 @@ import * as React from "react";
 import {
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   CircleX,
   ClipboardList,
   Clock,
@@ -354,12 +353,12 @@ function settledLine(
     case "accepted":
       return {
         text: words.accepted(by, live),
-        icon: <CircleCheck aria-hidden className={cn(ICON, "text-check")} />,
+        icon: <StatusGlyph state="done" label={null} />,
       };
     case "accepted_allowed":
       return {
         text: words.acceptedAllowed(by, live),
-        icon: <CircleCheck aria-hidden className={cn(ICON, "text-check")} />,
+        icon: <StatusGlyph state="done" label={null} />,
       };
     case "changes_requested":
       return {
@@ -1306,7 +1305,7 @@ function ThreadPlanCardBody({
           className="-mx-2 flex min-h-7 min-w-0 items-center gap-2 px-2 text-sm text-muted-foreground"
         >
           {data.state === "approved" ? (
-            <StatusGlyph status="done" label={null} />
+            <StatusGlyph state="done" label={null} />
           ) : null}
           <span className="min-w-0 flex-1 truncate">{planWords(data)}</span>
           <Button

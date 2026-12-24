@@ -15520,7 +15520,6 @@
                 "step-row",
                 "step-row-connector",
                 "step-row-detail",
-                "step-row-done",
                 "step-row-failed",
                 "step-row-record",
                 "step-row-result",
@@ -61391,10 +61390,6 @@
           "attributes": [
             {
               "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-icon-tone",
               "values": [""]
             },
             {
