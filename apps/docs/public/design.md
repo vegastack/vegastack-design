@@ -3659,12 +3659,9 @@ bottom drawer with detents.
 
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
-`ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the
-server offered, in its order and with its words, so a press can never be refused: Allow once is the
-filled button (Always allow ▾ instead when the server lists it first, or offers no Allow once),
-Always allow ▾ and Save as a draft are outline, and Decline ▾ is a quiet ghost split button whose
-arrow offers Decline with a note and Block in the same widths as Always allow. Answered, it settles
-into a `RequestLine` with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
+`RequestCard`, on the web and in the phone's push sheet. It draws only the answers the
+server offered, in its order and with its words, so a press can never be refused, and settles into
+one line with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
 a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's

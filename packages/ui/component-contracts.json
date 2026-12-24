@@ -13107,8 +13107,7 @@
         "@vegastack/file-kind",
         "@vegastack/placeholder",
         "@vegastack/progress",
-        "@vegastack/request-card",
-        "@vegastack/markdown-view"
+        "@vegastack/request-card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

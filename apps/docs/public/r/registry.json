@@ -22490,7 +22490,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-K1/H1nBWDCqtIBgyz8XcfGzyLbhJdX8HN0/H2CmKD+k="
+        "integrity": "sha256-Nj7DL/GnBeskR3abVBega8IGRQ8azzppnfb2YHXDPxU="
       }
     },
     {
@@ -22578,7 +22578,6 @@
         "@vegastack/file-kind",
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
-        "@vegastack/markdown-view",
         "@vegastack/people-picker",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",
@@ -22604,7 +22603,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-53zVblrVeFmKiiA9eSKSvTmUiCIFau+t0RBgv8ez/7g="
+        "integrity": "sha256-9MyQBStQOKlI8N/+0kWVKqRK/iYQo2JKvz9bQGiBpwU="
       }
     },
     {
@@ -22663,7 +22662,7 @@
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-6hsBSBziHYlYI49own4R8+mUyK5HQQ9BfkMfVscW69I="
+        "integrity": "sha256-c3LhjQcD4dszLTh75HWKSYD7TVk1GJKAxLWdj+KmJww="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack request-card@0.196.0 sha256-6hsBSBziHYlYI49own4R8+mUyK5HQQ9BfkMfVscW69I=
+// @vegastack request-card@0.196.0 sha256-c3LhjQcD4dszLTh75HWKSYD7TVk1GJKAxLWdj+KmJww=
 
 "use client";
 
@@ -178,7 +178,9 @@ function RequestCard({
   const focusInside = React.useRef(false);
 
   // A new error from the server frees the buttons, as a rejected send does.
+  const shownError = React.useRef(error);
   React.useEffect(() => {
+    shownError.current = error;
     if (error) setSending(false);
   }, [error]);
 
@@ -282,6 +284,8 @@ function RequestCard({
     // only a failed send lets go, and says so.
     try {
       await onAnswer(answerId);
+      // The same sentence again changes nothing for the effect above: it frees them here.
+      if (shownError.current) setSending(false);
     } catch {
       setFailed(true);
       setSending(false);

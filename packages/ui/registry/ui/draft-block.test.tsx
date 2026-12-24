@@ -6,8 +6,8 @@ import {
   DraftBlock,
   type DraftPlaceholder,
   type EmailDraft,
-  type EmailDraftItem,
   type SlackDraft,
+  type EmailDraftItem,
 } from "./draft-block";
 import { InlineChipProvider } from "./inline-chip";
 import { Button } from "./button";
@@ -658,4 +658,87 @@ test("several emails: one left out can be put back, and with none left there is 
   await expect
     .element(screen.getByRole("button", { name: "Send", exact: true }))
     .toBeEnabled();
+});
+
+test("nothing goes while an address isn't one, or while several emails are all left out", async () => {
+  const onSend = vi.fn();
+  const mail = {
+    to: ["priya@example.com"],
+    cc: [],
+    bcc: [],
+    from: null,
+    subject: "Quote",
+    body: "Hi",
+  };
+  const shared = { onChange: noop, onSend, onDiscard: noop };
+  const cases = [
+    { kind: "email", value: { ...mail, to: ["priya@example.com", "arjun@"] } },
+    { kind: "email", value: { ...mail, cc: ["arjun@"] } },
+    { kind: "emails", value: [{ ...mail, id: "a", leftOut: true }] },
+    { kind: "emails", value: [{ ...mail, id: "a", body: "{{ph:day}}" }] },
+  ];
+  for (const [index, one] of cases.entries()) {
+    const screen = await render(
+      <DraftBlock
+        {...({ ...one, ...shared } as ComponentProps<typeof DraftBlock>)}
+      />,
+    );
+    const send = screen.container.querySelector<HTMLButtonElement>(
+      '[data-action="send"]',
+    )!;
+    expect(
+      send.disabled || send.getAttribute("aria-disabled") === "true",
+      `case ${index}`,
+    ).toBe(true);
+    await screen.unmount();
+  }
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("several emails: a row says who else gets it, and focus follows Leave this one out and Put back", async () => {
+  function Card() {
+    const [value, setValue] = useState<EmailDraftItem[]>([
+      {
+        id: "a",
+        to: ["priya@example.com"],
+        cc: [],
+        bcc: ["boss@example.com"],
+        from: "me@example.com",
+        subject: "Quote",
+        body: "Hi",
+      },
+      {
+        id: "b",
+        to: ["arjun@example.com"],
+        cc: [],
+        bcc: [],
+        from: "sales@example.com",
+        subject: "Quote 2",
+        body: "Hi",
+      },
+    ]);
+    return (
+      <DraftBlock
+        kind="emails"
+        value={value}
+        onChange={setValue}
+        onSend={noop}
+        onDiscard={noop}
+      />
+    );
+  }
+  const screen = await render(<Card />);
+  await expect.element(screen.getByText("Bcc boss@example.com")).toBeVisible();
+  await expect
+    .element(screen.getByText("From sales@example.com"))
+    .toBeVisible();
+  await screen.getByRole("button", { name: /priya@example\.com/ }).click();
+  await screen.getByRole("button", { name: "Leave this one out" }).click();
+  await expect
+    .element(screen.getByRole("button", { name: /^Put back/ }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: /priya@example\.com/ }))
+    .toHaveFocus();
 });

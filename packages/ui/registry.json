@@ -18715,7 +18715,6 @@
         "@vegastack/file-kind",
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
-        "@vegastack/markdown-view",
         "@vegastack/people-picker",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",

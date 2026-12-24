@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-K1/H1nBWDCqtIBgyz8XcfGzyLbhJdX8HN0/H2CmKD+k=
+// @vegastack thread-message@0.196.0 sha256-Nj7DL/GnBeskR3abVBega8IGRQ8azzppnfb2YHXDPxU=
 
 "use client";
 
@@ -132,6 +132,7 @@ function FilePile({
   const [open, setOpen] = React.useState(false);
   const [all, setAll] = React.useState(false);
   const listId = React.useId();
+  const listRef = React.useRef<HTMLUListElement>(null);
   const listed = all ? files : files.slice(0, PILE_NAMES);
   const rest = files.length - listed.length;
   return (
@@ -169,10 +170,12 @@ function FilePile({
       </Button>
       {open ? (
         <ul
+          ref={listRef}
           id={listId}
           aria-label="Files"
+          tabIndex={-1}
           className={cn(
-            "w-72 max-w-full rounded-card border border-chat-hairline px-3 py-2",
+            "outline-none w-72 max-w-full rounded-card border border-chat-hairline px-3 py-2",
             SMALL_TYPE,
           )}
         >
@@ -201,7 +204,11 @@ function FilePile({
             <li>
               <Button
                 variant="inline"
-                onClick={() => setAll(true)}
+                onClick={() => {
+                  setAll(true);
+                  // The button goes with its press: the list keeps the focus.
+                  listRef.current?.focus();
+                }}
                 className={cn("h-6 font-normal", SMALL_TYPE)}
               >
                 and {rest} more
@@ -514,7 +521,10 @@ function ThreadMessage({
       {queued ? (
         <p
           data-slot="thread-message-queued"
-          className={cn("mt-1 text-muted-foreground", SMALL_TYPE)}
+          className={cn(
+            "mt-1 text-muted-foreground pointer-coarse:text-chat",
+            SMALL_TYPE,
+          )}
         >
           Answering next
         </p>

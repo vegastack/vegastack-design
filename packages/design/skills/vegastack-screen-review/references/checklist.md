@@ -28,8 +28,8 @@ Every screen is checked against all eleven. A hit is a defect even when nothing 
 2. **S2 Hover fills touching edges.** A row's hover or selected fill is inset the same on both
    sides with its own radius (LAY-20). A fill that runs into one edge fails.
 3. **S3 Big buttons.** Action buttons are compact (28–32 web, 32–36 phone) with the hit area from
-   slop (A11Y-2, A11Y-24); one hero CTA per screen may be large. Allow and Deny in a thread are
-   small pills.
+   slop (A11Y-2, A11Y-24); one hero CTA per screen may be large. A thread card's answers are pills
+   at the default size, and share the width on a phone.
 4. **S4 Mismatched radii.** Nested corners are concentric (BRD-9). A chip inside a round field
    follows the field's curve; elsewhere chips keep their small corners (decision 70). A sharp
    chip in a pill field fails.
