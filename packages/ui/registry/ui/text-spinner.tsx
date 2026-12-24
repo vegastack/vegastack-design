@@ -52,6 +52,9 @@ export interface WorkingBoltProps extends Omit<
  * The bolt itself, the one drawing `StatusGlyph` and `TextSpinner` share: 13 dots in the colour of
  * the words, the ones not lit at 18%, centred in a square slot so nothing beside it moves. Reach for
  * `StatusGlyph state="working"`, which names it.
+ *
+ * @example
+ * <WorkingBolt size={14} aria-hidden />
  */
 function WorkingBolt({
   variant = "working",
