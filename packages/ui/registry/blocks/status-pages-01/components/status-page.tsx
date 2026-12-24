@@ -1,4 +1,4 @@
-// @vegastack status-pages-01@0.196.0 sha256-/bCGT2HQ+NhRdUviIP+yNjBb/kqDjb8+gGDWJtjJFNY=
+// @vegastack status-pages-01@0.200.0 sha256-hWRWnmf8Ijxt6FCHLZqqtWV1HL5CDzyWV5MZhYJt2Ok=
 
 import type { ReactNode } from "react";
 

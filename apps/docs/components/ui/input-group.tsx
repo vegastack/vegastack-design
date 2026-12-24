@@ -1,4 +1,4 @@
-// @vegastack input-group@0.196.0 sha256-UFxXRpjiKIOymYUhVmzg9stlWD7Vq2tkz0ISPw3PTj8=
+// @vegastack input-group@0.200.0 sha256-VWZGa/jPutigSFz/a3iS9iMubqlrSGt1IwbiO/Vcnf8=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack pagination@0.196.0 sha256-mPF1hfmX87nQZ7wXWkdN3zygn4JVG+RIGppWlXyLkEY=
+// @vegastack pagination@0.200.0 sha256-B2jT1bwhdDKmkMuYPhtcAAKHZo+FHi3km6cbdG4O+fw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
