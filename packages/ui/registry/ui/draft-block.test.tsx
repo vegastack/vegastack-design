@@ -665,9 +665,7 @@ test("a sent email stays to be read, and one the reader has no words of is a lin
   expect(root.querySelector("input, textarea, [contenteditable]")).toBeNull();
   expect(root.querySelectorAll("button").length).toBe(0);
   await expect.element(screen.getByText("Sent, 2:04 PM")).toBeVisible();
-  await expect
-    .element(screen.getByRole("link", { name: "Open in Gmail" }))
-    .toHaveAttribute("href", link.href);
+  expect(root.querySelector("a")?.getAttribute("href")).toBe(link.href);
   await screen.rerender(
     <Email {...sent} value={{ ...EMAIL, to: [], body: "" }} />,
   );

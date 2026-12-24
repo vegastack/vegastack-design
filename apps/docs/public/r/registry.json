@@ -2122,7 +2122,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.196.0",
-        "integrity": "sha256-O44PkDl9k4i/mztuuFQwYvY4TLoL3L3xssJ/xmezIRk="
+        "integrity": "sha256-Xq3/LDIuySVX4Vf79JfYGyTRj6NS0lJ8usZh/UrIG4c="
       }
     },
     {
@@ -3114,7 +3114,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.0",
-        "integrity": "sha256-dUl4cnAExf2j4PfWHLPc0z5d9ZdmTbqgPeg9TxPJJMw="
+        "integrity": "sha256-1JfSQqEMjjCsTshncUcFxJThaBpw/JghkExxty8GqBI="
       }
     },
     {
@@ -17838,7 +17838,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.196.0",
-        "integrity": "sha256-w0xEQfdC/7B3IcOa2gmGVzlAuqfUpIeNt5ONxNI440A="
+        "integrity": "sha256-zFT7VJwt6YPi9vA/WO5btmTvyR9P/MOGAoDgI5+YTmA="
       }
     },
     {
@@ -17871,7 +17871,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.196.0",
-        "integrity": "sha256-UFxXRpjiKIOymYUhVmzg9stlWD7Vq2tkz0ISPw3PTj8="
+        "integrity": "sha256-NXiNcTKIgzdqfU/aYgBPBODGQC0MzpjsX9qAb+6OBd8="
       }
     },
     {
@@ -18996,7 +18996,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.196.0",
-        "integrity": "sha256-nA1PjnM1e1gSqPZ8XdUWIZjWeL2deE/yPr683Lo4bKA="
+        "integrity": "sha256-qspYl27zzOYATg4gh1tY19tR6cAqyVnr/VRcpPHO36w="
       }
     },
     {
@@ -21413,7 +21413,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.196.0",
-        "integrity": "sha256-bDaj1vggfJQYFtpAoknsPz51Te8H+kruycBef67YCRQ="
+        "integrity": "sha256-T7Gd+jbtOZftxbm14fSVYA0xdGOWriIotrKFqtJLxzA="
       }
     },
     {
@@ -21501,7 +21501,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.198.1",
-        "integrity": "sha256-UR1KX7/V8cFII29MYVeIEOqT3qwVyP0axI+n7JVsfgo="
+        "integrity": "sha256-IuEVV3ke01bTXLL7PEtOG4Lc05OSJhoxVy9HzlHBYgc="
       }
     },
     {
@@ -21532,7 +21532,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.196.0",
-        "integrity": "sha256-OGD8/MIHukYFSOA45nCrBuOoHDd+E9QRakN16BWRfOg="
+        "integrity": "sha256-8o5cW/WKsQ5jIde8WlBOGwwwtVbiR2peJkMKSLFQsPE="
       }
     },
     {
@@ -22613,7 +22613,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-nws3Ost80U5hnmIbmkIUjvN/vMbwzPxkCD72sX4/1dk="
+        "integrity": "sha256-pRocyW4hSU6tZ9BWjejgWXmcKpdr4lYEH+Hmr4FjaXQ="
       }
     },
     {

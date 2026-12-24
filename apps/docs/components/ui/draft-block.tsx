@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-nws3Ost80U5hnmIbmkIUjvN/vMbwzPxkCD72sX4/1dk=
+// @vegastack draft-block@0.196.0 sha256-pRocyW4hSU6tZ9BWjejgWXmcKpdr4lYEH+Hmr4FjaXQ=
 
 "use client";
 
@@ -756,6 +756,7 @@ function AddAddress({
         }}
       />
       <ComboboxContent
+        className="w-72 max-w-(--available-width)"
         // Focus stays in the field while a row is pressed.
         onMouseDown={(event) => event.preventDefault()}
       >
@@ -875,7 +876,7 @@ function AddressChips({
             aria-label={`Add to ${label}`}
             onClick={() => setAdding(true)}
           >
-            <Plus aria-hidden="true" />
+            <Plus aria-hidden="true" className="size-3.5 text-foreground" />
           </Button>
         )}
         {end}
