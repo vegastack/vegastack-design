@@ -1,4 +1,4 @@
-// @vegastack setup-card@0.196.0 sha256-Z1Sg/shTpRDYS3XoXikzTrOcRdyg5Qxk2yPPVkrvV8I=
+// @vegastack setup-card@0.196.0 sha256-1PK/r69o06ByCb+cQmymHJyaCbZlTrIIY53Vm+aVZVE=
 
 "use client";
 
@@ -111,7 +111,7 @@ function SetupCardLines({
           <div
             key={line.label}
             className={cn(
-              "relative grid grid-cols-[7.25rem_minmax(0,1fr)] gap-x-3 border-t border-thread-hairline py-2.5 @max-md/setup-lines:grid-cols-1 @max-md/setup-lines:gap-y-0.5",
+              "relative grid grid-cols-[7.25rem_minmax(0,1fr)] gap-x-3 border-t border-thread-hairline py-2.5 @max-md/setup-lines:grid-cols-1 @max-md/setup-lines:gap-y-1",
               line.rest && !whole && "max-sm:hidden",
             )}
           >
@@ -505,7 +505,7 @@ export function SetupCardAccess({ items }: SetupCardAccessProps) {
           <span className="grid size-6 shrink-0 place-items-center">
             {item.mark}
           </span>
-          <span className="flex min-w-0 flex-1 items-baseline gap-x-2 @max-md/setup-lines:flex-col">
+          <span className="flex min-w-0 flex-1 items-baseline gap-x-2">
             <span className="max-w-full min-w-0 truncate">
               {item.added ? <Added>{item.name}</Added> : item.name}
             </span>
@@ -529,7 +529,7 @@ export function SetupCardAccess({ items }: SetupCardAccessProps) {
 
 function Added({ children }: { children: React.ReactNode }) {
   return (
-    <ins className="inline-block max-w-full rounded-inline bg-tag-green-subtle px-1 py-px text-tag-green-text no-underline">
+    <ins className="rounded-inline box-decoration-clone bg-tag-green-subtle px-1 py-px text-tag-green-text no-underline">
       {children}
     </ins>
   );
