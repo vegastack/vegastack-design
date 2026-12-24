@@ -15,11 +15,11 @@ for borderless … the foreground and background colour, it shouldn't just get m
 
 ## The three steps
 
-| Step      | Utility      | Light               | Dark        | What sits on it                                                                |
-| --------- | ------------ | ------------------- | ----------- | ------------------------------------------------------------------------------ |
-| `canvas`  | `bg-canvas`  | white (oklch 1)     | oklch 0.145 | The app background, the page                                                   |
-| `surface` | `bg-surface` | oklch 0.982         | oklch 0.178 | A resting card, panel, side panel, list container, section box, the composer   |
-| `raised`  | `bg-raised`  | white, under shadow | oklch 0.205 | A dialog, sheet, drawer, menu, popover, the focused composer; a nested surface |
+| Step      | Utility      | Light               | Dark        | What sits on it                                                              |
+| --------- | ------------ | ------------------- | ----------- | ---------------------------------------------------------------------------- |
+| `canvas`  | `bg-canvas`  | white (oklch 1)     | oklch 0.145 | The app background, the page                                                 |
+| `surface` | `bg-surface` | oklch 0.982         | oklch 0.178 | A resting card, panel, side panel, list container, section box, the composer |
+| `raised`  | `bg-raised`  | white, under shadow | oklch 0.205 | A dialog, sheet, drawer, menu, popover; a nested surface                     |
 
 `card` takes the `surface` value, so `bg-card` is the resting step; `popover` takes `raised`. In
 dark the steps get lighter as they rise, because a shadow barely shows on a dark page; in light

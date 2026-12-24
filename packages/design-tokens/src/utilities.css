@@ -2676,18 +2676,16 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * The chat composer where it floats over its conversation (operator, 22-12-2026, from the phone
- * app's glass): `composer-glass:` holds in a window under 640px, and in a composer whose own width
- * (its `composer-root` container) is under 24rem, such as a side panel on a wide screen. It outranks
- * the card's focus and hover fills, which are written for the solid card.
+ * `composer-narrow:` holds in a window under 640px, and in a composer whose own width (its
+ * `composer-root` container) is under 24rem, such as a side panel on a wide screen.
  *
  * `composer-veil` lies behind a docked composer (`ComposerDock`): the ground it stands on, solid
- * under the card and the row below it, so nothing shows through behind small print. It is the
- * ground's own colour from the card's top edge down. On a wide screen it fades in over 12px above the
- * card; behind the glass over 24px, eased as `scroll-fade-y` is, so the text is gone before the card
- * and neither end of the fade shows as a line.
+ * under the card, so nothing shows through beside or below it. It is the ground's own colour from
+ * the card's top edge down. On a wide screen it fades in over 12px above the card; on a narrow one
+ * over 24px, eased as `scroll-fade-y` is, so the text is gone before the card and neither end of the
+ * fade shows as a line.
  * ------------------------------------------------------------------------------------------- */
-@custom-variant composer-glass {
+@custom-variant composer-narrow {
   @media (width < 40rem) {
     &&& {
       @slot;
@@ -2708,7 +2706,7 @@
     #000 calc(var(--spacing) * 3)
   );
 
-  @variant composer-glass {
+  @variant composer-narrow {
     mask-image: linear-gradient(
       to bottom,
       transparent 0,
@@ -2968,53 +2966,6 @@
 
 @utility motion-send {
   animation: vs-send var(--duration-state) var(--motion-ease-enter);
-}
-
-/* ---------------------------------------------------------------------------------------------
- * COL-32 (ours, Regent operator 2026-12-15, polish amendment 1 L11): agent presence, the one warm
- * note. `glow-presence` is a soft halo in `--presence-glow` (the accent's, or Black's warm amber)
- * for the composer while it is focused and an agent's face while it works. It is not a focus cue
- * (FOC-13 still has none) and it never sits on chrome, lists or controls. Forced colours drop it.
- * ------------------------------------------------------------------------------------------- */
-@utility glow-presence {
-  box-shadow:
-    0 0 0 1px var(--presence-glow),
-    0 calc(var(--spacing) * 2) calc(var(--spacing) * 8)
-      calc(var(--spacing) * -2) var(--presence-glow);
-
-  @media (forced-colors: active) {
-    box-shadow: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------
- * FOC-18 (ours, Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
- * typing (Recommended)"): a text field lifts one soft shadow step while it holds the caret, laid
- * beside its `input-focus` border (FOC-14), never instead of it. At rest a field is its border
- * alone (FOC-17). A drop shadow below the field, not a ring around it: FOC-13 still has no focus
- * ring, and the shadow is not the cue (the border is). Dark draws the 1px `thread-hairline` ring
- * instead, as every elevation does (DS-2.3, T16). Forced colours drop it; the field's transition carries `box-shadow`, so it
- * eases in on `duration-quick` and is instant under reduced motion (MOT-5).
- * ------------------------------------------------------------------------------------------- */
-@utility field-shadow {
-  box-shadow:
-    0 1px 2px 0 oklch(0 0 0 / 0.04),
-    0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
-      calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.08);
-
-  /* DS-2.3 (T16, contract §1.3 `shadow-field`): dark draws no shadow; a 1px hairline instead. */
-  :where(.dark) & {
-    box-shadow: 0 0 0 1px var(--thread-hairline);
-  }
-
-  /* A field inside an `InputGroup` draws none: the group is the field, and has this one. */
-  &[data-slot="input-group-control"] {
-    box-shadow: none;
-  }
-
-  @media (forced-colors: active) {
-    box-shadow: none;
-  }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -4342,7 +4293,7 @@
 }
 
 /* Elevation (DS-2.3, T16): light casts a soft shadow, dark draws a 1px `thread-hairline` ring
-   instead. `field-shadow` (a field's own) stays. `shadow-sm` is upstream's name, restated from the
+   instead. `shadow-sm` is upstream's name, restated from the
    tokens (contract §1.3: 0 1 3 black 6%) so the stock 10% pair and its missing dark hairline never
    reach a part; the theme value reads a variable so dark can swap it. */
 @theme inline {

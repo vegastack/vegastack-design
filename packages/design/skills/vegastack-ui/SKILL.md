@@ -49,7 +49,7 @@ overriding it in the app.
 
 **Things, people and status**
 
-- A typed item leads with `IconTile` or `FileTile` (`mono` in a thread), a company or app with `Logo`,
+- A typed item leads with `IconTile` or `FileTile`, a company or app with `Logo`,
   a person with `PersonAvatar` (an agent passes its `face`), a space with `PlaceIcon`, a project with
   `ProjectRing`. For Google and Microsoft products `Logo` shows only the official mark, so pass
   `provider`, not a domain. Emoji are user content only (ICO-12).

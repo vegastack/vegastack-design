@@ -1,4 +1,4 @@
-// @vegastack file-kind@0.200.0 sha256-FWeldpZZ2hH8Vrk/gst0F4bzAWzjCPr5yzfzey7r5P8=
+// @vegastack file-kind@0.200.0 sha256-f7dAOKzCdkiGw8V+Jt8QcKyaql1HhU9/Z5l2GL/hghU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -765,18 +765,14 @@ export function fileTone(kind: FileShownKind): `file:${FileTileKind}` {
 }
 
 /**
- * A shown kind's glyph. `mono` is the file-silhouette family a thread uses (the composer, sent
- * files), so a row of attachments reads as one set; coloured, media shows its picture glyph.
+ * A shown kind's glyph: a file silhouette, or for media its picture glyph.
  *
  * @example
  * const Glyph = fileGlyphOf("spreadsheet");
  */
-export function fileGlyphOf(
-  kind: FileShownKind,
-  { mono = true }: { mono?: boolean } = {},
-): LucideIcon {
+export function fileGlyphOf(kind: FileShownKind): LucideIcon {
   if (isItemKind(kind)) return ITEM_KINDS[kind].icon;
-  return (!mono && TILE_GLYPH[kind]) || KINDS[kind].icon;
+  return TILE_GLYPH[kind] ?? KINDS[kind].icon;
 }
 
 /**

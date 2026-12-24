@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.200.0 sha256-t2Bb1QbAVefe08fBybdyR9FWIX2CL1orbRHcE0eMRA4=
+// @vegastack thread-message@0.200.0 sha256-b+2TCunOpDQDUQVehFTFmwdDWpYtKkegqcMes6l8pXw=
 
 "use client";
 
@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileGlyph, FileTile } from "@/components/ui/file-tile";
+import { FileLine, FileTile } from "@/components/ui/file-tile";
 import {
   markdownAsShown,
   useInlineChipResolver,
@@ -104,6 +104,8 @@ export interface ThreadMessageFile {
   url: string;
   mediaType: string;
   filename?: string;
+  /** Its size, after its type on the card: "4.2 MB". @default undefined */
+  size?: string;
   /** A thread keeps a file's name here when the part has no `filename` (a streamed `file` chunk carries none). */
   providerMetadata?: { vegastack?: { filename?: string } };
 }
@@ -473,7 +475,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. More than six stand as one pile that opens to their names. @default undefined */
+  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph, name, type and `size`. More than six stand as one pile that opens to their names. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -672,7 +674,7 @@ function ThreadMessage({
                   "relative h-14 overflow-hidden rounded-(--corner-inner)",
                   picture
                     ? "w-14 p-0"
-                    : "max-w-60 min-w-0 justify-start gap-2.5 bg-file-mono px-3.5 text-start font-normal whitespace-normal",
+                    : "max-w-60 min-w-0 justify-start border border-border bg-background px-2.5",
                 )}
               >
                 {picture ? (
@@ -691,17 +693,11 @@ function ThreadMessage({
                     />
                   </>
                 ) : (
-                  <>
-                    <FileGlyph
-                      contentType={file.mediaType}
-                      name={name}
-                      size={20}
-                      className="size-5 text-file-mono-ink"
-                    />
-                    <span className="line-clamp-2 min-w-0 text-small wrap-anywhere">
-                      {name ?? "File"}
-                    </span>
-                  </>
+                  <FileLine
+                    contentType={file.mediaType}
+                    name={name ?? "File"}
+                    size={file.size}
+                  />
                 )}
               </Button>
             );

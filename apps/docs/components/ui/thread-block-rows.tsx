@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.200.0 sha256-NUzlFjpwg6NwMGHOULF8MegOKs2eYGSlh5jWyxMx2Fk=
+// @vegastack thread-block@0.200.0 sha256-1jp3zBn51xwcbO9H9fJYNbeuToAg1h3LUL5KlBscuFY=
 
 "use client";
 
@@ -979,7 +979,7 @@ export interface ThreadLineProps extends Omit<
   /**
    * `default` — the full line with its state line and buttons. `compact` (DS-2.43) — the card a
    * reply links to: the status glyph, the title, the status word and its reason (the state's
-   * words, else `summary`), the time and an Open chevron. The whole line is the link (`href` or
+   * words, else `summary`; while it works, the step alone), the time and an Open chevron. The whole line is the link (`href` or
    * `onOpen`); it draws no buttons, choices, forward note or artifacts.
    * @default "default"
    */
@@ -1028,7 +1028,8 @@ export interface ThreadStatusWordsProps extends Omit<
 
 /**
  * A thread's status word and its reason on one line (DS-2.43): "Needs you · Post the result in
- * #sales-quotes?" with the word in amber, "Working · Reading Price list v7" in the accent ink,
+ * #sales-quotes?" with the word in amber, "Reading Price list v7" alone while it works (the bolt
+ * beside it says the rest),
  * "Didn't finish · …" in the destructive ink, "Done · …" in green; a suggestion says only why. The
  * compact `ThreadLine` and the compact `ThreadRow` draw it; in a `BreadcrumbItem` it stands 8px after
  * the thread's title.
@@ -1044,7 +1045,9 @@ function ThreadStatusWords({
   ...props
 }: ThreadStatusWordsProps) {
   const labels = threadLabels(labelsProp);
-  const reason = compactReason(state, labels, summary);
+  // While it works the bolt beside the line says so: the step stands alone.
+  const working = state.kind === "working";
+  const reason = compactReason(state, labels, working ? undefined : summary);
   return (
     <span
       data-slot="thread-status-words"
@@ -1061,6 +1064,8 @@ function ThreadStatusWords({
       {state.kind === "suggested" ? (
         // A suggestion says why, under its bulb; no status word (nothing has started).
         reason
+      ) : working ? (
+        (reason ?? threadStateWords(state, labels))
       ) : (
         <>
           <span

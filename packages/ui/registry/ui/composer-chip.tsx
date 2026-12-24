@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.200.0 sha256-JNTumOKfjUBEfGmVMTCgpFBlxsyko0rNWPFB9HujZ2E=
+// @vegastack composer-chip@0.200.0 sha256-+hkPgJn+J6TRv4Np/3JmycO/jHtnfI/BqksVCwaIpjA=
 
 "use client";
 
@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/tooltip";
 
 /* ------------------------------------------------------------------------------------------------
- * ComposerChip — a small round chip for the chat composer: Plan after the agent in its actions row
+ * ComposerChip — a small round chip for the chat composer: a mode after + in its actions row
  * while it is on, or another mode or choice the composer shows. Three forms from one look:
  *
- * - a toggle (pass `pressed` or `defaultPressed`): a mode such as Plan. Off it is a quiet outline,
+ * - a toggle (pass `pressed` or `defaultPressed`): a mode. Off it is a quiet outline,
  *   on it fills with the primary tint and says so with `aria-pressed`;
  * - a menu trigger (`menu`): a picker such as the model, "Haiku 5.5 ▾". It spreads every prop onto
  *   its button, so a menu's trigger can render it (`render={<ComposerChip menu … />}`);
@@ -38,7 +38,7 @@ export interface ComposerChipProps extends Omit<
   "children" | "onChange"
 > {
   /**
-   * The chip's words: "Plan", "Haiku 5.5". With `pasted`, they replace "Pasted · 289 lines". The
+   * The chip's words: "Web search", "Haiku 5.5". With `pasted`, they replace "Pasted · 289 lines". The
    * chip never shows the pasted text itself; a host preview of it goes through `MarkdownView` or
    * `useShownText` (Text Edit › Restricted mentions, rule (f)). Required for every look but
    * `pasted`. @default undefined
@@ -56,7 +56,7 @@ export interface ComposerChipProps extends Omit<
   menu?: boolean;
   /** Shown, not changeable: no control, the words only. @default false */
   readOnly?: boolean;
-  /** Explains the chip on hover and focus: "Plan first: it reads and proposes, and changes nothing until you accept". @default undefined */
+  /** Explains the chip on hover and focus: "Look things up on the web for this message". @default undefined */
   tooltip?: React.ReactNode;
   /**
    * The pasted look: a long paste kept as an attachment, sized by its lines ("Pasted · 289 lines")
@@ -81,11 +81,11 @@ export function pastedSize(pasted: NonNullable<ComposerChipProps["pasted"]>) {
 }
 
 /**
- * `ComposerChip` — a mode or a choice in the composer: Plan while it is on (after +), a
+ * `ComposerChip` — a mode or a choice in the composer: one that is on (after +), a
  * picker's trigger, or a choice shown read-only.
  *
  * @example
- * <ComposerChip icon={<ListChecks />} pressed={plan} onPressedChange={setPlan} tooltip="Plan first">Plan</ComposerChip>
+ * <ComposerChip icon={<Globe />} pressed={web} onPressedChange={setWeb}>Web search</ComposerChip>
  * <DropdownMenuTrigger render={<ComposerChip menu aria-label="Model: Haiku 5.5">Haiku 5.5</ComposerChip>} />
  * <ComposerChip readOnly>Sonnet 5.5</ComposerChip>
  */

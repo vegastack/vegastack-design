@@ -2,7 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { MoreHorizontal, ReceiptText, Wrench, X } from "lucide-react";
+import {
+  ExternalLink,
+  MoreHorizontal,
+  ReceiptText,
+  Wrench,
+  X,
+} from "lucide-react";
 import {
   DraftBlock,
   type DraftAttachment,
@@ -32,9 +38,33 @@ const scout = {
 const noop = () => {};
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+const PEOPLE = [
+  { id: "omar", name: "Omar Shah", email: "omar@vegastack.example" },
+  { id: "om", name: "Om Patel", email: "om@marriott.example" },
+];
+const findPeople = async (query: string) => ({
+  items: PEOPLE.filter((person) =>
+    person.name.toLowerCase().includes(query.toLowerCase()),
+  ),
+});
+const openInGmail = (
+  <DropdownMenuItem
+    render={
+      <a
+        href="https://mail.google.com/mail/#drafts"
+        target="_blank"
+        rel="noreferrer"
+      />
+    }
+  >
+    <ExternalLink aria-hidden="true" />
+    Open in Gmail
+  </DropdownMenuItem>
+);
+
 /**
- * An email the agent drafted, whole, with every field edited where it stands, then two answers in
- * the open. Send runs the bolt, then the card folds into its line with "View in Gmail".
+ * An email the agent drafted, whole: its subject at the top, who it goes to and from as chips, and
+ * More, Save as draft and Send. Send runs the bolt; then the email stays, marked Sent.
  */
 export function draftBlock(): ReactNode {
   const [value, setValue] = useState<EmailDraft>({
@@ -61,7 +91,13 @@ export function draftBlock(): ReactNode {
         state={state}
         accounts={[
           { value: "mk@vegastack.example", label: "mk@vegastack.example" },
+          {
+            value: "sales@vegastack.example",
+            label: "sales@vegastack.example",
+          },
         ]}
+        people={findPeople}
+        menuItems={openInGmail}
         attachments={[
           {
             name: "Lobby quote.pdf",
@@ -75,13 +111,13 @@ export function draftBlock(): ReactNode {
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           },
         ]}
-        names={{ "priya@marriott.example": "Priya Shah" }}
-        settledLine="Sent to Priya · 2:04 PM"
+        settledLine="Sent, 2:04 PM"
         settledLink={{
           href: "https://mail.google.com/mail/#sent",
-          label: "View in Gmail",
+          label: "Open in Gmail",
         }}
         onSend={send}
+        onSaveDraft={noop}
         onDiscard={noop}
       />
       {state === "sent" ? (
@@ -330,7 +366,10 @@ export function draftBlockSeveral(): ReactNode {
 
 /** An email in a thread: the yes and the no. */
 export function draftBlockEmail(): ReactNode {
-  const [value, setValue] = useState<EmailDraft>(HALO);
+  const [value, setValue] = useState<EmailDraft>({
+    ...HALO,
+    cc: ["leena@aster.in"],
+  });
   return (
     <Wrapper className="flex-col flex-nowrap items-stretch">
       <DraftBlock
@@ -339,8 +378,39 @@ export function draftBlockEmail(): ReactNode {
         onChange={setValue}
         accounts={ACCOUNTS}
         attachments={HALO_FILE}
+        menuItems={openInGmail}
         onSend={noop}
+        onSaveDraft={noop}
         onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** An email that went, and one that didn't: why, in red over Copy and Try again. */
+export function draftBlockEmailAfter(): ReactNode {
+  const common = {
+    kind: "email" as const,
+    value: HALO,
+    onChange: noop,
+    onSend: noop,
+    onDiscard: noop,
+  };
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        {...common}
+        state="sent"
+        settledLine="Sent, 2:04 PM"
+        settledLink={{
+          href: "https://mail.google.com/mail/#sent",
+          label: "Open in Gmail",
+        }}
+      />
+      <DraftBlock
+        {...common}
+        editable={false}
+        error="It didn't go out, so nothing was sent."
       />
     </Wrapper>
   );

@@ -492,7 +492,7 @@
       "name": "comments",
       "type": "registry:ui",
       "title": "Comments",
-      "description": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), a bordered composer with a toolbar row and file drop, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
+      "description": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), the composer without a model, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
       "categories": ["display"],
       "dependencies": [
         "@vegastack/design@^0.51.0",
@@ -504,7 +504,6 @@
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/composer-surface",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
@@ -524,7 +523,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/inline-chip",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/composer"
       ],
       "files": [
         {
@@ -3370,7 +3370,7 @@
       "name": "composer-surface",
       "type": "registry:lib",
       "title": "Composer Surface",
-      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
+      "description": "The composer card's surface (a white card, a thin edge that darkens a little on hover and while its text has focus, a soft drop), the size of its resting line, and where a menu stands over it.",
       "categories": ["chat"],
       "dependencies": ["class-variance-authority@^0.7.1"],
       "registryDependencies": [],
@@ -3379,10 +3379,15 @@
           "path": "packages/ui/registry/lib/composer-surface.ts",
           "type": "registry:lib",
           "target": "@lib/composer-surface.ts"
+        },
+        {
+          "path": "packages/ui/registry/lib/use-composer-menu-offset.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-composer-menu-offset.ts"
         }
       ],
       "meta": {
-        "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
+        "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.188.0"
       }
@@ -17739,7 +17744,8 @@
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
         "@vegastack/link-provider",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -17751,6 +17757,11 @@
           "path": "packages/ui/registry/ui/text-edit-editor.tsx",
           "type": "registry:ui",
           "target": "@ui/text-edit-editor.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mention-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mention-mark.tsx"
         }
       ],
       "meta": {
@@ -18133,7 +18144,7 @@
       "name": "composer-chip",
       "type": "registry:ui",
       "title": "Composer Chip",
-      "description": "A small round chip for the chat composer's toolbar: a mode toggle such as Plan, a picker trigger such as the model, or the same words shown read-only.",
+      "description": "A small round chip for the chat composer's toolbar: a mode toggle, a picker's trigger, or the same words shown read-only.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18153,7 +18164,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in Composer: Plan after + while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: one that is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.200.0"
       }
@@ -18183,7 +18194,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd beside the model.",
+        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd before the mic.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsageChip).",
         "version": "0.200.0"
       }
@@ -18700,7 +18711,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes and the no side by side, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and its answers in the open, settling into the server's line; a sent email stays, marked Sent.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18710,7 +18721,8 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/chip-input",
+        "@vegastack/chip",
+        "@vegastack/combobox",
         "@vegastack/connection-icon",
         "@vegastack/copy-button",
         "@vegastack/date-picker",
@@ -18720,17 +18732,20 @@
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
         "@vegastack/people-picker",
+        "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",
-        "@vegastack/popover",
         "@vegastack/progress",
         "@vegastack/relative-time",
         "@vegastack/request-card",
         "@vegastack/select",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -19117,7 +19132,7 @@
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
-      "description": "The box a person talks to an agent in, as a compound: a 48px capsule at rest that grows into a card — 56px attachment tiles above an auto-growing text, an actions row with round +, the mic and a round Send that morphs into Stop — with agent, model and scope in a quiet row under it.",
+      "description": "The box a person writes in, as a compound: one line at rest that opens into a white card, with files above an auto-growing text and one row of +, the model and effort, the mic and a round Send that becomes Stop; what goes next stands in a strip behind its top edge.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -19139,7 +19154,10 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/field",
+        "@vegastack/panel-search",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -19149,8 +19167,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
-        "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
+        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
+        "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.200.0"
       }
     },
@@ -19235,7 +19253,7 @@
       "name": "model-effort-menu",
       "type": "registry:ui",
       "title": "Model Effort Menu",
-      "description": "A chat's model and effort as quiet text that opens one compact menu: models with number shortcuts, an Effort submenu with only the chosen model's levels, and More models with the ones you can't use, muted.",
+      "description": "The model and effort in a chat composer's open row, opening one menu: each model with its provider's logo, a line and the Default tag, More models by provider, and the effort in one row with only the levels the model has.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -19245,7 +19263,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/tooltip"
+        "@vegastack/composer-surface",
+        "@vegastack/brand-logo",
+        "@vegastack/logo"
       ],
       "files": [
         {
@@ -19255,7 +19275,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ComposerActionsEnd).",
+        "whenToUse": "Choosing the model and effort for a chat, in its composer's open row, after + (ComposerActionsStart).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.200.0"
       }
@@ -23711,7 +23731,7 @@
       "name": "file-tile",
       "type": "registry:ui",
       "title": "File Tile",
-      "description": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "description": "A file's or a Library item's tile: its type colour and glyph. FileLine is a file named beside its tile, with its type and size; FileGlyph is the glyph alone in the text colour.",
       "categories": ["data"],
       "dependencies": [
         "lucide-react@^1.47.0",

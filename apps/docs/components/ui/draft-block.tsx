@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.200.0 sha256-9QNS0fpFlqRCx8b1TeO0AGs35A1OkFrtlWj4gWZy78o=
+// @vegastack draft-block@0.200.0 sha256-rKKasxqJwNQleQK+VpWYtoUgusZ4FJp8RdS0o0mVteA=
 
 "use client";
 
@@ -7,11 +7,14 @@ import { cn } from "@vegastack/design";
 import {
   ChevronRight,
   CircleAlert,
+  Copy,
+  ExternalLink,
   MessageCircle,
   MessageSquareText,
   MessagesSquare,
   MoreHorizontal,
-  UserPlus,
+  Plus,
+  X,
 } from "lucide-react";
 
 import type { Agent } from "@/components/ui/person-hover-card";
@@ -21,39 +24,45 @@ import {
 } from "@/components/ui/request-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ChipInput } from "@/components/ui/chip-input";
+import { Chip } from "@/components/ui/chip";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DateTimePicker } from "@/components/ui/date-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FileTile } from "@/components/ui/file-tile";
-import {
-  PeoplePickerContent,
-  type PeoplePickerSearch,
+import type {
+  PeoplePickerOption,
+  PeoplePickerSearch,
 } from "@/components/ui/people-picker";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Placeholder } from "@/components/ui/placeholder";
 import { Progress } from "@/components/ui/progress";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   useDateFormat,
   useDateTimeNow,
   useTimeZone,
 } from "@/components/ui/relative-time";
 import {
+  PersonOption,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextEdit, type TextEditHandle } from "@/components/ui/text-edit";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -63,6 +72,8 @@ import {
   useInlineChipResolver,
   useShownText,
 } from "@/components/ui/inline-chip";
+import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useAsyncSearch } from "@/components/ui/use-async-search";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
   dayDelta,
@@ -76,13 +87,15 @@ import { fileKindOf, fileLabelOf, formatBytes } from "@/lib/file-kind";
  * DraftBlock — something an agent drafted for the person to send: an email, several emails, a Slack
  * message or a calendar invitation; or a text, WhatsApp or Teams message the person sends themself
  * from their own app. The same card as `RequestCard`: the app's mark and a title that names the act
- * ("Send this email?"), the finished message, whole, with every field edited where it stands, the
- * files, then the answers side by side: the yes and the no.
+ * ("Post this to #design?"; one email's title is its subject), the finished message, whole, with
+ * every field edited where it stands, the files, then the answers side by side: the yes and the no
+ * (one email: More, with the no in it, Save as draft and Send).
  * Sending is the permission (decision 17), so no request card stands beside it (API-57): Send sends
  * exactly what is shown. A gap the agent couldn't fill is a `Placeholder` in the text
  * (`{{ph:<id>}}`); Send waits while one is empty, with "1 placeholder left · Fill it" (decision 75).
  * While it sends, Send becomes the bolt; once acted on, the card folds into one line the server
- * wrote ("Sent to Priya · 14:02", MOT-21). Who may edit which field, and which actions show, is the
+ * wrote ("Sent to Priya · 14:02", MOT-21), but for a sent email, which stays with that line at its
+ * foot. Who may edit which field, and which actions show, is the
  * host's call (`editable`, `editableFields`, `actions`): the component never decides it.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -187,7 +200,7 @@ export type DraftFieldId =
   "to" | "cc" | "bcc" | "from" | "subject" | "body" | "channel";
 
 /** An action the host offers on an open draft. */
-export type DraftAction = "send" | "discard";
+export type DraftAction = "send" | "save" | "discard";
 
 /**
  * A gap the agent couldn't fill (decision 75), anchored in its field's text as `{{ph:<id>}}`.
@@ -241,7 +254,8 @@ interface DraftBlockCommon extends Omit<
 interface DraftSendProps extends DraftBlockCommon {
   /**
    * The title, when the act isn't the usual one ("Draft in Gmail"). @default the act: "Send this
-   * email?", "Send this invitation?", "Post in #sales?"; "Not sent" with an `error`
+   * email?", "Send this invitation?", "Post in #sales?"; "Not sent" with an `error`. An email shows
+   * its subject there, and this is the card's name to a screen reader.
    */
   title?: string;
   /** The settled line the server wrote ("Sent to Priya · 14:02"), for `sent`, `saved`, `kept`, `discarded` and `error`. @default undefined */
@@ -261,7 +275,10 @@ interface DraftSendProps extends DraftBlockCommon {
    * decision 17); the rest read as text. Unset, every field follows `editable`. @default undefined
    */
   editableFields?: readonly DraftFieldId[];
-  /** The actions the host offers. @default ["send", "discard"] */
+  /**
+   * The actions the host offers. An email's `save` is Save as draft (with `onSaveDraft`), and its
+   * `discard` is in More. @default ["send", "save", "discard"]
+   */
   actions?: readonly DraftAction[];
   /** The gaps anchored in the fields' text as `{{ph:<id>}}`. @default undefined */
   placeholders?: readonly DraftPlaceholder[];
@@ -280,10 +297,10 @@ interface DraftSendProps extends DraftBlockCommon {
   /** No connection: the buttons are off and "Needs a connection" shows beside them. @default false */
   offline?: boolean;
   /** Which button's action is on its way. @default undefined */
-  pending?: "send" | "discard";
+  pending?: "send" | "draft" | "discard";
   /**
    * Why it didn't go through. While `editing` or `sending`: a red line under the words, the fields
-   * stay, and an email's or a Slack message's Copy takes the no's place beside Try again. In
+   * stay, and an email's or a Slack message's Copy stands alone beside Try again. In
    * `error`: a neutral Alert under the settled line. @default undefined
    */
   error?: React.ReactNode;
@@ -301,8 +318,12 @@ export type DraftBlockProps =
       kind: "email";
       value: EmailDraft;
       onChange: (value: EmailDraft) => void;
-      /** The accounts it can send from. @default undefined */
+      /** The accounts it can send from: with another to choose, From's chip opens the list. @default undefined */
       accounts?: readonly DraftOption[];
+      /** Keeps it as a draft: Save as draft, beside Send. Unset, no such button. @default undefined */
+      onSaveDraft?: () => void | Promise<unknown>;
+      /** The first items of More (`DropdownMenuItem`s: "Open in Gmail"), before Copy and Don't send. @default undefined */
+      menuItems?: React.ReactNode;
       /** The host’s Add files control, shown while this email is editable and no action is pending. @default undefined */
       addFiles?: React.ReactNode;
       /** Finds people to add by name; their address joins To, Cc or Bcc. Free addresses always type in. @default undefined */
@@ -392,7 +413,13 @@ const SETTLED_DEFAULT: Partial<Record<DraftState, string>> = {
   error: "Not sent",
 };
 const SETTLED = new Set<DraftState>(["sent", "saved", "kept", "discarded"]);
-const ALL_ACTIONS: readonly DraftAction[] = ["send", "discard"];
+const ALL_ACTIONS: readonly DraftAction[] = ["send", "save", "discard"];
+
+/** A sent email stays the email it was, for a reader the host gives its words. */
+const staysOpen = (props: DraftBlockProps): boolean =>
+  props.kind === "email" &&
+  props.state === "sent" &&
+  props.value.body.trim() !== "";
 /** Lines a body shows in a narrow block before "Show all". */
 const CLAMP_LINES = 6;
 
@@ -402,8 +429,7 @@ const chatType = "text-chat";
 const smallType = "text-small";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const validEmail = (chip: string) =>
-  EMAIL.test(chip) ? null : "Enter an address like name@example.com";
+const problemOf = (address: string) => `"${address}" isn't an email address.`;
 
 /** An outside address a link may follow: `http(s)` only, never `javascript:` or `data:`. */
 function webHref(href: string | null | undefined): string | null {
@@ -530,20 +556,27 @@ function PlaceholderText({
 /** One field of the draft: its name, then what will be sent. */
 function Field({
   label,
+  chips = false,
   children,
 }: {
   label: string;
+  /** Its value is a row of chips, so its name stands level with the first of them. */
+  chips?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div
       data-slot="draft-block-field"
-      className="flex min-w-0 items-baseline gap-3 py-1"
+      className={cn(
+        "flex min-w-0 gap-3 py-1",
+        chips ? "items-start" : "items-baseline",
+      )}
     >
       <span
         className={cn(
-          "w-14 shrink-0 text-muted-foreground pointer-coarse:text-chat",
+          "w-14 shrink-0 text-muted-foreground group-data-[kind=email]/draft-block:w-10 pointer-coarse:text-chat",
           smallType,
+          chips && "leading-7 pointer-coarse:leading-7",
         )}
       >
         {label}
@@ -606,120 +639,292 @@ function Recipients({
   );
 }
 
-/** An inline chip input: no box at rest, the same light outline while it is typed in. */
-const inlineChips =
-  "[&_[data-slot=chip-input]]:-ms-1.75 [&_[data-slot=chip-input]]:min-h-7 [&_[data-slot=chip-input]]:rounded-item [&_[data-slot=chip-input]]:border-transparent [&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=chip-input]]:px-1.5 [&_[data-slot=chip-input]]:py-0 [&_[data-slot=chip-input]]:focus-within:border-input-focus dark:[&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=tag]]:border-transparent [&_[data-slot=tag]]:bg-foreground/6";
+const nobody: PeoplePickerSearch = () => Promise.resolve({ items: [] });
+
+/** A round-ended outlined button in a row of address chips: the plus, "+ Cc", "+ Bcc". */
+const chipButton = "font-normal text-small";
 
 /**
- * An address list, read as words until it is pressed: then typed addresses as chips and, when the
- * host can search people, an Add people button whose picker adds the chosen person's address. It
- * reads as words again once focus leaves it with nothing half typed or wrong.
+ * Where an address is typed, in the plus's place: the people it finds list under it, and Enter, a
+ * comma or leaving it adds what was typed. A press on the first of the list never stands in for a
+ * whole address typed.
  */
-function AddressField({
+function AddAddress({
+  label,
+  people,
+  taken,
+  onAdd,
+  onRemoveLast,
+  onClose,
+}: {
+  label: string;
+  people?: PeoplePickerSearch;
+  taken: readonly string[];
+  onAdd: (addresses: string[]) => void;
+  onRemoveLast: () => void;
+  /** Done adding: `back` when the keyboard ended it, so the plus takes the focus again. */
+  onClose: (back: boolean) => void;
+}) {
+  const search = people ?? nobody;
+  // Each person with the words they were found by.
+  const found = useAsyncSearch<{ person: PeoplePickerOption; by: string }>(
+    async (query, options) => {
+      const page = await search(query, options);
+      return {
+        ...page,
+        items: page.items.map((person) => ({ person, by: query })),
+      };
+    },
+    { enabled: false },
+  );
+  const text = found.query;
+  const type = found.onSearchChange;
+  const [listing, setListing] = React.useState(true);
+  const highlighted = React.useRef(false);
+  const input = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => input.current?.focus(), []);
+  const has = new Set(taken.map((one) => one.toLowerCase()));
+  // The search's own word on who matches; while the next one runs, those found before are held to
+  // what is typed now, so Enter never picks a stale row.
+  const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = words.length
+    ? found.items.flatMap(({ person, by }) => {
+        const address = person.email?.trim();
+        const own = `${person.name} ${address}`.toLowerCase();
+        return address &&
+          person.active !== false &&
+          person.status !== "inactive" &&
+          !has.has(address.toLowerCase()) &&
+          (by === text || words.every((word) => own.includes(word)))
+          ? [person]
+          : [];
+      })
+    : [];
+  const failed = words.length ? found.error : undefined;
+  const open = listing && (rows.length > 0 || failed != null);
+  const add = (typed: string) => {
+    const addresses = typed
+      .split(/[,;\n]/)
+      .map((one) => one.trim())
+      .filter(Boolean);
+    if (addresses.length) onAdd(addresses);
+    type("");
+  };
+  return (
+    <Combobox<PeoplePickerOption>
+      items={rows}
+      filter={null}
+      value={null}
+      onValueChange={(person) => {
+        const address = person?.email?.trim();
+        if (address) add(address);
+      }}
+      inputValue={text}
+      onInputValueChange={(next, { reason }) => {
+        if (reason !== "input-change") return;
+        setListing(true);
+        if (/[,;]/.test(next)) add(next);
+        else type(next);
+      }}
+      open={open}
+      onOpenChange={setListing}
+      itemToStringLabel={(person) => person.email ?? ""}
+      isItemEqualToValue={(one, other) => one.id === other.id}
+      autoHighlight={!EMAIL.test(text.trim())}
+      onItemHighlighted={(person) => {
+        highlighted.current = person !== undefined;
+      }}
+    >
+      <ComboboxInput
+        ref={input}
+        showTrigger={false}
+        aria-label={`Add to ${label}`}
+        autoComplete="off"
+        autoCapitalize="none"
+        inputMode="email"
+        className="h-7 w-32 rounded-item"
+        onKeyDown={(event) => {
+          // Safari ends a composition with an Enter it no longer calls composing (229).
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter" && !(open && highlighted.current)) {
+            event.preventDefault();
+            event.preventBaseUIHandler();
+            if (text.trim()) add(text);
+            else onClose(true);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            event.preventBaseUIHandler();
+            onClose(true);
+          } else if (event.key === "Backspace" && !text) onRemoveLast();
+        }}
+        onPaste={(event) => {
+          // A field of one line drops the line breaks that part a pasted list.
+          const pasted = event.clipboardData.getData("text");
+          if (!/[,;\n]/.test(pasted.trim())) return;
+          event.preventDefault();
+          add(`${text}${pasted}`);
+        }}
+        onBlur={(event) => {
+          // The window went, not the reader.
+          if (document.activeElement === event.currentTarget) return;
+          add(text);
+          onClose(false);
+        }}
+      />
+      <ComboboxContent
+        className="w-72 max-w-(--available-width)"
+        error={failed}
+        onRetry={found.reload}
+        // Focus stays in the field while a row is pressed.
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <ComboboxList>
+          {(person: PeoplePickerOption) => (
+            <ComboboxItem
+              key={person.id}
+              value={person}
+              disabled={!!person.disabledReason}
+            >
+              <PersonOption
+                avatar={<PersonAvatar person={person} aria-hidden />}
+                name={person.name}
+                email={person.disabledReason ?? person.email}
+              />
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+/**
+ * Who it goes to, each address a chip; where the reader may change them each has its ✕, and a round
+ * plus after the last adds one more.
+ */
+function AddressChips({
   label,
   value,
   onValueChange,
   people,
   names,
-  placeholder,
-  startOpen = false,
+  startAdding = false,
   end,
 }: {
   label: string;
-  value: string[];
-  onValueChange: (value: string[]) => void;
+  value: readonly string[];
+  /** Unset, the chips only read. */
+  onValueChange?: (value: string[]) => void;
   people?: PeoplePickerSearch;
   names?: Readonly<Record<string, string>>;
-  placeholder?: string;
-  /** Draws the editor at once, with focus: the person just asked for this row. */
-  startOpen?: boolean;
-  /** Beside the editor, while it is open ("Cc, Bcc"). */
+  /** Opens on its field: the person just asked for this row. */
+  startAdding?: boolean;
+  /** After them: "+ Cc", "+ Bcc". */
   end?: React.ReactNode;
 }) {
-  const [editing, setEditing] = React.useState(startOpen);
-  const [open, setOpen] = React.useState(false);
-  const refused = React.useRef(false);
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const takesFocus = React.useRef(startOpen);
-  const shown =
-    editing || !value.length || value.some((chip) => validEmail(chip) != null);
+  const [adding, setAdding] = React.useState(startAdding);
+  const { announce, Announcer } = useAnnouncer();
+  const plus = React.useRef<HTMLButtonElement>(null);
+  const toPlus = React.useRef(false);
   React.useEffect(() => {
-    if (!editing || !takesFocus.current) return;
-    takesFocus.current = false;
-    inputRef.current?.focus();
-  }, [editing]);
-  if (!shown)
-    return (
-      <Button
-        variant="ghost"
-        press="none"
-        data-action="edit-field"
-        className={pressable}
-        onClick={() => {
-          takesFocus.current = true;
-          setEditing(true);
-        }}
-      >
-        <span className="sr-only">Edit {label}:</span>
-        <Recipients value={value} names={names} />
-      </Button>
-    );
+    if (!toPlus.current || !plus.current) return;
+    toPlus.current = false;
+    plus.current.focus();
+  });
+  const unfit = (address: string) =>
+    onValueChange !== undefined && !EMAIL.test(address);
+  const problem = value.filter(unfit).map(problemOf).join(" ");
+  const remove = (index: number) => {
+    toPlus.current = !adding;
+    announce(`Removed ${value[index]}`);
+    onValueChange?.(value.filter((_, at) => at !== index));
+  };
   return (
-    <div
-      className="flex min-w-0 items-center gap-1"
-      // Focus stays in the input while its own buttons are pressed.
-      onMouseDown={(event) => {
-        if (!(event.target as Element).closest("input")) event.preventDefault();
-      }}
-      onFocus={() => setEditing(true)}
-      onBlur={(event) => {
-        if (open || refused.current) return;
-        if (event.currentTarget.contains(event.relatedTarget as Node | null))
-          return;
-        setEditing(false);
-      }}
-    >
-      <ChipInput
-        aria-label={label}
-        value={value}
-        onValueChange={onValueChange}
-        onPendingChange={(pending) => {
-          refused.current = Boolean(pending?.refused);
-        }}
-        validate={validEmail}
-        placeholder={placeholder}
-        inputRef={inputRef}
-        className={cn("min-w-0 flex-1", inlineChips)}
-      />
-      {editing ? end : null}
-      {people ? (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Add people to ${label}`}
-                data-slot="draft-block-add-people"
-                className="text-muted-foreground"
-              />
-            }
+    <div role="group" aria-label={label} className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {value.map((address, index) => {
+          const name = names?.[address];
+          const wrong = unfit(address);
+          return (
+            <Chip
+              key={`${address}-${index}`}
+              variant="value"
+              data-slot="draft-block-recipient"
+              data-invalid={wrong ? "" : undefined}
+              onRemove={onValueChange ? () => remove(index) : undefined}
+              removeLabel={`Remove ${address}`}
+              className="rounded-capsule data-invalid:border-destructive"
+            >
+              {name ? <span className="shrink-0">{name}</span> : null}
+              <span
+                className={cn(
+                  "min-w-0 truncate",
+                  name && "text-muted-foreground",
+                )}
+              >
+                {address}
+                {wrong ? (
+                  <span className="sr-only">, not an email address</span>
+                ) : null}
+              </span>
+            </Chip>
+          );
+        })}
+        {!onValueChange ? null : adding ? (
+          <AddAddress
+            label={label}
+            people={people}
+            taken={value}
+            onAdd={(addresses) => {
+              const has = new Set(value.map((one) => one.toLowerCase()));
+              const added = addresses.filter((one) => {
+                const known = has.has(one.toLowerCase());
+                has.add(one.toLowerCase());
+                return !known;
+              });
+              if (!added.length)
+                return announce(`${addresses.join(", ")} is already there`);
+              announce(
+                [
+                  `Added ${added.join(", ")}.`,
+                  ...added.filter(unfit).map(problemOf),
+                ].join(" "),
+              );
+              onValueChange([...value, ...added]);
+            }}
+            onRemoveLast={() => {
+              if (value.length) remove(value.length - 1);
+            }}
+            onClose={(back) => {
+              toPlus.current = back;
+              setAdding(false);
+            }}
+          />
+        ) : (
+          <Button
+            ref={plus}
+            variant="outline"
+            size="icon-sm"
+            shape="pill"
+            data-action="add-address"
+            aria-label={`Add to ${label}`}
+            onClick={() => setAdding(true)}
           >
-            <UserPlus aria-hidden="true" strokeWidth={1.5} />
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-72 p-0">
-            <PeoplePickerContent
-              search={people}
-              onSelect={(person) => {
-                const address = person.email?.trim();
-                if (address && !value.includes(address))
-                  onValueChange([...value, address]);
-                setOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
+            <Plus aria-hidden="true" className="size-3.5 text-foreground" />
+          </Button>
+        )}
+        {end}
+      </div>
+      {problem ? (
+        <p
+          data-slot="draft-block-address-problem"
+          className="pt-1 text-small text-destructive-text"
+        >
+          {problem}
+        </p>
       ) : null}
+      {onValueChange ? <Announcer /> : null}
     </div>
   );
 }
@@ -924,12 +1129,13 @@ function SettledLink({ link }: { link: DraftLink | null | undefined }) {
 /**
  * A draft from an agent: an email, several emails in one card, a Slack message or a calendar
  * invitation, under a title that names the act and over the answers in the open — the yes
- * and the no. A press on a field or on the words edits it where it stands. Or a
+ * and the no. One email's title is its subject, who it goes to are chips, and its last row is More
+ * (`menuItems`, Copy and the no), Save as draft (`onSaveDraft`) and Send. A press on a field or on the words edits it where it stands. Or a
  * text, WhatsApp or Teams message (`kind "message"`) shown as a bubble with its character count,
  * Edit and Open in the person's own app. Gaps are `Placeholder`s anchored in the text
  * (`placeholders`); Send waits while one is empty, and "Fill it" opens the first (`onFill`,
  * `renderPick`). While it sends, Send becomes the bolt and the block is `aria-busy`; then it folds
- * into the server's line with a link at its end. A failure while editing stands in red over
+ * into the server's line with a link at its end; a sent email stays, with both at its foot. A failure while editing stands in red over
  * the buttons, with Copy beside Try again for one email or message;
  * one that may have gone keeps its line and adds a neutral Alert. Offline the buttons are off with
  * "Needs a connection". A reader who can't change it (`editable={false}`, or `read-only`) sees the
@@ -962,6 +1168,7 @@ function DraftBlock(props: DraftBlockProps) {
     setFolding(
       !reduced &&
         SETTLED.has(state) &&
+        !staysOpen(props) &&
         (shownState === "editing" || shownState === "sending")
         ? shownState
         : null,
@@ -1035,6 +1242,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     people: _people,
     names: _names,
     whenNote: _whenNote,
+    onSaveDraft: _onSaveDraft,
+    menuItems: _menuItems,
     ...blockProps
   } = rest as typeof rest & {
     value?: unknown;
@@ -1045,6 +1254,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     people?: unknown;
     names?: unknown;
     whenNote?: unknown;
+    onSaveDraft?: unknown;
+    menuItems?: unknown;
   };
   const id = React.useId();
   // The read body and message are the person's Markdown: shown with their mentions as the reader
@@ -1061,7 +1272,9 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     typeof error === "string" || typeof error === "number"
       ? String(error)
       : Boolean(error);
-  const [pressed, setPressed] = React.useState<"send" | "discard" | null>(null);
+  const [pressed, setPressed] = React.useState<
+    "send" | "draft" | "discard" | null
+  >(null);
   const inFlight = React.useRef<symbol | null>(null);
   const [answer, setAnswer] = React.useState({ state, pending, errorKey });
   if (
@@ -1075,7 +1288,10 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // The answer a press was made under: a second press under the same answer is the same press.
   const pressedUnder = React.useRef<typeof answer | null>(null);
   const press =
-    (which: "send" | "discard", action: () => void | Promise<unknown>) =>
+    (
+      which: "send" | "draft" | "discard",
+      action: () => void | Promise<unknown>,
+    ) =>
     () => {
       if (inFlight.current !== null || pressedUnder.current === answer) return;
       pressedUnder.current = answer;
@@ -1098,7 +1314,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       }
     };
 
-  const readOnly = state === "read-only";
+  const sent = staysOpen(props);
+  const readOnly = state === "read-only" || sent;
   const mayEdit = editable && !readOnly;
   const mayEditField = (field: DraftFieldId) =>
     mayEdit && (editableFields ? editableFields.includes(field) : true);
@@ -1123,7 +1340,12 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
 
   const copyOf = (text: string) =>
     markdownAsShown(
-      bakePlaceholders(text, "body", placeholders ?? []),
+      // A gap still empty is copied as what it asks for.
+      bakePlaceholders(text, "body", placeholders ?? []).replace(
+        new RegExp(ANCHOR, "g"),
+        (_, gap: string) =>
+          `[${placeholders?.find((p) => p.id === gap)?.label ?? "…"}]`,
+      ),
       resolver,
     ).trim();
   const act = actOf(props);
@@ -1133,7 +1355,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // emails, or every email is left out.
   const wrong = (field: DraftFieldId, addresses: readonly string[]) =>
     mayEditField(field) &&
-    addresses.some((one) => !ANCHOR.test(one) && validEmail(one) != null);
+    addresses.some((one) => !ANCHOR.test(one) && !EMAIL.test(one));
   const held =
     left.length > 0 ||
     (props.kind === "email"
@@ -1148,7 +1370,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               (email) => !email.leftOut && ANCHOR.test(email.body),
             )));
 
-  if (SETTLED.has(state) || state === "error") {
+  if ((SETTLED.has(state) && !sent) || state === "error") {
     const failed = state === "error";
     const kept = state === "kept";
     const line = (
@@ -1248,7 +1470,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     renderPick,
   };
 
-  const plainTitle = titleProp ?? (error && !sending ? "Not sent" : act.title);
+  const plainTitle =
+    titleProp ?? (sent ? "Sent" : error && !sending ? "Not sent" : act.title);
   // The title of a Slack draft is where it goes; any other title leaves that to a row.
   const placeInTitle = plainTitle === act.title;
 
@@ -1262,6 +1485,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   const first = left[0];
   const count =
     (actions.includes("send") ? 1 : 0) + (actions.includes("discard") ? 1 : 0);
+  const openHref = webHref(settledLink?.href);
 
   return (
     <section
@@ -1272,36 +1496,67 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       aria-busy={sending || undefined}
       aria-label={plainTitle}
       className={cn(
-        "@container/ask-card min-w-0 rounded-card border border-chat-hairline",
+        "group/draft-block @container/ask-card min-w-0 rounded-card border border-chat-hairline",
         className,
       )}
       {...blockProps}
     >
-      <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-2">
-        <span className="mt-0.5 grid size-5 shrink-0 place-items-center">
-          <ConnectionIcon
-            connectionKey={connectionKey ?? KIND_APP[kind]}
-            size="default"
-          />
-        </span>
-        <h3
-          data-slot="draft-block-title"
-          className={cn(
-            "min-w-0 flex-1 font-semibold pointer-coarse:text-base",
-            chatType,
-          )}
-        >
-          {props.kind === "slack" && placeInTitle ? (
-            <SlackTitle {...props} {...shared} />
-          ) : (
-            plainTitle
-          )}
-        </h3>
-      </div>
+      {props.kind === "email" ? (
+        <>
+          <h3 data-slot="draft-block-title" className="sr-only">
+            {plainTitle}
+          </h3>
+          <div
+            data-slot="draft-block-subject"
+            inert={busy}
+            className={cn(
+              "mx-1.75 mt-1.75 flex min-w-0 items-start gap-2.5 rounded-item border border-transparent px-2 py-1.5 font-semibold focus-within:border-input-focus pointer-coarse:text-base",
+              chatType,
+            )}
+          >
+            <span className="flex h-lh shrink-0 items-center">
+              <ConnectionIcon
+                connectionKey={connectionKey ?? KIND_APP.email}
+                size="default"
+              />
+            </span>
+            <div className="min-w-0 flex-1">
+              <EmailSubject {...props} {...shared} />
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-2">
+          <span className="mt-0.5 grid size-5 shrink-0 place-items-center">
+            <ConnectionIcon
+              connectionKey={connectionKey ?? KIND_APP[kind]}
+              size="default"
+            />
+          </span>
+          <h3
+            data-slot="draft-block-title"
+            className={cn(
+              "min-w-0 flex-1 font-semibold pointer-coarse:text-base",
+              chatType,
+            )}
+          >
+            {props.kind === "slack" && placeInTitle ? (
+              <SlackTitle {...props} {...shared} />
+            ) : (
+              plainTitle
+            )}
+          </h3>
+        </div>
+      )}
       {/* What is on its way can't change under it. */}
       <div data-slot="draft-block-fields" inert={busy} className="min-w-0">
         {props.kind === "email" ? (
-          <EmailFields {...props} {...shared} />
+          <EmailFields
+            {...props}
+            {...shared}
+            settled={sent}
+            clip={openHref !== null}
+          />
         ) : props.kind === "emails" ? (
           <SeveralEmails
             {...props}
@@ -1389,16 +1644,39 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
           <span className="min-w-0 wrap-anywhere">{error}</span>
         </div>
       ) : null}
-      {readOnly ? (
-        webHref(settledLink?.href) && settledLink ? (
+      {sent ? (
+        <div className={emailFootClass}>
+          <span
+            data-slot="draft-block-settled"
+            className="me-auto flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
+          >
+            <StatusGlyph state="done" size={14} label={null} />
+            <span className="min-w-0 wrap-anywhere">
+              {settledLine ?? SETTLED_DEFAULT.sent}
+            </span>
+          </span>
+          {openHref && settledLink ? (
+            <Button
+              data-slot="draft-block-settled-link"
+              variant="ghost"
+              shape="pill"
+              className="px-2 pointer-coarse:h-9"
+              render={<a href={openHref} target="_blank" rel="noreferrer" />}
+              nativeButton={false}
+            >
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+              {settledLink.label}
+            </Button>
+          ) : null}
+        </div>
+      ) : readOnly ? (
+        openHref && settledLink ? (
           <div className={cardAnswersClass}>
             <Button
               data-action="open"
               shape="pill"
               className={cardAnswerClass("primary", 1)}
-              render={
-                <a href={settledLink.href} target="_blank" rel="noreferrer" />
-              }
+              render={<a href={openHref} target="_blank" rel="noreferrer" />}
               nativeButton={false}
             >
               {settledLink.label}
@@ -1407,6 +1685,54 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
         ) : (
           <div className="pb-3" />
         )
+      ) : props.kind === "email" ? (
+        <div data-slot="draft-block-actions" className={emailFootClass}>
+          {offlineNote ? <div className="basis-full">{offlineNote}</div> : null}
+          {copy ? (
+            <CopyButton
+              value={copy}
+              showLabel
+              size="default"
+              shape="pill"
+              data-action="copy"
+              className="px-2 pointer-coarse:h-9"
+            />
+          ) : (
+            <MoreMenu
+              busy={busy}
+              copy={copyOf(props.value.body)}
+              menuItems={props.menuItems}
+              discardLabel={
+                actions.includes("discard") ? (discardLabel ?? act.no) : null
+              }
+              discardOff={off}
+              onDiscard={press("discard", onDiscard)}
+            />
+          )}
+          {!copy && props.onSaveDraft && actions.includes("save") ? (
+            <Button
+              data-action="save-draft"
+              shape="pill"
+              variant="secondary"
+              className="px-3.5 pointer-coarse:h-9"
+              disabled={off}
+              loading={pending === "draft" || pressed === "draft"}
+              onClick={press("draft", props.onSaveDraft)}
+            >
+              Save as draft
+            </Button>
+          ) : null}
+          {actions.includes("send") ? (
+            <SendButton
+              label={sendLabel}
+              sendingLabel={sendingLabel}
+              disabled={off || held}
+              sending={sending}
+              className="px-3.5 pointer-coarse:h-9"
+              onClick={press("send", onSend)}
+            />
+          ) : null}
+        </div>
       ) : (
         <div data-slot="draft-block-actions" className={cardAnswersClass}>
           {offlineNote}
@@ -1449,6 +1775,79 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
         </div>
       )}
     </section>
+  );
+}
+
+/** An email's last row: More at its left edge, the yes at its right. */
+const emailFootClass =
+  "flex min-w-0 flex-wrap items-center justify-end gap-2 px-4 pt-2 pb-3.5";
+
+/** An email's More: the host's items ("Open in Gmail"), Copy, then the no. */
+function MoreMenu({
+  busy,
+  copy,
+  menuItems,
+  discardLabel,
+  discardOff,
+  onDiscard,
+}: {
+  busy: boolean;
+  copy: string;
+  menuItems?: React.ReactNode;
+  /** `null` where there is no such answer. */
+  discardLabel: string | null;
+  discardOff: boolean;
+  onDiscard: () => void;
+}) {
+  const { announce, Announcer } = useAnnouncer();
+  if (menuItems == null && !copy && discardLabel === null) return null;
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              data-action="more"
+              shape="pill"
+              variant="secondary"
+              disabled={busy}
+              className="me-auto px-3.5 pointer-coarse:h-9"
+            />
+          }
+        >
+          More
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          {menuItems}
+          {copy ? (
+            <DropdownMenuItem
+              data-action="copy"
+              onClick={() => {
+                // A refused write (no permission) stays quiet, as `CopyButton`'s does.
+                navigator.clipboard.writeText(copy).then(
+                  () => announce("Copied"),
+                  () => undefined,
+                );
+              }}
+            >
+              <Copy aria-hidden="true" />
+              Copy
+            </DropdownMenuItem>
+          ) : null}
+          {discardLabel !== null ? (
+            <DropdownMenuItem
+              data-action="discard"
+              disabled={discardOff}
+              onClick={onDiscard}
+            >
+              <X aria-hidden="true" />
+              {discardLabel}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Announcer />
+    </>
   );
 }
 
@@ -1775,11 +2174,13 @@ function AnchoredWords({
     onOpen();
     if (refocus && host)
       requestAnimationFrame(() =>
-        host
-          .querySelector<HTMLElement>(
+        // A row of chips by its plus, not by the first one's ✕.
+        (
+          host.querySelector<HTMLElement>('[data-action="add-address"]') ??
+          host.querySelector<HTMLElement>(
             'input, textarea, button, [contenteditable="true"], [tabindex="0"]',
           )
-          ?.focus(),
+        )?.focus(),
       );
   };
   return (
@@ -1938,7 +2339,6 @@ function PlainField({
   mayEdit,
   placeholder,
   strong = false,
-  focus = false,
 }: {
   label: string;
   value: string;
@@ -1946,7 +2346,6 @@ function PlainField({
   mayEdit: boolean;
   placeholder: string;
   strong?: boolean;
-  focus?: boolean;
 }) {
   const weight = strong ? "font-medium" : undefined;
   if (!mayEdit)
@@ -1961,7 +2360,6 @@ function PlainField({
       submitOnEnter
       rows={1}
       aria-label={label}
-      autoFocus={focus}
       placeholder={placeholder}
       value={value}
       // One line, whatever is pasted: a subject is a mail header.
@@ -2068,21 +2466,107 @@ function SlackTitle(
   );
 }
 
+/** What stands beside the app's logo on an email: its subject, typed there. */
+function EmailSubject({
+  value,
+  onChange,
+  ...shared
+}: Extract<DraftBlockProps, { kind: "email" }> & FieldShared) {
+  const set = (subject: string) => onChange({ ...value, subject });
+  return (
+    <TextField
+      text={value.subject}
+      onText={set}
+      field="subject"
+      label="Subject"
+      shared={shared}
+      read={(text) => (
+        <span className="wrap-break-word">{text || "No subject"}</span>
+      )}
+      editor={(focus) => (
+        <Textarea
+          variant="ghost"
+          submitOnEnter
+          rows={1}
+          aria-label="Subject"
+          autoFocus={focus}
+          placeholder="No subject"
+          value={value.subject}
+          // One line, whatever is pasted: a subject is a mail header.
+          onChange={(event) =>
+            set(event.currentTarget.value.replace(/\s*\n\s*/g, " "))
+          }
+          className={cn(
+            "block w-full font-semibold pointer-coarse:text-base",
+            chatType,
+          )}
+        />
+      )}
+    />
+  );
+}
+
+const COPIES = [
+  ["cc", "Cc"],
+  ["bcc", "Bcc"],
+] as const;
+
 function EmailFields({
   value,
   onChange,
   accounts,
   people,
   names,
+  settled = false,
+  clip = false,
   ...shared
-}: Extract<DraftBlockProps, { kind: "email" }> & FieldShared) {
+}: Extract<DraftBlockProps, { kind: "email" }> &
+  FieldShared & {
+    /** It went: nothing here changes any more. */
+    settled?: boolean;
+    /** The words fade out after a few lines. */
+    clip?: boolean;
+  }) {
   const { mayEditField } = shared;
   const set = (patch: Partial<EmailDraft>) => onChange({ ...value, ...patch });
-  // Asked for with "Cc, Bcc": the rows show while still empty.
-  const [copies, setCopies] = React.useState(false);
+  // Asked for with "+ Cc" or "+ Bcc": the row shows while still empty.
+  const [asked, setAsked] = React.useState<readonly string[]>([]);
+  const shows = (field: "cc" | "bcc") =>
+    value[field].length > 0 || (asked.includes(field) && mayEditField(field));
+  const missing = COPIES.filter(
+    ([field]) => mayEditField(field) && !shows(field),
+  );
+  const toShows = value.to.length > 0 || mayEditField("to");
+  const host = shows("cc") ? "cc" : toShows ? "to" : null;
+  const addCopies = missing.length ? (
+    <span
+      className={cn(
+        "flex gap-1.5 @max-sm/ask-card:basis-full",
+        host && "@sm/ask-card:ms-auto",
+      )}
+    >
+      {missing.map(([field, label]) => (
+        <Button
+          key={field}
+          variant="outline"
+          size="sm"
+          shape="pill"
+          data-action={`add-${field}`}
+          aria-label={`Add ${label}`}
+          onClick={() => setAsked((was) => [...was, field])}
+          className={cn(chipButton, "text-muted-foreground")}
+        >
+          <Plus aria-hidden="true" className="size-3" />
+          {label}
+        </Button>
+      ))}
+    </span>
+  ) : null;
   const addressRow = (field: "to" | "cc" | "bcc", label: string) => {
     const list = value[field];
     const may = mayEditField(field);
+    const end = host === field ? addCopies : null;
+    // The same `Field` in both, so the focus the words had can go to what takes their place.
     if (list.some((address) => ANCHOR.test(address)))
       return (
         <Field label={label}>
@@ -2100,43 +2584,29 @@ function EmailFields({
               })
             }
           />
+          {end ? <div className="pt-1.5">{end}</div> : null}
         </Field>
       );
-    if (!list.length && (!may || (field !== "to" && !copies))) return null;
+    if (field === "to" ? !toShows : !shows(field)) return null;
     return (
-      <Field label={label}>
-        {may ? (
-          <AddressField
-            label={label}
-            value={list}
-            onValueChange={(next) => {
-              // The row stays while it is being changed, its last address taken out included.
-              if (field !== "to") setCopies(true);
-              set({ [field]: next });
-            }}
-            people={people}
-            names={names}
-            placeholder={field === "to" ? "Add people or addresses" : undefined}
-            startOpen={field === "cc" && !list.length}
-            end={
-              field === "to" &&
-              !copies &&
-              !(value.cc.length && value.bcc.length) &&
-              (mayEditField("cc") || mayEditField("bcc")) ? (
-                <Button
-                  variant="inline"
-                  data-action="copies"
-                  onClick={() => setCopies(true)}
-                  className={cn("shrink-0 font-normal", smallType)}
-                >
-                  Cc, Bcc
-                </Button>
-              ) : null
-            }
-          />
-        ) : (
-          <Recipients value={list} names={names} />
-        )}
+      <Field label={label} chips>
+        <AddressChips
+          label={label}
+          value={list}
+          onValueChange={
+            may
+              ? (next) => {
+                  // The row stays while it is being changed, its last address taken out included.
+                  setAsked((was) => [...was, field]);
+                  set({ [field]: next });
+                }
+              : undefined
+          }
+          people={people}
+          names={names}
+          startAdding={field !== "to" && !list.length}
+          end={end}
+        />
       </Field>
     );
   };
@@ -2144,10 +2614,11 @@ function EmailFields({
   const fromLabel = accountLabel(accounts, from);
   return (
     <>
-      <div className="px-4 pb-2">
+      <div className="px-4 pb-1.5">
         {addressRow("to", "To")}
         {addressRow("cc", "Cc")}
         {addressRow("bcc", "Bcc")}
+        {host ? null : addCopies ? <Field label="">{addCopies}</Field> : null}
         {from && ANCHOR.test(from) ? (
           <Field label="From">
             <AnchoredWords
@@ -2165,7 +2636,7 @@ function EmailFields({
           </Field>
         ) : mayEditField("from") &&
           accounts?.some((account) => account.value !== from) ? (
-          <Field label="From">
+          <Field label="From" chips>
             <Select
               items={accounts as DraftOption[]}
               value={from}
@@ -2175,7 +2646,7 @@ function EmailFields({
                 aria-label="From"
                 variant="ghost"
                 size="sm"
-                className="-mx-1.5 h-6 w-auto max-w-[calc(100%+0.75rem)] min-w-0 px-1.5"
+                className="flex h-7 w-auto max-w-full min-w-0 gap-1.5 rounded-capsule bg-foreground/5 px-2.5 text-small hover:bg-foreground/8 [&_svg]:size-3"
               >
                 <SelectValue placeholder="Choose an account" />
               </SelectTrigger>
@@ -2189,57 +2660,75 @@ function EmailFields({
             </Select>
           </Field>
         ) : fromLabel ? (
-          <Field label="From">
-            <span className="block truncate">{fromLabel}</span>
+          <Field label="From" chips>
+            <Chip variant="value" className="rounded-capsule">
+              <span className="min-w-0 truncate">{fromLabel}</span>
+            </Chip>
           </Field>
         ) : null}
-        <Field label="Subject">
+      </div>
+      <Rule />
+      {settled ? (
+        <Words>
+          <Fade on={clip}>
+            <ReadWords
+              text={shared.shown(
+                bakePlaceholders(value.body, "body", shared.placeholders),
+              )}
+            />
+          </Fade>
+        </Words>
+      ) : (
+        <Words>
           <TextField
-            text={value.subject}
-            onText={(subject) => set({ subject })}
-            field="subject"
-            label="Subject"
+            text={value.body}
+            onText={(body) => set({ body })}
+            field="body"
+            label="Body"
             shared={shared}
-            read={(text) => (
-              <span className="font-medium wrap-break-word">
-                {text || "No subject"}
-              </span>
-            )}
+            read={(text) => <ReadWords text={text} />}
             editor={(focus) => (
-              <PlainField
-                mayEdit
-                strong
-                label="Subject"
-                placeholder="No subject"
-                value={value.subject}
-                onValueChange={(subject) => set({ subject })}
+              <BodyEditor
+                label="Body"
+                value={value.body}
+                onValueChange={(body) => set({ body })}
                 focus={focus}
+                minHeight={44}
               />
             )}
           />
-        </Field>
-      </div>
-      <Rule />
-      <Words>
-        <TextField
-          text={value.body}
-          onText={(body) => set({ body })}
-          field="body"
-          label="Body"
-          shared={shared}
-          read={(text) => <ReadWords text={text} />}
-          editor={(focus) => (
-            <BodyEditor
-              label="Body"
-              value={value.body}
-              onValueChange={(body) => set({ body })}
-              focus={focus}
-              minHeight={44}
-            />
-          )}
-        />
-      </Words>
+        </Words>
+      )}
     </>
+  );
+}
+
+/** A sent email's words in a wide card: past three lines they fade out, since its link opens it whole. */
+function Fade({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [over, setOver] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = box.current;
+    if (!node || !on) return;
+    const measure = () => setOver(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [on]);
+  return (
+    <div
+      ref={box}
+      data-slot="draft-block-fade"
+      data-clipped={on && over ? "" : undefined}
+      className={cn(
+        "min-w-0",
+        on && "overflow-hidden @sm/ask-card:max-h-18",
+        on && over && "mask-b-from-40% mask-b-to-100%",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -2550,19 +3039,14 @@ function EventFields({
           ) : null}
         </Field>
         {mayEdit || value.guests.length ? (
-          <Field label="Guests">
-            {mayEdit ? (
-              <AddressField
-                label="Guests"
-                value={value.guests}
-                onValueChange={(guests) => set({ guests })}
-                people={people}
-                names={names}
-                placeholder="Add people or addresses"
-              />
-            ) : (
-              <Recipients value={value.guests} names={names} />
-            )}
+          <Field label="Guests" chips>
+            <AddressChips
+              label="Guests"
+              value={value.guests}
+              onValueChange={mayEdit ? (guests) => set({ guests }) : undefined}
+              people={people}
+              names={names}
+            />
           </Field>
         ) : null}
         {mayEdit || value.location ? (

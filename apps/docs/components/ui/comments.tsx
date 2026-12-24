@@ -1,4 +1,4 @@
-// @vegastack comments@0.200.0 sha256-/N6+IqIz9ubXm7l+oiZFBVbmh/kt+VCF84XKlxwOV34=
+// @vegastack comments@0.200.0 sha256-ZBsiEx1apw+XlMbk55CrDUhAdbfVTp1S7IhnkT1GEd8=
 
 "use client";
 
@@ -25,7 +25,20 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { composerSurfaceVariants } from "@/lib/composer-surface";
+import {
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerActionsStart,
+  ComposerAddButton,
+  ComposerAttachments,
+  ComposerCancel,
+  ComposerFileRow,
+  ComposerInput,
+  ComposerSubmit,
+  type ComposerAttachment,
+  type ComposerHandle,
+} from "@/components/ui/composer";
 import { Input } from "@/components/ui/input";
 import { ItemTrailing } from "@/components/ui/item";
 import {
@@ -99,9 +112,8 @@ const AgentFace = React.lazy(() =>
  * flat reply row at the foot with the viewer's avatar. `CommentItem` is one comment: avatar, name,
  * relative time, "(edited)", hover actions (add reaction, a ⋯ menu with Reply / Copy link / Copy
  * text / Edit / Delete), in-place editing with ✕ / ✓ in the header, files and reaction pills under
- * the body. `CommentComposer` is a bordered card: the text on top and a toolbar row (attach, a
- * ↑ send icon button) under it; Cmd/Ctrl+Enter sends and files drop onto it. `CommentList` is the
- * section: "Comments N", an Oldest / Newest first toggle, day dividers, older pages on scroll, and the
+ * the body. `CommentComposer` is the `Composer` without a model; Cmd/Ctrl+Enter sends and files
+ * drop onto it. `CommentList` is the section: "Comments N", an Oldest / Newest first toggle, day dividers, older pages on scroll, and the
  * composer at the end (at the top while newest first). The parts hold only transient UI state —
  * the host owns the data and persists through callbacks; a callback that returns a promise drives
  * the saving/posting state and, on rejection, the error.
@@ -1204,7 +1216,7 @@ export function CommentMedia({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * CommentBox — the editor box the composer, the reply row and in-place edit share
+ * CommentBox — the editor box the reply row and in-place edit share
  * ----------------------------------------------------------------------------------------------*/
 
 /** Focus the editable surface inside `root`, retrying for a few frames while the editor mounts. */
@@ -1227,14 +1239,11 @@ const carriesFiles = (event: React.DragEvent) =>
 
 interface CommentBoxProps {
   /**
-   * `card` — a record's new comment: a bordered card, the text on top (two lines at rest) and a
-   * toolbar row under it with attach and Send at its end. `inline` — a thread's reply row: no
-   * border or fill, one line, attach and Send at the line's end. `edit` — in-place editing: an
-   * `Input`-like box with no controls (the comment's header holds ✕ and ✓).
+   * `inline` — a thread's reply row: no border or fill, one line, attach and Send at the line's
+   * end. `edit` — in-place editing: an `Input`-like box with no controls (the comment's header
+   * holds ✕ and ✓).
    */
-  layout: "card" | "inline" | "edit";
-  /** `card` only: `sm` pads the card 12/8 instead of 16/12 — a comment margin's or popover's. */
-  size?: "default" | "sm";
+  layout: "inline" | "edit";
   defaultValue?: string;
   placeholder?: string;
   label: string;
@@ -1271,21 +1280,44 @@ interface CommentBoxProps {
   onUploadError?: TextEditProps["onUploadError"];
   /** Files picked with the attach button, pasted or dropped go here instead of into the text. */
   onAttachFiles?: (files: File[]) => void;
-  /** Inside the box under the text: the draft's attached files (cards with their upload progress). */
+  /** Inside the box under the text: the draft's attached files (`ComposerFileRow`). */
   files?: React.ReactNode;
   /** How many uploads into the text are still pending (`TextEdit`'s `onPendingUploadsChange`). */
   onPendingUploadsChange?: (count: number) => void;
-  /** Files were picked with the attach button (even while the editor is still loading). */
-  onPick?: () => void;
   /** The editor's handle — the host checks `pendingUploads()` before it sends. */
   handleRef?: React.RefObject<TextEditHandle | null>;
-  /** Plain text only (a guest): no slash commands, mentions or uploads. */
-  plain?: boolean;
+}
+
+/** The one hidden file field behind an attach button: a picker of our own, clicked in the gesture. */
+function FilePicker({
+  ref,
+  imagesOnly,
+  onPick,
+}: {
+  ref: React.Ref<HTMLInputElement>;
+  imagesOnly: boolean;
+  onPick: (files: File[]) => void;
+}) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      multiple
+      hidden
+      tabIndex={-1}
+      aria-hidden
+      accept={imagesOnly ? "image/*" : undefined}
+      onChange={(event) => {
+        const picked = Array.from(event.currentTarget.files ?? []);
+        event.currentTarget.value = "";
+        if (picked.length) onPick(picked);
+      }}
+    />
+  );
 }
 
 function CommentBox({
   layout,
-  size = "default",
   defaultValue,
   placeholder,
   label,
@@ -1312,9 +1344,7 @@ function CommentBox({
   onAttachFiles,
   files,
   onPendingUploadsChange,
-  onPick,
   handleRef,
-  plain = false,
 }: CommentBoxProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const ownHandle = React.useRef<TextEditHandle>(null);
@@ -1389,22 +1419,13 @@ function CommentBox({
               </TooltipTrigger>
               <TooltipContent>Attach files</TooltipContent>
             </Tooltip>
-            <input
+            <FilePicker
               ref={fileInput}
-              type="file"
-              multiple
-              hidden
-              tabIndex={-1}
-              aria-hidden
               // The editor's rules: images only unless any file may upload.
-              accept={onFileUpload || onAttachFiles ? undefined : "image/*"}
-              onChange={(event) => {
-                const picked = Array.from(event.currentTarget.files ?? []);
-                event.currentTarget.value = "";
-                if (!picked.length) return;
+              imagesOnly={!onFileUpload && !onAttachFiles}
+              onPick={(picked) => {
                 if (onAttachFiles) onAttachFiles(picked);
                 else handle.current?.uploadFiles(picked);
-                onPick?.();
               }}
             />
           </>
@@ -1416,7 +1437,7 @@ function CommentBox({
   const shared = {
     handleRef: handle,
     format: "markdown" as const,
-    slashCommands: plain ? [] : TEXT_EDIT_COMPACT_SLASH_COMMANDS,
+    slashCommands: TEXT_EDIT_COMPACT_SLASH_COMMANDS,
     slashHint: false,
     defaultValue,
     placeholder,
@@ -1509,50 +1530,21 @@ function CommentBox({
           : undefined
       }
     >
-      {layout === "card" ? (
-        // The text on top, then the draft's files, then the toolbar row (attach, Send).
-        <TextEdit
-          {...shared}
-          variant="boxed"
-          className={cn(
-            size === "sm" ? "px-3 pt-2 pb-1.5" : "px-4 pt-3 pb-2",
-            // The one composer surface (`Composer`'s): `surface` at rest, `raised` with the
-            // grain and the presence glow while focused.
-            composerSurfaceVariants(),
-          )}
-          // Two 20px lines at rest; about twelve before it scrolls inside.
-          minHeight="2.5rem"
-          maxHeight="15rem"
-        >
-          {files ? (
-            <div data-slot="comment-box-files" className="pt-1.5">
-              {files}
-            </div>
-          ) : null}
-          <div
-            data-slot="comment-box-toolbar"
-            className="flex items-center justify-end pt-1.5"
-          >
-            {controls}
-          </div>
-        </TextEdit>
-      ) : (
-        <TextEdit
-          {...shared}
-          variant="composer"
-          className={cn(
-            // The reply row: no border or fill of its own — the thread card draws the surface.
-            layout === "inline" &&
-              "min-h-6 rounded-none border-0 bg-transparent p-0 ps-0 dark:bg-transparent",
-            // In-place editing: the Input box on the page's own surface, over the card's fill.
-            layout === "edit" && "bg-background dark:bg-input/30",
-          )}
-          footer={
-            files ? <div data-slot="comment-box-files">{files}</div> : undefined
-          }
-          actions={controls}
-        />
-      )}
+      <TextEdit
+        {...shared}
+        variant="composer"
+        className={cn(
+          // The reply row: no border or fill of its own — the thread card draws the surface.
+          layout === "inline" &&
+            "min-h-6 rounded-none border-0 bg-transparent p-0 ps-0 dark:bg-transparent",
+          // In-place editing: the Input box on the page's own surface, over the card's fill.
+          layout === "edit" && "bg-background dark:bg-input/30",
+        )}
+        footer={
+          files ? <div data-slot="comment-box-files">{files}</div> : undefined
+        }
+        actions={controls}
+      />
       {maxLength !== undefined ? (
         <FieldCounter
           data-slot="comment-box-counter"
@@ -1625,34 +1617,27 @@ function SendButton({
 
 /** Props for `CommentComposer`. */
 export interface CommentComposerProps {
-  /** Post the Markdown; the editor clears when it resolves and keeps the text when it rejects. */
-  onSubmit: MaybeAsync<[body: string]>;
   /**
-   * The editor's starting text on mount — e.g. a restored draft; Send is enabled while it is
-   * non-empty. After a successful post the box starts empty. @default undefined
+   * Post the Markdown. The box clears at once; a rejection puts the words back and shows its
+   * message.
    */
+  onSubmit: MaybeAsync<[body: string]>;
+  /** The starting text on mount: a restored draft. @default undefined */
   defaultValue?: string;
-  /** Placeholder in the empty editor. @default "Add a comment…" ("Write a reply…" while `replyingTo`) */
+  /** Shown in the empty box. @default "Add a comment…" */
   placeholder?: string;
-  /** Accessible name of the round send button. @default "Send comment" ("Send reply" while `replyingTo`) */
+  /** The round send button's name, or the words on the button with `submitVariant="text"`. @default "Send comment" */
   submitLabel?: string;
   /**
-   * Extra controls on the toolbar row, before the attach and send buttons. The attach (paperclip)
-   * button itself shows whenever `onImageUpload`, `onFileUpload` or `onAttachFiles` is set.
-   * @default undefined
+   * How the draft is sent: `icon` — the round ↑; `text` — a button that says `submitLabel`, for a
+   * post people are told about, where the words matter. @default "icon"
    */
+  submitVariant?: "icon" | "text";
+  /** Extra controls in the open row, after +. @default undefined */
   attachments?: React.ReactNode;
-  /**
-   * The comment being replied to: a "Replying to `name` ×" line shows over the box and the
-   * placeholder becomes "Write a reply…". × or Escape calls `onCancelReply`; the text stays.
-   * @default undefined
-   */
-  replyingTo?: { name: string } | null;
-  /** Called from the "Replying to" line's × and from Escape while replying. @default undefined */
-  onCancelReply?: () => void;
-  /** Focus the editor when the composer mounts. @default false */
+  /** Focus the box when it mounts. @default false */
   autoFocus?: boolean;
-  /** Mark the composer busy (controlled; otherwise it follows `onSubmit`'s promise). @default undefined */
+  /** The comment is on its way (controlled; otherwise it follows `onSubmit`'s promise). @default undefined */
   posting?: boolean;
   /** An error under the box (controlled; otherwise a rejected `onSubmit`'s message). @default undefined */
   error?: string | null;
@@ -1673,66 +1658,41 @@ export interface CommentComposerProps {
   disabled?: boolean;
   /** Called on every change, e.g. to guard unsaved text. @default undefined */
   onValueChange?: (value: string) => void;
-  /** `@` mentions in the editor (see `TextEdit`'s `mentions`). @default undefined */
+  /** `@` mentions (see `ComposerInput`'s `mentions`). @default undefined */
   mentions?: TextEditProps["mentions"];
   /** Where a mention chip links (see `TextEdit`'s `mentionHref`). @default undefined */
   mentionHref?: TextEditProps["mentionHref"];
-  /** Upload a pasted or dropped image (see `TextEdit`'s `onImageUpload`). @default undefined */
+  /** A person mention's avatar URL (see `TextEdit`'s `mentionImage`). @default undefined */
+  mentionImage?: TextEditProps["mentionImage"];
+  /** Upload a pasted or dropped image into the text (see `TextEdit`'s `onImageUpload`). @default undefined */
   onImageUpload?: TextEditProps["onImageUpload"];
   /** Upload any other file, inserted as a link (see `TextEdit`'s `onFileUpload`). @default undefined */
   onFileUpload?: TextEditProps["onFileUpload"];
-  /** Called when an upload rejects. @default undefined */
+  /** Called when an upload into the text rejects. @default undefined */
   onUploadError?: TextEditProps["onUploadError"];
-  /** A person mention's avatar URL (see `TextEdit`'s `mentionImage`). @default undefined */
-  mentionImage?: TextEditProps["mentionImage"];
   /**
-   * Files picked with the attach button, pasted or dropped onto the box go here instead of into
-   * the text — for a comment whose files show as cards under its body. Shows the attach button on
-   * its own, and "Drop files to attach" while files are dragged over the box. @default undefined
+   * Files picked with +, pasted or dropped go here instead of into the text: show them as `files`.
+   * @default undefined
    */
   onAttachFiles?: (files: File[]) => void;
-  /** Inside the box under the text: the draft's attached files, e.g. cards with their upload progress. @default undefined */
-  files?: React.ReactNode;
-  /** The draft carries files (`files`): Send is enabled and posts with no text. @default false */
-  hasFiles?: boolean;
-  /**
-   * At rest, one quiet line ("Add a comment…") instead of the card: a click, a tap or Enter opens
-   * the card with the caret in it, and it folds back to the line once it is empty and left — a
-   * press elsewhere, focus moving on, Escape, or a comment sent. For a page's own comments under
-   * its text, where an open card would weigh more than the text. The line is the same card, one
-   * line tall, so a page's comments and a task's read as one composer — use it on every record's
-   * comments (a page's, a task's, a company's); leave it off where the composer is the point (a
-   * new thread in a comment margin). `autoFocus` or a restored draft starts it open. @default false
-   */
-  compact?: boolean;
-  /**
-   * Who is writing: their face leads the resting line of a `compact` composer. The open card has no
-   * face. @default undefined
-   */
-  viewer?: Pick<Person, "name" | "email" | "image" | "hue">;
-  /**
-   * The card's padding: `default` (16/12) under a record, `sm` (12/8) beside a document — a new
-   * thread in a comment margin or popover, where the composer IS the card (put nothing around
-   * it: the box draws the one border). @default "default"
-   */
+  /** The comment's files, drawn as `ComposerAttachments` draws them; they post with no text. @default undefined */
+  files?: readonly ComposerAttachment[];
+  /** ✕ on a file. @default undefined */
+  onRemoveFile?: (id: string) => void;
+  /** Try again on a file that didn't upload. @default undefined */
+  onRetryFile?: (id: string) => void;
+  /** `sm` beside a page's text: smaller controls and a tighter card. @default "default" */
   size?: "default" | "sm";
   /**
-   * A row over the box, inside the open composer: what goes with the text (an update's health,
-   * `HealthPicker`). With `compact` it shows once the line opens, and using it keeps the composer
-   * open. @default undefined
+   * A row at the top of the open card: what goes with the text (an update's health, `HealthPicker`).
+   * @default undefined
    */
   lead?: React.ReactNode;
-  /**
-   * How the draft is sent: `icon` — the round ↑; `text` — a button that says `submitLabel`, with a
-   * Cancel beside it while `compact` (Cancel throws the draft away and folds the composer). For a
-   * post people are told about, where the words matter. @default "icon"
-   */
-  submitVariant?: "icon" | "text";
-  /** Called when Cancel throws the draft away — reset what `lead` holds. @default undefined */
+  /** Shows Cancel before Send: it clears the draft, then calls this. @default undefined */
   onCancel?: () => void;
   /**
-   * A quiet line under the box (12px, muted) — what the draft will do, say "@Asha can't see this
-   * page yet". Not an error (that is `error`). @default undefined
+   * A quiet line under the box — what the draft will do, say "@Asha can't see this page yet". Not
+   * an error (that is `error`). @default undefined
    */
   hint?: React.ReactNode;
   /**
@@ -1751,7 +1711,7 @@ export interface CommentGuest {
   /** The name the visitor gave; `null` until they give one. */
   name: string | null;
   /**
-   * An inline "Your name" field over the box while `name` is empty, called with the trimmed name
+   * An inline "Your name" field at the top of the open box while `name` is empty, called with the trimmed name
    * when the visitor leaves the field or sends — never per keystroke, so a host that stores it in
    * `name` doesn't remove the field mid-word. Send stays off until it holds a name.
    * @default undefined
@@ -1771,11 +1731,13 @@ function plainText(markdown: string): string {
   return markdown.replace(/\\([\\`*_{}\[\]()#+\-.!>|~<])/g, "$1");
 }
 
+/** A file still uploads: Send waits, as in the chat. One that failed doesn't hold it. */
+const filesOnTheWay = (files: readonly ComposerAttachment[] | undefined) =>
+  !!files?.some((file) => file.progress !== undefined && !file.error);
+
 /**
- * `CommentComposer` — a bordered card holding a Markdown editor that grows with its text (two
- * lines at rest, about twelve before it scrolls inside), the draft's files under it, and a toolbar
- * row with the attach button and an ↑ send icon button at its end, disabled while the box is
- * empty; Cmd/Ctrl+Enter sends too. Files dragged over it show "Drop files to attach".
+ * `CommentComposer` — the `Composer` for a comment: the same box without a model, one line at rest.
+ * + attaches files, Enter breaks the line, ⌘/Ctrl+Enter or ↑ sends.
  *
  * @example
  * <CommentComposer onSubmit={(body) => postComment(taskId, body)} />
@@ -1783,13 +1745,12 @@ function plainText(markdown: string): string {
 export function CommentComposer({
   onSubmit,
   defaultValue,
-  placeholder,
-  submitLabel,
+  placeholder = "Add a comment…",
+  submitLabel = "Send comment",
+  submitVariant = "icon",
   attachments,
-  replyingTo,
-  onCancelReply,
   autoFocus = false,
-  posting: postingProp,
+  posting,
   error: errorProp,
   maxLength,
   maxLengthMessage,
@@ -1797,37 +1758,25 @@ export function CommentComposer({
   onValueChange,
   mentions,
   mentionHref,
+  mentionImage,
   onImageUpload,
   onFileUpload,
   onUploadError,
-  mentionImage,
   onAttachFiles,
   files,
-  hasFiles = false,
-  compact = false,
-  viewer,
+  onRemoveFile,
+  onRetryFile,
   size = "default",
   lead,
-  submitVariant = "icon",
   onCancel,
   hint,
   guest,
   className,
 }: CommentComposerProps) {
-  const [generation, setGeneration] = React.useState(0);
-  const [pending, setPending] = React.useState(false);
+  const handle = React.useRef<ComposerHandle>(null);
+  const fileInput = React.useRef<HTMLInputElement>(null);
   const [errorState, setErrorState] = React.useState<string | null>(null);
   const [body, setBody] = React.useState(defaultValue ?? "");
-  const posting = postingProp ?? pending;
-  const overLimit = overLimitMessage(body, maxLength, maxLengthMessage);
-  const errorId = React.useId();
-  const hintId = React.useId();
-  // An empty controlled error is no error: the limit's message still shows.
-  const error = (errorProp !== undefined ? errorProp : errorState) || overLimit;
-  // `compact`: the card opens on demand, and a draft (a restored one too) keeps it open.
-  const [opened, setOpened] = React.useState(
-    () => autoFocus || !!defaultValue?.trim(),
-  );
   // Guest mode: an inline name field until the visitor gives one.
   const askName = !!guest && !guest.name?.trim() && !!guest.onNameChange;
   const [guestName, setGuestName] = React.useState("");
@@ -1836,324 +1785,152 @@ export function CommentComposer({
     const next = guestName.trim();
     if (askName && next) guest?.onNameChange?.(next);
   };
-  // One send at a time, from the first press: the host's name question and the post both await.
-  const submitting = React.useRef(false);
-  // Opened by the reader (not by a restored draft): the caret goes into the card.
-  const [openedHere, setOpenedHere] = React.useState(false);
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  const lineRef = React.useRef<HTMLButtonElement>(null);
-  const refocusLine = React.useRef(false);
-  // A reply is never folded (`compact` rests a new comment only), nor a draft with text or files.
-  const folding = compact && !replyingTo;
-  const folded = folding && !opened && !hasFiles && !body.trim();
-  // Uploads into the text are decorations until they land: the body reads empty meanwhile, and
-  // nothing sends until they have (a send would post the text without them and cancel them).
-  const [uploading, setUploading] = React.useState(0);
-  const box = React.useRef<TextEditHandle>(null);
-  // Files picked into the text: the card stays until Escape or Send, whatever became of them
-  // (a file the editor skips is never counted as pending).
-  const [picked, setPicked] = React.useState(false);
-  const empty =
-    !body.trim() && !hasFiles && !posting && !error && uploading === 0;
-  const idle = empty && !picked;
-  const fold = React.useCallback((focusLine: boolean) => {
-    refocusLine.current = focusLine;
-    setOpened(false);
-    setOpenedHere(false);
-    setPicked(false);
-    // The card opens empty next time, never on a draft that was cleared.
-    setGeneration((g) => g + 1);
-  }, []);
-  React.useEffect(() => {
-    if (!folded || !refocusLine.current) return;
-    refocusLine.current = false;
-    lineRef.current?.focus();
-  }, [folded]);
-  // A press anywhere else folds an empty card (a file picker's dialog is no press, so it stays).
-  React.useEffect(() => {
-    if (!folding || folded || !idle) return;
-    const onDown = (event: PointerEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) return;
-      fold(false);
-    };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, [folding, folded, idle, fold]);
+  const canAttach =
+    !guest && !!(onImageUpload || onFileUpload || onAttachFiles);
 
-  // The editor's text as of its last change: a guest's post reads it once the name question
-  // resolves, never the snapshot from the press.
-  const latest = React.useRef(body);
   const submit = async (raw: string) => {
-    const toPost = (text: string) =>
-      guest ? plainText(postable(text)) : postable(text);
-    let value = toPost(raw);
-    if (
-      submitting.current ||
-      nameMissing ||
-      (!value.trim() && !hasFiles) ||
-      posting ||
-      uploading > 0 ||
-      (box.current?.pendingUploads() ?? 0) > 0 ||
-      overLimitMessage(raw, maxLength, maxLengthMessage) !== null
-    )
-      return;
-    submitting.current = true;
     setErrorState(null);
-    // Read-only from the press: nothing typed while the host asks for a name is lost.
-    setPending(true);
+    commitName();
+    if (guest && !guest.name?.trim() && !askName && guest.onRequestName) {
+      if (!(await guest.onRequestName())) return false;
+    }
     try {
-      commitName();
-      if (guest && !guest.name?.trim() && !askName && guest.onRequestName) {
-        if (!(await guest.onRequestName())) return;
-        value = toPost(latest.current);
-        if (!value.trim() && !hasFiles) return;
-      }
-      await onSubmit(value);
-      setGeneration((g) => g + 1);
-      latest.current = "";
-      setBody("");
-      onValueChange?.("");
-      if (compact) fold(true);
+      await onSubmit(guest ? plainText(postable(raw)) : postable(raw));
     } catch (e) {
       setErrorState(errorMessage(e, "Couldn't post the comment."));
-    } finally {
-      submitting.current = false;
-      setPending(false);
+      return false;
     }
   };
-
-  const sendLabel = submitLabel ?? (replyingTo ? "Send reply" : "Send comment");
-  const sendDisabled =
-    disabled ||
-    nameMissing ||
-    uploading > 0 ||
-    overLimit !== null ||
-    (!postable(body).trim() && !hasFiles);
-  const cancel = () => {
-    latest.current = "";
-    setBody("");
+  const cancel = (event: React.MouseEvent) => {
     setErrorState(null);
-    onValueChange?.("");
+    handle.current?.setValue("", { focus: false });
+    // Pressed, nothing in the box keeps the focus and it goes back to one line; from the keyboard
+    // `ComposerCancel` keeps the caret in that line.
+    if (event.detail > 0)
+      (document.activeElement as HTMLElement | null)?.blur();
     onCancel?.();
-    fold(true);
   };
-
-  if (folded)
-    return (
-      <div
-        data-slot="comment-composer"
-        data-folded=""
-        className={cn("flex min-w-0 flex-col", className)}
-      >
-        {/* At rest: the same card, one line tall — never a link row. A click, a tap or Enter
-            opens it with the caret in it. */}
-        <Button
-          ref={lineRef}
-          type="button"
-          variant="ghost"
-          disabled={disabled}
-          data-slot="comment-composer-line"
-          onClick={() => {
-            setOpened(true);
-            setOpenedHere(true);
-          }}
-          className={cn(
-            composerSurfaceVariants(),
-            "h-10 w-full min-w-0 cursor-text justify-start rounded-card text-start text-sm font-normal text-muted-foreground hover:not-focus-visible:bg-none hover:text-muted-foreground",
-            size === "sm" || viewer ? "px-3" : "px-4",
-            viewer && "gap-3",
-          )}
-        >
-          {viewer ? (
-            <span aria-hidden className="flex shrink-0">
-              <PersonAvatar person={viewer} size="sm" />
-            </span>
-          ) : null}
-          <span className="min-w-0 truncate">
-            {placeholder ?? "Add a comment…"}
-          </span>
-        </Button>
-      </div>
-    );
+  const guestLine = guest && (guest.name?.trim() || guest.signInHref);
 
   return (
-    <div
-      ref={rootRef}
-      data-slot="comment-composer"
-      onBlur={
-        folding
-          ? (event) => {
-              const next = event.relatedTarget as Node | null;
-              if (!next || event.currentTarget.contains(next) || !idle) return;
-              fold(false);
-            }
-          : undefined
-      }
-      onKeyDown={
-        folding
-          ? (event) => {
-              // A mention or slash menu's Escape stops at the menu; one that reaches here is the
-              // box's own.
-              if (event.key !== "Escape" || !empty) return;
-              fold(true);
-            }
-          : undefined
-      }
-      className={cn("flex min-w-0 flex-col gap-1.5", className)}
-    >
-      {replyingTo ? (
-        <div
-          data-slot="comment-composer-replying"
-          className="flex min-w-0 items-center gap-1.5 ps-1 text-xs text-muted-foreground"
-        >
-          <Reply aria-hidden className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate">
-            Replying to{" "}
-            <span className="font-medium text-foreground">
-              {replyingTo.name}
-            </span>
-          </span>
-          {onCancelReply ? (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="Cancel reply"
-              className={TOUCH_TARGET}
-              onClick={onCancelReply}
-            >
-              <X aria-hidden />
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-      {askName ? (
-        <Input
-          data-slot="comment-composer-name"
-          aria-label="Your name"
-          placeholder="Your name"
-          autoComplete="name"
-          value={guestName}
-          disabled={disabled || posting}
-          onChange={(event) => setGuestName(event.currentTarget.value)}
-          onBlur={commitName}
-          className="max-w-64"
-        />
-      ) : null}
-      {lead != null ? (
-        <div
-          data-slot="comment-composer-lead"
-          className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5"
-        >
-          {lead}
-        </div>
-      ) : null}
-      <CommentBox
-        key={generation}
-        layout="card"
+    <div data-slot="comment-composer" className={cn("min-w-0", className)}>
+      <Composer
         size={size}
-        plain={!!guest}
-        label={replyingTo ? "Reply" : "Comment"}
-        defaultValue={generation === 0 ? defaultValue : undefined}
-        placeholder={
-          placeholder ?? (replyingTo ? "Leave a reply…" : "Add a comment…")
+        state={posting ? "sending" : "idle"}
+        onSubmit={submit}
+        // A lone "@" is a mention started and left: nothing to post.
+        submitDisabled={
+          nameMissing ||
+          filesOnTheWay(files) ||
+          (!!body.trim() && !postable(body).trim() && !files?.length)
         }
-        onEscape={replyingTo ? onCancelReply : undefined}
-        autoFocus={autoFocus || generation > 0 || openedHere}
+        disabled={disabled}
+        defaultValue={defaultValue}
         onValueChange={(next) => {
-          latest.current = next;
           setBody(next);
           onValueChange?.(next);
         }}
-        onSubmit={(value) => void submit(value)}
-        busy={posting}
-        sending={pending}
-        disabled={disabled}
-        invalid={!!error}
-        describedBy={
-          [error ? errorId : null, hint ? hintId : null]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
+        autoFocus={autoFocus}
+        handleRef={handle}
+        attachments={files}
+        onRemoveAttachment={onRemoveFile}
+        onRetryAttachment={onRetryFile}
+        onFiles={guest ? undefined : onAttachFiles}
+        error={errorProp !== undefined ? errorProp : errorState}
         maxLength={maxLength}
-        value={body}
-        extraActions={attachments}
-        mentions={guest ? undefined : mentions}
-        mentionHref={mentionHref}
-        mentionImage={mentionImage}
-        onImageUpload={guest ? undefined : onImageUpload}
-        onFileUpload={guest ? undefined : onFileUpload}
-        onUploadError={onUploadError}
-        onAttachFiles={guest ? undefined : onAttachFiles}
-        files={files}
-        onPendingUploadsChange={setUploading}
-        onPick={folding ? () => setPicked(true) : undefined}
-        handleRef={box}
-        actions={
-          submitVariant === "text" ? (
+        maxLengthMessage={maxLengthMessage}
+        labels={{
+          message: "Comment",
+          send: submitLabel,
+          drop: "Drop files to attach",
+        }}
+        lead={
+          askName || lead != null ? (
             <>
-              {folding ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={posting}
-                  data-slot="comment-composer-cancel"
-                  onClick={cancel}
-                >
-                  Cancel
-                </Button>
+              {askName ? (
+                <Input
+                  data-slot="comment-composer-name"
+                  aria-label="Your name"
+                  placeholder="Your name"
+                  autoComplete="name"
+                  value={guestName}
+                  disabled={disabled || posting}
+                  onChange={(event) => setGuestName(event.currentTarget.value)}
+                  onBlur={commitName}
+                  className="max-w-64"
+                />
               ) : null}
-              <Button
-                size="sm"
-                loading={posting}
-                disabled={sendDisabled}
-                onClick={() => void submit(body)}
-              >
-                {sendLabel}
-              </Button>
+              {lead}
             </>
-          ) : (
-            <SendButton
-              label={sendLabel}
-              loading={posting}
-              disabled={sendDisabled}
-              onClick={() => void submit(body)}
-            />
-          )
+          ) : undefined
         }
-      />
-      {error ? (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {hint ? (
-        <p
-          id={hintId}
-          data-slot="comment-composer-hint"
-          className="text-xs text-muted-foreground"
-        >
-          {hint}
-        </p>
-      ) : null}
-      {guest && (guest.name?.trim() || guest.signInHref) ? (
-        <p
-          data-slot="comment-composer-guest"
-          className="text-xs text-muted-foreground"
-        >
-          {guest.name?.trim() ? `Commenting as ${guest.name.trim()}. ` : null}
-          {guest.signInHref ? (
+        hint={
+          hint || guestLine ? (
             <>
-              In the workspace?{" "}
-              <a
-                href={guest.signInHref}
-                className="text-primary-text underline-offset-4 hover:underline"
-              >
-                Sign in to comment
-              </a>{" "}
-              as yourself.
+              {hint}
+              {guestLine ? (
+                <span data-slot="comment-composer-guest" className="block">
+                  {guest.name?.trim()
+                    ? `Commenting as ${guest.name.trim()}. `
+                    : null}
+                  {guest.signInHref ? (
+                    <>
+                      In the workspace?{" "}
+                      <a
+                        href={guest.signInHref}
+                        className="text-primary-text underline underline-offset-4"
+                      >
+                        Sign in to comment
+                      </a>{" "}
+                      as yourself.
+                    </>
+                  ) : null}
+                </span>
+              ) : null}
             </>
-          ) : null}
-        </p>
+          ) : undefined
+        }
+      >
+        <ComposerAttachments />
+        <ComposerInput
+          placeholder={placeholder}
+          maxRows={12}
+          submitOnEnter={false}
+          slashCommands={guest ? undefined : TEXT_EDIT_COMPACT_SLASH_COMMANDS}
+          mentions={guest ? undefined : mentions}
+          mentionHref={mentionHref}
+          mentionImage={mentionImage}
+          onImageUpload={guest ? undefined : onImageUpload}
+          onFileUpload={guest ? undefined : onFileUpload}
+          onUploadError={onUploadError}
+        />
+        <ComposerActions>
+          <ComposerActionsStart>
+            {canAttach ? (
+              <ComposerAddButton
+                aria-label="Attach files"
+                onClick={() => fileInput.current?.click()}
+              />
+            ) : null}
+            {attachments}
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            {onCancel ? <ComposerCancel onClick={cancel} /> : null}
+            <ComposerSubmit>
+              {submitVariant === "text" ? submitLabel : undefined}
+            </ComposerSubmit>
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </Composer>
+      {canAttach ? (
+        <FilePicker
+          ref={fileInput}
+          imagesOnly={!onFileUpload && !onAttachFiles}
+          onPick={(picked) => {
+            if (onAttachFiles) onAttachFiles(picked);
+            else handle.current?.uploadFiles(picked);
+          }}
+        />
       ) : null}
     </div>
   );
@@ -2608,7 +2385,8 @@ export interface CommentThreadProps {
   editHint?: CommentItemProps["editHint"];
   /**
    * The reply box's options, passed through to its editor — `mentions`, `mentionHref`,
-   * `mentionImage`, `onImageUpload`, `onFileUpload`, `onUploadError`, `onAttachFiles`, `files`, `placeholder`, `submitLabel`, `disabled`,
+   * `mentionImage`, `onImageUpload`, `onFileUpload`, `onUploadError`, `onAttachFiles`, `files`,
+   * `onRemoveFile`, `onRetryFile`, `placeholder`, `submitLabel`, `disabled`,
    * `attachments`; `defaultValue` (the starting text on mount, e.g. a restored draft —
    * Send is enabled), `onValueChange` (every change, and `""` after a reply
    * posts) and `posting` (busy, OR'd with the reply's own posting state: Send shows loading and
@@ -2626,7 +2404,8 @@ export interface CommentThreadProps {
       | "mentionImage"
       | "onAttachFiles"
       | "files"
-      | "hasFiles"
+      | "onRemoveFile"
+      | "onRetryFile"
       | "placeholder"
       | "submitLabel"
       | "disabled"
@@ -2819,7 +2598,7 @@ export function CommentThread({
   // Any text keeps the row — a lone "@" too: its mention menu is portalled outside the row.
   const idle =
     !draft.trim() &&
-    !composer?.hasFiles &&
+    !composer?.files?.length &&
     !posting &&
     uploading === 0 &&
     !error;
@@ -2893,9 +2672,10 @@ export function CommentThread({
     if (
       !canReply ||
       composer?.disabled ||
-      (!body.trim() && !composer?.hasFiles) ||
+      (!body.trim() && !composer?.files?.length) ||
       posting ||
       uploading > 0 ||
+      filesOnTheWay(composer?.files) ||
       (box.current?.pendingUploads() ?? 0) > 0 ||
       overLimitMessage(raw, composer?.maxLength, composer?.maxLengthMessage) !==
         null
@@ -3332,7 +3112,16 @@ export function CommentThread({
               onFileUpload={composer?.onFileUpload}
               onUploadError={composer?.onUploadError}
               onAttachFiles={composer?.onAttachFiles}
-              files={composer?.files}
+              files={
+                composer?.files?.length ? (
+                  <ComposerFileRow
+                    attachments={composer.files}
+                    onRemove={composer.onRemoveFile}
+                    onRetry={composer.onRetryFile}
+                    disabled={composer.disabled}
+                  />
+                ) : undefined
+              }
               onPendingUploadsChange={setUploading}
               handleRef={box}
               actions={
@@ -3342,8 +3131,9 @@ export function CommentThread({
                   disabled={
                     !!composer?.disabled ||
                     uploading > 0 ||
+                    filesOnTheWay(composer?.files) ||
                     overLimit !== null ||
-                    (!postable(draft).trim() && !composer?.hasFiles)
+                    (!postable(draft).trim() && !composer?.files?.length)
                   }
                   onClick={() => void reply(draft)}
                 />
@@ -3961,7 +3751,7 @@ const entryDate = (entry: CommentStreamEntry) =>
  *   onFilterChange={setFilter}
  *   viewer={me}
  *   onReply={(threadId, body) => reply(threadId, body)}
- *   composer={<CommentComposer compact onSubmit={post} />}
+ *   composer={<CommentComposer onSubmit={post} />}
  * />
  */
 export function CommentStream({

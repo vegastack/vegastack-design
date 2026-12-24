@@ -60,23 +60,19 @@ name** (28px). At the card's foot, over a hairline, sits **the reply row**: the 
 (`viewer`), a one-line "Leave a reply…" box with no border or fill of its own, and attach and an
 ↑ Send icon button at its end. It grows with the text, Esc leaves it, and Cmd/Ctrl+Enter sends.
 
-`CommentComposer` — a record's new comment — is a **bordered card**: the text on top (two lines at
-rest, about twelve before it scrolls inside, "Add a comment…"), the draft's files under it, and a
-toolbar row whose end holds the optional `attachments` slot, a muted paperclip (whenever
-`onImageUpload`, `onFileUpload` or `onAttachFiles` is set) and the ↑ Send icon button (`rounded-icon`) — quiet grey
-while there is nothing to send. Its border darkens subtly while it holds focus. Cmd/Ctrl+Enter
-sends, and Send's tooltip names the shortcut. On a touch screen every icon control gets a 40px
-target. `replyingTo={{ name }}` shows "Replying to name ×" above the box and the "Leave a reply…"
-placeholder; × or Esc calls `onCancelReply` and keeps the text. The `files` slot is a draft's
-attached files (pending cards with progress and ×), part of what Send posts. With `onAttachFiles`,
-files pasted or dropped on the box join that tray — while files are dragged over it, a dashed
-"Drop files to attach" overlay shows. With `hasFiles`, Send is enabled with no text;
-`CommentThread`'s `composer` takes the same options for its reply row. With `compact`, the
-composer rests as one quiet "Add a comment…" line — for a page's own comments under its text,
-where an open card would weigh more than the text: a click, a tap or <kbd>Enter</kbd> opens the
-card with the caret in it, and it folds back to the line once it is empty and left (a press
-elsewhere, focus moving on, <kbd>Esc</kbd>) or after a comment is sent. A restored draft opens it
-without taking focus. `viewer` puts the writer's face at the start of that line.
+`CommentComposer` — a record's new comment — is the [`Composer`](/docs/components/composer) without a
+model: one line at rest ("Add a comment…"), and the open card on focus, with + for files at the start
+and Send at the end. Cmd/Ctrl+Enter sends, Enter is a new line, and the text grows to twelve lines
+before it scrolls inside. The box clears as it posts, and the words come back if the post fails. + shows
+whenever `onAttachFiles`, `onFileUpload` or `onImageUpload` is set, and `attachments` adds controls of
+your own after it. With `onAttachFiles`, files picked, pasted or dropped on the box go to the host,
+which gives them back as `files`, the same cards the chat has, with `onRemoveFile` and `onRetryFile`;
+they count as something to send, so a comment can be files alone. Send waits while one uploads
+(`progress`); one that failed (`error`) doesn't hold it. `CommentThread`'s `composer` takes the
+same options for its reply row. `submitVariant="text"` puts `submitLabel`'s words in place of the arrow,
+`onCancel` adds Cancel before it, `lead` is a row at the top of the open card (a project update's
+health), `hint` a quiet line under it, and `size="sm"` the tighter box beside a page's text. <kbd>Esc</kbd>
+leaves the box and keeps the text; an empty box goes back to one line.
 
 Editing a comment turns its body into a compact `Input`-like box and its header actions into a
 ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged), both with tooltips naming
@@ -184,19 +180,6 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
 yet"); a failed send is `error`, not a hint. A trailing lone "@" — a mention started and then
 left — is dropped as a comment, reply or edit posts, so "Thanks @" sends "Thanks".
 
-### Compact
-
-`compact` rests the composer at one line — the same card, one line tall, never a link row — and
-opens it with the caret in it on a click, a tap or <kbd>Enter</kbd>; an empty card folds back when
-it is left. Use it on every record's comments (a page's, a task's, a company's), so they read as
-one composer. Its surface is `Composer`'s (`composerSurfaceVariants`): `surface` at rest,
-`raised` with the grain and the presence glow while focused.
-
-<ComponentPreview
-  name="commentsCompactComposer"
-  file="components/preview/comments.tsx"
-/>
-
 ### Guest mode
 
 For a public link's comments (a recording's, a moment's popover): `CommentList` with `guest` is
@@ -214,8 +197,9 @@ comment. This replaces the public, guest and moment comment forks.
 ### Posting and error
 
 `posting` and `error` are controlled overrides. Without them the composer follows `onSubmit`'s
-promise: it shows as busy while the promise is pending, clears on success and keeps the text on
-failure.
+promise: the box clears at the press and shows as busy while the promise is pending; on failure the
+words come back, ahead of anything typed since. A thread's reply row keeps its text until the reply
+posts.
 
 <ComponentPreview
   name="commentsComposerStates"
@@ -225,7 +209,8 @@ failure.
 ### Drafts
 
 `defaultValue` restores text the viewer left behind. On `CommentComposer` the editor opens on it
-with Send enabled, and after a successful post the box starts empty (`onValueChange("")` fires).
+with Send enabled, and the box empties at the press (`onValueChange("")` fires); a post that fails
+reports the words again as they come back.
 On `CommentThread`, `composer={{ defaultValue }}` opens the reply box on the draft;
 `composer.onValueChange` reports every change and `""` once the reply posts, and
 `composer.posting` holds the box busy — Send shows its spinner and neither it nor

@@ -211,9 +211,9 @@ The engine lets go on the reader's intent, not on a scroll: a wheel, touch or sc
 view is already at the bottom stops the follow until the reader scrolls themself, and a send while
 scrolled up stays where it is. A chat whose answers stream uses `useStickToBottom` instead, with
 `autoScroll` off: it stays pinned while the reader is at the bottom (tokens, an activity block
-opening, an image loading, a reload), lets go only when the view really moves up, re-pins at the
-bottom or on Jump to latest, and its `follow` key — the reader's newest message — always scrolls a
-send into view.
+opening, an image loading, a reload, a phone's keyboard), lets go on any move up, however slow, and
+re-pins only when the reader moves down to the bottom or presses Jump to latest. Its `follow` key —
+the reader's newest message — always scrolls a send into view.
 
 ```tsx
 const { attachViewport, attachContent, scrollToBottom } = useStickToBottom({
@@ -247,6 +247,7 @@ A chat that is the whole page scrolls with the page, like a document, not in an 
 the content (the app shell's content region), and `atBottom` and `scrollToBottom` drive
 [`ThreadJumpToLatest`](/docs/components/thread-message), which stands over the composer in a
 `ComposerDock`. `scrollElement` is what scrolls, to measure it or keep your own place in it. Keep the header sticky so it stays put while the thread scrolls under it.
+A new line slides in over a few frames; more than 160px at once, or reduced motion, goes in one step.
 A side panel keeps its own pane and the engine.
 
 ```tsx

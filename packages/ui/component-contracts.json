@@ -10246,7 +10246,7 @@
       },
       "registryType": "registry:ui",
       "title": "Composer",
-      "summary": "The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.",
+      "summary": "The box a person writes in, as a compound: one line at rest that opens into a white card, with files above an auto-growing text and one row of +, the model and effort, the mic and a round Send that becomes Stop; what goes next stands in a strip behind its top edge.",
       "status": "stable",
       "since": "0.43.0",
       "family": "chat",
@@ -10462,24 +10462,6 @@
           }
         },
         {
-          "name": "ComposerMentionButton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ComposerMentionButtonProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "ComposerSubmit",
           "kind": "component",
           "source": "packages/ui/registry/ui/composer.tsx",
@@ -10513,51 +10495,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ComposerVariant",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ComposerMeta",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
-          }
-        },
-        {
-          "name": "ComposerMetaButton",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
-          }
-        },
-        {
-          "name": "ComposerMetaButtonProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ComposerMetaProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -10595,6 +10532,78 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ComposerCancel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerCancelProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerFileRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerFileRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerMentionItem",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerMentionItemProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerSubmitProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -10603,9 +10612,15 @@
         "rationale": "One look; the turn's status is a data attribute."
       },
       "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Fills its container; the text grows from minRows to maxRows lines (2 and 8 by default), then scrolls inside."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["default", "sm"],
+            "evidence": "packages/ui/registry/ui/composer.tsx: ComposerSize"
+          }
+        ],
+        "rationale": "Fills its container; sm has 28px controls beside a page's text. The text grows from minRows to maxRows lines (1 and 6 by default), then scrolls inside."
       },
       "states": {
         "behavior": {
@@ -10632,8 +10647,8 @@
             "edit-last",
             "filled-by-handle",
             "add-menu",
-            "mention-button",
-            "context-strip",
+            "mention-item",
+            "context-chip",
             "long-text",
             "narrow",
             "rtl",
@@ -10644,7 +10659,12 @@
             "mic-connecting",
             "mic-listening",
             "mic-stopping",
-            "mic-disabled"
+            "mic-disabled",
+            "resting",
+            "lead",
+            "hint",
+            "over-limit",
+            "cancel"
           ],
           "evidence": "packages/ui/registry/ui/composer.tsx + packages/ui/registry/ui/composer.test.tsx"
         },
@@ -10655,8 +10675,7 @@
             "described-by-error",
             "named-buttons",
             "face-named-buttons",
-            "alert-on-failure",
-            "named-context-trigger"
+            "alert-on-failure"
           ],
           "evidence": "packages/ui/registry/ui/composer.test.tsx"
         },
@@ -10664,7 +10683,7 @@
           "status": "observed",
           "values": [
             "empty",
-            "context-strip",
+            "resting",
             "attachments",
             "steers",
             "notice",
@@ -10684,14 +10703,14 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Fills its container down to 320px: the context strip's description, then its label, truncate first; the model menu shrinks before + or Send; the text scrolls inside past maxRows."
+        "rationale": "Fills its container down to 320px: the model's name truncates before + or Send give way; the text scrolls inside past maxRows."
       },
       "motion": {
         "status": "modeled",
         "mechanisms": ["transition", "tw-animate"],
         "reducedMotion": {
           "status": "modeled",
-          "rationale": "Send's faces crossfade and scale on the chat motion tokens (duration-state), and steers and notices enter on duration-layout/quick; every duration is 0ms under reduced motion and the spinner is a still …."
+          "rationale": "The card's size, its text and the strip share duration-state on the spring; under reduced motion none of them moves and the card fades in place. Send's faces crossfade; the spinner is a still …."
         }
       },
       "engines": [],
@@ -10711,7 +10730,10 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/field",
+        "@vegastack/panel-search",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10744,6 +10766,10 @@
             },
             {
               "name": "data-rest",
+              "values": [""]
+            },
+            {
+              "name": "data-size",
               "values": []
             },
             {
@@ -10753,15 +10779,13 @@
                 "composer-box",
                 "composer-drop",
                 "composer-error",
-                "composer-steers"
+                "composer-hint",
+                "composer-lead",
+                "composer-parts"
               ]
             },
             {
               "name": "data-state",
-              "values": []
-            },
-            {
-              "name": "data-variant",
               "values": []
             },
             {
@@ -10809,6 +10833,15 @@
         "ComposerAttachments": {
           "attributes": [
             {
+              "name": "data-slot",
+              "values": ["composer-attachments"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerFileRow": {
+          "attributes": [
+            {
               "name": "data-fade-end",
               "values": [""]
             },
@@ -10818,7 +10851,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["composer-attachments", "composer-chips"]
+              "values": ["composer-chips", "composer-file-row"]
             }
           ],
           "cssVariables": []
@@ -10849,7 +10882,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["composer-actions-start", "composer-model"]
+              "values": ["composer-actions-start"]
             }
           ],
           "cssVariables": []
@@ -10859,28 +10892,6 @@
             {
               "name": "data-slot",
               "values": ["composer-actions-end"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ComposerMeta": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "composer-meta",
-                "composer-meta-note",
-                "composer-meta-parts"
-              ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "ComposerMetaButton": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["composer-meta-button"]
             }
           ],
           "cssVariables": []
@@ -10898,7 +10909,7 @@
           "attributes": [
             {
               "name": "data-rest-keep",
-              "values": [""]
+              "values": []
             },
             {
               "name": "data-slot",
@@ -10907,7 +10918,7 @@
           ],
           "cssVariables": []
         },
-        "ComposerMentionButton": {
+        "ComposerMentionItem": {
           "attributes": [
             {
               "name": "data-slot",
@@ -10929,6 +10940,28 @@
             {
               "name": "data-state",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerSubmit": {
+          "attributes": [
+            {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["composer-send"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerCancel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-cancel"]
             }
           ],
           "cssVariables": []
@@ -12902,13 +12935,15 @@
         "subject": "Subject",
         "noSubject": "No subject",
         "channelOrPerson": "Channel or person",
-        "ccBcc": "Cc, Bcc",
+        "cc": "Cc",
+        "bcc": "Bcc",
+        "more": "More",
+        "saveAsDraft": "Save as draft",
         "from": "From",
         "chooseAnAccount": "Choose an account",
         "body": "Body",
         "starts": "Starts",
         "ends": "Ends",
-        "addPeopleOrAddresses": "Add people or addresses",
         "where": "Where",
         "dontSend": "Don't send",
         "dontPost": "Don't post",
@@ -13171,7 +13206,6 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
-        "@vegastack/chip-input",
         "@vegastack/connection-icon",
         "@vegastack/date-picker",
         "@vegastack/select",
@@ -13179,7 +13213,6 @@
         "@vegastack/textarea",
         "@vegastack/thread-block",
         "@vegastack/people-picker",
-        "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
         "@vegastack/inline-chip",
@@ -13192,7 +13225,13 @@
         "@vegastack/file-kind",
         "@vegastack/placeholder",
         "@vegastack/progress",
-        "@vegastack/request-card"
+        "@vegastack/request-card",
+        "@vegastack/chip",
+        "@vegastack/combobox",
+        "@vegastack/person-avatar",
+        "@vegastack/status-glyph",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -18376,8 +18415,6 @@
         "replies": "Replies",
         "attachFiles": "Attach files",
         "dropFilesToAttach": "Drop files to attach",
-        "replyingTo": "Replying to",
-        "cancelReply": "Cancel reply",
         "yourName": "Your name",
         "inTheWorkspace": "In the workspace?",
         "signInToComment": "Sign in to comment",
@@ -18391,7 +18428,7 @@
       },
       "registryType": "registry:ui",
       "title": "Comments",
-      "summary": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), a bordered composer with a toolbar row and file drop, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
+      "summary": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), the composer without a model, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
       "status": "stable",
       "since": "0.23.30",
       "family": "display",
@@ -18678,7 +18715,7 @@
             "stream",
             "plain-thread",
             "folded-replies",
-            "composer-lead"
+            "resting"
           ],
           "evidence": "packages/ui/registry/ui/comments.tsx + packages/ui/registry/ui/comments.test.tsx"
         },
@@ -18718,7 +18755,6 @@
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/composer-surface",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
@@ -18738,7 +18774,8 @@
         "@vegastack/use-media-query",
         "@vegastack/inline-chip",
         "@vegastack/toggle-group",
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/composer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -18838,20 +18875,11 @@
         "CommentComposer": {
           "attributes": [
             {
-              "name": "data-folded",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": [
                 "comment-composer",
-                "comment-composer-cancel",
                 "comment-composer-guest",
-                "comment-composer-hint",
-                "comment-composer-lead",
-                "comment-composer-line",
-                "comment-composer-name",
-                "comment-composer-replying"
+                "comment-composer-name"
               ]
             }
           ],
@@ -42166,7 +42194,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Model Effort Menu",
-      "summary": "A chat's model and effort as quiet text opening one compact menu: models with numbers, an Effort submenu, More models.",
+      "summary": "The model and effort in a chat composer's open row, opening one menu: each model with its provider's logo, a line and the Default tag, More models by provider, and the effort in one row with only the levels the model has.",
       "status": "stable",
       "since": "0.78.0",
       "family": "chat",
@@ -42236,12 +42264,10 @@
             "closed",
             "open",
             "model-selected",
-            "number-shortcut",
-            "effort-submenu",
-            "recommended",
-            "max-warning",
+            "default-tag",
+            "effort-row",
+            "max-note",
             "more-models",
-            "unavailable-muted",
             "no-effort",
             "read-only",
             "keyboard-shortcuts"
@@ -42253,19 +42279,13 @@
           "values": [
             "menu-roles",
             "keyshortcuts",
-            "item-description",
             "trigger-named-with-model-and-effort"
           ],
           "evidence": "packages/ui/registry/ui/model-effort-menu.tsx + packages/ui/registry/ui/model-effort-menu.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": [
-            "selected-primary-check",
-            "recommended-pill",
-            "warning-on-max",
-            "muted-unavailable"
-          ],
+          "values": ["selected-check", "provider-logo", "max-purple"],
           "evidence": "packages/ui/registry/ui/model-effort-menu.tsx"
         }
       },
@@ -42286,8 +42306,10 @@
       "docsSlug": "/docs/components/model-effort-menu",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/tooltip",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/composer-surface",
+        "@vegastack/brand-logo",
+        "@vegastack/logo"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -42295,7 +42317,9 @@
         "@vegastack/design-tokens@^0.51.0"
       ],
       "invariants": [
-        "Number keys pick a model, Escape closes, and the shortcut opens Effort on the current level"
+        "Picking a model closes the menu and picking a level keeps it open",
+        "Someone who can't choose reads the model as plain text",
+        "Escape closes, and the shortcut opens the menu on the chat's level"
       ],
       "testFiles": ["packages/ui/registry/ui/model-effort-menu.test.tsx"],
       "coverage": {
@@ -42320,9 +42344,7 @@
                 "model-effort-menu",
                 "model-effort-menu-effort",
                 "model-effort-menu-model",
-                "model-effort-menu-note",
-                "model-effort-menu-recommended",
-                "model-effort-menu-warning"
+                "model-effort-menu-note"
               ]
             }
           ],
@@ -61928,7 +61950,8 @@
       "wave": "Forms/editing",
       "sourceFiles": [
         "packages/ui/registry/ui/text-edit.tsx",
-        "packages/ui/registry/ui/text-edit-editor.tsx"
+        "packages/ui/registry/ui/text-edit-editor.tsx",
+        "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "publicSymbols": [
         {
@@ -62400,6 +62423,60 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "groupResults",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MENTION_PER_KIND",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionKindIcon",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionSection",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "orderedKinds",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -62521,7 +62598,8 @@
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
         "@vegastack/link-provider",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/icon-tile"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -62551,7 +62629,10 @@
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once"
       ],
-      "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/text-edit-editor.test.tsx",
+        "packages/ui/registry/ui/text-edit.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -62588,6 +62669,15 @@
             {
               "name": "data-slot",
               "values": ["text-edit-content", "text-edit-slash-icon"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MentionMark": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["text-edit-mention-icon"]
             }
           ],
           "cssVariables": []
@@ -74058,7 +74148,7 @@
       "phone": ["AppFileTile", "AppFileGlyph"],
       "registryType": "registry:ui",
       "title": "File Tile",
-      "summary": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "summary": "A file's or a Library item's tile: its type colour and glyph. FileLine is a file named beside its tile, with its type and size; FileGlyph is the glyph alone in the text colour.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -74100,11 +74190,30 @@
             "status": "not-applicable",
             "rationale": "FileGlyph does not forward a stable public ref."
           }
+        },
+        {
+          "name": "FileLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "observed",
-        "dimensions": ["mono"]
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look: the file's type colour."
       },
       "sizes": {
         "status": "observed",
@@ -74129,7 +74238,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["colour", "mono", "thumbnail"],
+          "values": ["colour", "thumbnail", "line"],
           "evidence": "packages/ui/registry/ui/file-tile.tsx"
         }
       },
@@ -74171,12 +74280,17 @@
               "values": []
             },
             {
-              "name": "data-mono",
-              "values": []
-            },
-            {
               "name": "data-slot",
               "values": ["file-tile"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FileLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["file-line"]
             }
           ],
           "cssVariables": []
@@ -90125,10 +90239,13 @@
       "name": "composer-surface",
       "registryType": "registry:lib",
       "title": "Composer Surface",
-      "summary": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
+      "summary": "The composer card's surface (a white card, a thin edge that darkens a little on hover and while its text has focus, a soft drop), the size of its resting line, and where a menu stands over it.",
       "family": "lib",
       "wave": "Libs",
-      "sourceFiles": ["packages/ui/registry/lib/composer-surface.ts"],
+      "sourceFiles": [
+        "packages/ui/registry/lib/composer-surface.ts",
+        "packages/ui/registry/lib/use-composer-menu-offset.ts"
+      ],
       "publicSymbols": [
         {
           "name": "composerSurfaceVariants",
@@ -90137,6 +90254,42 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A class-name builder; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "ComposerMenuOffset",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/use-composer-menu-offset.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "composerRestClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/composer-surface.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useComposerMenuOffset",
+          "kind": "hook",
+          "source": "packages/ui/registry/lib/use-composer-menu-offset.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerDisabledContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/composer-surface.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

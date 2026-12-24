@@ -313,7 +313,6 @@
       "switch",
       "textarea"
     ],
-    "FOC-18": ["combobox", "input", "input-group", "questionnaire", "textarea"],
     "OVL-24": [
       "kbd",
       "tooltip",

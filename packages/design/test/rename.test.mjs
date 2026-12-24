@@ -355,7 +355,7 @@ test("export * aliases re-export types with export type, and compile under isola
       "export interface ComposerLabels { send?: string }\n",
     // …and the old copy still holds the parts with no new name, for a hand edit
     "src/components/ui/chat-composer.tsx":
-      'export * from "./composer";\nexport interface ChatComposerAgentProps {}\nexport function ChatComposerAgent() {}\n',
+      'export * from "./composer";\nexport interface ChatComposerAgentProps {}\nexport function ChatComposerAgent() {}\nexport type ChatComposerVariant = "chat";\nexport interface ChatComposerMentionButtonProps {}\nexport function ChatComposerMentionButton() {}\n',
   });
   try {
     const report = run({ root, map: "r1" });

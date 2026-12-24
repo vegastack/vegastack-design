@@ -20,9 +20,10 @@ matter.
   `DraftBlock` (Send stays disabled while a `Placeholder` is left), `RequestCard`, `QuestionCard`,
   `PlanCard`, `MadeCard`, `RecordChanges`, `MediaGroup`. An agent's brief, result or question may open
   with `Illustration` (`thread-brief`, `thread-result`, `thread-question`).
-- **The composer:** `Composer` with `target={agent}`, preselected in the @ picker, and `ComposerMeta`
-  (agent, model, scope) in a quiet row under the field, both in a `ComposerDock` with
-  `ThreadJumpToLatest`. Nothing about the agent sits above the field. A hero input cycles examples with
+- **The composer:** `Composer` with `target={agent}`, preselected in the @ picker, and
+  `ModelEffortMenu` after + in its open row, in a `ComposerDock` with `ThreadJumpToLatest`. It rests at
+  one line; nothing about the agent sits above or under it. A comment is the same box without a model
+  (`CommentComposer`). A hero input cycles examples with
   `typePlaceholder` (MOT-18).
 - **Spaces and projects:** `PlaceCard` in a grid, `PlaceTree` in the Spaces column, `PlaceChip` for
   where an item lives. Updates are `UpdateStream` with `UpdateComposer` and `HealthPicker`; comments

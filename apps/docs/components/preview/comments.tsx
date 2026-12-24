@@ -159,15 +159,20 @@ export function comments(): ReactNode {
   return <CommentsDemo />;
 }
 
-/**
- * The composer at rest: a bordered card with the "Add a comment…" placeholder (two lines tall,
- * growing to about twelve before it scrolls inside) and a toolbar row under it — attach, and the
- * ↑ send button, a quiet grey disc while there is nothing to send and primary once there is.
- */
+/** The composer at rest: the chat's box without a model, one line until it is focused. */
 export function commentsComposer(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
       <CommentComposer onSubmit={() => {}} onAttachFiles={() => {}} />
+      <CommentComposer
+        size="sm"
+        submitVariant="text"
+        submitLabel="Comment"
+        onSubmit={() => {}}
+        onCancel={() => {}}
+        hint="Asha can't see this page yet"
+        defaultValue="Check the finish with the site team"
+      />
     </Demo>
   );
 }
@@ -841,15 +846,6 @@ export function commentsAgentThread(): ReactNode {
   );
 }
 
-/** The compact composer: the same card at one line, opening on a click. */
-export function commentsCompactComposer(): ReactNode {
-  return (
-    <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
-      <CommentComposer compact onSubmit={() => {}} />
-    </Demo>
-  );
-}
-
 const GUEST_COMMENTS: CommentData[] = [
   {
     id: "g1",
@@ -902,7 +898,6 @@ export function commentsGuest(): ReactNode {
         }
         composer={
           <CommentComposer
-            compact
             guest={{
               name,
               onNameChange: (next) => setName(next || null),
@@ -977,8 +972,6 @@ export function commentsStream(): ReactNode {
         onReply={() => wait(400)}
         composer={
           <CommentComposer
-            viewer={ME}
-            compact
             placeholder="Add a comment…"
             onSubmit={() => wait(400)}
           />

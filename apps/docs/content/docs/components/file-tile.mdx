@@ -1,6 +1,6 @@
 ---
 title: File Tile
-description: A file's or a Library item's tile — its type colour and glyph, or mono in a thread — and FileGlyph, the glyph alone in the text colour.
+description: A file's or a Library item's tile, FileLine with its name, type and size beside it, and FileGlyph, the glyph alone in the text colour.
 audience: public
 registry: file-tile
 status: preview
@@ -16,10 +16,11 @@ preview: fileTile
 ## Usage
 
 ```tsx
-import { FileTile, FileGlyph } from "@/components/ui/file-tile";
+import { FileTile, FileLine, FileGlyph } from "@/components/ui/file-tile";
 
 <FileTile contentType={file.contentType} name={file.name} />;
 <FileTile kind="folder" size={32} />;
+<FileLine name="Lobby drawings.pdf" size="4.2 MB" />;
 <FileGlyph name="brief.pdf" />;
 ```
 
@@ -44,12 +45,12 @@ glyph and label.
   file="components/preview/file-tile.tsx"
 />
 
-### Mono
+### FileLine
 
-In a thread (the composer, sent files, a draft) colour is kept for state: `mono` draws a soft
-neutral tile with one family of file silhouettes.
+The tile with the file's name, and under it its type and size, or `detail` in their place. The
+composer's files and a sent message's files are this line in a card.
 
-<ComponentPreview name="fileTileMono" file="components/preview/file-tile.tsx" />
+<ComponentPreview name="fileLine" file="components/preview/file-tile.tsx" />
 
 ### FileGlyph
 
@@ -62,6 +63,11 @@ The kind's glyph alone, in the current text colour, for running text and menus.
 <ApiTable
   path="../../packages/ui/registry/ui/file-tile.tsx"
   name="FileTileProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/file-tile.tsx"
+  name="FileLineProps"
 />
 
 <ApiTable
@@ -80,6 +86,6 @@ The kind's glyph alone, in the current text colour, for running text and menus.
 ## Do / Don't
 
 <DoDont
-  do="Use mono tiles in a thread, so colour there means state."
+  do="Use the same coloured tile in a list, a thread and the composer."
   dont="Colour a file by anything but its kind."
 />

@@ -1,21 +1,34 @@
-// @vegastack composer-surface@0.188.0 sha256-l5JuB+mhkCYgjFvIMTWIsTewEZJJv56MITmI9UXV19I=
+// @vegastack composer-surface@0.188.0 sha256-p4WOGB2yPNe8NPgZYCRvdbvpQIL66w+RtwbUkVSPeXI=
 
 import { cva } from "class-variance-authority";
 
 /* ---
-The composer card's surface, on its own so a part that only borrows the look (`CommentComposer`)
-does not ship `Composer`. Its own registry lib, so `comments` depends on it and not on `composer`.
+The composer card's surface and its resting line, on their own so a part can match the box without
+shipping `Composer`.
 --- */
 
 /**
- * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard
- * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which
- * steps up on hover and again while the text has focus; while anything in it has focus it
- * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
+ * The composer card's surface: the page's white, a thin `border` edge that steps up on hover and
+ * again while the text has focus (FOC-14's text-entry cue), and one soft drop. Focus adds nothing
+ * else: no tone, tint or glow. Every composer wears it, a comment's included.
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
  */
 export const composerSurfaceVariants = cva(
-  "border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
+  "border border-border bg-background shadow-composer transition-[border-color] duration-quick ease-standard hover:border-input-hover has-[[contenteditable=true]:focus]:border-input-focus dark:shadow-none",
 );
+
+/**
+ * The composer's resting line, for a plain field that stands in its place before the composer's
+ * code is in: 50px tall, 6px in from the edge to its 36px round buttons, the card's own corner.
+ * Wear it with `composerSurfaceVariants()`, so nothing moves as the real one arrives.
+ *
+ * @example
+ * <div className={cn(composerSurfaceVariants(), composerRestClasses)}>
+ *   <span className="size-9" />
+ *   <Input variant="ghost" placeholder="Ask the Assistant" />
+ * </div>
+ */
+export const composerRestClasses =
+  "flex h-12.5 min-w-0 items-center gap-1.5 rounded-overlay p-1.5";
