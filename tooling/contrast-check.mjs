@@ -1759,7 +1759,7 @@ function selfTest(themePath) {
   );
   claim(
     "a light aurora field laid heavier in utilities.css is rejected",
-    grounds("--hero-mix-a: 42%", "--hero-mix-a: 95%"),
+    grounds("--hero-mix-a: 46%", "--hero-mix-a: 95%"),
   );
   // A card's still ground, from tokens/grounds.json: the same edit there must fail it.
   claim(

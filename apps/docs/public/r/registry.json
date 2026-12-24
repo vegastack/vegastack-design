@@ -28300,7 +28300,7 @@
         "whenToUse": "The one ground with colour of a screen: Home's check-in card, a first-run or creation hero, the download page. A main page's header takes it through PageHeader ground.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.202.0",
-        "integrity": "sha256-o4WPUOL+tzKx6kgINR2KeE4M+CyQb7N7JuFvIYYtdbo="
+        "integrity": "sha256-BJbkwRNtg8Uug1TgKuGkE1hX8xCyvkQnmQ+/jBnoGtA="
       }
     },
     {
