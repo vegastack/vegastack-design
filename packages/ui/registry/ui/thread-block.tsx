@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-GIETiqiaMXJSETVV5TwEXBZ2+eheYcK9HeegRcXHFVw=
+// @vegastack thread-block@0.196.0 sha256-Xl4oQkgJBMCnVKMGSoHI0EkDcsBm3KHIPSLeKTX4j04=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -51,8 +51,8 @@ export interface ThreadBlockProps extends Omit<
   /** The block's actions, in a row under the body; buttons at 32px. @default undefined */
   actions?: React.ReactNode;
   /**
-   * Where the actions row sits: `end` (right, the reply blocks' footer) or `start` (the plan card's
-   * and file preview's row under their body). @default "end"
+   * Where the actions row sits: `end` (right, the reply blocks' footer) or `start` (a file preview's
+   * row under its body). At the end the main button is last, and on a phone they share the width. @default "end"
    */
   actionsAlign?: "start" | "end";
   /** One muted line under everything ("Only you can see this"). @default undefined */
@@ -235,7 +235,7 @@ function ThreadBlock({
           className={cn(
             "flex min-w-0 flex-wrap items-center gap-2",
             actionsAlign === "end" &&
-              "justify-end max-sm:[&>:is(button,a)]:flex-1",
+              "justify-end max-sm:[&>:is(button,a,[data-slot=button-group])]:flex-1",
           )}
         >
           {actions}

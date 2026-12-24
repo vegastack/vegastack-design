@@ -1098,7 +1098,7 @@ export function messagePartsReplyRow(): ReactNode {
   return (
     <Wrapper className="items-start justify-start bg-background">
       <div className={TURNS}>
-        <Message className="-mb-8.5">
+        <Message className="-mb-7.5 pointer-coarse:-mb-10">
           <MessageContent>
             <p>An older answer: hover it, or tab to it, for its row.</p>
             <Actions reveal="hover" time="09:12" />

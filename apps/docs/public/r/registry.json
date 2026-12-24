@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.197.0",
-        "integrity": "sha256-OdNyr63off1FBRT2yTsaRPCec0x9nIJtRXbWqgb0yCQ="
+        "integrity": "sha256-BXHlMfoHtbaZZNpspAKlEeQcZgbCULwJxm6lsANw4v4="
       }
     },
     {
@@ -17674,7 +17674,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.196.0",
-        "integrity": "sha256-4zopCQsE5/4seJVk/8P4s0FP5hkw0azd7rfPVieY6iM="
+        "integrity": "sha256-JeMVIspNH0HDY6C6LQh8ES0/TechGflJh56/T/gQbRY="
       }
     },
     {
@@ -22407,7 +22407,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-GIETiqiaMXJSETVV5TwEXBZ2+eheYcK9HeegRcXHFVw="
+        "integrity": "sha256-Xl4oQkgJBMCnVKMGSoHI0EkDcsBm3KHIPSLeKTX4j04="
       }
     },
     {
@@ -22493,7 +22493,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-CE+uTF0jeQvMM4YA4wX/xArR6H+8qkfWEyOfQDUEgVs="
+        "integrity": "sha256-kVgw9UO9V4YzlJrVR6s5A9jWnYZ5Ouhy1g5WHgZqHVo="
       }
     },
     {
@@ -22606,7 +22606,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-9jg6iYV4QqbTkJb4y7ftriAAEb7+Ad+KdOBbEReFe60="
+        "integrity": "sha256-ke6x/UT66DngRiON0bVq3dBvJlzT3JL3ticCyqtrXOA="
       }
     },
     {
@@ -22798,7 +22798,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-kmpiWwSyTXLvZv5KZgo9OsZ7VeYbfJQBhz+g41Se9Ik="
+        "integrity": "sha256-irCbc7drgWdMSsuOTttBGPkLy6Ko+q2liyaezV5xjuo="
       }
     },
     {
@@ -22868,7 +22868,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through AnswerMenu and AnswerPair.",
         "version": "0.196.0",
-        "integrity": "sha256-pcf7Eaw33wGiUpsya1LpcfcCzgpgeLyIoTfi0c09sL8="
+        "integrity": "sha256-Xz93CtHGnt9rpYZy/20zrFj+uzk3xHtiKha7KEIkSNg="
       }
     },
     {
@@ -22939,7 +22939,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.198.2",
-        "integrity": "sha256-aLurhNXpgA9rZ/tO6W70BGuru8TlMUfMzhXlvm4fhLo="
+        "integrity": "sha256-EOA2pcwpxgUIoENnscdFt2WQ/y5N5C3UgLzxgp0QTPM="
       }
     },
     {
@@ -23224,7 +23224,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-52yXgXSp5rYFnaIOJscmF9FuTvi6z5GN9+kiSI7n8zI="
+        "integrity": "sha256-Cpmpvv4okji3NOMaNV4Z5yot3Fc0UYYiUa0wiYFKfts="
       }
     },
     {

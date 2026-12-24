@@ -1,4 +1,4 @@
-// @vegastack shell@0.197.0 sha256-OdNyr63off1FBRT2yTsaRPCec0x9nIJtRXbWqgb0yCQ=
+// @vegastack shell@0.197.0 sha256-BXHlMfoHtbaZZNpspAKlEeQcZgbCULwJxm6lsANw4v4=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -167,7 +167,8 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   [data-slot="shell-topbar"] { position: sticky; top: 0; z-index: 10; }
   /* The bar's wash: the page's own colour, solid to the bar's edge, so no row shows between it and
      what a page sticks under it, then eased to nothing 16px further down with no edge of its own. It
-     comes with the first 16px scrolled, so a page at rest shows its first line whole. */
+     comes with the first 16px scrolled, so a page at rest shows its first line whole. A browser with
+     no scroll timelines (Firefox, Safari before 26) keeps it always. */
   [data-slot="shell-topbar"]::before {
     content: "";
     position: absolute;
@@ -175,15 +176,19 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
     z-index: -1;
     pointer-events: none;
     background: var(--background);
-    mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 16%) 0.25rem, rgb(0 0 0 / 50%) 0.5rem, rgb(0 0 0 / 84%) 0.75rem, #000 1rem);
+    mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 16%) 0.25rem, rgb(0 0 0 / 50%) 0.5rem, rgb(0 0 0 / 84%) 0.75rem, black 1rem);
   }
   @supports (animation-timeline: scroll()) {
-    ${S}:not([data-fill="parent"]) [data-slot="shell-topbar"]::before {
+    [data-slot="shell-topbar"]::before {
       opacity: 0;
       animation: shell-topbar-wash 1ms linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 1rem;
     }
+    /* In a frame of its own height the page's box is what scrolls. */
+    ${S}[data-fill="parent"] [data-slot="shell-main-area"] { timeline-scope: --shell-content; }
+    ${S}[data-fill="parent"] [data-slot="shell-content"] { scroll-timeline: --shell-content block; }
+    ${S}[data-fill="parent"] [data-slot="shell-topbar"]::before { animation-timeline: --shell-content; }
   }
   /* The page's title is said once (S6): a root page's is large and scrolls with the page; a pushed
      page's is the bar's own, so its header keeps only what follows the title. */

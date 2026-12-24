@@ -717,3 +717,31 @@ test("several emails: a row says who else gets it, and focus follows Leave this 
     .element(screen.getByRole("button", { name: /priya@example\.com/ }))
     .toHaveFocus();
 });
+
+test("the main button is last, on a draft it sends and on one it opens elsewhere", async () => {
+  const order = (root: Element) =>
+    [...root.querySelectorAll("[data-action]")].map((b) =>
+      b.getAttribute("data-action"),
+    );
+  const slack = await render(
+    <DraftBlock
+      kind="slack"
+      value={value}
+      onChange={noop}
+      destinations={[{ value: "sales", label: "#sales" }]}
+      onSend={noop}
+      onDiscard={noop}
+    />,
+  );
+  expect(order(slack.container)).toEqual(["discard", "send"]);
+  const text = await render(
+    <DraftBlock
+      kind="message"
+      channel="sms"
+      value={{ body: "On my way." }}
+      openHref="sms:+14155550123"
+      onChange={noop}
+    />,
+  );
+  expect(order(text.container)).toEqual(["copy", "edit", "open"]);
+});

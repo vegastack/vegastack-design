@@ -3650,7 +3650,7 @@ task", or the title muted with "In Trash".
 **What an agent made shows in place, and opens in one viewer (chat artifacts, operator 16-12-2026,
 A5, A6, A8; OVL-34, API-62, API-63).** Stills an agent looked at in a recording are a `FrameStrip`
 (16:9 `Thumbnail`s with their `m:ss` moments, each playing from there) and a deck is a
-`DeckPreview` (the cover, the other slides as thumbnails, Present first), both on the `ChatCard`
+`DeckPreview` (the cover, the other slides as thumbnails, Present the main button, last), both on the `ChatCard`
 surface. The design system never parses a file the host should read: a deck's slides come from the
 host, as words or rendered pages. Every file in a chat opens one `FileViewer` that pages through
 them all in reading order, with "In this chat" in its rail, Present for a deck, and on a phone a
@@ -3659,7 +3659,7 @@ bottom drawer with detents.
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
 `RequestCard`, on the web and in the phone's push sheet. It draws only the answers the
-server offered, in its order and with its words, so a press can never be refused, and settles into
+server offered, with its words, the no first and the yes last at the right edge, so a press can never be refused, and settles into
 one line with no Undo, Revoke or expiry. Outside a thread — the Inbox's opened item,
 a Home card — the same answers show through `RespondMenu` and `AnswerPair`, and no other card, row
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card

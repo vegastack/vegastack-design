@@ -1,4 +1,4 @@
-// @vegastack review-block@0.196.0 sha256-kmpiWwSyTXLvZv5KZgo9OsZ7VeYbfJQBhz+g41Se9Ik=
+// @vegastack review-block@0.196.0 sha256-irCbc7drgWdMSsuOTttBGPkLy6Ko+q2liyaezV5xjuo=
 
 "use client";
 
@@ -111,7 +111,7 @@ export interface ReviewBlockProps extends Omit<
   selected?: readonly number[];
   /** Called with the picked rows' indexes. @default undefined */
   onSelectedChange?: (indexes: number[]) => void;
-  /** A slot after the buttons (a request card's Always allow and Decline when applying needs a permission). @default undefined */
+  /** A slot before the buttons (a request card's Always allow and Decline when applying needs a permission). @default undefined */
   footer?: React.ReactNode;
   /** How each row went, once applied. @default undefined */
   results?: readonly ReviewResult[];
@@ -221,7 +221,7 @@ function ResultLine({
 /**
  * Changes an agent proposes, for review: one row per item — its kind's icon, its title (a
  * `RecordChip` for an existing record) and per field "before → after", before struck through and
- * muted, after in the body ink; a new item shows only after. Apply, Edit, Discard, in that order.
+ * muted, after in the body ink; a new item shows only after. Discard, Edit, Apply, in that order, at the right edge.
  * With `selectable`, each row has a checkbox and `applyLabel` names how many. Once applied, each row
  * reads "Applied <time>", "Couldn't apply" with why and Retry, or "Left out"; with no per-row results
  * it settles into one line.

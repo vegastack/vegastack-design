@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-52yXgXSp5rYFnaIOJscmF9FuTvi6z5GN9+kiSI7n8zI=
+// @vegastack message-parts@0.196.0 sha256-Cpmpvv4okji3NOMaNV4Z5yot3Fc0UYYiUa0wiYFKfts=
 
 "use client";
 
@@ -572,7 +572,8 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
    * while the pointer is over the reply (a `Message`, or any element carrying `group/thread-reply`)
    * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 30px in
    * all (6 under the content, then 24), so showing it moves nothing; the thread takes an older
-   * row's 30px back from the turn gap under it (`-mb-7.5` on the item).
+   * row's 30px back from the turn gap under it (`-mb-7.5` on the item). On touch 10px stay free under it, so an item that
+   * clips leaves each target its 44px (`pointer-coarse:-mb-10`).
    * @default "always"
    */
   reveal?: "hover" | "always";
@@ -642,7 +643,7 @@ const REVEAL_ON_REPLY_HOVER =
  * an action here when it is named by `aria-label`; one with its words in view keeps its own size.
  */
 const ONE_ACTION =
-  "[&_button[aria-label]:not([data-label-visible])]:size-6 [&_button[aria-label]:not([data-label-visible])]:min-w-6 [&_button[aria-label]:not([data-label-visible])]:rounded-segment [&_button[aria-label]:not([data-label-visible])]:px-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:relative pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:absolute pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:inset-x-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:-inset-y-2.5 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:content-[''] [&_button[aria-label]_svg]:size-3.5 [&_button[aria-label]_svg]:stroke-[1.5]";
+  "[&_button[aria-label]:not([data-label-visible])]:size-6 [&_button[aria-label]:not([data-label-visible])]:min-w-6 [&_button[aria-label]:not([data-label-visible])]:rounded-segment [&_button[aria-label]:not([data-label-visible])]:px-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:relative pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:absolute pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:inset-x-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:-inset-y-2.75 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:content-[''] [&_button[aria-label]_svg]:size-3.5 [&_button[aria-label]_svg]:stroke-[1.5]";
 
 /** An icon-only action's word, on hover and focus. */
 function RowTip({
@@ -717,7 +718,7 @@ export function ReplyRow({
       aria-label={label}
       aria-busy={pending || undefined}
       className={cn(
-        "mt-1.5 flex min-h-6 min-w-0 flex-wrap items-center text-muted-foreground",
+        "mt-1.5 flex min-h-6 min-w-0 flex-wrap items-center text-muted-foreground pointer-coarse:mb-2.5",
         align === "end" ? "-me-1.25 justify-end" : "-ms-1.25",
         ONE_ACTION,
         reveal === "hover" && [REVEAL_ON_HOVER, REVEAL_ON_REPLY_HOVER],
@@ -842,7 +843,7 @@ export function ReplyRow({
           data-slot="reply-row-undo"
           disabled={pending}
           onClick={onUndo}
-          className="ms-1 h-6 gap-1 px-2 text-small text-foreground"
+          className="ms-1 h-6 gap-1 px-2 text-small text-foreground pointer-coarse:after:-inset-y-2.75"
         >
           <Undo2 aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
           Undo

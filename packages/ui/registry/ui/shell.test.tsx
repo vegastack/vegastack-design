@@ -389,3 +389,27 @@ test("on a phone the top bar's way back and actions stand at its ends in glass, 
   // The page's name is said once: the bar has it.
   expect(box("page-header-title").height).toBe(0);
 });
+
+test("on a phone nothing covers the page's first line until it has scrolled under the top bar", async () => {
+  await render(
+    <div style={{ width: 390, height: 600 }}>
+      <Shell fill="parent" rail={null}>
+        <ShellTopBar phone="pushed">
+          <ShellTopBarTitle>Samples</ShellTopBarTitle>
+        </ShellTopBar>
+        <ShellMain>
+          <div style={{ minHeight: 2000 }} />
+        </ShellMain>
+      </Shell>
+    </div>,
+  );
+  await settled();
+  const wash = () =>
+    getComputedStyle(
+      document.querySelector('[data-slot="shell-topbar"]')!,
+      "::before",
+    ).opacity;
+  await expect.poll(wash).toBe("0");
+  document.querySelector('[data-slot="shell-content"]')!.scrollTop = 40;
+  await expect.poll(wash).toBe("1");
+});

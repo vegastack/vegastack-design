@@ -89,3 +89,9 @@ test("the same refusal twice frees the button both times", async () => {
     await expect.element(button).toBeEnabled();
   }
 });
+
+test("the main button is last", async () => {
+  const screen = await render(card({ onDiscard: () => {}, onEdit: () => {} }));
+  const row = [...screen.container.querySelectorAll("button")];
+  expect(row.at(-1)).toHaveTextContent("Create and turn on");
+});

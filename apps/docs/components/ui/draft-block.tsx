@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-9jg6iYV4QqbTkJb4y7ftriAAEb7+Ad+KdOBbEReFe60=
+// @vegastack draft-block@0.196.0 sha256-ke6x/UT66DngRiON0bVq3dBvJlzT3JL3ticCyqtrXOA=
 
 "use client";
 
@@ -1590,6 +1590,14 @@ function MessageBlock(props: Extract<DraftBlockProps, { kind: "message" }>) {
       actions={
         readOnly ? undefined : (
           <>
+            <Button
+              data-action="edit"
+              variant={href ? "outline" : "default"}
+              aria-pressed={editing}
+              onClick={() => setEditing((on) => !on)}
+            >
+              {editing ? "Done" : "Edit"}
+            </Button>
             {href ? (
               <Button
                 data-action="open"
@@ -1599,14 +1607,6 @@ function MessageBlock(props: Extract<DraftBlockProps, { kind: "message" }>) {
                 {meta.open}
               </Button>
             ) : null}
-            <Button
-              data-action="edit"
-              variant={href ? "outline" : "default"}
-              aria-pressed={editing}
-              onClick={() => setEditing((on) => !on)}
-            >
-              {editing ? "Done" : "Edit"}
-            </Button>
           </>
         )
       }

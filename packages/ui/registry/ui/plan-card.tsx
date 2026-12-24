@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.198.2 sha256-aLurhNXpgA9rZ/tO6W70BGuru8TlMUfMzhXlvm4fhLo=
+// @vegastack plan-card@0.198.2 sha256-EOA2pcwpxgUIoENnscdFt2WQ/y5N5C3UgLzxgp0QTPM=
 
 "use client";
 
@@ -1550,14 +1550,14 @@ function ThreadPlanCardBody({
  * `PlanCard` — an agent's plan, put to the person before it acts, in one of two modes.
  *
  * `mode="permission"` (the default until R2): the goal, the steps with their effects, what it
- * assumes and won't do, what it will still ask, the risk, and Accept · Accept and allow these in
- * this conversation · Request changes (overall and per step) · Reject; a reader who can't answer
+ * assumes and won't do, what it will still ask, the risk, and Reject · Request changes (overall and
+ * per step) · Accept and allow these in this conversation · Accept; a reader who can't answer
  * (`canAnswer={false}`) sees "Waiting for {waitingFor}'s answer"; answered, it closes to one line
  * that is announced.
  *
  * `mode="thread"` (was `ChatPlanCard`): the plan inside the turn as a hairline checklist, then the
- * pills Approve and run · Approve, ask before changes (only when a step needs an OK; else one
- * Approve) · Keep planning ▾ (Keep planning…, Reject…). One decision per version; without
+ * pills Keep planning ▾ (Keep planning…, Reject…) · Approve, ask before changes · Approve and run
+ * (only when a step needs an OK; else one Approve). One decision per version; without
  * handlers it is read-only ("Waiting for approval"). Settled, it becomes one line that can show the
  * plan again.
  *

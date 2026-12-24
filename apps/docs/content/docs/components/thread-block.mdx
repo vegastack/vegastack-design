@@ -31,8 +31,8 @@ import { ThreadBlock } from "@/components/ui/thread-block";
 
 Every block in a reply — a draft, a review, a file, a plan, a request — sits in one `ThreadBlock`:
 the app's icon, the title, an outline badge naming its kind, "Made by" the agent, the body, and the
-actions in a row at the right (`actionsAlign="start"` keeps the plan card's and file preview's
-row at the left). Once it is done with, `state="settled"` folds it into one muted line with ✓ or
+actions in a row at the right, the main one last; on a phone they share the width
+(`actionsAlign="start"` keeps a file preview's row at the left). Once it is done with, `state="settled"` folds it into one muted line with ✓ or
 ✗ and the server's words. `ThreadBlockRow` is one line of work (verb, subject, meta, duration, and an
 optional icon before the verb); `ThreadBlockGroup` folds a run of them behind one summary line.
 

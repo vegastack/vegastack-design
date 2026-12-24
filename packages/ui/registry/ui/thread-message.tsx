@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-CE+uTF0jeQvMM4YA4wX/xArR6H+8qkfWEyOfQDUEgVs=
+// @vegastack thread-message@0.196.0 sha256-kVgw9UO9V4YzlJrVR6s5A9jWnYZ5Ouhy1g5WHgZqHVo=
 
 "use client";
 
@@ -545,7 +545,7 @@ function ThreadMessage({
             <div
               data-slot="thread-message-reactions"
               className={cn(
-                "mt-2 flex min-w-0 empty:hidden pointer-coarse:mt-2.5 pointer-coarse:mb-2 pointer-coarse:max-w-[82%]",
+                "mt-1.5 flex min-w-0 empty:hidden pointer-coarse:mt-2.5 pointer-coarse:mb-2 pointer-coarse:max-w-[82%]",
                 own ? "*:justify-end" : "order-first pointer-coarse:order-none",
               )}
             >

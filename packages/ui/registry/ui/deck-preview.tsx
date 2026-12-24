@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.196.0 sha256-4zopCQsE5/4seJVk/8P4s0FP5hkw0azd7rfPVieY6iM=
+// @vegastack deck-preview@0.196.0 sha256-JeMVIspNH0HDY6C6LQh8ES0/TechGflJh56/T/gQbRY=
 
 "use client";
 
@@ -27,7 +27,7 @@ page as a picture) and hands over `DeckSlide`s: a title and lines, or a picture 
 deck the host can't read is not a deck here: show the file card (`FilePreview`) instead.
 
 Three parts share the slide face: `DeckPreview` (the chat's card: header line, cover, the other
-slides as thumbnails, Present first), `DeckPresenter` (the deck full screen, a slide at a time) and
+slides as thumbnails, Present last), `DeckPresenter` (the deck full screen, a slide at a time) and
 `FileViewer`'s deck stage (every slide, one after another, with Present in its header).
 
 A slide's words are the agent's or a person's: they render through `useShownText`, so a mention of
@@ -510,8 +510,8 @@ export interface DeckPreviewProps extends Omit<
 
 /**
  * `DeckPreview` — a deck an agent made, as a chat card: the header line (glyph · name · slide count
- * · Download), the cover slide, the other slides as a row of thumbnails, then Present first and
- * Open. The cover and each thumbnail open the viewer at that slide; Present shows it full screen.
+ * · Download), the cover slide, the other slides as a row of thumbnails, then Open and, last,
+ * Present. The cover and each thumbnail open the viewer at that slide; Present shows it full screen.
  * While the host reads the deck the cover is a skeleton; a deck it can't read is `FilePreview`, not
  * this.
  *
@@ -560,6 +560,12 @@ export function DeckPreview({
       }
       actions={
         <>
+          {actions}
+          {onOpen ? (
+            <Button size="sm" variant="ghost" onClick={() => onOpen(0)}>
+              Open
+            </Button>
+          ) : null}
           <Button
             size="sm"
             disabled={!slides?.length}
@@ -569,12 +575,6 @@ export function DeckPreview({
             <PresentationIcon data-icon="inline-start" />
             Present
           </Button>
-          {onOpen ? (
-            <Button size="sm" variant="ghost" onClick={() => onOpen(0)}>
-              Open
-            </Button>
-          ) : null}
-          {actions}
         </>
       }
       {...props}

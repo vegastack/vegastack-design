@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.196.0 sha256-pcf7Eaw33wGiUpsya1LpcfcCzgpgeLyIoTfi0c09sL8=
+// @vegastack thread-request-card@0.196.0 sha256-Xz93CtHGnt9rpYZy/20zrFj+uzk3xHtiKha7KEIkSNg=
 
 "use client";
 
@@ -23,9 +23,9 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadRequestCard — an agent asking a person's permission, in a thread. It draws the answers the
- * server offers, in the server's order, with the server's words, and builds none of its own:
- * Allow once, one "Always allow ▾" menu with its widths, Save as a draft, and a quiet "Decline ▾"
- * whose word declines at once and whose arrow offers Decline with a note and Block in the same
+ * server offers, with the server's words, and builds none of its own: a quiet "Decline ▾" first,
+ * then Save as a draft, one "Always allow ▾" menu with its widths, and Allow once, filled, last.
+ * Decline's word declines at once and whose arrow offers Decline with a note and Block in the same
  * widths as Always allow. Once answered it settles into a `RequestLine`.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -237,10 +237,10 @@ export interface ThreadRequestCardProps extends Omit<
 
 /**
  * An agent's permission request in a thread, shaped to the server's request view: the label as the
- * header, the title and its facts, then the answers in the server's order — Allow once (filled),
- * Always allow ▾ (its widths, each label over its line), Save as a draft, and Decline ▾ (the word
- * declines at once; the arrow offers Decline with a note, then Block in the same widths). With
- * `alwaysFirst` Always allow leads and is filled; with no `once` it is filled. While an answer is on
+ * header, the title and its facts, then the answers at the right edge: Decline ▾ (the word
+ * declines at once; the arrow offers Decline with a note, then Block in the same widths), Save as a
+ * draft and Always allow ▾ (its widths, each label over its line) as the server orders them, and
+ * Allow once, filled, last. With `alwaysFirst` Always allow is the filled one, last; with no `once` it is filled. While an answer is on
  * its way the buttons hold (`aria-busy`); a failure frees them with a line. Settled, it is a
  * `RequestLine`.
  *
@@ -432,7 +432,11 @@ function ThreadRequestCard({
       );
     } else if (group === "decline") {
       groups.push(
-        <ButtonGroup key="decline" aria-label={decline?.label ?? "Decline"}>
+        <ButtonGroup
+          key="decline"
+          aria-label={decline?.label ?? "Decline"}
+          className="max-sm:*:first:flex-1"
+        >
           {decline ? (
             <Button
               data-answer="decline"
