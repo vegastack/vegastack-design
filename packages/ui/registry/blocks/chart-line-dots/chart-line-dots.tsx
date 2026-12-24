@@ -1,4 +1,4 @@
-// @vegastack chart-line-dots@0.196.0 sha256-Q6/VevXQLOtCbMhUmSFtUmqrB4pZ73+p1nuHc0FGaKs=
+// @vegastack chart-line-dots@0.200.0 sha256-88/nNNy6awA4l5LdztVVYfYqvmN7ulHHF1cFbnk4kZY=
 
 "use client";
 

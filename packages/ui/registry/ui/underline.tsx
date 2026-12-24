@@ -1,4 +1,4 @@
-// @vegastack underline@0.196.0 sha256-2R//IAmZbhJvewCTTXq+YXYWDwg27pGEfYBZ1+V7No0=
+// @vegastack underline@0.200.0 sha256-fTpOsy50dm2CUmpKNvbcfC0fDPdlqIUuokJbdlsJCI4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

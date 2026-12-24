@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.198.1 sha256-CXjghx3v55qwYihf2Ns9e1ewZMvsYbkdSqBHjko3WB0=
+// @vegastack text-edit@0.200.0 sha256-aARopNGFEbnwLL8PYgoM52WkWfUDTCdjcgKC9I8hWUM=
 
 import * as React from "react";
 import { Bot, Link2, UserRound } from "lucide-react";
