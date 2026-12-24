@@ -1,18 +1,25 @@
-// @vegastack brand-logo@0.196.0 sha256-ai0CtUA2GsWEMAu7WPJBXJH0TiPSxRpn34Od8R1IWIk=
+// @vegastack brand-logo@0.196.0 sha256-/f+YggNmJ6ABXWAPF4KQaif6E03SGtlZsqzTpl97BnE=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
-/** The soft logo tile (P9): `IconTile`'s neutral ground with a hairline edge, in both themes. */
-export const LOGO_PLATE =
-  "bg-state-tile shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
+/**
+ * The soft logo tile (P9): a grey one step off the page, lit from above, with a hairline edge and a
+ * small shadow, so a logo stands out on any row. Opaque: a selected row's colour never tints it.
+ */
+export const LOGO_PLATE = cn(
+  "bg-linear-to-b from-[color-mix(in_oklch,var(--foreground)_3%,var(--background))] to-[color-mix(in_oklch,var(--foreground)_6%,var(--background))]",
+  "shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_13%,transparent),inset_0_1px_0_var(--background),0_1px_2px_rgb(0_0_0/0.07)]",
+  "dark:from-[color-mix(in_oklch,var(--foreground)_17%,var(--background))] dark:to-[color-mix(in_oklch,var(--foreground)_13%,var(--background))]",
+  "dark:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_12%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--foreground)_8%,transparent),0_1px_2px_rgb(0_0_0/0.4)]",
+);
 
-/** Under an icon whose ink nobody knows: in dark a black one would vanish on the soft tile. */
+/** Under an icon whose ink nobody knows: in dark a black one would vanish, so its tile is light. */
 export const LOGO_PLATE_UNKNOWN = cn(
   LOGO_PLATE,
-  "dark:bg-[color-mix(in_oklch,var(--foreground)_80%,var(--background))]",
+  "dark:from-[color-mix(in_oklch,var(--foreground)_96%,var(--background))] dark:to-[color-mix(in_oklch,var(--foreground)_90%,var(--background))]",
 );
 
 /** Props accepted by `BrandFavicon`. */

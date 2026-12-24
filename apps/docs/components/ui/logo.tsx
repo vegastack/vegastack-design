@@ -1,4 +1,4 @@
-// @vegastack logo@0.196.0 sha256-sDzsr6NXqnGPc9aJRfB/Z60ekhoQpNPBUlv5rkn8LTM=
+// @vegastack logo@0.196.0 sha256-Wg0sz2qwIozflFz2RJoRYwNGGWSBaWrP5vXCSHYQLlQ=
 
 "use client";
 
@@ -142,8 +142,12 @@ export function preloadLogos(
 }
 
 /** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
-const PLATE_WITH_MARK =
-  "has-[>img]:bg-state-tile has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
+const PLATE_WITH_MARK = cn(
+  "has-[>img]:bg-linear-to-b has-[>img]:from-[color-mix(in_oklch,var(--foreground)_3%,var(--background))] has-[>img]:to-[color-mix(in_oklch,var(--foreground)_6%,var(--background))]",
+  "has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_13%,transparent),inset_0_1px_0_var(--background),0_1px_2px_rgb(0_0_0/0.07)]",
+  "dark:has-[>img]:from-[color-mix(in_oklch,var(--foreground)_17%,var(--background))] dark:has-[>img]:to-[color-mix(in_oklch,var(--foreground)_13%,var(--background))]",
+  "dark:has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_12%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--foreground)_8%,transparent),0_1px_2px_rgb(0_0_0/0.4)]",
+);
 
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
