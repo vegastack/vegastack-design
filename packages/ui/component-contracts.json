@@ -15048,6 +15048,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "WorkSteps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkStepsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15152,6 +15170,15 @@
             {
               "name": "data-slot",
               "values": ["step-error"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "WorkSteps": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["work-steps"]
             }
           ],
           "cssVariables": []

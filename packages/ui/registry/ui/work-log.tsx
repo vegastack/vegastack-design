@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-WXDm2UZy0en0nH3nt06pfUXF69M22JB/jgJ7o/DDIsg=
+// @vegastack work-log@0.196.0 sha256-Qj7+ulPS/S6g9cUSS1XkYribRjMgzV81bU/YintBSX8=
 
 "use client";
 
@@ -852,6 +852,14 @@ function stepsOf(
     );
 }
 
+/** The thoughts among a turn's parts. */
+const notesOf = (parts: readonly ChatPart[]) =>
+  parts.filter(
+    (part): part is ChatReasoningPart =>
+      part.type === "reasoning" &&
+      Boolean((part as ChatReasoningPart).text?.trim()),
+  );
+
 /** What the agent thought, in muted words. Mentions as this reader may see them. */
 function WorkNote({ text: markdown }: { text: string }) {
   const text = useShownText()(markdown);
@@ -866,6 +874,55 @@ function WorkNote({ text: markdown }: { text: string }) {
 }
 
 /* ----------------------------------------------------------------------------------- the log */
+
+/** Props accepted by `WorkSteps`. */
+export interface WorkStepsProps extends Pick<
+  WorkLogProps,
+  "parts" | "detail" | "toolIcon" | "renderResult" | "onRetryStep"
+> {
+  /** Extra classes on the list. @default undefined */
+  className?: string;
+}
+
+/**
+ * A turn's steps on their own, without the line over them: what `WorkLog` unfolds, and a helper's
+ * steps under its row (`HelpersBlock`'s `renderSteps`).
+ *
+ * @example
+ * <HelpersBlock parts={helperParts} renderSteps={() => <WorkSteps parts={helper.parts} />} />
+ */
+function WorkSteps({
+  parts,
+  detail = "summary",
+  toolIcon,
+  renderResult,
+  onRetryStep,
+  className,
+}: WorkStepsProps) {
+  const verbose = detail === "verbose";
+  const resolver = useInlineChipResolver();
+  const derived = stepsOf(parts, verbose, resolver, renderResult, onRetryStep);
+  const [stepOpen, setStepOpen] = React.useState<Record<string, boolean>>({});
+  return (
+    <div data-slot="work-steps" className={cn("min-w-0", className)}>
+      {notesOf(parts).map((note, index) => (
+        <WorkNote key={`note-${index}`} text={note.text.trim()} />
+      ))}
+      {derived.map(({ step, part }, index) => (
+        <StepRow
+          key={step.id}
+          step={step}
+          last={index === derived.length - 1}
+          icon={part ? (toolIcon?.(part) ?? undefined) : undefined}
+          open={stepOpen[step.id] ?? verbose}
+          onOpenChange={(next) =>
+            setStepOpen((s) => ({ ...s, [step.id]: next }))
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 /** Props accepted by `WorkLog`. */
 export interface WorkLogProps {
@@ -933,15 +990,9 @@ function WorkLog({
   children,
   className,
 }: WorkLogProps) {
-  const verbose = detail === "verbose";
-  const resolver = useInlineChipResolver();
-  const derived = stepsOf(parts, verbose, resolver, renderResult, onRetryStep);
+  // For the header's words; the steps themselves are `WorkSteps`.
+  const derived = stepsOf(parts, false, null);
   const steps = derived.map((d) => d.step);
-  const notes = parts.filter(
-    (part): part is ChatReasoningPart =>
-      part.type === "reasoning" &&
-      Boolean((part as ChatReasoningPart).text?.trim()),
-  );
   const asking = parts.some(
     (part) => isToolPart(part) && part.state === "approval-requested",
   );
@@ -958,7 +1009,6 @@ function WorkLog({
     setManual(next);
     onOpenChange?.(next);
   };
-  const [stepOpen, setStepOpen] = React.useState<Record<string, boolean>>({});
 
   let words: React.ReactNode;
   if (!live) words = summary ?? plural(steps.length, "step");
@@ -976,7 +1026,8 @@ function WorkLog({
         .join(" ");
   } else words = "Starting";
 
-  const foldable = steps.length > 0 || notes.length > 0 || Boolean(children);
+  const foldable =
+    steps.length > 0 || notesOf(parts).length > 0 || Boolean(children);
   const time = live ? (
     <WorkTimer
       startedAt={startedAt}
@@ -1068,21 +1119,13 @@ function WorkLog({
         <Collapsible open={open}>
           <CollapsibleContent data-slot="work-log-steps" className="min-w-0">
             <div className="pt-2">
-              {notes.map((note, index) => (
-                <WorkNote key={`note-${index}`} text={note.text.trim()} />
-              ))}
-              {derived.map(({ step, part }, index) => (
-                <StepRow
-                  key={step.id}
-                  step={step}
-                  last={index === derived.length - 1}
-                  icon={part ? (toolIcon?.(part) ?? undefined) : undefined}
-                  open={stepOpen[step.id] ?? verbose}
-                  onOpenChange={(next) =>
-                    setStepOpen((s) => ({ ...s, [step.id]: next }))
-                  }
-                />
-              ))}
+              <WorkSteps
+                parts={parts}
+                detail={detail}
+                toolIcon={toolIcon}
+                renderResult={renderResult}
+                onRetryStep={onRetryStep}
+              />
               {children}
             </div>
           </CollapsibleContent>
@@ -1257,6 +1300,7 @@ function ErrorRow({ words, changed, action, className }: ChatNoticeRowProps) {
 
 export {
   WorkLog,
+  WorkSteps,
   WorkTimer,
   StepRow,
   StepError,

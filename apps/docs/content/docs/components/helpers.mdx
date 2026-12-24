@@ -26,7 +26,7 @@ import { BackgroundWork, HelpersBlock } from "@/components/ui/helpers";
 
 One row per helper, called by its job ("Lobby fittings"): a mark for where it stands, the job, what
 it does now or what came of it, and how long it took. `now` and `result` are the server's words. A
-press opens the helper's own steps under its row (`renderSteps`); without it a row is only words.
+press opens the helper's own steps under its row (`renderSteps`, drawn with `WorkSteps`); without it a row is only words.
 [`MessageParts`](/docs/components/message-parts) stands the rows under the live line while one still
 runs, and folds them into the finished work. `BackgroundWork` is a chip while work is live or partly
 failed, and a muted line once it settles.
