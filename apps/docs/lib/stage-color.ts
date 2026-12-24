@@ -1,4 +1,4 @@
-// @vegastack stage-color@0.174.0 sha256-PXNfvVfuh8asZPpuG4Wp0LurJn3S1c1kF0U6dcaxfe4=
+// @vegastack stage-color@0.174.0 sha256-giS/o+R4Mw5hIdAx/BKuArBTX3wupHqVFrFHzz0GKGM=
 
 import type { ChipHue } from "@/components/ui/chip";
 

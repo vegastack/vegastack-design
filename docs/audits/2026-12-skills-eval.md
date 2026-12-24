@@ -84,3 +84,20 @@ Evidence for each criterion:
   - phone case 3: "lg at most once per screen" sits uneasily with P56's 52-high sheet buttons.
 
 Raw answers and grades from both rounds are kept outside the repository with the DS-5 working files. They are not committed.
+
+## Re-run after the skills were shortened (24 December 2026)
+
+The eight public skills went from about 38,400 words to about 32,100 in total. What an agent loads fell further: the SKILL.md files together from 12,900 words to 7,700, and the component roster from one 12,100-word file to a 540-word index plus one family file. One fresh Sonnet runner answered each skill's cases once in WITH mode, and a separate Sonnet grader marked them. Routing was forced to a single choice from the descriptions, which is stricter than round 2.
+
+| Skill                   | WITH  |
+| ----------------------- | ----- |
+| vegastack-ui            | 15/16 |
+| vegastack-words         | 44/44 |
+| vegastack-pages         | 33/40 |
+| vegastack-setup         | 15/15 |
+| vegastack-phone         | 16/17 |
+| vegastack-illustrations | 14/15 |
+| vegastack-audit         | 16/17 |
+| vegastack-screen-review | 47/50 |
+
+Routing: 63 of 66, and no near-miss prompt loaded the skill it must not. The previous `vegastack-pages` scored 34/40 with the same runner and grader, so its lower figure against round 2 is the grader's strictness, not the shorter text. These are single runs: a difference of one or two expectations is noise.

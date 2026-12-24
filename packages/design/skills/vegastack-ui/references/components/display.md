@@ -1,0 +1,70 @@
+# Display parts
+
+<!-- GENERATED from the design system's component contract. Do not hand-edit. -->
+
+- `activity-feed`: A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads. Not for: Comments alone (Comments), a cross-record notification list (Inbox).
+- `activity-item`: A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab. Not for: A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).
+- `block-view`: Internal to TextEdit and MarkdownView: pass blockViews to either rather than mounting it. Not for: Showing code (CodeBlock) or a standalone diagram (MermaidBlock).
+- `brand-logo`: Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone. Not for: A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).
+- `chart-card`: Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children. Not for: A single number (KpiCard) or a table that is the page itself (DataList).
+- `chart-view`: Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity. Not for: A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).
+- `chip`: A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select. Not for: A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.
+- `code-block`: Fenced/source code that deserves a labelled, copyable panel. Not for: Inline code (a mono chip) or terminal output theatre (Terminal).
+- `comment-margin`: Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint. Not for: A plain comments section under a record (CommentList), or touch-sized screens (a bottom Drawer).
+- `comments`: Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first). Not for: An activity feed or notifications — use Inbox.
+- `confirm-row`: A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items. Not for: A change already made (ActivityEvent), or a yes/no question to an agent's user (RequestCard).
+- `connection-icon`: Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name. Not for: A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).
+- `contact-history`: A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly. Not for: A dashboard's metrics (StatGroup), or a value against a limit (Meter).
+- `contact-menu`: The one menu button of a company, contact, lead or deal header, beside Log activity. Not for: One value's own actions (ContactValue).
+- `contact-value`: Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values. Not for: Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).
+- `country-flag`: A flag beside a country's name, a phone's number or dial code, an address's country. Not for: Anything but a country (BrandLogo, Icon).
+- `decision-line`: Under a dialog's sentence or above the composer, what smart input decided. Not for: After sending (DecisionsSent).
+- `decisions-sent`: Under a sent message. Not for: Before sending (DecisionLine).
+- `diff-view`: Comparing two versions of a page's Markdown in a version history. Not for: Code review with side-by-side hunks, or live change tracking while editing.
+- `file-chip`: A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link. Not for: A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).
+- `file-tile`: A file or a Library item in a list, a card, a picker or a thread. Not for: A file's picture as a card's image (MediaCard), a whole file row (FileCard).
+- `fill-from-text`: Above a long form that smart input can fill. Not for: The composer (Composer).
+- `fill-value`: Any field smart input may fill. Not for: A field smart input never touches (plain text).
+- `first-line`: A record's first activity when made from a sentence. Not for: Later activity (ActivityFeed).
+- `form-row`: A smart form's field row. Not for: A standard form field with validation (Field).
+- `funnel-chart`: Steps people pass through: invited, joined, active. Not for: Parts of one whole (a donut or stacked bar).
+- `heatmap`: Showing when or where activity concentrates across two dimensions — runs by weekday and hour, events by agent and day. Not for: A trend over one dimension (Chart), exact values people compare or sort (Table or DataList), or more than a few hundred cells.
+- `hero-panel`: One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field. Not for: A record page, a dashboard, or more than one per page; an empty state (Empty).
+- `icon-tile`: Any tinted square glyph: a record type, a file kind, a setting's mark, a monogram. Not for: A person (PersonAvatar), a space or team (PlaceIcon), a company's logo (Logo).
+- `illustration`: An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question. Not for: An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).
+- `kpi-card`: A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it. Not for: A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).
+- `leave-empty`: Inside a picker where nothing may fit. Not for: Clearing a filled field outside a picker.
+- `level-meter`: A live sound level: the microphone while recording, a call's sound, a device test. Not for: An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform).
+- `link-chip`: A page outside the app in a reply, a comment or a card's source, where the bare address would say little. Not for: The person's own things — a Doc, a Slack message (ResourcePill); a record in the app (RecordChip, InlineChip).
+- `logo`: A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers. Not for: A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).
+- `member-list`: Who is in a team or space, who an item is shared with, an invite list — add, change role, remove. Not for: A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).
+- `mermaid-block`: Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid). Not for: Charts of data (Chart), or an image someone uploaded (FileViewer).
+- `meta-line`: The facts line under a record's title — type, date and time, duration, who recorded it. Not for: Labelled key/value details (PropertyList) or status (Badge, StatusLine).
+- `meter`: Allowances, quotas and limits. Not for: A task's progress (Progress) or a number with no limit (KpiCard).
+- `mini-stages`: A deal's or a pipeline record's stage track inside a card, a row or a template scene. Not for: Choosing a stage (Select with StageDot) or a full pipeline board (Board).
+- `number-cells`: Table and list columns of analytics: days active, storage, cost changes. Not for: A chart (Chart) or a single KPI (KpiCard).
+- `number-source`: Beside any analytics number, cost or chart title whose basis isn't measured. Not for: Status (Badge) or a decorative label (Chip).
+- `period-summary`: A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …). Not for: A single number (a KPI card) or prose a model wrote.
+- `pick`: Changing one value smart input decided, or filling one field. Not for: A full form (Field) or a searchable select (Select search).
+- `pick-sheet`: A picker on the mobile web app. Not for: A laptop (Pick).
+- `place-chip`: Where an item lives on a create or edit form. Not for: Separate space and project pickers (retired by decision 83).
+- `place-tree`: Picking where an item lives, or the Spaces column's tree. Not for: A generic file or page tree (NavTree, FolderTree).
+- `preview-card`: A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview. Not for: A record in a list or board (BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).
+- `project-ring`: A project in a list, a picker, a breadcrumb or the Spaces column. Not for: A space (PlaceIcon) or a percentage chart (Progress).
+- `qr-code`: Handing a link to a phone: a scan-to-open code beside the link itself (record on your phone, open in the app, join a call). Not for: The only way to reach something — always show or copy the link too (CopyButton); a barcode or an image someone uploaded (Image).
+- `reactions`: Letting people react to a comment, message or post with emoji. Not for: A single like or rating — use a toggle button.
+- `record-header`: The top of every record page and every record peek: task, meeting, row, page, company, project. Not for: A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).
+- `record-overview`: Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21). Not for: A list page (PageHeader and DataList), a dashboard (KpiCard), or a settings page (SettingsSection).
+- `retention-table`: Who is still active by when they started. Not for: Counts over two categories (Heatmap).
+- `section-header`: The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity). Not for: A page title (PageHeader, RecordHeader), a side-panel folding section (RecordDetailsSection, RecordPanelSection) or an embedded block.
+- `source-mark`: A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources. Not for: A value a person typed (no mark), or an answer's web citations (SourceList).
+- `stack-bar`: Parts of one whole where the parts and their sizes both matter: tasks by status, runs by outcome, storage by kind. Not for: Change over time (a stacked bar chart) or more than about eight parts (ranked bars).
+- `stat`: Record highlights and dashboard stat tiles where a value needs a quiet label. Not for: Tabular data (Table/DataList).
+- `streak-count`: The check-in streak's number, wherever it shows, and the days behind it. Not for: Ranking people, a leaderboard, or any other count (Badge, KpiCard).
+- `tag-group`: Decorative record labels/categories in rows that may overflow — the label voice. Not for: Status signals (Badge) or interactive filters (Combobox chips).
+- `template-card`: Start from a template: a row of starters on Home, Make, or a module's new-item flow. Not for: A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).
+- `underline`: A decided value or an interpreted word in smart input. Not for: A link (AppLink) or a placeholder in a draft (Placeholder).
+- `value-change`: One field's old and new value in an activity feed, audit log, impact review or version note. Not for: Comparing whole texts or documents (DiffView), or a number's trend (Stat).
+- `vegastack-mark`: The product's own mark: the app frame, sign-in, a splash, the download page, docs chrome. Not for: A provider or tool's logo (BrandLogo), an agent (AgentFace).
+- `version-compare`: A document's full history in DialogContent size="fullscreen": read a version or its changes beside the list, and restore or copy it. Not for: A short history beside a page (VersionList alone), an activity feed (ActivityFeed), or comparing two arbitrary texts (DiffView).
+- `version-list`: A page's version history beside a DiffView, in a sheet. Not for: An activity feed (ActivityFeed) or a list of records (DataList).

@@ -1,17 +1,7 @@
 # Audit searches
 
-Candidates for each section of the audit. Run from the app's root; every command excludes the
-copied-in parts directory. Adjust `components/ui/**` if `components.json` puts the `ui` alias
-elsewhere. Open every hit before reporting it.
-
-## Contents
-
-- [Overrides on design-system parts](#overrides-on-design-system-parts)
-- [Hardcoded values](#hardcoded-values)
-- [Focus, type and corners](#focus-type-and-corners)
-- [Token drift](#token-drift)
-- [Slop patterns](#slop-patterns)
-- [Parts and accessibility](#parts-and-accessibility)
+Run from the app's root. Every search leaves out the copied-in parts; change `components/ui/**` if
+`components.json` puts the `ui` alias elsewhere. Open every hit before reporting it.
 
 ## Overrides on design-system parts
 
@@ -32,15 +22,15 @@ rg -n 'text-right tabular-nums' -g '!components/ui/**'                    # Tabl
 rg -n '<ItemTitle[^>]*className="[^"]*(truncate|line-clamp|wrap-anywhere)' -g '!components/ui/**'
 rg -n '<PersonAvatar[^>]*className="[^"]*\bsize-' -g '!components/ui/**'
 rg -n '\[&_tbody\]:motion-stagger' -g '!components/ui/**'
-rg -n '<SettingsCard[^>]*\bvariant=' -g '!components/ui/**'
+rg -n '<SettingsCard[^>]*\bvariant=' -g '!components/ui/**'             # ignored by the part: delete it
 
 # Real overrides
 rg -n 'className="[^"]*\[&_' -g '!components/ui/**' -g '*.tsx'            # descendant selectors into a part
 rg -n '<Skeleton[^>]*className="[^"]*\b(h|w|size)-' -g '!components/ui/**'
 rg -n '<Empty[^>]*className="[^"]*\bborder' -g '!components/ui/**'
 
-# Forms and record editing open in a Drawer (OVL-33); Sheet is its deprecated old name
-rg -n 'components/ui/sheet"' -g '!components/ui/**'                       # npx vegastack-design rename --map r2
+# Forms and record editing open in a Drawer (OVL-33); Sheet is its removed old name
+rg -n 'components/ui/sheet"' -g '!components/ui/**'                       # fix: vegastack-design rename --map r2
 ```
 
 ## Hardcoded values
@@ -69,7 +59,7 @@ rg -n 'font-serif' -g '!components/ui/**'                                  # che
 rg -n -- '--color-[a-z-]+\s*:' -g '!components/ui/**' -g '*.css'            # bridge variables redefined
 rg -n 'oklch\(' -g '!components/ui/**' -g '*.{ts,tsx,css}'
 rg -n 'cubic-bezier\(|[0-9]{2,4}ms\b' -g '!components/ui/**' -g '*.{ts,tsx,css}'
-npx --package=@vegastack/design vegastack-design check-updates --json     # installed vs registry versions
+pnpm exec vegastack-design check-updates --json                            # installed vs registry versions
 ```
 
 ## Slop patterns

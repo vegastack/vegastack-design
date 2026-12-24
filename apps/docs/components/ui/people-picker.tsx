@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.196.0 sha256-dcGhWCeEU3AQzC/PU1u6UXOR8P5sMx1kqqu9Yk+a0Ps=
+// @vegastack people-picker@0.196.0 sha256-Eo63v71Vub7zgs7XQ3AUtXlPyBvOiy3j3l2l6Wq3+JE=
 
 "use client";
 
