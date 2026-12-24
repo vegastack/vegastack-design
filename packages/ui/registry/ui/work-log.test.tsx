@@ -139,3 +139,28 @@ test("a finished step shows a check, and the live one the bolt, as the live line
     "working",
   ]);
 });
+
+test("the bolt is only for work under way: a step waiting for approval has the ring, one left behind stands still", async () => {
+  const marks = (root: Element) =>
+    [...root.querySelectorAll('[data-slot="status-glyph"]')].map(
+      (mark) =>
+        mark.getAttribute("data-state") ?? mark.getAttribute("data-status"),
+    );
+  const asking = await render(
+    <WorkLog
+      parts={[step("a", "output-available"), step("b", "approval-requested")]}
+      live
+      open
+    />,
+  );
+  expect(marks(asking.container)).toEqual(["needs", "done", "needs"]);
+  await asking.unmount();
+  const stopped = await render(
+    <WorkLog
+      parts={[step("a", "output-available"), step("b", "input-available")]}
+      live={false}
+      open
+    />,
+  );
+  expect(marks(stopped.container)).toEqual(["done"]);
+});

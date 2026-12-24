@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-PTil6B/yKk4J7d9JMDW+6fI1HHuTUv1iBqg9w/Ixr2Q=
+// @vegastack message-parts@0.196.0 sha256-scrQ1eZPxeAmYeJzfLWTg1YCgTY/qAmcrYg42W52uJ4=
 
 "use client";
 
@@ -205,7 +205,7 @@ const STEP_STATUS_LABELS: Record<MessageStepStatus, string> = {
 const STEP_ICONS: Record<MessageStepStatus, React.ReactNode> = {
   pending: <Circle aria-hidden className="text-muted-foreground/50" />,
   running: <StatusGlyph state="working" size={14} label={null} />,
-  done: <Check aria-hidden className="text-check" />,
+  done: <StatusGlyph status="done" size={14} label={null} />,
   failed: <X aria-hidden className="text-muted-foreground" />,
   stopped: <Minus aria-hidden />,
 };
@@ -1942,12 +1942,6 @@ export interface MessagePartsProps {
   /** Retries the step the turn couldn't finish (only offered when the error is retryable). @default undefined */
   onRetry?: () => void;
   /**
-   * The logo of the connected app each work-log step used (`ConnectionIcon`), before its verb;
-   * `null` for VegaStack's own tools. Passed to `WorkLog`.
-   * @default undefined
-   */
-  toolIcon?: WorkLogProps["toolIcon"];
-  /**
    * What each work-log step produced, under its row: an `AttachmentPreview`, a card, a few source
    * chips; `null` for none. Passed to `WorkLog`.
    * @default undefined
@@ -2063,7 +2057,6 @@ function MessageParts({
   renderHelperSteps,
   onOpenFile,
   onRetry,
-  toolIcon,
   renderResult,
   markdownProps,
   className,
@@ -2233,7 +2226,6 @@ function MessageParts({
           workedMs={turn.workedMs}
           countedAt={showLive ? turn.countedAt : undefined}
           detail={detail}
-          toolIcon={toolIcon}
           renderResult={renderResult}
           agentName={agentName}
           // 8 to the answer, 12 between the answer's own parts.

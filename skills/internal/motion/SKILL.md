@@ -59,7 +59,8 @@ animated gradient, filter or blend. A skeleton band is a layer moved by `transfo
 
 Page and history load, focus rings, selection, sort and filter results, scrolling, typing, streaming
 code, tables and maths, polled refreshes, celebrations (confetti, bounces on completion), and the
-exclusions MOT-13 lists. Completion is a state change. One moving thing per thread turn.
+exclusions MOT-13 lists. Completion is a state change. One moving thing per thread turn: the live
+line's bolt, which the running step repeats when the steps are open.
 
 ## Reduced motion (MOT-5)
 

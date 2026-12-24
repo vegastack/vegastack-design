@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { expect, test } from "vitest";
 import "../../test/geometry.css";
 import { Button } from "./button";
+import { NavTree, NavTreeItem } from "./nav-tree";
 import { StatusGlyph } from "./status-glyph";
 import { TextSpinner } from "./text-spinner";
 
@@ -139,4 +140,35 @@ test("needs you is one drawing, so its dot keeps its share of the ring at every 
     ).toBe(size);
     await screen.unmount();
   }
+});
+
+test("done and needs you keep their colour and their size whatever holds them", async () => {
+  const screen = await render(
+    <>
+      <StatusGlyph state="needs" />
+      <StatusGlyph state="done" />
+      <Button variant="ghost" aria-expanded>
+        <StatusGlyph state="needs" size={18} />
+        <StatusGlyph state="done" size={18} />
+      </Button>
+      <NavTree aria-label="Agents">
+        <NavTreeItem label="Waits" icon={<StatusGlyph state="needs" />} />
+        <NavTreeItem label="Finished" icon={<StatusGlyph state="done" />} />
+      </NavTree>
+      <p>
+        <StatusGlyph state="queued" /> Reads at its next step
+      </p>
+    </>,
+  );
+  for (const state of ["needs", "done"]) {
+    const [alone, ...held] = [
+      ...screen.container.querySelectorAll(`[data-state="${state}"]`),
+    ].map((mark) => getComputedStyle(mark).color);
+    expect(held).toEqual([alone, alone]);
+  }
+  const width = (selector: string) =>
+    screen.container.querySelector(selector)!.getBoundingClientRect().width;
+  expect(width('button [data-state="needs"]')).toBe(18);
+  expect(width('button [data-state="done"]')).toBe(18);
+  expect(width('[data-state="queued"]')).toBe(16);
 });

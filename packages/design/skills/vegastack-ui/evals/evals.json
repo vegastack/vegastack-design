@@ -38,12 +38,12 @@
       "split": "holdout",
       "kind": "trigger",
       "prompt": "Our Inbox rows show a yellow filled Badge saying 'Needs input' and a green Badge with a check for done items. Rework the row's status display with the VegaStack parts.",
-      "expected_output": "Status as words: StatusGlyph at the leading edge and MetaLine status 'Needs you · reason' in amber; done is a check in the check ink, never green; Badge only for counts. 'Needs input' becomes 'Needs you'.",
+      "expected_output": "Status as words: StatusGlyph at the leading edge and MetaLine status 'Needs you · reason' in amber; done is StatusGlyph's own disc, never a green Badge; Badge only for counts. 'Needs input' becomes 'Needs you'.",
       "files": [],
       "expectations": [
         "Replaces the status badges with a state icon (StatusGlyph) and a coloured word in the meta line (MetaLine or StatusChip variant meta)",
         "Uses 'Needs you', never 'Needs input', in amber",
-        "Draws the done check in the check ink, not green",
+        "Draws done with StatusGlyph, not a check icon coloured by hand",
         "Keeps Badge only for counts (or Beta), citing COL-25 or the status-as-words rule"
       ]
     },

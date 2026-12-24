@@ -1045,7 +1045,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph4 design-system foundations — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2)",
-      "rationale": "Upstream has no agent status set. Six lucide outline glyphs with one ink each per COL-25 (the check in the blue accent, never green); no patch."
+      "rationale": "Upstream has no agent status set. Lucide outline glyphs with one ink each per COL-25, and two drawings of its own: the done disc with its check cut out (green, or muted in a finished step) and the needs-you ring; no patch."
     },
     "chat-card": {
       "disposition": "keep",
