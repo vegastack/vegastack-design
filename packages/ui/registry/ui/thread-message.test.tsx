@@ -246,7 +246,9 @@ test("an attached file says its name and a picture stays a tile", async () => {
   const file = screen.getByRole("button", {
     name: "Open Halo Pune lobby BOQ.xlsx",
   });
-  await expect.element(file).toHaveTextContent("Halo Pune lobby BOQ.xlsx");
+  await expect
+    .element(file)
+    .toHaveTextContent("Halo Pune lobby BOQ.xlsxSpreadsheet");
   await userEvent.click(file);
   expect(open).toHaveBeenCalledWith(sheet);
   const picture = screen.getByRole("button", { name: "Open plan.png" });

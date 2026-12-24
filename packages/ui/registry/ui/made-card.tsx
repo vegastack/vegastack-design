@@ -1,4 +1,4 @@
-// @vegastack made-card@0.196.0 sha256-XUSYV/WD4nJ6smaI2bg9UIfAfHaYVI7bmx46Be5Oyvo=
+// @vegastack made-card@0.196.0 sha256-4OskOG+nBRY8gzwppGUzfV8cDP/sAihonflQ1BT0l4U=
 
 import * as React from "react";
 import type { FileShownKind } from "@/lib/file-kind";
@@ -11,7 +11,7 @@ import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
  * MadeCard — a page, a table, a deck or a file the agent made, shown in the thread as itself: a
- * compact, transparent card with a neutral kind tile (`FileTile mono`), the title, a quiet line (kind
+ * compact, transparent card with its kind's tile (`FileTile`), the title, a quiet line (kind
  * and place in Library), Open, and the first lines (a page), the first rows (a table) or the first
  * slide or page (a deck, a file) fading at the foot. Never a full preview in the thread: Open goes to
  * the page or table (`href`), or opens the file or deck in the viewer (`onOpen`). A file somebody sent
@@ -114,7 +114,6 @@ export function MadeCard({
           kind={TILE_KIND[kind]}
           contentType={contentType}
           name={title}
-          mono
           size={32}
           aria-hidden="true"
         />

@@ -309,8 +309,8 @@ const TONE_STEP_MIN = 0.03;
 const EDGE_STEP_MIN = 0.025;
 const STATE_STEP_MIN = 0.03;
 // COL-32 (R12/R14): the presence glow is a faint halo, never a fill, but it must be seen: laid over
-// every tone the composer and an agent's face rest on, it moves the colour by at least this OKLab
-// distance (ΔE_ok). Below it the focused composer shows no glow at all.
+// every tone the phone app draws it on, it moves the colour by at least this OKLab
+// distance (ΔE_ok).
 const GLOW_STEP_MIN = 0.02;
 // The tones a person sees a surface on. `surface-nested` is not a token: a nested surface (the
 // second and last level, `data-surface="nested"`) paints `raised`.

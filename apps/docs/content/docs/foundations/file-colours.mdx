@@ -37,13 +37,13 @@ role; the glyph and the label still name the exact kind (a CAD drawing keeps its
 | `folder`  | gray    | a folder                                                                                   |
 | `skill`   | purple  | a skill                                                                                    |
 
-`file-mono` (with `file-mono-ink`) is the neutral tile: a faint foreground fill and a muted glyph,
-for a file inside a thread where colour would compete with the conversation.
+`file-mono` (with `file-mono-ink`) is a faint foreground fill and a muted glyph, for the phone app's
+tiles. The web draws every file in its type colour.
 
 ## Where it shows
 
 - **`FileTile`** draws a file as a tinted tile with its glyph: `kind`, or `contentType` and `name`
-  to classify it. `mono` gives the neutral tile.
+  to classify it.
 - **`FileGlyph`** is the glyph alone, in the current colour, for a chip or a dense row.
 - **`fileTone(kind)`** gives the `IconTile` tone, `file:<role>`, for any other tile.
 

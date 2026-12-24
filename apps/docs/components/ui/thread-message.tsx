@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-hHoNO86ZPNsn5Tt1QHXc0/D/FVPjgRvIc8lBKCJQ8+o=
+// @vegastack thread-message@0.196.0 sha256-o2CaLBxEJCUy8A/6E1S2y9ce0mcn0e6kFhjvClv/zXU=
 
 "use client";
 
@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FileGlyph, FileTile } from "@/components/ui/file-tile";
+import { FileLine, FileTile } from "@/components/ui/file-tile";
 import {
   markdownAsShown,
   useInlineChipResolver,
@@ -672,7 +672,7 @@ function ThreadMessage({
                   "relative h-14 overflow-hidden rounded-(--corner-inner)",
                   picture
                     ? "w-14 p-0"
-                    : "max-w-60 min-w-0 justify-start gap-2.5 bg-file-mono px-3.5 text-start font-normal whitespace-normal",
+                    : "max-w-60 min-w-0 justify-start border border-border bg-background px-2.5",
                 )}
               >
                 {picture ? (
@@ -691,17 +691,10 @@ function ThreadMessage({
                     />
                   </>
                 ) : (
-                  <>
-                    <FileGlyph
-                      contentType={file.mediaType}
-                      name={name}
-                      size={20}
-                      className="size-5 text-file-mono-ink"
-                    />
-                    <span className="line-clamp-2 min-w-0 text-small wrap-anywhere">
-                      {name ?? "File"}
-                    </span>
-                  </>
+                  <FileLine
+                    contentType={file.mediaType}
+                    name={name ?? "File"}
+                  />
                 )}
               </Button>
             );

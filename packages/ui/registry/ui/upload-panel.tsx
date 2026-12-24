@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.196.0 sha256-1MXZiAv5kCi/n22eRlySfomRMFc3G33uRtrRcvGKtn0=
+// @vegastack upload-panel@0.196.0 sha256-trtoCGqan6JsGJhM3UaSH3vZqm1RbLXr6HdxS26G8bU=
 
 "use client";
 
@@ -568,8 +568,8 @@ export function UploadItem({
         <FileTile
           contentType={file.contentType}
           name={file.name}
-          mono={file.status === "cancelled"}
           size={32}
+          className={file.status === "cancelled" ? "opacity-50" : undefined}
           aria-hidden
         />
       )}

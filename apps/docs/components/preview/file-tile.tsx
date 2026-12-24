@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { FileGlyph, FileTile } from "@/components/ui/file-tile";
+import { FileGlyph, FileLine, FileTile } from "@/components/ui/file-tile";
 import type { FileShownKind } from "@/lib/file-kind";
 
 const KINDS: FileShownKind[] = [
@@ -52,15 +52,16 @@ export function fileTileDetected(): ReactNode {
   );
 }
 
-/** Mono, as a thread draws files: a soft neutral tile, one silhouette family. */
-export function fileTileMono(): ReactNode {
+/** A file with its name, type and size, as the composer and a sent message draw it. */
+export function fileLine(): ReactNode {
   return (
     <Wrapper>
-      {(
-        ["pdf", "spreadsheet", "image", "video", "audio", "document"] as const
-      ).map((kind) => (
-        <FileTile key={kind} kind={kind} mono size={44} />
-      ))}
+      <FileLine
+        name="Lobby drawings.pdf"
+        contentType="application/pdf"
+        size="4.2 MB"
+      />
+      <FileLine name="Fixtures.xlsx" detail="Uploading 62%" />
     </Wrapper>
   );
 }
