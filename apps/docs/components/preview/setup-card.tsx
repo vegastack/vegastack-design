@@ -144,6 +144,7 @@ export function setupCardChange(): ReactNode {
       <SetupCard
         agent={CHECK}
         kind="Change"
+        allLines={LINES}
         lines={[
           {
             label: "Automation",

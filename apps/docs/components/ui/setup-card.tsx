@@ -1,4 +1,4 @@
-// @vegastack setup-card@0.196.0 sha256-azRMm9toi8OAZpgaKMDZsLBfLXG45DFQl5rhom6PcCY=
+// @vegastack setup-card@0.196.0 sha256-R5QNvp5ParCtcazA8ZjpRxl9qBb5AZFpEd8CQzZst24=
 
 "use client";
 
@@ -70,6 +70,8 @@ export interface SetupCardProps extends Omit<
   description?: React.ReactNode;
   /** The parts of the setup, in the settings panel's order. @default [] */
   lines?: readonly SetupCardLine[];
+  /** On a change: the whole setup, for Show all on a phone, where the page has no settings beside it. @default lines */
+  allLines?: readonly SetupCardLine[];
   /** The act's words: "Create and turn on", "Create", "Save". @default "Create and turn on" */
   confirmLabel?: string;
   /** Does it. Rejecting frees the buttons and says so. */
@@ -153,6 +155,7 @@ export function SetupCard({
   kind,
   description,
   lines = [],
+  allLines,
   confirmLabel = "Create and turn on",
   onConfirm,
   onDiscard,
@@ -270,7 +273,7 @@ export function SetupCard({
     }
   };
   const message = error || (failed ? FAILED : null);
-  const more = lines.some((line) => line.rest);
+  const more = allLines !== undefined || lines.some((line) => line.rest);
 
   const act = (
     <Button loading={busy} disabled={busy} onClick={() => void confirm()}>
@@ -385,7 +388,7 @@ export function SetupCard({
               ) : null}
             </ResponsiveDialogHeader>
             <ResponsiveDialogBody>
-              <SetupCardLines lines={lines} whole />
+              <SetupCardLines lines={allLines ?? lines} whole />
               {message ? (
                 <p role="alert" className="text-small text-destructive-text">
                   {message}

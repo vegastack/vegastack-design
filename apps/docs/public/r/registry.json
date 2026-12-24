@@ -22697,7 +22697,7 @@
         "whenToUse": "An agent, or a change to one, that waits for one press in a chat.",
         "whenNotToUse": "A permission ask (RequestCard), a message to send (DraftBlock) or the settings panel itself.",
         "version": "0.196.0",
-        "integrity": "sha256-azRMm9toi8OAZpgaKMDZsLBfLXG45DFQl5rhom6PcCY="
+        "integrity": "sha256-R5QNvp5ParCtcazA8ZjpRxl9qBb5AZFpEd8CQzZst24="
       }
     },
     {
