@@ -128,7 +128,7 @@ is the one link and its hit area covers the row, so nothing is nested inside a l
 sits 6px inside the card's edges and the dividers beside it give way. `meta` is the value before the
 chevron; `affordance` is `chevron` for a page, `menu` for a pick-list, `none` for an action.
 `tone="destructive"` writes the label in the destructive ink. `lead` is an icon, a `Logo` or an
-avatar; the divider starts past it. `SettingsSection footnote` is one line under the card.
+avatar; the divider starts past it, and with a `description` it lines up with the label. `SettingsSection footnote` is one line under the card.
 
 <ComponentPreview
   name="settingsRowPress"
@@ -231,6 +231,15 @@ danger-zone intro.
 
 <ComponentPreview
   name="settingsRowControlTypes"
+  file="components/preview/settings-row.tsx"
+/>
+
+### A button beside the control
+
+`action` puts a button before the control ("Set up" beside a switch). On a narrow row the button goes under the description and the control stays beside the label. It is for a plain row: one that opens something, or is `inline`, keeps its own layout.
+
+<ComponentPreview
+  name="settingsRowAction"
   file="components/preview/settings-row.tsx"
 />
 

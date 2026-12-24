@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.196.0 sha256-Xb/QXVu2GxB7B0Nt3bT445XZdJ32p/Ck2Pp4eF9d2m4=
+// @vegastack brand-logo@0.199.0 sha256-yVB0SlSA8KlWdWIAhfAS5IIngx1GkHLnwXHfj3Usk1M=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -100,7 +100,7 @@ const RETRY_MS = 5_000;
 const mark = (
   load: () => Promise<{ default: React.ComponentType<BrandMarkProps> }>,
 ) => {
-  const entry = { Mark: attempt(), failed: false };
+  const entry = { Mark: attempt(), failed: false, load };
   function attempt() {
     return React.lazy(() =>
       load().catch(() => {
@@ -127,6 +127,9 @@ const MARKS: Partial<Record<Brand, ReturnType<typeof mark>>> = {
   openrouter: mark(() => import("@/components/ui/brand-marks/openrouter")),
   slack: mark(() => import("@/components/ui/brand-marks/slack")),
 };
+// Each product's logo is its company's mark beside the product's name, which the row already says.
+MARKS.chatgpt = MARKS.codex = MARKS.openai;
+MARKS.copilot = MARKS.github;
 
 /**
  * `BrandMark` — a brand's bundled official mark alone, for a tile of its own (`Logo`, `BrandLogo`);
@@ -147,6 +150,11 @@ export function BrandMark({
       <entry.Mark {...props} />
     </React.Suspense>
   ) : null;
+}
+
+/** Fetches a brand's bundled mark ahead of the page that draws it. A failure waits for that page. */
+export function preloadBrandMark(brand: Brand): void {
+  void MARKS[brand]?.load().catch(() => {});
 }
 
 /** The tile sizes `BrandLogo` and `ConnectionIcon` draw. */
@@ -191,7 +199,7 @@ export const TILE_CLASS = TILE;
 const MARK_MIN_PX: Partial<Readonly<Record<Brand, number>>> = { slack: 16 };
 
 /** Marks whose kit file carries its own clear space: drawn to the tile's edge, never cropped. */
-const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github"]);
+const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github", "copilot"]);
 
 /**
  * The site whose icon names a brand with no mark above, and the page that shows the product's own
@@ -267,6 +275,33 @@ export function isServiceSite(host: string): boolean {
 /** The host app's favicon route for a site: `/api/favicon?site=<host>`. */
 export function brandIconUrl(site: string): string {
   return `/api/favicon?site=${encodeURIComponent(site)}`;
+}
+
+/** Brands whose symbol is one dark ink: the host's route has a light-ink twin for dark surfaces. */
+const DARK_INK: ReadonlySet<Brand> = new Set([
+  "anthropic",
+  "cursor",
+  "mcp",
+  "perplexity",
+]);
+
+/**
+ * Where a brand's own logo comes from: `src`, and `darkSrc` when it needs another file on a dark
+ * surface. The host's route is asked for the logo itself (`v`, raised when the artwork changes, so
+ * no browser keeps an old one; `theme` for an ink); a host that knows neither answers with the
+ * site's icon.
+ */
+export function brandIconSources(
+  brand: Brand,
+  iconUrl: (site: string, page: string) => string = brandIconUrl,
+): { src: string; darkSrc?: string } {
+  const { site, page = `https://${site}/` } = SITES[brand];
+  const src = iconUrl(site, page);
+  if (iconUrl !== brandIconUrl) return { src };
+  const own = `${src}&v=2026-12`;
+  return DARK_INK.has(brand)
+    ? { src: `${own}&theme=light`, darkSrc: `${own}&theme=dark` }
+    : { src: own };
 }
 
 /**
@@ -391,7 +426,7 @@ export function BrandLogo({
     );
   }
 
-  const { site, page = `https://${site}/` } = SITES[brand];
+  const { site } = SITES[brand];
   const tile = cn(TILE[size], className);
   const letter = (
     <span
@@ -412,8 +447,8 @@ export function BrandLogo({
   return (
     <BrandFavicon
       key={brand}
-      known={isServiceSite(site)}
-      src={iconUrl(site, page)}
+      plate={false}
+      {...brandIconSources(brand, iconUrl)}
       fallback={letter}
       data-slot="brand-logo"
       data-brand={brand}
