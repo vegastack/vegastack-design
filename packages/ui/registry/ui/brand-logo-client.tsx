@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.196.0 sha256-yYjIgNXnIqtcqCzkfsySurQaksgtWKYKWKgTMn6wkkk=
+// @vegastack brand-logo@0.196.0 sha256-BMIXDpqgKkOj8rwbYFnMJ8KI2HHK9fKmKryGb48rlqM=
 
 "use client";
 
@@ -22,6 +22,8 @@ export interface BrandFaviconProps extends Omit<
 > {
   /** The site icon's URL (the host app's favicon route). */
   src: string;
+  /** Its file for a dark surface, where `src` would vanish. @default undefined */
+  darkSrc?: string;
   /**
    * What stands in its place when the icon is missing or fails to load: a whole tile of its own
    * (a letter or a neutral icon), rendered instead of this one.
@@ -47,6 +49,7 @@ export interface BrandFaviconProps extends Omit<
  */
 export function BrandFavicon({
   src,
+  darkSrc,
   fallback,
   known = false,
   imageClassName,
@@ -73,9 +76,14 @@ export function BrandFavicon({
         src={src}
         alt=""
         decoding="async"
-        loading="lazy"
+        // The hidden one of a pair still has to load: it says whether the logo is there.
+        loading={darkSrc ? "eager" : "lazy"}
         referrerPolicy="no-referrer"
-        className={cn("object-contain", imageClassName)}
+        className={cn(
+          "object-contain",
+          imageClassName,
+          darkSrc && "dark:hidden",
+        )}
         // An image that loaded or failed before hydration fires no event for React.
         ref={(node) => {
           if (node?.complete && !status)
@@ -87,6 +95,15 @@ export function BrandFavicon({
         onLoad={() => setState({ src, status: "loaded" })}
         onError={() => setState({ src, status: "failed" })}
       />
+      {darkSrc ? (
+        <img
+          src={darkSrc}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className={cn("hidden object-contain dark:block", imageClassName)}
+        />
+      ) : null}
     </span>
   );
 }

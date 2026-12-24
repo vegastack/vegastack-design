@@ -1,4 +1,4 @@
-// @vegastack logo@0.196.0 sha256-QdIOqal0IDpVzLpy5kGWylbfPLnP8fORqQeDokIlOLs=
+// @vegastack logo@0.196.0 sha256-sDzsr6NXqnGPc9aJRfB/Z60ekhoQpNPBUlv5rkn8LTM=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
   BrandMark,
+  brandIconSources,
   brandIconUrl,
   brandSource,
   isServiceSite,
@@ -105,16 +106,6 @@ const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
   "onedrive",
 ]);
 
-/** A provider's site icon. A previous product icon can still be in the browser cache for a week. */
-const providerIconUrl = (
-  provider: Brand,
-  { site, page }: { site: string; page: string },
-  iconUrl: (site: string, page: string) => string,
-) =>
-  OWN_LOGO_ONLY.has(provider) && iconUrl === brandIconUrl
-    ? `${iconUrl(site, page)}&v=2026`
-    : iconUrl(site, page);
-
 /** Held for the page's life: an image still referenced is drawn at once when a `Logo` asks for it. */
 const preloaded = new Map<string, HTMLImageElement>();
 
@@ -133,20 +124,20 @@ export function preloadLogos(
   }: Pick<LogoProps, "size" | "iconUrl"> = {},
 ): void {
   for (const provider of providers) {
-    const brand = brandSource(provider, Math.round(size * 0.68));
-    if (brand.hasMark) {
+    if (brandSource(provider, Math.round(size * 0.68)).hasMark) {
       preloadBrandMark(provider);
       continue;
     }
-    const src = providerIconUrl(provider, brand, iconUrl);
-    if (preloaded.has(src)) continue;
-    const image = new Image();
-    image.referrerPolicy = "no-referrer";
-    image.fetchPriority = "low";
-    // Offline or refused: the next page that draws it asks again.
-    image.onerror = () => preloaded.delete(src);
-    image.src = src;
-    preloaded.set(src, image);
+    for (const src of Object.values(brandIconSources(provider, iconUrl))) {
+      if (preloaded.has(src)) continue;
+      const image = new Image();
+      image.referrerPolicy = "no-referrer";
+      image.fetchPriority = "low";
+      // Offline or refused: the next page that draws it asks again.
+      image.onerror = () => preloaded.delete(src);
+      image.src = src;
+      preloaded.set(src, image);
+    }
   }
 }
 
@@ -217,12 +208,12 @@ export function Logo({
     ? brandSource(provider, Math.round(size * 0.68))
     : null;
   const host = domain ? hostOf(domain) : null;
+  const own =
+    !src && !host && provider && !brand?.hasMark
+      ? brandIconSources(provider, iconUrl)
+      : null;
   const imageSrc =
-    src ||
-    (host ? iconUrl(host, `https://${host}/`) : null) ||
-    (provider && brand && !brand.hasMark
-      ? providerIconUrl(provider, brand, iconUrl)
-      : null);
+    src || (host ? iconUrl(host, `https://${host}/`) : own?.src) || null;
 
   const [state, setState] = React.useState<{
     src: string | null;
@@ -298,6 +289,7 @@ export function Logo({
               className={cn(
                 "relative size-[68%] object-contain",
                 !loaded && "invisible",
+                own?.darkSrc && "dark:hidden",
               )}
               // An image that loaded or failed before hydration fires no event for React.
               ref={(node) => {
@@ -309,6 +301,15 @@ export function Logo({
               }}
               onLoad={() => setState({ src: imageSrc, status: "loaded" })}
               onError={() => setState({ src: imageSrc, status: "failed" })}
+            />
+          )}
+          {own?.darkSrc && loaded && (
+            <img
+              src={own.darkSrc}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="relative hidden size-[68%] object-contain dark:block"
             />
           )}
         </>

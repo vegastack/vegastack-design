@@ -926,7 +926,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.196.0",
-        "integrity": "sha256-yYjIgNXnIqtcqCzkfsySurQaksgtWKYKWKgTMn6wkkk="
+        "integrity": "sha256-BMIXDpqgKkOj8rwbYFnMJ8KI2HHK9fKmKryGb48rlqM="
       }
     },
     {
@@ -28682,7 +28682,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.196.0",
-        "integrity": "sha256-QdIOqal0IDpVzLpy5kGWylbfPLnP8fORqQeDokIlOLs="
+        "integrity": "sha256-sDzsr6NXqnGPc9aJRfB/Z60ekhoQpNPBUlv5rkn8LTM="
       }
     },
     {
