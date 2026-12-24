@@ -196,17 +196,6 @@ reconnecting leads with the agent's Pulse — the mark the person already reads 
   file="components/preview/agent-activity.tsx"
 />
 
-#### The empty directory
-
-The dot-matrix agent draws itself in, row by row in about 300ms, on the person's first view ever
-(`EmptyHero drawIn`, read and written through the app's per-person store), then is still on every
-visit after.
-
-<ComponentPreview
-  name="characterEmptyDraw"
-  file="components/preview/agent-activity.tsx"
-/>
-
 #### A background tab
 
 `useAgentActivityTitle(state)` adds a word to the tab title while the page is hidden and its agent

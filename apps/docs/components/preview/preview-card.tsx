@@ -1,7 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CircleCheck, FileText, Mail, Plane, Receipt } from "lucide-react";
+import {
+  CalendarDays,
+  CircleCheck,
+  FileText,
+  Mail,
+  Plane,
+  Receipt,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/preview-card` (dogfoods the registry) → auto-scanned.
 import {
@@ -9,62 +16,29 @@ import {
   PreviewCardGrid,
   PreviewCardSkeleton,
 } from "@/components/ui/preview-card";
-import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { MiniChart } from "@/components/ui/mini-chart";
 import { MiniDoc } from "@/components/ui/mini-doc";
 import { MiniList } from "@/components/ui/mini-list";
-import { MiniRoute } from "@/components/ui/mini-route";
-import { MiniThread } from "@/components/ui/mini-thread";
 import { Button } from "@/components/ui/button";
 
-const week = (
-  <MiniCalendar
-    days={["Mon", "Tue", "Wed", "Thu", "Fri"]}
-    from={9}
-    to={17}
-    events={[
-      { day: 0, start: 9, end: 10.5, title: "Planning" },
-      {
-        day: 0,
-        start: 11,
-        end: 12,
-        title: "Free",
-        time: "11:00 AM",
-        tone: "highlight",
-      },
-      { day: 0, start: 14, end: 16, title: "Focus", tone: "muted" },
-      { day: 1, start: 9, end: 9.75, title: "Standup" },
-      {
-        day: 1,
-        start: 13,
-        end: 14,
-        title: "Free",
-        time: "1:00 PM",
-        tone: "highlight",
-      },
-      { day: 1, start: 15, end: 16, title: "Review" },
-      {
-        day: 2,
-        start: 9,
-        end: 10,
-        title: "Free",
-        time: "9:00 AM",
-        tone: "highlight",
-      },
-      { day: 2, start: 10.5, end: 12, title: "Demo", hue: "blue" },
-      { day: 2, start: 13, end: 14, title: "Planning" },
-      { day: 3, start: 9, end: 12, title: "Focus", tone: "muted" },
-      {
-        day: 3,
-        start: 14,
-        end: 15,
-        title: "Free",
-        time: "2:00 PM",
-        tone: "highlight",
-      },
-      { day: 4, start: 9, end: 9.75, title: "Standup" },
-      { day: 4, start: 12, end: 13, title: "Lunch", tone: "muted" },
-      { day: 4, start: 15, end: 16.5, title: "Review" },
+const slots = (
+  <MiniList
+    items={[
+      { title: "Mon, 11:00 AM", meta: "1 hour", icon: <CalendarDays /> },
+      { title: "Tue, 1:00 PM", meta: "1 hour", icon: <CalendarDays /> },
+      { title: "Wed, 9:00 AM", meta: "1 hour", icon: <CalendarDays /> },
+      { title: "Thu, 2:00 PM", meta: "1 hour", icon: <CalendarDays /> },
+    ]}
+  />
+);
+
+const today = (
+  <MiniList
+    items={[
+      { title: "Standup", meta: "9:00", icon: <CalendarDays /> },
+      { title: "Design review", meta: "10:00", icon: <CalendarDays /> },
+      { title: "Lunch with Asha", meta: "12:30", icon: <CalendarDays /> },
+      { title: "Site visit", meta: "3:00", icon: <CalendarDays /> },
     ]}
   />
 );
@@ -96,7 +70,7 @@ const tasks = (
   />
 );
 
-/** The gallery: one card per mini preview, all fed real-looking data. */
+/** The gallery: the mini previews, all fed real-looking data. */
 export function previewCard(): ReactNode {
   return (
     <Wrapper className="block bg-background p-4 sm:p-6">
@@ -105,37 +79,7 @@ export function previewCard(): ReactNode {
           title="Today"
           description="4 meetings, a free hour at 11"
           href="#today"
-          preview={
-            <MiniCalendar
-              hideDays
-              from={9}
-              to={14}
-              now={10.4}
-              events={[
-                { start: 9, end: 9.5, title: "Standup", time: "9:00" },
-                {
-                  start: 10,
-                  end: 11,
-                  title: "Design review",
-                  time: "10:00",
-                  hue: "purple",
-                },
-                {
-                  start: 11,
-                  end: 12,
-                  title: "Free",
-                  time: "11:00",
-                  tone: "highlight",
-                },
-                {
-                  start: 12.5,
-                  end: 13.5,
-                  title: "Lunch with Asha",
-                  tone: "muted",
-                },
-              ]}
-            />
-          }
+          preview={today}
         />
         <PreviewCard
           title="Your work"
@@ -174,16 +118,11 @@ export function previewCard(): ReactNode {
           description="Finds what is overdue and chases it"
           href="#scout"
           preview={
-            <MiniThread
-              agent={{ name: "Scout" }}
-              turns={[
-                { from: "person", text: "Which invoices are overdue?" },
-                {
-                  from: "step",
-                  text: "Searching Xero · 14 invoices",
-                  state: "running",
-                },
-                { from: "agent", text: "Three so far, the oldest by 12 days." },
+            <MiniList
+              items={[
+                { title: "Invoice 2041", meta: "12 days", icon: <Receipt /> },
+                { title: "Invoice 2038", meta: "9 days", icon: <Receipt /> },
+                { title: "Invoice 2035", meta: "4 days", icon: <Receipt /> },
               ]}
             />
           }
@@ -236,12 +175,12 @@ export function previewCardFeatured(): ReactNode {
           description="Upcoming trips, flights and changes"
           href="#travel"
           preview={
-            <MiniRoute
-              from={{ label: "BLR", caption: "11:15 AM" }}
-              to={{ label: "SIN", caption: "On time" }}
-              progress={0.55}
-              marker={<Plane />}
-              label="Bangalore to Singapore, on time"
+            <MiniList
+              items={[
+                { title: "BLR to SIN", meta: "On time", icon: <Plane /> },
+                { title: "SIN to HKG", meta: "Gate C4", icon: <Plane /> },
+                { title: "HKG to BLR", meta: "Fri", icon: <Plane /> },
+              ]}
             />
           }
         />
@@ -252,7 +191,7 @@ export function previewCardFeatured(): ReactNode {
           title="Calendar scheduler"
           description="Free slots this week, ready to offer"
           href="#scheduler"
-          preview={week}
+          preview={slots}
           action={
             <Button variant="secondary" size="sm">
               Use template
@@ -318,11 +257,11 @@ export function previewCardAccents(): ReactNode {
           description="Lead to won, this quarter"
           href="#pipeline"
           preview={
-            <MiniRoute
-              from={{ label: "Lead", caption: "42 deals" }}
-              to={{ label: "Won", caption: "11 deals" }}
-              progress={0.7}
-              tone="accent"
+            <MiniChart
+              type="bars"
+              data={[42, 31, 19, 11]}
+              headline="11"
+              caption="won of 42 leads"
             />
           }
         />
@@ -452,9 +391,9 @@ export function previewCardHover(): ReactNode {
       <PreviewCardGrid columns={3}>
         <PreviewCard
           title="Today"
-          description="4 meetings, a site visit at 11:15"
+          description="4 meetings, a site visit at 3:00"
           href="#today"
-          preview={week}
+          preview={today}
         />
         <PreviewCard
           title="Inbox"

@@ -2695,7 +2695,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.196.0",
-        "integrity": "sha256-73S5udBHMD/2kXNXqmri+SWGwWFNbNyFG3qaT8psRcM="
+        "integrity": "sha256-XSv6q9vemMQzyJCigpAOdu01vlU1dSkxsMhX2Taem1A="
       }
     },
     {
@@ -20184,35 +20184,26 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route; stages through mini-stages). Kept until R2: new cards are Card media lift..",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (list, chart, doc; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": [
         "display"
       ],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
-        "@vegastack/chart-tones",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/chart-tones"
       ],
       "files": [
         {
           "path": "packages/ui/registry/ui/preview-card.tsx",
           "type": "registry:ui",
           "target": "@ui/preview-card.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-calendar.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-calendar.tsx"
         },
         {
           "path": "packages/ui/registry/ui/mini-list.tsx",
@@ -20228,23 +20219,13 @@
           "path": "packages/ui/registry/ui/mini-doc.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-doc.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-thread.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-thread.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-route.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-route.tsx"
         }
       ],
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.196.0",
-        "integrity": "sha256-Kfv3bztm25YEjWIHnNYpyTsMSSFYVR6w5xYjtamZIxk="
+        "integrity": "sha256-lOTy2VaHMLJDw9JyftKIPg8I/+OycYfNMseIGbnWHd4="
       }
     },
     {
@@ -20273,7 +20254,7 @@
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.196.0",
-        "integrity": "sha256-Fg6hkqVkuxocAs+LSjnwSB3NXhVnqwPOn0TzFxXnH9k="
+        "integrity": "sha256-bsfjhffDXBZhMCTpDXNGZ0RRswjd7fECLgRU5TAQG1U="
       }
     },
     {
@@ -21312,14 +21293,8 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -21332,7 +21307,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.196.0",
-        "integrity": "sha256-fpVXYuCe3Ai08W4YhWpDi6cyMj+aXX+flF5Ao0XxTqA="
+        "integrity": "sha256-nheWSeAL0ax9lgr7J2LqadzG4ZFNau8nGxBHm+KiyfA="
       }
     },
     {
@@ -27912,7 +27887,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.196.0",
-        "integrity": "sha256-JSrWlQTyAnlOkTryZVM7rhet1RlNTYALtHxTgFtvONc="
+        "integrity": "sha256-pJkHrJbWB767XCVbxR/gmazYkoyQXIWVbVtgCVS+knw="
       }
     },
     {
@@ -28050,35 +28025,6 @@
       }
     },
     {
-      "name": "empty-hero",
-      "type": "registry:ui",
-      "title": "Empty Hero",
-      "description": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
-      "categories": [
-        "feedback"
-      ],
-      "dependencies": [
-        "@vegastack/design@^0.50.0",
-        "@vegastack/design-tokens@^0.50.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/empty-hero.tsx",
-          "type": "registry:ui",
-          "target": "@ui/empty-hero.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
-        "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
-        "version": "0.196.0",
-        "integrity": "sha256-ZIfO2Dws42oLu45fDI3MJ9w845eMC8XifaI2/sqWFFY="
-      }
-    },
-    {
       "name": "feature-intro",
       "type": "registry:ui",
       "title": "Feature Intro",
@@ -28104,9 +28050,9 @@
       ],
       "meta": {
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
-        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
         "version": "0.196.0",
-        "integrity": "sha256-ckztiE3qcSp6k/1cfSrKwyMvpJXNcJQEJe7+LVchw7c="
+        "integrity": "sha256-c2IthvMYOjKwP6YG8lbTyEasyiTllJzaPv1D/WEs+AU="
       }
     },
     {
@@ -28292,9 +28238,9 @@
       ],
       "meta": {
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
-        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
+        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (Empty).",
         "version": "0.196.0",
-        "integrity": "sha256-n+k5+5OFpgBe7MKXUPJQEPhvxXGsI7LNWtp6GYnKn5k="
+        "integrity": "sha256-3jDHPrD1/+O2oEqpSZK8jCjuHUzxvAnhmVTRqr07eoA="
       }
     },
     {
@@ -28385,9 +28331,9 @@
       ],
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
-        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
         "version": "0.196.0",
-        "integrity": "sha256-+QKJ+dahWRbL5l/zUXnIXdVMBpInrloTaSm41TspqYc="
+        "integrity": "sha256-vw05NINPhlcs53JeBx+7rPg36hi4NWgwWWIcyZihypE="
       }
     },
     {
@@ -29295,9 +29241,9 @@
       ],
       "meta": {
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
-        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
+        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (Empty); its first visit (FeatureIntro).",
         "version": "0.196.0",
-        "integrity": "sha256-CcWhPGMEMvLgu3+AClC9f8jQD3WpPNmQKik4zfRBhhI="
+        "integrity": "sha256-IruEHBmlCsBIvHDGqU+WNORLn84YxV4TeUa1+us3HlE="
       }
     },
     {

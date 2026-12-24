@@ -1,4 +1,4 @@
-// @vegastack feature-intro@0.196.0 sha256-ckztiE3qcSp6k/1cfSrKwyMvpJXNcJQEJe7+LVchw7c=
+// @vegastack feature-intro@0.196.0 sha256-c2IthvMYOjKwP6YG8lbTyEasyiTllJzaPv1D/WEs+AU=
 
 "use client";
 
@@ -74,7 +74,7 @@ export interface FeatureIntroProps {
    */
   headingLevel?: "h1" | "h2";
   /**
-   * Shown once, as `EmptyHero`'s `drawIn`: `seen` reads, and `markSeen` writes, the app's
+   * Shown once: `seen` reads, and `markSeen` writes, the app's
    * per-person store under `storageKey` (a user preference, not this browser). On the first visit
    * the intro shows and is marked seen; after that `children` (the module itself) shows instead.
    * Until the store has been read, nothing shows. Without `once` the intro always shows.

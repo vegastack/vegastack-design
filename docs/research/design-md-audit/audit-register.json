@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a6fb9e1e13d6ba954428e9cea66646c696fbc59ad258be85a516b4f800395330",
+  "contractSha256": "d4fcb0f292e56d6fced40704e2ca32bce61e73259cf6651c9d255c74bf709dc8",
   "expectedCounts": {
-    "totalRegistryItems": 951,
-    "components": 338,
+    "totalRegistryItems": 950,
+    "components": 337,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -2414,12 +2414,9 @@
       "family": "display",
       "sourceFiles": [
         "packages/ui/registry/ui/preview-card.tsx",
-        "packages/ui/registry/ui/mini-calendar.tsx",
         "packages/ui/registry/ui/mini-list.tsx",
         "packages/ui/registry/ui/mini-chart.tsx",
-        "packages/ui/registry/ui/mini-doc.tsx",
-        "packages/ui/registry/ui/mini-thread.tsx",
-        "packages/ui/registry/ui/mini-route.tsx"
+        "packages/ui/registry/ui/mini-doc.tsx"
       ],
       "docsSlug": "/docs/components/preview-card",
       "contractStatus": "reconciled"
@@ -3364,17 +3361,6 @@
         "packages/ui/registry/ui/connect-notice.tsx"
       ],
       "docsSlug": "/docs/components/connect-notice",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "empty-hero",
-      "inventoryClass": "component",
-      "wave": "Data display",
-      "family": "feedback",
-      "sourceFiles": [
-        "packages/ui/registry/ui/empty-hero.tsx"
-      ],
-      "docsSlug": "/docs/components/empty-hero",
       "contractStatus": "reconciled"
     },
     {

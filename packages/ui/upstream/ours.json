@@ -1321,11 +1321,6 @@
       "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no contact menu. Ours: upstream button and dropdown menu over our contact-values formatting, loaded after mount; no patch."
     },
-    "mini-calendar": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
-    },
     "mini-chart": {
       "disposition": "keep",
       "family": "internal",
@@ -1337,16 +1332,6 @@
       "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
     },
     "mini-list": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
-    },
-    "mini-route": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
-    },
-    "mini-thread": {
       "disposition": "keep",
       "family": "internal",
       "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\""
@@ -1411,17 +1396,11 @@
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
       "rationale": "Upstream ships AlertDialog parts, not a confirmation. Our alert-dialog root, title and description with our own popup (a centred dialog, a bottom sheet on phones) and fixed words: {Verb} {name}?, consequence, same-verb confirm, async pending and error in place; no patch."
     },
-    "empty-hero": {
-      "disposition": "keep",
-      "family": "feedback",
-      "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
-      "rationale": "Upstream ships Empty, which stays every quiet tier. Tier 1 gets its own moment per L8: surface-grain (COL-31), a dot-matrix mark, a Geist Sans headline (TYP-22 as amended by R3) and a stagger (MOT-16); no patch."
-    },
     "feature-intro": {
       "disposition": "keep",
       "family": "feedback",
       "source": "Regent operator, 17-12-2026 (via coordinator): \"consistently use all of them\" (Polish B, Home, Inbox and empty states)",
-      "rationale": "Upstream has no first-visit intro. feature-intro-01 drew one around a Library page; the same block, generalised so every module can use it: a toned stage (COL-31), three identity-mark points (L32), one pill, shown once per person as EmptyHero drawIn; no patch."
+      "rationale": "Upstream has no first-visit intro. feature-intro-01 drew one around a Library page; the same block, generalised so every module can use it: a toned stage (COL-31), three identity-mark points (L32), one pill, shown once per person; no patch."
     },
     "vegastack-mark": {
       "disposition": "keep",

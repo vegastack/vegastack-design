@@ -178,12 +178,8 @@ scrollbar as `AttachmentGroup`. The selected tab is kept in view on mount and wh
 selection changes, and the keyboard's roving stop scrolls in as it moves. The segmented track scrolls
 inside itself the same way (polish L17); pass `overflow="visible"` for upstream's behaviour.
 
-`overflow="menu"` folds the list instead: when the tabs do not fit the room they are given
-(measured, not a breakpoint) the list becomes one ghost dropdown — the active tab's own content and
-▾ — whose menu lists every tab; picking one selects it. The list stays mounted while folded, so the
-value stays Base UI's. It unfolds only with 24px to spare, so it never flickers. Deprecated
-(DS-2.29): a page's scope or view row is [`ScopeTabs`](/docs/components/scope-tabs), the one
-switcher, which folds the same way; this mode stays until R2.
+A page's scope or view row that should fold into a menu is
+[`ScopeTabs`](/docs/components/scope-tabs).
 
 <ComponentPreview name="tabsMany" file="components/preview/tabs.tsx" />
 
@@ -382,14 +378,11 @@ Upstream's file plus `packages/ui/upstream/patches/tabs.patch`. Every hunk:
   `variant="line"`: a horizontal list scrolls inside itself with the `AttachmentGroup` edge fades,
   starts at the inline start, pulls the line indicator 1px up so the scroll box does not clip it, and
   keeps the selected tab in view when the selection changes. The scroll box applies to every list
-  that is not vertical, so a route list with no `data-orientation` scrolls too. Widened (MK,
-  29-10-2026): `overflow="menu"` folds the list into one dropdown when it does not fit, measured by
-  `useOverflow({ fold: true })`.
+  that is not vertical, so a route list with no `data-orientation` scrolls too.
 - **BRD-14 (R9)** — a `line` list keeps a full-width 1px `border-border` baseline (`border-b`, or
   `border-e` when vertical) under its active line; the segmented track is `bg-state-tile` rather
   than `bg-muted`, so it reads on `canvas`, `surface` and `raised` alike.
-- **MOT-16** — one sliding indicator (`TabsIndicator`, rendered first in every list, the fold list
-  too) replaces the trigger's own active fill, shadow and fading `after:` line, which stays only as
+- **MOT-16** — one sliding indicator (`TabsIndicator`, rendered first in every list) replaces the trigger's own active fill, shadow and fading `after:` line, which stays only as
   the no-indicator fallback; the list is `relative` so the indicator measures against it, and the
   triggers' `transition-all` becomes `transition-colors` on `quick`.
 - **API-25** — the trigger's class string is the exported `tabsTriggerVariants` recipe, beside

@@ -16588,33 +16588,24 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route; stages through mini-stages). Kept until R2: new cards are Card media lift..",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (list, chart, doc; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": ["display"],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
       "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
-        "@vegastack/chart-tones",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/chart-tones"
       ],
       "files": [
         {
           "path": "packages/ui/registry/ui/preview-card.tsx",
           "type": "registry:ui",
           "target": "@ui/preview-card.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-calendar.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-calendar.tsx"
         },
         {
           "path": "packages/ui/registry/ui/mini-list.tsx",
@@ -16630,16 +16621,6 @@
           "path": "packages/ui/registry/ui/mini-doc.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-doc.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-thread.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-thread.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/mini-route.tsx",
-          "type": "registry:ui",
-          "target": "@ui/mini-route.tsx"
         }
       ],
       "meta": {
@@ -17584,14 +17565,8 @@
       "dependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -23326,30 +23301,6 @@
       }
     },
     {
-      "name": "empty-hero",
-      "type": "registry:ui",
-      "title": "Empty Hero",
-      "description": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
-      "categories": ["feedback"],
-      "dependencies": [
-        "@vegastack/design@^0.50.0",
-        "@vegastack/design-tokens@^0.50.0"
-      ],
-      "registryDependencies": ["@vegastack/button"],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/empty-hero.tsx",
-          "type": "registry:ui",
-          "target": "@ui/empty-hero.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
-        "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
-        "version": "0.196.0"
-      }
-    },
-    {
       "name": "feature-intro",
       "type": "registry:ui",
       "title": "Feature Intro",
@@ -23370,7 +23321,7 @@
       ],
       "meta": {
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
-        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
         "version": "0.196.0"
       }
     },
@@ -23534,7 +23485,7 @@
       ],
       "meta": {
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
-        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
+        "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (Empty).",
         "version": "0.196.0"
       }
     },
@@ -23619,7 +23570,7 @@
       ],
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
-        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
         "version": "0.196.0"
       }
     },
@@ -24439,7 +24390,7 @@
       ],
       "meta": {
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
-        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
+        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (Empty); its first visit (FeatureIntro).",
         "version": "0.196.0"
       }
     },

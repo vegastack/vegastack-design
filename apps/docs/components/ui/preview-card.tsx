@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.196.0 sha256-Kfv3bztm25YEjWIHnNYpyTsMSSFYVR6w5xYjtamZIxk=
+// @vegastack preview-card@0.196.0 sha256-lOTy2VaHMLJDw9JyftKIPg8I/+OycYfNMseIGbnWHd4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,8 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
  * PreviewCard — a designed card (L12, API-50): a title, one line, a small living preview of the
- * thing drawn with real data by a mini preview (`MiniCalendar`, `MiniList`, `MiniChart`, `MiniDoc`,
- * `MiniThread`, `MiniRoute`), and one action. It introduces, summarises or launches
+ * thing drawn with real data by a mini preview (`MiniList`, `MiniChart`, `MiniDoc`,
+ * `MiniStages`), and one action. It introduces, summarises or launches
  * something: Home, spaces, the agent directory, templates and starters, empty states, Connections
  * and the settings overview. Never a list of fields.
  *
@@ -35,7 +35,7 @@ export interface PreviewCardProps extends Omit<
   /** One line under the title ("Free slots this week, ready to offer"). Clamped to two lines. @default undefined */
   description?: React.ReactNode;
   /**
-   * The preview: one mini preview fed real data (`<MiniCalendar events={…} />`). It fills a framed
+   * The preview: one mini preview fed real data (`<MiniList items={…} />`). It fills a framed
    * area of a fixed height, so the card never shifts when the data arrives.
    * @default undefined
    */
@@ -72,7 +72,7 @@ export interface PreviewCardProps extends Omit<
   /**
    * An agent is at work on this card's thing: a presence dot (`AgentActivity`'s dot, COL-32) beside the
    * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
-   * one line — so an agent's state goes here or into the preview (`MiniThread`, working faces),
+   * one line — so an agent's state goes here or into the preview (working faces),
    * never both (one presence mark per card) and never a line of its own. @default false
    */
   live?: boolean;
@@ -108,7 +108,7 @@ const LINK_STRETCH =
  *   href="/templates/scheduler"
  *   layout="side"
  *   size="lg"
- *   preview={<MiniCalendar days={["Mon", "Tue", "Wed"]} events={slots} />}
+ *   preview={<MiniList items={slots} />}
  *   action={<Button variant="secondary" size="sm">Use template</Button>}
  * />
  * <PreviewCard title="Inbox" description="3 replies waiting" href="/inbox" preview={<MiniList items={replies} variant="stack" />} />
@@ -326,7 +326,7 @@ export interface PreviewCardGridProps extends React.ComponentProps<"div"> {
  * @example
  * <PreviewCardGrid columns={3}>
  *   <PreviewCard title="Inbox" description="3 replies waiting" href="/inbox" preview={<MiniList items={replies} />} />
- *   <PreviewCard title="Today" description="4 meetings" href="/calendar" preview={<MiniCalendar events={today} />} />
+ *   <PreviewCard title="Today" description="4 meetings" href="/calendar" preview={<MiniList items={today} />} />
  * </PreviewCardGrid>
  */
 export function PreviewCardGrid({

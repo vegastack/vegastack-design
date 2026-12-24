@@ -3357,8 +3357,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
 - **Settings and designed cards** (BRD-14, API-50, polish L12) — `SettingsSection` groups
   `SettingsRow`s in a borderless `SettingsCard` (the tonal card; rows part by space, no dividers),
   720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
-  one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
-  `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute` — · one action) in a
+  one line · a living preview drawn with real data in the mini parts — `MiniList`, `MiniChart`,
+  `MiniDoc`, `MiniStages` — · one action) in a
   `PreviewCardGrid`, never a list of fields; hover is a background fill.
 - **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
   line, at most four tabs), an Overview in the reading width that answers the record's one question
