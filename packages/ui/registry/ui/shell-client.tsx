@@ -1,4 +1,4 @@
-// @vegastack shell@0.201.0 sha256-i78jDuGa+nTUGmOm6YRSnjnU5tycHgBD36QfF14eYhU=
+// @vegastack shell@0.201.0 sha256-MU8/jVflU//FX3KT5sHLzff0T7a/KfuR41VxU/mQFXw=
 
 "use client";
 
@@ -10,6 +10,7 @@ import { isEditableTarget } from "@/components/ui/use-platform";
 import { layoutTierOf, type LayoutTier } from "@/lib/page-layout";
 import {
   SHELL_COOKIES,
+  parseShellCookie,
   SHELL_SIZES,
   clampColumnWidth,
   shellCookie,
@@ -280,13 +281,14 @@ export function ShellController() {
         document.dispatchEvent(new CustomEvent(LAYOUT_EVENT, { detail: root }));
     };
 
-    // Only a width the person chose is kept, so folding the column never pins the default's.
-    const chosenWidth = () => {
-      const chosen =
-        root.style.getPropertyValue("--shell-column-current-width") ||
-        getComputedStyle(root).getPropertyValue("--shell-column-saved");
-      return chosen ? cssPx(chosen, SHELL_SIZES.column) : undefined;
-    };
+    // The width stays the one in the cookie: the person's own, maybe dragged in another tab, or none.
+    const chosenWidth = () =>
+      parseShellCookie(
+        document.cookie
+          .split("; ")
+          .find((pair) => pair.startsWith(`${SHELL_COOKIES.column}=`))
+          ?.slice(SHELL_COOKIES.column.length + 1),
+      )?.width;
 
     const setPref = (open: boolean) => {
       html.setAttribute("data-shell-col", open ? "open" : "closed");
@@ -655,7 +657,8 @@ export function ShellColumnResize() {
     };
     const up = () => {
       cancelAnimationFrame(frame);
-      apply(width, true);
+      // A plain click, or half of a double-click, chooses no width.
+      if (width !== now) apply(width, true);
       document.documentElement.style.cursor = "";
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);

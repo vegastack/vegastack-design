@@ -1,4 +1,4 @@
-// @vegastack home@0.201.0 sha256-cWIyKDCjbPEg5NNamaPydLN8INI4DZjwjTDep3OEiIM=
+// @vegastack home@0.201.0 sha256-diC0KBJhbfJyc1NKkrVxIn76fVnfVcZIX3CM+JvSPCE=
 
 "use client";
 
@@ -1646,7 +1646,7 @@ export function CheckInCard({
               disabled={disabled || !start}
               loading={pending}
               onClick={start}
-              className="bg-foreground px-4 text-background hover:bg-foreground/90"
+              className="bg-foreground px-4 text-background hover:bg-foreground/90 active:not-data-disabled:bg-foreground/90"
             >
               {startLabel}
             </Button>

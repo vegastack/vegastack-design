@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.201.0",
-        "integrity": "sha256-0O1/iPCUwYkiEYFK9DSy/Vw1aVsRFT/zjyoyQdHTy4o="
+        "integrity": "sha256-jhzR2rlWuVAk9u/ULb5TioJn8NiX2CXm7RiGSfd2LLU="
       }
     },
     {
@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.201.0",
-        "integrity": "sha256-i78jDuGa+nTUGmOm6YRSnjnU5tycHgBD36QfF14eYhU="
+        "integrity": "sha256-MU8/jVflU//FX3KT5sHLzff0T7a/KfuR41VxU/mQFXw="
       }
     },
     {
@@ -1247,7 +1247,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.201.0",
-        "integrity": "sha256-5RILzJjxg6HQFma99EzzH7pkz/Z+2s5sIvJ1qhOpf5U="
+        "integrity": "sha256-42FLB27b79SHdvJ81JMxbM24rumKqZ5DWQMPOBKZbFY="
       }
     },
     {
@@ -17641,7 +17641,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.201.0",
-        "integrity": "sha256-5AZ1cb43UUIriwY3m9CINV2nmeoHKgo2jAHoD89WsMM="
+        "integrity": "sha256-GckORrCWqMh5Fs1LEXsXRGBHC0VdUVoOXZ2wglSqe7o="
       }
     },
     {
@@ -23135,7 +23135,7 @@
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
         "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.201.0",
-        "integrity": "sha256-Pq9jkopQ4OgDq7J7mpjEj8I0nq96pv3so6Geo95KFgQ="
+        "integrity": "sha256-3MYAK4jc6zDHr6PilNKYY2SsgXRbktVLq5/iciQO8O0="
       }
     },
     {
@@ -27430,7 +27430,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.201.0",
-        "integrity": "sha256-cWIyKDCjbPEg5NNamaPydLN8INI4DZjwjTDep3OEiIM="
+        "integrity": "sha256-diC0KBJhbfJyc1NKkrVxIn76fVnfVcZIX3CM+JvSPCE="
       }
     },
     {

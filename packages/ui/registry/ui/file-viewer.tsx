@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.201.0 sha256-5AZ1cb43UUIriwY3m9CINV2nmeoHKgo2jAHoD89WsMM=
+// @vegastack file-viewer@0.201.0 sha256-GckORrCWqMh5Fs1LEXsXRGBHC0VdUVoOXZ2wglSqe7o=
 
 "use client";
 
@@ -2536,7 +2536,7 @@ export function FileViewer({
       >
         <TabsList
           size="sm"
-          className="group-not-data-vertical/tabs:pointer-coarse:h-9"
+          className="group-not-data-vertical/tabs:pointer-coarse:h-12"
           aria-label={labels.rail}
         >
           {railTabs.map((key) => (

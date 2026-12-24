@@ -1,4 +1,4 @@
-// @vegastack change-review@0.201.0 sha256-0O1/iPCUwYkiEYFK9DSy/Vw1aVsRFT/zjyoyQdHTy4o=
+// @vegastack change-review@0.201.0 sha256-jhzR2rlWuVAk9u/ULb5TioJn8NiX2CXm7RiGSfd2LLU=
 
 "use client";
 
@@ -1112,7 +1112,7 @@ export function ChangeReview({
         >
           <TabsList
             size="sm"
-            className="group-not-data-vertical/tabs:pointer-coarse:h-9"
+            className="group-not-data-vertical/tabs:pointer-coarse:h-12"
             aria-label={labels.tabs}
           >
             {tabs.map((tab) => (
