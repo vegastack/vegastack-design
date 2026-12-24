@@ -52,7 +52,7 @@ and the callbacks. **The callbacks decide what shows**: pass `onReply`, `onInstr
 `onReconnect` to the agent's owner. With no agent there is no state and nothing to render.
 
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
-its turn), **Working** (the bolt loader, `TextSpinner variant="working"`, in the presence colour, `AgentActivityMark`),
+its turn), **Working** (the loader, `AgentActivityMark`; beside the avatar in the header),
 **Needs you** (✋ in the body ink: it can't go on without someone, and its sentence says why) and **Done**
 (✓, the check ink). Where several agents share a record, `mostUrgentAgentState(states)` picks the
 one to show — Needs you, then Working, then Queued, then Done.
@@ -127,7 +127,7 @@ quick action. It opens unless it is Done. Stop sits on the header, so it stays i
 
 ### Badge and ring
 
-`AgentStateBadge` is the state as icon and word; `AgentStateRing` rings an avatar in ink while it needs you, and no other state rings,
+`AgentStateBadge` is the state as icon and word; `AgentStateRing` rings an avatar in ink while it needs you, puts the loader beside it while it works, and leaves every other state plain,
 and with `glyph` badges the ✋ on the avatar's corner where no word sits beside it (a
 grid's narrow name cell), so the state is never told by colour alone.
 The agent's card — its face, name, what it does, its Maintainers and Open agent — is `AgentCard`

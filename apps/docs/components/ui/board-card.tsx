@@ -1,4 +1,4 @@
-// @vegastack board-card@0.196.0 sha256-LYhX7Ev3GMFLs+2OBz/bhgUvBH5b8yS3gBWctrU0a38=
+// @vegastack board-card@0.196.0 sha256-3OYbcjovtG3tkVJ8VAzzfDkYPDUbUpH8f6E7e4HwHIw=
 
 "use client";
 
@@ -119,7 +119,7 @@ export interface BoardCardProps extends Omit<
   titleWeight?: "normal" | "medium";
   /**
    * The agent working on the card, an 18px mark after the title's last word: an
-   * `<AgentFace size={18} />` with its state.
+   * `<AgentActivity size="mark" faceSize={18} />`, its face with the loader beside it.
    * @default undefined
    */
   agent?: React.ReactNode;
@@ -417,7 +417,7 @@ function CardAsk({
  *   surface={false}
  *   title={deal.name}
  *   context={deal.company}
- *   agent={<AgentFace name="Sales agent" state="working" size={18} label="Sales agent, working" />}
+ *   agent={<AgentActivity size="mark" state="working" faceSize={18} agent={{ name: "Sales agent" }} />}
  *   figure="₹42.6 L"
  *   due={deal.closesAt}
  *   assignee={deal.owner}

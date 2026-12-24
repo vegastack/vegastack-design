@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.196.0 sha256-W6lIXJmqsu5oVG0nWqnx7dubi2jB91F+JHPpUF56Ptw=
+// @vegastack thread-row@0.196.0 sha256-4QuKlzWRz9ayCppgcXj/JwkthZxsx7pmU9fhFgRuQAk=
 
 "use client";
 
@@ -88,7 +88,7 @@ export type ThreadRowStatus =
        * @default undefined
        */
       label?: string;
-      /** Before the first step: the bolt pulses and the row says "Thinking". @default false */
+      /** Before the first step: the loader turns and the row says "Thinking". @default false */
       thinking?: boolean;
     }
   | { kind: "needs-you" }
@@ -364,8 +364,8 @@ function StatusSlot({
   switch (status.kind) {
     case "needs-you":
     case "working":
-      // R15: the agent's state is the one `AgentActivity` everywhere — the bolt in the presence
-      // colour with the real step while it works, a still ✋ and "Needs you" when it waits.
+      // R15: the agent's state is the one `AgentActivity` everywhere — the loader
+      // with the real step while it works, a still ✋ and "Needs you" when it waits.
       return (
         <AgentActivity
           arrived={fresh}

@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.196.0 sha256-Pv1L8SmUUIr/y9KNBf9Gk4GT8TemJDspyHHipz2q79s=
+// @vegastack record-brief@0.196.0 sha256-9RO2SBqkKRHo7T2s39igavCqYp+NhFoPfn4bZ+KlfWU=
 
 "use client";
 
@@ -31,7 +31,7 @@ import {
  * page with no box: a 2px rule leads it. Sources wait behind the text: numbered citation pills that show on hover or
  * focus and open the source. It never invents a fact — every claim carries a source.
  *
- * States: `loading` (the bolt, two lines' room reserved), `generating` (words arriving),
+ * States: `loading` (the loader, two lines' room reserved), `generating` (words arriving),
  * `ready`, `stale` (new activity since; the text stays, regenerate is offered), `failed` (a quiet
  * line and Try again), `none` (nothing renders).
  * ----------------------------------------------------------------------------------------------*/
@@ -83,7 +83,7 @@ export interface RecordBriefChanges {
   /** Hides the line. Without it there is no ×. @default undefined */
   onDismiss?: () => void;
   /**
-   * The agent is still changing the record: the line leads with the working bolt instead of the
+   * The agent is still changing the record: the line leads with the working loader instead of the
    * face (R15, one vocabulary between chat and record), and the face returns when it is done.
    * @default false
    */
@@ -280,7 +280,7 @@ export function RecordBrief({
           data-slot="record-brief-loading"
           className="flex min-h-10 items-start gap-2 text-sm text-muted-foreground"
         >
-          {/* R15: reading is thinking — the bolt's Pulse in the presence colour. */}
+          {/* R15: reading is thinking — the loader. */}
           <AgentActivityMark state="thinking" />
           {/* MOT-19: the live words carry the sweep until the brief arrives. */}
           <span className="shimmer-live">{labels.loading}</span>

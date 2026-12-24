@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.196.0 sha256-5Mmv0ofPIX9QAKWpALNmhYVepPi3IUsTy5gCIPNyIr8=
+// @vegastack members-stack@0.196.0 sha256-Hyu7cbrwp4PJQzLTPm34xvzdMhSG6+PwXCuZ0mcpjiU=
 
 "use client";
 
@@ -52,7 +52,7 @@ import {
 
 /**
  * Whether a face shows that its person is here now (the green dot, or the viewer's hue ring).
- * People only: an agent's presence is its face's own working dot, never a person's green (R14).
+ * People only: an agent has no presence dot, never a person's green (R14).
  */
 function here(person: Pick<MembersStackPerson, "active" | "kind">): boolean {
   return Boolean(person.active) && person.kind !== "agent";

@@ -1859,7 +1859,11 @@ for (const root of tokenCssRoots) {
       }
 
       if (canonicalRegistryFile) {
-        const BANNED_LOADER = /^(?:Loader2|LoaderCircle)(?:Icon)?$/;
+        // One exception (operator, 2026-12-24): `StatusGlyph state="working"` draws loader-circle, the
+        // one working mark for an agent. Every other part composes StatusGlyph, or Spinner.
+        const BANNED_LOADER = file.endsWith("/status-glyph.tsx")
+          ? /^Loader2(?:Icon)?$/
+          : /^(?:Loader2|LoaderCircle)(?:Icon)?$/;
         for (const statement of sf.statements) {
           if (!ts.isImportDeclaration(statement)) continue;
           if (statement.moduleSpecifier.text !== "lucide-react") continue;
@@ -2096,6 +2100,8 @@ for (const root of tokenCssRoots) {
         // through a custom property (`*:[svg]:text-(--alert-icon)`, or any `--…-icon`) must not
         // assign a success or green colour to it (`[--alert-icon:var(--success-text)]`), because a
         // consumer's check glyph lands in that slot. Read over every class literal in the file.
+        // One exception (operator, 2026-12-24): an alert's icon is in its family's colour in every
+        // variant, so the success alert's is green.
         {
           const literalsIn = [];
           const collect = (node) => {
@@ -2125,6 +2131,8 @@ for (const root of tokenCssRoots) {
               const [, name, value] = assigned;
               if (!(iconProps.has(name) || /(?:^|-)icon$/.test(name))) continue;
               if (!GREEN_VALUE.test(value)) continue;
+              if (name === "alert-icon" && file.endsWith("/alert.tsx"))
+                continue;
               console.log(
                 `${file}:${lineOf(node)} [no-success-check] a success/green colour assigned to the icon property --${name} (COL-25): a check glyph in that slot reads green; give the icon \`var(--check)\` and keep the tone on the fill and the actions`,
               );

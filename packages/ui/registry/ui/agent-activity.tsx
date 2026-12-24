@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.198.2 sha256-1kGy9l7CU9LNUMRJqfvHqwRdjPQ6nvSJ5UHMJViZ4/4=
+// @vegastack agent-activity@0.198.2 sha256-MjeGgam7erwCTAtwa+06HPAKezMndkBV4of1HTrHHAA=
 
 "use client";
 
@@ -8,37 +8,34 @@ import { cn } from "@vegastack/design";
 
 import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import { faceDotAnchor } from "@/lib/agent-face-anchor";
-import { TextSpinner } from "@/components/ui/text-spinner";
 
 /**
  * The face, loaded on demand (as `PersonAvatar` and `ContributorRow` load it): a row that shows
- * only the dot or the inline line never pulls the face's drawing into its bundle.
+ * only the mark or the inline line never pulls the face's drawing into its bundle.
  */
 const AgentFace = React.lazy(() =>
   import("@/components/ui/agent-face").then((m) => ({ default: m.AgentFace })),
 );
 
 /* ------------------------------------------------------------------------------------------------
- * AgentActivity — what an agent is doing right now, said the same way everywhere (R15): one small
- * motion vocabulary on the bolt loader (MOT-14), in the agent-presence colour (COL-32), with words.
+ * AgentActivity — what an agent is doing right now, said the same way everywhere (R15): one turning
+ * loader in the text's colour (`StatusGlyph state="working"`), with words.
  *
  *   idle       nothing (or, on a face, the face alone)
- *   thinking   Pulse — before the first step, and while it works out a plan
- *   working    Strike, with the real step's words: "Reading 3 files"
+ *   thinking   the loader — before the first step, and while it works out a plan
+ *   working    the loader, with the real step's words: "Reading 3 files"
  *   queued     a still clock and "Queued": it waits for its turn, behind another agent
  *   needs-you  a still ✋ in the body ink and "Needs you" in weight — the person's turn, not an
  *              error and not the agent's presence (COL-25 amended)
  *   done       a muted ✓ that settles once when the work finishes, then stays still
  *   failed     a muted ✗, still
  *
- * Beside a title the agent itself is the mark (refresh DS-3.1, decision 36 "faces"): `inline` with
- * an `agent`, and `mark`, draw its face inside a thin state ring — turning in the text's colour while it
- * works, still amber when it needs you, none otherwise — in place of the bolt.
+ * A face stays plain while its agent works (operator, 24-12-2026): nothing turns on or round it. The
+ * words beside it say it (`inline` with an `agent`); where the face stands alone (`mark`, `face`) the
+ * loader stands beside it. `inline` and `mark` ring it in still amber when it needs you.
  *
- * Presence stays small (R14): the mark is the only coloured thing, the words are ink or muted in
- * Geist Sans, and a row shows one of these at most. Only thinking and working move, and only while
- * a real state is behind them; reduced motion leaves a still mark with the same words.
+ * It stays small (R14): the words are ink or muted in Geist Sans, and a row shows one of these at
+ * most. Only thinking and working move, and only while a real state is behind them.
  * ----------------------------------------------------------------------------------------------*/
 
 /** What an agent is doing, as `AgentActivity` shows it. */
@@ -46,8 +43,8 @@ export type AgentActivityState =
   "idle" | "queued" | "thinking" | "working" | "needs-you" | "done" | "failed";
 
 /**
- * How much of it shows: a bare dot, the mark with its words, the agent's face in its state ring, or
- * the breathing face.
+ * How much of it shows: a small mark, the mark with its words, the agent's face as a row's mark, or
+ * the agent's face.
  */
 export type AgentActivitySize = "dot" | "inline" | "mark" | "face";
 
@@ -105,9 +102,8 @@ export interface AgentActivityMarkProps extends Omit<
   /** The state to draw; `idle` draws nothing. */
   state: AgentActivityState;
   /**
-   * `inline` is the bolt at text height (never under 10px, so it reads in a 12px meta line);
-   * `dot` is a 6px presence dot for the tightest places (a sidebar item, a card's corner), with
-   * 12px glyphs for the still states.
+   * `inline` is a 14px glyph in the line it sits in; `dot` has no line of its own, for the
+   * tightest places (a card's title).
    * @default "inline"
    */
   size?: "dot" | "inline";
@@ -142,33 +138,13 @@ export function AgentActivityMark({
       data-size={size}
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
-        dot
-          ? "size-3"
-          : // A step up from the bolt's 0.72em in a 12px line: never under 10px tall.
-            "h-lh min-w-2.5 [&_[data-slot=text-spinner-bolt]]:min-h-2.5 [&_[data-slot=text-spinner-bolt]]:min-w-2",
+        dot ? "size-3.5" : "h-lh",
         className,
       )}
       {...props}
     >
       {isLive(state) ? (
-        dot ? (
-          // One dot, on the bolt's own two rhythms: Strike's beat (lit, then a short dim) while
-          // it works, Pulse's slow steps while it thinks. Both end lit, so reduced motion is a
-          // still dot.
-          <span
-            data-slot="agent-activity-dot"
-            className={cn(
-              "size-1.5 rounded-full bg-presence",
-              state === "working" ? "motion-strike" : "motion-pulse",
-            )}
-          />
-        ) : (
-          <TextSpinner
-            variant={state === "working" ? "working" : "waiting"}
-            label=""
-            className="text-presence"
-          />
-        )
+        <StatusGlyph state="working" size={14} label={null} />
       ) : state === "queued" ? (
         <Clock
           strokeWidth={1.5}
@@ -210,15 +186,14 @@ export interface AgentActivityProps extends Omit<
   /**
    * `inline` — the mark and its words, at the text size of the line it sits in (a row's status
    * slot, a card's meta line). `dot` — the mark alone, the words for screen readers. `face` — the
-   * agent's face (`agent`), breathing while it thinks or works, with a 6px presence dot at its
-   * corner. `mark` — the agent's face in its state ring (`agent`), for a title, a board card or a
-   * people stack: the ring turns while it works and is amber when it needs you.
+   * agent's face (`agent`), with the loader beside it while it thinks or works. `mark` — the same for
+   * a title or a board card, ringed in amber when it needs you.
    * @default "inline"
    */
   size?: AgentActivitySize;
   /**
-   * The agent: its face, else one picked from its name. `inline` with it leads with the face in its
-   * state ring instead of the bolt; `mark` and `face` need it.
+   * The agent: its face, else one picked from its name. `inline` with it leads with the face
+   * instead of the loader; `mark` and `face` need it.
    * @default undefined
    */
   agent?: { name: string; face?: AgentFaceSpec | null };
@@ -229,12 +204,11 @@ export interface AgentActivityProps extends Omit<
    */
   showName?: boolean;
   /**
-   * The face's size in CSS pixels, its state ring included. @default 24 for `face`, 20 otherwise
+   * The face's size in CSS pixels, its Needs you ring included. @default 24 for `face`, 20 otherwise
    */
   faceSize?: number;
   /**
-   * The colour of the surface beneath, for `face`: the 2px gap round the presence dot and the
-   * cut-out behind the face's own badge. @default "var(--background)"
+   * The colour of the surface beneath, for `face`: the cut-out behind the face's own cue. @default "var(--background)"
    */
   surface?: string;
   /**
@@ -246,10 +220,9 @@ export interface AgentActivityProps extends Omit<
 }
 
 /**
- * `AgentActivity` — the one way an agent shows it is alive (R15): Pulse while it thinks, Strike
- * and the real step while it works, a still ✋ and "Needs you" when it waits on a person, one
- * settle when it finishes, a still ✗ when it couldn't. In the agent-presence colour, small: one per
- * row, nothing when idle, a still mark under reduced motion.
+ * `AgentActivity` — the one way an agent shows it is alive (R15): a turning loader while it thinks
+ * or works, with the real step, a still ✋ and "Needs you" when it waits on a person, one settle when
+ * it finishes, a still ✗ when it couldn't. Small: one per row, nothing when idle.
  *
  * It is not a live region: a list of rows would talk over itself. The host announces the one change
  * that matters (a chat turn's live line already does).
@@ -307,10 +280,11 @@ export function AgentActivity({
         data-slot="agent-activity"
         data-state={state}
         data-size={size}
-        className={cn("inline-flex shrink-0", className)}
+        className={cn("inline-flex shrink-0 items-center gap-1", className)}
         {...props}
       >
-        <AgentRingFace state={state} agent={agent} size={faceSize ?? 20} />
+        <AgentMarkFace state={state} agent={agent} size={faceSize ?? 20} />
+        {live ? <StatusGlyph state="working" size={14} label={null} /> : null}
       </span>
     );
   }
@@ -344,7 +318,7 @@ export function AgentActivity({
       {...props}
     >
       {agent ? (
-        <AgentRingFace state={state} agent={agent} size={faceSize ?? 20} />
+        <AgentMarkFace state={state} agent={agent} size={faceSize ?? 20} />
       ) : (
         <AgentActivityMark state={state} settle={settle} />
       )}
@@ -384,11 +358,11 @@ export function AgentActivity({
 }
 
 /**
- * The agent's face inside its state ring, decorative: the ring turns in the text's colour while it thinks
- * or works, sits still in amber when it needs you, and is not drawn otherwise. `size` is the whole
- * mark; the face takes 78% of it, so a row's marks are one size with or without a ring.
+ * The agent's face as a row's mark, decorative: ringed in still amber when it needs you, plain in
+ * every other state. `size` is the whole mark; the face takes 78% of it, so a row's marks are one
+ * size with or without the ring.
  */
-function AgentRingFace({
+function AgentMarkFace({
   state,
   agent,
   size,
@@ -398,7 +372,6 @@ function AgentRingFace({
   size: number;
 }) {
   const face = Math.round(size * 0.78);
-  const live = isLive(state);
   return (
     <span
       aria-hidden="true"
@@ -421,25 +394,19 @@ function AgentRingFace({
           state={FACE_STATE[state]}
           size={face}
           label=""
-          presence={false}
         />
       </React.Suspense>
-      {live || state === "needs-you" ? (
+      {state === "needs-you" ? (
         <span
           data-slot="agent-activity-ring"
-          className={cn(
-            "absolute inset-0 rounded-full border-[1.5px]",
-            live
-              ? "animate-[spin_1.2s_linear_infinite] border-transparent border-t-foreground"
-              : "border-tag-orange",
-          )}
+          className="absolute inset-0 rounded-full border-[1.5px] border-tag-orange"
         />
       ) : null}
     </span>
   );
 }
 
-/** `AgentActivity` at `size="face"`: the face itself, breathing, with its anchored presence dot. */
+/** `AgentActivity` at `size="face"`: the face itself, the loader beside it while its agent is busy. */
 function AgentActivityFace({
   state,
   words,
@@ -455,15 +422,6 @@ function AgentActivityFace({
   surface: string;
   settle: boolean;
 }) {
-  // R15 v3 (Regent operator 2026-12-15: no ring, no background behind a face): a working or
-  // thinking face breathes (its own 3% swell; 2.4s working, Pulse's 1.8s thinking) and carries
-  // one 6px presence dot where its silhouette meets its lower-right corner (`faceDotAnchor`), cut out of the surface
-  // by a 2px gap — the only presence colour on the face, the same at every size. Idle, done, needs
-  // you and failed are still, with no dot; the face's own pose says the rest.
-  const live = isLive(state);
-  // The dot's spot is the preset's own (a generated map), so it renders in the server HTML where
-  // it stays: no measuring, no hidden first paint.
-  const anchor = faceDotAnchor(agent?.face, agent?.name ?? "", faceSize);
   return (
     <span
       role="img"
@@ -472,48 +430,31 @@ function AgentActivityFace({
       data-state={state}
       data-size="face"
       className={cn(
-        "relative inline-flex shrink-0",
+        "inline-flex shrink-0 items-center gap-1",
         settle && state === "done" && "motion-check",
         className,
       )}
       {...props}
     >
-      <span
-        data-slot="agent-activity-face"
-        className={cn(
-          "inline-flex",
-          state === "working" && "motion-breathe",
-          state === "thinking" && "motion-breathe-think",
-        )}
-      >
-        <React.Suspense
-          fallback={
-            <span
-              className="block rounded-full bg-muted"
-              style={{ width: faceSize, height: faceSize }}
-            />
-          }
-        >
-          <AgentFace
-            face={agent?.face}
-            name={agent?.name ?? ""}
-            state={FACE_STATE[state]}
-            size={faceSize}
-            ring={surface}
-            label=""
-            presence={false}
+      <React.Suspense
+        fallback={
+          <span
+            className="block rounded-full bg-muted"
+            style={{ width: faceSize, height: faceSize }}
           />
-        </React.Suspense>
-      </span>
-      {live ? (
-        <span
-          aria-hidden="true"
-          data-slot="agent-activity-face-dot"
-          className="absolute flex size-2.5 -translate-1/2 items-center justify-center rounded-full"
-          style={{ background: surface, left: anchor.x, top: anchor.y }}
-        >
-          <span className="size-1.5 rounded-full bg-presence" />
-        </span>
+        }
+      >
+        <AgentFace
+          face={agent?.face}
+          name={agent?.name ?? ""}
+          state={FACE_STATE[state]}
+          size={faceSize}
+          ring={surface}
+          label=""
+        />
+      </React.Suspense>
+      {isLive(state) ? (
+        <StatusGlyph state="working" size={14} label={null} />
       ) : null}
     </span>
   );

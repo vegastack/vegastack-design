@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.196.0 sha256-A0O7paMS/xsIAOSvXqI1EvPNR9xK1MvZu4m1paaR1pg=
+// @vegastack person-avatar@0.196.0 sha256-QC/vXa2ZAWxdY2efQComkIleNAH5fKwIBBAAwMLkHlk=
 
 "use client";
 
@@ -387,7 +387,7 @@ export interface PersonAvatarProps extends Omit<
    * A small indicator at the bottom-end corner — a presence dot or a state icon — sized to the
    * step, with a background-coloured gap. Decorative: say what it means in text too. With
    * `actingFor` shown it moves to the top-end corner. People only: an agent's face carries its
-   * own state (`faceState`; working and thinking draw the one presence dot), so an agent never
+   * own state (`faceState`), so an agent never
    * shows a person's online or viewing mark (R14) and ignores this.
    * @default undefined
    */

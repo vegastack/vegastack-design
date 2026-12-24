@@ -38,8 +38,8 @@ import { AgentCard } from "@/components/ui/agent-card";
 Every card reads the agent's digest only: the role line (what it does), the week in a sentence
 (what it did) and the top ask with how many wait (what it needs from you). Status shows once:
 "Needs you · reason" in amber, up to two lines so the ask is never cut mid-phrase, or "Paused · by
-Dev" (`paused`). A working agent's face breathes with its presence dot; there is no spinner and no
-badge.
+Dev" (`paused`). A working agent has the loader beside its face, never on it
+(`agent.working`).
 
 The band is the agent's hue as a soft mesh with the card pattern (decision 28; `pattern` follows
 the person's texture choice). A connected AI app shows its own logo where a face would be

@@ -6,6 +6,10 @@
 
 On a phone, Put back in `DraftBlock` is as tall as its row needs (32px).
 
-In a thread, the line between two steps keeps the same gap to the mark above and the one below, and touches neither. The live rings in `WorkLog`, `HelpersBlock` and `AgentActivity` turn in the text's colour; a running helper has the same ring instead of a blue dot, which means unread.
+In a thread, the line between two steps keeps the same gap to the mark above and the one below, and touches neither.
+
+One working mark everywhere: a turning loader in the text's colour (`StatusGlyph state="working"`), 14px beside a live line. ⚠ An agent's face stays plain while it works, with the loader beside it and nothing turning on or round it: `AgentActivity`, `AgentCard`, `AgentPanel`, `PeopleRow`, the agent's card and `BoardCard`'s agent. `AgentFace` loses `presence` and its gear; `DotRing`, `motion-breathe` and `motion-breathe-think` are gone.
+
+An outline button in an `Alert` wears the alert's own colour: no fill, a line and a label in its family, a faint tint under the pointer, ink in `default` and `agent`. The success alert's icon is green.
 
 `WorkLog` says Thinking, not Starting, once a thought arrives and no step has.

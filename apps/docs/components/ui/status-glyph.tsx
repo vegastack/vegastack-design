@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.198.2 sha256-HfpxRiqFRprebD4x/5baV99Wf5jyqxWS/YqTvXFmVwQ=
+// @vegastack status-glyph@0.198.2 sha256-PJDRSqocKDO9y76JyimxKfS67oo9zGAo1QnHOQN69kA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,6 +10,7 @@ import {
   Contrast,
   Hand,
   Lightbulb,
+  LoaderCircle,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -49,7 +50,7 @@ const LABEL: Record<ChatStatus, string> = {
 };
 
 /**
- * The state at a row's leading edge (slop 11): working (a turning ring in the accent), needs you
+ * The state at a row's leading edge (slop 11): working (a turning loader in the text's colour), needs you
  * (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
  * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
  */
@@ -93,7 +94,7 @@ export interface StatusGlyphProps extends Omit<
 
 /**
  * `StatusGlyph` — a state as a glyph, the same everywhere. `state` draws the refresh's row states
- * (working ring, needs-you amber, suggested bulb, done, queued, failed, unread dot).
+ * (working loader, needs-you amber, suggested bulb, done, queued, failed, unread dot).
  *
  * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
@@ -183,6 +184,17 @@ function StateGlyph({
         className={cn("shrink-0 text-muted-foreground", className)}
       />
     );
+  // The one working mark: the same loader in a chat's live line, a helper's row and beside a face.
+  if (state === "working")
+    return (
+      <LoaderCircle
+        {...shared}
+        width={size}
+        height={size}
+        strokeWidth={2}
+        className={cn("shrink-0 animate-spin text-foreground", className)}
+      />
+    );
   // COL-25 (register #1229): the design's solid disc with a white "!", drawn as a glyph in the
   // inline glyph box (ICO-10), never a bg-* box; the words "Didn't finish" name it.
   if (state === "failed")
@@ -214,8 +226,6 @@ function StateGlyph({
       style={box}
       className={cn(
         "relative grid shrink-0 place-items-center rounded-full",
-        state === "working" &&
-          "animate-spin border-2 border-foreground/12 border-t-primary",
         state === "needs" && "border-2 border-tag-orange",
         state === "done" && "bg-tag-green text-white",
         state === "queued" &&

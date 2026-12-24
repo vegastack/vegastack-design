@@ -5,6 +5,7 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/agent-activity` (dogfoods the registry) → auto-scanned.
 import {
   AgentActivity,
+  AgentActivityMark,
   type AgentActivityState,
 } from "@/components/ui/agent-activity";
 import { AgentFace } from "@/components/ui/agent-face";
@@ -89,7 +90,7 @@ export function agentActivity(): ReactNode {
           ) : null}
           {sent ? (
             <li className="flex min-h-7 items-center gap-2 text-sm">
-              {/* The face holds its still pose: the bolt is the row's one moving thing. */}
+              {/* The face holds its still pose: the loader is the row's one moving thing. */}
               <AgentFace
                 name={scout.name}
                 size={20}
@@ -198,7 +199,7 @@ export function agentActivitySettle(): ReactNode {
   );
 }
 
-/** The three sizes: a dot for the tightest places, the inline line, and the face itself. */
+/** The three sizes: the mark alone for the tightest places, the inline line, and the face. */
 export function agentActivitySizes(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-4 text-sm">
@@ -246,7 +247,7 @@ export function agentActivitySizes(): ReactNode {
   );
 }
 
-/** An agent on a record: its face in a state ring, with the words or on its own. */
+/** An agent on a record: its face, with the words or on its own. */
 export function agentActivityRing(): ReactNode {
   const sales = { name: "Sales agent" };
   const quote = { name: "Quote check" };
@@ -328,7 +329,7 @@ const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
 const HOUR = 3_600_000;
 
-/** The sidebar's chats: the busy chat's 16px face breathes and carries the presence dot; the rest are plain. */
+/** The sidebar's chats: the busy chat's icon is the loader; the rest keep theirs. */
 export function characterSidebar(): ReactNode {
   return (
     <Wrapper className="items-start justify-start">
@@ -338,16 +339,7 @@ export function characterSidebar(): ReactNode {
             <NavTreeItem
               href="#"
               label="Weekly sales summary"
-              icon={
-                <AgentActivity
-                  size="face"
-                  surface="var(--card)"
-                  state="working"
-                  agent={ledger}
-                  faceSize={16}
-                  label="Reading 2 sheets"
-                />
-              }
+              icon={<AgentActivityMark state="working" size="dot" />}
             />
             <NavTreeItem
               href="#"

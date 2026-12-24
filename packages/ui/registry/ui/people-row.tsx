@@ -1,4 +1,4 @@
-// @vegastack people-row@0.196.0 sha256-EP0oR4lvnyjPsJR0IaACsOMg2Mn4Frt8kD9NaY3l46g=
+// @vegastack people-row@0.196.0 sha256-NwqCGZ9FBP6/SqiGnYAsoGMsqUew6WvTUEha+xCsyk0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/person-avatar";
 import { PersonName } from "@/components/ui/person-hover-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   Tooltip,
   TooltipContent,
@@ -212,6 +213,10 @@ function AssigneeFace({
   );
 }
 
+const isBusy = (person: PeopleRowContributor) =>
+  person.kind === "agent" &&
+  (person.state === "working" || person.state === "thinking");
+
 function Contributors({
   people,
   max,
@@ -241,7 +246,8 @@ function Contributors({
                 <AgentActivity
                   size="mark"
                   faceSize={20}
-                  state={person.state ?? "idle"}
+                  // The loader stands after the stack, never between two faces.
+                  state={isBusy(person) ? "idle" : (person.state ?? "idle")}
                   agent={person}
                 />
               ) : (
@@ -250,6 +256,9 @@ function Contributors({
             </span>
           ))}
         </span>
+        {shown.some(isBusy) ? (
+          <StatusGlyph state="working" size={14} label={null} />
+        ) : null}
         <span className="min-w-0 wrap-break-word">
           {shown.map(shortName).join(", ")}
         </span>

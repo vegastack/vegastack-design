@@ -2417,7 +2417,8 @@
         "@vegastack/agent-face",
         "@vegastack/card",
         "@vegastack/cover",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
@@ -3140,7 +3141,8 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -7477,7 +7479,7 @@
       },
       "registryType": "registry:ui",
       "title": "People Row",
-      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, agents wear their state ring, and it wraps instead of clipping.",
+      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the faces while an agent works, and it wraps instead of clipping.",
       "status": "stable",
       "since": "0.184.0",
       "family": "data",
@@ -7597,7 +7599,8 @@
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/skeleton",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
@@ -15371,15 +15374,6 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
-        },
-        {
-          "name": "DotRing",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
@@ -15427,7 +15421,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -15449,15 +15444,6 @@
             {
               "name": "data-slot",
               "values": ["work-timer"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "DotRing": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["work-log-ring"]
             }
           ],
           "cssVariables": []
@@ -46372,7 +46358,8 @@
         "@vegastack/skeleton",
         "@vegastack/streak-count",
         "@vegastack/toast",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
@@ -62513,7 +62500,7 @@
       },
       "registryType": "registry:ui",
       "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.",
+      "summary": "What an agent is doing, said one way everywhere (R15): one turning loader while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the loader beside it.",
       "status": "preview",
       "since": "0.174.0",
       "family": "chat",
@@ -62619,7 +62606,7 @@
             "values": ["dot", "inline", "mark", "face"]
           }
         ],
-        "rationale": "A bare dot, the mark with words, the agent's face in its state ring, or the face at work, breathing with a presence dot."
+        "rationale": "The mark alone, the mark with words, or the agent's face with the loader beside it."
       },
       "states": {
         "behavior": {
@@ -62673,16 +62660,14 @@
         "mechanisms": ["css-loop", "keyed-presence"],
         "reducedMotion": {
           "status": "covered",
-          "rationale": "Strike and Pulse end lit and the loader tokens read 0ms, so reduced motion is a still mark; the done settle is motion-check, collapsed by the global reset."
+          "rationale": "The loader stands still under reduced motion (StatusGlyph); the done settle is motion-check, collapsed by the global reset."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/agent-activity",
       "registryDependencies": [
         "@vegastack/agent-face",
-        "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/agent-face-anchor"
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -62707,7 +62692,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["agent-activity-dot", "agent-activity-mark"]
+              "values": ["agent-activity-mark"]
             },
             {
               "name": "data-state",
@@ -85508,49 +85493,13 @@
       "name": "agent-face-anchor",
       "registryType": "registry:lib",
       "title": "Agent Face Anchor",
-      "summary": "Where each agent face preset carries its presence dot, generated by tooling/agent-face-spec.mjs from the preset's own silhouette, plus the name hash that picks a face.",
+      "summary": "The name hash that picks an agent's face, generated by tooling/agent-face-spec.mjs.",
       "family": "lib",
       "wave": "Libs",
       "sourceFiles": ["packages/ui/registry/lib/agent-face-anchor.ts"],
       "publicSymbols": [
         {
-          "name": "FACE_DOT_ANCHORS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PRESETS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "FACE_PICK_PALETTES",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "faceNameHash",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/agent-face-anchor.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "faceDotAnchor",
           "kind": "function",
           "source": "packages/ui/registry/lib/agent-face-anchor.ts",
           "ref": {

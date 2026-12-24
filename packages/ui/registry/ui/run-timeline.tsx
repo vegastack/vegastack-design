@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.196.0 sha256-N7cd0SsAY3XYmCQ2HQvlcmIiCQcql6RaPAaWRslw6M4=
+// @vegastack run-timeline@0.196.0 sha256-eeCmRSbeo0Z47JYK06j6mMrD0KIrfR3SOTHhHQb28z0=
 
 "use client";
 
@@ -17,7 +17,7 @@ import { AgentActivity } from "@/components/ui/agent-activity";
  * step a muted verb, its subject in the body ink, muted meta (cost and duration), one hairline
  * guide down the side and no per-row icon. A run page adds only what it needs on top: an ordered
  * list, per-step cost, the permission decision with "Why?", Undo, a delivery that isn't known yet,
- * and folding. The run's live state is one bolt in its header line, never one per row. Long runs of
+ * and folding. The run's live state is one loader in its header line, never one per row. Long runs of
  * tool steps fold, so a thousand steps stay a short page until opened; a step that is running,
  * waiting or broke never folds, so what is happening now and what went wrong stay in view.
  * ----------------------------------------------------------------------------------------------*/
@@ -488,7 +488,7 @@ function StepList({
 
 /**
  * `RunTimeline` — an agent run's steps in the work log's anatomy, with per-step cost, decisions,
- * Undo and folding; one live bolt for the whole run.
+ * Undo and folding; one live loader for the whole run.
  *
  * @example
  * <RunTimeline
@@ -520,7 +520,7 @@ export function RunTimeline({
           className="flex min-h-7 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
           {running || waiting ? (
-            // R15: the run's state is `AgentActivity` — Strike while it works, Pulse while it waits.
+            // R15: the run's state is `AgentActivity`'s loader, with its word.
             <AgentActivity
               state={running ? "working" : "thinking"}
               label={running ? "Working" : "Waiting"}

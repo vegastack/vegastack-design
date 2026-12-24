@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.196.0 sha256-xr0fNL/x/3BdzZs2ocXFUVgsXv14N5STVHHH2hsequs=
+// @vegastack agent-card@0.196.0 sha256-A3g/Yi2yDmfCBIZ9MKuM1+Hw+NxDE9BOtoz26qBOFUw=
 
 "use client";
 
@@ -13,14 +13,15 @@ import {
 import { Card } from "@/components/ui/card";
 import { Cover } from "@/components/ui/cover";
 import { AppLink } from "@/components/ui/link-provider";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * AgentCard — one agent, as the Agents directory, the New agent page and the agent's own page draw
  * it (DS-2.43, decisions 18, 34, 46). Everything it shows is the agent's digest: the role line
  * (Does), the week in a sentence (Did) and the one thing it needs from you (Needs). Status shows
  * once: "Needs you · reason" in amber, or "Paused · by Dev"; a week that ended badly reads
- * "Failed · reason" in its line's place; a working agent's face breathes with
- * its presence dot, with no spinner and no badge.
+ * "Failed · reason" in its line's place; a working agent has the
+ * loader beside its face, never on it.
  *
  *   card      a face on a band of the agent's hue with the card pattern (decision 28), the name,
  *             the role in up to two lines, the week line, and the needs or paused line on a
@@ -57,7 +58,7 @@ export interface AgentCardAgent {
    * box. @default undefined
    */
   logo?: React.ReactNode;
-  /** It is working now: the face breathes with its presence dot. @default false */
+  /** It is working now: the loader stands beside its face, by the name in a row. @default false */
   working?: boolean;
   /** The band's hue. @default the face palette's hue */
   tone?: AgentCardTone;
@@ -167,7 +168,6 @@ function CardFace({ agent, size }: { agent: AgentCardAgent; size: number }) {
       name={agent.name}
       size={size}
       state={agent.working ? "working" : undefined}
-      motion={agent.working}
       label=""
       className="shrink-0"
     />
@@ -312,6 +312,9 @@ function AgentCardBody({
   const labels = labelsProp ? { ...LABELS, ...labelsProp } : LABELS;
   const size = FACE_SIZE[variant];
   const face = <CardFace agent={agent} size={size} />;
+  const working = agent.working ? (
+    <StatusGlyph state="working" size={14} />
+  ) : null;
   const hasFailed = failed != null && failed !== false;
   const week = hasFailed ? (
     <FailedWords failed={failed} label={labels.failed} />
@@ -361,8 +364,11 @@ function AgentCardBody({
           className="h-18 shrink-0 rounded-none mask-none"
         />
         <div className="relative flex flex-1 flex-col px-4 pb-4">
-          <span className="-mt-6 mb-2 block w-fit drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
-            {face}
+          <span className="-mt-6 mb-2 flex w-fit items-end gap-1.5">
+            <span className="block drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
+              {face}
+            </span>
+            {working}
           </span>
           <span
             data-slot="agent-card-name"
@@ -417,9 +423,10 @@ function AgentCardBody({
           <span
             data-slot="agent-card-name"
             title={agent.name}
-            className="block w-55 shrink-0 truncate text-sm font-medium max-md:w-auto"
+            className="flex w-55 shrink-0 items-center gap-1.5 text-sm font-medium max-md:w-auto"
           >
-            {name}
+            {working}
+            <span className="min-w-0 truncate">{name}</span>
           </span>
           <span
             data-slot="agent-card-role"

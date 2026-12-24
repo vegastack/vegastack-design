@@ -143,6 +143,8 @@ that catch bugs nobody can see in review.
    `spinnerCustomization` preview mounts `LoaderCircleIcon` on purpose to show what swapping the
    mark looks like. Where a loading affordance is what you mean, compose the `spinner` registry
    item rather than importing any mark directly.
+   One exception (operator, 2026-12-24): `status-glyph.tsx`, whose `working` state is the one working
+   mark for an agent.
 
 9. **`raw-tracking`** (TYP-6, with the ramp of TYP-15, **new 2026-09-22**) — any `tracking-*` except `tracking-widest`.
    The `@theme inline` bridge carries per-size `--text-*--letter-spacing` for the HEADING tier
@@ -300,6 +302,8 @@ that catch bugs nobody can see in review.
     are the keys of `semantic.tokens.json`; chart series keys (`--color-desktop`) are not the bridge.
     One named exemption: `ui/chart.tsx`'s `border-(--color-border)`, upstream's local variable
     assigned on the indicator's own style.
+    One exception (operator, 2026-12-24): `--alert-icon` in `alert.tsx`, an alert's icon being in its
+    family's colour.
 
 31. **`accent-role`** (COL-27, **new 2026-11-25**) — `text-primary` in any spelling (`text-check` for a
     done check, `text-link` for a link in text, `text-primary-text` for accent ink), and an opacity as

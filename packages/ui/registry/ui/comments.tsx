@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-BAHmYiqUbx0fcD/Xr72Xs/sRYaunpZ9QNP0Q9M9PpFE=
+// @vegastack comments@0.197.0 sha256-FCeLRq9tv2ZMamo7PcD1+4CHyWiGPxKSunfkXtQBQWw=
 
 "use client";
 
@@ -2167,7 +2167,7 @@ export function CommentComposer({
 export interface CommentWorkingRowProps extends React.ComponentPropsWithRef<"div"> {
   /**
    * Who is answering: their avatar, `size="xs"` so the text lines up with the comments'. An agent's
-   * face shows the row's state (working: its presence dot; error: couldn't finish) unless the
+   * face shows the row's state (error: couldn't finish) unless the
    * avatar passes its own `faceState`. @default undefined
    */
   avatar?: React.ReactNode;

@@ -1442,7 +1442,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
-      "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
+      "rationale": "Upstream ships no agent-state part. One vocabulary: StatusGlyph's turning loader in the text's colour and its still marks, beside a plain AgentFace; no patch."
     },
     "template-card": {
       "disposition": "keep",

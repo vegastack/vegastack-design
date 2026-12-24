@@ -1,4 +1,4 @@
-// @vegastack alert@0.196.0 sha256-D0Wd4D/C+kSopJRQaL9wC81f+fCwP3r4ROa0axt+pME=
+// @vegastack alert@0.196.0 sha256-tQwitSvhFxZxWFDOKFhbM2FbE1wRe5/9Q96kVQpEDNM=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -7,6 +7,10 @@ import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
 
+// With no family of its own, an outline action is the foreground: its line at 18%, its hover at 6%.
+const NEUTRAL_ACTION =
+  "[--alert-action:var(--foreground)] [--alert-hover:color-mix(in_oklab,var(--foreground)_6%,transparent)] [--alert-line:color-mix(in_oklab,var(--foreground)_18%,transparent)]";
+
 const alertVariants = cva(
   [
     // One anatomy in every form: icon · title · text · actions · dismiss, five tracks (a banner puts
@@ -14,26 +18,33 @@ const alertVariants = cva(
     // track takes no room because the spacing lives on the parts, not in a column gap.
     "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
     "bg-(--alert-tint) text-foreground",
+    // An outline action: the family's ink, its line at 35% and its hover at 10%.
+    "[--alert-action:var(--alert-icon)] [--alert-hover:color-mix(in_oklab,var(--alert-accent)_10%,transparent)] [--alert-line:color-mix(in_oklab,var(--alert-accent)_35%,transparent)]",
     // The icon sits on the first text line (a 16px glyph on a 20px line), never centred on the block.
-    // Actions stay neutral ink with the neutral hover (R10): only the icon carries the variant.
+    // R10: the icon carries the variant, and an outline action wears its line and ink (`AlertAction`);
+    // every other action stays neutral.
     "*:[svg]:col-start-1 *:[svg]:row-span-2 *:[svg]:me-2.5 *:[svg]:translate-y-0.5 *:[svg]:text-(--alert-icon) *:[svg:not([class*='size-'])]:size-4",
   ],
   {
     variants: {
       variant: {
-        default:
+        default: [
+          NEUTRAL_ACTION,
           "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] [--alert-text:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+        ],
         destructive:
           "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
         success:
-          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-text:var(--foreground)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--success-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
         warning:
           "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
         info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-text:var(--foreground)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
         // An agent speaking: the neutral ground and ink; its one presence mark is the face's presence
         // ring (COL-32, R14). Never a tinted glyph, never presence-coloured text.
-        agent:
+        agent: [
+          NEUTRAL_ACTION,
           "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] [--alert-text:var(--muted-foreground)] *:[svg]:rounded-full *:[svg]:outline-1 *:[svg]:outline-offset-1 *:[svg]:outline-presence dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+        ],
       },
       layout: {
         // In the reading flow: a block corner.
@@ -128,6 +139,9 @@ function AlertAction({
       className={cn(
         // LAY-34 (DS-2.31): actions 8px apart, so the app never restates the gap.
         "flex items-center gap-2",
+        // An outline button is see-through on the tint, in the alert's own colour, at rest and under
+        // the pointer. Both attributes, so it outweighs the button's own dark and hover rules.
+        "[&_[data-slot=button][data-variant=outline]]:border-(--alert-line) [&_[data-slot=button][data-variant=outline]]:bg-transparent [&_[data-slot=button][data-variant=outline]]:text-(--alert-action) [&_[data-slot=button][data-variant=outline]]:[--state-hover:var(--alert-hover)] [&_[data-slot=button][data-variant=outline]]:[--state-pressed:var(--alert-hover)] [&_[data-slot=button][data-variant=outline]_svg]:text-current",
         placement === "end"
           ? // Its own column on the first text line: as tall as the line, so a button of any height
             // centres on it.

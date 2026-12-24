@@ -79,8 +79,8 @@ Use `variant="destructive"` for a failure the user has to act on.
 ### Status
 
 Ours: `success`, `warning` and `info` complete the four chromatic families (COL-12). Each paints
-a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon; the words and actions stay ink (R10). The success icon is the check, in the `check` ink like
-every check (COL-25); its tone is on the fill and the action. Give every one an icon, so the hue is
+a faint fill of its family (8%, 12% in dark) and takes the family's `-text` ink on its icon, the success check included, and on an outline action; the
+words stay ink (R10). Give every one an icon, so the hue is
 never the only signal.
 
 <ComponentPreview name="alertStatus" file="components/preview/alert.tsx" />
@@ -96,7 +96,9 @@ the presence hue (COL-32). Never pass a sparkle or tint the words: agent text st
 ### Action
 
 Use `AlertAction` for the alert's actions, as `Button variant="ghost"` (its 14px label sits on the text's baseline). A ghost button
-inside an alert stays neutral: ink label, neutral hover, whatever the variant (R10). A filled `default` button stays ink (COL-27) for the rare
+inside an alert stays neutral: ink label, neutral hover, whatever the variant (R10). An outline button wears
+the alert's own colour, with nothing to pass: no fill, a line and a label in its family, and a faint
+tint of it under the pointer; in `default` and `agent` it is ink. A filled `default` button stays ink (COL-27) for the rare
 alert whose action is the page's next step.
 
 When you move focus to an alert (after a failed submit, say), it shows no focus ring: it is a
@@ -199,8 +201,8 @@ A ghost `icon-sm` `Button` named "Dismiss" with an ✕; it takes every `Button` 
 ## Do / Don't
 
 <DoDont
-  do="Pair every status variant with an icon and a written title, and write actions as ghost buttons."
-  dont="Add a border, an outline button or a second accent: the icon and the faint fill carry the tone; actions stay ink."
+  do="Pair every status variant with an icon and a written title, and write its action as a ghost button, or an outline one when it is the way out."
+  dont="Add a border to the alert, colour a button by hand or bring in a second accent: the outline button already takes the alert's."
 />
 
 ## Deviations
@@ -213,8 +215,9 @@ Upstream's file plus `packages/ui/upstream/patches/alert.patch`. Every hunk:
   spacing lives on the parts. The icon sits on the first line; `AlertAction` is its own column
   centred on the first line from `@md` up and drops below the text under it; `AlertDismiss` is a
   new part in the last column. `Alert` takes `layout` (`inline` | `banner`).
-- **API-29** — no hunk since R10: actions are neutral ghost buttons, ink and neutral hover in every
-  variant.
+- **API-29** — a ghost action is neutral, ink and neutral hover in every variant (R10). An outline
+  action is see-through, with its line at 35% of the family, its label in the family's `-text` ink and
+  its hover at 10%; the foreground at 18% and 6% in `default` and `agent` (operator, 24-12-2026).
 - **COL-32** — an `agent` variant: the neutral ground and ink, the agent's face ringed in the presence hue.
 - **COL-27** — `AlertAction` is `data-accent="black"`: a filled button on a status ground is ink in
   every accent.

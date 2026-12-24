@@ -1,6 +1,6 @@
 ---
 title: People Row
-description: A task's Assignee and Contributors on one line, faces first, with an agent's state ring among them.
+description: A task's Assignee and Contributors on one line, faces first, with a loader after them while an agent works.
 audience: public
 registry: people-row
 status: stable
@@ -30,8 +30,8 @@ import { PeopleRow } from "@/components/ui/people-row";
 ```
 
 One line under a task's title: the Assignee, the Contributors, then the host's own Due chip. An
-agent among the Contributors wears its state ring ([Agent Activity](/docs/components/agent-activity)
-at `size="mark"`), so the row says who works and who waits. The Assignee is never also a
+agent among the Contributors stays plain while it works, with one loader after the faces, and sits in
+a still amber ring when it waits for you ([Agent Activity](/docs/components/agent-activity)). The Assignee is never also a
 Contributor; the host's data keeps that.
 
 <ComponentPreview name="peopleRow" file="components/preview/people-row.tsx" />

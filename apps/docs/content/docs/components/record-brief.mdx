@@ -63,7 +63,7 @@ text as numbered pills that show on hover or focus; the brief never states a fac
 ### Streaming
 
 While `state` is `generating`, pass the text as it arrives. Each new word fades in on
-`duration-stream-word`; the words already shown keep their place, and a bolt marks the end.
+`duration-stream-word`; the words already shown keep their place, and the loader marks the end.
 
 <ComponentPreview
   name="recordBriefStreaming"
@@ -72,7 +72,7 @@ While `state` is `generating`, pass the text as it arrives. Each new word fades 
 
 ### States
 
-`loading` holds two lines' room with the bolt, so nothing moves when the words arrive. `stale` keeps
+`loading` holds two lines' room with the loader, so nothing moves when the words arrive. `stale` keeps
 the text in a softer ink and says there is new activity since. `failed` is one quiet line with Try
 again. `none` renders nothing.
 

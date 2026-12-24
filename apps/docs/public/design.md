@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102456
-      sha256: "024526252e094ace8fed24b5b9226d341c16d81849a15f6523e969a26db6e28d"
+      bytes: 102435
+      sha256: "6d536ae972305b83183f86a00cc4589856c5890664c4c8bb31aca4947d7c3c78"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44968
@@ -1010,7 +1010,7 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.56 0.095 276)"
-      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the thin ring on the agent alert's face, an agent toast's dot. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
     presence-glow:
       type: "color"
       value: "oklch(0.62 0.105 276 / 0.16)"
@@ -3266,7 +3266,8 @@ size (TYP-14). Icons are lucide,
 the lucide-animated mirrors and `thesvg` brand glyphs through `Icon`/`BrandIcon` and nothing else
 (ICO-1); no inline `<svg>` as an icon (ICO-3); the animated-icon factory owns the trigger and
 reduced-motion rules (ICO-6); **the indeterminate loading mark is lucide `Loader`, never
-`Loader2`/`LoaderCircle`**, and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
+`Loader2`/`LoaderCircle`**, except an agent's working mark, which is `LoaderCircle` through
+`StatusGlyph state="working"` and nowhere else (operator, 2026-12-24), and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
 
 **COL-20 is narrower than it was.** `bg-black/10` and `bg-white` pass — they are upstream's own scrim
 vocabulary — and a raw `/NN` alpha or an `opacity-50` is ordinary Tailwind now, because the alpha and
@@ -3621,7 +3622,7 @@ amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
-(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
+(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
 always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
 person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
 (COL-25, amended 2026-12-15).
@@ -3683,7 +3684,7 @@ one family: one link, tags on the name line, the people, and one secondary actio
 one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
 where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live bolt for the run, never one per row.
+log does (`RunTimeline`), with one live loader for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a

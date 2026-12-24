@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-LdDQKfXeCfb9LFh2xN6KMZUprKj0R/jM/OEcIDGqqqA=
+// @vegastack thread-block@0.196.0 sha256-UYI7QRneLEXwUSDVQffUxuwZGaqw2Z+XDjS+tpchNdQ=
 
 "use client";
 
@@ -216,7 +216,7 @@ function ThreadBlockRow({
 export interface ThreadBlockGroupProps {
   /** The fold's one-line summary ("Worked for 41s · searched 3 times, opened 4 sites"). */
   summary: React.ReactNode;
-  /** While the work is live, the summary leads with the working bolt (`AgentActivityMark`). @default false */
+  /** While the work is live, the summary leads with the working loader (`AgentActivityMark`). @default false */
   live?: boolean;
   /** Controlled open state. @default undefined */
   open?: boolean;
@@ -235,7 +235,7 @@ export interface ThreadBlockGroupProps {
 /**
  * A fold of work: one quiet summary line and a chevron that turns, then the rows behind a hairline
  * guide. It opens and closes on the chat motion (MOT-14, through `Collapsible`). While `live`, the
- * summary carries the turn's one moving thing, the bolt spinner.
+ * summary carries the turn's one moving thing, the loader.
  *
  * @example
  * <ThreadBlockGroup summary="Worked for 41s · searched 3 times, opened 4 sites">
@@ -566,11 +566,11 @@ export interface ThreadMarkProps extends Omit<
   state: ThreadState;
   /** The agent, for the working and waiting-on face. @default undefined */
   agent?: ThreadAgent;
-  /** The colour beneath, for the face's presence-dot gap. @default "var(--background)" */
+  /** The colour beneath, for the cut-out behind the face's cue. @default "var(--background)" */
   surface?: string;
   /**
    * `mark` — the conversation's mark (the agent's face while it works, ✋ for Needs you).
-   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working ring, the amber Needs you
+   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working loader, the amber Needs you
    * ring, the suggested bulb, done, queued for waiting on someone, failed. @default "mark"
    */
   variant?: "mark" | "glyph";
@@ -589,8 +589,8 @@ const GLYPH_STATE: Partial<Record<ThreadState["kind"], StatusGlyphState>> = {
 };
 
 /**
- * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face breathing with
- * its corner dot while it works, still while someone else decides; ✋ for Needs you; a muted
+ * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face while it
+ * works or someone else decides, the loader with no agent; ✋ for Needs you; a muted
  * ✗-circle failed; a muted stop square stopped; ✓ done; a muted ✓ resolved. Decorative: the row
  * says the state in words.
  *
@@ -619,13 +619,8 @@ function ThreadMark({
         faceSize={14}
         surface={surface}
         agent={agent}
-        state={
-          kind === "waiting-on"
-            ? "idle"
-            : state.thinking
-              ? "thinking"
-              : "working"
-        }
+        // Plain while it works: the line's words say it.
+        state="idle"
       />
     );
   } else if (kind === "working") {

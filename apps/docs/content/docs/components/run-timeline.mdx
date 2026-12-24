@@ -44,8 +44,7 @@ not "Used Created a page".
 
 ### Live
 
-The run's live state is one bolt in the header line, never one per row: Strike while a step runs,
-Pulse while the run waits. A running step's time counts up.
+The run's live state is one loader in the header line, never one per row. A running step's time counts up.
 
 <ComponentPreview
   name="runTimelineLive"
@@ -104,5 +103,5 @@ question still waiting for a person. A subagent's own steps nest under it.
 
 <DoDont
   do="Pass the steps in order with their costs formatted, and let the timeline fold long runs."
-  dont="Put a spinner on every running row: the run has one live bolt."
+  dont="Put a spinner on every running row: the run has one live loader."
 />

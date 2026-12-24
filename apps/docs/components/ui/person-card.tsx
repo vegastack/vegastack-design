@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-WOqEQW/yp+rE/ytMppgJrw1hDCFUIEwnoauK+5pjGLk=
+// @vegastack person-hover-card@0.198.2 sha256-zRaYTIv9mV5ittI1dUJK0dHJz/UgJPJCJLN/FGT7KKY=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   PersonName,
   type Agent,
 } from "@/components/ui/person-hover-card";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * person-card — the bodies of the name cards: `PersonCard` and `AgentCard`. Part of the
@@ -342,6 +343,9 @@ export function AgentCard({
           faceState={faceState}
           motion
         />
+        {!children && (faceState === "working" || faceState === "thinking") ? (
+          <StatusGlyph state="working" size={14} />
+        ) : null}
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="text-sm font-medium wrap-anywhere text-foreground">
             {agent.name}

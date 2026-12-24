@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-3Hzv1DGOqnmCf5S8BbFJ9CU4FEdQ6OrXEZwMt2Agg8I=
+// @vegastack work-log@0.196.0 sha256-7thf/CFzvfzO7AANO08zVbkKKATddaf92bMKJdPB+Ek=
 
 "use client";
 
@@ -27,12 +27,13 @@ import {
   type InlineChipKind,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * The agent at work (DS-2.39, the design's `kit/worklog.tsx`): one turn's work as a header and its
  * steps.
  *
- * Header: a dotted ring in the text's colour while it works (an amber ring when it needs you), the live
+ * Header: a turning loader in the text's colour while it works (an amber ring when it needs you), the live
  * step in present tense with the `text-working` sweep, swapped with `motion-swap` as the work moves
  * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron. When the turn settles the ring
  * goes and the header becomes the server's past-tense summary. The steps are closed until the person
@@ -282,31 +283,6 @@ function WorkTimer({
 }
 
 /* -------------------------------------------------------------------------------- the header */
-
-/** The live ring: eight dots in the text's colour, stepping round (slower under reduced motion). */
-function DotRing({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="work-log-ring"
-      className={cn(
-        "relative block size-3.5 shrink-0 animate-[spin_1s_steps(8)_infinite] text-foreground motion-reduce:animate-[spin_2.4s_steps(8)_infinite]",
-        className,
-      )}
-    >
-      {Array.from({ length: 8 }, (_, i) => (
-        <span
-          key={i}
-          className="absolute start-1/2 top-1/2 -ms-[1.35px] -mt-[1.35px] size-[2.7px] rounded-full bg-current"
-          style={{
-            transform: `rotate(${i * 45}deg) translateY(-5.6px)`,
-            opacity: 0.25 + (i / 7) * 0.75,
-          }}
-        />
-      ))}
-    </span>
-  );
-}
 
 /** Needs you: an amber ring with its dot. */
 function WaitingRing() {
@@ -973,7 +949,7 @@ export interface WorkLogProps {
 }
 
 /**
- * One turn's work: a header (the live ring, the live step's words swapping as it moves on, a timer
+ * One turn's work: a header (the live loader, the live step's words swapping as it moves on, a timer
  * from 5 s and a chevron; once settled, the past-tense summary) over its steps (`StepRow`), closed
  * until the line is pressed. The steps come from the parts; one that didn't finish says why.
  *
@@ -1064,7 +1040,13 @@ function WorkLog({
           live ? "me-2 w-3.5 opacity-100" : "me-0 w-0 opacity-0",
         )}
       >
-        {live ? waiting ? <WaitingRing /> : <DotRing /> : null}
+        {live ? (
+          waiting ? (
+            <WaitingRing />
+          ) : (
+            <StatusGlyph state="working" size={14} label={null} />
+          )
+        ) : null}
       </span>
       <LabelSwap
         value={words}
@@ -1309,7 +1291,6 @@ function ErrorRow({ words, changed, action, className }: ChatNoticeRowProps) {
 }
 
 export {
-  DotRing,
   WorkLog,
   WorkSteps,
   WorkTimer,

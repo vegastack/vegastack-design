@@ -1,4 +1,4 @@
-// @vegastack workflow-icon@0.196.0 sha256-slhYmVdqc+Be15DsHwpnOgdmSwsdfRyTTSfIWVZOt0s=
+// @vegastack workflow-icon@0.196.0 sha256-RbgNWbYgXeQC0TC1CJ99LwsTM3N03W2Y3Q1p0odmDTA=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -384,8 +384,12 @@ export function WorkflowIcon({
       data-fill={byPlace ? fraction : undefined}
       className={cn(
         workflowIconVariants({ size }),
-        hue ? STAGE_INK[hue] : GLYPH_INK[keyGlyph],
-        spinning && "animate-spin",
+        // Nothing spins in a colour: a turning status takes the text's.
+        spinning
+          ? "animate-spin text-foreground"
+          : hue
+            ? STAGE_INK[hue]
+            : GLYPH_INK[keyGlyph],
         className,
       )}
       {...(decorative
