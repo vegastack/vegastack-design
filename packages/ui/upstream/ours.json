@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 346,
+    "total": 347,
     "fromExtras": 37
   },
   "items": {
@@ -567,6 +567,11 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of text-edit: the lazily loaded Tiptap editor behind TextEdit's read view (operator 2026-09-27); not listed in extras.md"
+    },
+    "mention-mark": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of text-edit: the mark that leads a mention's row, apart so the composer's + menu draws the typed @ list's rows without loading the editor; not listed in extras.md"
     },
     "thumbnail": {
       "disposition": "keep",
