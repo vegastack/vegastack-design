@@ -22015,7 +22015,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (WorkflowIcon).",
         "version": "0.198.2",
-        "integrity": "sha256-jkdToI0rC3jaAlEd7JYEY3e0Kwi88fW0SOYafFSR8fo="
+        "integrity": "sha256-1kGy9l7CU9LNUMRJqfvHqwRdjPQ6nvSJ5UHMJViZ4/4="
       }
     },
     {
@@ -22300,7 +22300,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.196.0",
-        "integrity": "sha256-n2sFQc4bvZKsP3k1B7ea2MtMD7NhXI6lsSksSEsknDI="
+        "integrity": "sha256-PNyJ05RLUhQiovhDoWS/WyC3zBdSHFoNxLQ4aA/XOh0="
       }
     },
     {
@@ -22332,7 +22332,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-Qj7+ulPS/S6g9cUSS1XkYribRjMgzV81bU/YintBSX8="
+        "integrity": "sha256-xzx2hwr0v1iPB809dxTSqJsPBYC3hGc/rUGAVvKrlyU="
       }
     },
     {

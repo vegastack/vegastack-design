@@ -1,4 +1,4 @@
-// @vegastack helpers@0.196.0 sha256-n2sFQc4bvZKsP3k1B7ea2MtMD7NhXI6lsSksSEsknDI=
+// @vegastack helpers@0.196.0 sha256-PNyJ05RLUhQiovhDoWS/WyC3zBdSHFoNxLQ4aA/XOh0=
 
 "use client";
 
@@ -12,6 +12,7 @@ import { formatThreadDuration } from "@/components/ui/thread-block-rows";
 import { WorkChip } from "@/components/ui/work-chip";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
+  DotRing,
   isToolRunning,
   wordsOf,
   type ChatToolPart,
@@ -20,7 +21,7 @@ import {
 /* ------------------------------------------------------------------------------------------------
  * Helpers: one row each, called by its job ("Marina Bay meetings"), opening in place to its steps.
  *
- * A row says where the helper stands with its mark (a blue dot while it runs, a check once it said
+ * A row says where the helper stands with its mark (the live ring while it runs, a check once it said
  * its part is done, a red dot when it couldn't finish), then its job, what it does now or what it
  * found, and how long it took. `MessageParts` stands the rows under the live line while one still
  * runs, and folds them into the finished turn's work.
@@ -154,7 +155,6 @@ function standing(view: SubagentView): {
 }
 
 const MARK_CLASS = {
-  running: "size-2 text-unread",
   waiting: "size-2 text-tag-orange",
   failed: "size-2 text-destructive",
   stopped: "size-2 text-muted-foreground",
@@ -180,6 +180,8 @@ function HelperRow({
             data-icon-tone=""
             className="size-3.5 text-check"
           />
+        ) : mark === "running" ? (
+          <DotRing />
         ) : (
           <Mark
             aria-hidden="true"

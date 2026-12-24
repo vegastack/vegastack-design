@@ -15371,6 +15371,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DotRing",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -15440,6 +15449,15 @@
             {
               "name": "data-slot",
               "values": ["work-timer"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DotRing": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["work-log-ring"]
             }
           ],
           "cssVariables": []

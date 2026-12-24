@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-Qj7+ulPS/S6g9cUSS1XkYribRjMgzV81bU/YintBSX8=
+// @vegastack work-log@0.196.0 sha256-xzx2hwr0v1iPB809dxTSqJsPBYC3hGc/rUGAVvKrlyU=
 
 "use client";
 
@@ -32,7 +32,7 @@ import {
  * The agent at work (DS-2.39, the design's `kit/worklog.tsx`): one turn's work as a header and its
  * steps.
  *
- * Header: a dotted ring in the accent while it works (an amber ring when it needs you), the live
+ * Header: a dotted ring in the text's colour while it works (an amber ring when it needs you), the live
  * step in present tense with the `text-working` sweep, swapped with `motion-swap` as the work moves
  * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron. When the turn settles the ring
  * goes and the header becomes the server's past-tense summary. The steps are closed until the person
@@ -40,7 +40,7 @@ import {
  *
  * Steps: a kind icon joined to the next by a thin connector, the verb (foreground while live,
  * muted and past tense once done), the record it touched as a plain `InlineChip`, and the result as
- * plain muted text. Colour means state only: the accent ring, amber for needs you, red for a step
+ * plain muted text. Colour means state only, and working isn't one: amber for needs you, red for a step
  * that didn't finish (why, and its Try again, stand under it). No `font-pixel`, no
  * working word (decision 65: the working line is the live step itself).
  *
@@ -283,14 +283,14 @@ function WorkTimer({
 
 /* -------------------------------------------------------------------------------- the header */
 
-/** The live ring: eight dots in the accent, stepping round (slower under reduced motion). */
+/** The live ring: eight dots in the text's colour, stepping round (slower under reduced motion). */
 function DotRing({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       data-slot="work-log-ring"
       className={cn(
-        "relative block size-3.5 shrink-0 animate-[spin_1s_steps(8)_infinite] text-unread motion-reduce:animate-[spin_2.4s_steps(8)_infinite]",
+        "relative block size-3.5 shrink-0 animate-[spin_1s_steps(8)_infinite] text-foreground motion-reduce:animate-[spin_2.4s_steps(8)_infinite]",
         className,
       )}
     >
@@ -501,7 +501,12 @@ function StepRow({
       data-slot="step-row"
       data-status={step.status}
       data-kind={step.kind}
-      className={cn("relative flex min-w-0 gap-2.5", className)}
+      className={cn(
+        "relative flex min-w-0 gap-2.5",
+        // A failed step's dot is smaller than an icon: the line above it reaches 2px further.
+        "[&:has(+[data-status=failed])>span>[data-slot=step-row-connector]]:-bottom-0.5",
+        className,
+      )}
     >
       {/* A queued step fades its glyph only: its words stay at muted-foreground, the faintest text
           that keeps 4.5:1 (faded, they measured 2.6:1). */}
@@ -539,7 +544,12 @@ function StepRow({
           <span
             aria-hidden="true"
             data-slot="step-row-connector"
-            className="absolute top-5.25 -bottom-1.5 w-px bg-foreground/16"
+            className={cn(
+              // 3px clear of the mark above and the one below. On a whole pixel at 1x; at 2x and up
+              // the icon's exact centre is one.
+              "absolute start-1.75 bottom-0 w-px bg-foreground/16 [@media(min-resolution:2dppx)]:start-[7.5px]",
+              failed ? "top-4.5" : "top-5",
+            )}
           />
         )}
       </span>
@@ -1299,6 +1309,7 @@ function ErrorRow({ words, changed, action, className }: ChatNoticeRowProps) {
 }
 
 export {
+  DotRing,
   WorkLog,
   WorkSteps,
   WorkTimer,

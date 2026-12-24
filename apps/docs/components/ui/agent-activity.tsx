@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.198.2 sha256-jkdToI0rC3jaAlEd7JYEY3e0Kwi88fW0SOYafFSR8fo=
+// @vegastack agent-activity@0.198.2 sha256-1kGy9l7CU9LNUMRJqfvHqwRdjPQ6nvSJ5UHMJViZ4/4=
 
 "use client";
 
@@ -33,7 +33,7 @@ const AgentFace = React.lazy(() =>
  *   failed     a muted ✗, still
  *
  * Beside a title the agent itself is the mark (refresh DS-3.1, decision 36 "faces"): `inline` with
- * an `agent`, and `mark`, draw its face inside a thin state ring — turning in the accent while it
+ * an `agent`, and `mark`, draw its face inside a thin state ring — turning in the text's colour while it
  * works, still amber when it needs you, none otherwise — in place of the bolt.
  *
  * Presence stays small (R14): the mark is the only coloured thing, the words are ink or muted in
@@ -384,7 +384,7 @@ export function AgentActivity({
 }
 
 /**
- * The agent's face inside its state ring, decorative: the ring turns in the accent while it thinks
+ * The agent's face inside its state ring, decorative: the ring turns in the text's colour while it thinks
  * or works, sits still in amber when it needs you, and is not drawn otherwise. `size` is the whole
  * mark; the face takes 78% of it, so a row's marks are one size with or without a ring.
  */
@@ -430,7 +430,7 @@ function AgentRingFace({
           className={cn(
             "absolute inset-0 rounded-full border-[1.5px]",
             live
-              ? "animate-[spin_1.2s_linear_infinite] border-transparent border-t-unread"
+              ? "animate-[spin_1.2s_linear_infinite] border-transparent border-t-foreground"
               : "border-tag-orange",
           )}
         />
