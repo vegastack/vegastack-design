@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-FwrSclFbqF+cBekpZCVK3jxWw8AuUQBRSebLwAahfzA=
+// @vegastack comments@0.197.0 sha256-GC6siEpQxV4baTXCzutqJV0wnbkXCC6QxJIHlP1F+o0=
 
 "use client";
 
@@ -1871,7 +1871,7 @@ export function CommentComposer({
                       In the workspace?{" "}
                       <a
                         href={guest.signInHref}
-                        className="text-primary-text underline-offset-4 hover:underline"
+                        className="text-primary-text underline underline-offset-4"
                       >
                         Sign in to comment
                       </a>{" "}
