@@ -4457,7 +4457,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.196.0",
-        "integrity": "sha256-Qa6sDCZ4kkjjrwEyDy6Y/NOEI48w4hzz6IE6mV8d37I="
+        "integrity": "sha256-DAd3p/MWtm9/YZU+tXwmzVhu4AOX5F8wRHymir0uX/U="
       }
     },
     {
@@ -23189,7 +23189,7 @@
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
         "version": "0.196.0",
-        "integrity": "sha256-ZWkiEsPyrcuEiaALN5umw+Hm8ats0mOTv5uxG6qcvAY="
+        "integrity": "sha256-stHFsTgCdtPeh0kxLaDP6sbchvglGlgb5GCHRcSmv2Y="
       }
     },
     {
