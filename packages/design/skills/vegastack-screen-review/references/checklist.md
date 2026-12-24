@@ -104,7 +104,7 @@ A hit is a defect even when nothing else is wrong.
 
 - **C32 Agent states.** Idle is still. Working shows the dotted bolt, in the text's colour, and a plain live step in the present tense
   ("Updating Q-212"), a timer only after 5 s, then a past-tense summary. No playful working word or pixel
-  type. Live words sweep (MOT-19) and stop when the state ends.
+  type. Live words sweep (MOT-19) and stop when the state ends; skeletons breathe together, with no shine.
 - **C33 Faces.** Agents are their faces (BRD-13) with nothing behind them. A working face stays
   plain, with the bolt beside it and nothing turning on or round it; a face that needs you may sit in
   a still amber ring (`AgentActivity`). One animated mark per row; no loop without a state change (MOT-8).

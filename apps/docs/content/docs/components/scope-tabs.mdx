@@ -98,8 +98,9 @@ concentric with the row. The Search page's scope uses it.
 
 ### Track
 
-`variant="track"` is a segmented control: 28px pill tabs in small type on a soft capsule track, the
-current one a raised thumb that slides between them. The Inbox's For you · Updates · Done uses it.
+`variant="track"` is a segmented control: small tabs on a soft 28px track, the current one a raised
+thumb that slides between them. It is the look for tabs inside a panel or a column (the Inbox's For
+you · Updates) and for a switch between views, the same as `TabsList size="sm"`.
 
 <ComponentPreview
   name="scopeTabsTrack"
@@ -115,6 +116,17 @@ current one a raised thumb that slides between them. The Inbox's For you · Upda
   name="scopeTabsLine"
   file="components/preview/scope-tabs.tsx"
 />
+
+### Which look
+
+One look per job, so tabs never compete on a page:
+
+| Job                                                                 | Use                                                         |
+| ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A page's tabs, a record's tabs                                      | `ScopeTabs`, the default: a soft tile under the current tab |
+| Tabs inside a panel, column, dialog or card; a switch between views | `ScopeTabs variant="track"`, or `TabsList size="sm"`        |
+
+`capsule` and `line` stay for apps that already use them; new screens take neither.
 
 ## API Reference
 

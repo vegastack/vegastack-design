@@ -29,7 +29,7 @@ afterEach(() => {
   html.removeAttribute("data-shell-col");
   html.removeAttribute("data-desktop-titlebar");
   html.style.removeProperty("--shell-column-saved");
-  document.cookie = "vs_shell_col=; max-age=0; path=/";
+  document.cookie = "vs_shell_column=; max-age=0; path=/";
 });
 
 function Frame({
@@ -119,9 +119,42 @@ test("⌘\\ folds and unfolds the column and keeps the choice in the cookie", as
   await userEvent.keyboard("{Meta>}\\{/Meta}");
   await expect.poll(() => shell().dataset.column).toBe("folded");
   expect(document.documentElement.dataset.shellCol).toBe("closed");
-  expect(document.cookie).toMatch(/vs_shell_col=closed:240/);
+  // No width: nobody chose one, so a later default still reaches this person.
+  expect(document.cookie).toMatch(/vs_shell_column=closed(;|$)/);
   await userEvent.keyboard("{Meta>}\\{/Meta}");
   await expect.poll(() => shell().dataset.column).toBe("shown");
+});
+
+test("only a drag keeps a width: it outlives folding, a click keeps none, a double-click forgets it", async () => {
+  await render(<Frame width={1440} />);
+  await settled();
+  const edge = document.querySelector<HTMLElement>(
+    '[data-slot="shell-resize"]',
+  )!;
+  edge.setPointerCapture = () => {};
+  const point = (type: string, clientX: number) =>
+    edge.dispatchEvent(
+      new PointerEvent(type, {
+        clientX,
+        button: 0,
+        pointerId: 1,
+        bubbles: true,
+      }),
+    );
+  point("pointerdown", 300);
+  point("pointerup", 300);
+  expect(document.cookie).not.toContain("vs_shell_column=");
+  point("pointerdown", 300);
+  point("pointermove", 330);
+  point("pointerup", 330);
+  expect(document.cookie).toMatch(/vs_shell_column=open:294(;|$)/);
+  await userEvent.keyboard("{Meta>}\\{/Meta}");
+  await expect
+    .poll(() => document.cookie)
+    .toMatch(/vs_shell_column=closed:294(;|$)/);
+  await userEvent.keyboard("{Meta>}\\{/Meta}");
+  edge.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(document.cookie).toMatch(/vs_shell_column=open(;|$)/);
 });
 
 test("on a tablet ▤ slides the column over the page, and Escape puts it away", async () => {
@@ -153,7 +186,7 @@ test("F6 moves between the global bar, the rail, the column, the top bar and the
 });
 
 test("the state script's mark wins over the server's column default", async () => {
-  document.cookie = "vs_shell_col=closed:300; path=/";
+  document.cookie = "vs_shell_column=closed:300; path=/";
   const script = document.createElement("script");
   const { container } = await render(<ShellStateScript />);
   script.textContent = container.querySelector("script")!.textContent;

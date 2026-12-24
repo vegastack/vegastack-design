@@ -14,16 +14,16 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3318
-      sha256: "4588c26a32f5db3b8e776b3f33a73e6f844e0334e65707b405ffb398d6e14ce0"
+      bytes: 3314
+      sha256: "c6dbed64327afcf5e939cb50fe24d2863caee03546f5a9b997a705dd396f9a0a"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102385
-      sha256: "97d4fbba36566144376ae5604a90d52aed2e3c7b5af2b8450820a81bc174c641"
+      bytes: 102488
+      sha256: "e9cfa73b3c41e9fe48646bd42fff76b342468bda858afd0b2e82c1bc1e6ad1e1"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44885
@@ -1032,7 +1032,7 @@ themes:
     primary-pressed:
       type: "color"
       value: "oklch(0.205 0 0 / 0.7)"
-      description: "COL-27: the pressed fill of a primary control. Black: `primary` at 70%. An accent: one further darker step."
+      description: "COL-27: the phone's pressed fill of a primary control. The web keeps `primary-hover` under a press (INT-4, 2026-12-25). Black: `primary` at 70%. An accent: one further darker step."
     primary-text:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1177,8 +1177,8 @@ themes:
       description: "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the module column inside the card: one notch from the page toward the canvas (light 0.985, the value of `sidebar`; dark oklch(0.165 0 0), about #0E0E0E). The shell sets `--sidebar` to it inside the column. Read it as `bg-shell-column`."
     shell-column-width:
       type: "dimension"
-      value: "15rem"
-      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 240px: the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
+      value: "16.5rem"
+      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 264px (240px until 2026-12-25): the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
     shell-column-width-max:
       type: "dimension"
       value: "22.5rem"
@@ -1238,15 +1238,15 @@ themes:
     skeleton:
       type: "color"
       value: "oklch(0.145 0 0 / 0.07)"
-      description: "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; the band (skeleton-highlight) sweeps over it."
+      description: "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; `skeleton-breathe` fades it."
     skeleton-highlight:
       type: "color"
       value: "oklch(0.145 0 0 / 0.025)"
-      description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
+      description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across the phone's loading skeleton. The web's skeletons breathe instead (`skeleton-breathe`, 2026-12-25)."
     skeleton-period:
       type: "duration"
-      value: "1600ms"
-      description: "DS-2.5/2.6: one sweep of the skeleton band."
+      value: "2200ms"
+      description: "MOT-19 (2026-12-25): one breath of every loading skeleton, down and up."
     space-card:
       type: "dimension"
       value: "16px"
@@ -1318,7 +1318,7 @@ themes:
     state-pressed:
       type: "color"
       value: "oklch(0.145 0 0 / 0.1)"
-      description: "COL-24 + INT-4: the pressed (pointer-down) fill, one step above selected. Applied by `state-layer` on `:active`."
+      description: "COL-24: the phone's pressed fill, one step above selected. The web keeps `--state-hover` under a press (INT-4, operator 2026-12-25)."
     state-selected:
       type: "color"
       value: "oklch(0.145 0 0 / 0.08)"
@@ -2596,8 +2596,8 @@ themes:
       value: "oklch(0.165 0 0)"
     shell-column-width:
       type: "dimension"
-      value: "15rem"
-      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 240px: the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
+      value: "16.5rem"
+      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 264px (240px until 2026-12-25): the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
     shell-column-width-max:
       type: "dimension"
       value: "22.5rem"
@@ -2662,8 +2662,8 @@ themes:
       value: "oklch(0.985 0 0 / 0.17)"
     skeleton-period:
       type: "duration"
-      value: "1600ms"
-      description: "DS-2.5/2.6: one sweep of the skeleton band."
+      value: "2200ms"
+      description: "MOT-19 (2026-12-25): one breath of every loading skeleton, down and up."
     space-card:
       type: "dimension"
       value: "16px"
@@ -2926,7 +2926,7 @@ recipes:
     background: "{primary}"
     foreground: "{primary-foreground}"
     hover: "{primary-hover}"
-    pressed: "{primary-pressed}"
+    pressed: "{primary-hover}"
     focus: "{primary-focus}"
     radius: "{radius}"
     typography: "text-sm/500"
@@ -2934,7 +2934,7 @@ recipes:
     background: "{secondary}"
     foreground: "{secondary-foreground}"
     hover: "{state-hover} layer"
-    pressed: "{state-pressed} layer"
+    pressed: "{state-hover} layer"
     radius: "{radius}"
     typography: "text-sm/500"
   button-destructive:
@@ -3153,10 +3153,9 @@ renders at 16px at least, and a larger one keeps its size, so iOS Safari never z
 30px title stays 30px as it is typed; desktop keeps 14px (INT-13).
 
 Note what is **not** here, because it used to be: there is no disabled-cursor rule (base-nova
-decides it), the press is a sink to 97% (`active:scale-97`, DS-2.13 T3),
-and — since 2026-10-31 — **a pressed step on every control again** (INT-4 flipped to ours with COL-24):
-the `state-layer` utility gives every clickable surface its hover and its press, so a hover with no
-press is the one thing a component can no longer forget.
+decides it) and **no click effect** (INT-4, amended by the operator 2026-12-25): nothing shrinks, sinks, shifts or darkens under a press.
+The `state-layer` utility gives every clickable surface its hover and keeps that same step while the
+pointer is down, so a finger, which has no hover, still sees its touch.
 
 ### 3. Accessibility beyond upstream
 
@@ -3417,7 +3416,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   index, never `Math.random()`, so server and client markup agree (LAY-16). Menu rows take `min-w-0`, so a
   row in a grid or narrow column truncates its label (LAY-18) — a deliberate deviation MK approved
   (31-10-2026) so an app needs no class on these shadcn-copied parts; a shadcn refresh keeps it
-  (the sidebar's icon-rail row and scroll cues went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 240px module
+  (the sidebar's icon-rail row and scroll cues went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 264px module
   column that opens on a 48px title row level with the page's 48px top bar, the page, and a 56px phone
   bar — take their sizes from the `--shell-*` tokens (LAY-22). The frame has no right panel (layout v2,
   D11): a record opens in `Peek` over the page area, or on its page, where `RecordLayout`'s side panel
@@ -3608,7 +3607,7 @@ sidebar and muted, in both themes:
 | state                                                                  | token (light / dark)                                                                                                                                                                                                                   | how a part gets it                                                                           |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                   | `state-layer` (a background image over any rest fill)                                        |
-| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                           | `state-layer`, on `:active`                                                                  |
+| pressed                                                                | `--state-hover`, unchanged: a press adds nothing (INT-4, 2026-12-25); `--state-pressed` is the phone's                                                                                                                                 | `state-layer`, on `:active`                                                                  |
 | selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                           | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
 | highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                        | `data-highlighted:bg-state-hover`                                                            |
 | keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                  | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
@@ -3719,14 +3718,14 @@ attribute, `data-accent`, on `<html>` or on any element, over concrete values fr
 (`tokens/accents.tokens.json`). Black changes nothing: every role's Black value is what its
 components painted before, and `verify-theme-parity` holds it. Each use names its role:
 
-| role                                             | utility                                                       | takes the accent on                                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `primary`, `-foreground`, `-hover`, `-pressed`   | `bg-primary hover:bg-primary-hover active:bg-primary-pressed` | primary and send buttons, chosen controls, progress, drop targets                          |
-| `primary-text`                                   | `text-primary-text`                                           | accent ink on page or tint; an unread dot that is black today                              |
-| `link`, `link-hover`                             | `text-link underline`                                         | a link inside text, always underlined; titles, breadcrumbs, cells and mentions are neutral |
-| `unread`                                         | `bg-unread`                                                   | unread dots and bars (Black: blue); the Help dot stays `info`                              |
-| `nav-selected`, `-foreground`, `-icon`           | `bg-nav-selected text-nav-selected-foreground`                | the selected row of navigation; tabs, chips, menus, table rows stay `state-selected`       |
-| `check`, `mark`, `ink`, `ink-foreground` (never) | `text-check`, `bg-mark`, `bg-ink`                             | nothing: done checks, highlights, neutral solids                                           |
+| role                                             | utility                                        | takes the accent on                                                                        |
+| ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `primary`, `-foreground`, `-hover`, `-pressed`   | `bg-primary hover:bg-primary-hover`            | primary and send buttons, chosen controls, progress, drop targets                          |
+| `primary-text`                                   | `text-primary-text`                            | accent ink on page or tint; an unread dot that is black today                              |
+| `link`, `link-hover`                             | `text-link underline`                          | a link inside text, always underlined; titles, breadcrumbs, cells and mentions are neutral |
+| `unread`                                         | `bg-unread`                                    | unread dots and bars (Black: blue); the Help dot stays `info`                              |
+| `nav-selected`, `-foreground`, `-icon`           | `bg-nav-selected text-nav-selected-foreground` | the selected row of navigation; tabs, chips, menus, table rows stay `state-selected`       |
+| `check`, `mark`, `ink`, `ink-foreground` (never) | `text-check`, `bg-mark`, `bg-ink`              | nothing: done checks, highlights, neutral solids                                           |
 
 Status, charts, tags, mentions, focus and destructive never take it; print is neutral. A hover or
 press is a real shade, never an opacity, so a coloured label keeps AA (`design-lint` `accent-role`).
@@ -3768,7 +3767,7 @@ the pill is kept for counts, what floats or stands alone, and the filter row.
 | `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
 | `segment` 8px          | a control in a control; 24px controls  | tab inside its track, Menubar item, button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                                                 |
 | `item` 10px, inset     | rows in a list without dividers        | menus, select and combobox options, sidebar, nav tree, settings nav                                                                                          |
-| square, full width     | rows in a table with hairlines         | Table, DataList, DataGrid — `row-fill` paints a square band, edge to edge and hairline to hairline                                                           |
+| square, full width     | rows between lines                     | Table, DataList, DataGrid (`row-fill`), a settings card's rows: the fill is a band, edge to edge and line to line, and no line ever hides (2026-12-25)       |
 | concentric             | anything inside anything               | inner = outer − (border + padding); errs one step round, never sharper                                                                                       |
 
 | Role      | Value | Role     | Value | Role      | Value |
@@ -3852,8 +3851,8 @@ message lifts with `motion-send`; a start page's prompt may cycle the person's o
 the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
-ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
-barely-there band moved by `transform` only, so a loading page never repaints, both
+ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-breathe`,
+one slow fade down and up, all in step and `opacity` only, so a loading page never repaints, both
 still under reduced motion (MOT-19, operator 16-12-2026); a page change plays nothing: the
 new page or its skeleton is there at once, the frame and open overlays still. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout

@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.201.0 sha256-eg8wZvRzqKwY3WC0+caLukXBJp+qD2aW2EyKSmuyHow=
+// @vegastack multi-step-form@0.201.0 sha256-aTWOTttiP4BU92ZzUHu/yhDDyu040ZfwDX0TA29zgVU=
 
 "use client";
 
@@ -1156,10 +1156,7 @@ function NavList({
                 disabled={!openable}
                 data-slot="multi-step-form-list-trigger"
                 onClick={() => goTo(step.id)}
-                className={cn(
-                  row,
-                  "font-normal text-muted-foreground active:not-aria-[haspopup]:translate-y-0",
-                )}
+                className={cn(row, "font-normal text-muted-foreground")}
               >
                 {content}
               </Button>

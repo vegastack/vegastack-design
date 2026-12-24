@@ -1,4 +1,4 @@
-// @vegastack number-field@0.201.0 sha256-G86ypQ59nnHTxzUppzoonWvVAgww2ksbrkKIC3agWpU=
+// @vegastack number-field@0.201.0 sha256-SmDPspNnhsQ3drJ4DHRPQH1TDan2hAM3Tc8RisPjZEA=
 
 "use client";
 
@@ -148,11 +148,10 @@ export interface NumberFieldProps extends Omit<
  * One hairline only: upstream's Button draws a 1px transparent border on all four sides, so
  * colouring it (`border-input`) painted a second box inside the group's own border — a double
  * edge on the outside and a doubled divider. `border-0` drops the button's box, and each stepper
- * then draws only its inner divider (`stepperDividerClasses`). The press nudge is off too, so the
- * divider never jumps a pixel under the pointer.
+ * then draws only its inner divider (`stepperDividerClasses`).
  */
 const stepperClasses =
-  "h-auto w-7 shrink-0 self-stretch rounded-none border-0 p-0 focus-visible:-outline-offset-2 has-[>svg]:p-0 active:not-aria-[haspopup]:translate-y-0";
+  "h-auto w-7 shrink-0 self-stretch rounded-none border-0 p-0 focus-visible:-outline-offset-2 has-[>svg]:p-0";
 
 /** The one divider each stepper draws, on the edge it shares with the input, and its outer curve. */
 const stepperDividerClasses = {

@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.201.0 sha256-EhL7z0Ujg/4pABuAGQhsykO0H02xp4Ek6zZfqi/Bc/8=
+// @vegastack sortable-list@0.201.0 sha256-6Ta4ZcJNUqUt8sZRlFoBAC9Xda+7iVJJVpFJlr4eziU=
 
 "use client";
 
@@ -634,7 +634,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     onRemove(item);
                   }}
                   className={cn(
-                    "active:not-aria-[haspopup]:translate-y-0",
                     // A grid's corner slot reveals its buttons together; a row reveals each.
                     grid ? tileOverlayButtonClasses : revealed,
                     // On the first line, the 24px × takes the 28px handle's height, so it centres on it beside a ⋯ too.
@@ -757,7 +756,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                   onBlur={handleProps.onBlur}
                   aria-pressed={handleProps["aria-pressed"]}
                   className={cn(
-                    "cursor-grab touch-none active:not-aria-[haspopup]:translate-y-0",
+                    "cursor-grab touch-none",
                     // The tile's top-left overlay slot, on the scrim.
                     grid &&
                       cn(tileCornerClasses.start, tileOverlayButtonClasses),

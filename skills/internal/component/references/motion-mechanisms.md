@@ -22,6 +22,6 @@ Contract for every new animated element:
   keyframes to their end state automatically (every keyframe's `to` equals the resting style) — as
   long as a component-local override does not fight it.
 - `animate-spin`/`animate-pulse` are the only sanctioned raw Tailwind animation utilities. A
-  skeleton sweeps with `skeleton-sweep`, and the words of a live agent state with `shimmer-live`
+  skeleton breathes with `skeleton-breathe`, and the words of a live agent state with `shimmer-live`
   (MOT-19), on their own span and only while the state is live; never hand-roll either.
 - Excluded by design, do not add speculatively: the exclusions MOT-13 lists.

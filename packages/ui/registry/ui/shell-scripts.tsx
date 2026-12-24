@@ -1,4 +1,4 @@
-// @vegastack shell@0.201.0 sha256-ioHxXzhGAKRtDvEISeVY46zXtLUCb0lmCgY7+OTqd3Y=
+// @vegastack shell@0.201.0 sha256-MU8/jVflU//FX3KT5sHLzff0T7a/KfuR41VxU/mQFXw=
 
 import { TIME_ZONE_COOKIE_SCRIPT } from "@/lib/date-time";
 import { SHELL_COOKIES, SHELL_SIZES } from "@/lib/shell-layout";
@@ -15,8 +15,8 @@ function scriptLiteral(value: string) {
 }
 
 /**
- * `ShellStateScript` — put it in `<head>`. Before the first paint it reads the `vs_shell_col`
- * cookie (`open:240`, `closed:200`) and marks `<html>` with `data-shell-col` and the saved width
+ * `ShellStateScript` — put it in `<head>`. Before the first paint it reads the `vs_shell_column`
+ * cookie (`open`, `closed:200`) and marks `<html>` with `data-shell-col` and the saved width
  * as `--shell-column-saved`, so even a cached page paints the person's column with no shift. The
  * mark wins over `Shell`'s `defaultColumnOpen`. A missing, malformed or blocked cookie leaves the
  * defaults. Under a nonce-based Content Security Policy,

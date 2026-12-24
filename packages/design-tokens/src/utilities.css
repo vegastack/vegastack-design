@@ -127,8 +127,9 @@
 /* COL-24 + INT-4 (ours, operator 2026-10-31) — THE interaction state layer. Every clickable surface
    (row, menu item, tab, ghost/outline/secondary button, chip, sidebar item) takes `state-layer`
    instead of an opaque `hover:bg-muted`/`hover:bg-accent`: hover lays `--state-hover` (the
-   foreground at 5% light / 4% dark) over whatever fill is already there, and a press lays
-   `--state-pressed` (10% / 9%). Because it is a translucent background IMAGE, the step reads the
+   foreground at 5% light / 4% dark) over whatever fill is already there, and a press keeps that same
+   step: nothing shrinks, sinks or darkens under a click (INT-4, operator 2026-12-25), and a finger,
+   which has no hover, sees the hover step while it is down. Because it is a translucent background IMAGE, the step reads the
    same on page, card, popover, sidebar, muted and on a filled button, and an inner tile drawn with
    `--state-tile` stays one step above its row in every state. Selected/current/open is the
    component's own `bg-state-selected` (8% / 7%) as a background COLOUR, and it HOLDS through hover:
@@ -166,14 +167,6 @@
     }
   }
   &:where(:active:not(:disabled, [aria-disabled="true"], [data-disabled])) {
-    background-image: linear-gradient(
-      var(--state-pressed),
-      var(--state-pressed)
-    );
-  }
-  /* A patterned Card's texture takes contrast of its own, so its press keeps the hover step: its muted
-     words stay at AA (contrast-check) and the card still sinks (`press`). */
-  &:where([data-pattern]:active:not([aria-disabled="true"], [data-disabled])) {
     background-image: linear-gradient(var(--state-hover), var(--state-hover));
   }
 }
@@ -630,10 +623,7 @@
       [data-row-static]
     )
   ) {
-    --row-fill-layer: linear-gradient(
-      var(--state-pressed),
-      var(--state-pressed)
-    );
+    --row-fill-layer: linear-gradient(var(--state-hover), var(--state-hover));
   }
   &:where(
     [data-state="selected"],
@@ -1475,13 +1465,11 @@
  *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
  *                   readable at every point. Remove the class the moment the state ends: the
  *                   words settle to plain muted ink. Never on headings or body text, one per row.
- *   skeleton-sweep  a loading skeleton: the `skeleton` fill with a barely-there band crossing it.
- *                   Skeletons that mount together sweep together.
+ *   skeleton-breathe  a loading skeleton: the `skeleton` fill, fading down and up, all in step.
  *
  * `shimmer-live` is paint-only (`background-position` on the words' own background);
- * `skeleton-sweep` moves a layer by `transform`, so it never repaints the page. No layout, no JS. Reduced
- * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
- * and the band is dropped outright).
+ * `skeleton-breathe` moves `opacity`, so it never repaints the page. No layout. Reduced motion and
+ * forced colours show the plain ink and a still block.
  * ------------------------------------------------------------------------- */
 @keyframes vs-sweep {
   from {
@@ -1489,18 +1477,6 @@
   }
   to {
     background-position: 0 0;
-  }
-}
-
-/* DS-2.14 (the design's one shimmer): the band crosses the window, 0 → 100vw, over skeleton-period.
- * `transform` only: a clock on the root and a fixed background repainted the whole page on every
- * frame while one skeleton showed (0.45.2). */
-@keyframes vs-skeleton-sweep {
-  from {
-    transform: translateX(calc(var(--vs-sweep-sign) * -14vw));
-  }
-  to {
-    transform: translateX(calc(var(--vs-sweep-sign) * 100vw));
   }
 }
 
@@ -1532,50 +1508,23 @@
   }
 }
 
-/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark), laid twice as the design's rest fill
-   is, and one narrow band (100°, 14vw) over it. The band travels the window's width from the bar's
-   start, so bars that share an edge show one light, whatever their lengths. */
-@utility skeleton-sweep {
-  --vs-sweep-sign: 1;
-  --vs-sweep-band: color-mix(in oklab, var(--surface) 31%, transparent);
-  contain: paint;
+/* MOT-19 (amended by the operator, 2026-12-25): every skeleton breathes, 1 to .55 and back over
+   `skeleton-period`, all together (`useSkeletonsInStep` in the provider lines up the ones that
+   mount later). A band that crossed each
+   block on its own blinked on a small one, rested dead most of the time and never lined up between
+   columns. `opacity` only, so it never repaints the page. */
+@keyframes vs-skeleton-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility skeleton-breathe {
   background-color: var(--skeleton);
-  background-image: linear-gradient(var(--skeleton), var(--skeleton));
-
-  @variant dark {
-    --vs-sweep-band: color-mix(
-      in oklab,
-      var(--skeleton-highlight) 52%,
-      transparent
-    );
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 14vw;
-    pointer-events: none;
-    background-image: linear-gradient(
-      100deg,
-      transparent,
-      var(--vs-sweep-band),
-      transparent
-    );
-    animation: vs-skeleton-sweep var(--skeleton-period) linear infinite;
-  }
-
-  &:where([dir="rtl"], [dir="rtl"] *) {
-    --vs-sweep-sign: -1;
-  }
+  animation: vs-skeleton-breathe var(--skeleton-period) ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-    background-image: none;
-
-    &::after {
-      content: none;
-    }
+    animation: none;
   }
 }
 
@@ -3567,8 +3516,9 @@
 }
 
 /* The inset divider between a card's rows (BRD-14): worn by the part of a row that starts at its text
-   (past a leading icon or logo), with `data-divided` on the row itself. Only between two rows, and
-   gone on both sides of a hovered row that opens something (`data-press`), whose fill replaces it. */
+   (past a leading icon or logo), with `data-divided` on the row itself. Only between two rows. A row
+   between lines is a band (BRD-12): its hover fill runs edge to edge, line to line, and the lines stay
+   where they are (operator, 2026-12-25). A list without lines keeps the inset, rounded fill (`row-surface`). */
 @utility row-divider {
   position: relative;
 
@@ -3580,19 +3530,6 @@
     block-size: 1px;
     background-color: var(--border);
     pointer-events: none;
-    transition: opacity var(--duration-instant) var(--motion-ease-standard);
-  }
-
-  @media (hover: hover) {
-    /* `> [data-press]`: a sortable card wraps each row in its drag target, which is the sibling. */
-    :where(
-        [data-divided]:is([data-press], :has(> [data-press])):hover,
-        [data-divided]:is([data-press], :has(> [data-press])):hover
-          + [data-divided]
-      )
-      &::before {
-      opacity: 0;
-    }
   }
 }
 
@@ -3740,23 +3677,6 @@
         flex-wrap: wrap;
         padding-inline-end: 0;
       }
-    }
-  }
-}
-
-/* A pressed control sinks (T3): scale .97 while held, back in 100 ms. Reduced motion keeps it still. */
-@utility press {
-  transition-property: scale;
-  transition-duration: var(--duration-instant);
-  transition-timing-function: var(--motion-ease-standard);
-
-  &:active:not(:disabled, [aria-disabled="true"]) {
-    scale: 0.97;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &:active {
-      scale: none;
     }
   }
 }

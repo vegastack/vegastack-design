@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.201.0 sha256-DBFoQHxmeubPrqEsrJxWWrFCpSfSNHdPk5HuUa7XRWI=
+// @vegastack document-layout@0.201.0 sha256-mF4aGBMtkkor8A5hE+AhkdJE/5Rpt5QOw72wdlSXMuc=
 
 "use client";
 
@@ -190,8 +190,7 @@ export function DocumentLayoutJumpCue({
   return (
     <div
       data-slot="document-layout-jump-cue"
-      // `items-end` sits the pill on the band's bottom edge, rising above it — not `-translate-y-full`
-      // on the Button, whose press nudge sets `translate-y` and would drop the pill by its height.
+      // `items-end` sits the pill on the band's bottom edge, rising above it.
       className="pointer-events-none sticky bottom-6 z-10 flex h-0 items-end justify-center print:hidden"
     >
       <Button

@@ -26,7 +26,7 @@ regions**, each owned by one part, and **one rule** decides where they go at eve
 | ---------- | ------------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
 | Global bar | `TopBar`                  | 44px, full width                           | ▤, ‹ › (desktop), the workspace · search · Ask, Help, the account  |
 | Rail       | `Rail`                    | 64px                                       | The modules (icon and a short label), Settings at the foot         |
-| Column     | `ShellColumn` › `NavTree` | 240px, 200–360, folds to 0                 | A 48px title row, then the module's places: views, folders, spaces |
+| Column     | `ShellColumn` › `NavTree` | 264px, 200–360, folds to 0                 | A 48px title row, then the module's places: views, folders, spaces |
 | Top bar    | `ShellTopBar`             | 48px                                       | Title · presence, tools, primary, Share, ☆, ⋯ — in that order      |
 | Page       | `ShellMain` › `ShellPage` | prose 720 · default 1200 · full · form 720 | The page                                                           |
 | Phone bar  | `ShellBottomBar`          | 56px + the home indicator                  | Home, Inbox, Agents, Spaces, More                                  |
@@ -83,7 +83,7 @@ navigation on its own; never remount it per page.
 ## State before the first paint
 
 The shell lays itself out in CSS from data attributes, so the server's HTML is already right.
-`ShellStateScript`, in `<head>`, reads the person's column cookie (`open:240`) before the first
+`ShellStateScript`, in `<head>`, reads the person's column cookie (`open`, or `open:300` with a width they dragged) before the first
 paint and marks `<html>`; a missing or stale cookie falls back to the defaults. Nothing moves when
 the page hydrates.
 

@@ -1,4 +1,4 @@
-// @vegastack chip@0.201.0 sha256-HzyUwmVuVVmMELdXqDVRWyck+cGEJwqIkYRMrxKL+hg=
+// @vegastack chip@0.201.0 sha256-EMbayGWFSXYriv8CsSvfSECYwTaxFYe8SWa0uywqe4g=
 
 "use client";
 
@@ -298,7 +298,7 @@ export function ChipRemove({
       size="icon-xs"
       data-slot={dataSlot ?? "chip-remove"}
       className={cn(
-        "shrink-0 rounded-chip after:absolute after:inset-0 active:not-aria-[haspopup]:scale-100",
+        "shrink-0 rounded-chip after:absolute after:inset-0",
         className,
       )}
       {...props}

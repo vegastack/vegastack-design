@@ -1,4 +1,4 @@
-// @vegastack provider@0.201.0 sha256-VjMKmrC+qKEl16HK4XRRjaFdPj8Eb1GAw9DHhx4TJ8U=
+// @vegastack provider@0.201.0 sha256-Me3TuY3RSl3GtBbeRjEFP7ChtWMGLl0K3PAP4KecAew=
 
 "use client";
 
@@ -94,6 +94,7 @@ export function VegaStackProvider({
   tooltips = true,
   ...themeProps
 }: VegaStackProviderProps) {
+  useSkeletonsInStep();
   let content = children;
   if (toasts)
     content = <VegaStackToasts toaster={toaster}>{content}</VegaStackToasts>;
@@ -109,6 +110,27 @@ export function VegaStackProvider({
       <DirectionProvider direction={direction}>{content}</DirectionProvider>
     </NextThemesProvider>
   );
+}
+
+/**
+ * Every skeleton breathes in one time (MOT-19). CSS starts an animation when its element appears, so
+ * one that arrives later would breathe on its own: each is moved to the page's one clock (the
+ * document timeline's start) as it starts, and the ones already showing are moved on mount.
+ */
+function useSkeletonsInStep() {
+  React.useEffect(() => {
+    const align = (animation: Animation) => {
+      if ((animation as CSSAnimation).animationName === "vs-skeleton-breathe")
+        animation.startTime = 0;
+    };
+    document.getAnimations?.().forEach(align);
+    const join = (event: AnimationEvent) => {
+      if (event.animationName === "vs-skeleton-breathe")
+        (event.target as Element).getAnimations().forEach(align);
+    };
+    document.addEventListener("animationstart", join);
+    return () => document.removeEventListener("animationstart", join);
+  }, []);
 }
 
 /** Props accepted by `VegaStackToasts`. */

@@ -1,4 +1,4 @@
-// @vegastack button@0.201.0 sha256-SMGjdKVPT9UWX+4W0Qzp4/iOpw1GCjJq0H0dFAeM9nE=
+// @vegastack button@0.201.0 sha256-387FZ+MET0NAwg3JXuUmL9CLEZdT9/Dh1VuNOGvWFVI=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -7,12 +7,12 @@ import { cn } from "@vegastack/design";
 import { ButtonPending } from "@/components/ui/button-pending";
 
 const buttonRecipe = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-hover [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
         outline:
           "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
         secondary:
@@ -20,7 +20,7 @@ const buttonRecipe = cva(
         ghost:
           "state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground",
         destructive:
-          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
+          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/30 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
         link: "text-ink underline-offset-4 hover:underline",
         /**
          * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",
@@ -52,28 +52,19 @@ const buttonRecipe = cva(
         rect: "",
         pill: "rounded-capsule",
       },
-      /**
-       * `shrink` gives a little under a press. `none` stays still: a button that fills its window
-       * or is also a drag handle.
-       */
-      press: {
-        shrink: "active:not-aria-[haspopup]:not-data-disabled:scale-97",
-        none: "",
-      },
     },
     compoundVariants: [
       {
         // Last, so it wins over every size's height, padding and hit-area inset.
         variant: "inline",
         class:
-          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3 active:not-aria-[haspopup]:not-data-disabled:scale-100",
+          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3",
       },
     ],
     defaultVariants: {
       variant: "default",
       size: "default",
       shape: "rect",
-      press: "shrink",
     },
   },
 );
@@ -91,7 +82,6 @@ function Button({
   variant = "default",
   size = "default",
   shape = "rect",
-  press = "shrink",
   loading = false,
   disabled,
   focusableWhenDisabled,
@@ -116,7 +106,7 @@ function Button({
       aria-busy={loading ? true : ariaBusy}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled ?? true}
-      className={buttonVariants({ variant, size, shape, press, className })}
+      className={buttonVariants({ variant, size, shape, className })}
       {...props}
     >
       {/* The file stays server-safe, so `buttonVariants` can be called from a server component;

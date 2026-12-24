@@ -1,4 +1,4 @@
-// @vegastack stepper@0.201.0 sha256-WC/SPyv/woRinw3v5fj688gd+aWg6kTzyimYqFp3jBc=
+// @vegastack stepper@0.201.0 sha256-MmE41zYAlDjFh94rNv0LEKjZaS6e2kj56VWKUwbT7NQ=
 
 "use client";
 
@@ -719,10 +719,7 @@ export function Stepper({
                   onClick={() => onStepSelect?.(step.id)}
                   // One target for node and label. No press motion (Button's `translate-y-px`):
                   // a step is navigation, not a push button, and the rail must never move.
-                  className={cn(
-                    boxLayout,
-                    "font-normal whitespace-normal active:not-aria-[haspopup]:translate-y-0",
-                  )}
+                  className={cn(boxLayout, "font-normal whitespace-normal")}
                 >
                   {content}
                 </Button>

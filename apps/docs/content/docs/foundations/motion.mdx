@@ -32,7 +32,7 @@ it in agent UI.
 
 | Token                                      | Value         | Easing                       | Used for                                                                                   |
 | ------------------------------------------ | ------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `duration-instant`                         | 100ms         | `ease-standard`              | hover and press fills, icon colour, a toggle's knob                                        |
+| `duration-instant`                         | 100ms         | `ease-standard`              | hover fills, icon colour, a toggle's knob                                                  |
 | `duration-quick` / `duration-quick-exit`   | 180ms / 120ms | `ease-enter` / `ease-exit`   | menus, popovers, tooltips (opacity, scale .98→1, 4px from the trigger); a check appearing  |
 | `duration-state` / `duration-state-exit`   | 220ms / 160ms | `ease-enter` / `ease-exit`   | a fold opening and closing, its chevron, Send↔Stop, a card settling to its line, Show more |
 | `duration-layout`                          | 280ms         | `ease-enter`                 | a new message or card arriving (opacity + 6px rise), a side sheet sliding in               |
@@ -67,7 +67,7 @@ loop at a named period. Each is a token on the web (springs as CSS `linear()`) a
 | `duration-stagger-step`, `stagger-max` | 20ms, 8 items                                            | a list's first load, once ([Choreography](/docs/foundations/choreography))       |
 | `duration-page`, `page-lift`           | 200ms, 4px                                               | a page change: the content only, the shell stays still                           |
 | `hero-period` / `hero-conic-period`    | 18s / 14s                                                | a [hero surface](/docs/foundations/hero-surfaces) drifting                       |
-| `skeleton-period`                      | 1.6s                                                     | the one skeleton shimmer                                                         |
+| `skeleton-period`                      | 2.2s                                                     | one breath of every skeleton, all in step                                        |
 | `working-shimmer-period`               | 2.4s                                                     | the live step of a working agent                                                 |
 | `spin-period` / `breath-period`        | 1s / 2.4s                                                | a spinner, a breathing status                                                    |
 
@@ -80,7 +80,7 @@ two measured exceptions); an exit is never slower than its entry.
 
 | Interaction                 | Spec                                                                                                                                                                         | Where                                                       |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Press                       | sinks to 97% (`active:scale-97`, T3); fills on `instant`/`standard`; no hover lift                                                                                           | `Button`, `Toggle`, `Badge`                                 |
+| Press                       | nothing moves or darkens; the hover's fill stays (INT-4); no hover lift                                                                                                      | `Button`, `Toggle`, `Badge`                                 |
 | Toggle, checkbox, radio     | knob on `instant`; the check glyph scales .9→1 with opacity on `quick`/`enter` (`motion-check`, or the same through `data-starting-style`)                                   | `Switch`, `Checkbox`                                        |
 | Menus, popovers, tooltips   | `quick` in on `enter`, `quick-exit` out on `exit`; scale .98→1 and 4px from the trigger, about `--transform-origin`                                                          | every popup                                                 |
 | Dialogs                     | `quick` / `quick-exit`, scale .98→1; the backdrop fades on the same pair                                                                                                     | `Dialog`, `AlertDialog`                                     |
@@ -182,8 +182,8 @@ needs (the toast stack) spells `var(--duration-*)` and `var(--motion-ease-*)`, n
 - **Indeterminate loaders** — `animate-spin` (Spinner) is the platform default, allowed as-is.
 - **The live sweep (MOT-19)** — `shimmer-live` on the words of a live agent state animates
   `background-position` (paint-only, no layout) rather than transform or opacity: a moving
-  highlight cannot be a transform of the text it lights. `skeleton-sweep` moves its band by
-  `transform`. Reduced motion leaves plain ink and still blocks.
+  highlight cannot be a transform of the text it lights. A skeleton breathes instead (`skeleton-breathe`,
+  `opacity` only). Reduced motion leaves plain ink and still blocks.
 - **Animated icons** — the `registry/ui/icons/*` mirrors carry their own Motion-driven variants
   (including the check `pathLength` draw); their inline values are regenerated by the mirror
   script, not hand-tuned.
@@ -191,9 +191,8 @@ needs (the toast stack) spells `var(--duration-*)` and `var(--motion-ease-*)`, n
 ## Exclusions (deliberate)
 
 Adapted-from-reference effects we chose **not** to ship, per the dense dev-tool aesthetic: avatar
-hover lift, card 3D tilt, FAB morph. Buttons carry no hover animation, but they do carry upstream's
-press sink to 97% (`active:scale-97`, suppressed on a popup trigger; DS-2.13) alongside the
-`hover:` background step.
+hover lift, card 3D tilt, FAB morph, and any click effect: a button's fill steps on hover and a press
+adds nothing to it (INT-4, amended 2026-12-25).
 
 ## Duration utility bridge
 

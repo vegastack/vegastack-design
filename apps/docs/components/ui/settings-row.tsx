@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.201.0 sha256-eatkXZFlIwPLgMFwsZIDogJPhdRZ4FJnNZhp3TE8uR4=
+// @vegastack settings-row@0.201.0 sha256-Muhm/VKlHqAkz5LbaZk5AsP3LXucUJM1HwmS9h8Eldc=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -219,7 +219,7 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
  * design's Settings): a tonal `bg-surface` card with no edge and no outline — `variant` is ignored
  * (kept in the props until R2 so callers compile) and the `--surface-edge` outline is not drawn
  * (`data-surface="flat"`; forced colours still give it an edge). Its rows keep inset dividers
- * (BRD-14), with a little room at the card's top and bottom (`py-1.5 gap-0`). A group of one row is
+ * (BRD-14) and reach the card's own edges, whose corners clip a hovered row. A group of one row is
  * a `SettingsCapsule`.
  * Content that is not rows goes in `SettingsCardContent`.
  *
@@ -242,7 +242,7 @@ export function SettingsCard({
       ref={ref}
       data-slot="settings-card"
       data-surface="flat"
-      className={cn("gap-0 border-0 bg-surface py-1.5", className)}
+      className={cn("gap-0 border-0 bg-surface py-0", className)}
       {...props}
     />
   );
@@ -422,9 +422,8 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
 /**
  * `SettingsRow` — one setting: a `label` (plus optional `description`) on the
  * left and a control slot (`children`) on the right. Stacked rows in a `SettingsCard` keep an inset
- * divider (BRD-14) that starts at the label and gives way beside a hovered row. With `href` or
- * `render` the whole row opens something: a hover fill inset 6px from the card's edges, and a
- * chevron.
+ * divider (BRD-14) that starts at the label and never moves or fades. With `href` or `render` the
+ * whole row opens something: a hover fill from edge to edge, line to line, and a chevron.
  *
  * The row is its OWN named `@container` (`@container/settings-row`) — its
  * label/control layout stacks or goes horizontal based on the row's own measured
@@ -540,9 +539,9 @@ export function SettingsRow({
       data-layout={inline ? "inline" : undefined}
       className={cn(
         "group/settings-row @container/settings-row relative flex items-center gap-3 px-5",
-        // The fill is inset from both card edges (`row-inset-card`); the text keeps the same line.
+        // A row between lines is a band (BRD-12): it fills the card's width and the lines stay.
         press &&
-          "mx-(--row-inset-card) rounded-block px-3.5 transition-colors duration-instant hover:bg-state-hover has-data-popup-open:bg-state-hover has-[[data-slot=settings-row-opener]:focus-visible]:bg-state-focus in-data-[slot=settings-capsule]:rounded-bubble",
+          "transition-colors duration-instant hover:bg-state-hover has-data-popup-open:bg-state-hover has-[[data-slot=settings-row-opener]:focus-visible]:bg-state-focus",
         className,
       )}
       {...props}
@@ -756,7 +755,7 @@ export function SettingsMatrix({
       data-slot="settings-matrix"
       data-surface="flat"
       className={cn(
-        "@container/settings-matrix rounded-card bg-surface py-1.5 text-sm text-foreground",
+        "@container/settings-matrix rounded-card bg-surface text-sm text-foreground",
         className,
       )}
       style={
@@ -776,7 +775,7 @@ export function SettingsMatrix({
       <div
         data-slot="settings-matrix-header"
         aria-hidden
-        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_var(--settings-matrix-columns)] items-center gap-x-4 rounded-t-card border-b border-border bg-surface px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
+        className="sticky top-0 z-10 hidden grid-cols-[minmax(0,1fr)_var(--settings-matrix-columns)] items-center gap-x-4 rounded-t-card border-b border-border bg-surface px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
       >
         <span className="min-w-0 truncate">{label}</span>
         {columns.map((column, index) => (

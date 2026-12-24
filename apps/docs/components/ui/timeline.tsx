@@ -1,4 +1,4 @@
-// @vegastack timeline@0.201.0 sha256-Ozor86wO1V1dCPS9O2qXsPb+g063gfIdiM4nelIMHp8=
+// @vegastack timeline@0.201.0 sha256-gpeKD6R7wxD0QaLcSrVtb5fR4fCL9HYUHRNOaCknliY=
 
 "use client";
 
@@ -488,7 +488,7 @@ export function Timeline({
           skeleton={
             <div className="flex flex-col gap-2 py-2" aria-hidden>
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-6 skeleton-sweep rounded-item" />
+                <div key={i} className="h-6 skeleton-breathe rounded-item" />
               ))}
             </div>
           }

@@ -24,7 +24,7 @@
 #   API-30, MOT-20, BRD-14 (design refresh DS-2.27, contract docs/plans/2026-12-20-refresh-contract.md):
 #     `Card` takes `surface` (`tonal` | `plain`), `pattern` (grain | dots | iso | mesh, a `surface-*`
 #     layer under the content), `media` (a full-bleed cover), `href` + `linkRender` (the whole card
-#     is one link, with `press`), `lift` (accepted and retired: hover is a
+#     is one link), `lift` (accepted and retired: hover is a
 #     background fill on every card, MOT-20) and `render`; the root renders through `useRender` like `CardTitle`. `variant` is kept
 #     until R2. `MediaCard` and `TemplateCard` are presets on it.
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
@@ -33,10 +33,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..019b83f 100644
+index cf02f48..c191282 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,125 @@
+@@ -1,22 +1,120 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -83,8 +83,6 @@ index cf02f48..019b83f 100644
 +  href?: string;
 +  /** The link element to render instead of `<a>` (a router `Link`); it receives `href`, `className` and the card's attributes. @default undefined */
 +  linkRender?: React.ReactElement<Record<string, unknown>>;
-+  /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
-+  press?: boolean;
 +};
  
  function Card({
@@ -96,7 +94,6 @@ index cf02f48..019b83f 100644
 +  media,
 +  href,
 +  linkRender,
-+  press,
 +  children,
 +  ref,
 +  render,
@@ -116,7 +113,6 @@ index cf02f48..019b83f 100644
 +}: CardProps) {
 +  const linked = href !== undefined;
 +  const plain = surface === "plain" || variant === "outline";
-+  const pressed = press ?? linked;
 +  const cardProps = {
 +    "data-slot": "card",
 +    "data-size": size,
@@ -135,7 +131,6 @@ index cf02f48..019b83f 100644
 +        "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
 +      // MOT-20: hover and keyboard focus change the background fill, and nothing else.
 +      linked && "state-layer focus-visible:layer-focus",
-+      pressed && "press",
 +      className,
 +    ),
 +  };
@@ -176,7 +171,7 @@ index cf02f48..019b83f 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,35 +127,50 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,35 +122,50 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -243,7 +238,7 @@ index cf02f48..019b83f 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -60,22 +178,46 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -60,22 +173,46 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-action"
        className={cn(
@@ -296,7 +291,7 @@ index cf02f48..019b83f 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,14 +225,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +220,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -363,7 +358,7 @@ index cf02f48..019b83f 100644
  export {
    Card,
    CardHeader,
-@@ -99,4 +290,5 @@ export {
+@@ -99,4 +285,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,

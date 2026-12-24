@@ -1,4 +1,4 @@
-// @vegastack shell-layout@0.133.0 sha256-8BQn+7GaxLgj0+1uVtspNzVMywiIdvP2Xm7cqXQj2cQ=
+// @vegastack shell-layout@0.133.0 sha256-Rv5zbRCtVxtWZneX5p37APTcr7tASC2dGy07aUI67+E=
 
 /**
  * The shell's layout rule (LAY-22) as one pure function, plus the sizes, cookie and clamp the
@@ -23,7 +23,7 @@ import { layoutTierOf, type LayoutTier } from "@/lib/page-layout";
 /** The shell's widths and heights in CSS pixels at a 16px root — the `--shell-*` tokens. */
 export const SHELL_SIZES = Object.freeze({
   rail: 64,
-  column: 240,
+  column: 264,
   columnMin: 200,
   columnMax: 360,
   topBar: 48,
@@ -42,8 +42,11 @@ export const SHELL_SIZES = Object.freeze({
 
 /** The cookie `ShellStateScript` reads before the first paint. */
 export const SHELL_COOKIES = Object.freeze({
-  /** `open:<width>` or `closed:<width>`: whether the person keeps the column open, and its width. */
-  column: "vs_shell_col",
+  /**
+   * `open` or `closed`, with `:<width>` once the person has dragged the column: whether they keep
+   * it open, and the width they chose.
+   */
+  column: "vs_shell_column",
 } as const);
 
 /** A year: how long a shell cookie keeps the person's choice. */
@@ -95,7 +98,7 @@ export function clampColumnWidth(width: number): number {
  *
  * @example
  * resolveShellLayout({ width: 1280, columnOpen: true });
- * // → { tier: "laptop", railShown: true, columnShown: true, columnSlidesOver: false, pageWidth: 966 }
+ * // → { tier: "laptop", railShown: true, columnShown: true, columnSlidesOver: false, pageWidth: 942 }
  */
 export function resolveShellLayout(input: ShellLayoutInput): ShellLayout {
   const tier = input.tier ?? layoutTierOf(input.width);
@@ -139,11 +142,11 @@ export interface ShellCookieValue {
 }
 
 /**
- * Reads a `vs_shell_col` value (`open:240`, `closed:200`, or a bare `open`); `undefined` for
+ * Reads a `vs_shell_column` value (`open`, or `closed:200` with a chosen width); `undefined` for
  * anything else, so a stale or tampered cookie falls back to defaults.
  *
  * @example
- * parseShellCookie(cookies().get("vs_shell_col")?.value) // { open: true, width: 240 }
+ * parseShellCookie(cookies().get("vs_shell_column")?.value) // { open: true, width: undefined }
  */
 export function parseShellCookie(
   value: string | undefined,
@@ -156,11 +159,11 @@ export function parseShellCookie(
   };
 }
 
-/** A `document.cookie` assignment that keeps one shell choice, with its width, for a year. */
+/** A `document.cookie` assignment that keeps one shell choice, and a chosen width, for a year. */
 export function shellCookie(
   name: string,
   open: boolean,
-  width: number,
+  width?: number,
 ): string {
-  return `${name}=${open ? "open" : "closed"}:${Math.round(width)}; path=/; max-age=${SHELL_COOKIE_MAX_AGE}; SameSite=Lax`;
+  return `${name}=${open ? "open" : "closed"}${width === undefined ? "" : `:${Math.round(width)}`}; path=/; max-age=${SHELL_COOKIE_MAX_AGE}; SameSite=Lax`;
 }

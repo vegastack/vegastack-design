@@ -1,4 +1,4 @@
-// @vegastack drawer@0.201.0 sha256-Xj5PnbxJ5MfSd/+Rv1jmKaAQd13ldIx2r7IRpiwUAls=
+// @vegastack drawer@0.201.0 sha256-tyl5MkQXdvStls+AIZpn2XZPZ891ORjMUzSD4TSTd3Y=
 
 "use client";
 
@@ -599,7 +599,7 @@ function DrawerContent({
                       variant="ghost"
                       size="icon-sm"
                       className={cn(
-                        "absolute active:not-aria-[haspopup]:translate-y-0",
+                        "absolute",
                         // A 44px target whose glyph starts on the 16px edge, on the title's first line.
                         phone
                           ? "start-1 top-1 size-11 rounded-full"

@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.201.0 sha256-5RILzJjxg6HQFma99EzzH7pkz/Z+2s5sIvJ1qhOpf5U=
+// @vegastack media-dock@0.201.0 sha256-42FLB27b79SHdvJ81JMxbM24rumKqZ5DWQMPOBKZbFY=
 
 "use client";
 
@@ -1072,7 +1072,7 @@ function InlineDock({
       aria-keyshortcuts="Space K"
       aria-busy={loading || undefined}
       className={cn(
-        "rounded-full bg-foreground text-background hover:bg-foreground/90 focus-visible:bg-foreground/80",
+        "rounded-full bg-foreground text-background hover:bg-foreground/90 focus-visible:bg-foreground/80 active:not-data-disabled:bg-foreground/90",
         !timeline && "size-10",
       )}
       onClick={toggle}

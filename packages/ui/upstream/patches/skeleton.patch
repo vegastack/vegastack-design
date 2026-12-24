@@ -3,13 +3,12 @@
 # hunks:
 #   API-67 (DS-2.31): `SkeletonText` takes `size` (xs · sm · base · title: the bar is the text's cap height, the gap its leading) and defaults to one line.
 #   COL-24 (polish #1193; DS-2.14): the placeholder fill is the `skeleton` token (foreground 7% light,
-#     9% dark), set by `skeleton-sweep`, not `bg-muted` — translucent ink, so it stays one gated step
+#     9% dark), set by `skeleton-breathe`, not `bg-muted` — translucent ink, so it stays one gated step
 #     off canvas, surface and raised alike; opaque `muted` (0.97) melts into the 0.982 `surface`.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-sweep` — one barely-there band
-#     crossing the window by `transform`; skeletons that load together sweep together; still under
-#     reduced motion.
+#   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-breathe` (amended 2026-12-25) — one
+#     slow fade, every block in step; still under reduced motion.
 #   API-36: `SkeletonText` — placeholder lines (`text` · `rows`) built from `Skeleton`, so an app
 #     never sizes bars by hand.
 #   element: the root is a `<span>` with `block`, so a placeholder is valid inside a `<p>` (a `<div>` there is
@@ -18,7 +17,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..6fad2d7 100644
+index b7f61b3..2c42ddc 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
 @@ -1,13 +1,88 @@
@@ -34,7 +33,7 @@ index b7f61b3..6fad2d7 100644
 +    <span
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("block skeleton-sweep rounded-inline", className)}
++      className={cn("block skeleton-breathe rounded-inline", className)}
        {...props}
      />
 -  )

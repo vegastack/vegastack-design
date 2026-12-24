@@ -85,7 +85,7 @@
 #     save runs (`HELD_CLOSE` of `use-modal-inert`): `aria-disabled`, no press, the focus kept.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..83a56b2 100644
+index 42d7186..3aa7b52 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,283 @@
@@ -766,7 +766,7 @@ index 42d7186..83a56b2 100644
 +                      variant="ghost"
 +                      size="icon-sm"
 +                      className={cn(
-+                        "absolute active:not-aria-[haspopup]:translate-y-0",
++                        "absolute",
 +                        // A 44px target whose glyph starts on the 16px edge, on the title's first line.
 +                        phone
 +                          ? "start-1 top-1 size-11 rounded-full"

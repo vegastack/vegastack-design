@@ -118,7 +118,8 @@ z-index, alpha, weight and transitions.
 | Motion  | `duration-{instant,quick,state,layout}`, `duration-{quick,state}-exit`, `ease-{standard,enter,exit,emphasized,spring}`, `motion-stagger` (first load only), `motion-swap` |
 | Page    | `px-4 py-6`, `md:px-8 md:py-8`; `gap-6` under `PageHeader`, `gap-8` between sections (LAY-27)                                                                             |
 
-- **States** are translucent layers (COL-24): `state-layer` for hover and press,
+- **States** are translucent layers (COL-24): `state-layer` for hover (a press adds
+  nothing: no shrink, no darker fill),
   `data-active:bg-state-selected`, `layer-selected` over a fill. Not `hover:bg-muted`: it hides the
   accent, which must survive hover, press and animation in all seven accent themes.
 - **Accents:** name the role (`text-link`, `text-primary-text`, `bg-unread`, `bg-mark`), not
@@ -148,6 +149,8 @@ z-index, alpha, weight and transitions.
 - Icons are lucide or the lucide-animated copies, with no `size` prop (ICO-1, ICO-3); illustrations
   come from `Illustration`, not a pasted SVG.
 - Dividers are not borders (BRD-14): settings rows keep inset dividers, cards get no decorative edge.
+  A row between lines hovers as a band, edge to edge, and its lines stay; a row in a list without
+  lines hovers as an inset `rounded-item` fill (BRD-12).
 
 A utility that seems to do nothing is probably retired vocabulary: `vegastack-design doctor` lists each
 one with its replacement. Run it after an upgrade.

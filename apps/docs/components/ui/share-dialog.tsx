@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.201.0 sha256-lKTycJufcMmjSYFpbCc4ET7tnCgMyjbi9w0h8Bnz9TI=
+// @vegastack share-dialog@0.201.0 sha256-4NQsHBuiRp55+xzMM+2aQWq6RCsUUCA6T+0RCRr8Jno=
 
 "use client";
 
@@ -575,9 +575,6 @@ export interface ShareDialogProps {
     publish?: React.ReactNode;
   };
 }
-
-/** A line tab whose underline and label both start where the dialog's content does. */
-const LINE_TAB = "flex-none border-x-0 px-0";
 
 /**
  * The inactive panel (and the Share footer on the Publish tab) hides with `visibility`, not
@@ -1451,26 +1448,16 @@ export function ShareDialog({
           className="flex min-h-0 flex-1 flex-col gap-4"
         >
           {publicLinkAvailable ? (
-            // Upstream's line list pads its triggers 3px + 1px border + 6px in from the list edge.
-            // Here the underline and the label start ON the content edge, like the title and the
-            // rows below: no list padding, no trigger padding, a 16px gap between the tabs. The
-            // phone sheet's content has no padding of its own, so the list takes the 16px inset
-            // its header and body carry, and gives the same 16px back at its end so the rule stops
-            // at the body's edge. Two tabs never scroll, so the list does not clip: a
-            // focused tab's forced-colours outline keeps its leading side (in RTL too).
+            // A panel's tabs: the small segmented control. The phone sheet's content has no padding of
+            // its own, so the list takes the 16px inset its header and body carry.
             <TabsList
-              variant="line"
+              size="sm"
+              // Two tabs never scroll, so a finger keeps its 44px and the focus fill is never cut.
               overflow="visible"
-              className="-mt-1 justify-start gap-4 px-0 in-data-[slot=drawer-popup]:mx-4 in-data-[slot=drawer-popup]:max-w-[calc(100%-2rem)]"
+              className="-mt-1 in-data-[slot=drawer-popup]:mx-4"
             >
-              <TabsTrigger value="share" className={LINE_TAB}>
-                {labels.shareTab}
-              </TabsTrigger>
-              <TabsTrigger
-                ref={publishTabRef}
-                value="publish"
-                className={LINE_TAB}
-              >
+              <TabsTrigger value="share">{labels.shareTab}</TabsTrigger>
+              <TabsTrigger ref={publishTabRef} value="publish">
                 {labels.publishTab}
                 {publicLink ? (
                   <GlobeIcon

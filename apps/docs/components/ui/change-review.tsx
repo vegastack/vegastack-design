@@ -1,4 +1,4 @@
-// @vegastack change-review@0.201.0 sha256-W8tgukfJe0PP+Dyrh2HvAbSRxDjLSqAyNX7AZo8xPY4=
+// @vegastack change-review@0.201.0 sha256-jhzR2rlWuVAk9u/ULb5TioJn8NiX2CXm7RiGSfd2LLU=
 
 "use client";
 
@@ -1110,7 +1110,11 @@ export function ChangeReview({
           onValueChange={(value: string) => setChosen(value)}
           className="gap-4"
         >
-          <TabsList variant="line" aria-label={labels.tabs}>
+          <TabsList
+            size="sm"
+            className="group-not-data-vertical/tabs:pointer-coarse:h-12"
+            aria-label={labels.tabs}
+          >
             {tabs.map((tab) => (
               <TabsTrigger
                 key={tab.id}

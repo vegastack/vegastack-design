@@ -1,4 +1,4 @@
-// @vegastack combobox@0.201.0 sha256-rWGfbSKGx+0IzPMgbwsPwK6ZwnYVOvtXUoJEOUgqeC4=
+// @vegastack combobox@0.201.0 sha256-xuVH8xUuwEpIxVuYE80085WrvGbKgNHzBSqcuEB2mes=
 
 "use client";
 
@@ -67,7 +67,7 @@ function ComboboxClear({
           aria-label={ariaLabel}
           tabIndex={state.open ? -1 : 0}
           className={cn(
-            "text-muted-foreground hover:text-foreground active:not-aria-[haspopup]:translate-y-0",
+            "text-muted-foreground hover:text-foreground",
             renderProps.className,
           )}
         />
@@ -443,7 +443,7 @@ function ComboboxChip({
               variant="ghost"
               size="icon-xs"
               aria-label="Remove"
-              className="rounded-chip active:not-aria-[haspopup]:translate-y-0"
+              className="rounded-chip"
             />
           }
           className="-ms-1 opacity-50 hover:opacity-100"

@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.201.0 sha256-pJkavbmz6zvuAAElyYBb6QgWBUiMKiBT2pB0vKt7K1o=
+// @vegastack record-chip@0.201.0 sha256-5ZmxpFBZWzCv/bI3THE2Lx8T1vPC7u+12ReKeqwzcKo=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -166,7 +166,7 @@ export function SplitChip({ className, ...props }: SplitChipProps) {
  * side (2px margin + 5px of the 24px segment's inset). It never nudges on press.
  */
 const splitChipButtonClassName =
-  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-mark px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 active:not-aria-[haspopup]:translate-y-0 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
+  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-mark px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
 
 /** Classes of a SplitChip's icon segment: a 24px square, concentric with the chip (the 24px hit area). */
 export const splitChipIconActionClassName =

@@ -1,4 +1,4 @@
-// @vegastack template-card@0.201.0 sha256-3wj8WIfIVXhTFAziiyfLyyInKjTkWQO7qywyjjMil6I=
+// @vegastack template-card@0.201.0 sha256-+NB/MngBc4dUkr7Q+B57kZ5kIanVctqONEAEQgn5RMw=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -97,7 +97,6 @@ export function TemplateCard({
     <Card
       render={<article />}
       surface="plain"
-      press={false}
       data-slot="template-card"
       data-interactive={href !== undefined ? "" : undefined}
       className={cn(

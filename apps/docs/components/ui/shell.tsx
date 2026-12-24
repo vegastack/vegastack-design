@@ -1,4 +1,4 @@
-// @vegastack shell@0.201.0 sha256-ioHxXzhGAKRtDvEISeVY46zXtLUCb0lmCgY7+OTqd3Y=
+// @vegastack shell@0.201.0 sha256-MU8/jVflU//FX3KT5sHLzff0T7a/KfuR41VxU/mQFXw=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -356,10 +356,10 @@ export interface ShellProps extends Omit<
   rail: React.ReactNode;
   /** The current module's column: a `ShellColumn`, or `null` for a screen without one. @default undefined */
   column?: React.ReactNode;
-  /** The column's width in pixels (the person's saved width). @default 240 */
+  /** The column's width in pixels (the person's saved width). @default 264 */
   columnWidth?: number;
   /**
-   * Whether the person keeps the column open, from the `vs_shell_col` cookie on the server.
+   * Whether the person keeps the column open, from the `vs_shell_column` cookie on the server.
    * `ShellStateScript`'s mark wins when it is there, so a cached page still paints right.
    * @default true
    */
@@ -386,7 +386,7 @@ export interface ShellProps extends Omit<
 
 /**
  * `Shell` — the frame every screen sits in: a 44px global bar across the top, then a 64px module
- * rail, the module's 240px column and the page under its 48px top bar (LAY-22). From 40rem the
+ * rail, the module's 264px column and the page under its 48px top bar (LAY-22). From 40rem the
  * bar and the rail sit on the window's canvas and the column and the page share one rounded card
  * inset from the window's end and bottom edges, with the assistant docked as a second card beside
  * it (LAY-26). It
@@ -510,7 +510,7 @@ export interface ShellColumnProps extends React.ComponentProps<"nav"> {
 
 /**
  * `ShellColumn` — the current module's own navigation: its title row (`ShellColumnHeader`), then
- * its views, saved filters, folders, spaces or chats as a `NavTree` (L1, D4, D9). 240px,
+ * its views, saved filters, folders, spaces or chats as a `NavTree` (L1, D4, D9). 264px,
  * resizable from 200 to 360 at its end edge, folded with ⌘\.
  *
  * @example

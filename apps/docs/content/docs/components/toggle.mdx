@@ -128,6 +128,6 @@ Upstream's file plus `packages/ui/upstream/patches/toggle.patch`. Every hunk:
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **COL-27** — the pressed outline of `outline` is `ink` around its grey fill, so no accent colours it.
 - **COL-24**, **INT-4** — hover and press come from the shared `state-layer` utility, a translucent
-  foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
+  foreground layer (`--state-hover`, kept through a press) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
