@@ -144,21 +144,21 @@ const endKeys = () =>
     ? "{Meta>}{ArrowDown}{/Meta}"
     : "{Control>}{End}{/Control}";
 
-test("CommentComposer onAttachFiles takes the attach button's files and shows files over the box", async () => {
+test("CommentComposer onAttachFiles takes the attach button's files and draws the draft's files, which post with no text", async () => {
   const onAttachFiles = vi.fn();
+  const onSubmit = vi.fn();
   const screen = await render(
     <CommentComposer
-      onSubmit={() => {}}
+      onSubmit={onSubmit}
       onAttachFiles={onAttachFiles}
-      files={<p>spec.pdf 40%</p>}
+      files={[{ id: "f", name: "spec.pdf", mediaType: "application/pdf" }]}
     />,
   );
-  expect(
-    screen.container.querySelector('[data-slot="comment-box-files"]')
-      ?.textContent,
-  ).toBe("spec.pdf 40%");
+  await expect.element(screen.getByText("spec.pdf")).toBeVisible();
+  await screen.getByRole("button", { name: "Send comment" }).click();
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith(""));
   const input = screen.container.querySelector<HTMLInputElement>(
-    '[data-slot="comment-box"] input[type="file"]',
+    '[data-slot="comment-composer"] input[type="file"]',
   )!;
   expect(input.accept).toBe("");
   const file = new File(["x"], "spec.pdf", { type: "application/pdf" });
@@ -192,105 +192,29 @@ test("CommentComposer restores a draft from defaultValue, sends it, and starts e
   await expect.element(send).toBeDisabled();
 });
 
-test("CommentComposer compact: one quiet line that opens the card with the caret in it, folds back on Escape and after sending", async () => {
-  const onSubmit = vi.fn().mockResolvedValue(undefined);
-  const screen = await render(<CommentComposer compact onSubmit={onSubmit} />);
-  const line = screen.getByRole("button", { name: "Add a comment…" });
-  await expect.element(line).toBeVisible();
-  expect(
-    screen.container.querySelector('[data-slot="comment-box"]'),
-  ).toBeNull();
-
-  await line.click();
+test("CommentComposer rests at one line, and Cancel clears the draft and goes back to it", async () => {
+  const onCancel = vi.fn();
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <CommentComposer
+      onSubmit={() => {}}
+      onCancel={onCancel}
+      onValueChange={onValueChange}
+    />,
+  );
+  const card = screen.container.querySelector("[data-slot=composer-box]")!;
+  expect(card.hasAttribute("data-rest")).toBe(true);
   const box = screen.getByRole("textbox", { name: "Comment" });
+  await box.click();
+  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(false));
+  await userEvent.keyboard("Looks right{Enter}to me");
   await vi.waitFor(() =>
-    expect(box.element().contains(document.activeElement)).toBe(true),
+    expect(onValueChange).toHaveBeenLastCalledWith("Looks right\n\nto me"),
   );
-  // Escape on an empty card folds it back, focus on the line.
-  await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() =>
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Add a comment…" }).element(),
-    ),
-  );
-
-  await screen.getByRole("button", { name: "Add a comment…" }).click();
-  await vi.waitFor(() =>
-    expect(
-      screen
-        .getByRole("textbox", { name: "Comment" })
-        .element()
-        .contains(document.activeElement),
-    ).toBe(true),
-  );
-  await userEvent.keyboard("Looks right");
-  // A press elsewhere keeps a card that has text.
-  await userEvent.click(document.body);
-  await expect
-    .element(screen.getByRole("textbox", { name: "Comment" }))
-    .toHaveTextContent("Looks right");
-  await screen.getByRole("button", { name: "Send comment" }).click();
-  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Looks right"));
-  await expect
-    .element(screen.getByRole("button", { name: "Add a comment…" }))
-    .toBeVisible();
-});
-
-test("CommentComposer compact: a draft with files stays open, its files and Send in view", async () => {
-  const screen = await render(
-    <CommentComposer
-      compact
-      hasFiles
-      files={<p>spec.pdf</p>}
-      onSubmit={() => {}}
-      onAttachFiles={() => {}}
-    />,
-  );
-  await expect.element(screen.getByText("spec.pdf")).toBeVisible();
-  await expect
-    .element(screen.getByRole("button", { name: "Send comment" }))
-    .toBeEnabled();
-});
-
-test("CommentComposer compact: an upload still on its way keeps the card open", async () => {
-  const screen = await render(
-    <CommentComposer
-      compact
-      onSubmit={() => {}}
-      onImageUpload={() => new Promise(() => {})}
-    />,
-  );
-  await screen.getByRole("button", { name: "Add a comment…" }).click();
-  const input = await vi.waitFor(() => {
-    const node = screen.container.querySelector<HTMLInputElement>(
-      '[data-slot="comment-box"] input[type="file"]',
-    );
-    if (!node) throw new Error("no picker yet");
-    return node;
-  });
-  await userEvent.upload(
-    input,
-    new File(["x"], "shot.png", { type: "image/png" }),
-  );
-  await userEvent.click(document.body);
-  await expect
-    .element(screen.getByRole("textbox", { name: "Comment" }))
-    .toBeInTheDocument();
-});
-
-test("CommentComposer compact: a restored draft opens the card without taking focus", async () => {
-  const screen = await render(
-    <CommentComposer compact defaultValue="Half-written" onSubmit={() => {}} />,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Comment" }))
-    .toHaveTextContent("Half-written");
-  expect(
-    screen
-      .getByRole("textbox", { name: "Comment" })
-      .element()
-      .contains(document.activeElement),
-  ).toBe(false);
+  await screen.getByRole("button", { name: "Cancel" }).click();
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(onValueChange).toHaveBeenLastCalledWith("");
+  await vi.waitFor(() => expect(card.hasAttribute("data-rest")).toBe(true));
 });
 
 test('a thread\'s reply box restores a draft unfolded, reports changes, and reports "" after the reply posts', async () => {
@@ -371,10 +295,10 @@ function deferred<T = void>() {
 
 const surfaceOf = (screen: { container: HTMLElement }) =>
   screen.container.querySelector<HTMLElement>(
-    '[data-slot="comment-box"] .ProseMirror',
+    ':is([data-slot="comment-box"],[data-slot="comment-composer"]) .ProseMirror',
   )!;
 
-test("text typed while a comment posts is never dropped: the box holds still until the post settles", async () => {
+test("text typed while a comment posts is never dropped, and a failed post gives its words back", async () => {
   const post = deferred();
   const onSubmit = vi.fn(() => post.promise);
   const onValueChange = vi.fn();
@@ -384,61 +308,14 @@ test("text typed while a comment posts is never dropped: the box holds still unt
   const box = screen.getByRole("textbox", { name: "Comment" });
   await userEvent.click(box);
   await userEvent.keyboard("First");
-  await screen.getByRole("button", { name: "Send comment" }).click();
-  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("First"));
-  // While it posts, the text cannot change and nothing new can be attached.
-  await vi.waitFor(() =>
-    expect(surfaceOf(screen).getAttribute("contenteditable")).toBe("false"),
-  );
-  await userEvent.type(surfaceOf(screen), " more");
-  expect(onValueChange).not.toHaveBeenCalledWith("First more");
-  post.resolve();
-  await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(""));
-  expect(onValueChange).not.toHaveBeenCalledWith("First more");
-  // A failed post gives the text back, editable, with the caret in it.
-  const failed = deferred();
-  onSubmit.mockImplementation(() => failed.promise);
-  await userEvent.keyboard("Second");
   await userEvent.keyboard(submitKeys());
-  await vi.waitFor(() =>
-    expect(surfaceOf(screen).getAttribute("contenteditable")).toBe("false"),
-  );
-  failed.reject(new Error("offline"));
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("First"));
+  await userEvent.keyboard("Second");
+  post.reject(new Error("offline"));
   await expect.element(screen.getByRole("alert")).toHaveTextContent("offline");
   await vi.waitFor(() =>
-    expect(surfaceOf(screen).contains(document.activeElement)).toBe(true),
+    expect(onValueChange).toHaveBeenLastCalledWith("First\n\nSecond"),
   );
-  await userEvent.keyboard(" again");
-  await vi.waitFor(() =>
-    expect(onValueChange).toHaveBeenLastCalledWith("Second again"),
-  );
-});
-
-test("a reply typed into while it posts keeps the box still too", async () => {
-  const post = deferred();
-  const onReply = vi.fn(() => post.promise);
-  const onValueChange = vi.fn();
-  const screen = await render(
-    <CommentThread
-      thread={{ id: "t1", root: rootComment, replies: [] }}
-      onReply={onReply}
-      composer={{
-        defaultValue: "Agreed",
-        onValueChange,
-        onImageUpload: () => new Promise(() => {}),
-      }}
-    />,
-  );
-  await screen.getByRole("button", { name: "Send reply" }).click();
-  await vi.waitFor(() => expect(onReply).toHaveBeenCalledWith("Agreed"));
-  await vi.waitFor(() =>
-    expect(surfaceOf(screen).getAttribute("contenteditable")).toBe("false"),
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Attach files" }))
-    .toBeDisabled();
-  post.resolve();
-  await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(""));
 });
 
 test("Send and Cmd/Ctrl+Enter wait for an upload into the text, for a comment and a reply", async () => {
@@ -460,9 +337,8 @@ test("Send and Cmd/Ctrl+Enter wait for an upload into the text, for a comment an
     const name = kind === "comment" ? "Comment" : "Reply";
     await userEvent.click(screen.getByRole("textbox", { name }));
     await userEvent.keyboard("See this");
-    const input = screen.container.querySelector<HTMLInputElement>(
-      '[data-slot="comment-box"] input[type="file"]',
-    )!;
+    const input =
+      screen.container.querySelector<HTMLInputElement>('input[type="file"]')!;
     await userEvent.upload(
       input,
       new File(["x"], "shot.png", { type: "image/png" }),
@@ -1035,9 +911,7 @@ test("maxLength: the composer counts near the limit, and past it shows the host'
       onSubmit={onSubmit}
     />,
   );
-  const counter = screen.container.querySelector(
-    '[data-slot="comment-box-counter"]',
-  );
+  const counter = screen.container.querySelector('[data-slot="field-counter"]');
   expect(counter?.textContent).toContain("8/10");
   const send = screen.getByRole("button", { name: "Send comment" });
   await expect.element(send).toBeEnabled();
@@ -1346,7 +1220,7 @@ test("guest mode: a visitor's words stay plain text — no links, no Markdown �
 });
 
 // Invariant: a guest's comment posts once, however often Send is pressed while the host asks for
-// a name, and the editor takes no text meanwhile that the post would then clear unsent.
+// a name; without one nothing posts and the words come back.
 test("guest mode: Send while the host asks for a name posts exactly once", async () => {
   let answer: (ok: boolean) => void = () => {};
   const onRequestName = vi.fn(
@@ -1372,11 +1246,13 @@ test("guest mode: Send while the host asks for a name posts exactly once", async
   send.click();
   send.click();
   await vi.waitFor(() => expect(onRequestName).toHaveBeenCalledOnce());
-  await vi.waitFor(() =>
-    expect(
-      screen.container.querySelector('[contenteditable="true"]'),
-    ).toBeNull(),
-  );
+  answer(false);
+  await expect
+    .element(screen.getByRole("textbox", { name: "Comment" }))
+    .toHaveTextContent("Looks good");
+  await screen.getByRole("button", { name: "Send comment" }).click();
+  await vi.waitFor(() => expect(onRequestName).toHaveBeenCalledTimes(2));
+  expect(onSubmit).not.toHaveBeenCalled();
   answer(true);
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
   expect(onSubmit).toHaveBeenCalledWith("Looks good");

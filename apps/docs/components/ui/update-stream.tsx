@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.196.0 sha256-ckm0CKfUgYyRThaS4SpkS6Jv58rt1sAT0+x3QvIyxTQ=
+// @vegastack update-stream@0.196.0 sha256-mVe7p74ZOFPbNi2Hzl+lygpal3njnavHvEblOkhMlh0=
 
 "use client";
 
@@ -260,12 +260,7 @@ export function UpdateStream({
 /** Props accepted by `UpdateComposer`. */
 export interface UpdateComposerProps extends Omit<
   CommentComposerProps,
-  | "lead"
-  | "compact"
-  | "submitVariant"
-  | "replyingTo"
-  | "onCancelReply"
-  | "guest"
+  "lead" | "submitVariant" | "guest"
 > {
   /** The health that goes with this update; `null` until picked. */
   health: HealthPickerValue | null;
@@ -296,7 +291,6 @@ export function UpdateComposer({
   return (
     <CommentComposer
       {...props}
-      compact
       submitVariant="text"
       placeholder={placeholder}
       submitLabel={submitLabel}

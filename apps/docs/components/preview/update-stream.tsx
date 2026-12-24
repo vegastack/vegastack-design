@@ -72,7 +72,6 @@ export function updateStream(): ReactNode {
         updates={updates}
         composer={
           <UpdateComposer
-            viewer={PRIYA}
             health={health}
             onHealthChange={setHealth}
             onSubmit={(body) => {
