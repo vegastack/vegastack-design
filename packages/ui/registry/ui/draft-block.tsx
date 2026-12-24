@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-9MyQBStQOKlI8N/+0kWVKqRK/iYQo2JKvz9bQGiBpwU=
+// @vegastack draft-block@0.196.0 sha256-rWCKdOYHuMAwWa+aYA+I9JCwLRSK12W/9RrcVWN46ak=
 
 "use client";
 
@@ -77,7 +77,7 @@ import { fileKindOf, fileLabelOf, formatBytes } from "@/lib/file-kind";
  * message or a calendar invitation; or a text, WhatsApp or Teams message the person sends themself
  * from their own app. The same card as `RequestCard`: the app's mark and a title that names the act
  * ("Send this email?"), the finished message, whole, with every field edited where it stands, the
- * files, then the answers side by side: the yes, an Always when the host offers one, and the no.
+ * files, then the answers side by side: the yes and the no.
  * Sending is the permission (decision 17), so no request card stands beside it (API-57): Send sends
  * exactly what is shown. A gap the agent couldn't fill is a `Placeholder` in the text
  * (`{{ph:<id>}}`); Send waits while one is empty, with "1 placeholder left · Fill it" (decision 75).
@@ -250,10 +250,6 @@ interface DraftSendProps extends DraftBlockCommon {
   settledLink?: DraftLink | null;
   /** Sends it. A returned promise holds Send until it settles; either way it fires once per press. */
   onSend: () => void | Promise<unknown>;
-  /** The words of the yes that also holds from now on ("Always send from Outlook"). Shown with `onAlways`. @default undefined */
-  alwaysLabel?: string;
-  /** Sends it, and lets the next ones go without asking. @default undefined */
-  onAlways?: () => void | Promise<unknown>;
   /** Doesn't send it. */
   onDiscard: () => void | Promise<unknown>;
   /** Opens a draft kept here (or one that failed) for editing again. @default undefined */
@@ -284,7 +280,7 @@ interface DraftSendProps extends DraftBlockCommon {
   /** No connection: the buttons are off and "Needs a connection" shows beside them. @default false */
   offline?: boolean;
   /** Which button's action is on its way. @default undefined */
-  pending?: "send" | "always" | "discard";
+  pending?: "send" | "discard";
   /**
    * Why it didn't go through. While `editing` or `sending`: a line under the title; the fields stay. In
    * `error`: a neutral Alert under the settled line. @default undefined
@@ -922,8 +918,8 @@ function SettledLink({ link }: { link: DraftLink | null | undefined }) {
 
 /**
  * A draft from an agent: an email, several emails in one card, a Slack message or a calendar
- * invitation, under a title that names the act and over the answers in the open — the yes, an
- * Always (`onAlways`), the no. A press on a field or on the words edits it where it stands. Or a
+ * invitation, under a title that names the act and over the answers in the open — the yes
+ * and the no. A press on a field or on the words edits it where it stands. Or a
  * text, WhatsApp or Teams message (`kind "message"`) shown as a bubble with its character count,
  * Edit and Open in the person's own app. Gaps are `Placeholder`s anchored in the text
  * (`placeholders`); Send waits while one is empty, and "Fill it" opens the first (`onFill`,
@@ -936,7 +932,7 @@ function SettledLink({ link }: { link: DraftLink | null | undefined }) {
  *
  * @example
  * <DraftBlock kind="email" value={draft} onChange={setDraft} accounts={accounts}
- *   onSend={send} onDiscard={discard} alwaysLabel="Always send from Outlook" onAlways={always}
+ *   onSend={send} onDiscard={discard}
  *   settledLink={{ href: sentUrl, label: "Open" }} />
  *
  * @example
@@ -1003,8 +999,6 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     settledLink,
     onSend,
     onDiscard,
-    alwaysLabel,
-    onAlways,
     onReopen,
     reopened = false,
     editableFields,
@@ -1060,9 +1054,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     typeof error === "string" || typeof error === "number"
       ? String(error)
       : Boolean(error);
-  const [pressed, setPressed] = React.useState<
-    "send" | "always" | "discard" | null
-  >(null);
+  const [pressed, setPressed] = React.useState<"send" | "discard" | null>(null);
   const inFlight = React.useRef<symbol | null>(null);
   const [answer, setAnswer] = React.useState({ state, pending, errorKey });
   if (
@@ -1076,10 +1068,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // The answer a press was made under: a second press under the same answer is the same press.
   const pressedUnder = React.useRef<typeof answer | null>(null);
   const press =
-    (
-      which: "send" | "always" | "discard",
-      action: () => void | Promise<unknown>,
-    ) =>
+    (which: "send" | "discard", action: () => void | Promise<unknown>) =>
     () => {
       if (inFlight.current !== null || pressedUnder.current === answer) return;
       pressedUnder.current = answer;
@@ -1252,12 +1241,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   const placeInTitle = plainTitle === act.title;
 
   const first = left[0];
-  const always =
-    alwaysLabel && onAlways && actions.includes("send") ? onAlways : null;
   const count =
-    (actions.includes("send") ? 1 : 0) +
-    (always ? 1 : 0) +
-    (actions.includes("discard") ? 1 : 0);
+    (actions.includes("send") ? 1 : 0) + (actions.includes("discard") ? 1 : 0);
 
   return (
     <section
@@ -1411,19 +1396,6 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               className={cardAnswerClass("primary", count)}
               onClick={press("send", onSend)}
             />
-          ) : null}
-          {always ? (
-            <Button
-              data-action="always"
-              shape="pill"
-              variant="secondary"
-              className={cardAnswerClass("neutral", count)}
-              disabled={off || held}
-              loading={pending === "always" || pressed === "always"}
-              onClick={press("always", always)}
-            >
-              {alwaysLabel}
-            </Button>
           ) : null}
           {actions.includes("discard") ? (
             <Button

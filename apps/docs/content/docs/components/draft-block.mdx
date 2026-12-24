@@ -25,8 +25,6 @@ import { DraftBlock } from "@/components/ui/draft-block";
   accounts={accounts}
   names={names}
   onSend={send}
-  alwaysLabel="Always send from Outlook"
-  onAlways={sendFromNowOn}
   onDiscard={discard}
 />;
 ```
@@ -42,9 +40,8 @@ Everything reads as text and is edited where it stands: a press on a field or on
 address field left with something half typed or wrong stays open, so nothing is dropped. **Cc, Bcc**
 shows beside To while To is being edited.
 
-The answers are in the open, side by side: the yes, `alwaysLabel` when the host passes `onAlways`,
-and the no. Sending is the permission, so no request card stands beside it. In a narrow card Send
-takes a row of its own when there is an Always, else the two share the width. A narrow card is
+The answers are in the open, side by side: the yes and the no. Sending is the permission, so no request card stands beside it. In a narrow card the
+two share the width. A narrow card is
 measured by its own width, so a side panel gets the phone's layout.
 
 While a press is on its way it holds: a second press is the same press, until the host answers

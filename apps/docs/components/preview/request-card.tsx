@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { CalendarDays, Landmark, UserRound } from "lucide-react";
+import { Landmark, UserRound } from "lucide-react";
 import {
   RequestCard,
   type RequestCardAnswer,
@@ -73,31 +73,6 @@ export function requestCardBody(): ReactNode {
           signs for them.
         </p>
       </RequestCard>
-    </Frame>
-  );
-}
-
-/** Three answers in the open; in a narrow card the first takes the whole width. */
-export function requestCardThree(): ReactNode {
-  return (
-    <Frame>
-      <RequestCard
-        logo={<CalendarDays aria-hidden="true" />}
-        title="Move the walk-through to Thursday?"
-        facts={[
-          {
-            label: "When",
-            from: "Wed 23 Sep, 11:00",
-            value: "Thu 24 Sep, 11:00",
-          },
-        ]}
-        answers={[
-          { id: "yes", label: "Move it", kind: "primary" },
-          { id: "other", label: "Another time", kind: "neutral" },
-          { id: "no", label: "Don't move it", kind: "decline" },
-        ]}
-        onAnswer={noop}
-      />
     </Frame>
   );
 }

@@ -33,7 +33,7 @@ const noop = () => {};
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
- * An email the agent drafted, whole, with every field edited where it stands, then three answers in
+ * An email the agent drafted, whole, with every field edited where it stands, then two answers in
  * the open. Send runs the bolt, then the card folds into its line with "View in Gmail".
  */
 export function draftBlock(): ReactNode {
@@ -76,8 +76,6 @@ export function draftBlock(): ReactNode {
           },
         ]}
         names={{ "priya@marriott.example": "Priya Shah" }}
-        alwaysLabel="Always send from Gmail"
-        onAlways={send}
         settledLine="Sent to Priya · 2:04 PM"
         settledLink={{
           href: "https://mail.google.com/mail/#sent",
@@ -125,8 +123,6 @@ export function draftBlockKinds(): ReactNode {
           { value: "ops", label: "#ops" },
         ]}
         madeBy={scout}
-        alwaysLabel="Always post from Slack"
-        onAlways={noop}
         onSend={noop}
         onDiscard={noop}
       />
@@ -325,8 +321,6 @@ export function draftBlockSeveral(): ReactNode {
           "rohit.jain@halohotels.in": "Rohit Jain",
           "arjun@vegastack.example": "Arjun Rao",
         }}
-        alwaysLabel="Always send from Gmail"
-        onAlways={noop}
         onSend={noop}
         onDiscard={noop}
       />
@@ -334,7 +328,7 @@ export function draftBlockSeveral(): ReactNode {
   );
 }
 
-/** An email in a thread, without an Always: the yes and the no. */
+/** An email in a thread: the yes and the no. */
 export function draftBlockEmail(): ReactNode {
   const [value, setValue] = useState<EmailDraft>(HALO);
   return (

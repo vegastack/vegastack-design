@@ -13022,7 +13022,6 @@
             "reopened",
             "editable-fields",
             "host-actions",
-            "always",
             "left-out",
             "placeholder-empty",
             "placeholder-filled",
@@ -13071,7 +13070,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "In a narrow card (container query) an address sits under its name and the answers share the width; with an Always, Send takes a row of its own."
+        "rationale": "In a narrow card (container query) an address sits under its name and the answers share the width."
       },
       "motion": {
         "status": "covered",
@@ -13123,7 +13122,7 @@
         "The settled line follows only an http(s) link",
         "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls",
         "An address half typed or wrong is never dropped when its field is left",
-        "Always never fires Send; with every email left out there is nothing to send"
+        "With every email left out there is nothing to send"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {

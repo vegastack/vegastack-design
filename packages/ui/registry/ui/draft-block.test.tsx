@@ -459,7 +459,6 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
   for (const guard of [
     { offline: true },
     { pending: "send" as const },
-    { pending: "always" as const },
     { pending: "discard" as const },
     { state: "sending" as const },
   ]) {
@@ -488,7 +487,7 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
         .element() as HTMLElement
     ).click();
   }
-  expect(open).toHaveBeenCalledTimes(5);
+  expect(open).toHaveBeenCalledTimes(4);
   expect(remove).not.toHaveBeenCalled();
   // A press holds even before the host's pending/state props arrive.
   await screen.rerender(<DraftBlock {...props} />);
@@ -585,30 +584,6 @@ test("a field reads as words with its address until it is pressed; an address ha
   expect(onChange).toHaveBeenCalledWith(
     expect.objectContaining({ to: ["priya@example.com", "arjun@"] }),
   );
-});
-
-test("Always is its own press, and Send never fires with it", async () => {
-  const onSend = vi.fn();
-  const onAlways = vi.fn(() => new Promise<void>(() => {}));
-  const screen = await render(
-    <DraftBlock
-      kind="slack"
-      value={value}
-      onChange={noop}
-      destinations={[{ value: "sales", label: "#sales" }]}
-      alwaysLabel="Always post from Slack"
-      onAlways={onAlways}
-      onSend={onSend}
-      onDiscard={noop}
-    />,
-  );
-  const always = screen.getByRole("button", { name: "Always post from Slack" });
-  await always.click();
-  expect(onAlways).toHaveBeenCalledOnce();
-  expect(onSend).not.toHaveBeenCalled();
-  await expect
-    .element(screen.getByRole("button", { name: "Post", exact: true }))
-    .toBeDisabled();
 });
 
 test("several emails: one left out can be put back, and with none left there is nothing to send", async () => {

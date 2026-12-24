@@ -35,7 +35,7 @@
   "Read 2 records, updated 1 quote, drafted 1 email · 14s".
 - **Questions:** each has Skip and Next; the last button is Send for one, Send all for several;
   "Something else" for a free answer.
-- **Drafts:** Send · Always send from Outlook · Don't send, all in the open. Send approves exactly what is shown.
+- **Drafts:** Send · Don't send, both in the open. Send approves exactly what is shown.
 - **What only a person decides:** the change as the title ("Make Priya an Admin?"), Allow · Don't allow;
   settled as "Made Priya an Admin at 09:12" or "You didn't allow it".
 - **Agents leaving:** Retire, Bring back, Retired. Spaces and projects keep Archived.
