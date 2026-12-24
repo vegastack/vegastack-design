@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.198.1 sha256-UR1KX7/V8cFII29MYVeIEOqT3qwVyP0axI+n7JVsfgo=
+// @vegastack text-edit@0.198.1 sha256-/Zn/XfxIHVZNYAs3/KzolVvv4rX1C2asuAqfBdmAHwU=
 
 "use client";
 
@@ -286,6 +286,12 @@ export interface TextEditMentions {
    * @default undefined — every kind in the list
    */
   submenus?: readonly TextEditMentionSubmenu[];
+  /**
+   * Whether each group shows its heading. Off, the menu is one plain list: rows that say their kind
+   * on a second line (`menuSize="lg"`) need none.
+   * @default true
+   */
+  headings?: boolean;
 }
 
 /** What an image upload resolves to: the image's final URL (and optional alt text and size). */
@@ -662,6 +668,12 @@ export interface TextEditHandle {
    */
   openMentionMenu: () => void;
   /**
+   * Put a mention's chip at the caret, as picking it from the `@` menu would (`onPick` included),
+   * and focus the editor: for the same list opened elsewhere (a composer's + menu). Mounts the
+   * editor first when it is not in yet.
+   */
+  insertMention: (mention: MentionOption) => void;
+  /**
    * A shared document: forget what <kbd>⌘Z</kbd> would undo. For a host that replaced the text
    * under the reader (a version restored): undoing their earlier changes onto the new text would
    * splice the old text into it, letter by letter. Nothing happens in a document of one's own.
@@ -682,7 +694,7 @@ export interface TextEditHandle {
    */
   setTaskItemChecked: (taskId: string, checked: boolean) => number;
   /**
-   * Dictation: show words not yet settled at the caret, in muted italic (`text` null removes them).
+   * Dictation: show words not yet settled at the caret, in muted ink, never italic (`text` null removes them).
    * They are drawn over the text, never part of it: never sent, saved or undone. Each call replaces
    * the words; the first one pins them where the caret is, and edits elsewhere keep them there.
    * Mounts the editor first when it is not in yet.
@@ -2167,6 +2179,12 @@ export interface TextEditProps {
    */
   floatingSafeArea?: { top?: number; bottom?: number };
   /**
+   * The box the text sits in, when the mention menu must stand clear of all of it (a composer):
+   * level with the caret, 8px above the box.
+   * @default undefined
+   */
+  menuClear?: React.RefObject<HTMLElement | null>;
+  /**
    * Each annotation's highlight top (px from this root's top; null when orphaned) and its current
    * anchor — for laying comments beside the text and persisting moved anchors. Called once per
    * frame when anything changed.
@@ -2509,7 +2527,7 @@ function TextEditRecord(props: TextEditProps) {
   // Files handed to `uploadFiles` before the editor was in: uploaded once it is.
   const pendingFilesRef = React.useRef<File[]>([]);
   const pendingPickRef = React.useRef(false);
-  const pendingMentionRef = React.useRef(false);
+  const pendingMentionRef = React.useRef<boolean | MentionOption>(false);
   // `openFind` before the editor was in: opened once it is.
   const pendingFindRef = React.useRef(false);
   // `setValue` before the editor was in: the text it opens on, under what is typed from then on.
@@ -2632,6 +2650,15 @@ function TextEditRecord(props: TextEditProps) {
           activate("end");
         }
       },
+      insertMention: (mention) => {
+        if (!editableRef.current) return;
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.insertMention(mention);
+        else {
+          pendingMentionRef.current = mention;
+          activate("end");
+        }
+      },
       clearHistory: () => editorHandle.current?.clearHistory(),
       pendingUploads: () =>
         (editorHandle.current?.pendingUploads() ?? 0) +
@@ -2703,8 +2730,10 @@ function TextEditRecord(props: TextEditProps) {
         pendingFilesRef.current = [];
       }
       if (pendingMentionRef.current) {
+        const asked = pendingMentionRef.current;
         pendingMentionRef.current = false;
-        editorHandle.current?.openMentionMenu();
+        if (asked === true) editorHandle.current?.openMentionMenu();
+        else editorHandle.current?.insertMention(asked);
       }
       if (pendingPickRef.current) {
         pendingPickRef.current = false;
@@ -2856,7 +2885,9 @@ function TextEditRecord(props: TextEditProps) {
       // The editor is already mounted behind the read view, so the swap happens inside this
       // press: keep the browser from focusing (and then losing) the read view it removes — the
       // swap places the caret at this point itself.
-      if (loaded && !ready) event.preventDefault();
+      // A page that has loaded the editor before mounts this one inside the press too.
+      const swapsNow = !ready && (loaded || editorLoaded);
+      if (swapsNow) event.preventDefault();
       activate({
         x: event.clientX,
         y: event.clientY,
@@ -2864,6 +2895,7 @@ function TextEditRecord(props: TextEditProps) {
           (event.target as Element).closest?.("[data-slot=checkbox]"),
         ),
       });
+      if (swapsNow && !loaded) holdFocus();
     },
     onFocus: (event: React.FocusEvent) => {
       if (!isCitation(event.target)) activate("start");

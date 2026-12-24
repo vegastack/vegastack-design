@@ -1,4 +1,4 @@
-// @vegastack suggestion-menu@0.198.1 sha256-s+YomGZc1wG9JWUptfreqMKnst2knsQwJVUmUROZHM8=
+// @vegastack suggestion-menu@0.198.1 sha256-zHqLls8XdwnhT/TxTbEkWKLv+p5DBI41HzVGuGP0d70=
 
 "use client";
 
@@ -115,6 +115,12 @@ export interface SuggestionMenuProps extends Omit<
   "aria-label": string;
   /** The caret's viewport rect; the menu sits below it, or above when below is short. */
   anchor: DOMRect | null;
+  /**
+   * The box the text sits in, when the menu must stand clear of all of it (a composer): level with
+   * the caret, 8px above the box, or below it when above is short. It follows the box as it grows.
+   * @default undefined
+   */
+  clear?: React.RefObject<HTMLElement | null>;
   /** The rows, in menu order (the order the arrow keys walk). */
   options: readonly SuggestionMenuOption[];
   /** The one active row, moved by the arrow keys and by pointer movement. */
@@ -284,6 +290,8 @@ const lgMaxHeight = () => Math.min(window.innerHeight * 0.6, 440);
 const MIN_HEIGHT = 120;
 /** Gap from the caret, and from the viewport's edges. */
 const CARET_GAP = 4;
+/** Gap from a box the menu stands clear of. */
+const CLEAR_GAP = 8;
 const VIEWPORT_GAP = 8;
 /** How long the pointer rests on a row before its submenu opens (Base UI's own delay). */
 const SUB_OPEN_MS = 100;
@@ -465,7 +473,8 @@ export function suggestionMenuKeyDown(
 
 /**
  * Below the caret unless it would not fit and above has more room; slid to stay on screen, clear
- * of the safe area at the viewport's top and bottom.
+ * of the safe area at the viewport's top and bottom. With a box to stand `clear` of, above it
+ * unless it would not fit there and below has more room.
  */
 function place(
   node: HTMLElement,
@@ -473,11 +482,17 @@ function place(
   safeTop: number,
   safeBottom: number,
   maxHeight: number,
+  clear: DOMRect | undefined,
 ) {
-  const below = anchor.bottom + CARET_GAP;
+  const gap = clear ? CLEAR_GAP : CARET_GAP;
+  const { top, bottom } = clear ?? anchor;
+  const below = bottom + gap;
   const roomBelow = window.innerHeight - below - VIEWPORT_GAP - safeBottom;
-  const roomAbove = anchor.top - CARET_GAP - VIEWPORT_GAP - safeTop;
-  const flip = roomBelow < maxHeight && roomAbove > roomBelow;
+  const roomAbove = top - gap - VIEWPORT_GAP - safeTop;
+  const flip = clear
+    ? roomAbove >= Math.min(maxHeight, node.scrollHeight) ||
+      roomAbove >= roomBelow
+    : roomBelow < maxHeight && roomAbove > roomBelow;
   const left = Math.max(
     VIEWPORT_GAP,
     Math.min(anchor.left, window.innerWidth - node.offsetWidth - VIEWPORT_GAP),
@@ -485,9 +500,7 @@ function place(
   node.style.left = `${left}px`;
   node.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(maxHeight, flip ? roomAbove : roomBelow))}px`;
   node.style.top = flip ? "" : `${below}px`;
-  node.style.bottom = flip
-    ? `${window.innerHeight - anchor.top + CARET_GAP}px`
-    : "";
+  node.style.bottom = flip ? `${window.innerHeight - top + gap}px` : "";
   node.dataset.side = flip ? "top" : "bottom";
 }
 
@@ -611,6 +624,7 @@ export function SuggestionMenu({
   id,
   "aria-label": ariaLabel,
   anchor,
+  clear,
   options,
   activeIndex,
   onActiveIndexChange,
@@ -660,6 +674,15 @@ export function SuggestionMenu({
     if (open && message) announce(message);
   }, [open, message, announce]);
 
+  // The box it stands clear of may still be growing: each step draws the menu again, in place.
+  const [, follow] = React.useReducer((step: number) => step + 1, 0);
+  React.useEffect(() => {
+    const box = clear?.current;
+    if (!box || !open || sheet) return;
+    const observer = new ResizeObserver(follow);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [clear, open, sheet]);
   React.useLayoutEffect(() => {
     const node = localRef.current;
     if (!node || !anchor || sheet) {
@@ -673,6 +696,7 @@ export function SuggestionMenu({
       floatingSafeArea?.top ?? 0,
       floatingSafeArea?.bottom ?? 0,
       maxHeight,
+      clear?.current?.getBoundingClientRect(),
     );
     // Rows about to be replaced never let the surface shrink, and placeholder rows after the
     // first answer never let it grow: the answer lands in the same box.

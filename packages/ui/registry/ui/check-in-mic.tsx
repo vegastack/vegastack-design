@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.196.0 sha256-BB+aMnZ9nmdcE5i0ox87J815seHyVPA+/XwsZaNvmhM=
+// @vegastack check-in-mic@0.196.0 sha256-uI30cIx+sfYOl3gW+O/yxEeURZJPbC0LFxdt2gPZz+Q=
 
 "use client";
 
@@ -44,7 +44,7 @@ export interface CheckInMicProps extends Omit<
   elapsedMs?: number;
   /** The words settled so far, shown in the text colour. @default undefined */
   settled?: string;
-  /** The words not yet settled, after them in muted italic. @default undefined */
+  /** The words not yet settled, after them in muted ink. @default undefined */
   interim?: string;
   /** Start, or stop and send: the host owns the capture and moves `state`. */
   onToggle: () => void;
@@ -74,7 +74,7 @@ function clock(ms: number): string {
  * `CheckInMic` — the large mic of a check-in: 64px, primary at rest with "Tap to speak" and a
  * keyboard switch under it, over a soft blue-to-violet glow (45% at rest, 90% while it listens); while it listens a stop square on the destructive colour with two soft
  * rings that follow the voice, the words above it as they come (settled, then the unsettled ones in
- * muted italic) and "0:07 · Tap to stop and send" under it. It never draws bars and never captures
+ * muted) and "0:07 · Tap to stop and send" under it. It never draws bars and never captures
  * audio: the host does, and feeds it `state`, `level` and the words.
  *
  * @example
@@ -159,7 +159,7 @@ export function CheckInMic({
               {interim ? (
                 <span
                   data-slot="check-in-mic-interim"
-                  className="text-muted-foreground italic"
+                  className="text-muted-foreground"
                 >
                   {interim}
                 </span>

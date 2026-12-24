@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.198.1 sha256-UR1KX7/V8cFII29MYVeIEOqT3qwVyP0axI+n7JVsfgo=
+// @vegastack text-edit@0.198.1 sha256-/Zn/XfxIHVZNYAs3/KzolVvv4rX1C2asuAqfBdmAHwU=
 
 "use client";
 
@@ -115,10 +115,8 @@ import {
   BetweenVerticalStart,
   Bold,
   Bookmark as BookmarkIcon,
-  Bot,
   ChevronDown,
   CircleCheck,
-  Link2,
   Code,
   Copy,
   Download,
@@ -157,7 +155,6 @@ import {
   Table as TableIcon,
   Trash2,
   Upload,
-  UserRound,
   WrapText,
   Workflow,
   Film,
@@ -291,7 +288,6 @@ import {
   headingIds,
   headingSlugText,
   isRecordMentionKind,
-  kindEntry,
   mapMentionLinks,
   mentionToken,
   type MentionToken,
@@ -355,7 +351,6 @@ import type {
   TextEditHeadingAnchor,
 } from "@/components/ui/text-edit";
 import type { AvatarHue } from "@/components/ui/avatar";
-import { PersonAvatar } from "@/components/ui/person-avatar";
 import {
   BlockToolbarButton,
   BlockToolbar,
@@ -371,6 +366,13 @@ import {
   type TextEditTaskItem,
   type TextEditTaskLink,
 } from "@/components/ui/text-edit";
+import {
+  groupResults,
+  MENTION_PER_KIND,
+  mentionKindIcon,
+  MentionMark,
+  orderedKinds,
+} from "@/components/ui/mention-mark";
 
 /*
  * The heavy half of `TextEdit`: the Tiptap editor itself. `text-edit.tsx` renders the saved
@@ -3588,7 +3590,7 @@ const Interim = Extension.create({
                 interim.pos,
                 () => {
                   const span = document.createElement("span");
-                  span.className = "italic text-muted-foreground";
+                  span.className = "text-muted-foreground";
                   span.dataset.slot = "text-edit-interim";
                   span.textContent = `${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`;
                   return span;
@@ -3788,34 +3790,6 @@ function uploadPos(state: EditorState, id: string): number | null {
 
 const MENTION_KEY = new PluginKey("textEditMention");
 
-/** The built-in kinds' glyphs (`user`, `agent`); a host kind without its own icon takes `Link2`. */
-const BUILT_IN_MENTION_ICON: Record<string, React.ReactElement> = {
-  user: <UserRound />,
-  agent: <Bot />,
-};
-
-/** A kind's menu icon: the host's, else the built-in glyph, else a link glyph — 16px. */
-function mentionKindIcon(config: MentionKindConfig | undefined, kind: string) {
-  const icon = config?.icon ?? kindEntry(BUILT_IN_MENTION_ICON, kind) ?? (
-    <Link2 />
-  );
-  return React.isValidElement<{ className?: string }>(icon)
-    ? React.cloneElement(icon, {
-        className: cn("size-4", icon.props.className),
-      })
-    : icon;
-}
-
-/** The menu's kinds in group order: by `order`, ties in the array's order. */
-function orderedKinds(
-  kinds: readonly MentionKindConfig[],
-): MentionKindConfig[] {
-  return kinds
-    .map((kind, index) => ({ kind, index }))
-    .sort((a, b) => a.kind.order - b.kind.order || a.index - b.index)
-    .map(({ kind }) => kind);
-}
-
 interface MentionMenuState {
   /** What follows the `@`, as typed (a kind filter's word included). */
   query: string;
@@ -3884,110 +3858,9 @@ function mentionAt(
     : row.option;
 }
 
-/**
- * How well a label matches the query, lower first: the whole label (0), its start (1), a word's
- * start (2), anywhere (3), not in the label (4: a match on the description). Case and accents
- * aside; an empty query matches every label alike.
- */
-function mentionMatchRank(label: string, query: string): number {
-  const fold = (text: string) =>
-    text
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-  const q = fold(query);
-  if (!q) return 0;
-  const name = fold(label);
-  if (name === q) return 0;
-  if (name.startsWith(q)) return 1;
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`(?<![\\p{L}\\p{N}])${escaped}`, "u").test(name)) return 2;
-  return name.includes(q) ? 3 : 4;
-}
-
-/**
- * The menu's rows, only of the enabled kinds: first every option's own group (`group`, "Recent")
- * in the order the groups arrive, then the kinds' groups — at most five per group, in the order
- * they arrive. With a query, a kind's group sits by its best match (`mentionMatchRank`: a whole
- * name before a name's start, a word's start, anywhere), ties in `order`; with none, in `order`.
- */
-function groupResults(
-  options: readonly MentionOption[],
-  kinds: readonly MentionKindConfig[],
-  query = "",
-  sections?: readonly MentionSection[],
-  perKind: (kind: MentionKind) => number = () => MENTION_PER_KIND,
-  order: "kinds" | "answer" = "kinds",
-): MentionOption[] {
-  const enabled = new Set(kinds.map((kind) => kind.id));
-  // With sections, a kind whose section is left out is not offered at all (before any cap).
-  const offered = options.filter(
-    (option) =>
-      enabled.has(option.kind) &&
-      (!sections || sections.includes(mentionSection(option.kind))),
-  );
-  if (order === "answer") {
-    // The source's own order: each group (its own `group`, else its kind) where its first
-    // option arrives, its options together, a kind's capped at `perKind`.
-    const runs = new Map<string, MentionOption[]>();
-    for (const option of offered) {
-      const key = option.group
-        ? `group:${option.group}`
-        : `kind:${option.kind}`;
-      const run = runs.get(key) ?? [];
-      if (option.group || run.length < perKind(option.kind)) run.push(option);
-      runs.set(key, run);
-    }
-    return [...runs.values()].flat();
-  }
-  const own = [
-    ...new Set(
-      offered.flatMap((option) => (option.group ? [option.group] : [])),
-    ),
-  ];
-  const groups = orderedKinds(kinds).map((kind) =>
-    offered
-      .filter((option) => !option.group && option.kind === kind.id)
-      .slice(0, perKind(kind.id)),
-  );
-  const best = (group: MentionOption[]) =>
-    Math.min(...group.map((option) => mentionMatchRank(option.label, query)));
-  // A stable sort: groups that match as well keep their `order`.
-  const byMatch = (list: MentionOption[][]) =>
-    list
-      .filter((group) => group.length > 0)
-      .map((group) => ({ group, rank: best(group) }))
-      .sort((a, b) => a.rank - b.rank)
-      .flatMap(({ group }) => group);
-  const ownRows = own.flatMap((group) =>
-    offered.filter((option) => option.group === group).slice(0, 5),
-  );
-  if (!sections) return [...ownRows, ...byMatch(groups)];
-  // Fixed sections: people, agents, then the records — only the records sort by match.
-  const kindOf = (group: MentionOption[]) => group[0]?.kind;
-  return [
-    ...ownRows,
-    ...sections.flatMap((section) => {
-      const inSection = groups.filter(
-        (group) =>
-          group.length > 0 && mentionSection(kindOf(group)!) === section,
-      );
-      return section === "records" ? byMatch(inSection) : inSection.flat();
-    }),
-  ];
-}
-
-/** The `@` menu section a kind belongs to (`TextEditMentions.sections`). */
-function mentionSection(kind: MentionKind): MentionSection {
-  return kind === "user" ? "people" : kind === "agent" ? "agents" : "records";
-}
-
 /** How long a keystroke waits for the next before the mention search asks. */
 const MENTION_DEBOUNCE_MS = 120;
-/** Rows per kind the menu shows; under a kind filter or in a submenu, up to `MENTION_ONLY_ROWS`. */
-const MENTION_PER_KIND = 5;
+/** Rows per kind under a kind filter or in a submenu; `MENTION_PER_KIND` otherwise. */
 const MENTION_ONLY_ROWS = 20;
 
 /** The word a kind filter is typed as: the kind's noun in lower case, or its id. */
@@ -4067,13 +3940,17 @@ function MentionFilterHeader({
 /**
  * The mention menu's rows: under their own group or their kind's `plural`, each with its kind's
  * icon (as its chip shows it) or its own; a submenu's rows under it, with headings only when it
- * holds more than one kind.
+ * holds more than one kind. Without `headings` it is one plain list.
  */
 function mentionOptions(
   state: MentionMenuState,
   kinds: readonly MentionKindConfig[],
   sections?: readonly MentionSection[],
   submenus?: readonly TextEditMentionSubmenu[],
+  {
+    headings = true,
+    large = false,
+  }: { headings?: boolean; large?: boolean } = {},
 ): SuggestionMenuOption[] {
   const byId = new Map(kinds.map((kind) => [kind.id, kind]));
   const results = flatOptions(state.results);
@@ -4087,7 +3964,7 @@ function mentionOptions(
   const drawn = (option: MentionOption): SuggestionMenuOption => {
     const config = byId.get(option.kind);
     const person =
-      sections !== undefined &&
+      (large || sections !== undefined) &&
       (option.kind === "user" || option.kind === "agent");
     return {
       key: `${option.group ? `${option.group}:` : ""}${option.kind}:${option.id}`,
@@ -4100,29 +3977,16 @@ function mentionOptions(
         (names.get(option.label) ?? 0) < 2
           ? "active"
           : "always"),
-      group: option.group ?? config?.plural ?? option.kind,
+      group: headings
+        ? (option.group ?? config?.plural ?? option.kind)
+        : undefined,
       icon: (
-        <span
-          aria-hidden
-          data-slot="text-edit-mention-icon"
-          className={cn(
-            "flex size-5 shrink-0 items-center justify-center overflow-hidden",
-            person && !option.icon ? "rounded-full" : "rounded-tile",
-          )}
-        >
-          {option.icon ??
-            (person ? (
-              <PersonAvatar
-                person={{
-                  name: option.label,
-                  kind: option.kind === "agent" ? "agent" : "person",
-                }}
-                className="size-5"
-              />
-            ) : (
-              mentionKindIcon(config, option.kind)
-            ))}
-        </span>
+        <MentionMark
+          option={option}
+          config={config}
+          face={person}
+          size={large ? 28 : 20}
+        />
       ),
     };
   };
@@ -12945,6 +12809,7 @@ export function TextEditEditor({
   onCreateAnnotation,
   onAnnotationsLayout,
   floatingSafeArea,
+  menuClear,
   annotationCounts = "never",
   annotationLabel = defaultAnnotationLabel,
   annotationCountLabel = defaultAnnotationCountLabel,
@@ -15787,6 +15652,30 @@ export function TextEditEditor({
         const text = stands || !before || /[\s([{]/.test(before) ? "@" : " @";
         ed.chain().focus().insertContent({ type: "text", text }).run();
       },
+      insertMention: (mention: MentionOption) => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return;
+        const { $from, from } = ed.state.selection;
+        const before = $from.parent.textBetween(
+          Math.max(0, $from.parentOffset - 1),
+          $from.parentOffset,
+          undefined,
+          " ",
+        );
+        ed.chain()
+          .focus()
+          .insertContent([
+            ...(!before || /[\s([{]/.test(before)
+              ? []
+              : [{ type: "text", text: " " }]),
+            ...mentionChip(yBinding(ed.state) !== null, mention),
+          ])
+          .run();
+        callbacks.current.mentions?.onPick?.(
+          mention,
+          ed.view.coordsAtPos(from),
+        );
+      },
       pendingUploads: () => uploadsRef.current.size,
       clearHistory: () => {
         const ed = editorRef.current;
@@ -16175,12 +16064,14 @@ export function TextEditEditor({
           }}
           searchPlaceholder="Search people and pages"
           anchor={mentionMenu.rect}
+          clear={menuClear}
           floatingSafeArea={floatingSafeArea}
           options={mentionOptions(
             mentionMenu,
             mentions?.kinds ?? [],
             mentions?.sections,
             mentions?.submenus,
+            { headings: mentions?.headings, large: menuLg },
           )}
           header={(() => {
             const kind = mentions?.kinds.find(
