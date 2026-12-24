@@ -1420,10 +1420,10 @@
   "shell-column-width": {
     "$type": "dimension",
     "$value": {
-      "value": 15,
+      "value": 16.5,
       "unit": "rem"
     },
-    "$description": "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 240px: the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
+    "$description": "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 264px (240px until 2026-12-25): the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
   },
   "shell-column-width-min": {
     "$type": "dimension",

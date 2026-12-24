@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.201.0 sha256-BCXHXIvk9b1E4WsBtIDA//ji7buYmUZKCT3K2OW0OXc=
+// @vegastack media-player-controls@0.201.0 sha256-Z4F+t0JW2DWqwPPzR46DqPqUok5Qhu11QxoNBgHtW70=
 
 "use client";
 
@@ -154,7 +154,6 @@ const MEDIA_OVERLAY_CHROME_CLASS = cn(
   "text-media-foreground [--foreground:var(--media-foreground)] [--muted-foreground:var(--media-foreground)]",
   // Pins keep their own fills (a comment pin is the accent, a reaction pin a light bubble).
   "[&_button:not([data-media-marker])]:hover:bg-media-foreground/10",
-  "[&_button:not([data-media-marker])]:active:bg-media-foreground/15",
   "[&_button:not([data-media-marker])]:aria-expanded:bg-media-foreground/15",
 );
 

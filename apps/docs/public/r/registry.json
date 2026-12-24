@@ -165,7 +165,7 @@
         "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
         "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
         "version": "0.201.0",
-        "integrity": "sha256-Sj8BvZ52p81JcrdiqnrJKMCLQxOiFxD3GZPTY1Pt2+0="
+        "integrity": "sha256-0O1/iPCUwYkiEYFK9DSy/Vw1aVsRFT/zjyoyQdHTy4o="
       }
     },
     {
@@ -254,7 +254,7 @@
         "whenToUse": "Code that must know where the shell puts the column without a DOM — a server render, a test, a docs table — or the shell's sizes and cookie format.",
         "whenNotToUse": "Laying the shell out: Shell does that in CSS before hydration; read the live outcome with useShellLayout.",
         "version": "0.133.0",
-        "integrity": "sha256-8BQn+7GaxLgj0+1uVtspNzVMywiIdvP2Xm7cqXQj2cQ="
+        "integrity": "sha256-Rv5zbRCtVxtWZneX5p37APTcr7tASC2dGy07aUI67+E="
       }
     },
     {
@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.201.0",
-        "integrity": "sha256-ioHxXzhGAKRtDvEISeVY46zXtLUCb0lmCgY7+OTqd3Y="
+        "integrity": "sha256-i78jDuGa+nTUGmOm6YRSnjnU5tycHgBD36QfF14eYhU="
       }
     },
     {
@@ -402,7 +402,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.201.0",
-        "integrity": "sha256-OfLFFMqa0OnCmOERUsYJVNfrMstuuBIUABcChqDlxYo="
+        "integrity": "sha256-gsI7DYNYiUrfYfIr2Z03RrmtW/NVSpfuD31bpKus07c="
       }
     },
     {
@@ -3684,7 +3684,7 @@
         "whenToUse": "Drawing a module anywhere it is named: rail, column, tab bar, drawer, command palette.",
         "whenNotToUse": "A file's kind (file-kind), a record's own mark (FileTile, Logo, PersonAvatar).",
         "version": "0.188.0",
-        "integrity": "sha256-HDzmbw39gkvP89bbhj77QjmfmdH4akIW//3JHMqTbDI="
+        "integrity": "sha256-WzhXPUZ2lr0li7qpxAjHDIOIY4oY8ITtTrn9CHfXajI="
       }
     },
     {
@@ -17641,7 +17641,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV and Markdown to read, Word, PowerPoint and Excel files as they were made (through the host's viewing copy), anything else as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.201.0",
-        "integrity": "sha256-eDG4Icp/yHTWXYVCpx/Xsab0VXVeQB0oPYR0Tyw340M="
+        "integrity": "sha256-5AZ1cb43UUIriwY3m9CINV2nmeoHKgo2jAHoD89WsMM="
       }
     },
     {
@@ -17812,7 +17812,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.201.0",
-        "integrity": "sha256-aAkhMEDvV7Q3FTzTCX5YOXbm/R8gJjOhxjCNqsy7kgA="
+        "integrity": "sha256-YG/82VMRFJyJw4/wvl542Wc15dcscBQ6MRcG6pr9gbQ="
       }
     },
     {
@@ -18151,7 +18151,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.201.0",
-        "integrity": "sha256-BCXHXIvk9b1E4WsBtIDA//ji7buYmUZKCT3K2OW0OXc="
+        "integrity": "sha256-Z4F+t0JW2DWqwPPzR46DqPqUok5Qhu11QxoNBgHtW70="
       }
     },
     {
@@ -19631,7 +19631,7 @@
         "whenToUse": "Once, around your app root (layout.tsx) — every VegaStack component below it gets dark mode, working toast() calls, shared tooltip delays, and direction context.",
         "whenNotToUse": "Anywhere below the root, or a second time — the bundled Toaster is a mount-once portal; pass toaster={false} if you must render your own.",
         "version": "0.201.0",
-        "integrity": "sha256-6ZgTAmetJ2CJdsY8RUNKfs2fmykFQVytxr2qw4W0qAk="
+        "integrity": "sha256-Me3TuY3RSl3GtBbeRjEFP7ChtWMGLl0K3PAP4KecAew="
       }
     },
     {
@@ -21512,7 +21512,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.201.0",
-        "integrity": "sha256-zS1tA/cDGvcOpjr8q+2/FDluXJwEnEYcYbSW0GAgKwU="
+        "integrity": "sha256-6hSdQKPb4dwqOr9Tb6eNFineUA/bH7EfAqZpqHOTB58="
       }
     },
     {
@@ -23135,7 +23135,7 @@
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
         "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.201.0",
-        "integrity": "sha256-bj8RUrXFns7L1CrF0f0HpUF6rDdb+95mOPKY3tCSfDE="
+        "integrity": "sha256-Pq9jkopQ4OgDq7J7mpjEj8I0nq96pv3so6Geo95KFgQ="
       }
     },
     {
@@ -23940,7 +23940,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.201.0",
-        "integrity": "sha256-cFZB3sbDmjTmE7/GC0mh6pTQTKSWtJyYPTksXcx1C9M="
+        "integrity": "sha256-4NQsHBuiRp55+xzMM+2aQWq6RCsUUCA6T+0RCRr8Jno="
       }
     },
     {
@@ -26462,7 +26462,7 @@
         "whenToUse": "A detail page that reviews a record against a long companion pane, such as a meeting with its transcript — copy it once and wire your record.",
         "whenNotToUse": "A plain detail page with one column — compose ShellPage and PageHeader directly.",
         "version": "0.201.0",
-        "integrity": "sha256-C9sLjaJvYg+O0ap2ST5qOiwfFJ914bbnQMjBOdBXo1Y="
+        "integrity": "sha256-xf3rOg0EdW1vlBocWYhowCQ4qaiffgVVsBvjN+MJCqs="
       }
     },
     {

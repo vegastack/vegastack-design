@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.201.0 sha256-zS1tA/cDGvcOpjr8q+2/FDluXJwEnEYcYbSW0GAgKwU=
+// @vegastack text-edit@0.201.0 sha256-6hSdQKPb4dwqOr9Tb6eNFineUA/bH7EfAqZpqHOTB58=
 
 "use client";
 
@@ -7958,7 +7958,7 @@ function MediaPanel({
             setTab(next as "upload" | "link");
           }}
         >
-          <TabsList size="sm">
+          <TabsList size="sm" overflow="visible">
             <TabsTrigger value="upload">Upload</TabsTrigger>
             <TabsTrigger value="link">Link</TabsTrigger>
           </TabsList>

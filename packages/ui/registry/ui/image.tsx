@@ -1,4 +1,4 @@
-// @vegastack image@0.201.0 sha256-aAkhMEDvV7Q3FTzTCX5YOXbm/R8gJjOhxjCNqsy7kgA=
+// @vegastack image@0.201.0 sha256-YG/82VMRFJyJw4/wvl542Wc15dcscBQ6MRcG6pr9gbQ=
 
 "use client";
 
@@ -254,7 +254,7 @@ export function Image({
         />
       ) : null}
 
-      {/* Skeleton placeholder — sweeps under the image until it has decoded (MOT-19).
+      {/* Skeleton placeholder — breathes under the image until it has decoded (MOT-19).
           It spells `Skeleton`'s recipe (`skeleton-breathe`) rather than composing
           `Skeleton` itself, and the reason is the root element: `Image`'s frame is a `<span>`
           so a framed image stays phrasing content and is legal inside a paragraph or a label,

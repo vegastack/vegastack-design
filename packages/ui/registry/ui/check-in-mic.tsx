@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.201.0 sha256-bj8RUrXFns7L1CrF0f0HpUF6rDdb+95mOPKY3tCSfDE=
+// @vegastack check-in-mic@0.201.0 sha256-Pq9jkopQ4OgDq7J7mpjEj8I0nq96pv3so6Geo95KFgQ=
 
 "use client";
 
@@ -192,7 +192,7 @@ export function CheckInMic({
         className={cn(
           "size-16 [&_svg:not([class*='size-'])]:size-6",
           live &&
-            "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:not-data-disabled:bg-destructive/85",
+            "bg-destructive text-destructive-foreground hover:bg-destructive/90",
           // The pulse: two rings at 11% and 23% of the mic (7px and 15px at 64px), in the
           // destructive colour at 16% and 7%, spread by the level. A transition, never a loop
           // (MOT-8); reduced motion zeroes the duration, so the rings jump to the level.

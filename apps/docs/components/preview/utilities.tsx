@@ -78,8 +78,8 @@ export function shimmerLive(): ReactNode {
   );
 }
 
-/** MOT-19: every skeleton on a page sweeps together, one barely-there band. */
-export function skeletonSweep(): ReactNode {
+/** MOT-19: every skeleton on a page breathes together. */
+export function skeletonBreathe(): ReactNode {
   return (
     <Wrapper className="items-start justify-start bg-background">
       <div aria-busy="true" className="flex w-full max-w-180 flex-col gap-6">

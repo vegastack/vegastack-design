@@ -51,7 +51,7 @@ collapsible section header, a section toggle) is expanded as its resting state a
 fill, so it carries `data-disclosure`: `state-layer` keeps its hover and press on it while open.
 
 A rest fill never carries state, and an inner tile never swaps its fill when its row is hovered.
-Solid fills keep stepping their own colour (`hover:bg-primary-hover active:bg-primary-pressed`,
+Solid fills step their own colour on hover and keep it through a press (`hover:bg-primary-hover`,
 `bg-destructive/10 hover:bg-destructive/20`), and a solid primary fill's keyboard focus is its own
 step too (`focus-visible:bg-primary-focus`, 3:1 from the fill), because the focus tint cannot show
 on it.
@@ -138,8 +138,8 @@ fill as ink on its own tint — `bg-destructive/10 text-destructive`, which is w
 measures **3.99:1** in light, under the AA floor. `-text` reads 6.97:1 on the same composite. The
 token contrast gate checks every family on every surface and every tint alpha, fail-closed.
 
-Every state a family needs is an alpha of the fill: `hover:bg-destructive/20`,
-`active:bg-destructive/30`. Both halves are **theme-aware** — the dark values are lifted so the same
+The hover a family needs is an alpha of the fill, `hover:bg-destructive/20`, kept through a press.
+Both halves are **theme-aware** — the dark values are lifted so the same
 role stays legible on a dark page. The action colour has its own shades,
 `primary-hover` and `primary-pressed`, because an [accent](/docs/foundations/accent) fades under an
 alpha.

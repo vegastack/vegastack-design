@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.201.0 sha256-cFZB3sbDmjTmE7/GC0mh6pTQTKSWtJyYPTksXcx1C9M=
+// @vegastack share-dialog@0.201.0 sha256-4NQsHBuiRp55+xzMM+2aQWq6RCsUUCA6T+0RCRr8Jno=
 
 "use client";
 
@@ -1452,6 +1452,8 @@ export function ShareDialog({
             // its own, so the list takes the 16px inset its header and body carry.
             <TabsList
               size="sm"
+              // Two tabs never scroll, so a finger keeps its 44px and the focus fill is never cut.
+              overflow="visible"
               className="-mt-1 in-data-[slot=drawer-popup]:mx-4"
             >
               <TabsTrigger value="share">{labels.shareTab}</TabsTrigger>

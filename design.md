@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102461
-      sha256: "f258b87e1af9cec8b35e1c6ecd0118f3b25145c060a436c07b70557f74869584"
+      bytes: 102488
+      sha256: "e9cfa73b3c41e9fe48646bd42fff76b342468bda858afd0b2e82c1bc1e6ad1e1"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44885
@@ -1177,8 +1177,8 @@ themes:
       description: "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the module column inside the card: one notch from the page toward the canvas (light 0.985, the value of `sidebar`; dark oklch(0.165 0 0), about #0E0E0E). The shell sets `--sidebar` to it inside the column. Read it as `bg-shell-column`."
     shell-column-width:
       type: "dimension"
-      value: "15rem"
-      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 240px: the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
+      value: "16.5rem"
+      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 264px (240px until 2026-12-25): the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
     shell-column-width-max:
       type: "dimension"
       value: "22.5rem"
@@ -2596,8 +2596,8 @@ themes:
       value: "oklch(0.165 0 0)"
     shell-column-width:
       type: "dimension"
-      value: "15rem"
-      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 240px: the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
+      value: "16.5rem"
+      description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 264px (240px until 2026-12-25): the module column's default width (L1); resizable between `--shell-column-width-min` and `--shell-column-width-max`, folds to 0."
     shell-column-width-max:
       type: "dimension"
       value: "22.5rem"
@@ -3416,7 +3416,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   index, never `Math.random()`, so server and client markup agree (LAY-16). Menu rows take `min-w-0`, so a
   row in a grid or narrow column truncates its label (LAY-18) — a deliberate deviation MK approved
   (31-10-2026) so an app needs no class on these shadcn-copied parts; a shadcn refresh keeps it
-  (the sidebar's icon-rail row and scroll cues went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 240px module
+  (the sidebar's icon-rail row and scroll cues went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 264px module
   column that opens on a 48px title row level with the page's 48px top bar, the page, and a 56px phone
   bar — take their sizes from the `--shell-*` tokens (LAY-22). The frame has no right panel (layout v2,
   D11): a record opens in `Peek` over the page area, or on its page, where `RecordLayout`'s side panel
@@ -3607,7 +3607,7 @@ sidebar and muted, in both themes:
 | state                                                                  | token (light / dark)                                                                                                                                                                                                                   | how a part gets it                                                                           |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                   | `state-layer` (a background image over any rest fill)                                        |
-| pressed                                                                | `--state-hover`, unchanged: a press adds nothing (INT-4, 2026-12-25); `--state-pressed` is the phone's                                                                                                                                                              | `state-layer`, on `:active`                                                                  |
+| pressed                                                                | `--state-hover`, unchanged: a press adds nothing (INT-4, 2026-12-25); `--state-pressed` is the phone's                                                                                                                                 | `state-layer`, on `:active`                                                                  |
 | selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                           | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
 | highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                        | `data-highlighted:bg-state-hover`                                                            |
 | keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                  | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |

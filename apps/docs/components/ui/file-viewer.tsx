@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.201.0 sha256-eDG4Icp/yHTWXYVCpx/Xsab0VXVeQB0oPYR0Tyw340M=
+// @vegastack file-viewer@0.201.0 sha256-5AZ1cb43UUIriwY3m9CINV2nmeoHKgo2jAHoD89WsMM=
 
 "use client";
 
@@ -2534,7 +2534,11 @@ export function FileViewer({
         data-slot="file-viewer-rail-tablist"
         className={cn("shrink-0 px-2 pt-2", phone && "pe-12")}
       >
-        <TabsList size="sm" aria-label={labels.rail}>
+        <TabsList
+          size="sm"
+          className="group-not-data-vertical/tabs:pointer-coarse:h-9"
+          aria-label={labels.rail}
+        >
           {railTabs.map((key) => (
             <TabsTrigger key={key} value={key}>
               {labels[key]}

@@ -1,4 +1,4 @@
-// @vegastack shell@0.201.0 sha256-ioHxXzhGAKRtDvEISeVY46zXtLUCb0lmCgY7+OTqd3Y=
+// @vegastack shell@0.201.0 sha256-i78jDuGa+nTUGmOm6YRSnjnU5tycHgBD36QfF14eYhU=
 
 "use client";
 
@@ -121,7 +121,7 @@ function cssPx(value: string, fallback: number): number {
   return fallback;
 }
 
-function writeCookie(name: string, open: boolean, width: number) {
+function writeCookie(name: string, open: boolean, width?: number) {
   document.cookie = shellCookie(name, open, width);
 }
 
@@ -280,15 +280,17 @@ export function ShellController() {
         document.dispatchEvent(new CustomEvent(LAYOUT_EVENT, { detail: root }));
     };
 
-    const columnWidth = () =>
-      cssPx(
-        getComputedStyle(root).getPropertyValue("--shell-column-current-width"),
-        SHELL_SIZES.column,
-      );
+    // Only a width the person chose is kept, so folding the column never pins the default's.
+    const chosenWidth = () => {
+      const chosen =
+        root.style.getPropertyValue("--shell-column-current-width") ||
+        getComputedStyle(root).getPropertyValue("--shell-column-saved");
+      return chosen ? cssPx(chosen, SHELL_SIZES.column) : undefined;
+    };
 
     const setPref = (open: boolean) => {
       html.setAttribute("data-shell-col", open ? "open" : "closed");
-      writeCookie(SHELL_COOKIES.column, open, columnWidth());
+      writeCookie(SHELL_COOKIES.column, open, chosenWidth());
       sync();
     };
 
@@ -565,7 +567,7 @@ export function ShellController() {
 /**
  * The column's resize edge: drag it, or focus it and use ←/→ (Home/End for the ends);
  * double-click resets it. It keeps the page at its minimum width, and the width lives in the
- * `vs_shell_col` cookie, per device.
+ * `vs_shell_column` cookie, per device.
  *
  * @example
  * <ShellColumnResize /> // rendered by Shell inside the column
@@ -585,11 +587,23 @@ export function ShellColumnResize() {
     root.style.setProperty("--shell-column-current-width", `${width}px`);
     if (persist) {
       setValue({ now: width, max: limits().max });
-      const open =
-        (document.documentElement.getAttribute("data-shell-col") ??
-          root.dataset.col) === "open";
-      writeCookie(SHELL_COOKIES.column, open, width);
+      writeCookie(SHELL_COOKIES.column, keptOpen(root), width);
     }
+  };
+
+  const keptOpen = (root: HTMLElement) =>
+    (document.documentElement.getAttribute("data-shell-col") ??
+      root.dataset.col) === "open";
+
+  /** Back to the default width, and no width kept. */
+  const reset = () => {
+    const root = ref.current?.closest<HTMLElement>('[data-slot="shell"]');
+    if (!root) return;
+    root.style.removeProperty("--shell-column-current-width");
+    root.style.removeProperty("--shell-column-saved");
+    document.documentElement.style.removeProperty("--shell-column-saved");
+    setValue(limits());
+    writeCookie(SHELL_COOKIES.column, keptOpen(root));
   };
 
   const limits = () => {
@@ -681,9 +695,7 @@ export function ShellColumnResize() {
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       onFocus={() => setValue(limits())}
-      onDoubleClick={() =>
-        apply(Math.min(limits().max, SHELL_SIZES.column), true)
-      }
+      onDoubleClick={reset}
       className="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:start-1/2 after:w-px after:bg-transparent after:transition-colors after:duration-instant hover:after:bg-border focus-visible:after:bg-ring @max-[40rem]/shell:hidden"
     />
   );

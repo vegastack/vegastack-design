@@ -1,4 +1,4 @@
-// @vegastack module-icons@0.188.0 sha256-HDzmbw39gkvP89bbhj77QjmfmdH4akIW//3JHMqTbDI=
+// @vegastack module-icons@0.188.0 sha256-WzhXPUZ2lr0li7qpxAjHDIOIY4oY8ITtTrn9CHfXajI=
 
 import {
   Bot,
@@ -11,7 +11,7 @@ import {
   Inbox,
   Library,
   ListChecks,
-  Settings2,
+  Settings,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -57,7 +57,7 @@ export const MODULE_ICONS: Readonly<Record<ModuleKey, LucideIcon>> = {
   agents: Bot,
   products: Boxes,
   sales: Handshake,
-  settings: Settings2,
+  settings: Settings,
   trash: Trash2,
 };
 

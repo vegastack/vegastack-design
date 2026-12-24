@@ -1,4 +1,4 @@
-// @vegastack rail@0.201.0 sha256-OfLFFMqa0OnCmOERUsYJVNfrMstuuBIUABcChqDlxYo=
+// @vegastack rail@0.201.0 sha256-gsI7DYNYiUrfYfIr2Z03RrmtW/NVSpfuD31bpKus07c=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -83,7 +83,7 @@ export interface RailProps extends React.ComponentProps<"nav"> {
  * @example
  * <Rail>
  *   <RailItem icon={<Home />} label="Home" href="/" active />
- *   <RailBottom><RailItem icon={<Settings2 />} label="Settings" href="/settings" /></RailBottom>
+ *   <RailBottom><RailItem icon={<Settings />} label="Settings" href="/settings" /></RailBottom>
  * </Rail>
  */
 export function Rail({ label = "Modules", className, ...props }: RailProps) {
@@ -249,7 +249,7 @@ export function RailTop({
     <div
       data-slot="rail-top"
       className={cn(
-        "flex flex-none flex-col items-center gap-2 pt-0.5 pb-1.5",
+        "flex flex-none flex-col items-center gap-3 pt-0.5 pb-1.5",
         className,
       )}
       {...props}
@@ -293,7 +293,7 @@ export interface RailTileProps extends Omit<
  * @example
  * <RailTile label="Workspace: Acme — switch workspace"><img src={logo} alt="" /></RailTile>
  * <RailBottom>
- *   <RailItem icon={<Settings2 />} label="Settings" href="/settings" />
+ *   <RailItem icon={<Settings />} label="Settings" href="/settings" />
  *   <RailTile shape="avatar" label="Ada Lovelace, account"><Avatar … /></RailTile>
  * </RailBottom>
  */
@@ -333,7 +333,7 @@ export function RailTile({
  * `RailBottom` — the rail's foot group, pinned to the bottom: Settings.
  *
  * @example
- * <RailBottom><RailItem icon={<Settings2 />} label="Settings" href="/settings" /></RailBottom>
+ * <RailBottom><RailItem icon={<Settings />} label="Settings" href="/settings" /></RailBottom>
  */
 export function RailBottom({
   className,
