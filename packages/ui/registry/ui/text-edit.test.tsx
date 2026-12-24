@@ -7021,6 +7021,62 @@ test("typing, Enter, Backspace and a paste on the read view while the editor loa
   await vi.waitFor(() => expect(onImageUpload).toHaveBeenCalledTimes(1));
 });
 
+test.each([
+  [
+    "a line break",
+    "Ship it",
+    ["ab", "insertLineBreak", "c "],
+    "ab\\\nc Ship it",
+  ],
+  [
+    "a code block opened and closed",
+    "",
+    [
+      "a",
+      "insertLineBreak",
+      "```",
+      "insertParagraph",
+      "b",
+      "insertLineBreak",
+    ].concat(["```", "insertParagraph", "c"]),
+    "a\n\n```\nb\n```\n\nc",
+  ],
+])(
+  "submitOnEnter: keys on the read view while the editor loads do there what they do in the editor, and submit nothing: %s",
+  async (_name, defaultValue, inputs, markdown) => {
+    const onSubmit = vi.fn();
+    const onValueChange = vi.fn();
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Message"
+        defaultValue={defaultValue}
+        citation={cite}
+        submitOnEnter
+        onSubmit={onSubmit}
+        onValueChange={onValueChange}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    for (const input of inputs)
+      view.dispatchEvent(
+        new InputEvent("beforeinput", {
+          ...(input.startsWith("insert")
+            ? { inputType: input }
+            : { inputType: "insertText", data: input }),
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    view.focus();
+    await vi.waitFor(() => expect(lastValue(onValueChange)).toBe(markdown));
+    expect(onSubmit).not.toHaveBeenCalled();
+  },
+);
+
 test("a read-only document opens Find from the handle — without Replace", async () => {
   const handle = React.createRef<TextEditHandle>();
   const screen = await render(
