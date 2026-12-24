@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.196.0 sha256-BMIXDpqgKkOj8rwbYFnMJ8KI2HHK9fKmKryGb48rlqM=
+// @vegastack brand-logo@0.196.0 sha256-ai0CtUA2GsWEMAu7WPJBXJH0TiPSxRpn34Od8R1IWIk=
 
 "use client";
 
@@ -35,6 +35,8 @@ export interface BrandFaviconProps extends Omit<
    * @default false
    */
   known?: boolean;
+  /** The soft tile under it; off beside text, where every logo stands alone. @default true */
+  plate?: boolean;
   /** Classes on the image: its size inside the tile. @default undefined */
   imageClassName?: string;
 }
@@ -52,6 +54,7 @@ export function BrandFavicon({
   darkSrc,
   fallback,
   known = false,
+  plate = true,
   imageClassName,
   className,
   ...props
@@ -67,8 +70,11 @@ export function BrandFavicon({
       data-mark="site-icon"
       {...props}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-tile",
-        status === "loaded" && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
+        "inline-flex shrink-0 items-center justify-center",
+        plate && "overflow-hidden rounded-tile",
+        plate &&
+          status === "loaded" &&
+          (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
         className,
       )}
     >
