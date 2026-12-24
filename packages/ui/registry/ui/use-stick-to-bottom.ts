@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.188.0 sha256-6ESBzVVF+/bxugYCtX+a7lRoPrvg6WEGK2uHGznX5SQ=
+// @vegastack use-stick-to-bottom@0.188.0 sha256-YO2QuOS4IMZxrIKF/yluDEiJaevfZ1gDl/4Op82GwdY=
 
 "use client";
 
@@ -352,7 +352,14 @@ export function useStickToBottom<
     window.addEventListener("resize", onWindow);
     window.visualViewport?.addEventListener("resize", onWindow);
     observer?.observe(viewport);
-    if (content) observer?.observe(content);
+    // What holds the messages too, padding and all: a composer that opens over the page takes its
+    // room there, and the messages keep their size.
+    for (
+      let box: HTMLElement | null = content;
+      box && box !== viewport;
+      box = box.parentElement
+    )
+      observer?.observe(box, { box: "border-box" });
     events.addEventListener("scroll", onScroll, { passive: true });
     events.addEventListener("wheel", onWheel as EventListener, {
       passive: true,

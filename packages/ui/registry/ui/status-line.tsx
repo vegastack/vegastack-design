@@ -1,4 +1,4 @@
-// @vegastack status-line@0.196.0 sha256-8hSXz2gjjSx3cCMmuO0jGj6b9o83ZMZWCwMKYjHrTrU=
+// @vegastack status-line@0.196.0 sha256-N91c7UU38Y3cxjKwHvG7nabfrtzl1Lu4xy6YkRbj0v4=
 
 import * as React from "react";
 import { CircleAlert, Info } from "lucide-react";
@@ -77,13 +77,16 @@ export function StatusLine({
       )}
       {...props}
     >
-      <span
-        aria-hidden
-        className="inline-flex shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5"
-      >
-        {glyph}
+      {/* One piece, so on a narrow screen the text wraps beside its icon, never under it. */}
+      <span className="flex max-w-full min-w-0 gap-2">
+        <span
+          aria-hidden
+          className="inline-flex h-lh shrink-0 items-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5"
+        >
+          {glyph}
+        </span>
+        <span className="min-w-0">{children}</span>
       </span>
-      <span className="min-w-0">{children}</span>
       {action ? (
         <span
           data-slot="status-line-action"
