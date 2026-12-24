@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.196.0 sha256-ufFStIWHc8BSXxZZjhHX1pStbFDzxJeuzkOzOQk0bH8=
+// @vegastack agent-card@0.196.0 sha256-xDIT2KIKQlzt5u2//wS8f9Myx+Ry7f5sV7XdJ6c3ngQ=
 
 "use client";
 
@@ -21,7 +21,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
  * (Does), the week in a sentence (Did) and the one thing it needs from you (Needs). Status shows
  * once: "Needs you · reason" in amber, or "Paused · by Dev"; a week that ended badly reads
  * "Failed · reason" in its line's place; a working agent has the
- * bolt after its name (beside its face on the band), never on the face.
+ * bolt after its name, never on the face.
  *
  *   card      a face on a band of the agent's hue with the card pattern (decision 28), the name,
  *             the role in up to two lines, the week line, and the needs or paused line on a
@@ -58,7 +58,7 @@ export interface AgentCardAgent {
    * box. @default undefined
    */
   logo?: React.ReactNode;
-  /** It is working now: the bolt stands after its name, or beside its face on the banner. @default false */
+  /** It is working now: the bolt stands after its name. @default false */
   working?: boolean;
   /** The band's hue. @default the face palette's hue */
   tone?: AgentCardTone;
@@ -364,18 +364,16 @@ function AgentCardBody({
           className="h-18 shrink-0 rounded-none mask-none"
         />
         <div className="relative flex flex-1 flex-col px-4 pb-4">
-          <span className="-mt-6 mb-2 flex w-fit items-end gap-1.5">
-            <span className="block drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
-              {face}
-            </span>
-            {working}
+          <span className="-mt-6 mb-2 block w-fit drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
+            {face}
           </span>
           <span
             data-slot="agent-card-name"
             title={agent.name}
-            className="min-w-0 truncate text-chat font-semibold"
+            className="flex min-w-0 items-center gap-1.5 text-chat font-semibold"
           >
-            {name}
+            <span className="min-w-0 truncate">{name}</span>
+            {working}
           </span>
           <p
             data-slot="agent-card-role"

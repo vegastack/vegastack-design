@@ -21718,7 +21718,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.196.0",
-        "integrity": "sha256-ufFStIWHc8BSXxZZjhHX1pStbFDzxJeuzkOzOQk0bH8="
+        "integrity": "sha256-xDIT2KIKQlzt5u2//wS8f9Myx+Ry7f5sV7XdJ6c3ngQ="
       }
     },
     {
