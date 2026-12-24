@@ -1,4 +1,4 @@
-// @vegastack helpers@0.201.0 sha256-0xFdvnUlYKHfMwtSYiNf1txliMqBeHMAuBMaTZuFj94=
+// @vegastack helpers@0.201.0 sha256-SrIAV1iI/rbmARatScIr5/pr13DnqRjtYSO/UTSkelg=
 
 "use client";
 
@@ -216,7 +216,6 @@ function HelperRow({
         <Collapsible open={open}>
           <Button
             variant="ghost"
-            press="none"
             aria-expanded={open}
             data-disclosure=""
             data-slot="helper-open"

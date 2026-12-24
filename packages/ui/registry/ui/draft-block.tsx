@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.201.0 sha256-+1FdjCeCvMVBsWeFjUzSSk5vckvI71IYRgZA5muucAg=
+// @vegastack draft-block@0.201.0 sha256-nWdE+kNoB9WRdTw5tcDHQ6DBAkO808+kfyaZNmWWAjo=
 
 "use client";
 
@@ -2821,7 +2821,6 @@ function SeveralEmails({
                 <Button
                   ref={takesFocus(email.id)}
                   variant="ghost"
-                  press="none"
                   data-disclosure=""
                   aria-expanded={opened}
                   aria-controls={opened ? bodyId : undefined}
@@ -3018,7 +3017,6 @@ function EventFields({
           ) : mayEdit ? (
             <Button
               variant="ghost"
-              press="none"
               data-action="edit-field"
               className={pressable}
               onClick={() => {

@@ -1,4 +1,4 @@
-// @vegastack media-card@0.201.0 sha256-9HgS4TR3KdIaSQj91m0m/FHb1nt/FmhF94rIi8gJWv4=
+// @vegastack media-card@0.201.0 sha256-uloI68Dvc670vTkRgx47vKKDZED9wR4rBaS0ilQUg5A=
 
 "use client";
 
@@ -339,7 +339,7 @@ function ThumbnailCard({
             className={cn(
               RECORD_TITLE_CLASS,
               // `static`, and no press scale: the target is the card, so its `after` box must resolve to it.
-              "static h-6 max-w-full min-w-6 justify-start rounded-none bg-transparent bg-none p-0 text-inherit after:absolute after:inset-0 after:content-[''] hover:bg-transparent hover:bg-none active:not-aria-[haspopup]:not-data-disabled:scale-100 pointer-coarse:after:inset-0",
+              "static h-6 max-w-full min-w-6 justify-start rounded-none bg-transparent bg-none p-0 text-inherit after:absolute after:inset-0 after:content-[''] hover:bg-transparent hover:bg-none pointer-coarse:after:inset-0",
             )}
           >
             <span className="min-w-0 truncate">{title}</span>

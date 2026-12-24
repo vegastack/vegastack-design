@@ -111,9 +111,8 @@ put `aria-busy` on the region that owns them.
   skip it rather than announcing a wall of empty boxes.
 - Announce the loading state once, on the region that owns it — `aria-busy="true"` on the container,
   or a live region for a longer wait — rather than on each placeholder.
-- The sweep is `skeleton-sweep` (MOT-19): one barely-there band that crosses the window, so
-  skeletons that load together sweep together. Under reduced motion or forced colours it is dropped and the
-  block is still; the placeholder stays visible.
+- The motion is `skeleton-breathe` (MOT-19): one slow fade down and up, every block on the page in
+  step, a late one too. Under reduced motion or forced colours it is dropped and the block is still; the placeholder stays visible.
 - The fill is `skeleton`, translucent ink, so a placeholder stays one visible step off a page,
   a card or a dialog alike. It is a surface rather than text, so it carries no contrast obligation
   of its own.
@@ -135,8 +134,8 @@ Upstream's file plus `packages/ui/upstream/patches/skeleton.patch`. Every hunk:
 - **The element** — a `<span>` drawn as a block, where upstream's is a `<div>`: a placeholder often
   stands in for words inside a `<p>`, and the browser moves a `<div>` out of a paragraph, which fails
   hydration.
-- **MOT-19** — upstream's `animate-pulse` becomes `skeleton-sweep`, a low-contrast band moved
-  by `transform` only (still under reduced motion).
+- **MOT-19** — upstream's `animate-pulse` becomes `skeleton-breathe`: slower, and in step
+  across the page (still under reduced motion).
 - **COL-24** — the fill is `skeleton`, not upstream's `bg-muted`: opaque `muted` melts into the
   `surface` a card is, while the translucent tile stays one step off any ground.
 - **BRD-12** — the default corner is `rounded-inline`: a skeleton copies the radius of what it stands in for, so pass the

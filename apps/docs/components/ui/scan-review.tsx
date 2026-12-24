@@ -1,4 +1,4 @@
-// @vegastack scan-review@0.201.0 sha256-V+Xv7gYQ5KUk1qSzRTJ/M+Vau1w0SZua/erBBAfnarg=
+// @vegastack scan-review@0.201.0 sha256-7a/mPg0hkmnvTSr3yP8tKZljA5PUpsni5GUi6eZoVv8=
 
 "use client";
 
@@ -247,10 +247,9 @@ export function ScanReview({
           className="max-h-full max-w-65 rounded-item object-contain shadow-lift"
         />
         {reading ? (
-          <span
-            aria-hidden
-            className="absolute inset-0 skeleton-sweep opacity-40"
-          />
+          <span aria-hidden className="absolute inset-0 opacity-40">
+            <span className="block size-full skeleton-breathe" />
+          </span>
         ) : null}
       </div>
 

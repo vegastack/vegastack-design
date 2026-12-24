@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.201.0 sha256-m4QAlruiSm4BOHvKiqls9ztW7VBfj/H7LB3jxRJDz6Y=
+// @vegastack date-picker@0.201.0 sha256-YAPgalkDOUGgazhbShawz5t4YtUNMiLe/91XSrLQcz8=
 
 "use client";
 
@@ -809,10 +809,8 @@ export function DatePicker({
           aria-label={clearLabel}
           disabled={disabled}
           data-slot="date-picker-clear"
-          // Centred with auto margins, not `-translate-y-1/2`: Button's press nudge sets `translate-y`
-          // and would replace the centring transform, dropping the × by half its height.
           className={cn(
-            "absolute inset-y-0 my-auto rounded-segment active:not-aria-[haspopup]:translate-y-0",
+            "absolute inset-y-0 my-auto rounded-segment",
             chip ? "end-1 size-5" : "end-1.5",
           )}
           onClick={() => {
@@ -1321,7 +1319,7 @@ export function DateTimePicker({
           aria-label={clearLabel}
           disabled={disabled}
           data-slot="date-time-picker-clear"
-          className="absolute inset-y-0 end-1.5 my-auto rounded-segment active:not-aria-[haspopup]:translate-y-0"
+          className="absolute inset-y-0 end-1.5 my-auto rounded-segment"
           onClick={() => {
             trigger?.focus();
             onValueChange?.(undefined);

@@ -84,7 +84,8 @@ All three are flat named exports — there is no dotted namespace.
 ### Content that is not a row
 
 `SettingsCard` has one look (DS-2.31): a tonal card on the surface, with no edge, and `variant` is
-ignored until R2. Its rows part by inset dividers. Content that is not a
+ignored until R2. Its rows part by inset dividers, which never move or fade: a row that opens something fills from edge to
+edge between its two lines. Content that is not a
 row — a paragraph, a list, a preview — goes in `SettingsCardContent`, padded as a row is so it
 lines up with the rows around it.
 

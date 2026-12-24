@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.201.0 sha256-3ILElUex//O0g9I4HdD+Og4siwefpnn1n5BOy74yUiQ=
+// @vegastack members-stack@0.201.0 sha256-Ed/FUjCGAbpnQKoEWkR6aWg4MUiOuteftiiqIy9gs78=
 
 "use client";
 
@@ -622,10 +622,7 @@ function MembersStackTrigger({
             {...props}
             // After the injected props: the trigger's own slot is the stack's public marker.
             data-slot="members-stack"
-            className={cn(
-              "h-7 max-w-full shrink-0 gap-2 px-1 active:not-aria-[haspopup]:translate-y-0",
-              className,
-            )}
+            className={cn("h-7 max-w-full shrink-0 gap-2 px-1", className)}
             // A stack in a list row opens its popover without opening the row.
             onClick={(event) => {
               event.stopPropagation();

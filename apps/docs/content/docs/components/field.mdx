@@ -366,6 +366,6 @@ Upstream's file plus `packages/ui/upstream/patches/field.patch`. Every hunk:
 - **LAY-34** — `Field` takes `width` (`sm`, `md`, `full`), so no form states its own `max-w-*`.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **COL-24**, **INT-4** — hover and press come from the shared `state-layer` utility, a translucent
-  foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
+  foreground layer (`--state-hover`, kept through a press) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.

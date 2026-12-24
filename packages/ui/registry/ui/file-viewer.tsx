@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.201.0 sha256-LgKPRcYvdUmuS03xZGKg+6b0aAxbHBrv0Iz9iC63rR8=
+// @vegastack file-viewer@0.201.0 sha256-eDG4Icp/yHTWXYVCpx/Xsab0VXVeQB0oPYR0Tyw340M=
 
 "use client";
 
@@ -2529,13 +2529,12 @@ export function FileViewer({
       data-slot="file-viewer-rail-tabs"
       className="min-h-0 flex-1 gap-0"
     >
-      {/* The spacing sits on a wrapper: the list keeps its own height, so each tab stays a full
-          32px target (a sheet leaves room for its own × at the end). */}
+      {/* The spacing sits on a wrapper: a sheet leaves room for its own × at the end. */}
       <div
         data-slot="file-viewer-rail-tablist"
         className={cn("shrink-0 px-2 pt-2", phone && "pe-12")}
       >
-        <TabsList variant="line" aria-label={labels.rail}>
+        <TabsList size="sm" aria-label={labels.rail}>
           {railTabs.map((key) => (
             <TabsTrigger key={key} value={key}>
               {labels[key]}

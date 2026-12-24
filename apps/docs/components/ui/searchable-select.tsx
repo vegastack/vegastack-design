@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.201.0 sha256-eolcbAp2Nabue7WPSpUT4DOvqidZ01os3LqgEmo5Lek=
+// @vegastack searchable-select@0.201.0 sha256-aTsVH31wX4mx++L5D0L9y9K0sQ1egI93IdhFsdpzRBk=
 
 "use client";
 
@@ -1270,9 +1270,7 @@ export function SearchableSelect<
           aria-label={clearLabel}
           disabled={disabled}
           data-slot={`${slot}-clear`}
-          // Centred with auto margins, not `-translate-y-1/2`: Button's press nudge sets `translate-y`
-          // and would replace the centring transform, dropping the × by half its height.
-          className="absolute inset-y-0 end-1.5 my-auto rounded-segment active:not-aria-[haspopup]:translate-y-0"
+          className="absolute inset-y-0 end-1.5 my-auto rounded-segment"
           onClick={() => {
             // DS-22: this control unmounts the moment the value clears, which would drop focus
             // to <body>; hand it to the trigger first. No announcement — the change is visible.

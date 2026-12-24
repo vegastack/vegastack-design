@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.201.0 sha256-ePoliQ1A7Xc1ZyiKNQH/1uDWryfXuIF7mvfzfWQlFHQ=
+// @vegastack review-split-01@0.201.0 sha256-C9sLjaJvYg+O0ap2ST5qOiwfFJ914bbnQMjBOdBXo1Y=
 
 "use client";
 
@@ -140,7 +140,7 @@ export function ReviewSplit({
         className="grid min-w-0 gap-6 @4xl/review:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] @4xl/review:items-start"
       >
         {narrow ? (
-          <TabsList variant="line" aria-label="Meeting">
+          <TabsList size="sm" aria-label="Meeting">
             <TabsTrigger value="summary">Summary</TabsTrigger>
             <TabsTrigger value="actions">
               Action items{" "}

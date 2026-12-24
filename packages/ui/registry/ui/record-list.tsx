@@ -1,4 +1,4 @@
-// @vegastack record-list@0.201.0 sha256-hZZy5ECJpEhZDlp022KcBpQcfdtVnG7SMGTtPF+GoCI=
+// @vegastack record-list@0.201.0 sha256-qFndNWo+ZTrzIlFscM27yb6jwtxK6p4jeyRNMv1VwsE=
 
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
@@ -189,7 +189,7 @@ export function RecordListItem({
                   data-slot="record-list-link"
                   className={cn(
                     buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                    "-my-1 shrink-0 text-muted-foreground opacity-0 group-focus-within/record-list-item:opacity-100 group-hover/record-list-item:opacity-100 hover:text-foreground focus-visible:opacity-100 active:not-aria-[haspopup]:translate-y-0 pointer-coarse:opacity-100",
+                    "-my-1 shrink-0 text-muted-foreground opacity-0 group-focus-within/record-list-item:opacity-100 group-hover/record-list-item:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100",
                   )}
                 >
                   <ExternalLink aria-hidden="true" />

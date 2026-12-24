@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.201.0 sha256-3wqGXcV5zpbfX4MLgjeiqROnZCKGp/KsA98W41+0PjA=
+// @vegastack field-cell@0.201.0 sha256-UZNJHcjUqQuPYPT4uFjoSiPNvt8FuBKR9cfbMawLFzs=
 
 "use client";
 
@@ -2098,8 +2098,8 @@ function ChoiceCellEditor({
       <Button
         variant="ghost"
         data-slot="field-cell-choice-trigger"
-        // No wash, no press nudge: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-9 w-full min-w-0 shrink justify-start gap-1 px-2.5 py-1.5 text-start font-normal hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-transparent"
+        // No wash: the cell is what is being edited, not a button on it.
+        className="h-auto min-h-9 w-full min-w-0 shrink justify-start gap-1 px-2.5 py-1.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
         {chosen.slice(0, CHOICES_SHOWN).map((option) => (
           <FieldChoiceBadge key={option.id} hue={option.hue}>

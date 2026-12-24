@@ -1,4 +1,4 @@
-// @vegastack stat@0.201.0 sha256-YnTF96I1kaqToJ+nMBsz6c5IYAtroCTXKhoIVeBpGag=
+// @vegastack stat@0.201.0 sha256-JcJvhGeOfkWKPNO6ddOB4t+pLOZbLRuG7sGKic8HmZY=
 
 "use client";
 
@@ -398,7 +398,7 @@ export function StatGroup({
               // `rounded-item` shape on `::before`, so it never reads as a square block.
               className: cn(
                 cellClass,
-                "relative isolate before:pointer-events-none before:absolute before:inset-1 before:-z-10 before:rounded-item before:transition-colors before:content-[''] focus-visible:bg-none hover:before:layer-hover active:before:bg-(--state-pressed) focus-visible:before:layer-focus",
+                "relative isolate before:pointer-events-none before:absolute before:inset-1 before:-z-10 before:rounded-item before:transition-colors before:content-[''] focus-visible:bg-none hover:before:layer-hover active:before:layer-hover focus-visible:before:layer-focus",
                 template.props.className,
               ),
             } as object,

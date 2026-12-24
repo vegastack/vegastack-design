@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.201.0 sha256-y0DGMuQq9yn/tE6j8Hs2+mwToSXXZUOxaCLg5sB/SZw=
+// @vegastack editable-cell@0.201.0 sha256-bE0tkfLPaY+vCMi3++/Dj5YfRLu7zNoD+DI3mupoJq8=
 
 "use client";
 
@@ -119,7 +119,7 @@ export function InlineEditTrigger({
       size="xs"
       type={type}
       className={cn(
-        "min-w-0 justify-start gap-1.5 px-1.5 font-normal text-inherit active:not-aria-[haspopup]:translate-y-0 [&>span]:min-w-0 [&>span]:truncate",
+        "min-w-0 justify-start gap-1.5 px-1.5 font-normal text-inherit [&>span]:min-w-0 [&>span]:truncate",
         INLINE_EDIT_TINT,
         layout === "cell"
           ? // Block-level, so a table cell's `vertical-align: middle` centres it on the row

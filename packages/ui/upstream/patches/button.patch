@@ -3,16 +3,16 @@
 # hunks:
 #   API-70 (DS-2.31): `variant="inline"` — no height, padding or fill, muted ink to foreground, a 44px touch target; a compound variant so it wins over every size.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes the properties a button
-#     changes (colours, shadow, opacity and the 1px press `translate`) on `instant` with `standard`.
-#     The press shrink is the `press` axis (page asks 3, 2026-12-23): `shrink` (default) or `none`,
-#     for a button in a small floating window where the movement reads as a jump.
+#     changes (colours, shadow, opacity) on `instant` with `standard`.
+#   INT-4 (amended 2026-12-25): no click effect. Upstream's 1px press `translate` is removed and a
+#     press keeps the hover's fill, so a finger, which has no hover, still sees its touch.
 #   COL-24 (23-12-2026): a `Kbd` on a filled button (`default`, `destructive`) takes the button's own
 #     ink, on a faint tint of it: the muted key read 2.1:1 on the dark primary.
 #   API-25: the exported recipe `buttonVariants` returns `cn`-merged classes (the cva recipe is
 #     `buttonRecipe` inside the file), so a Link or <a> styled with it gets what Button gets:
 #     unmerged, the base's `border-transparent` outlived `outline`'s `border-border` and an outline
 #     link drew no border (web app analytics R9, 2026-12-04).
-#   COL-27: the default variant's hover and press are `primary-hover` / `primary-pressed` (Black keeps 80% / 70%) and `link` is `ink`: an action, not a link inside text, so no accent.
+#   COL-27: the default variant's hover, kept through a press, is `primary-hover` (Black keeps 80%) and `link` is `ink`: an action, not a link inside text, so no accent.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-29: the root writes `data-variant`, so a tinted container (a status Alert) can give its
@@ -25,9 +25,7 @@
 #     true, so a disabled button keeps its pointer events and stays focusable; the dim moves to
 #     `data-disabled:` because Base UI renders `aria-disabled` rather than the native attribute.
 #     Upstream's `pointer-events-none` was also what kept a disabled button from pressing, so the
-#     press (`active:` translate and the default/destructive press fills) takes `not-data-disabled:`
-#     (loading sets `data-disabled` too): a 1px press transform inside a scroll container counts
-#     toward its overflow and grew a scroll bar on Windows (Regent P-71 #2, 2026-11-03).
+#     press fills take `not-data-disabled:` (loading sets `data-disabled` too).
 #   API-5, A11Y-12: the `loading` prop, the out-of-flow spinner, and the label held in a
 #     real inline-flex box at `opacity-0` so width and accessible name both survive.
 #   A11Y-13: the `destructive` variant's tint takes `text-destructive-text`; upstream's
@@ -50,15 +48,15 @@
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
-#   COL-24, INT-4: hover and press are the shared `state-layer` utility (translucent
-#     `--state-hover` / `--state-pressed` over any fill) instead of opaque
+#   COL-24, INT-4: hover is the shared `state-layer` utility (translucent `--state-hover` over any
+#     fill, kept through a press) instead of opaque
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..08b554b 100644
+index 1efb940..2888338 100644
 --- a/button.tsx
 +++ b/button.tsx
-@@ -1,57 +1,127 @@
+@@ -1,57 +1,117 @@
 -import { Button as ButtonPrimitive } from "@base-ui/react/button"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
@@ -71,13 +69,13 @@ index 1efb940..08b554b 100644
 +import { ButtonPending } from "@/components/ui/button-pending";
 +
 +const buttonRecipe = cva(
-+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
    {
      variants: {
        variant: {
 -        default: "bg-primary text-primary-foreground hover:bg-primary/80",
 +        default:
-+          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-pressed [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
++          "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:bg-primary-focus focus-visible:bg-none active:not-data-disabled:bg-primary-hover [&_[data-slot=kbd]]:bg-current/15 [&_[data-slot=kbd]]:text-current",
          outline:
 -          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
 +          "state-layer border-border bg-background hover:text-foreground aria-expanded:layer-selected aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground hover:**:[svg:not([data-icon-tone])]:text-foreground aria-expanded:**:[svg:not([data-icon-tone])]:text-foreground dark:border-input dark:bg-input/30",
@@ -90,7 +88,7 @@ index 1efb940..08b554b 100644
          destructive:
 -          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
 -        link: "text-primary underline-offset-4 hover:underline",
-+          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
++          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/30 [&_[data-slot=kbd]]:bg-current/10 [&_[data-slot=kbd]]:text-current",
 +        link: "text-ink underline-offset-4 hover:underline",
 +        /**
 +         * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",
@@ -130,14 +128,6 @@ index 1efb940..08b554b 100644
 +      shape: {
 +        rect: "",
 +        pill: "rounded-capsule",
-+      },
-+      /**
-+       * `shrink` gives a little under a press. `none` stays still: a button that fills its window
-+       * or is also a drag handle.
-+       */
-+      press: {
-+        shrink: "active:not-aria-[haspopup]:not-data-disabled:scale-97",
-+        none: "",
        },
      },
 +    compoundVariants: [
@@ -145,14 +135,13 @@ index 1efb940..08b554b 100644
 +        // Last, so it wins over every size's height, padding and hit-area inset.
 +        variant: "inline",
 +        class:
-+          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3 active:not-aria-[haspopup]:not-data-disabled:scale-100",
++          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3",
 +      },
 +    ],
      defaultVariants: {
        variant: "default",
        size: "default",
 +      shape: "rect",
-+      press: "shrink",
      },
 -  }
 -)
@@ -172,7 +161,6 @@ index 1efb940..08b554b 100644
    variant = "default",
    size = "default",
 +  shape = "rect",
-+  press = "shrink",
 +  loading = false,
 +  disabled,
 +  focusableWhenDisabled,
@@ -199,7 +187,7 @@ index 1efb940..08b554b 100644
 +      aria-busy={loading ? true : ariaBusy}
 +      disabled={disabled || loading}
 +      focusableWhenDisabled={focusableWhenDisabled ?? true}
-+      className={buttonVariants({ variant, size, shape, press, className })}
++      className={buttonVariants({ variant, size, shape, className })}
        {...props}
 -    />
 -  )

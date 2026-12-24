@@ -1,4 +1,4 @@
-// @vegastack search-input@0.201.0 sha256-8CcrGSdGUi5l+UH2RqqSSILqJzaqtacKaEiWROQd2Tc=
+// @vegastack search-input@0.201.0 sha256-Dw8vYW6zCSiQQ0qsBRtBXFlHHSXjlVHTDRtwTtVGma0=
 
 "use client";
 
@@ -346,7 +346,6 @@ function SearchInput({
           <InputGroupButton
             data-slot="search-input-clear"
             size="icon-xs"
-            className="active:not-aria-[haspopup]:translate-y-0"
             aria-label={clearLabel}
             onClick={clear}
           >

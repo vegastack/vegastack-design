@@ -1,4 +1,4 @@
-// @vegastack card@0.201.0 sha256-18qJd9OPbNIlddHsb0vkQvCm0Lyz/KoFjAPRVOK/Pyc=
+// @vegastack card@0.201.0 sha256-rCrLl/0t51IRkB9JVx7CBayRt1c6vJ/3kPRZTmQwXBw=
 
 "use client";
 
@@ -44,8 +44,6 @@ type CardProps = Omit<React.ComponentProps<"div">, "ref"> & {
   href?: string;
   /** The link element to render instead of `<a>` (a router `Link`); it receives `href`, `className` and the card's attributes. @default undefined */
   linkRender?: React.ReactElement<Record<string, unknown>>;
-  /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
-  press?: boolean;
 };
 
 function Card({
@@ -57,7 +55,6 @@ function Card({
   media,
   href,
   linkRender,
-  press,
   children,
   ref,
   render,
@@ -65,7 +62,6 @@ function Card({
 }: CardProps) {
   const linked = href !== undefined;
   const plain = surface === "plain" || variant === "outline";
-  const pressed = press ?? linked;
   const cardProps = {
     "data-slot": "card",
     "data-size": size,
@@ -84,7 +80,6 @@ function Card({
         "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
       // MOT-20: hover and keyboard focus change the background fill, and nothing else.
       linked && "state-layer focus-visible:layer-focus",
-      pressed && "press",
       className,
     ),
   };

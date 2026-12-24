@@ -1,4 +1,4 @@
-// @vegastack dialog@0.201.0 sha256-rUDOxR6v8xn/s5pWtGj/ZixXUCi+icLGl44/nU/qnao=
+// @vegastack dialog@0.201.0 sha256-l1RYlRK+GxBYnoPkTG1HwZp8c3DKgH/DmghRGfW7sFM=
 
 "use client";
 
@@ -131,7 +131,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 end-2 rounded-capsule active:not-aria-[haspopup]:translate-y-0 in-data-[size=fullscreen]:max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] in-data-[size=page]:max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))]"
+                className="absolute top-2 end-2 rounded-capsule in-data-[size=fullscreen]:max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] in-data-[size=page]:max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))]"
                 size="icon-sm"
               />
             }

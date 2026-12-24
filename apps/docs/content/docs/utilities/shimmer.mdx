@@ -1,21 +1,21 @@
 ---
 title: Shimmer
-description: The live sweep — a soft light through the words of a live agent state and one faint band across every skeleton; AA throughout.
+description: The live sweep — a soft light through the words of a live agent state, and the slow breath of every skeleton.
 audience: public
 preview: shimmer
 ---
 
-A sweep says "this is happening now". The system has one, in two forms (MOT-19, operator
-16-12-2026):
+A sweep says "this is happening now"; a breath says "this is on its way" (MOT-19, operator
+16-12-2026, amended 25-12-2026):
 
 - **`shimmer-live`** — the words of a live agent state: muted ink with a soft band of
   `shimmer-highlight` passing through every 2.1s. It runs only while the state is live and stops the
   moment it ends, when the words settle to plain muted ink.
-- **`skeleton-sweep`** — every skeleton: the `skeleton` fill with a low-contrast
-  band crossing the window, so skeletons that load together sweep together.
+- **`skeleton-breathe`** — every skeleton: the `skeleton` fill, fading down and up every 2.2s. No
+  band crosses it.
 
-Both are pure CSS with no layout and no JavaScript: `shimmer-live` moves its own `background-position`,
-`skeleton-sweep` a layer by `transform`. Both are still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
+Both are CSS with no layout: `shimmer-live` moves its own `background-position`, `skeleton-breathe`
+its `opacity`. Both are still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
 stays for non-agent copy; agent states use `shimmer-live`.
 
 ## Install
@@ -35,7 +35,7 @@ get `shimmer` (and [`scroll-fade`](/docs/utilities/scroll-fade)) automatically.
 
 ```tsx
 <span className="shimmer-live">Searching the web</span>
-<div className="skeleton-sweep h-4 w-48 rounded-inline" />
+<div className="skeleton-breathe h-4 w-48 rounded-inline" />
 ```
 
 Most hosts never write either class: `WorkLog`, `AgentActivity`, `HelpersBlock`,
@@ -77,8 +77,8 @@ and all seven accents at the AA text floor. Light `muted-foreground` already sit
 />
 
 `Skeleton` (and `SkeletonText`, `Image`'s placeholder and `Timeline`'s loading rows) carry
-`skeleton-sweep`. The band crosses the window's width from each bar's start and moves by `transform`
-only, so skeletons that load together show one light and a loading page never repaints.
+`skeleton-breathe`. It moves `opacity` only, so a loading page never repaints, and `VegaStackProvider`
+lines up a block that mounts later, so every skeleton on the page breathes in step.
 
 ### The general utility
 
@@ -156,7 +156,7 @@ The sweep follows reading direction automatically in `dir="rtl"`.
 | Class                | Effect                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------- |
 | `shimmer-live`       | The live agent words' sweep (MOT-19): muted ink, `shimmer-highlight` band, 2.1s; AA at every point.   |
-| `skeleton-sweep`     | A skeleton's fill and its barely-there band (MOT-19).                                                 |
+| `skeleton-breathe`   | A skeleton's fill and its slow fade, all in step (MOT-19).                                            |
 | `shimmer`            | Animate the highlight sweep (loops by default).                                                       |
 | `shimmer-once`       | Run the sweep a single time.                                                                          |
 | `shimmer-reverse`    | Reverse the sweep direction.                                                                          |

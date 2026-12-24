@@ -1,4 +1,4 @@
-// @vegastack provider@0.201.0 sha256-VjMKmrC+qKEl16HK4XRRjaFdPj8Eb1GAw9DHhx4TJ8U=
+// @vegastack provider@0.201.0 sha256-6ZgTAmetJ2CJdsY8RUNKfs2fmykFQVytxr2qw4W0qAk=
 
 "use client";
 
@@ -94,6 +94,7 @@ export function VegaStackProvider({
   tooltips = true,
   ...themeProps
 }: VegaStackProviderProps) {
+  useSkeletonsInStep();
   let content = children;
   if (toasts)
     content = <VegaStackToasts toaster={toaster}>{content}</VegaStackToasts>;
@@ -109,6 +110,29 @@ export function VegaStackProvider({
       <DirectionProvider direction={direction}>{content}</DirectionProvider>
     </NextThemesProvider>
   );
+}
+
+/**
+ * Every skeleton breathes in one time (MOT-19): a block that mounts while others are showing joins
+ * their breath instead of starting its own. CSS starts each animation when its element appears, so
+ * the start is moved to the first one's; nothing runs while no skeleton mounts.
+ */
+function useSkeletonsInStep() {
+  React.useEffect(() => {
+    const breathes = (animation: Animation) =>
+      (animation as CSSAnimation).animationName === "vs-skeleton-breathe";
+    let start =
+      document.getAnimations?.().find(breathes)?.startTime ?? undefined;
+    const join = (event: AnimationEvent) => {
+      if (event.animationName !== "vs-skeleton-breathe") return;
+      const own = (event.target as Element).getAnimations().find(breathes);
+      if (!own) return;
+      if (start === undefined) start = own.startTime ?? undefined;
+      else own.startTime = start;
+    };
+    document.addEventListener("animationstart", join);
+    return () => document.removeEventListener("animationstart", join);
+  }, []);
 }
 
 /** Props accepted by `VegaStackToasts`. */

@@ -1,4 +1,4 @@
-// @vegastack hero-band@0.201.0 sha256-6zIbEKuNfOFhBf/0OjHz54bQ51f2Xd5JN7v5kCNAvY0=
+// @vegastack hero-band@0.201.0 sha256-pRatzlt5vwVMxaV/h5O8WTqRhAaPWhQmgwc3Rxr1Oqw=
 
 "use client";
 
@@ -418,7 +418,7 @@ export function HeroBandSkeleton({
       {...props}
     >
       {/* The band's usual line, unseen, in the title's own type: it wraps where the title will. */}
-      <p className="skeleton-sweep w-fit max-w-full rounded-inline text-center text-page-title text-balance text-transparent select-none">
+      <p className="skeleton-breathe w-fit max-w-full rounded-inline text-center text-page-title text-balance text-transparent select-none">
         What are you working on?
       </p>
       <Skeleton className="h-12 w-full max-w-160 rounded-block" />

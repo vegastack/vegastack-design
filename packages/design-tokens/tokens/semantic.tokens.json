@@ -92,7 +92,7 @@
       "components": [0.205, 0, 0],
       "alpha": 0.7
     },
-    "$description": "COL-27: the pressed fill of a primary control. Black: `primary` at 70%. An accent: one further darker step."
+    "$description": "COL-27: the phone's pressed fill of a primary control. The web keeps `primary-hover` under a press (INT-4, 2026-12-25). Black: `primary` at 70%. An accent: one further darker step."
   },
   "primary-focus": {
     "$type": "color",
@@ -396,7 +396,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.1
     },
-    "$description": "COL-24 + INT-4: the pressed (pointer-down) fill, one step above selected. Applied by `state-layer` on `:active`."
+    "$description": "COL-24: the phone's pressed fill, one step above selected. The web keeps `--state-hover` under a press (INT-4, operator 2026-12-25)."
   },
   "state-tile": {
     "$type": "color",
@@ -432,7 +432,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.025
     },
-    "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
+    "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across the phone's loading skeleton. The web's skeletons breathe instead (`skeleton-breathe`, 2026-12-25)."
   },
   "drawer-handle": {
     "$type": "color",
@@ -2474,7 +2474,7 @@
       "components": [0.145, 0, 0],
       "alpha": 0.07
     },
-    "$description": "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; the band (skeleton-highlight) sweeps over it."
+    "$description": "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; `skeleton-breathe` fades it."
   },
   "pattern-dot": {
     "$type": "dimension",
@@ -2543,10 +2543,10 @@
   "skeleton-period": {
     "$type": "duration",
     "$value": {
-      "value": 1600,
+      "value": 2200,
       "unit": "ms"
     },
-    "$description": "DS-2.5/2.6: one sweep of the skeleton band."
+    "$description": "MOT-19 (2026-12-25): one breath of every loading skeleton, down and up."
   },
   "working-shimmer-period": {
     "$type": "duration",

@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.201.0 sha256-i/7qGyIc9iTSw3oZE7eLRhdayANzfKV8NJ+WE81RVGs=
+// @vegastack avatar-picker@0.201.0 sha256-kxM0SVmVvuHF7BEX5WXQoeE057FKVN34gKpZzOxMeNU=
 
 "use client";
 
@@ -136,9 +136,9 @@ const TRIGGER: Record<
   },
 };
 
-/** The circle-as-a-button chrome: no box, no press nudge, opaque while disabled. */
+/** The circle-as-a-button chrome: no box, opaque while disabled. */
 const CIRCLE_BUTTON =
-  "relative h-auto shrink-0 cursor-pointer rounded-full p-0 hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 data-disabled:not-data-loading:opacity-100";
+  "relative h-auto shrink-0 cursor-pointer rounded-full p-0 hover:not-focus-visible:bg-none data-disabled:not-data-loading:opacity-100";
 
 const FORMAT_NAMES: Record<string, string> = {
   jpeg: "JPEG",
