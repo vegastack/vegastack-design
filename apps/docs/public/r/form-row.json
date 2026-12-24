@@ -4,14 +4,14 @@
   "title": "Form Row",
   "description": "A row of a form that fills itself: the label, then the value as it was filled.",
   "dependencies": [
-    "@vegastack/design@^0.51.0",
-    "@vegastack/design-tokens@^0.51.0"
+    "@vegastack/design@^0.52.0",
+    "@vegastack/design-tokens@^0.52.0"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/form-row.tsx",
-      "content": "// @vegastack form-row@0.200.0 sha256-FN888LRWERNhsSjP0F/FVANppRteMVN41DO1FqrEBCw=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`FormRow` is one row of a form that fills itself (smart-input.md): the label, then the value as it\nwas filled (a `Chip variant=\"value\"` holding a `FillValue`, or any control). Web: the label 120px,\nthe row 36px; under 40rem the label sits above.\n--- */\n\n/** Props accepted by `FormRow`. */\nexport interface FormRowProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"children\"\n> {\n  /** The field's name. */\n  label: React.ReactNode;\n  /** The value: a value chip, a picker's trigger. */\n  children: React.ReactNode;\n}\n\n/**\n * `FormRow` — a label and the value as it was filled.\n *\n * @example\n * <FormRow label=\"Due\">\n *   <Pick trigger={<button><FillValue fill=\"check\">Fri 25 Dec</FillValue></button>} question=\"When is it due?\">…</Pick>\n * </FormRow>\n */\nexport function FormRow({\n  label,\n  children,\n  className,\n  ...props\n}: FormRowProps) {\n  return (\n    <div\n      data-slot=\"form-row\"\n      {...props}\n      className={cn(\n        \"flex min-h-9 flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-3\",\n        className,\n      )}\n    >\n      <span className=\"w-30 shrink-0 text-muted-foreground\">{label}</span>\n      <span className=\"flex min-w-0 flex-1 items-center\">{children}</span>\n    </div>\n  );\n}\n",
+      "content": "// @vegastack form-row@0.201.0 sha256-uMDe8bhEaTTDXR+Sc2kVfh36jv3ptfZYSVZMTCzDWd4=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`FormRow` is one row of a form that fills itself (smart-input.md): the label, then the value as it\nwas filled (a `Chip variant=\"value\"` holding a `FillValue`, or any control). Web: the label 120px,\nthe row 36px; under 40rem the label sits above.\n--- */\n\n/** Props accepted by `FormRow`. */\nexport interface FormRowProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"children\"\n> {\n  /** The field's name. */\n  label: React.ReactNode;\n  /** The value: a value chip, a picker's trigger. */\n  children: React.ReactNode;\n}\n\n/**\n * `FormRow` — a label and the value as it was filled.\n *\n * @example\n * <FormRow label=\"Due\">\n *   <Pick trigger={<button><FillValue fill=\"check\">Fri 25 Dec</FillValue></button>} question=\"When is it due?\">…</Pick>\n * </FormRow>\n */\nexport function FormRow({\n  label,\n  children,\n  className,\n  ...props\n}: FormRowProps) {\n  return (\n    <div\n      data-slot=\"form-row\"\n      {...props}\n      className={cn(\n        \"flex min-h-9 flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-3\",\n        className,\n      )}\n    >\n      <span className=\"w-30 shrink-0 text-muted-foreground\">{label}</span>\n      <span className=\"flex min-w-0 flex-1 items-center\">{children}</span>\n    </div>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/form-row.tsx"
     }
@@ -19,8 +19,8 @@
   "meta": {
     "whenToUse": "A smart form's field row.",
     "whenNotToUse": "A standard form field with validation (Field).",
-    "version": "0.200.0",
-    "integrity": "sha256-FN888LRWERNhsSjP0F/FVANppRteMVN41DO1FqrEBCw="
+    "version": "0.201.0",
+    "integrity": "sha256-uMDe8bhEaTTDXR+Sc2kVfh36jv3ptfZYSVZMTCzDWd4="
   },
   "categories": [
     "data"

@@ -1,4 +1,4 @@
-// @vegastack chat-card@0.200.0 sha256-FtMqTUma9przJTb6w3buSsHl71h3rXnsGQFFIgHmdNc=
+// @vegastack chat-card@0.201.0 sha256-LXbm/Ax96TVG8Doju7kiwg6cYZwbR3TWbo1lnkp7xUA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

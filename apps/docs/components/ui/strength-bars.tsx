@@ -1,4 +1,4 @@
-// @vegastack strength-bars@0.200.0 sha256-EPrM5yu1zOZ8WzdkXvny85GUM9PirrwJ/6xZ4DDMqZw=
+// @vegastack strength-bars@0.201.0 sha256-uwkhHoGjezZwh44ns++hAV2kifeMUGpH6oKxAQa3Af4=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";

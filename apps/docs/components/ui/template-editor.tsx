@@ -1,4 +1,4 @@
-// @vegastack template-editor@0.200.0 sha256-GnudN3PW4fCyFkWm4j778h1jj6jJtF5GE8h+gEryxjo=
+// @vegastack template-editor@0.201.0 sha256-gv1cCJzdgJWruyfzzigCs0MMq5SVQmUeImkF4StMOoE=
 
 "use client";
 

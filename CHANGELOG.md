@@ -9,6 +9,69 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.201.0] — December 24, 2026
+
+<!-- assembled from 8 changesets: 0664d600249c -->
+
+### 🧩 New components
+
+- One composer. `Composer` is a plain white box that rests at one line and opens to the text over one row: +, the model and effort, the mic and Send. It is one box that changes size: it grows from its foot, the row stays put and the text glides to its place; under reduced motion it fades in place. No purple, grain or glow, and nothing under it.
+
+  - **+** opens your rows with `ComposerMentionItem`, which opens the mention list beside the menu, from the same `mentions` that typing `@` reads. Both stand over the box and never cover it.
+  - **Model and effort:** `ModelEffortMenu` stands after + (`ComposerActionsStart`) while the box is open: the provider's logo, a line, the Default tag, More models by provider, and the effort in one row. Max is purple, with `maxNote`.
+  - **Files:** a picture is a thumbnail; any other file is a card with its coloured type icon, name, type and size, "Uploading 62%", or "Didn't upload" with Try again. Sent messages use the same card (`FileLine`), with the `size` of a `ThreadMessageFile`.
+  - **What goes next:** `steers` stand in a strip behind the top of the box, with `onTakeBack`; `ComposerHandle.prepend` puts the words back ahead of what is half typed.
+  - **Speaking:** words not settled yet are grey, never italic, here and in `CheckInMic`.
+  - **A box that posts:** `lead`, `hint`, `maxLength`, `size="sm"`, `ComposerCancel` and words in `ComposerSubmit`.
+  - `ComposerAddButton rest="hide"` shows only once the box is open. `composerRestClasses` is the resting line's size, for a plain field in its place.
+    [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
+### 🔧 Changed components
+
+- `CommentComposer` is the chat's `Composer` without a model: one line at rest, then + for files, your controls and Send. It adds `files` with `onRemoveFile` and `onRetryFile`: the chat's own cards, and Send waits while one uploads. The box clears as it posts, and the words come back if the post fails. A thread's reply takes the same `files`.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+- `DraftBlock`, one email: its subject is the card's title, typed there; To, Cc, Bcc and From are chips, a round plus adds an address with people listed under it, and "+ Cc" and "+ Bcc" become rows. Its last row is More (`menuItems`, Copy, Don't send), Save as draft (`onSaveDraft`) and Send. A sent email stays, with a green check, `settledLine` and `settledLink` under it. An invitation's guests are the same chips.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+- A focused text field shows its darker border alone: `Input`, `Textarea`, `InputGroup`, `Combobox`, `TextEdit`, `TemplateEditor` and the `Questionnaire` answer carry no shadow. ⚠ The utility `field-shadow` is gone.
+
+  `formatDateTime` takes `weekday`: "Monday, 4:05 PM" for the past week.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
+- A working thread's compact `ThreadLine` and `ThreadRow` show the step alone beside the bolt ("Reading Price list v7"), with no "Working ·" before it. ⚠ `labels.status.working` no longer shows there: words for a working thread go in its state's `words`.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.52.0`** (was `0.51.0`).
+- **`@vegastack/design`** → **`0.52.0`** (was `0.51.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.200.0 → 0.201.0.
+
+### 🐛 Fixed
+
+- `useStickToBottom` no longer fights a slow drag up: any move up lets go, and only a move down to the end, Jump to latest or a send follows again. When a phone's keyboard opens, or the composer over the page grows, a reader at the end stays at the end, and `atBottom` is read again. With `scroller: "page"` a new line slides in over a few frames instead of jumping; reduced motion goes in one step. While it follows the end, the browser's own scroll anchoring is off, so nothing moves the view twice.
+
+  A `StatusLine` (and a `MessageNotice`) whose words wrap keeps its icon beside the first line; on a narrow screen it stood alone above them.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
+- The first press on a `TextEdit` keeps focus when another one on the page has already loaded the editor.
+  [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
+### ⚠️ Breaking
+
+- One composer, in your app:
+
+  - `Composer`'s `variant` and `rest` are gone: it always rests when empty, unless `holdOpen`. `composerSurfaceVariants` takes no focus fill.
+  - `ComposerMeta`, `ComposerMetaButton` and `ComposerMentionButton` are gone: put `ModelEffortMenu` in `ComposerActionsStart` and `ComposerMentionItem` in `ComposerAddButton`'s `menu`.
+  - A steer is `{ id, text }`; `onCancelSteer` is `onTakeBack`.
+  - `ComposerLabels` loses `mention`, `steers`, `steerQueued`, `steerRead` and `cancelSteer`: the strip's words are `next` and `takeBack`.
+  - `ComposerInput`'s `typePlaceholder` takes `{ examples }` only, and it ignores `mentions.submenus`: the list is one level.
+  - `ModelOption` is `{ id, name, line, provider, isDefault }`; `readOnly` is a boolean. `available`, `offReason` and the number keys are gone: leave out a model someone can't use.
+  - `ModelEffortMenu`'s `maxWarning` is `maxNote`. `recommended` is gone, and with it the effort it fell back to: pass `effort`, or none shows. `labels` loses `effortNote`, `recommended` and `off`.
+  - `FileTile` and `FileGlyph` have no `mono`.
+  - The `glow-presence` utility is gone, and `composer-glass` is `composer-narrow`.
+  - `CommentComposer`'s `compact`, `viewer`, `replyingTo`, `onCancelReply` and `hasFiles` are gone (it always rests); `files` is data (`ComposerAttachment[]`), not elements. Cancel shows only with `onCancel`. `UpdateComposer` follows, its Cancel too.
+    [`e97924a`](https://github.com/VegaStack/vegastack-design/commit/e97924a)
+
 ## [0.200.0] — December 24, 2026
 
 <!-- assembled from 11 changesets: 5920893749a1 -->
