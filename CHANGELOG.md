@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.198.2] — December 24, 2026
+
+<!-- assembled from 1 changeset: fc6faa4d7742 -->
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.50.1`** (was `0.50.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.198.1 → 0.198.2.
+
+### 📚 Docs
+
+- The agent skills load about 40% less text to start with and match the current parts. `vegastack-ui` opens with an index of every part and keeps the detail in one file per family, so an agent reads only the family it needs; the glossary keeps every word and drops where each came from; rules that were said in two places are said once. Corrected along the way: the tabs of a project and a space, what the `Empty` presets bring, the type scales `MarkdownView` takes, the pinned copy-in command in the integrity notes, and the "when to use" lines that still named retired or deprecated parts, which the generator now refuses.
+  [`5597209`](https://github.com/VegaStack/vegastack-design/commit/5597209)
+
 ## [0.198.1] — December 24, 2026
 
 <!-- assembled from 2 changesets: 9452bceec376 -->

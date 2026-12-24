@@ -1,5 +1,11 @@
 # @vegastack/design
 
+## 0.50.1
+
+### Patch Changes
+
+- [#1284](https://github.com/vegastack/vegastack-design/pull/1284) [`5597209`](https://github.com/vegastack/vegastack-design/commit/5597209028da54648fd193bc7116b2c1643ad436) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 The agent skills load about 40% less text to start with and match the current parts. `vegastack-ui` opens with an index of every part and keeps the detail in one file per family, so an agent reads only the family it needs; the glossary keeps every word and drops where each came from; rules that were said in two places are said once. Corrected along the way: the tabs of a project and a space, what the `Empty` presets bring, the type scales `MarkdownView` takes, the pinned copy-in command in the integrity notes, and the "when to use" lines that still named retired or deprecated parts, which the generator now refuses.
+
 ## 0.50.0
 
 ### Patch Changes
