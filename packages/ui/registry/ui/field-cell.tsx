@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.202.0 sha256-yYrw/1s8Waw71Eq9LVljy5bg8hFwqwbD2YbIrKAHCu0=
+// @vegastack field-cell@0.202.0 sha256-JibU1IBIYN+50xZTYOoX07dT9lQhUnFZbB0CHEdA/44=
 
 "use client";
 
@@ -2493,7 +2493,8 @@ function CellNumberInput({
       autoComplete="off"
       aria-invalid={invalid || undefined}
       value={value}
-      className="h-8 w-full px-2.5 tabular-nums"
+      // Where the figure stands at rest: a grid lines numbers up at the end.
+      className="h-8 w-full px-2.5 text-end tabular-nums"
       onChange={(event) => {
         // What may be typed on the way to a number: "-", "." and "1." are steps, not values. The
         // other mark ("." in a comma locale) is typed as the reader's own.

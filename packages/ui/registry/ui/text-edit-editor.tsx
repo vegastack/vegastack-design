@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.202.0 sha256-GvZk5vf7RW3JVqoKqfa12l5Dne5jXgXp+OmpMNAEYTs=
+// @vegastack text-edit@0.202.0 sha256-x6q00pFeYsskhI0NPg+8CvZiPKkjgxrVoh104aHso/0=
 
 "use client";
 
@@ -637,13 +637,23 @@ const SLASH: Record<TextEditSlashCommand, SlashSpec> = {
     label: "Table",
     keywords: "grid rows columns gfm",
     icon: TableIcon,
-    run: (ed, range) =>
-      ed
+    run: (ed, range) => {
+      const done = ed
         .chain()
         .focus()
         .deleteRange(range)
         .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-        .run(),
+        .run();
+      // The caret's cell is in view, but near the bottom the rest of the table is not.
+      requestAnimationFrame(() => {
+        if (ed.isDestroyed) return;
+        const { node } = ed.view.domAtPos(ed.state.selection.from);
+        (node instanceof Element ? node : node.parentElement)
+          ?.closest(".tableWrapper")
+          ?.scrollIntoView({ block: "nearest" });
+      });
+      return done;
+    },
   },
   image: {
     id: "image",
@@ -5274,7 +5284,12 @@ function toggleView(runtime: ToggleRuntime) {
           onClick={flip}
           // Notion's triangle: ▶ closed, turning 90° to ▼ open.
           // An open toggle is not a pressed button: no fill while open; `data-disclosure` keeps the hover layer.
-          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-standard group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
+          // Centred on the summary's first line, whatever its size.
+          style={{
+            font: "inherit",
+            top: "calc(0.125rem + (1lh - 1.5rem) / 2)",
+          }}
+          className="absolute start-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-standard group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
         >
           <Play aria-hidden data-icon-tone="" className="size-3 fill-current" />
         </Button>
@@ -6787,9 +6802,9 @@ function looksLikeMarkdown(text: string) {
   );
 }
 
-/** Tags that make pasted HTML rich: with none of them it is only a wrapper around code or text. */
+/** What makes pasted HTML rich: with none of it, it is only a wrapper around code or text. */
 const RICH_PASTE_TAGS =
-  "h1,h2,h3,h4,h5,h6,ul,ol,li,strong,b,em,i,a,table,blockquote,img,figure.callout,aside";
+  "h1,h2,h3,h4,h5,h6,ul,ol,li,strong,b,em,i,a,table,blockquote,img,figure.callout,aside,p[style*='mso-list' i]";
 
 /**
  * The pasted HTML is just a wrapper around its text — a `pre`/`code`, VS Code's monospace `div`s,
@@ -6868,23 +6883,86 @@ function calloutToneForEmoji(emoji: string): CalloutTone {
 }
 
 /**
- * Notion's clipboard HTML in the editor's terms: a to-do list (`ul.to-do-list`, each item's box a
- * `div.checkbox-on|off`, or any list item led by a checkbox input) becomes a checklist, and a
- * callout (`figure.callout`, or `aside`) a callout without its icon. Anything else is left as is.
+ * Word's lists are paragraphs: `mso-list:l0 level2 lfo1` says how deep, and a span marked
+ * `mso-list:Ignore` holds the drawn bullet or number. Each run becomes a real, nested list that
+ * keeps its first number. Only paragraphs: a real list item or a numbered heading stays itself.
  */
-function notionPastedHTML(html: string): string {
+function wordLists(doc: Document): boolean {
+  let root: Element | null = null;
+  let open: { level: number; ordered: boolean; list: Element }[] = [];
+  for (const line of doc.querySelectorAll("p[style*='mso-list' i]")) {
+    // Inside a real list item it is that item's text.
+    if (line.closest("li")) continue;
+    const level = Number(
+      /mso-list:\s*l\d+\s+level(\d+)/i.exec(
+        line.getAttribute("style") ?? "",
+      )?.[1],
+    );
+    if (!level) continue;
+    const mark = line.querySelector("[style*='mso-list:Ignore' i]");
+    // "1.", "(a)", "iv)", "1.1.": a number. Word's second bullet is a bare "o".
+    const drawn = mark?.textContent?.trim() ?? "";
+    const ordered = /^\(?(?:\d+(?:\.\d+)*[.)]?|[a-z]{1,5}[.)])$/i.test(drawn);
+    mark?.remove();
+    // Anything but blank text or a comment since the last item ends the list.
+    let before = line.previousSibling;
+    while (
+      before &&
+      (before.nodeType === Node.COMMENT_NODE ||
+        (before.nodeType === Node.TEXT_NODE && !before.textContent?.trim()))
+    )
+      before = before.previousSibling;
+    if (before !== root) open = [];
+    while (open.length && open.at(-1)!.level > level) open.pop();
+    if (open.at(-1)?.level === level && open.at(-1)!.ordered !== ordered)
+      open.pop();
+    if (open.at(-1)?.level !== level) {
+      const list = doc.createElement(ordered ? "ol" : "ul");
+      const first = Number(/(\d+)[.)]?$/.exec(drawn)?.[1]);
+      if (ordered && first > 1) list.setAttribute("start", String(first));
+      const parent = open.at(-1)?.list.lastElementChild;
+      if (parent) parent.append(list);
+      else {
+        line.before(list);
+        root = list;
+      }
+      open.push({ level, ordered, list });
+    }
+    const item = doc.createElement("li");
+    const text = doc.createElement("p");
+    text.append(...line.childNodes);
+    item.append(text);
+    open.at(-1)!.list.append(item);
+    line.remove();
+  }
+  return root !== null;
+}
+
+/**
+ * Another app's clipboard HTML in the editor's terms: Word's lists become lists (`wordLists`), a
+ * to-do list (Notion's `ul.to-do-list`, each item's box a `div.checkbox-on|off`; Google Docs' items
+ * with `role="checkbox"` and a picture of the box; any list item led by a checkbox input) becomes a
+ * checklist, and Notion's callout (`figure.callout`, or `aside`) a callout without its icon.
+ * Anything else is left as is.
+ */
+function foreignPastedHTML(html: string): string {
   if (
     typeof DOMParser === "undefined" ||
-    !/to-do-list|checkbox|callout|<aside/i.test(html)
+    !/to-do-list|checkbox|callout|<aside|mso-list/i.test(html)
   )
     return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
-  let changed = false;
+  let changed = wordLists(doc);
+  // Google Docs puts a nested list beside its item, not in it.
+  for (const list of doc.querySelectorAll(
+    "ul > li + :is(ul, ol), ol > li + :is(ul, ol)",
+  ))
+    list.previousElementSibling!.append(list);
   for (const list of doc.querySelectorAll("ul")) {
     const items = [...list.children].filter((child) => child.tagName === "LI");
     const box = (item: Element) =>
       item.querySelector(
-        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox",
+        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox, :scope > img[aria-roledescription=checkbox]",
       );
     if (!items.length) continue;
     if (!list.classList.contains("to-do-list") && !items.every(box)) continue;
@@ -6895,7 +6973,8 @@ function notionPastedHTML(html: string): string {
       // the item's own checked-text marker when there is no box.
       const checked = mark
         ? mark.classList.contains("checkbox-on") ||
-          (mark as HTMLInputElement).checked === true
+          (mark as HTMLInputElement).checked === true ||
+          item.getAttribute("aria-checked") === "true"
         : Boolean(item.querySelector(":scope > .to-do-children-checked"));
       mark?.remove();
       item.setAttribute("data-type", "taskItem");
@@ -8403,9 +8482,11 @@ function slotAt(rects: DOMRect[], coord: number, axis: "x" | "y") {
  * Pointer drag shared by the block handle and the table grips: calls `onMove` with each pointer
  * position once it has travelled a few pixels, and `onDrop` (drag) or `onClick` (no travel) on
  * release. The listeners sit on `window`, so the gesture survives the pointer leaving the handle.
+ * Escape lets go without moving anything, and so does the editor (`dom`) going from the page.
  */
 function startDrag(
   event: React.PointerEvent,
+  dom: HTMLElement,
   handlers: {
     onMove: (event: PointerEvent) => void;
     onDrop: () => void;
@@ -8430,19 +8511,27 @@ function startDrag(
       Math.hypot(next.clientX - origin.x, next.clientY - origin.y) < 4
     )
       return;
-    if (!armed) {
+    if (!armed || !dom.isConnected) {
       cancel();
       return;
     }
     dragging = true;
     handlers.onMove(next);
   };
+  const escape = (key: KeyboardEvent) => {
+    if (key.key !== "Escape") return;
+    // This Escape is the drag's: a dialog or a peek around the editor stays open.
+    key.preventDefault();
+    key.stopPropagation();
+    cancel();
+  };
   const stop = (drop: boolean) => () => {
     clearTimeout(hold);
+    window.removeEventListener("keydown", escape, true);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
-    if (drop) {
+    if (drop && dom.isConnected) {
       if (dragging) handlers.onDrop();
       else handlers.onClick();
     }
@@ -8453,6 +8542,7 @@ function startDrag(
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", cancel);
+  window.addEventListener("keydown", escape, true);
 }
 
 const GRIP =
@@ -8524,14 +8614,27 @@ function useHover<T>(same: (a: T, b: T) => boolean) {
         : next,
     );
   }, []);
-  const hideSoon = React.useCallback(() => {
-    if (pinnedRef.current) return;
+  // The pointer going from the text onto this hover's own floating part hasn't left. React calls
+  // that part's `onMouseEnter` (`keep`) on the native `mouseout`, before the text's `mouseleave`
+  // calls `hideSoon`, so without the check the timer started last and the part went from under a
+  // resting pointer. Another hover's part doesn't count: it can't put this one away later.
+  const own = React.useRef<Element | null>(null);
+  const hideSoon = React.useCallback(
+    (event?: MouseEvent | React.MouseEvent) => {
+      if (pinnedRef.current) return;
+      const to = event?.relatedTarget;
+      if (to instanceof Element && own.current?.contains(to)) return;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        if (!pinnedRef.current) setValue(null);
+      }, 250);
+    },
+    [],
+  );
+  const keep = React.useCallback((event: React.MouseEvent) => {
+    own.current = event.currentTarget;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      if (!pinnedRef.current) setValue(null);
-    }, 250);
   }, []);
-  const keep = React.useCallback(() => clearTimeout(timer.current), []);
   React.useEffect(() => {
     const onScroll = () => {
       if (!pinnedRef.current) setValue(null);
@@ -8607,12 +8710,26 @@ function startBlockDrag(
       slot >= rects.length ? rects[rects.length - 1]!.bottom : rects[slot]!.top;
     handlers.setLine({ left, top: edge - 1, width: right - left, height: 2 });
   };
-  // Edge auto-scroll: faster the closer the pointer is to the window's edge.
+  // What scrolls the text: the nearest scrolling ancestor (a page column), else the window.
+  let scroller: HTMLElement | null = editor.view.dom.parentElement;
+  while (
+    scroller &&
+    !(
+      /auto|scroll/.test(getComputedStyle(scroller).overflowY) &&
+      scroller.scrollHeight > scroller.clientHeight
+    )
+  )
+    scroller = scroller.parentElement;
+  // Edge auto-scroll: faster the closer the pointer is to the scroller's visible edge.
+  const dom = editor.view.dom;
   const scrollTick = () => {
     frame = 0;
+    if (!dom.isConnected) return;
     const band = 48;
-    const top = pointerY - band;
-    const bottom = window.innerHeight - band - pointerY;
+    const view = scroller?.getBoundingClientRect();
+    const top = pointerY - Math.max(0, view?.top ?? 0) - band;
+    const bottom =
+      Math.min(window.innerHeight, view?.bottom ?? Infinity) - band - pointerY;
     const step =
       top < 0
         ? Math.max(-16, top / 3)
@@ -8620,7 +8737,7 @@ function startBlockDrag(
           ? Math.min(16, -bottom / 3)
           : 0;
     if (step === 0) return;
-    window.scrollBy(0, step);
+    (scroller ?? window).scrollBy(0, step);
     measure();
     slot = slotAt(rects, pointerY, "y");
     place();
@@ -8637,7 +8754,7 @@ function startBlockDrag(
   editor.on("transaction", onRemote);
   // Synchronous (tiptap's `focus()` waits a frame): the edit session opens before the move.
   editor.view.focus();
-  startDrag(event, {
+  startDrag(event, dom, {
     onMove: (next) => {
       pointerY = next.clientY;
       slot = slotAt(rects, next.clientY, "y");
@@ -8980,7 +9097,7 @@ function TableControls({
     // Synchronous (tiptap's `focus()` waits a frame): the edit session opens before the move.
     view.focus();
     pinnedRef.current = true;
-    startDrag(event, {
+    startDrag(event, view.dom, {
       onMove: (next) => {
         if (!movable) return;
         const slot = Math.max(
@@ -14775,7 +14892,7 @@ export function TextEditEditor({
       const { onExternalImage: importing, onImageUpload: uploading } =
         callbacks.current;
       return sanitizePastedHTML(
-        notionPastedHTML(
+        foreignPastedHTML(
           importing && uploading
             ? dataImagesToBlobs(html, pastedFilesRef.current)
             : html,

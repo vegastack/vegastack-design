@@ -239,6 +239,51 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
   expect(onSelect).toHaveBeenCalledTimes(1);
 });
 
+test("a list that arrives after its popover opened takes the focus into the search field, and never from elsewhere", async () => {
+  function Late() {
+    const [ready, setReady] = React.useState(false);
+    return (
+      <>
+        <div role="dialog" aria-label="Owner" tabIndex={-1}>
+          {ready ? (
+            <PeoplePickerContent options={DIRECTORY} onSelect={() => {}} />
+          ) : null}
+        </div>
+        <Button onFocus={() => setReady(true)}>Load</Button>
+      </>
+    );
+  }
+  const screen = await render(<Late />);
+  // Focus is on something outside the list: it stays there.
+  (
+    screen.getByRole("button", { name: "Load" }).element() as HTMLElement
+  ).focus();
+  await expect.element(screen.getByRole("combobox")).toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "Load" }))
+    .toHaveFocus();
+  await screen.unmount();
+
+  function InPopup() {
+    const [ready, setReady] = React.useState(false);
+    return (
+      <div
+        role="dialog"
+        aria-label="Owner"
+        tabIndex={-1}
+        onFocus={() => setReady(true)}
+      >
+        {ready ? (
+          <PeoplePickerContent options={DIRECTORY} onSelect={() => {}} />
+        ) : null}
+      </div>
+    );
+  }
+  const popup = await render(<InPopup />);
+  (popup.getByRole("dialog").element() as HTMLElement).focus();
+  await expect.element(popup.getByRole("combobox")).toHaveFocus();
+});
+
 test("a failed search shows Try again, which retries without picking a row", async () => {
   let fail = true;
   const flaky: PeoplePickerSearch = (query, context) =>
