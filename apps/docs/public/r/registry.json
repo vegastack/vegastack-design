@@ -925,8 +925,8 @@
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
-        "version": "0.196.0",
-        "integrity": "sha256-vRqoXQ+HHvG/C3zjAc1vydOxbQkDbG7EjraGyPF1Txo="
+        "version": "0.199.0",
+        "integrity": "sha256-yVB0SlSA8KlWdWIAhfAS5IIngx1GkHLnwXHfj3Usk1M="
       }
     },
     {
@@ -20118,8 +20118,8 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
-        "version": "0.196.0",
-        "integrity": "sha256-1QbnhrthjU/PImgO8+GTShtvyzUs6iEvAImQEB7s5hA="
+        "version": "0.199.0",
+        "integrity": "sha256-7QWzprrhb3asJy/CtRAJdoSG+lYzF0mXabOlcIQMeEM="
       }
     },
     {
@@ -28681,8 +28681,8 @@
       "meta": {
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
-        "version": "0.196.0",
-        "integrity": "sha256-QlOykPYpN6F/YWeq/Lt7ZTM+bL5wT5SAmY5aL42Metg="
+        "version": "0.199.0",
+        "integrity": "sha256-jUBRAtGAsuLIsz1dA/Q7S4TTPb+qg2mKPYW7NwbGw7g="
       }
     },
     {
