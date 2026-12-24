@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.202.0 sha256-x6q00pFeYsskhI0NPg+8CvZiPKkjgxrVoh104aHso/0=
+// @vegastack text-edit@0.202.0 sha256-GpmjOOqT6F3MsSgei/wRwMP2/UIQwsJG+YEC8VWZDT8=
 
 "use client";
 
@@ -8859,8 +8859,8 @@ function GripMenu({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPointerDown: (event: React.PointerEvent) => void;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
+  onMouseEnter: (event: React.MouseEvent) => void;
+  onMouseLeave: (event: React.MouseEvent) => void;
   items: (TableMenuItem | "separator")[];
   finalFocus: React.RefObject<HTMLElement | null>;
 }) {
