@@ -3745,8 +3745,9 @@
      - each moving part is its own pseudo-element layer, painted once and moved by `transform`
        only, with no filter and no blend mode on it;
      - a layer overhangs the card by more than it ever travels, so its edge never shows.
-   The drift is one round path in eight even steps at one speed: easing between a few far points made
-   the light stop and start again three times in a loop.
+   The drift is one round path at one speed: easing between a few far points made the light stop and
+   start again three times in a loop. The path is wider than tall, so the stops are set by distance
+   (17, 25, 33 …), not evenly; play it with linear time on the phone too.
    Worn by a positioned, empty element behind the content (`HeroSurface` draws it). Movement pauses under `data-offscreen`, reduced motion
    and print; the resting frame is the first one. */
 @keyframes vs-hero-drift {
@@ -3754,25 +3755,25 @@
   100% {
     transform: none;
   }
-  12.5% {
+  17% {
     transform: translate(6.36%, 1.17%) scale(1.018);
   }
   25% {
     transform: translate(9%, 4%) scale(1.06);
   }
-  37.5% {
+  33% {
     transform: translate(6.36%, 6.83%) scale(1.102);
   }
   50% {
     transform: translate(0%, 8%) scale(1.12);
   }
-  62.5% {
+  67% {
     transform: translate(-6.36%, 6.83%) scale(1.102);
   }
   75% {
     transform: translate(-9%, 4%) scale(1.06);
   }
-  87.5% {
+  83% {
     transform: translate(-6.36%, 1.17%) scale(1.018);
   }
 }
@@ -3790,7 +3791,7 @@
   --hero-mix-b: 26%;
   --hero-mix-c: 32%;
   @variant dark {
-    --hero-base-mix: 30%;
+    --hero-base-mix: 28%;
     --hero-mix-a: 34%;
     --hero-mix-b: 20%;
     --hero-mix-c: 28%;

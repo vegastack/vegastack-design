@@ -262,14 +262,14 @@ export function PageHeader({
     },
   });
 
-  // The ground wears one tag hue (`conic` and `grain-soft` keep their own colours).
+  // The ground wears one colour a drawing can take: a tag hue or warm. `grain-soft` is always warm;
+  // `conic` keeps its own colours.
   const tinted =
-    ground !== "conic" &&
-    ground !== "grain-soft" &&
-    tone !== undefined &&
-    tone !== "accent" &&
-    tone !== "lilac" &&
-    tone !== "warm";
+    ground === "grain-soft" ||
+    (ground !== "conic" &&
+      tone !== undefined &&
+      tone !== "accent" &&
+      tone !== "lilac");
   const muted = ground ? "text-hero-ink-muted" : "text-muted-foreground";
   const words = (
     <>
