@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { Board, type BoardColumn } from "@/components/ui/board";
 import { BoardCard } from "@/components/ui/board-card";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import {
   NeedsChip,
   SuggestedCard,
@@ -53,13 +54,28 @@ const PROPOSED = [
     id: "s1",
     title: "Send Orchid the drawing comments from the site walk",
     reason: "Orchid site walk · Sara asked for them by Friday",
-    place: "Design",
+    place: (
+      <>
+        <PlaceIcon
+          kind="space"
+          icon={{ kind: "icon", name: "palette" }}
+          hue="purple"
+          size="2xs"
+        />
+        <span>Design</span>
+      </>
+    ),
   },
   {
     id: "s2",
     title: "Confirm the dimmer count with the electrician",
     reason: "Halo weekly · no one took it",
-    place: "Halo Pune rollout",
+    place: (
+      <>
+        <PlaceIcon kind="project" hue="orange" size="2xs" />
+        <span>Halo Pune rollout</span>
+      </>
+    ),
   },
 ];
 
@@ -142,7 +158,7 @@ export function suggestedRailFolded(): ReactNode {
             by={{ name: "Meeting notes" }}
             title={PROPOSED[0]!.title}
             reason={PROPOSED[0]!.reason}
-            place="Design"
+            place={PROPOSED[0]!.place}
             onAdd={() => {}}
             onDismiss={() => {}}
           />
