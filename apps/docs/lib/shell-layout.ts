@@ -1,4 +1,4 @@
-// @vegastack shell-layout@0.133.0 sha256-Rv5zbRCtVxtWZneX5p37APTcr7tASC2dGy07aUI67+E=
+// @vegastack shell-layout@0.202.0 sha256-VH5oB3SIdpIu/jCxTMOJwWmhyrk6fG3m+sKhgTk8jIU=
 
 /**
  * The shell's layout rule (LAY-22) as one pure function, plus the sizes, cookie and clamp the

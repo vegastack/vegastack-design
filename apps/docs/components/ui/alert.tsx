@@ -1,4 +1,4 @@
-// @vegastack alert@0.201.0 sha256-OuPq5LJEc+qVy0j3N3Pd5Rdd0AJkFUzknVLwP9CqYAc=
+// @vegastack alert@0.202.0 sha256-HxxR637Rdi8mLEePd1EE2UVsV/zWalPyO3bgkKElAYI=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";

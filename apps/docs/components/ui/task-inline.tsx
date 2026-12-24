@@ -1,4 +1,4 @@
-// @vegastack task-inline@0.201.0 sha256-olkYbUhwbWe/D5NyGCIYVkgsuuYYmoL65kj0KxWxhUA=
+// @vegastack task-inline@0.202.0 sha256-6SS3+mNzL+EbwKJoxf8rW+IXj8jddULqiwR3I7HlqC8=
 
 "use client";
 

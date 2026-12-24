@@ -1,4 +1,4 @@
-// @vegastack shortcut-keys@0.201.0 sha256-L77dq9dQ4j3eAOb2gklGjnkwTfMkEFbKOTqC8XxJ3DY=
+// @vegastack shortcut-keys@0.202.0 sha256-IaH+BbMKtzVtrKIgfzPzR09mRTm0nge1DKlarWyHwFs=
 
 "use client";
 

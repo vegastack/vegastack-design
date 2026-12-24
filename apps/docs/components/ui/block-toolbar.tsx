@@ -1,4 +1,4 @@
-// @vegastack block-toolbar@0.201.0 sha256-qVE8LCO0I8ouQAYLzDNNne6FAQRtsE1b5mB8i5O6zbg=
+// @vegastack block-toolbar@0.202.0 sha256-3paC9MeAMlhNgiolI3XhP/DXZwvnokZWIxw9t8R7SF0=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack question-option-row@0.201.0 sha256-N9/PF2RqFWUxFmqY7o+v1K7HNWi1IhsJQ/wPk8W3768=
+// @vegastack question-option-row@0.202.0 sha256-CWkUlyYWC6PygLz5WCQAUtKabUOk/0cMmRqHUzYgDC0=
 
 "use client";
 

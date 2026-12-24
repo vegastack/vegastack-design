@@ -1,4 +1,4 @@
-// @vegastack text-spinner@0.201.0 sha256-vyJ8rJGx3zhicIHxnayvRjrk1HyaoJkWIK8KIy2OOlI=
+// @vegastack text-spinner@0.202.0 sha256-MiOpzB2aMO3XdgyQkg2pYldgvEXCqR9yUe9cFtltgrs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

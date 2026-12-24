@@ -1,4 +1,4 @@
-// @vegastack breadcrumb@0.201.0 sha256-CzZBr2lbThzMEasACSBoNzvd7yf/QhZnh3tPfA2NSv4=
+// @vegastack breadcrumb@0.202.0 sha256-9/vkX2mQ7IJar2kOqmNAsihd7cZUm0Kdbszj1XDCm2Y=
 
 "use client";
 

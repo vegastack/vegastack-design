@@ -4,23 +4,23 @@
   "title": "Level Meter",
   "description": "A sound level as a short row of rising bars, lit up to the level: proof that a microphone or a call is heard. role=meter, named by its label.",
   "dependencies": [
-    "@vegastack/design@^0.52.0",
-    "@vegastack/design-tokens@^0.52.0"
+    "@vegastack/design@^0.53.0",
+    "@vegastack/design-tokens@^0.53.0"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/level-meter.tsx",
-      "content": "// @vegastack level-meter@0.201.0 sha256-hkoJ/r93nuPJeyQculBjbxWsHK1z9azboIDp8ru5P1k=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/** Props accepted by `LevelMeter`. */\nexport interface LevelMeterProps extends Omit<\n  React.ComponentPropsWithRef<\"span\">,\n  \"children\" | \"role\"\n> {\n  /** The sound level now, 0 to 1; anything else is held to that range. Pass 0 while paused. */\n  level: number;\n  /** What it listens to (\"Your microphone level\"). Names the meter. */\n  label: string;\n  /** How many bars. @default 5 */\n  segments?: number;\n}\n\n/**\n * `LevelMeter` — a sound level as a short row of rising bars, lit up to the level: proof that a\n * microphone or a call is heard. 12px tall; `className` sets another height. The host captures the\n * sound and passes `level`.\n *\n * Server-safe.\n *\n * @example\n * <LevelMeter level={mic.level} label=\"Your microphone level\" />\n */\nexport function LevelMeter({\n  level,\n  label,\n  segments = 5,\n  className,\n  ...props\n}: LevelMeterProps) {\n  const shown = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;\n  const lit = Math.round(shown * segments);\n  return (\n    <span\n      role=\"meter\"\n      data-slot=\"level-meter\"\n      aria-label={label}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={Math.round(shown * 100)}\n      className={cn(\"inline-flex h-3 shrink-0 items-end gap-0.5\", className)}\n      {...props}\n    >\n      {Array.from({ length: segments }, (_, index) => (\n        <span\n          key={index}\n          data-lit={index < lit ? \"\" : undefined}\n          style={{ height: `${40 + (60 * (index + 1)) / segments}%` }}\n          // Forced colours drop a fill: an outline for each bar, filled where it is lit.\n          className=\"w-1 rounded-full bg-border transition-colors duration-quick ease-standard data-lit:bg-foreground forced-colors:border forced-colors:border-[CanvasText] forced-colors:data-lit:bg-[CanvasText]\"\n        />\n      ))}\n    </span>\n  );\n}\n",
+      "content": "// @vegastack level-meter@0.202.0 sha256-K3M0Oeryva7P0m+3/dUJbfg/NzE9dcRhHHQh3EcAN34=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/** Props accepted by `LevelMeter`. */\nexport interface LevelMeterProps extends Omit<\n  React.ComponentPropsWithRef<\"span\">,\n  \"children\" | \"role\"\n> {\n  /** The sound level now, 0 to 1; anything else is held to that range. Pass 0 while paused. */\n  level: number;\n  /** What it listens to (\"Your microphone level\"). Names the meter. */\n  label: string;\n  /** How many bars. @default 5 */\n  segments?: number;\n}\n\n/**\n * `LevelMeter` — a sound level as a short row of rising bars, lit up to the level: proof that a\n * microphone or a call is heard. 12px tall; `className` sets another height. The host captures the\n * sound and passes `level`.\n *\n * Server-safe.\n *\n * @example\n * <LevelMeter level={mic.level} label=\"Your microphone level\" />\n */\nexport function LevelMeter({\n  level,\n  label,\n  segments = 5,\n  className,\n  ...props\n}: LevelMeterProps) {\n  const shown = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;\n  const lit = Math.round(shown * segments);\n  return (\n    <span\n      role=\"meter\"\n      data-slot=\"level-meter\"\n      aria-label={label}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={Math.round(shown * 100)}\n      className={cn(\"inline-flex h-3 shrink-0 items-end gap-0.5\", className)}\n      {...props}\n    >\n      {Array.from({ length: segments }, (_, index) => (\n        <span\n          key={index}\n          data-lit={index < lit ? \"\" : undefined}\n          style={{ height: `${40 + (60 * (index + 1)) / segments}%` }}\n          // Forced colours drop a fill: an outline for each bar, filled where it is lit.\n          className=\"w-1 rounded-full bg-border transition-colors duration-quick ease-standard data-lit:bg-foreground forced-colors:border forced-colors:border-[CanvasText] forced-colors:data-lit:bg-[CanvasText]\"\n        />\n      ))}\n    </span>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/level-meter.tsx"
     }
   ],
   "meta": {
-    "version": "0.201.0",
+    "version": "0.202.0",
     "whenToUse": "A live sound level: the microphone while recording, a call's sound, a device test.",
     "whenNotToUse": "An allowance or a quota (Meter), a task's progress (Progress), or a sound already recorded (its waveform).",
-    "integrity": "sha256-hkoJ/r93nuPJeyQculBjbxWsHK1z9azboIDp8ru5P1k="
+    "integrity": "sha256-K3M0Oeryva7P0m+3/dUJbfg/NzE9dcRhHHQh3EcAN34="
   },
   "categories": [
     "display"
