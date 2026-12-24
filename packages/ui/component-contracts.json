@@ -92701,7 +92701,7 @@
       "name": "person-name",
       "registryType": "registry:lib",
       "title": "Person Name",
-      "summary": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email, and marks someone who left (Inactive); plainAgentName reads \"Scout, for Manoj\" and marks a removed agent (Removed). Plain functions for server and client.",
+      "summary": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email, and marks someone who left (Inactive); plainAgentName reads \"Scout, for Manoj\" and marks a removed agent (Removed) or a retired one (Retired). Plain functions for server and client.",
       "family": "lib",
       "wave": "Libs",
       "sourceFiles": ["packages/ui/registry/lib/person-name.ts"],

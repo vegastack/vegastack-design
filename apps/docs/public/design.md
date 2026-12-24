@@ -4011,7 +4011,7 @@ Rules that survive the reset, because they are ours and not upstream's:
 One part names each kind (`PersonName` and `AgentName`, both in `person-hover-card` with the cards
 they open, above the faces in `person-avatar`), so every
 name looks the same, opens its card on hover, keyboard focus or a tap, and reads the same states:
-"Inactive" for someone who left, "Removed" for a removed agent, "Someone" for no one. "Agent, for
+"Inactive" for someone who left, "Removed" for a removed agent, "Retired" for a retired one, "Someone" for no one. "Agent, for
 person" is two names, each with its own card. Inside a link, a button or a picker option the row is
 the action, so `NoNameCards` keeps its names plain text. Where a name can't be drawn — a notice, an
 email, a toast, an accessible label — `plainName` and `plainAgentName` (`lib/person-name`) write it

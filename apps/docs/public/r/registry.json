@@ -3136,7 +3136,7 @@
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
         "version": "0.174.0",
-        "integrity": "sha256-bDvOUce0HvDlZCb+yaNs87nzklozQik95y45tJvKAT0="
+        "integrity": "sha256-Xk0icCZw1VPLoX/h1DxeewmApoRHUmvIYyL5KY9jTls="
       }
     },
     {
