@@ -1,4 +1,4 @@
-// @vegastack logo@0.196.0 sha256-vY47tIMLj2SNbqijlR1hvRqmjA9SckwSvOw7f62Kopc=
+// @vegastack logo@0.196.0 sha256-QlOykPYpN6F/YWeq/Lt7ZTM+bL5wT5SAmY5aL42Metg=
 
 "use client";
 
@@ -6,14 +6,17 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
   BrandMark,
+  brandIconSources,
   brandIconUrl,
   brandSource,
   isServiceSite,
+  preloadBrandMark,
   type Brand,
 } from "@/components/ui/brand-logo";
 import {
   LOGO_PLATE,
   LOGO_PLATE_UNKNOWN,
+  useLogoFiles,
 } from "@/components/ui/brand-logo-client";
 import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 
@@ -104,9 +107,48 @@ const OWN_LOGO_ONLY: ReadonlySet<Brand> = new Set<Brand>([
   "onedrive",
 ]);
 
+/** Held for the page's life: an image still referenced is drawn at once when a `Logo` asks for it. */
+const preloaded = new Map<string, HTMLImageElement>();
+
+/**
+ * Fetches providers' logos before a page draws them, so an integrations list opens with every logo
+ * in place. Call it once the page is idle.
+ *
+ * @example
+ * requestIdleCallback(() => preloadLogos(["gmail", "slack", "outlook"]));
+ */
+export function preloadLogos(
+  providers: readonly Brand[],
+  {
+    size = 32,
+    iconUrl = brandIconUrl,
+  }: Pick<LogoProps, "size" | "iconUrl"> = {},
+): void {
+  for (const provider of providers) {
+    if (brandSource(provider, Math.round(size * 0.68)).hasMark) {
+      preloadBrandMark(provider);
+      continue;
+    }
+    for (const src of Object.values(brandIconSources(provider, iconUrl))) {
+      if (preloaded.has(src)) continue;
+      const image = new Image();
+      image.referrerPolicy = "no-referrer";
+      image.fetchPriority = "low";
+      // Offline or refused: the next page that draws it asks again.
+      image.onerror = () => preloaded.delete(src);
+      image.src = src;
+      preloaded.set(src, image);
+    }
+  }
+}
+
 /** The same plate, only once a bundled mark's image is in it (its module loads when first drawn). */
-const PLATE_WITH_MARK =
-  "has-[>img]:bg-state-tile has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
+const PLATE_WITH_MARK = cn(
+  "has-[>img]:bg-linear-to-b has-[>img]:from-[color-mix(in_oklch,var(--foreground)_3%,var(--background))] has-[>img]:to-[color-mix(in_oklch,var(--foreground)_6%,var(--background))]",
+  "has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_13%,transparent),inset_0_1px_0_var(--background),0_1px_2px_rgb(0_0_0/0.07)]",
+  "dark:has-[>img]:from-[color-mix(in_oklch,var(--foreground)_17%,var(--background))] dark:has-[>img]:to-[color-mix(in_oklch,var(--foreground)_13%,var(--background))]",
+  "dark:has-[>img]:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_12%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--foreground)_8%,transparent),0_1px_2px_rgb(0_0_0/0.4)]",
+);
 
 /** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
 function hostOf(domain: string): string | null {
@@ -171,28 +213,14 @@ export function Logo({
     ? brandSource(provider, Math.round(size * 0.68))
     : null;
   const host = domain ? hostOf(domain) : null;
-  const requested =
-    src ||
-    (host ? iconUrl(host, `https://${host}/`) : null) ||
-    (brand && !brand.hasMark ? iconUrl(brand.site, brand.page) : null);
-
-  // A previous product icon can still be immutable in the browser cache for a week.
+  const own =
+    !src && !host && provider && !brand?.hasMark
+      ? brandIconSources(provider, iconUrl)
+      : null;
   const imageSrc =
-    requested &&
-    !src &&
-    !host &&
-    provider &&
-    OWN_LOGO_ONLY.has(provider) &&
-    iconUrl === brandIconUrl
-      ? `${requested}&v=2026`
-      : requested;
+    src || (host ? iconUrl(host, `https://${host}/`) : own?.src) || null;
 
-  const [state, setState] = React.useState<{
-    src: string | null;
-    status: "loaded" | "failed";
-  } | null>(null);
-  const loaded = state?.src === imageSrc && state.status === "loaded";
-  const failed = state?.src === imageSrc && state.status === "failed";
+  const { loaded, failed, file } = useLogoFiles(imageSrc, own?.darkSrc);
   const showMark = !!brand?.hasMark;
   const ownLogoOnly = !!provider && OWN_LOGO_ONLY.has(provider);
   // A company's own icon may be black on nothing; a service known by name never is.
@@ -252,25 +280,29 @@ export function Logo({
           {!loaded && monogram}
           {imageSrc && !failed && (
             <img
-              src={imageSrc}
+              {...file(imageSrc)}
               alt=""
               decoding="async"
-              loading="lazy"
+              // A list of companies loads as it scrolls; a provider's logo is small and always kept.
+              loading={known ? "eager" : "lazy"}
               referrerPolicy="no-referrer"
               className={cn(
                 "relative size-[68%] object-contain",
                 !loaded && "invisible",
+                own?.darkSrc && "dark:hidden",
               )}
-              // An image that loaded or failed before hydration fires no event for React.
-              ref={(node) => {
-                if (!node?.complete || state?.src === imageSrc) return;
-                setState({
-                  src: imageSrc,
-                  status: node.naturalWidth > 0 ? "loaded" : "failed",
-                });
-              }}
-              onLoad={() => setState({ src: imageSrc, status: "loaded" })}
-              onError={() => setState({ src: imageSrc, status: "failed" })}
+            />
+          )}
+          {own?.darkSrc && !failed && (
+            <img
+              {...file(own.darkSrc)}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className={cn(
+                "relative hidden size-[68%] object-contain dark:block",
+                !loaded && "invisible",
+              )}
             />
           )}
         </>

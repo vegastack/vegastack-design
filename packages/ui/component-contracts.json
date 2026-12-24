@@ -8069,6 +8069,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "preloadBrandMark",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "brandIconSources",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useLogoFiles",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54052,6 +54079,7 @@
               "name": "data-slot",
               "values": [
                 "settings-row",
+                "settings-row-action",
                 "settings-row-affordance",
                 "settings-row-body",
                 "settings-row-control",
@@ -73803,6 +73831,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Logo does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "preloadLogos",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
