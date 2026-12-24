@@ -3890,6 +3890,10 @@
         "AlertDismiss": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["alert-dismiss"]
             }
@@ -7479,7 +7483,7 @@
       },
       "registryType": "registry:ui",
       "title": "People Row",
-      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the faces while an agent works, and it wraps instead of clipping.",
+      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the names while an agent works, and it wraps instead of clipping.",
       "status": "stable",
       "since": "0.184.0",
       "family": "data",
@@ -15499,6 +15503,7 @@
               "values": [
                 "work-log",
                 "work-log-header",
+                "work-log-label",
                 "work-log-steps",
                 "work-timer"
               ]

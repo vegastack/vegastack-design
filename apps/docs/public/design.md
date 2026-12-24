@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102435
-      sha256: "6d536ae972305b83183f86a00cc4589856c5890664c4c8bb31aca4947d7c3c78"
+      bytes: 102424
+      sha256: "caa28ac8825f0e80e3772d2cb9b22c4b247db9af81b73a0e31b214d9cc54ae79"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44968
@@ -1010,7 +1010,7 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.56 0.095 276)"
-      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the thin ring on the agent alert's face, an agent toast's dot. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot and the composer's focus glow. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
     presence-glow:
       type: "color"
       value: "oklch(0.62 0.105 276 / 0.16)"
@@ -3266,8 +3266,7 @@ size (TYP-14). Icons are lucide,
 the lucide-animated mirrors and `thesvg` brand glyphs through `Icon`/`BrandIcon` and nothing else
 (ICO-1); no inline `<svg>` as an icon (ICO-3); the animated-icon factory owns the trigger and
 reduced-motion rules (ICO-6); **the indeterminate loading mark is lucide `Loader`, never
-`Loader2`/`LoaderCircle`**, except an agent's working mark, which is `LoaderCircle` through
-`StatusGlyph state="working"` and nowhere else (operator, 2026-12-24), and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
+`Loader2`/`LoaderCircle`**, an agent's working mark included (`StatusGlyph state="working"`), and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
 
 **COL-20 is narrower than it was.** `bg-black/10` and `bg-white` pass — they are upstream's own scrim
 vocabulary — and a raw `/NN` alpha or an `opacity-50` is ordinary Tailwind now, because the alpha and
@@ -3386,12 +3385,11 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (`tooling/agent-face-spec.mjs` fails the build). A vendor's logo goes in the hover card's footer,
   never on the face. The face shows what the agent is doing (`FaceState`): motion means busy, the
   cue's colour says who acts next, grey means it can't act; it moves only where the person is
-  looking at that agent (MOT-15). On the Pebble each busy state has its own cue: a thought cloud
-  (thinking), a turning gear (working), a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
+  looking at that agent (MOT-15). A face at work beside a loader stays plain (operator, 2026-12-24); on its own page a
+  Pebble has a thought cloud (thinking) and a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
   `AgentStateRing` hands its state to the face instead of ringing it. The one ring is the small mark
   beside a record's title, in a task's people and on a board card (`AgentActivity size="mark"`,
-  refresh decision 36): a thin arc that turns in the text's colour while the agent works, still and amber
-  when it needs you, and none otherwise.
+  refresh decision 36): the plain face with a loader beside it while the agent works, a still amber ring when it needs you, and none otherwise.
 - **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
   line of text (title, description, meta) starts in one text column beside it, and trailing parts
   (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.

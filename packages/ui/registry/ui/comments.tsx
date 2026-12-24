@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-FCeLRq9tv2ZMamo7PcD1+4CHyWiGPxKSunfkXtQBQWw=
+// @vegastack comments@0.197.0 sha256-h/v2hvQeGNCBlxyz+qDW632RXsUi/4OL58ZnL65/cF0=
 
 "use client";
 
@@ -2235,7 +2235,7 @@ export function CommentWorkingRow({
       {avatar ? (
         <span className="inline-flex h-6 shrink-0 items-center">
           <AgentFaceStateProvider
-            state={status === "error" ? "failed" : "working"}
+            state={status === "error" ? "failed" : "idle"}
           >
             {avatar}
           </AgentFaceStateProvider>
@@ -2251,7 +2251,7 @@ export function CommentWorkingRow({
             {status === "error" ? (
               <CircleAlert />
             ) : (
-              <Spinner aria-hidden role={undefined} aria-label={undefined} />
+              <StatusGlyph state="working" size={14} label={null} />
             )}
           </span>
         </span>

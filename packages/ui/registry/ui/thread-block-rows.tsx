@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-UYI7QRneLEXwUSDVQffUxuwZGaqw2Z+XDjS+tpchNdQ=
+// @vegastack thread-block@0.196.0 sha256-W3iHzsAu79pQx3MHLY726OnuFx5/w6axDZ5ahqVS300=
 
 "use client";
 
@@ -306,7 +306,7 @@ function ThreadBlockGroup({
  * `ThreadState` and draws the same `ThreadMark` and `ThreadStateLine`, so every surface says a
  * thread's state one way (the main-chat plan's one state function, `threadGroup`).
  *
- *   working     the agent's face breathing, its one periwinkle corner dot; the working line in
+ *   working     the agent's plain face and the turning loader; the working line in
  *               Geist Pixel with the live sweep (`shimmer-live`, MOT-19). Its words are the
  *               server's: the tool's action, the checklist item, or the turn's one thinking verb.
  *   waiting-on  someone else decides (a lent connection's owner): the face, still; "Waiting on …"
@@ -323,7 +323,7 @@ function ThreadBlockGroup({
  * the title, the status word and its reason ("Needs you · Post the result in #sales-quotes?"),
  * the time and an Open chevron — the whole line is the link, with no buttons in it.
  *
- * One moving mark per row: only the working face moves. Any button pair puts the secondary first
+ * One moving mark per row: only the loader moves. Any button pair puts the secondary first
  * and the primary action last (D11).
  * ----------------------------------------------------------------------------------------------*/
 
@@ -372,7 +372,7 @@ export type ThreadState =
        * @default "Thinking" while `thinking`, else "Working"
        */
       words?: string;
-      /** The model thinks with no tool running: the face breathes at Pulse's slower pace. @default false */
+      /** The model thinks with no tool running. @default false */
       thinking?: boolean;
       /** Quiet facts after the words, in sans: "step 1 of 4", "12s". @default undefined */
       meta?: React.ReactNode;
@@ -1079,7 +1079,7 @@ function ThreadStatusWords({
  * tone: the mark in the glyph column, the title and its time (with Stop while it works, Reopen once
  * resolved), then one line: the state line while it works, waits on you or someone, failed or was
  * stopped, else the summary and what it produced. "Needs you" is a still ✋ and the words in
- * weight, never amber; only a working face moves.
+ * weight, never amber; only the loader moves.
  *
  * @example
  * <ThreadLine title="Compare Marina Bay driver quotes" time="4m" agent={scout} onStop={stop}

@@ -1,4 +1,4 @@
-// @vegastack people-row@0.196.0 sha256-NwqCGZ9FBP6/SqiGnYAsoGMsqUew6WvTUEha+xCsyk0=
+// @vegastack people-row@0.196.0 sha256-bWlds8aiwmg/QfEFZB66CUK5uLrapDbmqX9yNglqyIk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -25,8 +25,7 @@ import {
 
 /* ---
 `PeopleRow` is a task's people on one line, under its title (decision 36: faces): the Assignee, then
-the Contributors, each a label and one chip, then whatever the host adds (Due). An agent among the
-Contributors wears its state ring, so the row says who works and who waits without another line. It
+the Contributors, each a label and one chip, then whatever the host adds (Due). While an agent among the Contributors works, one loader follows the names; one that needs you keeps its ring, and its name says either. It
 wraps, never clips.
 
 With `renderField` a chip is the trigger of the host's picker; without it the row is read-only and
@@ -36,7 +35,7 @@ says so, the row does not filter.
 
 /** One Contributor: a person, or an agent with what it is doing. */
 export interface PeopleRowContributor extends Person {
-  /** What the agent is doing, drawn as its state ring; people have none. @default "idle" */
+  /** What the agent is doing, drawn as the loader or the ring; people have none. @default "idle" */
   state?: AgentActivityState;
 }
 
@@ -213,6 +212,13 @@ function AssigneeFace({
   );
 }
 
+/** The states a Contributor's name says; the rest say nothing. */
+const STATE_WORD: Partial<Record<AgentActivityState, string>> = {
+  thinking: "working",
+  working: "working",
+  "needs-you": "needs you",
+};
+
 const isBusy = (person: PeopleRowContributor) =>
   person.kind === "agent" &&
   (person.state === "working" || person.state === "thinking");
@@ -230,7 +236,14 @@ function Contributors({
 }) {
   const shown = people.slice(0, Math.max(1, max));
   const extra = people.length - shown.length;
-  const all = people.map((p) => personAccessibleName(p)).join(", ");
+  const all = people
+    .map((p) => {
+      const word = p.kind === "agent" && p.state ? STATE_WORD[p.state] : null;
+      return word
+        ? `${personAccessibleName(p)} (${word})`
+        : personAccessibleName(p);
+    })
+    .join(", ");
   const face =
     people.length === 0 ? (
       labels.add
@@ -246,7 +259,7 @@ function Contributors({
                 <AgentActivity
                   size="mark"
                   faceSize={20}
-                  // The loader stands after the stack, never between two faces.
+                  // The loader stands after the names, never between two faces.
                   state={isBusy(person) ? "idle" : (person.state ?? "idle")}
                   agent={person}
                 />
@@ -256,9 +269,7 @@ function Contributors({
             </span>
           ))}
         </span>
-        {shown.some(isBusy) ? (
-          <StatusGlyph state="working" size={14} label={null} />
-        ) : null}
+
         <span className="min-w-0 wrap-break-word">
           {shown.map(shortName).join(", ")}
         </span>
@@ -266,6 +277,9 @@ function Contributors({
           <span className="shrink-0 text-muted-foreground tabular-nums">
             +{extra}
           </span>
+        ) : null}
+        {shown.some(isBusy) ? (
+          <StatusGlyph state="working" size={14} label={null} />
         ) : null}
       </>
     );

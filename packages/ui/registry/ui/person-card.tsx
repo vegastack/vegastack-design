@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-4ToLDsk6rkT8wSvuHmZLQUfSs24ZnC3i6iKQ4pANqu4=
+// @vegastack person-hover-card@0.198.2 sha256-HdfYta8rs1sCdMuzUX0HacKggYEtZlm1mQMEjeOvGOk=
 
 "use client";
 
@@ -321,8 +321,10 @@ export function AgentCard({
   labels: labelsProp,
   className,
 }: AgentCardProps) {
-  // The face stays plain at work: the loader beside it says it, or the host's own words do.
-  const busy = faceState === "working" || faceState === "thinking";
+  // The face stays plain at work: the loader after the name says it.
+  const busy =
+    agent.status !== "removed" &&
+    (faceState === "working" || faceState === "thinking");
   const labels = { ...DEFAULT_AGENT_CARD_LABELS, ...labelsProp };
   const removed = agent.status === "removed";
   const loading = !removed && agent.canOpen === undefined;
@@ -345,11 +347,12 @@ export function AgentCard({
           faceState={busy ? "idle" : faceState}
           motion
         />
-        {!children && busy ? <StatusGlyph state="working" size={14} /> : null}
+
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="text-sm font-medium wrap-anywhere text-foreground">
             {agent.name}
           </span>
+          {busy ? <StatusGlyph state="working" size={14} /> : null}
           {removed ? (
             <Badge
               variant="outline"

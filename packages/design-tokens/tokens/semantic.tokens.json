@@ -129,7 +129,7 @@
       "components": [0.56, 0.095, 276],
       "alpha": 1
     },
-    "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the thin ring on the agent alert's face, an agent toast's dot. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+    "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot and the composer's focus glow. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
   },
   "presence-glow": {
     "$type": "color",

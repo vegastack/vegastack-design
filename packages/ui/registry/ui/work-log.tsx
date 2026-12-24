@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-7thf/CFzvfzO7AANO08zVbkKKATddaf92bMKJdPB+Ek=
+// @vegastack work-log@0.196.0 sha256-ZeaOmb891BgrkxeDdlydKBYP6ZEPrOU/XLF9T3Un3H4=
 
 "use client";
 
@@ -1021,22 +1021,27 @@ function WorkLog({
       countedAt={countedAt}
       running={!waiting}
       aria-hidden="true"
-      className="ms-2 shrink-0"
+      className="ms-2 shrink-0 leading-5"
     />
   ) : workedMs != null && formatElapsed(workedMs) ? (
     <span
       data-slot="work-timer"
-      className="ms-2 shrink-0 text-small text-muted-foreground tabular-nums"
+      className="ms-2 shrink-0 text-small leading-5 text-muted-foreground tabular-nums"
     >
       {formatElapsed(workedMs)}
     </span>
   ) : null;
+  const ink = !live
+    ? "text-foreground/90"
+    : waiting
+      ? "text-tag-orange-text"
+      : undefined;
   const header = (
     <>
       <span
         aria-hidden="true"
         className={cn(
-          "flex shrink-0 items-center overflow-hidden transition-[width,opacity,margin] duration-state ease-enter",
+          "flex h-5 shrink-0 items-center overflow-hidden transition-[width,opacity,margin] duration-state ease-enter",
           live ? "me-2 w-3.5 opacity-100" : "me-0 w-0 opacity-0",
         )}
       >
@@ -1048,28 +1053,32 @@ function WorkLog({
           )
         ) : null}
       </span>
-      <LabelSwap
-        value={words}
-        shimmer={live && !waiting}
-        className={
-          !live
-            ? "text-foreground/90"
-            : waiting
-              ? "text-tag-orange-text"
-              : undefined
-        }
-      />
+      {open ? (
+        // Opened, the line shows whole: it wraps instead of being cut.
+        <span
+          data-slot="work-log-label"
+          className={cn(
+            "min-w-0 text-start leading-5 wrap-anywhere whitespace-normal",
+            live && !waiting && "text-working",
+            ink,
+          )}
+        >
+          {words}
+        </span>
+      ) : (
+        <LabelSwap value={words} shimmer={live && !waiting} className={ink} />
+      )}
       {time}
       {foldable ? (
         open ? (
           <ChevronUp
             aria-hidden="true"
-            className="ms-1 size-3.5 shrink-0 text-muted-foreground"
+            className="ms-1 h-5 w-3.5 shrink-0 text-muted-foreground"
           />
         ) : (
           <ChevronDown
             aria-hidden="true"
-            className="ms-1 size-3.5 shrink-0 text-muted-foreground"
+            className="ms-1 h-5 w-3.5 shrink-0 text-muted-foreground"
           />
         )
       ) : null}
@@ -1088,14 +1097,14 @@ function WorkLog({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
           data-slot="work-log-header"
-          className="h-7 max-w-full justify-start gap-0 border-0 px-0 text-sm font-normal hover:bg-transparent hover:bg-none aria-expanded:bg-transparent"
+          className="h-auto min-h-7 max-w-full items-start justify-start gap-0 border-0 px-0 py-1 text-sm font-normal hover:bg-transparent hover:bg-none aria-expanded:bg-transparent"
         >
           {header}
         </Button>
       ) : (
         <div
           data-slot="work-log-header"
-          className="flex h-7 max-w-full items-center text-sm"
+          className="flex min-h-7 max-w-full items-start py-1 text-sm"
         >
           {header}
         </div>

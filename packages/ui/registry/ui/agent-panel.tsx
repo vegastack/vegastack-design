@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.196.0 sha256-Lwbawt3tX2PtKb8y52Tu5GOhEn+haAiOVOpavyYOyb0=
+// @vegastack agent-panel@0.196.0 sha256-/D4cQeZr8ZlYm646O1DjxfZvQItvBWMK76xfsAtatvM=
 
 "use client";
 
@@ -153,8 +153,7 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 }
 
 /**
- * Each state's ink: queued muted, working the text colour (its loader is `AgentActivityMark`, in the
- * presence colour), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
+ * Each state's ink: queued muted, working the text colour (its loader too), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
@@ -352,6 +351,8 @@ export function AgentStateRing({
   // Only Needs you rings.
   const needsYou = state === "needs-you";
   const badged = glyph && needsYou;
+  // With the state said beside it (`srLabel={false}`), that badge has the loader.
+  const turns = state === "working" && srLabel;
   const word = { ...DEFAULT_STATE_LABELS, ...stateLabels }[state];
   return (
     <span
@@ -359,7 +360,7 @@ export function AgentStateRing({
       data-state={state}
       className={cn(
         "inline-flex shrink-0 rounded-full",
-        state === "working" && "items-center gap-1",
+        turns && "items-center gap-1",
         badged && "relative",
         needsYou && "outline-2 outline-foreground",
         // An agent's face shows its own state, so it takes no ring and no corner glyph.
@@ -371,9 +372,7 @@ export function AgentStateRing({
       <AgentFaceStateProvider state={faceStateOfAgentState(state)}>
         {children}
       </AgentFaceStateProvider>
-      {state === "working" ? (
-        <StatusGlyph state="working" size={14} label={null} />
-      ) : null}
+      {turns ? <StatusGlyph state="working" size={14} label={null} /> : null}
       {badged ? (
         <span
           aria-hidden

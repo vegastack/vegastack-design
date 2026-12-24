@@ -1346,7 +1346,7 @@
       "name": "people-row",
       "type": "registry:ui",
       "title": "People Row",
-      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the faces while an agent works, and it wraps instead of clipping.",
+      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the names while an agent works, and it wraps instead of clipping.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -17984,7 +17984,7 @@
       "name": "run-timeline",
       "type": "registry:ui",
       "title": "Run Timeline",
-      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
+      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one loader for the run and folding of long tool runs.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.50.0",

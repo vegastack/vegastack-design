@@ -196,7 +196,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.196.0",
-        "integrity": "sha256-tQwitSvhFxZxWFDOKFhbM2FbE1wRe5/9Q96kVQpEDNM="
+        "integrity": "sha256-bl5o0ykgmmRtg5tJ/0+xe9v903M7UpVU+thfnyQ3y5k="
       }
     },
     {
@@ -331,7 +331,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.196.0",
-        "integrity": "sha256-OtNu2zCYD/m/0T/6eDB9UDwtpmtQ0v+i8dXeXD96TAU="
+        "integrity": "sha256-huc50j3s4auJqWgbHSbRaorO9luMvo01l97+Uc/U9sY="
       }
     },
     {
@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.197.0",
-        "integrity": "sha256-FCeLRq9tv2ZMamo7PcD1+4CHyWiGPxKSunfkXtQBQWw="
+        "integrity": "sha256-h/v2hvQeGNCBlxyz+qDW632RXsUi/4OL58ZnL65/cF0="
       }
     },
     {
@@ -1496,7 +1496,7 @@
       "name": "people-row",
       "type": "registry:ui",
       "title": "People Row",
-      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the faces while an agent works, and it wraps instead of clipping.",
+      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the names while an agent works, and it wraps instead of clipping.",
       "categories": [
         "data"
       ],
@@ -1525,7 +1525,7 @@
         "whenToUse": "The people line under a task's title: Assignee, Contributors, then Due.",
         "whenNotToUse": "A board card's or a row's faces (MembersStack variant assignee), or a place's members (MembersStack, MemberList).",
         "version": "0.196.0",
-        "integrity": "sha256-NwqCGZ9FBP6/SqiGnYAsoGMsqUew6WvTUEha+xCsyk0="
+        "integrity": "sha256-bWlds8aiwmg/QfEFZB66CUK5uLrapDbmqX9yNglqyIk="
       }
     },
     {
@@ -19060,7 +19060,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.196.0",
-        "integrity": "sha256-Hyu7cbrwp4PJQzLTPm34xvzdMhSG6+PwXCuZ0mcpjiU="
+        "integrity": "sha256-z9wPpQDIJtClioAE9Li0A4rTyIRvjJLRftOohefpc4g="
       }
     },
     {
@@ -19106,7 +19106,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (PeoplePicker), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.198.2",
-        "integrity": "sha256-4ToLDsk6rkT8wSvuHmZLQUfSs24ZnC3i6iKQ4pANqu4="
+        "integrity": "sha256-HdfYta8rs1sCdMuzUX0HacKggYEtZlm1mQMEjeOvGOk="
       }
     },
     {
@@ -20294,7 +20294,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.196.0",
-        "integrity": "sha256-9RO2SBqkKRHo7T2s39igavCqYp+NhFoPfn4bZ+KlfWU="
+        "integrity": "sha256-X5sFFx1pFy5TgAY6wDYWsYHaq58OfjeYkwM2TxDUUUc="
       }
     },
     {
@@ -20791,7 +20791,7 @@
         "version": "0.196.0",
         "whenToUse": "Allowances, quotas and limits.",
         "whenNotToUse": "A task's progress (Progress) or a number with no limit (KpiCard).",
-        "integrity": "sha256-IXeNKzcaJ9vXoubndazHOoJzpZMp8fHSLx02INcne2A="
+        "integrity": "sha256-PbXjhGr4EuRTzlEbOov1j8FOTFMgPn45Ueh+fYZNbyg="
       }
     },
     {
@@ -21718,7 +21718,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.196.0",
-        "integrity": "sha256-4k+G/EjNfvS2rc6u/xNJ0n/BGKMPEpXTRj1FiLSnVqA="
+        "integrity": "sha256-wsRjzgrTezWtOYkvaxO4AdtNhySwf4f11vs8qH5olbQ="
       }
     },
     {
@@ -21761,7 +21761,7 @@
       "name": "run-timeline",
       "type": "registry:ui",
       "title": "Run Timeline",
-      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
+      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one loader for the run and folding of long tool runs.",
       "categories": [
         "chat"
       ],
@@ -21788,7 +21788,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.196.0",
-        "integrity": "sha256-eeCmRSbeo0Z47JYK06j6mMrD0KIrfR3SOTHhHQb28z0="
+        "integrity": "sha256-JQa23Dr6Ozqz7sMP07eQAQuJEAWfPbrIzEU3DNTY8Fo="
       }
     },
     {
@@ -22071,7 +22071,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-PJDRSqocKDO9y76JyimxKfS67oo9zGAo1QnHOQN69kA="
+        "integrity": "sha256-GoEv03xyR/8lzi9FdWqFAU+9mnrq2OT6+5cmEhO/SCo="
       }
     },
     {
@@ -22334,7 +22334,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-7thf/CFzvfzO7AANO08zVbkKKATddaf92bMKJdPB+Ek="
+        "integrity": "sha256-ZeaOmb891BgrkxeDdlydKBYP6ZEPrOU/XLF9T3Un3H4="
       }
     },
     {
@@ -22407,7 +22407,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-UYI7QRneLEXwUSDVQffUxuwZGaqw2Z+XDjS+tpchNdQ="
+        "integrity": "sha256-W3iHzsAu79pQx3MHLY726OnuFx5/w6axDZ5ahqVS300="
       }
     },
     {
@@ -22606,7 +22606,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-d8UkCq9vlN7pQT1LWhe2Km4bG5o9D3TRDUsT3MwyZdY="
+        "integrity": "sha256-YgC+GNU4Ilx0j/Ob1lhdGraU5c8MVbjxS9CtCzavkd4="
       }
     },
     {
@@ -26961,7 +26961,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.196.0",
-        "integrity": "sha256-Lwbawt3tX2PtKb8y52Tu5GOhEn+haAiOVOpavyYOyb0="
+        "integrity": "sha256-/D4cQeZr8ZlYm646O1DjxfZvQItvBWMK76xfsAtatvM="
       }
     },
     {

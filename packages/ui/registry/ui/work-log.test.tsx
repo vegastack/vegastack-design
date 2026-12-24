@@ -94,3 +94,17 @@ test("a live turn says Thinking once a thought arrives, Starting before", async 
   );
   await expect.element(screen.getByText("Thinking").first()).toBeVisible();
 });
+
+test("the live line's loader is 14px in its button, whatever the button does to icons", async () => {
+  const screen = await render(
+    <WorkLog
+      parts={[step("a", "input-available")]}
+      startedAt={Date.now()}
+      live
+    />,
+  );
+  const header = slot(screen.container, "work-log-header")!;
+  expect(header.tagName).toBe("BUTTON");
+  const loader = getComputedStyle(slot(header, "status-glyph")!);
+  expect([loader.width, loader.height]).toEqual(["14px", "14px"]);
+});

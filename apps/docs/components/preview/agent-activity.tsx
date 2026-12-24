@@ -421,7 +421,7 @@ export function characterArrived(): ReactNode {
   );
 }
 
-/** A record while its agent is still editing: the brief's change line leads with the bolt. */
+/** A record while its agent is still editing: the brief's change line leads with the loader. */
 export function characterRecordRun(): ReactNode {
   function Demo(): ReactNode {
     const [live, setLive] = useState(true);

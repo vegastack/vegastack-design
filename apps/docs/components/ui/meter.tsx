@@ -1,4 +1,4 @@
-// @vegastack meter@0.196.0 sha256-IXeNKzcaJ9vXoubndazHOoJzpZMp8fHSLx02INcne2A=
+// @vegastack meter@0.196.0 sha256-PbXjhGr4EuRTzlEbOov1j8FOTFMgPn45Ueh+fYZNbyg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -112,7 +112,7 @@ export function Meter({
         aria-valuemax={100}
         aria-valuenow={Math.min(100, pct)}
         aria-valuetext={valueText}
-        className="h-2 w-full overflow-hidden rounded-capsule bg-strength-track"
+        className="h-2 w-full overflow-hidden rounded-capsule bg-muted"
       >
         <div
           data-slot="meter-fill"
@@ -208,7 +208,7 @@ export function MeterRow({
               ? value
               : `${formatPercent(pct / 100)} used`
           }
-          className="mt-2.5 h-1.5 overflow-hidden rounded-capsule bg-strength-track"
+          className="mt-2.5 h-1.5 overflow-hidden rounded-capsule bg-muted"
         >
           <div
             data-slot="meter-fill"

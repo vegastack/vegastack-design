@@ -1859,11 +1859,7 @@ for (const root of tokenCssRoots) {
       }
 
       if (canonicalRegistryFile) {
-        // One exception (operator, 2026-12-24): `StatusGlyph state="working"` draws loader-circle, the
-        // one working mark for an agent. Every other part composes StatusGlyph, or Spinner.
-        const BANNED_LOADER = file.endsWith("/status-glyph.tsx")
-          ? /^Loader2(?:Icon)?$/
-          : /^(?:Loader2|LoaderCircle)(?:Icon)?$/;
+        const BANNED_LOADER = /^(?:Loader2|LoaderCircle)(?:Icon)?$/;
         for (const statement of sf.statements) {
           if (!ts.isImportDeclaration(statement)) continue;
           if (statement.moduleSpecifier.text !== "lucide-react") continue;

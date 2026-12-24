@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.196.0 sha256-9RO2SBqkKRHo7T2s39igavCqYp+NhFoPfn4bZ+KlfWU=
+// @vegastack record-brief@0.196.0 sha256-X5sFFx1pFy5TgAY6wDYWsYHaq58OfjeYkwM2TxDUUUc=
 
 "use client";
 
@@ -314,7 +314,7 @@ export function RecordBrief({
           {state === "generating" ? (
             <>
               <StreamedWords text={briefText} />{" "}
-              {/* R15: writing is working — Strike, at the end of the words as they arrive. */}
+              {/* R15: writing is working — the loader, at the end of the words as they arrive. */}
               <AgentActivityMark state="working" className="align-baseline" />
               <span className="sr-only">{labels.generating}</span>
             </>

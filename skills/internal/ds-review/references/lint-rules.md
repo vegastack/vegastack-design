@@ -143,8 +143,6 @@ that catch bugs nobody can see in review.
    `spinnerCustomization` preview mounts `LoaderCircleIcon` on purpose to show what swapping the
    mark looks like. Where a loading affordance is what you mean, compose the `spinner` registry
    item rather than importing any mark directly.
-   One exception (operator, 2026-12-24): `status-glyph.tsx`, whose `working` state is the one working
-   mark for an agent.
 
 9. **`raw-tracking`** (TYP-6, with the ramp of TYP-15, **new 2026-09-22**) — any `tracking-*` except `tracking-widest`.
    The `@theme inline` bridge carries per-size `--text-*--letter-spacing` for the HEADING tier

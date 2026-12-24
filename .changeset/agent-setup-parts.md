@@ -8,8 +8,10 @@ On a phone, Put back in `DraftBlock` is as tall as its row needs (32px).
 
 In a thread, the line between two steps keeps the same gap to the mark above and the one below, and touches neither.
 
-One working mark everywhere: a turning loader in the text's colour (`StatusGlyph state="working"`), 14px beside a live line. ⚠ An agent's face stays plain while it works, with the loader beside it and nothing turning on or round it: `AgentActivity`, `AgentCard`, `AgentPanel`, `PeopleRow`, the agent's card and `BoardCard`'s agent. `AgentFace` loses `presence` and its gear; `DotRing`, `motion-breathe` and `motion-breathe-think` are gone.
+One working mark everywhere: the turning loader in the text's colour (`StatusGlyph state="working"`), 14px beside a live line and after a name. ⚠ An agent's face stays plain while it works, with nothing turning on or round it: `AgentActivity`, `AgentCard`, `PeopleRow`, a comment's working row and the agent's card. Where you draw a working `AgentFace` or `PersonAvatar` yourself, such as `BoardCard`'s `agent`, use `<AgentActivity size="mark" state="working">`, or the card shows no sign of work. An animated `WorkflowIcon` turns in the text's colour. Gone: `AgentFace`'s `presence` and gear, `DotRing`, `faceDotAnchor`, the `FACE_DOT_*` and `FACE_PICK_*` lists, `motion-breathe` and `motion-breathe-think`.
 
-An outline button in an `Alert` wears the alert's own colour: no fill, a line and a label in its family, a faint tint under the pointer, ink in `default` and `agent`. The success alert's icon is green.
+An `Alert`'s plain and outline buttons and its dismiss wear the alert's own colour, ink in `default` and `agent`, and `AlertAction` puts plain buttons before the action whatever order you pass them in. The success alert's icon is green, and an agent's face in an alert has no ring.
+
+`WorkLog`'s line wraps and shows whole once it is open. `Meter`'s empty track is lighter. By touch, a draft email's To, From and Subject stand evenly apart. `PeopleRow` names the state of each agent that works or needs you, for a screen reader and in its tooltip.
 
 `WorkLog` says Thinking, not Starting, once a thought arrives and no step has.

@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-d8UkCq9vlN7pQT1LWhe2Km4bG5o9D3TRDUsT3MwyZdY=
+// @vegastack draft-block@0.196.0 sha256-YgC+GNU4Ilx0j/Ob1lhdGraU5c8MVbjxS9CtCzavkd4=
 
 "use client";
 
@@ -559,9 +559,12 @@ const Rule = () => (
   <div aria-hidden="true" className="mx-4 h-px bg-chat-hairline" />
 );
 
-/** A value that is pressed to be edited: plain words until the pointer or focus is on them. */
+/**
+ * A value that is pressed to be edited: plain words until the pointer or focus is on them. By touch
+ * its hit area grows into the row's own padding, so every row keeps one height.
+ */
 const pressable =
-  "-mx-1.5 h-auto max-w-[calc(100%+0.75rem)] min-w-0 justify-start rounded-item border-0 px-1.5 py-0 text-start text-sm font-normal whitespace-normal pointer-coarse:min-h-8 pointer-coarse:text-base";
+  "-mx-1.5 h-auto max-w-[calc(100%+0.75rem)] min-w-0 justify-start rounded-item border-0 px-1.5 py-0 text-start text-sm font-normal whitespace-normal pointer-coarse:text-base pointer-coarse:after:-inset-y-1";
 
 /** Words typed straight onto the card; the tint says where the caret is. */
 const bareField = "-mx-1.5 w-[calc(100%+0.75rem)] px-1.5 focus:bg-muted";

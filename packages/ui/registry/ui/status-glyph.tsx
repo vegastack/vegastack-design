@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.198.2 sha256-PJDRSqocKDO9y76JyimxKfS67oo9zGAo1QnHOQN69kA=
+// @vegastack status-glyph@0.198.2 sha256-GoEv03xyR/8lzi9FdWqFAU+9mnrq2OT6+5cmEhO/SCo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,7 +10,7 @@ import {
   Contrast,
   Hand,
   Lightbulb,
-  LoaderCircle,
+  LoaderIcon,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -187,11 +187,13 @@ function StateGlyph({
   // The one working mark: the same loader in a chat's live line, a helper's row and beside a face.
   if (state === "working")
     return (
-      <LoaderCircle
+      <LoaderIcon
         {...shared}
         width={size}
         height={size}
         strokeWidth={2}
+        // Inline, so a button's own icon size never stretches it.
+        style={{ width: size, height: size }}
         className={cn("shrink-0 animate-spin text-foreground", className)}
       />
     );
