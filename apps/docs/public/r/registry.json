@@ -23074,7 +23074,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.200.0",
-        "integrity": "sha256-b0P+YVA9JOH1AO14YvYtAn5E9j+yaC/awWOjYe3tT/E="
+        "integrity": "sha256-cFEwpi5wW/a8jhu8FMAt0dw9wrTYwAZN09vRlPrhww4="
       }
     },
     {
@@ -23198,7 +23198,7 @@
         "whenToUse": "Choosing the model and effort for a chat, in its composer's open row, after + (ComposerActionsStart).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.200.0",
-        "integrity": "sha256-QCDbJxAb+Q2JI6FnLHr5iF6ztejJQvp5IxCFkb5oE94="
+        "integrity": "sha256-MLtS/Eimd97blzpWoiyYGnT4rk0q1UYLFEN8fLkdsxY="
       }
     },
     {

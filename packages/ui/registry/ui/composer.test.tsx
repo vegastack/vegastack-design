@@ -1532,3 +1532,65 @@ test("More models never covers the composer on a phone", async () => {
     ),
   );
 });
+
+test("words with nothing before them at rest stay put as the box opens, and a narrow one keeps the model's name", async () => {
+  const row = (open: boolean) => (
+    <div style={{ width: 230 }}>
+      <Composer holdOpen={open}>
+        <ComposerInput placeholder="Ask anything" />
+        <ComposerActions>
+          <ComposerActionsStart>
+            <ComposerAddButton rest="hide" />
+            <ModelEffortMenu
+              models={[
+                {
+                  id: "s",
+                  name: "Sonnet 5.5",
+                  line: "Quick",
+                  provider: "anthropic",
+                },
+              ]}
+              modelId="s"
+              onModel={() => {}}
+              efforts={["low", "medium"]}
+              effort="medium"
+              onEffort={() => {}}
+            />
+          </ComposerActionsStart>
+          <ComposerActionsEnd>
+            <ComposerSubmit />
+          </ComposerActionsEnd>
+        </ComposerActions>
+      </Composer>
+    </div>
+  );
+  const slot = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+  const start = () => {
+    const text = slot("text-edit");
+    return (
+      text.getBoundingClientRect().left +
+      parseFloat(getComputedStyle(text).paddingInlineStart) -
+      slot("composer").getBoundingClientRect().left
+    );
+  };
+  const view = await render(row(false));
+  await vi.waitFor(() => {
+    expect(document.querySelector("[data-rest]")).not.toBeNull();
+    expect(slot("text-edit")).not.toBeNull();
+  });
+  const resting = start();
+  await view.rerender(row(true));
+  await vi.waitFor(() =>
+    expect(slot("model-effort-menu-model").offsetWidth).toBeGreaterThan(0),
+  );
+  // Measured once the box has finished opening: the line's own inset is gone.
+  await vi.waitFor(() =>
+    expect(getComputedStyle(slot("composer-parts")).paddingTop).toBe("0px"),
+  );
+  expect(start()).toBeCloseTo(resting, 0);
+  // The name is cut here, so nothing of the effort is left.
+  const name = slot("model-effort-menu-model");
+  expect(name.offsetWidth).toBeLessThan(name.scrollWidth);
+  expect(slot("model-effort-menu-effort").offsetWidth).toBeLessThan(2);
+});

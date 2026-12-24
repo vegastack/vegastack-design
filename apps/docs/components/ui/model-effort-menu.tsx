@@ -1,4 +1,4 @@
-// @vegastack model-effort-menu@0.200.0 sha256-QCDbJxAb+Q2JI6FnLHr5iF6ztejJQvp5IxCFkb5oE94=
+// @vegastack model-effort-menu@0.200.0 sha256-MLtS/Eimd97blzpWoiyYGnT4rk0q1UYLFEN8fLkdsxY=
 
 "use client";
 
@@ -206,7 +206,8 @@ export function ModelEffortMenu({
         <span
           data-slot="model-effort-menu-effort"
           className={cn(
-            "shrink-0",
+            // The name is the last to give way.
+            "min-w-0 shrink-[9999] truncate",
             effort === "max" && "font-medium text-tag-purple-text",
           )}
         >

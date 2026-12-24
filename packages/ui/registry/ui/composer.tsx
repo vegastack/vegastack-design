@@ -1,4 +1,4 @@
-// @vegastack composer@0.200.0 sha256-b0P+YVA9JOH1AO14YvYtAn5E9j+yaC/awWOjYe3tT/E=
+// @vegastack composer@0.200.0 sha256-cFEwpi5wW/a8jhu8FMAt0dw9wrTYwAZN09vRlPrhww4=
 
 "use client";
 
@@ -1799,6 +1799,9 @@ function AttachmentItem({
           className={cn(
             tileOverlayButtonClasses,
             "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
+            // On a file's card there is no picture under it: a dark circle would be lost in dark.
+            !picture &&
+              "dark:bg-scrim-foreground/25 dark:hover:bg-scrim-foreground/35",
           )}
         >
           <X aria-hidden strokeWidth={2.5} />
@@ -2265,6 +2268,8 @@ export function ComposerInput({
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
             "px-4 pt-3 pb-1.5 text-sm group-data-[size=sm]/composer:px-3 group-data-[size=sm]/composer:pt-2 group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
+            // With nothing before them at rest, the words stand where they do in the open box.
+            "group-data-rest/composer:group-not-data-[size=sm]/composer:group-not-has-[[data-slot=composer-actions-start]_[data-rest-keep]]/composer:ps-2.5",
             // The placeholder is one line ending in an ellipsis, laid over the empty first line, so
             // the caret stays at the line's start.
             "[&_p.is-editor-empty:first-child]:relative [&_p.is-editor-empty:first-child]:before:absolute [&_p.is-editor-empty:first-child]:before:inset-x-0 [&_p.is-editor-empty:first-child]:before:top-0 [&_p.is-editor-empty:first-child]:before:float-none [&_p.is-editor-empty:first-child]:before:h-auto [&_p.is-editor-empty:first-child]:before:truncate",
