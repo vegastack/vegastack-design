@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.198.1] — December 24, 2026
+
+<!-- assembled from 2 changesets: 9452bceec376 -->
+
+### 🔧 Changed components
+
+- In a message box that sends on Enter, three backticks on a line made with Shift+Enter open a code block; the half-written message was sent instead. Shift+Enter in the moment before the editor has loaded no longer sends either. Shift+Enter adds a line inside the block, three backticks on its last line close it, and the line under it says "↓ to exit", as ⌘Enter sends.
+  [`0ff60a3`](https://github.com/VegaStack/vegastack-design/commit/0ff60a3)
+- On a touch screen a message box's files are 64px tiles with the name under each, so a file that didn't upload can be told from the others, and every row of a suggestion menu (the @ and slash menus) is at least 44px high.
+  [`0ff60a3`](https://github.com/VegaStack/vegastack-design/commit/0ff60a3)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.198.0 → 0.198.1.
+
 ## [0.198.0] — December 24, 2026
 
 <!-- assembled from 3 changesets: 1ef70811e5c7 -->

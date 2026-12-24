@@ -1,4 +1,4 @@
-// @vegastack composer@0.197.0 sha256-W/KDcNdy2WVPvmC8eS29U674cKjNS/5BWD5Ix/Ar0FU=
+// @vegastack composer@0.198.1 sha256-ogbiZ6inAtmprl2etDqE+lF4Y/uzIegwI/1+pJwwrUM=
 
 "use client";
 

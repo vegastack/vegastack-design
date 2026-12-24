@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.198.1
+
+### Patch Changes
+
+- [#1283](https://github.com/vegastack/vegastack-design/pull/1283) [`0ff60a3`](https://github.com/vegastack/vegastack-design/commit/0ff60a30ae75133a55d01bbf0f6a9e25271e6582) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 In a message box that sends on Enter, three backticks on a line made with Shift+Enter open a code block; the half-written message was sent instead. Shift+Enter in the moment before the editor has loaded no longer sends either. Shift+Enter adds a line inside the block, three backticks on its last line close it, and the line under it says "↓ to exit", as ⌘Enter sends.
+
+- [#1283](https://github.com/vegastack/vegastack-design/pull/1283) [`0ff60a3`](https://github.com/vegastack/vegastack-design/commit/0ff60a30ae75133a55d01bbf0f6a9e25271e6582) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 On a touch screen a message box's files are 64px tiles with the name under each, so a file that didn't upload can be told from the others, and every row of a suggestion menu (the @ and slash menus) is at least 44px high.
+
 ## 0.198.0
 
 ### Minor Changes
