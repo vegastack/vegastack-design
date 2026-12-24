@@ -3825,9 +3825,13 @@
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
+      "invariants": [
+        "Plain buttons come before the action and the dismiss last, on screen and by keyboard, whatever order they are passed in"
+      ],
+      "testFiles": ["packages/ui/registry/ui/alert.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
