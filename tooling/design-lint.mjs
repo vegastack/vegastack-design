@@ -488,8 +488,10 @@ function importantModifierTokens(lit) {
 // hand-drawn set (DS-2.23, decision 27): drawings with an ink and an accent layer and the sketch
 // filter, generated from registry/illustrations/*.svg, which no icon could stand in for.
 // `media-dock-timeline` draws the recording's waveform as one path: a data graphic, not an icon.
+// `status-glyph` draws two state marks lucide has no glyph for: the done disc with its check cut out,
+// in the phone app's own geometry (operator, 2026-12-24), and the needs-you ring with its dot.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
+  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|status-glyph|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
@@ -2063,7 +2065,7 @@ for (const root of tokenCssRoots) {
                 continue;
               if (stringsIn(attribute.initializer).some(greenClass)) {
                 console.log(
-                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
                 );
                 violations++;
               }
@@ -2085,7 +2087,7 @@ for (const root of tokenCssRoots) {
               )
             ) {
               console.log(
-                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
               );
               violations++;
             }

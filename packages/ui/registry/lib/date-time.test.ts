@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   formatCalendarDate,
+  formatDateTime,
   parseCalendarDay,
   toCalendarDay,
   formatTimeValue,
@@ -32,6 +33,25 @@ test("a calendar day formats as the day it names, never shifted by a zone", () =
   const instant = new Date("2026-10-08T12:00:00Z");
   expect(toCalendarDay(instant, { timeZone: "Etc/GMT+8" })).toBe("2026-10-08");
   expect(toCalendarDay(instant, { timeZone: "Etc/GMT-13" })).toBe("2026-10-09");
+});
+
+test("a message's time says the day as the reader's zone and clock have it", () => {
+  const read = (at: string, hourCycle: "h12" | "h23" = "h12") =>
+    formatDateTime(at, {
+      now: "2026-11-18T14:00:00Z",
+      timeZone: "Asia/Kolkata",
+      dateFormat: { dateStyle: "dmy", hourCycle },
+      separator: "comma",
+      weekday: true,
+    });
+  expect(read("2026-11-18T14:01:00Z")).toBe("Today, 7:31 PM");
+  // The evening before in UTC is already today in Kolkata.
+  expect(read("2026-11-17T19:00:00Z")).toBe("Today, 12:30 AM");
+  expect(read("2026-11-17T10:35:00Z", "h23")).toBe("Yesterday, 16:05");
+  expect(read("2026-11-16T10:35:00Z")).toBe("Monday, 4:05 PM");
+  expect(read("2026-11-12T10:35:00Z")).toBe("Thursday, 4:05 PM");
+  expect(read("2026-11-11T10:35:00Z")).toBe("11 Nov, 4:05 PM");
+  expect(read("2025-11-12T10:35:00Z")).toBe("12 Nov 2025, 4:05 PM");
 });
 
 test("parseCalendarDay and toCalendarDay round-trip the local day; invalid days are empty", () => {

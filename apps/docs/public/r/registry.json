@@ -331,7 +331,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.196.0",
-        "integrity": "sha256-huc50j3s4auJqWgbHSbRaorO9luMvo01l97+Uc/U9sY="
+        "integrity": "sha256-MlgGjKfMGTsu9uuLxm62Rf8hmVsrwfb3jos2VtmmP4o="
       }
     },
     {
@@ -926,8 +926,8 @@
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
-        "version": "0.196.0",
-        "integrity": "sha256-Xb/QXVu2GxB7B0Nt3bT445XZdJ32p/Ck2Pp4eF9d2m4="
+        "version": "0.199.0",
+        "integrity": "sha256-yVB0SlSA8KlWdWIAhfAS5IIngx1GkHLnwXHfj3Usk1M="
       }
     },
     {
@@ -2122,7 +2122,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.196.0",
-        "integrity": "sha256-O44PkDl9k4i/mztuuFQwYvY4TLoL3L3xssJ/xmezIRk="
+        "integrity": "sha256-Xq3/LDIuySVX4Vf79JfYGyTRj6NS0lJ8usZh/UrIG4c="
       }
     },
     {
@@ -3114,7 +3114,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.0",
-        "integrity": "sha256-dUl4cnAExf2j4PfWHLPc0z5d9ZdmTbqgPeg9TxPJJMw="
+        "integrity": "sha256-qG2HvynRuCEVTqE+rCMYezVaVFMj6ewZAUDsvTpJdPc="
       }
     },
     {
@@ -17843,7 +17843,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.196.0",
-        "integrity": "sha256-w0xEQfdC/7B3IcOa2gmGVzlAuqfUpIeNt5ONxNI440A="
+        "integrity": "sha256-zFT7VJwt6YPi9vA/WO5btmTvyR9P/MOGAoDgI5+YTmA="
       }
     },
     {
@@ -17876,7 +17876,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.196.0",
-        "integrity": "sha256-UFxXRpjiKIOymYUhVmzg9stlWD7Vq2tkz0ISPw3PTj8="
+        "integrity": "sha256-NXiNcTKIgzdqfU/aYgBPBODGQC0MzpjsX9qAb+6OBd8="
       }
     },
     {
@@ -18265,7 +18265,7 @@
         "whenToUse": "A MessageScroller thread whose answers stream: pass the reader's newest message id as follow, and keep the engine's autoScroll off.",
         "whenNotToUse": "A list that never grows while read, or a feed that should hold its place (a log the reader pages through).",
         "version": "0.188.0",
-        "integrity": "sha256-UTqTXnL2NWpY/dw3Em4qslGeiHBM7VXus78amrnP4go="
+        "integrity": "sha256-rD6hR87nQ/aB7ighSkgug7LNSRlEwd2Xtb/t2MHKtls="
       }
     },
     {
@@ -18595,7 +18595,7 @@
         "whenToUse": "One line of status inside a record header — processing, a failure with its reason and Retry, a quiet notice.",
         "whenNotToUse": "A page-level message with a title (Alert) or a transient confirmation (Toast).",
         "version": "0.196.0",
-        "integrity": "sha256-8hSXz2gjjSx3cCMmuO0jGj6b9o83ZMZWCwMKYjHrTrU="
+        "integrity": "sha256-N91c7UU38Y3cxjKwHvG7nabfrtzl1Lu4xy6YkRbj0v4="
       }
     },
     {
@@ -19001,7 +19001,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.196.0",
-        "integrity": "sha256-nA1PjnM1e1gSqPZ8XdUWIZjWeL2deE/yPr683Lo4bKA="
+        "integrity": "sha256-qspYl27zzOYATg4gh1tY19tR6cAqyVnr/VRcpPHO36w="
       }
     },
     {
@@ -20126,8 +20126,8 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
-        "version": "0.196.0",
-        "integrity": "sha256-DlOWsZQVQBjXLgQIzar1rRgsROU/I7AgSSSf6+2jmA0="
+        "version": "0.199.0",
+        "integrity": "sha256-7QWzprrhb3asJy/CtRAJdoSG+lYzF0mXabOlcIQMeEM="
       }
     },
     {
@@ -21418,7 +21418,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.196.0",
-        "integrity": "sha256-bDaj1vggfJQYFtpAoknsPz51Te8H+kruycBef67YCRQ="
+        "integrity": "sha256-T7Gd+jbtOZftxbm14fSVYA0xdGOWriIotrKFqtJLxzA="
       }
     },
     {
@@ -21512,7 +21512,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.198.1",
-        "integrity": "sha256-QQdhGvUMF4nm0klCTAPr7oKv9m3DOGMJ45g1WIgC/ZQ="
+        "integrity": "sha256-CXjghx3v55qwYihf2Ns9e1ewZMvsYbkdSqBHjko3WB0="
       }
     },
     {
@@ -21543,7 +21543,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.196.0",
-        "integrity": "sha256-OGD8/MIHukYFSOA45nCrBuOoHDd+E9QRakN16BWRfOg="
+        "integrity": "sha256-8o5cW/WKsQ5jIde8WlBOGwwwtVbiR2peJkMKSLFQsPE="
       }
     },
     {
@@ -22054,7 +22054,7 @@
         "whenToUse": "An agent or AI at work where the bolt takes the size of the words: inside Send while a message to an agent goes, a notice's lead (\"Reconnecting\"). In a row, a header or after a name use StatusGlyph state=working, the same drawing.",
         "whenNotToUse": "Anything no agent does: a page, a file, a save, an import (Spinner), or progress with a known amount (Progress).",
         "version": "0.196.0",
-        "integrity": "sha256-h6a24qMMkpvsdfV90ntk+Ozh1kcTsKAr/8DCSdhGcMs="
+        "integrity": "sha256-g3e4AmQvGpgRJhwWN6Odud1Bb1dVdNmdvcELxRsZ2Z4="
       }
     },
     {
@@ -22084,7 +22084,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-QnYuBIdJjhAxy7DogylhRO2mq4oSZyz9ld6uy7ngIyo="
+        "integrity": "sha256-hCd1VHzBzFShBiL8Gnl96Zrh88V9wREQwLSvQxgKv+Q="
       }
     },
     {
@@ -22314,7 +22314,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.196.0",
-        "integrity": "sha256-+kdTqqFSFlnkrfM9r5QBXLQN9r9sc3JQEm2EXaQGIks="
+        "integrity": "sha256-2EFatVjB3bFUityEC/vPHgiZ73COGsmai92Q09p09Ds="
       }
     },
     {
@@ -22347,7 +22347,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-y3HNJpXE4umUT49STfRx34zycUi6BAT0ZI90pJJ7BHc="
+        "integrity": "sha256-lywUpwBYivlY/DF0k1jtA5PT/8NqwhNepru8wdMC44A="
       }
     },
     {
@@ -22420,7 +22420,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-JCwXt+KS8q8Le85J9jJs7fyPMHMuI/6/BL3LeVo7XoQ="
+        "integrity": "sha256-6fDBa0tV3enqpxbFqHpn/QHwUGeFaCM7wd8TbFgQWlY="
       }
     },
     {
@@ -22574,7 +22574,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes and the no side by side, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and its answers in the open, settling into the server's line; a sent email stays, marked Sent.",
       "categories": [
         "chat"
       ],
@@ -22586,7 +22586,8 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/chip-input",
+        "@vegastack/chip",
+        "@vegastack/combobox",
         "@vegastack/connection-icon",
         "@vegastack/copy-button",
         "@vegastack/date-picker",
@@ -22596,17 +22597,20 @@
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
         "@vegastack/people-picker",
+        "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",
-        "@vegastack/popover",
         "@vegastack/progress",
         "@vegastack/relative-time",
         "@vegastack/request-card",
         "@vegastack/select",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -22620,7 +22624,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-dk1Nbuk0B7NfM1f4DwaPRODloB4hji3Ji+4udMqX8E0="
+        "integrity": "sha256-lIiajoFIUFAF+7M1nf/swc5nJfs0rrG14SlNH/zXKTE="
       }
     },
     {
@@ -22813,7 +22817,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-irCbc7drgWdMSsuOTttBGPkLy6Ko+q2liyaezV5xjuo="
+        "integrity": "sha256-fLU+0a3ndLtLDbJigvvDBy27DzZcUDlHb0S8T2ydJiE="
       }
     },
     {
@@ -22954,7 +22958,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.198.2",
-        "integrity": "sha256-EOA2pcwpxgUIoENnscdFt2WQ/y5N5C3UgLzxgp0QTPM="
+        "integrity": "sha256-yTMgmxy++hWXF4uwmL/AQ2JTICyOLMwsrOICwE6iy2w="
       }
     },
     {
@@ -22989,7 +22993,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-Q/DYvExnGSb8ubZxuV0gQmBBTvBHETlysnw9hR8ScMw="
+        "integrity": "sha256-ElEEOze6Ahs69+Y/l/wtpFoGDro04R4NaQRzRGDG5OU="
       }
     },
     {
@@ -23245,7 +23249,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-yldZzodU5s311S4GnYwD8TZ0NMz5cSuWPoYV9fEtb8c="
+        "integrity": "sha256-scrQ1eZPxeAmYeJzfLWTg1YCgTY/qAmcrYg42W52uJ4="
       }
     },
     {
@@ -26982,7 +26986,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.196.0",
-        "integrity": "sha256-/91vu21Q1SAjfh79ucAM1/1X9PNk2gzaP5v5CLT09A0="
+        "integrity": "sha256-cU+gQsmbvww54bfV1fCZgN8lqbhvrQanoGthC33QPC4="
       }
     },
     {
@@ -28768,8 +28772,8 @@
       "meta": {
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
-        "version": "0.196.0",
-        "integrity": "sha256-vY47tIMLj2SNbqijlR1hvRqmjA9SckwSvOw7f62Kopc="
+        "version": "0.199.0",
+        "integrity": "sha256-jUBRAtGAsuLIsz1dA/Q7S4TTPb+qg2mKPYW7NwbGw7g="
       }
     },
     {

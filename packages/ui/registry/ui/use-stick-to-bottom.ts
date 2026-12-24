@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.188.0 sha256-UTqTXnL2NWpY/dw3Em4qslGeiHBM7VXus78amrnP4go=
+// @vegastack use-stick-to-bottom@0.188.0 sha256-rD6hR87nQ/aB7ighSkgug7LNSRlEwd2Xtb/t2MHKtls=
 
 "use client";
 
@@ -19,13 +19,19 @@ scrolled up. The engine is upstream's (no patch may change its behaviour), so th
 here and the engine keeps what it does well: the first position and the Jump to latest button.
 
 MECHANISM — the stick-to-bottom pattern:
-- Pinned while the view is within `threshold` of the bottom. A ResizeObserver on the content (and
-  the viewport) moves a pinned view to the new bottom before paint: streamed tokens, an activity
-  block opening, an image loading, a reconnect re-rendering the thread.
-- Only a real move UP lets go: a scroll whose `scrollTop` went down while not at the bottom, or an
-  upward wheel / touch drag (caught before its scroll lands, so a resize in the same frame cannot
-  pull the reader back). A content shrink clamps `scrollTop` down but leaves the view at the
-  bottom, so it stays pinned. Reaching the bottom again — by hand or with Jump to latest — re-pins.
+- A pinned view follows its end. A ResizeObserver on the content (and the viewport) sees streamed
+  tokens, an activity block opening, an image loading, a reconnect re-rendering the thread; the
+  window's own resize, a phone's keyboard, is the one change neither box may show. Either way
+  `atBottom` is read again.
+- Any move UP lets go, however slow: a scroll whose `scrollTop` went down while not at the bottom,
+  or an upward wheel / touch drag (caught before its scroll lands, so a resize in the same frame
+  cannot pull the reader back). A content shrink clamps `scrollTop` down but leaves the view at the
+  bottom, so it stays pinned. Only a move DOWN that comes within `threshold` of the bottom, Jump to
+  latest, or content that shrank until its end is on screen pins it again: a finger dragging up
+  through the last few pixels is still leaving.
+- `scroller: "page"` slides to the new end over a few frames, so a line that arrives doesn't jerk the
+  ones being read; more than a few lines at once, or reduced motion, goes there in one step. In a
+  `MessageScroller` it is always one step, before paint: the engine's button watches every pixel.
 - `follow` re-pins and scrolls: pass the id of the reader's newest message, and a send always shows
   it, wherever they had scrolled.
 - The reader opening something (a press on a control with `aria-expanded` or `aria-controls` inside
@@ -78,7 +84,7 @@ export interface UseStickToBottomResult<
    */
   scrollToBottom: (options?: { behavior?: ScrollBehavior }) => void;
   /**
-   * The view is within `threshold` of the bottom. Drives a Jump to latest button the engine does
+   * The view is within `threshold` of the bottom, or sliding there. Drives a Jump to latest button the engine does
    * not own (`scroller: "page"`); a `MessageScroller` pane's own button already knows.
    */
   atBottom: boolean;
@@ -95,6 +101,12 @@ const GESTURE_SETTLE_MS = 250;
 
 /** How long after the reader opens something its growth is theirs, not the thread's. */
 const OPEN_HOLD_MS = 600;
+
+/** The most, in pixels, a page's view slides to follow its end; further than that it goes at once. */
+const EASE_WITHIN_PX = 160;
+
+/** How fast it slides: the share of the way left that remains after this long is 1/e. */
+const EASE_MS = 70;
 
 /** The nearest ancestor of `node` that scrolls vertically, or the document's scrolling element. */
 function scrollParentOf(node: HTMLElement): HTMLElement {
@@ -201,16 +213,71 @@ export function useStickToBottom<
     // The document's scrolling element reports its scrolls on the window.
     const events: HTMLElement | Window =
       viewport === document.scrollingElement ? window : viewport;
-    const report = () => setAtBottom(isAtScrollBottom(viewport, threshold));
+    let easing = 0;
+    // On its way to the end is at the end: the button doesn't flash while a line slides in.
+    const report = () =>
+      setAtBottom(easing !== 0 || isAtScrollBottom(viewport, threshold));
+    const rangeOf = () => viewport.scrollHeight - viewport.clientHeight;
     let lastTop = viewport.scrollTop;
+    let lastRange = rangeOf();
     // Until when a resize is the reader's own opening of something (`OPEN_HOLD_MS`).
     let heldUntil = 0;
     let touchY: number | null = null;
     // Where an upward gesture let go. If the view never moved from there (a nested scroller took
     // the wheel, a pinch), the release was only provisional and the next resize pins it again.
     let gesture: { top: number; at: number } | null = null;
+    // The browser's own scroll anchoring moves the view a second time when something above it changes
+    // height: off while the view slides, and while the reader opens something.
+    const anchoring = viewport.style.overflowAnchor;
+    const setAnchoring = () => {
+      viewport.style.overflowAnchor =
+        easing || performance.now() < heldUntil ? "none" : anchoring;
+    };
+    const stopEasing = () => {
+      cancelAnimationFrame(easing);
+      easing = 0;
+      setAnchoring();
+    };
     const toBottom = () => {
-      viewport.scrollTop = viewport.scrollHeight;
+      const left = rangeOf() - viewport.scrollTop;
+      if (
+        scroller !== "page" ||
+        reducedMotion ||
+        left <= 1 ||
+        left > EASE_WITHIN_PX
+      ) {
+        stopEasing();
+        viewport.scrollTop = viewport.scrollHeight;
+        return;
+      }
+      if (easing) return;
+      let last = performance.now();
+      // Kept here: a scroller rounds what it is given, and a slow slide would stall on the rounding.
+      let at = viewport.scrollTop;
+      const step = (now: number) => {
+        easing = 0;
+        // The reader moved up between two steps, by the keyboard or the scrollbar: they let go.
+        if (viewport.scrollTop < at - 1 && !isAtScrollBottom(viewport, 1))
+          pinned.current = false;
+        if (!pinned.current) {
+          setAnchoring();
+          return report();
+        }
+        // Moved on by something else (Jump to latest): go on from there.
+        if (Math.abs(viewport.scrollTop - at) > 1) at = viewport.scrollTop;
+        const rest = rangeOf() - at;
+        at += rest * (1 - Math.exp(-Math.max(0, now - last) / EASE_MS));
+        last = now;
+        if (rest <= 1) viewport.scrollTop = viewport.scrollHeight;
+        else {
+          viewport.scrollTop = at;
+          easing = requestAnimationFrame(step);
+        }
+        setAnchoring();
+        report();
+      };
+      easing = requestAnimationFrame(step);
+      setAnchoring();
     };
     const release = () => {
       // Only a pinned view has something to let go of; a reader already up stays where they are.
@@ -220,26 +287,27 @@ export function useStickToBottom<
     };
     const onScroll = () => {
       const top = viewport.scrollTop;
-      if (isAtScrollBottom(viewport, threshold)) pinned.current = true;
-      else if (top < lastTop - 1) pinned.current = false;
-      if (Math.abs(top - lastTop) > 1) gesture = null;
+      if (top > lastTop && isAtScrollBottom(viewport, threshold))
+        pinned.current = true;
+      else if (top < lastTop && !isAtScrollBottom(viewport, 1))
+        pinned.current = false;
+      if (top !== lastTop) gesture = null;
       lastTop = top;
       report();
     };
     // The reader opened or closed something: what grows is theirs to read, so the view stays put.
-    // The browser's own scroll anchoring would keep a node below the opened part in place and so
-    // push the opened text up out of view (measured: a Show more near the bottom moved the view
-    // ~100px a frame later), so it is off for the hold too.
+    // Anchoring would keep a node below the opened part in place and so push the opened text up out
+    // of view (measured: a Show more near the bottom moved the view ~100px a frame later).
     let unhold: number | undefined;
-    const anchoring = viewport.style.overflowAnchor;
     const onPress = (event: Event) => {
       const target = event.target as Element | null;
       if (!target?.closest?.("[aria-expanded],[aria-controls]")) return;
       heldUntil = performance.now() + OPEN_HOLD_MS;
-      viewport.style.overflowAnchor = "none";
+      stopEasing();
       window.clearTimeout(unhold);
       unhold = window.setTimeout(() => {
-        viewport.style.overflowAnchor = anchoring;
+        heldUntil = 0;
+        setAnchoring();
       }, OPEN_HOLD_MS);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -262,29 +330,51 @@ export function useStickToBottom<
       if (touchY !== null && y > touchY) release();
       touchY = y;
     };
+    const onResize = () => {
+      const range = rangeOf();
+      const shrank = range < lastRange;
+      lastRange = range;
+      if (performance.now() < heldUntil) {
+        pinned.current = isAtScrollBottom(viewport, threshold);
+        report();
+        return;
+      }
+      if (
+        !pinned.current &&
+        gesture &&
+        viewport.scrollTop === gesture.top &&
+        performance.now() - gesture.at > GESTURE_SETTLE_MS
+      ) {
+        pinned.current = true;
+        gesture = null;
+      }
+      // The end came to the reader: there is nothing below left to move down to.
+      if (shrank && isAtScrollBottom(viewport, 1)) pinned.current = true;
+      if (pinned.current) toBottom();
+      report();
+    };
     const observer =
       typeof ResizeObserver === "undefined"
         ? null
-        : new ResizeObserver(() => {
-            if (performance.now() < heldUntil) {
-              pinned.current = isAtScrollBottom(viewport, threshold);
-              report();
-              return;
-            }
-            if (
-              !pinned.current &&
-              gesture &&
-              viewport.scrollTop === gesture.top &&
-              performance.now() - gesture.at > GESTURE_SETTLE_MS
-            ) {
-              pinned.current = true;
-              gesture = null;
-            }
-            if (pinned.current) toBottom();
-            report();
-          });
+        : new ResizeObserver(onResize);
+    // A keyboard changes the window, and the room the page keeps for it a frame later.
+    let resized = 0;
+    const onWindow = () => {
+      onResize();
+      cancelAnimationFrame(resized);
+      resized = requestAnimationFrame(onResize);
+    };
+    window.addEventListener("resize", onWindow);
+    window.visualViewport?.addEventListener("resize", onWindow);
     observer?.observe(viewport);
-    if (content) observer?.observe(content);
+    // What holds the messages too, padding and all: a composer that opens over the page takes its
+    // room there, and the messages keep their size.
+    for (
+      let box: HTMLElement | null = content;
+      box && box !== viewport;
+      box = box.parentElement
+    )
+      observer?.observe(box, { box: "border-box" });
     events.addEventListener("scroll", onScroll, { passive: true });
     events.addEventListener("wheel", onWheel as EventListener, {
       passive: true,
@@ -299,6 +389,10 @@ export function useStickToBottom<
     content?.addEventListener("keydown", onKey, { capture: true });
     return () => {
       window.clearTimeout(unhold);
+      stopEasing();
+      cancelAnimationFrame(resized);
+      window.removeEventListener("resize", onWindow);
+      window.visualViewport?.removeEventListener("resize", onWindow);
       viewport.style.overflowAnchor = anchoring;
       observer?.disconnect();
       events.removeEventListener("scroll", onScroll);
@@ -308,7 +402,7 @@ export function useStickToBottom<
       content?.removeEventListener("click", onPress, { capture: true });
       content?.removeEventListener("keydown", onKey, { capture: true });
     };
-  }, [viewport, content, threshold]);
+  }, [viewport, content, threshold, scroller, reducedMotion]);
 
   // The reader acted (sent): their newest line shows, wherever they had scrolled.
   React.useLayoutEffect(() => {

@@ -837,7 +837,7 @@
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
-        "version": "0.196.0"
+        "version": "0.199.0"
       }
     },
     {
@@ -16541,7 +16541,7 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
-        "version": "0.196.0"
+        "version": "0.199.0"
       }
     },
     {
@@ -18711,7 +18711,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes and the no side by side, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and its answers in the open, settling into the server's line; a sent email stays, marked Sent.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18721,7 +18721,8 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/chip-input",
+        "@vegastack/chip",
+        "@vegastack/combobox",
         "@vegastack/connection-icon",
         "@vegastack/copy-button",
         "@vegastack/date-picker",
@@ -18731,17 +18732,20 @@
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
         "@vegastack/people-picker",
+        "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",
-        "@vegastack/popover",
         "@vegastack/progress",
         "@vegastack/relative-time",
         "@vegastack/request-card",
         "@vegastack/select",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -23973,7 +23977,7 @@
       "meta": {
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
-        "version": "0.196.0"
+        "version": "0.199.0"
       }
     },
     {

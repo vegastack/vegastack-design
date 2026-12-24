@@ -270,8 +270,9 @@ test("page mode: the page's own scroller follows, lets go on scroll up, and atBo
     screen.container.querySelector('[data-testid="scrolls"]')!.textContent,
   ).toBe("page");
   await streamFor(controls.current!, 20);
-  expect(isAtScrollBottom(pageEl, 4)).toBe(true);
+  // It slides there, and says it is at the end all the way.
   expect(flag()).toBe("true");
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
   scrollUp(pageEl, 300);
   await wait(50);
   const held = pageEl.scrollTop;
@@ -334,4 +335,67 @@ test("with useStickToBottom, Jump to latest shows away from the end, goes there,
   await screen.getByRole("button", { name: "Jump to latest, 3 new" }).click();
   await expect.poll(left, { timeout: 3000 }).toBeLessThanOrEqual(1);
   await expect.poll(() => jump.dataset.active).toBe("false");
+});
+
+test("a slow finger dragging up through the last pixels is never pulled back while words arrive", async () => {
+  const controls: { current: Controls | null } = { current: null };
+  const screen = await render(<PageThread controls={controls} />);
+  const pageEl = screen.container.querySelector<HTMLElement>(
+    '[data-testid="page"]',
+  )!;
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+  await wait(100);
+  const touch = (type: string, clientY: number) =>
+    pageEl.dispatchEvent(
+      new TouchEvent(type, {
+        bubbles: true,
+        touches: [
+          new Touch({ identifier: 1, target: pageEl, clientX: 40, clientY }),
+        ],
+      }),
+    );
+  const from = pageEl.scrollTop;
+  touch("touchstart", 100);
+  for (let moved = 1; moved <= 12; moved++) {
+    touch("touchmove", 100 + moved);
+    pageEl.scrollTop = from - moved;
+    // The scroll is told in one frame, a new line of words comes in a later one.
+    await wait(40);
+    controls.current!.stream("token ".repeat(12));
+    await wait(40);
+    expect(pageEl.scrollTop).toBe(from - moved);
+  }
+  // Back down to the end, by hand: it follows again.
+  pageEl.scrollTop = pageEl.scrollHeight;
+  await wait(60);
+  await streamFor(controls.current!, 10);
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+});
+
+test("moving up with the keyboard or the scrollbar, no wheel and no touch, lets go while words arrive", async () => {
+  const controls: { current: Controls | null } = { current: null };
+  const screen = await render(<PageThread controls={controls} />);
+  const pageEl = screen.container.querySelector<HTMLElement>(
+    '[data-testid="page"]',
+  )!;
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+  await wait(100);
+  const words = setInterval(
+    () => controls.current!.stream("token ".repeat(12)),
+    60,
+  );
+  await wait(400);
+  await new Promise<void>((done) => {
+    let frames = 0;
+    const up = () => {
+      pageEl.scrollTop -= 2;
+      if (++frames < 40) requestAnimationFrame(up);
+      else done();
+    };
+    up();
+  });
+  const held = pageEl.scrollTop;
+  await wait(400);
+  clearInterval(words);
+  expect(pageEl.scrollTop).toBe(held);
 });

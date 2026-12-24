@@ -1,4 +1,4 @@
-// @vegastack date-time@0.166.0 sha256-dUl4cnAExf2j4PfWHLPc0z5d9ZdmTbqgPeg9TxPJJMw=
+// @vegastack date-time@0.166.0 sha256-qG2HvynRuCEVTqE+rCMYezVaVFMj6ewZAUDsvTpJdPc=
 
 export type DateInput = Date | string | number;
 
@@ -601,28 +601,40 @@ export interface FormatDateTimeOptions extends DateTimeOptions {
   separator?: "dot" | "comma";
   /** Say Today/Yesterday/Tomorrow for adjacent days. @default true */
   relativeDay?: boolean;
+  /** Name the day in full within the past week: "Monday, 4:05 PM" (a message's time). */
+  weekday?: boolean;
   /** Always print the year. */
   withYear?: boolean;
   /** Append the zone ("IST") — for tooltips. */
   withZone?: boolean;
 }
 
-/** Date and time: "Sep 25 · 2:30 PM", "Sep 25, 2024 · 9:04 AM", "Today · 2:30 PM". */
+/**
+ * Date and time: "Sep 25 · 2:30 PM", "Sep 25, 2024 · 9:04 AM", "Today · 2:30 PM"; with `weekday`,
+ * "Monday · 2:30 PM" for the past week.
+ */
 export function formatDateTime(
   date: DateInput,
   options: FormatDateTimeOptions = {},
 ): string {
   const target = toDate(date);
   if (Number.isNaN(target.getTime())) return "";
-  const delta = options.relativeDay === false ? 99 : dayDelta(target, options);
+  const delta = dayDelta(target, options);
   const day =
-    !options.withYear && Math.abs(delta) <= 1
+    options.relativeDay !== false && !options.withYear && Math.abs(delta) <= 1
       ? delta === 0
         ? "Today"
         : delta === 1
           ? "Tomorrow"
           : "Yesterday"
-      : monthDay(target, options, options.withYear || undefined);
+      : options.weekday && !options.withYear && delta < 0 && delta >= -6
+        ? clean(
+            dtf(options.locale, {
+              weekday: "long",
+              timeZone: options.timeZone,
+            }).format(target),
+          )
+        : monthDay(target, options, options.withYear || undefined);
   const time = formatTimeOfDay(target, options);
   const zone = options.withZone
     ? ` ${timeZoneAbbreviation(target, options.timeZone)}`

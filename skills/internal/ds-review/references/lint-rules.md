@@ -263,7 +263,7 @@ that catch bugs nobody can see in review.
     `className` — a literal, `cn()` arguments, or any `const` it reads, module map or local class
     string alike — names `success`, `green` or `emerald`; and an object literal pairing a check icon
     with such a class (`{ Icon: BookmarkCheck, className: "text-success-text" }`). The operator's
-    rule: checks are primary (`text-primary`, `StatusGlyph`), never green.
+    rule: a done check is `StatusGlyph`'s, and any other check is `text-check`, never green.
     `vegastack-design doctor` runs the same pattern over an app's own code as a failure.
 27. **`no-status-fill`** (COL-25, **new 2026-11-13**) — in the agent component set (`message-*`,
     `task-list`, `plan-card`, `memory-*`, `agent-*`, `chat-*`,

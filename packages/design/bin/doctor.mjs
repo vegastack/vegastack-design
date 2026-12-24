@@ -1789,7 +1789,7 @@ export function main(argv = []) {
       level: "fail",
       name: "check colour",
       detail: `${composition.greenChecks.length} check icon(s) in a success or green ink`,
-      fix: "a check is primary — `text-primary`, or the StatusGlyph registry item — never `text-success*` or green (COL-25)",
+      fix: "a check is primary — `text-primary`, or the StatusGlyph registry item, whose done state is the one green check — never `text-success*` or green (COL-25)",
       findings: composition.greenChecks.map(
         (f) =>
           `${f.file}:${f.line}  ${f.match}${f.hint ? `  →  ${f.hint}` : ""}`,

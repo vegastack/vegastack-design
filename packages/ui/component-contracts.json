@@ -8082,6 +8082,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "preloadBrandMark",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "brandIconSources",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useLogoFiles",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12912,13 +12939,15 @@
         "subject": "Subject",
         "noSubject": "No subject",
         "channelOrPerson": "Channel or person",
-        "ccBcc": "Cc, Bcc",
+        "cc": "Cc",
+        "bcc": "Bcc",
+        "more": "More",
+        "saveAsDraft": "Save as draft",
         "from": "From",
         "chooseAnAccount": "Choose an account",
         "body": "Body",
         "starts": "Starts",
         "ends": "Ends",
-        "addPeopleOrAddresses": "Add people or addresses",
         "where": "Where",
         "dontSend": "Don't send",
         "dontPost": "Don't post",
@@ -13181,7 +13210,6 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
-        "@vegastack/chip-input",
         "@vegastack/connection-icon",
         "@vegastack/date-picker",
         "@vegastack/select",
@@ -13189,7 +13217,6 @@
         "@vegastack/textarea",
         "@vegastack/thread-block",
         "@vegastack/people-picker",
-        "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
         "@vegastack/inline-chip",
@@ -13202,7 +13229,13 @@
         "@vegastack/file-kind",
         "@vegastack/placeholder",
         "@vegastack/progress",
-        "@vegastack/request-card"
+        "@vegastack/request-card",
+        "@vegastack/chip",
+        "@vegastack/combobox",
+        "@vegastack/person-avatar",
+        "@vegastack/status-glyph",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -15557,7 +15590,6 @@
                 "step-row",
                 "step-row-connector",
                 "step-row-detail",
-                "step-row-done",
                 "step-row-failed",
                 "step-row-record",
                 "step-row-result",
@@ -54441,6 +54473,7 @@
               "name": "data-slot",
               "values": [
                 "settings-row",
+                "settings-row-action",
                 "settings-row-affordance",
                 "settings-row-body",
                 "settings-row-control",
@@ -61411,10 +61444,6 @@
           "attributes": [
             {
               "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-icon-tone",
               "values": [""]
             },
             {
@@ -74322,6 +74351,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Logo does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "preloadLogos",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

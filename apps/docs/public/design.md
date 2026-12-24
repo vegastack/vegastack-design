@@ -3115,10 +3115,8 @@ frame a text control (InputGroup and everything built on it: NumberField, ChipIn
 Command, the popup search rows; the combobox chips), a `DraftBlock`'s fields (no border at rest) and
 TextEdit's `boxed` variant and the composer's card — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
-it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
-(FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
-the field and beside the focus border, never instead of it and never a ring; at rest a field is its
-border alone. Invalid shows its destructive border in every state, focused
+it), and no background change at all. **No shadow, ring or glow comes with it
+(FOC-18 withdrawn, Regent operator 2026-12-24): the darker border is the whole cue.** Invalid shows its destructive border in every state, focused
 or not: the focus class carries a `not-…invalid` guard, so focus never replaces it; never a ring.
 `design-lint`'s **`no-focus-border`** rejects a focus-variant border colour in the registry except
 the one text-entry shape (`…:border-input-focus`) in the named text-entry files, and the geometry
@@ -3607,15 +3605,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                                                                  | token (light / dark)                                                                                                                                                                                                                                                | how a part gets it                                                                           |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                                                | `state-layer` (a background image over any rest fill)                                        |
-| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                                                        | `state-layer`, on `:active`                                                                  |
-| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                                                        | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                                                     | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                                               | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                                                            | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
-| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border plus the `field-shadow` step on focus (FOC-18; no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                                   | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                   | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                           | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                           | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                        | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                  | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                               | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no shadow, ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
@@ -3625,13 +3623,17 @@ hover and press on it while open, and a table row holding it is not painted sele
 amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
-Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
-(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
+A done check is `StatusGlyph`'s, one drawing: a disc in its ink with the check cut out, so the surface
+shows through, green (`success`) for `state="done"` (beside a name, on Sent, an accepted plan) and
+`muted-foreground` for a finished step (`status="done"`; COL-25, amended 2026-12-24). A check
+that says something else (selected, allowed, remembered, uploaded) is the `check` ink (`text-check`: a
+near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a
+success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
 always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
 person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
 (COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
-and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
+and never the ink of any other check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
 task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
@@ -3674,11 +3676,11 @@ one primary. `AskCard` remains for surfaces not yet moved to threads. A send or 
 its words before its buttons. What only a person decides, a payment or a permission, is a `RequestCard`: the
 change as its title, the old value and the new, and plain answers side by side, with no menu, Always or
 Block. A draft to send is a `DraftBlock` (API-57), the same card: the finished message, whole, under a
-title that names the act, edited where it stands; Send is the approval, beside an Always when the
-host offers one and Don't send; who may edit is the host's `editable`, never the block's. A message
+title that names the act (one email's title is its subject), edited where it stands; Send is the
+approval, beside Don't send, or in one email after More (with Don't send in it) and Save as draft; who may edit is the host's `editable`, never the block's. A message
 the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
 its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
-line with a trailing link (MOT-21); a send that failed says why in red over
+line with a trailing link (MOT-21), but for a sent email, which stays to be read; a send that failed says why in red over
 its buttons and offers Copy beside Try again; one that may have gone keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the

@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.196.0 sha256-/91vu21Q1SAjfh79ucAM1/1X9PNk2gzaP5v5CLT09A0=
+// @vegastack agent-panel@0.196.0 sha256-cU+gQsmbvww54bfV1fCZgN8lqbhvrQanoGthC33QPC4=
 
 "use client";
 
@@ -7,7 +7,6 @@ import {
   ArrowUp,
   ChevronRight,
   Hand,
-  CircleCheck,
   Clock,
   Ellipsis,
   MessageSquare,
@@ -153,7 +152,7 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 }
 
 /**
- * Each state's ink: queued muted, working the text colour (its bolt too), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
+ * Each state's ink: queued muted, working the text colour (its bolt too), needs you the ✋ in the body ink, done the check ink for its word, beside `StatusGlyph`'s green disc.
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
@@ -194,7 +193,13 @@ function AgentStateIcon({
       return <Hand aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "done":
       return (
-        <CircleCheck aria-hidden data-slot="agent-state-icon" className={cls} />
+        <StatusGlyph
+          state="done"
+          size={14}
+          label={null}
+          data-slot="agent-state-icon"
+          className={className}
+        />
       );
   }
 }
@@ -244,7 +249,7 @@ export interface AgentStateBadgeProps extends Omit<
 
 /**
  * `AgentStateBadge` — an agent's state as its icon and word in the state's ink: ◷ Queued,
- * the bolt and Working, ✋ Needs you (the body ink), ✓ Done (the check ink). In a narrow row
+ * the bolt and Working, ✋ Needs you (the body ink), ✓ Done (a green disc, its word in the check ink). In a narrow row
  * the word gives way before the name beside it: it truncates, then drops out, leaving the icon
  * whole. `iconOnly` shows only the icon, with the word in a tooltip.
  *

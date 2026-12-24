@@ -1,4 +1,4 @@
-// @vegastack textarea@0.196.0 sha256-OGD8/MIHukYFSOA45nCrBuOoHDd+E9QRakN16BWRfOg=
+// @vegastack textarea@0.196.0 sha256-8o5cW/WKsQ5jIde8WlBOGwwwtVbiR2peJkMKSLFQsPE=
 
 "use client";
 
@@ -10,12 +10,12 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { useServerLabel } from "@/lib/server-label";
 
 const textareaVariants = cva(
-  "flex field-sizing-content w-full transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+  "flex field-sizing-content w-full transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "min-h-16 rounded-card border border-border bg-transparent px-2.5 py-2 hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:border-input-focus focus:not-aria-invalid:not-read-only:field-shadow read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
+          "min-h-16 rounded-card border border-border bg-transparent px-2.5 py-2 hover:not-read-only:not-aria-invalid:border-input-hover focus:not-aria-invalid:not-read-only:border-input-focus read-only:border-transparent read-only:bg-readonly disabled:bg-input/50 aria-invalid:border-destructive dark:bg-input/30 dark:read-only:bg-readonly dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
         // A borderless, transparent field that grows with its text: a title typed straight onto
         // the page that may wrap (a task's title). No box and no fill in any state; the caret is
         // the focus cue. An invalid title turns its placeholder destructive.

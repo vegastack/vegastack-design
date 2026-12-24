@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-JCwXt+KS8q8Le85J9jJs7fyPMHMuI/6/BL3LeVo7XoQ=
+// @vegastack thread-block@0.196.0 sha256-6fDBa0tV3enqpxbFqHpn/QHwUGeFaCM7wd8TbFgQWlY=
 
 "use client";
 
@@ -314,7 +314,7 @@ function ThreadBlockGroup({
  *               question with up to four fixed choices, or an approval with Show details
  *   failed      a muted ✗-circle; the reason, with Retry
  *   stopped     a muted stop square; who stopped it, with Continue
- *   ready/idle  a check in the check ink; the summary is the line (ready keeps the title in weight)
+ *   ready/idle  `StatusGlyph`'s muted disc; the summary is the line (ready keeps the title in weight)
  *   resolved    a muted check; "Done", or the server's words, with Reopen
  *   suggested   a bulb; the agent proposes it from a brief and nothing exists yet, so there is no
  *               link: Start creates the thread and opens it, Dismiss drops the suggestion

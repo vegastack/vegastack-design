@@ -1,19 +1,58 @@
-// @vegastack brand-logo@0.196.0 sha256-Xb/QXVu2GxB7B0Nt3bT445XZdJ32p/Ck2Pp4eF9d2m4=
+// @vegastack brand-logo@0.199.0 sha256-yVB0SlSA8KlWdWIAhfAS5IIngx1GkHLnwXHfj3Usk1M=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
-/** The soft logo tile (P9): `IconTile`'s neutral ground with a hairline edge, in both themes. */
-export const LOGO_PLATE =
-  "bg-state-tile shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_8%,transparent)]";
+/**
+ * The soft logo tile (P9): a grey one step off the page, lit from above, with a hairline edge and a
+ * small shadow, so a logo stands out on any row. Opaque: a selected row's colour never tints it.
+ */
+export const LOGO_PLATE = cn(
+  "bg-linear-to-b from-[color-mix(in_oklch,var(--foreground)_3%,var(--background))] to-[color-mix(in_oklch,var(--foreground)_6%,var(--background))]",
+  "shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_13%,transparent),inset_0_1px_0_var(--background),0_1px_2px_rgb(0_0_0/0.07)]",
+  "dark:from-[color-mix(in_oklch,var(--foreground)_17%,var(--background))] dark:to-[color-mix(in_oklch,var(--foreground)_13%,var(--background))]",
+  "dark:shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_12%,transparent),inset_0_1px_0_color-mix(in_oklch,var(--foreground)_8%,transparent),0_1px_2px_rgb(0_0_0/0.4)]",
+);
 
-/** Under an icon whose ink nobody knows: in dark a black one would vanish on the soft tile. */
+/** Under an icon whose ink nobody knows: in dark a black one would vanish, so its tile is light. */
 export const LOGO_PLATE_UNKNOWN = cn(
   LOGO_PLATE,
-  "dark:bg-[color-mix(in_oklch,var(--foreground)_80%,var(--background))]",
+  "dark:from-[color-mix(in_oklch,var(--foreground)_96%,var(--background))] dark:to-[color-mix(in_oklch,var(--foreground)_90%,var(--background))]",
 );
+
+/**
+ * Whether a logo's file is there, or both files of its light and dark pair: a pair shows only once
+ * both arrived, and one that fails fails the logo. Spread `file(src)` on each `<img>`.
+ */
+export function useLogoFiles(src: string | null, darkSrc?: string) {
+  const key = `${src ?? ""} ${darkSrc ?? ""}`;
+  const [state, setState] = React.useState<LogoFiles>({ key, there: [] });
+  const now = state.key === key ? state : { key, there: [] };
+  const settle = (file: string, ok: boolean) =>
+    setState((last) => {
+      const from = last.key === key ? last : { key, there: [] };
+      if (from.failed || from.there.includes(file)) return from;
+      return ok
+        ? { key, there: [...from.there, file] }
+        : { ...from, failed: true };
+    });
+  return {
+    failed: !!now.failed,
+    loaded: !now.failed && now.there.length === (darkSrc ? 2 : 1),
+    file: (file: string) => ({
+      src: file,
+      // An image that loaded or failed before hydration fires no event for React.
+      ref: (node: HTMLImageElement | null) => {
+        if (node?.complete) settle(file, node.naturalWidth > 0);
+      },
+      onLoad: () => settle(file, true),
+      onError: () => settle(file, false),
+    }),
+  };
+}
+type LogoFiles = { key: string; there: readonly string[]; failed?: boolean };
 
 /** Props accepted by `BrandFavicon`. */
 export interface BrandFaviconProps extends Omit<
@@ -22,6 +61,8 @@ export interface BrandFaviconProps extends Omit<
 > {
   /** The site icon's URL (the host app's favicon route). */
   src: string;
+  /** Its file for a dark surface, where `src` would vanish. @default undefined */
+  darkSrc?: string;
   /**
    * What stands in its place when the icon is missing or fails to load: a whole tile of its own
    * (a letter or a neutral icon), rendered instead of this one.
@@ -33,6 +74,8 @@ export interface BrandFaviconProps extends Omit<
    * @default false
    */
   known?: boolean;
+  /** The soft tile under it; off beside text, where every logo stands alone. @default true */
+  plate?: boolean;
   /** Classes on the image: its size inside the tile. @default undefined */
   imageClassName?: string;
 }
@@ -47,46 +90,49 @@ export interface BrandFaviconProps extends Omit<
  */
 export function BrandFavicon({
   src,
+  darkSrc,
   fallback,
   known = false,
+  plate = true,
   imageClassName,
   className,
   ...props
 }: BrandFaviconProps): React.ReactElement {
-  const [state, setState] = React.useState<{
-    src: string;
-    status: "loaded" | "failed";
-  } | null>(null);
-  const status = state?.src === src ? state.status : null;
-  if (status === "failed") return <>{fallback}</>;
+  const { loaded, failed, file } = useLogoFiles(src, darkSrc);
+  if (failed) return <>{fallback}</>;
   return (
     <span
       data-mark="site-icon"
       {...props}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-tile",
-        status === "loaded" && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
+        "inline-flex shrink-0 items-center justify-center",
+        plate && "overflow-hidden rounded-tile",
+        plate && loaded && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
         className,
       )}
     >
       <img
-        src={src}
+        {...file(src)}
         alt=""
         decoding="async"
-        loading="lazy"
+        // The hidden one of a pair still has to load: a pair shows once both are there.
+        loading={darkSrc ? "eager" : "lazy"}
         referrerPolicy="no-referrer"
-        className={cn("object-contain", imageClassName)}
-        // An image that loaded or failed before hydration fires no event for React.
-        ref={(node) => {
-          if (node?.complete && !status)
-            setState({
-              src,
-              status: node.naturalWidth > 0 ? "loaded" : "failed",
-            });
-        }}
-        onLoad={() => setState({ src, status: "loaded" })}
-        onError={() => setState({ src, status: "failed" })}
+        className={cn(
+          "object-contain",
+          imageClassName,
+          darkSrc && "dark:hidden",
+        )}
       />
+      {darkSrc ? (
+        <img
+          {...file(darkSrc)}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className={cn("hidden object-contain dark:block", imageClassName)}
+        />
+      ) : null}
     </span>
   );
 }

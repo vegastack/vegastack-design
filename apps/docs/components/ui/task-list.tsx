@@ -1,4 +1,4 @@
-// @vegastack task-list@0.196.0 sha256-Q/DYvExnGSb8ubZxuV0gQmBBTvBHETlysnw9hR8ScMw=
+// @vegastack task-list@0.196.0 sha256-ElEEOze6Ahs69+Y/l/wtpFoGDro04R4NaQRzRGDG5OU=
 
 "use client";
 
@@ -6,7 +6,6 @@ import * as React from "react";
 import {
   ChevronRight,
   Circle,
-  CircleCheck,
   CircleDashed,
   CircleStop,
   Hand,
@@ -417,9 +416,11 @@ function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
       return <StatusGlyph state="working" size={14} label={null} />;
     case "completed":
       return (
-        <CircleCheck
-          aria-hidden
-          className={cn("text-check", ticked && "motion-pop-in")}
+        <StatusGlyph
+          status="done"
+          size={14}
+          label={null}
+          className={cn(ticked && "motion-pop-in")}
         />
       );
     case "skipped":
@@ -664,9 +665,7 @@ export function TaskList({
   let headerText: string;
   let headerCount: string | null = labels.count(doneCount, total);
   if (state === "done") {
-    headerIcon = (
-      <CircleCheck aria-hidden data-icon-tone="" className="text-check" />
-    );
+    headerIcon = <StatusGlyph state="done" size={14} label={null} />;
     headerText = labels.done(total);
     headerCount = null;
   } else if (state === "stopped") {
@@ -769,13 +768,7 @@ export function TaskList({
               focusProps={folded.foldFocus("done")}
               open={doneOpen}
               onOpenChange={(next) => setFold("done", next)}
-              icon={
-                <CircleCheck
-                  aria-hidden
-                  data-icon-tone=""
-                  className="text-check"
-                />
-              }
+              icon={<StatusGlyph status="done" size={14} label={null} />}
               label={labels.doneFold(
                 countOf(doneItems, "completed"),
                 countOf(doneItems, "skipped"),
