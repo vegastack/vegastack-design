@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "676c36f105b11edab127a1fa85a97aa9af16afee50ffa515e8ed49da50b0781c",
+  "contractSha256": "e440a7395d502bf033a273a998073a5e7ebcf7d18718bc8b1a6fc4bbaa880d9c",
   "expectedCounts": {
     "totalRegistryItems": 952,
     "components": 339,
@@ -2796,7 +2796,8 @@
       "family": "rich-text",
       "sourceFiles": [
         "packages/ui/registry/ui/text-edit.tsx",
-        "packages/ui/registry/ui/text-edit-editor.tsx"
+        "packages/ui/registry/ui/text-edit-editor.tsx",
+        "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "docsSlug": "/docs/components/text-edit",
       "contractStatus": "reconciled"
@@ -10416,7 +10417,8 @@
       "wave": "Libs",
       "family": "lib",
       "sourceFiles": [
-        "packages/ui/registry/lib/composer-surface.ts"
+        "packages/ui/registry/lib/composer-surface.ts",
+        "packages/ui/registry/lib/use-composer-menu-offset.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

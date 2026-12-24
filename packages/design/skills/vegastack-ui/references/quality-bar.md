@@ -25,7 +25,7 @@ A screen that shows one of these is not done.
    may be large.
 4. **Mismatched radii.** A sharp chip in a round field; use `corner-scope`.
 5. **Chrome that says nothing.** An "Assistant" tag above the composer. The agent is preselected in the
-   @ picker and named in `ComposerMeta`.
+   @ picker and named in the placeholder ("Reply to Assistant").
 6. **A fill behind content.** Email, draft, preview and question cards are `Card surface="plain"` or
    `ThreadBlock`.
 7. **Theme-blind states.** Hover, active or an animated icon loses the accent (COL-24).

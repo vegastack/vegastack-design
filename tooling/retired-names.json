@@ -88,6 +88,30 @@
     "allow": []
   },
   {
+    "name": "ComposerMentionButton",
+    "kind": "export",
+    "package": "DS-composer",
+    "replacedBy": "ComposerMentionItem",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ComposerMeta",
+    "kind": "export",
+    "package": "DS-composer",
+    "replacedBy": "ModelEffortMenu",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ComposerMetaButton",
+    "kind": "export",
+    "package": "DS-composer",
+    "replacedBy": "ModelEffortMenu",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "CoverageBanner",
     "kind": "export",
     "package": "DS-9",

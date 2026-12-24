@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102424
-      sha256: "caa28ac8825f0e80e3772d2cb9b22c4b247db9af81b73a0e31b214d9cc54ae79"
+      bytes: 102385
+      sha256: "97d4fbba36566144376ae5604a90d52aed2e3c7b5af2b8450820a81bc174c641"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44956
-      sha256: "1363a7f4f59f7b6cdee64e161d8f9b3c9cd0038a0c8e678fbe2892a599de16bc"
+      bytes: 44885
+      sha256: "be5bb1ab35948b7443bc535d32b1e1da83f2ada04318daafc194144a9926159d"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -659,7 +659,7 @@ themes:
     file-mono:
       type: "color"
       value: "oklch(0.145 0 0 / 0.05)"
-      description: "DS-2.4: the neutral file tile on thread surfaces (`FileTile mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink."
+      description: "DS-2.4: the phone app's neutral file tile (`DesignFileColors.mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink. The web draws a file in its type colour."
     file-mono-ink:
       type: "color"
       value: "oklch(0.5 0 0)"
@@ -1010,11 +1010,11 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.56 0.095 276)"
-      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot and the composer's focus glow. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
+      description: "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: an agent toast's dot. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
     presence-glow:
       type: "color"
       value: "oklch(0.62 0.105 276 / 0.16)"
-      description: "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo — the presence hue at low alpha, with the grain. Never a fill a person reads text on."
+      description: "COL-32: the presence hue at low alpha, for the phone app (`presenceGlow`). The web draws no glow. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1084,7 +1084,7 @@ themes:
     raised:
       type: "color"
       value: "oklch(1 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.145 0 0 / 0.03)"
@@ -2444,11 +2444,11 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.68 0.09 276)"
-      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
     presence-glow:
       type: "color"
       value: "oklch(0.66 0.1 276 / 0.22)"
-      description: "COL-32: the presence glow, the presence hue at low alpha, for the focused composer's glow and a working agent's aura. Never a fill a person reads text on."
+      description: "COL-32: the presence hue at low alpha, for the phone app (`presenceGlow`). The web draws no glow. Never a fill a person reads text on."
     primary:
       type: "color"
       value: "oklch(0.922 0 0)"
@@ -2510,7 +2510,7 @@ themes:
     raised:
       type: "color"
       value: "oklch(0.205 0 0)"
-      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover, the focused composer). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
+      description: "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): the third step, a surface that floats (a dialog, sheet, menu, popover). It keeps a hairline edge under its shadow. Same value as `popover`; an anchored popup over it reads `popover-raised`."
     readonly:
       type: "color"
       value: "oklch(0.985 0 0 / 0.03)"
@@ -3113,7 +3113,7 @@ every wrapper, keeps its resting `border-border`/`border-input` in every state �
 Input, Textarea, the Questionnaire answer, the InputOTP active slot, the bordered field groups that
 frame a text control (InputGroup and everything built on it: NumberField, ChipInput, Combobox,
 Command, the popup search rows; the combobox chips), a `DraftBlock`'s fields (no border at rest) and
-TextEdit's `boxed` variant (the comment composer) — shows focus as `border-input-focus` easing in over
+TextEdit's `boxed` variant and the composer's card — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
 it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
 (FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
@@ -3293,9 +3293,15 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   state change rather than a celebration, and nothing animates on history load. The dotted
   bolt marks an agent at work (ICO-8, amended 2026-12-24), Strike for work and Pulse for waiting; a row shows at most one, never on or round a face.
 - **Dictation** (composer and check-in, Regent operator 12-12-2026) — dictation's words not yet settled are
-  italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
-  that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
-  (MOT-8: no loop). `ComposerMic` in a composer, `CheckInMic` (64px) in a check-in.
+  muted at the caret, never italic and never part of the text; a listening mic is a stop square with a pulse
+  that follows the voice. The pulse is two rings, a transition driven by the sound level
+  (MOT-8: no loop). In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
+  bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line.
+- **The composer** (`Composer`, Regent operator 24-12-2026) — one white box, a thin edge and a soft drop, the
+  chat's and a comment's alike: one line at rest, then the text over one row (+, the model and effort, the
+  mic, Send). It is one box that changes size, never two that swap: it grows from its foot on
+  `duration-state` and `ease-spring`, the row stays put, the text glides and never jumps, and under reduced
+  motion it fades in place. Nothing stands under it; what goes next is a strip behind its top edge.
 - **Home** (`home`, Regent operator 12-12-2026, catch-up DS-6) — no serif since R3 (2026-12-15):
   the AI-written opening reads in body text (16/24), a thought a step up; the Check-in card is a tile on the normal surface tone with ink text, no gradient and no agent violet (R14, 2026-12-15); Your work is one
   list with one card open, so Your work shows one filled answer button at a time. The frame reads its own width (a container
@@ -3326,7 +3332,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
   `canvas` (the page), `surface` (a resting card, panel, list container or section box;
-  `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
+  `card` takes its value) and `raised` (dialogs, sheets, menus, popovers). A
   resting surface has **no border**: it is `bg-card` one step off its parent and sets
   `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
   separate by spacing and the hover fill, not dividers. `Card variant="outline"` is the one
@@ -3840,8 +3846,7 @@ and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
-message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
-surface's first view, then hold it still, or cycle the person's own example asks (`typePlaceholder={{ examples }}`, `TypingPlaceholder`; reduced motion shows the first, still) (MOT-18, `ComposerInput typePlaceholder`);
+message lifts with `motion-send`; a start page's prompt may cycle the person's own example asks (`typePlaceholder={{ examples }}`, `TypingPlaceholder`; reduced motion shows the first, still) (MOT-18, `ComposerInput typePlaceholder`);
 the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state

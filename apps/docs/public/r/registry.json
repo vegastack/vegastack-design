@@ -550,7 +550,7 @@
       "name": "comments",
       "type": "registry:ui",
       "title": "Comments",
-      "description": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), a bordered composer with a toolbar row and file drop, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
+      "description": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), the composer without a model, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
       "categories": [
         "display"
       ],
@@ -564,7 +564,6 @@
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/composer-surface",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
@@ -584,7 +583,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
         "@vegastack/inline-chip",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/composer"
       ],
       "files": [
         {
@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.197.0",
-        "integrity": "sha256-Qcqm514kEnnA80xmZeePeJ/nIotNODMKjM65oKAq+l4="
+        "integrity": "sha256-FwrSclFbqF+cBekpZCVK3jxWw8AuUQBRSebLwAahfzA="
       }
     },
     {
@@ -3632,7 +3632,7 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.196.0",
-        "integrity": "sha256-1xcwoTcp28njTwBUzEgJTbk88n/o6JMlKmJImX6W3OI="
+        "integrity": "sha256-sFVpyWS1pkI6SxAZzpHFISI4ewUl0aEFgz7qkSOjMX0="
       }
     },
     {
@@ -3815,7 +3815,7 @@
       "name": "composer-surface",
       "type": "registry:lib",
       "title": "Composer Surface",
-      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
+      "description": "The composer card's surface (a white card, a thin edge that darkens a little on hover and while its text has focus, a soft drop), the size of its resting line, and where a menu stands over it.",
       "categories": [
         "chat"
       ],
@@ -3828,13 +3828,18 @@
           "path": "packages/ui/registry/lib/composer-surface.ts",
           "type": "registry:lib",
           "target": "@lib/composer-surface.ts"
+        },
+        {
+          "path": "packages/ui/registry/lib/use-composer-menu-offset.ts",
+          "type": "registry:lib",
+          "target": "@lib/use-composer-menu-offset.ts"
         }
       ],
       "meta": {
-        "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
+        "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.188.0",
-        "integrity": "sha256-l5JuB+mhkCYgjFvIMTWIsTewEZJJv56MITmI9UXV19I="
+        "integrity": "sha256-bc1oIAPmi4iNN4iRLlCgM4vSQFyNjGDSBic5gshaQI8="
       }
     },
     {
@@ -4068,7 +4073,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.196.0",
-        "integrity": "sha256-1MXZiAv5kCi/n22eRlySfomRMFc3G33uRtrRcvGKtn0="
+        "integrity": "sha256-trtoCGqan6JsGJhM3UaSH3vZqm1RbLXr6HdxS26G8bU="
       }
     },
     {
@@ -4275,7 +4280,7 @@
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
         "version": "0.198.1",
-        "integrity": "sha256-s+YomGZc1wG9JWUptfreqMKnst2knsQwJVUmUROZHM8="
+        "integrity": "sha256-zHqLls8XdwnhT/TxTbEkWKLv+p5DBI41HzVGuGP0d70="
       }
     },
     {
@@ -19807,7 +19812,7 @@
         "whenToUse": "A page, table, deck or file an agent made in a reply.",
         "whenNotToUse": "A file somebody sent (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
         "version": "0.196.0",
-        "integrity": "sha256-XUSYV/WD4nJ6smaI2bg9UIfAfHaYVI7bmx46Be5Oyvo="
+        "integrity": "sha256-4OskOG+nBRY8gzwppGUzfV8cDP/sAihonflQ1BT0l4U="
       }
     },
     {
@@ -21483,7 +21488,8 @@
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
         "@vegastack/link-provider",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -21495,13 +21501,18 @@
           "path": "packages/ui/registry/ui/text-edit-editor.tsx",
           "type": "registry:ui",
           "target": "@ui/text-edit-editor.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mention-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mention-mark.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.198.1",
-        "integrity": "sha256-UR1KX7/V8cFII29MYVeIEOqT3qwVyP0axI+n7JVsfgo="
+        "integrity": "sha256-/Zn/XfxIHVZNYAs3/KzolVvv4rX1C2asuAqfBdmAHwU="
       }
     },
     {
@@ -21927,7 +21938,7 @@
       "name": "composer-chip",
       "type": "registry:ui",
       "title": "Composer Chip",
-      "description": "A small round chip for the chat composer's toolbar: a mode toggle such as Plan, a picker trigger such as the model, or the same words shown read-only.",
+      "description": "A small round chip for the chat composer's toolbar: a mode toggle, a picker's trigger, or the same words shown read-only.",
       "categories": [
         "chat"
       ],
@@ -21949,10 +21960,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in Composer: Plan after + while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: one that is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.196.0",
-        "integrity": "sha256-EMmoJTWJYdoXDe3VnodP7Fs6U+J6zE3GELNnudcXwpg="
+        "integrity": "sha256-tLDt5Kfn84w7LIjCsFvtHcHlaGxfN9GRVqKvsr4yjyU="
       }
     },
     {
@@ -21982,10 +21993,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd beside the model.",
+        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd before the mic.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsageChip).",
         "version": "0.198.2",
-        "integrity": "sha256-lT4MbTYg1uUjdUvq8GqrbS6A+jeP8hPcDcTLark2g4Y="
+        "integrity": "sha256-YhkY3zyVC1z3x2wQEtqjp8Itm5Nr/dqCxYmJzBoN+5c="
       }
     },
     {
@@ -22409,7 +22420,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-htRw30kCtxQGfwhHw4lb/UPcBZtIVC+B6GrePD3CUJI="
+        "integrity": "sha256-JCwXt+KS8q8Le85J9jJs7fyPMHMuI/6/BL3LeVo7XoQ="
       }
     },
     {
@@ -22496,7 +22507,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-hHoNO86ZPNsn5Tt1QHXc0/D/FVPjgRvIc8lBKCJQ8+o="
+        "integrity": "sha256-o2CaLBxEJCUy8A/6E1S2y9ce0mcn0e6kFhjvClv/zXU="
       }
     },
     {
@@ -23019,7 +23030,7 @@
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
-      "description": "The box a person talks to an agent in, as a compound: a 48px capsule at rest that grows into a card — 56px attachment tiles above an auto-growing text, an actions row with round +, the mic and a round Send that morphs into Stop — with agent, model and scope in a quiet row under it.",
+      "description": "The box a person writes in, as a compound: one line at rest that opens into a white card, with files above an auto-growing text and one row of +, the model and effort, the mic and a round Send that becomes Stop; what goes next stands in a strip behind its top edge.",
       "categories": [
         "chat"
       ],
@@ -23043,7 +23054,10 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/field",
+        "@vegastack/panel-search",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -23053,10 +23067,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
-        "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
+        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
+        "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.198.1",
-        "integrity": "sha256-kimrp1s/nr2ZlZIb3svkkUP/8JPDcUu60HCBkDFvRPA="
+        "integrity": "sha256-Kws+PV2tXX5da4MM65mOkuaixlPnVZQDqxMq0NGMp48="
       }
     },
     {
@@ -23117,7 +23131,7 @@
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
         "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.196.0",
-        "integrity": "sha256-BB+aMnZ9nmdcE5i0ox87J815seHyVPA+/XwsZaNvmhM="
+        "integrity": "sha256-uI30cIx+sfYOl3gW+O/yxEeURZJPbC0LFxdt2gPZz+Q="
       }
     },
     {
@@ -23153,7 +23167,7 @@
       "name": "model-effort-menu",
       "type": "registry:ui",
       "title": "Model Effort Menu",
-      "description": "A chat's model and effort as quiet text that opens one compact menu: models with number shortcuts, an Effort submenu with only the chosen model's levels, and More models with the ones you can't use, muted.",
+      "description": "The model and effort in a chat composer's open row, opening one menu: each model with its provider's logo, a line and the Default tag, More models by provider, and the effort in one row with only the levels the model has.",
       "categories": [
         "chat"
       ],
@@ -23165,7 +23179,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/tooltip"
+        "@vegastack/composer-surface",
+        "@vegastack/brand-logo",
+        "@vegastack/logo"
       ],
       "files": [
         {
@@ -23175,10 +23191,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ComposerActionsEnd).",
+        "whenToUse": "Choosing the model and effort for a chat, in its composer's open row, after + (ComposerActionsStart).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.196.0",
-        "integrity": "sha256-SVPNjeZ8vZHxSVg3nDTA496UHPQKKrPihT9t5TJTEwQ="
+        "integrity": "sha256-H7KoJGt7lgr5g3u3NsauZEH9qJ7oJVrgw/0Kc+p8GDg="
       }
     },
     {
@@ -28490,7 +28506,7 @@
       "name": "file-tile",
       "type": "registry:ui",
       "title": "File Tile",
-      "description": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "description": "A file's or a Library item's tile: its type colour and glyph. FileLine is a file named beside its tile, with its type and size; FileGlyph is the glyph alone in the text colour.",
       "categories": [
         "data"
       ],
@@ -28514,7 +28530,7 @@
         "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
         "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
         "version": "0.196.0",
-        "integrity": "sha256-AAVbt06oXDbz/1+mgSF5saPD2EIxPLZZfDsVF/fu8PI="
+        "integrity": "sha256-Rn9rt6zjsxd0ABFO+4k8zqSopBAsjiqH/CMFyBZJYmo="
       }
     },
     {
@@ -29280,7 +29296,7 @@
         "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
         "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
         "version": "0.196.0",
-        "integrity": "sha256-ckm0CKfUgYyRThaS4SpkS6Jv58rt1sAT0+x3QvIyxTQ="
+        "integrity": "sha256-mVe7p74ZOFPbNi2Hzl+lygpal3njnavHvEblOkhMlh0="
       }
     },
     {
