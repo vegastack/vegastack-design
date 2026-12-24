@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-W3iHzsAu79pQx3MHLY726OnuFx5/w6axDZ5ahqVS300=
+// @vegastack thread-block@0.196.0 sha256-GIETiqiaMXJSETVV5TwEXBZ2+eheYcK9HeegRcXHFVw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -234,7 +234,8 @@ function ThreadBlock({
           data-align={actionsAlign}
           className={cn(
             "flex min-w-0 flex-wrap items-center gap-2",
-            actionsAlign === "end" && "justify-end",
+            actionsAlign === "end" &&
+              "justify-end max-sm:[&>:is(button,a)]:flex-1",
           )}
         >
           {actions}

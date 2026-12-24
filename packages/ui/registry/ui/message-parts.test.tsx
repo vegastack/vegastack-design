@@ -56,7 +56,10 @@ test("an older reply's row is reached by Tab, whole and inside an item that clip
   const screen = await render(
     <div>
       <button type="button">Before</button>
-      <div data-testid="item" className="-mx-1.5 -mb-8.5 overflow-clip px-1.5">
+      <div
+        data-testid="item"
+        className="-mx-1.25 -mb-7.5 overflow-clip px-1.25"
+      >
         <Message>
           <MessageContent>
             <p>An older answer.</p>

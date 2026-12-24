@@ -2682,9 +2682,10 @@
  * the card's focus and hover fills, which are written for the solid card.
  *
  * `composer-veil` lies behind a docked composer (`ComposerDock`): the ground it stands on, solid
- * under the card and the row below it, so nothing shows through behind small print. On a wide
- * screen it fades in over 12px above the solid card; behind the glass it rises over 24px and is
- * thinner under the card, with a light blur, so the text nears, softens and is gone.
+ * under the card and the row below it, so nothing shows through behind small print. It is the
+ * ground's own colour from the card's top edge down. On a wide screen it fades in over 12px above the
+ * card; behind the glass over 24px, eased as `scroll-fade-y` is, so the text is gone before the card
+ * and neither end of the fade shows as a line.
  * ------------------------------------------------------------------------------------------- */
 @custom-variant composer-glass {
   @media (width < 40rem) {
@@ -2711,16 +2712,11 @@
     mask-image: linear-gradient(
       to bottom,
       transparent 0,
-      rgb(0 0 0 / 45%) calc(var(--spacing) * 6),
-      #000 calc(100% - var(--spacing) * 10)
+      rgb(0 0 0 / 16%) calc(var(--spacing) * 1.5),
+      rgb(0 0 0 / 50%) calc(var(--spacing) * 3),
+      rgb(0 0 0 / 84%) calc(var(--spacing) * 4.5),
+      #000 calc(var(--spacing) * 6)
     );
-    backdrop-filter: blur(calc(var(--glass-blur) / 6));
-  }
-
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    &&&& {
-      backdrop-filter: none;
-    }
   }
 }
 

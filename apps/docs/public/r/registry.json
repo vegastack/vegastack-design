@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.197.0",
-        "integrity": "sha256-hIlzL0qk507y5f/Vt+d2DMw6XXrLe4WMkjEmjb6CSkI="
+        "integrity": "sha256-OdNyr63off1FBRT2yTsaRPCec0x9nIJtRXbWqgb0yCQ="
       }
     },
     {
@@ -22407,7 +22407,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-W3iHzsAu79pQx3MHLY726OnuFx5/w6axDZ5ahqVS300="
+        "integrity": "sha256-GIETiqiaMXJSETVV5TwEXBZ2+eheYcK9HeegRcXHFVw="
       }
     },
     {
@@ -22493,7 +22493,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-Nj7DL/GnBeskR3abVBega8IGRQ8azzppnfb2YHXDPxU="
+        "integrity": "sha256-CE+uTF0jeQvMM4YA4wX/xArR6H+8qkfWEyOfQDUEgVs="
       }
     },
     {
@@ -22606,7 +22606,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-YgC+GNU4Ilx0j/Ob1lhdGraU5c8MVbjxS9CtCzavkd4="
+        "integrity": "sha256-9jg6iYV4QqbTkJb4y7ftriAAEb7+Ad+KdOBbEReFe60="
       }
     },
     {
@@ -22665,7 +22665,7 @@
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-c3LhjQcD4dszLTh75HWKSYD7TVk1GJKAxLWdj+KmJww="
+        "integrity": "sha256-MPv3Vg/o+3gzANWBDM4baBfp7wyHJtHSzxGM9ARc3rk="
       }
     },
     {
@@ -22699,7 +22699,7 @@
         "whenToUse": "An agent, or a change to one, that waits for one press in a chat.",
         "whenNotToUse": "A permission ask (RequestCard), a message to send (DraftBlock) or the settings panel itself.",
         "version": "0.196.0",
-        "integrity": "sha256-1PK/r69o06ByCb+cQmymHJyaCbZlTrIIY53Vm+aVZVE="
+        "integrity": "sha256-aa1nK4YewclARU7FFPNy52FmNGF6k6Afqc/qSOJARZM="
       }
     },
     {
@@ -22763,7 +22763,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-i7mOMa2fEAmf+Vu20I2zKUj5CbVoMzVEtmQ4jhJeWAA="
+        "integrity": "sha256-zpzwFkAkHeBmIxEUlrEdkxRPlwT+jBpUuM+xC1Ka5Ww="
       }
     },
     {
@@ -22798,7 +22798,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-9bAlwaNDixDVm8Smn/yx8UyJSudWuv8yp+cQMZbnULI="
+        "integrity": "sha256-kmpiWwSyTXLvZv5KZgo9OsZ7VeYbfJQBhz+g41Se9Ik="
       }
     },
     {
@@ -22868,7 +22868,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through AnswerMenu and AnswerPair.",
         "version": "0.196.0",
-        "integrity": "sha256-t6KhnrmIghu/n+l2uQYkJhtMHUjNcKWigWnzTOsCOK8="
+        "integrity": "sha256-pcf7Eaw33wGiUpsya1LpcfcCzgpgeLyIoTfi0c09sL8="
       }
     },
     {
@@ -22939,7 +22939,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.198.2",
-        "integrity": "sha256-f+8lr8G4FuG3eZnk2wGUnR/9Mb0mwcQs3d4tI4Gv7a8="
+        "integrity": "sha256-aLurhNXpgA9rZ/tO6W70BGuru8TlMUfMzhXlvm4fhLo="
       }
     },
     {
@@ -23224,7 +23224,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-uzFTETj0EFrACItYF+DCz55aOoAK1og52GMYcz30nRE="
+        "integrity": "sha256-52yXgXSp5rYFnaIOJscmF9FuTvi6z5GN9+kiSI7n8zI="
       }
     },
     {

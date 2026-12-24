@@ -1,4 +1,4 @@
-// @vegastack review-block@0.196.0 sha256-9bAlwaNDixDVm8Smn/yx8UyJSudWuv8yp+cQMZbnULI=
+// @vegastack review-block@0.196.0 sha256-kmpiWwSyTXLvZv5KZgo9OsZ7VeYbfJQBhz+g41Se9Ik=
 
 "use client";
 
@@ -310,13 +310,15 @@ function ReviewBlock({
       actions={
         settled || !canApply ? undefined : (
           <>
+            {footer}
             <Button
-              data-action="apply"
-              loading={applying}
-              disabled={busy || (selectable && picked.size === 0)}
-              onClick={onApply}
+              data-action="discard"
+              variant="ghost"
+              loading={discarding}
+              disabled={busy}
+              onClick={onDiscard}
             >
-              {applyLabel}
+              Discard
             </Button>
             {onEdit ? (
               <Button
@@ -329,15 +331,13 @@ function ReviewBlock({
               </Button>
             ) : null}
             <Button
-              data-action="discard"
-              variant="ghost"
-              loading={discarding}
-              disabled={busy}
-              onClick={onDiscard}
+              data-action="apply"
+              loading={applying}
+              disabled={busy || (selectable && picked.size === 0)}
+              onClick={onApply}
             >
-              Discard
+              {applyLabel}
             </Button>
-            {footer}
           </>
         )
       }

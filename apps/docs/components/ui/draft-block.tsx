@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-YgC+GNU4Ilx0j/Ob1lhdGraU5c8MVbjxS9CtCzavkd4=
+// @vegastack draft-block@0.196.0 sha256-9jg6iYV4QqbTkJb4y7ftriAAEb7+Ad+KdOBbEReFe60=
 
 "use client";
 
@@ -1390,16 +1390,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
         )
       ) : (
         <div data-slot="draft-block-actions" className={cardAnswersClass}>
-          {actions.includes("send") ? (
-            <SendButton
-              label={sendLabel}
-              sendingLabel={sendingLabel}
-              disabled={off || held}
-              sending={sending}
-              className={cardAnswerClass("primary", count)}
-              onClick={press("send", onSend)}
-            />
-          ) : null}
+          {offlineNote}
           {actions.includes("discard") ? (
             <Button
               data-action="discard"
@@ -1413,7 +1404,16 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               {discardLabel ?? act.no}
             </Button>
           ) : null}
-          {offlineNote}
+          {actions.includes("send") ? (
+            <SendButton
+              label={sendLabel}
+              sendingLabel={sendingLabel}
+              disabled={off || held}
+              sending={sending}
+              className={cardAnswerClass("primary", count)}
+              onClick={press("send", onSend)}
+            />
+          ) : null}
         </div>
       )}
     </section>

@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-uzFTETj0EFrACItYF+DCz55aOoAK1og52GMYcz30nRE=
+// @vegastack message-parts@0.196.0 sha256-52yXgXSp5rYFnaIOJscmF9FuTvi6z5GN9+kiSI7n8zI=
 
 "use client";
 
@@ -570,9 +570,9 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
   /**
    * `always` — the latest answer's row, in view. `hover` — an older reply's: the whole row shows
    * while the pointer is over the reply (a `Message`, or any element carrying `group/thread-reply`)
-   * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 34px in
-   * all (6 under the content, then 28), so showing it moves nothing; the thread takes an older
-   * row's 34px back from the turn gap under it (`-mb-8.5` on the item).
+   * or focus is inside it, and always on a touch screen. Either way the row is in the flow, 30px in
+   * all (6 under the content, then 24), so showing it moves nothing; the thread takes an older
+   * row's 30px back from the turn gap under it (`-mb-7.5` on the item).
    * @default "always"
    */
   reveal?: "hover" | "always";
@@ -637,11 +637,12 @@ const REVEAL_ON_REPLY_HOVER =
 
 /**
  * One size for every action in the row, the host's own included (a `Button`, `CopyButton` or
- * `Toggle` of any size, bare or in a trigger): a 28px square, a 16px glyph, stroke 1.5. A button is
+ * `Toggle` of any size, bare or in a trigger): a 24px square, a 14px glyph, stroke 1.5, and on touch a
+ * 44px high target no wider than the square, so neighbours never overlap. A button is
  * an action here when it is named by `aria-label`; one with its words in view keeps its own size.
  */
 const ONE_ACTION =
-  "[&_button[aria-label]:not([data-label-visible])]:size-7 [&_button[aria-label]:not([data-label-visible])]:min-w-7 [&_button[aria-label]:not([data-label-visible])]:rounded-icon [&_button[aria-label]:not([data-label-visible])]:px-0 [&_button[aria-label]_svg]:size-4 [&_button[aria-label]_svg]:stroke-[1.5]";
+  "[&_button[aria-label]:not([data-label-visible])]:size-6 [&_button[aria-label]:not([data-label-visible])]:min-w-6 [&_button[aria-label]:not([data-label-visible])]:rounded-segment [&_button[aria-label]:not([data-label-visible])]:px-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:relative pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:absolute pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:inset-x-0 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:-inset-y-2.5 pointer-coarse:[&_button[aria-label]:not([data-label-visible])]:after:content-[''] [&_button[aria-label]_svg]:size-3.5 [&_button[aria-label]_svg]:stroke-[1.5]";
 
 /** An icon-only action's word, on hover and focus. */
 function RowTip({
@@ -662,10 +663,10 @@ function RowTip({
 /**
  * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
  * (Quote, React, Add to page, who answered and what it took). It sits 6 under the content. The row pulls itself
- * back by the buttons' 6px inset, so the first glyph is flush with the text: place it straight under
- * the text, with no inset of your own, and leave 6px beside it wherever the item clips. The latest
+ * back by the buttons' 5px inset, so the first glyph is flush with the text: place it straight under
+ * the text, with no inset of your own, and leave 5px beside it wherever the item clips. The latest
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
- * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
+ * (`reveal="hover"`), its place kept. Every action is 24px with a 14px glyph, side by side with no gap, whatever
  * size a host's own button has, and its word is in its tooltip.
  * An answer whose changes can be undone ends its row with Undo in words (`onUndo`).
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
@@ -716,8 +717,8 @@ export function ReplyRow({
       aria-label={label}
       aria-busy={pending || undefined}
       className={cn(
-        "mt-1.5 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1 text-muted-foreground",
-        align === "end" ? "-me-1.5 justify-end" : "-ms-1.5",
+        "mt-1.5 flex min-h-6 min-w-0 flex-wrap items-center text-muted-foreground",
+        align === "end" ? "-me-1.25 justify-end" : "-ms-1.25",
         ONE_ACTION,
         reveal === "hover" && [REVEAL_ON_HOVER, REVEAL_ON_REPLY_HOVER],
         className,
@@ -841,9 +842,9 @@ export function ReplyRow({
           data-slot="reply-row-undo"
           disabled={pending}
           onClick={onUndo}
-          className="ms-1 h-7 gap-1 px-2 text-small text-foreground"
+          className="ms-1 h-6 gap-1 px-2 text-small text-foreground"
         >
-          <Undo2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          <Undo2 aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
           Undo
         </Button>
       ) : null}
@@ -852,9 +853,9 @@ export function ReplyRow({
         // One line high: with no room for all of it after the empty first item, it wraps out of sight.
         <span
           data-slot="reply-row-usage"
-          className="flex h-7 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-7 whitespace-nowrap tabular-nums"
+          className="flex h-6 min-w-0 flex-1 flex-wrap overflow-hidden text-xs leading-6 whitespace-nowrap tabular-nums"
         >
-          <span className="h-7" />
+          <span className="h-6" />
           <span>
             {sent ? <span aria-hidden>· </span> : null}
             {took}

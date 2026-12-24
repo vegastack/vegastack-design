@@ -26,6 +26,14 @@ const card = (props: Partial<React.ComponentProps<typeof RequestCard>> = {}) =>
     <RequestCard {...BASE} answers={ANSWERS} onAnswer={() => {}} {...props} />,
   );
 
+test("the no comes first and the yes last, whatever order the answers come in", async () => {
+  const screen = await card();
+  const words = [
+    ...screen.container.querySelectorAll<HTMLElement>("[data-answer]"),
+  ].map((button) => button.dataset.answer);
+  expect(words).toEqual(["decline", "once"]);
+});
+
 test("a failed answer frees the buttons and says so", async () => {
   const screen = await card({ onAnswer: () => Promise.reject(new Error("x")) });
   await screen.getByRole("button", { name: "Allow", exact: true }).click();

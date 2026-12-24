@@ -40,7 +40,8 @@ import { QuestionAnswers, QuestionCard } from "@/components/ui/question-card";
 ```
 
 `mode="thread"` sends the answers keyed by question id (one nobody answered has no key) and holds
-until its answered or skipped state replaces it; a send that throws lets the person try again.
+until its answered or skipped state replaces it (Skip, then Next or Send at the right edge; in a narrow
+card the two share the width); a send that throws lets the person try again.
 `mode="form"` sends one answer per question, `{ selected, other?, notes? }`: resolve with an error
 to show it, which keeps the card editable, or with `null` once sent, which keeps it locked.
 `QuestionAnswers` reads a form's answers back.

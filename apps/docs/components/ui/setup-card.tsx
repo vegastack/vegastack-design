@@ -1,4 +1,4 @@
-// @vegastack setup-card@0.196.0 sha256-1PK/r69o06ByCb+cQmymHJyaCbZlTrIIY53Vm+aVZVE=
+// @vegastack setup-card@0.196.0 sha256-aa1nK4YewclARU7FFPNy52FmNGF6k6Afqc/qSOJARZM=
 
 "use client";
 
@@ -353,11 +353,10 @@ export function SetupCard({
         <div
           data-slot="setup-card-actions"
           className={cn(
-            "flex flex-wrap items-center gap-1.5 py-3",
+            "flex flex-wrap items-center justify-end gap-1.5 py-3 max-sm:*:flex-1",
             !message && "border-t border-thread-hairline",
           )}
         >
-          {act}
           {onDiscard ? (
             <Button variant="ghost" disabled={busy} onClick={onDiscard}>
               Discard
@@ -382,6 +381,7 @@ export function SetupCard({
               Show all
             </Button>
           ) : null}
+          {act}
         </div>
       </div>
       {more ? (

@@ -1,4 +1,4 @@
-// @vegastack request-card@0.196.0 sha256-c3LhjQcD4dszLTh75HWKSYD7TVk1GJKAxLWdj+KmJww=
+// @vegastack request-card@0.196.0 sha256-MPv3Vg/o+3gzANWBDM4baBfp7wyHJtHSzxGM9ARc3rk=
 
 "use client";
 
@@ -43,13 +43,20 @@ const FAILED = "Couldn't send your answer. Try again.";
 /** The 13/20 type (`text-small`, TYP-21). */
 const SMALL = "text-small";
 
-/** The row of answers under a card: side by side, and sharing the width of a narrow one. */
+/** The row of answers under a card: at its right edge, and sharing the width of a narrow one. */
 export const cardAnswersClass =
-  "flex min-w-0 flex-wrap items-center gap-2 px-4 pt-3 pb-4 @max-sm/ask-card:px-3 @max-sm/ask-card:pb-3";
+  "flex min-w-0 flex-wrap items-center justify-end gap-2 px-4 pt-3 pb-4 @max-sm/ask-card:px-3 @max-sm/ask-card:pb-3";
+
+/** Where an answer stands in its row: the no first, the yes last, at the right edge. */
+const ANSWER_ORDER: Record<RequestCardAnswer["kind"], number> = {
+  decline: 0,
+  neutral: 1,
+  primary: 2,
+};
 
 /**
- * One answer's shape. In a narrow card the yes takes a whole row when three answers stand under it,
- * and a lone no is a quiet fill beside its yes.
+ * One answer's shape. In a narrow card they share the row, and of three the yes has a whole row, the
+ * last one; a lone no is a quiet fill beside its yes.
  */
 export function cardAnswerClass(
   kind: RequestCardAnswer["kind"],
@@ -60,9 +67,7 @@ export function cardAnswerClass(
     kind === "primary" ? "px-4" : "px-3.5",
     kind === "primary" && count > 2
       ? "@max-sm/ask-card:w-full"
-      : kind === "decline" && count > 2
-        ? "@max-sm/ask-card:flex-none"
-        : "@max-sm/ask-card:flex-1",
+      : "@max-sm/ask-card:flex-1",
     kind === "decline" && "text-muted-foreground",
     kind === "decline" &&
       count < 3 &&
@@ -85,7 +90,7 @@ export interface RequestCardProps extends Omit<
   children?: React.ReactNode;
   /** The mark before the title: the app's `ConnectionIcon`, a person, a plain icon; settled, the host passes it at the line's size. @default undefined */
   logo?: React.ReactNode;
-  /** The answers, in the server's order. Empty: nothing to press (not this reader's to answer). */
+  /** The answers, in any order: the card puts the no first and the yes last. Empty: nothing to press (not this reader's to answer). */
   answers: readonly RequestCardAnswer[];
   /**
    * This reader can't answer: an amber dot and these words ("Waiting for Priya", "Waiting for 1 more
@@ -127,7 +132,8 @@ export interface RequestCardProps extends Omit<
 
 /**
  * Something only a person decides: the change as its title, what changes in its body, then the
- * server's answers as plain buttons in its order. In a narrow card the buttons share the width.
+ * server's answers as plain buttons at the card's right edge: the no first, the yes last, whatever
+ * order they come in. In a narrow card the buttons share the width.
  * While an answer is on its way they hold (`aria-busy`); a failure frees them with a line. Settled,
  * one line: the server's words, how the allowed work went, and a way in.
  *
@@ -171,6 +177,9 @@ function RequestCard({
   const id = React.useId();
   const busy = sending || pending;
   const held = busy || disabled;
+  const inOrder = [...answers].sort(
+    (a, b) => ANSWER_ORDER[a.kind] - ANSWER_ORDER[b.kind],
+  );
   const { announce, Announcer } = useAnnouncer();
   // Whether focus was in the card when it settled: its buttons go away, and the settled line takes
   // focus instead of the page.
@@ -394,7 +403,7 @@ function RequestCard({
           </p>
         ) : answers.length ? (
           <div data-slot="request-card-answers" className={cardAnswersClass}>
-            {answers.map((a) => (
+            {inOrder.map((a) => (
               <Button
                 key={a.id}
                 data-answer={a.id}

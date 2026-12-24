@@ -13407,7 +13407,8 @@
       "invariants": [
         "A failed, pending or disabled answer holds then frees the buttons; one press sends once",
         "A reader who cannot answer sees waitingFor and no buttons",
-        "Settling announces and keeps focus"
+        "Settling announces and keeps focus",
+        "The no comes first and the yes last, on screen and by keyboard, whatever order the answers come in"
       ],
       "testFiles": ["packages/ui/registry/ui/request-card.test.tsx"],
       "coverage": {

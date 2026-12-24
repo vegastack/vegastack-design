@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-Nj7DL/GnBeskR3abVBega8IGRQ8azzppnfb2YHXDPxU=
+// @vegastack thread-message@0.196.0 sha256-CE+uTF0jeQvMM4YA4wX/xArR6H+8qkfWEyOfQDUEgVs=
 
 "use client";
 
@@ -325,8 +325,8 @@ function ThreadMessage({
 
   const shares = Boolean(actions || reactions);
   // The replies' own row: 6 under the bubble, its glyphs flush with its edge. For a mouse it shows in
-  // the turn gap and gives its 34px back, so it never reserves a row. On touch it is always in view, so
-  // it keeps its room, and 8px round it for its buttons' 44px targets.
+  // the turn gap and gives its 30px back, so it never reserves a row. On touch it is always in view, so
+  // it keeps its room, and 10px round it for its buttons' 44px targets.
   const row =
     text.trim() || actions || (own && (onEdit || time != null)) ? (
       <ReplyRow
@@ -335,8 +335,8 @@ function ThreadMessage({
         time={own ? time : undefined}
         text={text}
         className={cn(
-          "pointer-coarse:my-2",
-          shares ? "shrink-0" : "-mb-8.5",
+          "pointer-coarse:my-2.5",
+          shares ? "shrink-0" : "-mb-7.5",
           // For this message alone: it may stand inside an answer, whose row shows for the answer.
           "opacity-0 transition-opacity duration-quick ease-enter group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
         )}

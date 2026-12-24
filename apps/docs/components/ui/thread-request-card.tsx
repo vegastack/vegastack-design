@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.196.0 sha256-t6KhnrmIghu/n+l2uQYkJhtMHUjNcKWigWnzTOsCOK8=
+// @vegastack thread-request-card@0.196.0 sha256-pcf7Eaw33wGiUpsya1LpcfcCzgpgeLyIoTfi0c09sL8=
 
 "use client";
 
@@ -358,14 +358,21 @@ function ThreadRequestCard({
   );
   const filledAlways = lead?.id.startsWith("always:") ?? false;
 
-  const groups: React.ReactNode[] = [];
-  const drawn = new Set<string>();
-  for (const a of answers) {
-    const group = a.id.startsWith("always:")
+  const groupOf = (a: ThreadRequestAnswer) =>
+    a.id.startsWith("always:")
       ? "always"
       : a.id === "decline" || a.id.startsWith("block:")
         ? "decline"
         : a.id;
+  // The no first, the filled yes last, at the right edge; the server's order between them.
+  const filled = filledAlways ? "always" : "once";
+  const placeOf = (a: ThreadRequestAnswer) =>
+    groupOf(a) === "decline" ? 0 : groupOf(a) === filled ? 2 : 1;
+
+  const groups: React.ReactNode[] = [];
+  const drawn = new Set<string>();
+  for (const a of [...answers].sort((x, y) => placeOf(x) - placeOf(y))) {
+    const group = groupOf(a);
     if (drawn.has(group)) continue;
     drawn.add(group);
     if (group === "once") {

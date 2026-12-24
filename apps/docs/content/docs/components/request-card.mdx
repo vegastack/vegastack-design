@@ -30,9 +30,10 @@ import { RequestCard } from "@/components/ui/request-card";
 
 The title is the change as a question ("Make Priya Shah an Admin?"), and the body shows what changes:
 `facts`, one line each, with `from` for the old value beside the new, or your own `children` when
-lines don't say it. The answers are the server's, in its order and with its words, each a plain
-button in the open: no menu, and nothing it doesn't offer. `kind` picks the weight: `primary` filled,
-`neutral` a quiet fill, `decline` bare muted words. In a narrow card they share the width, 44px tall.
+lines don't say it. The answers are the server's, with its words, each a plain
+button in the open: no menu, and nothing it doesn't offer. They stand at the card's right edge, the
+no first and the yes last, whatever order you pass them in; the keyboard goes the same way. `kind` picks the weight: `primary` filled,
+`neutral` a quiet fill, `decline` bare muted words. In a narrow card they share the width, 44px tall, and of three the yes has the last row.
 It is the same card as [`DraftBlock`](/docs/components/draft-block), which asks before a send.
 
 A reader who can't answer sees `waitingFor` ("Waiting for Arjun") in place of the buttons; an empty
@@ -100,8 +101,8 @@ line: the server's words, how the allowed work went, Try again when it couldn't 
 ## Do / Don't
 
 <DoDont
-  do="Draw the server's answers in the server's order, with its words."
-  dont="Add an answer, rename one or reorder them in the client."
+  do="Draw the server's answers with its words; the card orders them."
+  dont="Add an answer or rename one in the client."
 />
 
 <DoDont

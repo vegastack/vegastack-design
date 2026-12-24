@@ -207,8 +207,9 @@ draws no divider, so the bar never ends in an orphan "|".
 ### Phones
 
 There is no rail, ▤ or global bar on a phone, so its top bar carries their jobs. It has no ground and
-no hairline: its controls float over the page as glass, a wash of the page's colour behind them that is
-solid to the bar's edge and gone 16px below it.
+no hairline: its controls float over the page as glass, a wash of the page's colour behind them once
+the page has scrolled under the bar: solid to the bar's edge and eased to nothing 16px below it. At
+rest nothing covers the page's first line.
 It takes one of two forms, which `phone` names:
 
 - **`root`** (the default), a module's own page: `ShellTopBarStart` holds the menu, the page's own

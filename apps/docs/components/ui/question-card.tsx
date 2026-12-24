@@ -1,4 +1,4 @@
-// @vegastack question-card@0.196.0 sha256-i7mOMa2fEAmf+Vu20I2zKUj5CbVoMzVEtmQ4jhJeWAA=
+// @vegastack question-card@0.196.0 sha256-zpzwFkAkHeBmIxEUlrEdkxRPlwT+jBpUuM+xC1Ka5Ww=
 
 "use client";
 
@@ -208,6 +208,9 @@ const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
 /** The thread's reading type (`text-chat`, 15/24) and its quiet lines (`text-small`, 13/20) (TYP-21). */
 const CHAT_TYPE = "text-chat";
 const SMALL_TYPE = "text-small";
+/** In a narrow card Skip and the send share the row, at the size of a request's answers. */
+const NARROW_BUTTON =
+  "@max-sm/question-card:h-11 @max-sm/question-card:flex-1 @max-sm/question-card:text-sm";
 
 const emptyDraft = (): Draft => ({
   picked: [],
@@ -734,7 +737,7 @@ function Stepper(props: QuestionCardProps) {
           setActive(false);
       }}
       className={cn(
-        "flex min-w-0 flex-col rounded-card border border-chat-hairline px-4 pt-3 pb-3",
+        "@container/question-card flex min-w-0 flex-col rounded-card border border-chat-hairline px-4 pt-3 pb-3",
         className,
       )}
       {...(divProps as React.HTMLAttributes<HTMLDivElement>)}
@@ -896,11 +899,11 @@ function Stepper(props: QuestionCardProps) {
       ) : null}
       <div
         data-slot="question-card-footer"
-        className="mt-1 flex min-w-0 items-center gap-2"
+        className="mt-1 flex min-w-0 items-center gap-2 @max-sm/question-card:mt-2 @max-sm/question-card:flex-wrap"
       >
         <span
           data-slot="question-card-hint"
-          className="min-w-0 flex-1 text-xs text-muted-foreground"
+          className="min-w-0 flex-1 text-xs text-muted-foreground @max-sm/question-card:basis-full @max-sm/question-card:empty:hidden"
         >
           {hint}
         </span>
@@ -914,7 +917,10 @@ function Stepper(props: QuestionCardProps) {
             loading={sending && skipping}
             disabled={locked}
             onClick={skip}
-            className="px-3 text-muted-foreground hover:text-foreground"
+            className={cn(
+              NARROW_BUTTON,
+              "px-3 text-muted-foreground hover:text-foreground @max-sm/question-card:bg-secondary @max-sm/question-card:text-secondary-foreground",
+            )}
           >
             Skip
           </Button>
@@ -926,7 +932,7 @@ function Stepper(props: QuestionCardProps) {
           loading={sending && !skipping && (last || !many)}
           disabled={locked || !answered}
           onClick={() => advance()}
-          className="px-3"
+          className={cn(NARROW_BUTTON, "px-3")}
         >
           {!many ? "Send" : last ? "Send all" : "Next"}
         </Button>
