@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.198.2 sha256-MjeGgam7erwCTAtwa+06HPAKezMndkBV4of1HTrHHAA=
+// @vegastack agent-activity@0.198.2 sha256-ZUxMQMJ22+M6yL37aMxr/2wB7tP8j+5IP8httYq/xdM=
 
 "use client";
 
@@ -59,12 +59,12 @@ export const AGENT_ACTIVITY_LABELS: Record<AgentActivityState, string> = {
   failed: "Didn't finish",
 };
 
-/** What the face shows for each state (`FaceState`). */
+/** What the face shows for each state (`FaceState`): plain while it thinks or works. */
 const FACE_STATE: Record<AgentActivityState, FaceState> = {
   idle: "idle",
   queued: "scheduled",
-  thinking: "thinking",
-  working: "working",
+  thinking: "idle",
+  working: "idle",
   "needs-you": "needs-you",
   done: "replied",
   failed: "failed",

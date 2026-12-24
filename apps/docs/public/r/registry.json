@@ -19106,7 +19106,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (PeoplePicker), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.198.2",
-        "integrity": "sha256-zRaYTIv9mV5ittI1dUJK0dHJz/UgJPJCJLN/FGT7KKY="
+        "integrity": "sha256-4ToLDsk6rkT8wSvuHmZLQUfSs24ZnC3i6iKQ4pANqu4="
       }
     },
     {
@@ -21718,7 +21718,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.196.0",
-        "integrity": "sha256-A3g/Yi2yDmfCBIZ9MKuM1+Hw+NxDE9BOtoz26qBOFUw="
+        "integrity": "sha256-4k+G/EjNfvS2rc6u/xNJ0n/BGKMPEpXTRj1FiLSnVqA="
       }
     },
     {
@@ -22016,7 +22016,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (WorkflowIcon).",
         "version": "0.198.2",
-        "integrity": "sha256-MjeGgam7erwCTAtwa+06HPAKezMndkBV4of1HTrHHAA="
+        "integrity": "sha256-ZUxMQMJ22+M6yL37aMxr/2wB7tP8j+5IP8httYq/xdM="
       }
     },
     {
@@ -26961,7 +26961,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.196.0",
-        "integrity": "sha256-qC95HFKbIbvY9fY0B/0wmnmMXKgO6qUyHtr6h7rqIsQ="
+        "integrity": "sha256-Lwbawt3tX2PtKb8y52Tu5GOhEn+haAiOVOpavyYOyb0="
       }
     },
     {

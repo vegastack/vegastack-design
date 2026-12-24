@@ -5,7 +5,6 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/agent-activity` (dogfoods the registry) → auto-scanned.
 import {
   AgentActivity,
-  AgentActivityMark,
   type AgentActivityState,
 } from "@/components/ui/agent-activity";
 import { AgentFace } from "@/components/ui/agent-face";
@@ -24,6 +23,7 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
 import { useDateTimeNow } from "@/components/ui/relative-time";
 import { MessageSquare } from "lucide-react";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { ThreadRow } from "@/components/ui/thread-row";
 
 const scout = { name: "Scout" };
@@ -339,7 +339,7 @@ export function characterSidebar(): ReactNode {
             <NavTreeItem
               href="#"
               label="Weekly sales summary"
-              icon={<AgentActivityMark state="working" size="dot" />}
+              icon={<StatusGlyph state="working" size={16} />}
             />
             <NavTreeItem
               href="#"

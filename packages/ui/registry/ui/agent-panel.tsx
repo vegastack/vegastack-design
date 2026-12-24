@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.196.0 sha256-qC95HFKbIbvY9fY0B/0wmnmMXKgO6qUyHtr6h7rqIsQ=
+// @vegastack agent-panel@0.196.0 sha256-Lwbawt3tX2PtKb8y52Tu5GOhEn+haAiOVOpavyYOyb0=
 
 "use client";
 
@@ -112,7 +112,7 @@ export function mostUrgentAgentState(
 
 /**
  * `faceStateOfAgentState` — what an agent's face shows for its state: queued sleeps, working
- * works, needs you needs you, done replied.
+ * is the plain face (the loader stands beside it), needs you needs you, done replied.
  *
  * @example faceStateOfAgentState("needs-you") // "needs-you"
  */
@@ -121,7 +121,7 @@ export function faceStateOfAgentState(state: AgentState): FaceState {
     case "queued":
       return "scheduled";
     case "working":
-      return "working";
+      return "idle";
     case "needs-you":
       return "needs-you";
     case "done":
@@ -1132,9 +1132,6 @@ function PanelIdentity({
         size="default"
         faceState={faceStateOfAgentState(p.state)}
       />
-      {p.state === "working" ? (
-        <StatusGlyph state="working" size={14} label={null} />
-      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <Name
           data-slot="agent-panel-name"

@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.196.0 sha256-A3g/Yi2yDmfCBIZ9MKuM1+Hw+NxDE9BOtoz26qBOFUw=
+// @vegastack agent-card@0.196.0 sha256-4k+G/EjNfvS2rc6u/xNJ0n/BGKMPEpXTRj1FiLSnVqA=
 
 "use client";
 
@@ -167,7 +167,7 @@ function CardFace({ agent, size }: { agent: AgentCardAgent; size: number }) {
       face={agent.face}
       name={agent.name}
       size={size}
-      state={agent.working ? "working" : undefined}
+
       label=""
       className="shrink-0"
     />

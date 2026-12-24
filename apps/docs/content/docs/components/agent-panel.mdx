@@ -52,7 +52,7 @@ and the callbacks. **The callbacks decide what shows**: pass `onReply`, `onInstr
 `onReconnect` to the agent's owner. With no agent there is no state and nothing to render.
 
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
-its turn), **Working** (the loader, `AgentActivityMark`; beside the avatar in the header),
+its turn), **Working** (the loader, `AgentActivityMark`, beside the word; the avatar stays plain),
 **Needs you** (✋ in the body ink: it can't go on without someone, and its sentence says why) and **Done**
 (✓, the check ink). Where several agents share a record, `mostUrgentAgentState(states)` picks the
 one to show — Needs you, then Working, then Queued, then Done.

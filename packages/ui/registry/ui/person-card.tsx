@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-zRaYTIv9mV5ittI1dUJK0dHJz/UgJPJCJLN/FGT7KKY=
+// @vegastack person-hover-card@0.198.2 sha256-4ToLDsk6rkT8wSvuHmZLQUfSs24ZnC3i6iKQ4pANqu4=
 
 "use client";
 
@@ -321,6 +321,8 @@ export function AgentCard({
   labels: labelsProp,
   className,
 }: AgentCardProps) {
+  // The face stays plain at work: the loader beside it says it, or the host's own words do.
+  const busy = faceState === "working" || faceState === "thinking";
   const labels = { ...DEFAULT_AGENT_CARD_LABELS, ...labelsProp };
   const removed = agent.status === "removed";
   const loading = !removed && agent.canOpen === undefined;
@@ -340,12 +342,10 @@ export function AgentCard({
         <PersonAvatar
           person={agentPerson(agent)}
           size="lg"
-          faceState={faceState}
+          faceState={busy ? "idle" : faceState}
           motion
         />
-        {!children && (faceState === "working" || faceState === "thinking") ? (
-          <StatusGlyph state="working" size={14} />
-        ) : null}
+        {!children && busy ? <StatusGlyph state="working" size={14} /> : null}
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="text-sm font-medium wrap-anywhere text-foreground">
             {agent.name}
