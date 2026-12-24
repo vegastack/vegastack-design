@@ -111,7 +111,7 @@ test("number keys belong to the card that holds focus", async () => {
   expect(picked).toHaveLength(1);
 });
 
-test("Skip on one question skips that question only; the rest still send", async () => {
+test("Skip ends the questions: what was answered before it is sent, the rest is left out", async () => {
   const onSubmit = vi.fn();
   const onSkip = vi.fn();
   const screen = await render(
@@ -123,12 +123,17 @@ test("Skip on one question skips that question only; the rest still send", async
     />,
   );
   await userEvent.click(
-    screen.getByRole("button", { name: "Skip question 1" }),
+    screen.getByRole("radio", { name: /Google directory/ }),
   );
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
   await expect.element(screen.getByText("How formal?")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("radio", { name: "Warm" }));
-  await userEvent.click(screen.getByRole("button", { name: "Send all" }));
-  expect(onSubmit).toHaveBeenCalledWith({ tone: "warm" });
+  await userEvent.click(
+    screen.getByRole("button", { name: "Skip the questions" }),
+  );
+  expect(onSubmit).toHaveBeenCalledOnce();
+  expect(Object.keys(onSubmit.mock.calls[0]![0])).toHaveLength(1);
+  expect(onSubmit.mock.calls[0]![0]).not.toHaveProperty("tone");
   expect(onSkip).not.toHaveBeenCalled();
 });
 

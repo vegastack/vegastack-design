@@ -603,6 +603,7 @@
       "description": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
       "categories": ["display"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
@@ -18792,6 +18793,65 @@
       "meta": {
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
+        "version": "0.196.0"
+      }
+    },
+    {
+      "name": "setup-card",
+      "type": "registry:ui",
+      "title": "Setup Card",
+      "description": "A draft agent, or a change to one, in a chat: its face and name, a line per part of its setup (a change shows only what changes, before → after), one press in words with Try it and Edit beside it, and one settled row. On a phone the rest waits under Show all.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/responsive-dialog",
+        "@vegastack/thread-block",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/setup-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/setup-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An agent, or a change to one, that waits for one press in a chat.",
+        "whenNotToUse": "A permission ask (RequestCard), a message to send (DraftBlock) or the settings panel itself.",
+        "version": "0.196.0"
+      }
+    },
+    {
+      "name": "run-details",
+      "type": "registry:ui",
+      "title": "Run Details",
+      "description": "What one agent run took, folded under Details: model, time, cost, tokens, tries, the error's code and the run's ID with Copy.",
+      "categories": ["chat"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/copy-button"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/run-details.tsx",
+          "type": "registry:ui",
+          "target": "@ui/run-details.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Under a run's last line, for someone who may read what it took.",
+        "whenNotToUse": "A run's full breakdown per model or call (RunUsagePanel).",
         "version": "0.196.0"
       }
     },

@@ -32,7 +32,7 @@ import {
           title={s.title}
           reason={s.reason}
           place={s.place}
-          onStart={() => start(s)}
+          onAdd={() => add(s)}
           onDismiss={() => dismiss(s)}
         />
       ))}
@@ -43,7 +43,7 @@ import {
 ```
 
 A suggestion is not a task yet, so its card has no fill and a dashed hairline: who proposed it, the
-title, where it came from and why, then its place with Start and Dismiss. Start makes it a task;
+title, where it came from and why, then its place with Add and Dismiss. Add makes it a task;
 Dismiss takes it away. The host does both, and shows the Undo.
 
 <ComponentPreview name="suggested" file="components/preview/suggested.tsx" />
@@ -67,7 +67,7 @@ choice per person. With nothing suggested the rail draws nothing.
 
 ### A card's states
 
-`pending="start"` shows the loader and holds both controls. `faded` is the card while Needs you is
+`pending="add"` shows the loader and holds both controls. `faded` is the card while Needs you is
 pressed: 35% and taking no input.
 
 <ComponentPreview
@@ -101,7 +101,7 @@ doesn't need the person; the lanes never move. At 0 it is not drawn, unless it i
 
 ## Accessibility
 
-- The card is a group named by its title; Start and Dismiss are described by the title too.
+- The card is a group named by its title; Add and Dismiss are described by the title too.
 - The rail is one button, "Show 2 suggested"; open, the lane's button is "Collapse Suggested".
   Keyboard focus moves from one to the other when the lane folds.
 - `NeedsChip` is a toggle button (`aria-pressed`); the amber wash is never the only cue, because the
@@ -113,5 +113,5 @@ doesn't need the person; the lanes never move. At 0 it is not drawn, unless it i
 
 <DoDont
   do="Say where a suggestion came from in its reason: the meeting, and who asked."
-  dont="Put a suggestion in the To do lane, or give it a number before someone starts it."
+  dont="Put a suggestion in the To do lane, or give it a number before someone adds it."
 />

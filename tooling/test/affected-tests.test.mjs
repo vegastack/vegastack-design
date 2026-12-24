@@ -228,6 +228,8 @@ describe("affected component closure", () => {
       "record-files",
       // record-overview composes PropertyList, which copies with CopyButton (polish Phase A).
       "record-overview",
+      // run-details copies the run's ID with CopyButton.
+      "run-details",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",

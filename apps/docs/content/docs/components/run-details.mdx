@@ -1,0 +1,64 @@
+---
+title: Run Details
+description: What one agent run took — model, time, cost, tokens, tries and its ID with Copy — folded under Details.
+audience: public
+registry: run-details
+status: preview
+since: 0.199.0
+a11y: A button that says whether it is open, over a labelled list
+preview: runDetails
+---
+
+## Install
+
+<InstallSteps name="run-details" />
+
+## Usage
+
+```tsx
+import { RunDetails } from "@/components/ui/run-details";
+
+<RunDetails
+  model="Balanced · Sonnet 5.6"
+  time="1m 12s"
+  cost={maySeeMoney ? "$0.14" : undefined}
+  tokens="38,400 in · 1,120 out"
+  tries={1}
+  runId="run_7Qk2mZ"
+/>;
+```
+
+Place it under a run's last line. It is the one place in a chat with tokens and IDs, closed until
+someone asks. Every value is in your words, and a line with no value is left out.
+
+<ComponentPreview name="runDetails" file="components/preview/run-details.tsx" />
+
+## Examples
+
+### Closed, and a run that failed
+
+<ComponentPreview
+  name="runDetailsFailed"
+  file="components/preview/run-details.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/run-details.tsx"
+  name="RunDetailsProps"
+/>
+
+## Accessibility
+
+- "Details" is a button that says whether it is open; the lines are a description list.
+- Copy is named "Copy run ID" and says when it copied.
+
+<StatesTested name="run-details" />
+
+## Do / Don't
+
+<DoDont
+  do="Leave cost out for someone who may not see money."
+  dont="Show tokens or a run's ID anywhere else in the chat."
+/>

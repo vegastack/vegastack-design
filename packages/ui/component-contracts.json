@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 950,
-    "components": 337,
+    "totalRegistryItems": 952,
+    "components": 339,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 98,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 60,
+    "AI/chat": 62,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -365,6 +365,8 @@
       "record-brief",
       "record-changes",
       "request-card",
+      "setup-card",
+      "run-details",
       "resource-pill",
       "review-block",
       "run-timeline",
@@ -7269,7 +7271,7 @@
       "name": "suggested",
       "phone": "planned",
       "copy": {
-        "start": "Start",
+        "add": "Add",
         "dismiss": "Dismiss",
         "suggested": "Suggested",
         "collapse": "Collapse",
@@ -11504,7 +11506,7 @@
         "resolve": "Resolve",
         "working": "Working",
         "thinking": "Thinking",
-        "resolved": "Resolved",
+        "resolved": "Done",
         "start": "Start",
         "dismiss": "Dismiss",
         "working2": "working",
@@ -13445,6 +13447,310 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "setup-card",
+      "registryType": "registry:ui",
+      "title": "Setup Card",
+      "summary": "A draft agent, or a change to one, in a chat: a line per part of its setup, one press, and one settled row.",
+      "status": "preview",
+      "since": "0.199.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/setup-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SetupCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "The ref reaches the part's root."
+          }
+        },
+        {
+          "name": "SetupCardAccess",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardAccessItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardAccessProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardChange",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardChangeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardLine",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardSettled",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SetupCardText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value in a line; it takes no ref."
+          }
+        },
+        {
+          "name": "SetupCardTextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/setup-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["open", "saving", "error", "settled", "replaced"],
+          "evidence": "packages/ui/registry/ui/setup-card.tsx + packages/ui/registry/ui/setup-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["busy", "alert-error", "announced-settle", "focus-return"],
+          "evidence": "packages/ui/registry/ui/setup-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "settled", "replaced"],
+          "evidence": "packages/ui/registry/ui/setup-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "On a phone the labels narrow, and the lines marked rest wait in a sheet."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Nothing in it moves."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/setup-card",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/responsive-dialog",
+        "@vegastack/thread-block",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "invariants": [
+        "One press creates once and holds; a refused one frees the button and says so",
+        "Settling announces and keeps focus on the row",
+        "On a phone the rest of the setup is reachable under Show all"
+      ],
+      "testFiles": ["packages/ui/registry/ui/setup-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "setup-card",
+      "dataAttributes": {
+        "SetupCard": {
+          "attributes": [
+            {
+              "name": "data-setup",
+              "values": ["open", "settled"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["setup-card-actions", "setup-card-settled"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
+    },
+    {
+      "name": "run-details",
+      "registryType": "registry:ui",
+      "title": "Run Details",
+      "summary": "What one agent run took, folded under Details, with the run's ID to copy.",
+      "status": "preview",
+      "since": "0.199.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/run-details.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RunDetails",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/run-details.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "The ref reaches the part's root."
+          }
+        },
+        {
+          "name": "RunDetailsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/run-details.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["expanded-trigger", "description-list"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/run-details.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Labels keep 96px; values wrap."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The chevron turns on a state token, which reduced motion zeroes."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/run-details",
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/copy-button"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "invariants": ["A line with no value is left out"],
+      "testFiles": ["packages/ui/registry/ui/run-details.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "run-details",
+      "dataAttributes": {
+        "RunDetails": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["run-details", "run-details-list"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
     },
     {
       "name": "question-card",
@@ -40852,7 +41158,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["reply-row", "reply-row-time", "reply-row-usage"]
+              "values": [
+                "reply-row",
+                "reply-row-time",
+                "reply-row-undo",
+                "reply-row-usage"
+              ]
             }
           ],
           "cssVariables": []
@@ -65346,7 +65657,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.50.0",
-        "@vegastack/design-tokens@^0.50.0"
+        "@vegastack/design-tokens@^0.50.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Named only reports its toggle; arrow keys move the selection, across day groups too",
@@ -75646,8 +75958,7 @@
       "previewModule": "fill-from-text",
       "phone": "n/a",
       "copy": {
-        "describeItInASentence": "Describe it in a sentence",
-        "fillFromTextFillsOnly": "Fill from text · fills only the empty fields"
+        "describeItInASentence": "Describe it in a sentence"
       },
       "dataAttributes": {
         "FillFromText": {
@@ -75658,7 +75969,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["fill-from-text"]
+              "values": ["fill-from-text", "fill-from-text-helper"]
             }
           ],
           "cssVariables": []

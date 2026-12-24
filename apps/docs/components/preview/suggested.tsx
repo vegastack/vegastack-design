@@ -96,7 +96,7 @@ export function suggested(): ReactNode {
                 reason={s.reason}
                 place={s.place}
                 faded={only}
-                onStart={() => drop(s.id)}
+                onAdd={() => drop(s.id)}
                 onDismiss={() => drop(s.id)}
               />
             ))}
@@ -143,7 +143,7 @@ export function suggestedRailFolded(): ReactNode {
             title={PROPOSED[0]!.title}
             reason={PROPOSED[0]!.reason}
             place="Design"
-            onStart={() => {}}
+            onAdd={() => {}}
             onDismiss={() => {}}
           />
         </SuggestedRail>
@@ -152,7 +152,7 @@ export function suggestedRailFolded(): ReactNode {
   );
 }
 
-/** One card's states: at rest, starting, and quiet while Needs you is pressed. */
+/** One card's states: at rest, being added, and quiet while Needs you is pressed. */
 export function suggestedCardStates(): ReactNode {
   const card = PROPOSED[1]!;
   return (
@@ -162,7 +162,7 @@ export function suggestedCardStates(): ReactNode {
         title={card.title}
         reason={card.reason}
         place={card.place}
-        onStart={() => {}}
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
       <SuggestedCard
@@ -170,8 +170,8 @@ export function suggestedCardStates(): ReactNode {
         title={card.title}
         reason={card.reason}
         place={card.place}
-        pending="start"
-        onStart={() => {}}
+        pending="add"
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
       <SuggestedCard
@@ -180,7 +180,7 @@ export function suggestedCardStates(): ReactNode {
         reason={card.reason}
         place={card.place}
         faded
-        onStart={() => {}}
+        onAdd={() => {}}
         onDismiss={() => {}}
       />
     </Wrapper>

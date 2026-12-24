@@ -1,9 +1,10 @@
-// @vegastack version-list@0.196.0 sha256-rOuTjUGe+Ul8JjR6PTXrw8Az+DC36a9KopBB7UNF3Ek=
+// @vegastack version-list@0.196.0 sha256-VImNmNPLe75t2m8gegZNoujLgUTylwS3ZUeGxJ8t0Ps=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { ChevronDown, ChevronRight, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
@@ -82,6 +83,11 @@ export interface VersionItem {
   label?: string;
   /** A muted second line — "12 words added". @default undefined */
   summary?: string;
+  /**
+   * Its number, where the host counts them: a row that opens in place says "Version 4", and its
+   * button "Restore version 4". @default undefined
+   */
+  n?: number;
 }
 
 /** Props for `VersionList`. */
@@ -138,6 +144,13 @@ export interface VersionListProps {
   onRestore?: (id: string) => void;
   /** The version being restored: its Restore shows progress and the others wait. @default null */
   restoringId?: string | null;
+  /**
+   * Opens a version in its place: a press unfolds what this returns under the row (what going back
+   * would change), then Restore; another press folds it. One is open at a time, `selectedId` at
+   * first, and the current one doesn't open. The rows are then a plain list of buttons instead of a
+   * listbox. @default undefined
+   */
+  renderVersion?: (version: VersionItem) => React.ReactNode;
   /** Classes for the list. @default undefined */
   className?: string;
 }
@@ -171,7 +184,8 @@ function badgeOf(version: VersionItem): string | null {
  * the selection. A "Named only" switch in the header, and the next page loads on scroll.
  * `groupBy="day"` puts the rows under a heading per day. An agent author (`kind: "agent"`) shows
  * the agent avatar. Picking a row previews it; with `onRestore`, a previewed version that is not
- * the current one offers "Restore this version" (`restoringId` while it runs).
+ * the current one offers "Restore this version" (`restoringId` while it runs). With `renderVersion` a
+ * row opens in place instead.
  *
  * @example
  * <VersionList versions={versions} selectedId={selected} onSelect={setSelected}
@@ -181,6 +195,9 @@ function badgeOf(version: VersionItem): string | null {
  * <VersionList versions={clipVersions.slice(0, 10)} selectedId={previewing} onSelect={preview}
  *   currentId={currentId} hint="Preview a version before restoring it · last 10"
  *   onRestore={canEdit ? restore : undefined} restoringId={restoring} />
+ * @example
+ * <VersionList headingHidden versions={versions} currentId={current} onRestore={restore}
+ *   renderVersion={(version) => <VersionChanges id={version.id} />} />
  */
 export function VersionList({
   versions,
@@ -200,6 +217,7 @@ export function VersionList({
   hint,
   onRestore,
   restoringId = null,
+  renderVersion,
   className,
 }: VersionListProps) {
   const headingId = React.useId();
@@ -239,6 +257,33 @@ export function VersionList({
       if (last && last.key === key) last.rows.push({ version, index });
       else groups.push({ key, rows: [{ version, index }] });
     });
+
+  const [openId, setOpenId] = React.useState(selectedId);
+  const [asked, setAsked] = React.useState(selectedId);
+  if (asked !== selectedId) {
+    setAsked(selectedId);
+    setOpenId(selectedId);
+  }
+
+  const openRow = (version: VersionItem) => (
+    <VersionInPlace
+      key={version.id}
+      version={version}
+      current={version.id === currentId}
+      open={version.id === openId && version.id !== currentId}
+      onToggle={() => {
+        const next = version.id === openId ? null : version.id;
+        setOpenId(next);
+        if (next !== null) onSelect?.(next);
+      }}
+      onRestore={onRestore ? () => onRestore(version.id) : undefined}
+      restoring={restoringId === version.id}
+      held={restoringId != null}
+      now={now}
+    >
+      {renderVersion ?? (() => null)}
+    </VersionInPlace>
+  );
 
   const row = (version: VersionItem, index: number) => {
     const selected = version.id === selectedId;
@@ -460,6 +505,14 @@ export function VersionList({
         >
           {emptyState}
         </p>
+      ) : renderVersion ? (
+        <ul
+          aria-labelledby={headingId}
+          data-slot="version-list-items"
+          className="flex flex-col gap-1"
+        >
+          {versions.map(openRow)}
+        </ul>
       ) : (
         <div
           role="listbox"
@@ -499,6 +552,7 @@ export function VersionList({
         </div>
       )}
       {onRestore &&
+      !renderVersion &&
       !loading &&
       selectedId != null &&
       selectedId !== currentId &&
@@ -529,6 +583,137 @@ export function VersionList({
         />
       ) : null}
     </section>
+  );
+}
+
+/** One version that opens in its place: the row is the button, its changes and Restore under it. */
+function VersionInPlace({
+  version,
+  current,
+  open,
+  onToggle,
+  onRestore,
+  restoring,
+  held,
+  now,
+  children: render,
+}: {
+  version: VersionItem;
+  current: boolean;
+  open: boolean;
+  onToggle: () => void;
+  onRestore?: () => void;
+  restoring: boolean;
+  held: boolean;
+  now?: number;
+  children: (version: VersionItem) => React.ReactNode;
+}) {
+  const id = React.useId();
+  const time = (
+    <RelativeTime
+      date={version.at}
+      clock
+      now={now}
+      focusable={false}
+      className="tabular-nums"
+    />
+  );
+  const Chevron = open ? ChevronDown : ChevronRight;
+  const words = (
+    <>
+      {version.author ? (
+        <PersonAvatar person={version.author} size="sm" />
+      ) : null}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">
+          {version.name ?? version.summary ?? time}
+        </span>
+        <span className="flex min-w-0 items-baseline text-small whitespace-pre text-muted-foreground">
+          {version.n !== undefined ? (
+            <span className="shrink-0">Version {version.n} · </span>
+          ) : null}
+          {version.author ? (
+            <>
+              <span className="min-w-0 truncate">
+                {/* The row is a button: its name is text, with no card of its own. */}
+                <NoNameCards>
+                  <PersonName person={version.author} variant="compact" />
+                </NoNameCards>
+              </span>
+              <span className="shrink-0"> · </span>
+            </>
+          ) : null}
+          <span className="shrink-0">{time}</span>
+        </span>
+      </span>
+    </>
+  );
+  const line = "flex w-full min-w-0 items-start gap-3 px-3 py-2.5 text-start";
+  return (
+    <li
+      data-slot="version-list-item"
+      data-open={open ? "" : undefined}
+      className={cn(
+        "rounded-card border border-transparent",
+        open && "border-border",
+      )}
+    >
+      {current ? (
+        <div className={line}>
+          {words}
+          <span
+            data-slot="version-list-current"
+            className="shrink-0 text-small text-muted-foreground"
+          >
+            Current
+          </span>
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+          onClick={onToggle}
+          className={cn(
+            line,
+            "h-auto justify-start rounded-card font-normal whitespace-normal aria-expanded:bg-transparent",
+          )}
+        >
+          {words}
+          <Chevron
+            aria-hidden
+            className={cn(
+              "mt-1 size-4 shrink-0 text-muted-foreground",
+              !open && "rtl:rotate-180",
+            )}
+          />
+        </Button>
+      )}
+      {open ? (
+        <div
+          id={id}
+          data-slot="version-list-open"
+          className="flex min-w-0 flex-col gap-4 border-t px-3 py-3"
+        >
+          {render(version)}
+          {onRestore ? (
+            <div data-slot="version-list-restore" className="flex justify-end">
+              <Button
+                size="sm"
+                loading={restoring}
+                disabled={held}
+                onClick={onRestore}
+              >
+                <Undo2 aria-hidden />
+                {version.n !== undefined
+                  ? `Restore version ${version.n}`
+                  : "Restore this version"}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
   );
 }
 

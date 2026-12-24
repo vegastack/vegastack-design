@@ -282,6 +282,8 @@ export * from "./draft-block";
 export * from "./placeholder";
 export * from "./thread-actions-menu";
 export * from "./request-card";
+export * from "./run-details";
+export * from "./setup-card";
 export * from "./question-card";
 export * from "./review-block";
 export * from "./thread-block";

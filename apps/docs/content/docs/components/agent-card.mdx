@@ -74,10 +74,20 @@ the name when it is more than text, such as a Retired badge after it.
   file="components/preview/agent-card.tsx"
 />
 
+### Didn't finish
+
+`failed` says why its last run didn't finish, in place of its week: "Failed · The model didn't
+answer". Its one button goes in `action`.
+
+<ComponentPreview
+  name="agentCardFailed"
+  file="components/preview/agent-card.tsx"
+/>
+
 ### Templates to start from
 
-`variant="template"` on New agent: the face, the name and the role in two lines; no week and no
-needs.
+`variant="template"` on New agent: the face, the name and the role in two lines, then `when`, a
+muted line that says when it runs (left out on a phone); no week and no needs.
 
 <ComponentPreview
   name="agentCardTemplate"

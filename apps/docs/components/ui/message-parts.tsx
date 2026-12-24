@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-lnA/mQugPvloo4aWcP7hFevelIZrQMii09W/DBJ6bqY=
+// @vegastack message-parts@0.196.0 sha256-uzFTETj0EFrACItYF+DCz55aOoAK1og52GMYcz30nRE=
 
 "use client";
 
@@ -17,6 +17,7 @@ import {
   Minus,
   Quote,
   RotateCcw,
+  Undo2,
   SmilePlus,
   ThumbsDown,
   ThumbsUp,
@@ -617,6 +618,8 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
    * @default false
    */
   pending?: boolean;
+  /** Undoes what this answer changed: Undo, in words, at the row's end. @default undefined */
+  onUndo?: () => void;
   /** More actions, in the ratings' place (a host's own 👍 · 👎 with a "What went wrong?" step). @default undefined */
   children?: React.ReactNode;
 }
@@ -664,6 +667,7 @@ function RowTip({
  * answer's row is in view (`reveal="always"`); an older reply's shows on hover and on focus
  * (`reveal="hover"`), its place kept. Every action is 28px with a 16px glyph, 4px apart, whatever
  * size a host's own button has, and its word is in its tooltip.
+ * An answer whose changes can be undone ends its row with Undo in words (`onUndo`).
  * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
  * holds the writes while one is in flight.
  *
@@ -684,6 +688,7 @@ export function ReplyRow({
   onQuote,
   onReact,
   onAddToPage,
+  onUndo,
   model,
   pending = false,
   className,
@@ -828,6 +833,19 @@ export function ReplyRow({
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
+      ) : null}
+      {onUndo ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          data-slot="reply-row-undo"
+          disabled={pending}
+          onClick={onUndo}
+          className="ms-1 h-7 gap-1 px-2 text-small text-foreground"
+        >
+          <Undo2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          Undo
+        </Button>
       ) : null}
       {align === "end" ? null : sent}
       {took ? (

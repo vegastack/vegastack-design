@@ -1126,6 +1126,17 @@ export function messagePartsReplyRow(): ReactNode {
             />
           </MessageContent>
         </Message>
+        <Message>
+          <MessageContent>
+            <p>Its changes can still be taken back.</p>
+            <ReplyRow
+              text="Its changes can still be taken back."
+              onRetry={() => {}}
+              onRate={() => {}}
+              onUndo={() => {}}
+            />
+          </MessageContent>
+        </Message>
       </div>
     </Wrapper>
   );

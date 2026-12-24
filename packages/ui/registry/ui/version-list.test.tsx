@@ -240,3 +240,30 @@ test("two versions from the same earlier day never read the same, named or not",
     .element(screen.getByRole("option", { name: /28 Sep 2026 · 09:30/ }))
     .toBeVisible();
 });
+
+test("a version opens in its place with its own Restore, and the current one doesn't open", async () => {
+  const onRestore = vi.fn();
+  const screen = await render(
+    <VersionList
+      versions={[
+        { id: "b", n: 2, author: null, at: 2, kind: "auto", summary: "Second" },
+        { id: "a", n: 1, author: null, at: 1, kind: "auto", summary: "First" },
+      ]}
+      currentId="b"
+      onRestore={onRestore}
+      renderVersion={(version) => <p>Goes back to {version.summary}</p>}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: /Second/ }))
+    .not.toBeInTheDocument();
+  const row = screen.getByRole("button", { name: /First/ });
+  await expect.element(row).toHaveAttribute("aria-expanded", "false");
+  await row.click();
+  await expect.element(row).toHaveAttribute("aria-expanded", "true");
+  await expect
+    .element(screen.getByText("Goes back to First"))
+    .toBeInTheDocument();
+  await screen.getByRole("button", { name: "Restore version 1" }).click();
+  expect(onRestore).toHaveBeenCalledWith("a");
+});

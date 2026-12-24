@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.196.0 sha256-no+ppLC52acPqkccoa9gh555vtbZfbxV/66wYbLbDdo=
+// @vegastack record-layout@0.196.0 sha256-vyF8CkNJ1r6Ji4hxCHTFxwHV6TWcFsrdPzn3LNosCvg=
 
 "use client";
 
@@ -585,11 +585,21 @@ export function RecordPanelToggle({
 
 /** Props for `RecordPanel`. */
 /** Native `aside` props for `RecordPanel`, less its `id` (the provider's, which ▥ points at). */
-export type RecordPanelProps = Omit<React.ComponentPropsWithRef<"aside">, "id">;
+export interface RecordPanelProps extends Omit<
+  React.ComponentPropsWithRef<"aside">,
+  "id"
+> {
+  /**
+   * Its width where it docks or floats: `default` 320px, a record's details; `wide` 420px, a panel
+   * a person works in, such as an agent's settings.
+   * @default "default"
+   */
+  width?: "default" | "wide";
+}
 
 /**
  * `RecordPanel` — the side panel itself, after `RecordLayoutMain` inside `RecordLayout`: an
- * `aside` of stacked `RecordPanelSection`s on the page's own ground, 320px (`w-panel`), with one
+ * `aside` of stacked `RecordPanelSection`s on the page's own ground, 320px (`w-panel`) or 420px (`width="wide"`), with one
  * hairline on its inner side and none at the top bar (COL-26, R1, R2). Start it with `RecordPanelDetails`. It docks from the
  * provider's `dockAt` of record width (69rem, 1104px, by default), floats over the page below that (Escape or a click on the page closes it, and focus
  * returns to ▥), and is a bottom sheet on a phone. Never on a list page: rows open in `Peek`.
@@ -602,6 +612,7 @@ export type RecordPanelProps = Omit<React.ComponentPropsWithRef<"aside">, "id">;
  */
 export function RecordPanel({
   ref: refProp,
+  width = "default",
   className,
   children,
   onTransitionEnd,
@@ -738,7 +749,7 @@ export function RecordPanel({
         // The page's own ground, set off from the work by one hairline on its inner side (COL-26,
         // reaffirmed 16-12-2026: the panel keeps the ground it had, never the surface step). The
         // top and the frame's edge stay flush, with no line (R2).
-        "relative hidden min-h-0 w-panel shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-background text-foreground outline-none",
+        "relative hidden min-h-0 shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-background text-foreground outline-none",
         // From `dockAt` of record width it docks: in the flow, as tall as the record, while open.
         // Narrower, ▥ floats it over the page, edge to edge under the bar, on the same ground with
         // its hairline and a shadow over the work it covers.
@@ -746,6 +757,7 @@ export function RecordPanel({
         // Transition (`dockedChange`; this CSS motion only where the browser has none); floating,
         // it slides in from the edge. Never on load; reduced motion: none.
         "data-[motion=enter]:transition-[width,translate,opacity] data-[motion=enter]:duration-panel data-[motion=enter]:ease-enter data-[motion=enter]:starting:opacity-0",
+        width === "wide" ? "w-105" : "w-panel",
         DOCK_CLASSES[ctx.dockAt],
         className,
       )}

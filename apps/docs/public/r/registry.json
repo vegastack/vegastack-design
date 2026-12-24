@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.196.0",
-        "integrity": "sha256-no+ppLC52acPqkccoa9gh555vtbZfbxV/66wYbLbDdo="
+        "integrity": "sha256-vyF8CkNJ1r6Ji4hxCHTFxwHV6TWcFsrdPzn3LNosCvg="
       }
     },
     {
@@ -672,6 +672,7 @@
         "display"
       ],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
@@ -697,7 +698,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.196.0",
-        "integrity": "sha256-rOuTjUGe+Ul8JjR6PTXrw8Az+DC36a9KopBB7UNF3Ek="
+        "integrity": "sha256-VImNmNPLe75t2m8gegZNoujLgUTylwS3ZUeGxJ8t0Ps="
       }
     },
     {
@@ -765,7 +766,7 @@
         "whenToUse": "Comparing two versions of a page's Markdown in a version history.",
         "whenNotToUse": "Code review with side-by-side hunks, or live change tracking while editing.",
         "version": "0.196.0",
-        "integrity": "sha256-I49AipF7WHU8Jfm7+yvlUbJTBa7XKlHarAwZ8yNyorA="
+        "integrity": "sha256-0PRDJK3Cdozcqh/+pz4NmJVDP6d07fjEDMtE3cSG1g0="
       }
     },
     {
@@ -958,7 +959,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.196.0",
-        "integrity": "sha256-MBNWN1haJeC/7/bCFxOLP2kd039f4PFQxHyxlyU+rVA="
+        "integrity": "sha256-FCgfzEodDEj+o+N6y7rXhm2Iw5S6myRunBG5Yj9cWZk="
       }
     },
     {
@@ -1052,7 +1053,7 @@
         "whenToUse": "Every \"Suggested: …\" value — a new task's space, a recording's project — shown beside the field until the person accepts it.",
         "whenNotToUse": "A value already set (RecordChip); a list of options to pick from (Select, Combobox).",
         "version": "0.196.0",
-        "integrity": "sha256-5Mif77VxCNMtoKXF3U5+ti2kRBvKj6nWrmopV01tf4Y="
+        "integrity": "sha256-hjX5bKMR+BzbGnjw+6SbIvumWqr9N5F5d5Bqs1IihmM="
       }
     },
     {
@@ -1488,7 +1489,7 @@
         "whenToUse": "The Suggested lane of a task board (Board's leading slot) and the board header's Needs you filter.",
         "whenNotToUse": "A task that exists (BoardCard), or a suggestion inside a form or a record (SuggestionChip, FillValue).",
         "version": "0.198.2",
-        "integrity": "sha256-8ESw3PKp0b4KBzntT1XcpLCXgq4qwzbJbkqSLJZpmc8="
+        "integrity": "sha256-t2kOJxYXQNii3QMOTZzmV5JiE11djm0E1tju2MflgAo="
       }
     },
     {
@@ -21714,7 +21715,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.196.0",
-        "integrity": "sha256-ELVas4VxczyfqPVJkhZuPvoF1w5VEcs/ILg6yzuETU8="
+        "integrity": "sha256-xr0fNL/x/3BdzZs2ocXFUVgsXv14N5STVHHH2hsequs="
       }
     },
     {
@@ -22404,7 +22405,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-DrBePojMvN+dNpEy1CwxblZrE8dPBUySXEQfg8f4ijE="
+        "integrity": "sha256-LdDQKfXeCfb9LFh2xN6KMZUprKj0R/jM/OEcIDGqqqA="
       }
     },
     {
@@ -22666,6 +22667,71 @@
       }
     },
     {
+      "name": "setup-card",
+      "type": "registry:ui",
+      "title": "Setup Card",
+      "description": "A draft agent, or a change to one, in a chat: its face and name, a line per part of its setup (a change shows only what changes, before → after), one press in words with Try it and Edit beside it, and one settled row. On a phone the rest waits under Show all.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/responsive-dialog",
+        "@vegastack/thread-block",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/setup-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/setup-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An agent, or a change to one, that waits for one press in a chat.",
+        "whenNotToUse": "A permission ask (RequestCard), a message to send (DraftBlock) or the settings panel itself.",
+        "version": "0.196.0",
+        "integrity": "sha256-azRMm9toi8OAZpgaKMDZsLBfLXG45DFQl5rhom6PcCY="
+      }
+    },
+    {
+      "name": "run-details",
+      "type": "registry:ui",
+      "title": "Run Details",
+      "description": "What one agent run took, folded under Details: model, time, cost, tokens, tries, the error's code and the run's ID with Copy.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.50.0",
+        "@vegastack/design-tokens@^0.50.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/copy-button"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/run-details.tsx",
+          "type": "registry:ui",
+          "target": "@ui/run-details.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Under a run's last line, for someone who may read what it took.",
+        "whenNotToUse": "A run's full breakdown per model or call (RunUsagePanel).",
+        "version": "0.196.0",
+        "integrity": "sha256-uzI3rOdy75vxbLxekGTe8njqo2J8+eNj1T2J19BtuZA="
+      }
+    },
+    {
       "name": "question-card",
       "type": "registry:ui",
       "title": "Question Card",
@@ -22695,7 +22761,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-w3SM1/GFXS3n02oV0zYbmvO6ggQMREmOt+SrglE9PtE="
+        "integrity": "sha256-XJNUTF30W203u5mz2UQnoQNJatWeRflCnxrpJeQjYCs="
       }
     },
     {
@@ -23156,7 +23222,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-lnA/mQugPvloo4aWcP7hFevelIZrQMii09W/DBJ6bqY="
+        "integrity": "sha256-uzFTETj0EFrACItYF+DCz55aOoAK1og52GMYcz30nRE="
       }
     },
     {
@@ -29008,7 +29074,7 @@
         "whenToUse": "Above a long form that smart input can fill.",
         "whenNotToUse": "The composer (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-DKIYaZQLx0vl3Uo4TfSvMmxTy3cjQFI4JMwHVhzCgZI="
+        "integrity": "sha256-Kv1ESsNCmIqgLCaD4F7gPGy5Qt9D89IuCoHpXWLaYjg="
       }
     },
     {

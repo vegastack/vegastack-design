@@ -151,6 +151,30 @@ export function agentCardAction(): ReactNode {
   );
 }
 
+/** Its last run didn't finish: why, in place of its week, and the one button that helps. */
+export function agentCardFailed(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <div className="grid w-full max-w-140 grid-cols-1 gap-3 sm:grid-cols-2">
+        <AgentCard
+          onClick={() => {}}
+          agent={{
+            name: "Quote check",
+            face: { v: 1, preset: "nut", palette: "orange" },
+          }}
+          role="Checks quotes against your price list"
+          failed="The model didn't answer"
+          action={
+            <Button variant="outline" size="sm">
+              Try again
+            </Button>
+          }
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** Templates to start from on New agent: a face, the name and the role; no Did or Needs. */
 export function agentCardTemplate(): ReactNode {
   return (
@@ -161,29 +185,33 @@ export function agentCardTemplate(): ReactNode {
             [
               "Quote check",
               "Checks quotes against your price list before they go out",
+              "When a quote arrives",
               "nut",
               "orange",
             ],
             [
               "Email triage",
               "Sorts your inbox and drafts replies in your voice",
+              "Every weekday at 08:00",
               "orbit",
               "blue",
             ],
             [
               "Meeting notes",
               "Notes and tasks to confirm from every recording",
+              "After every meeting",
               "bloom",
               "pink",
             ],
           ] as const
-        ).map(([name, role, preset, palette]) => (
+        ).map(([name, role, when, preset, palette]) => (
           <AgentCard
             key={name}
             variant="template"
             onClick={() => {}}
             agent={{ name, face: { v: 1, preset, palette } }}
             role={role}
+            when={when}
           />
         ))}
       </div>

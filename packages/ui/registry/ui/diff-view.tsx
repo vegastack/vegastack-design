@@ -1,4 +1,4 @@
-// @vegastack diff-view@0.196.0 sha256-I49AipF7WHU8Jfm7+yvlUbJTBa7XKlHarAwZ8yNyorA=
+// @vegastack diff-view@0.196.0 sha256-0PRDJK3Cdozcqh/+pz4NmJVDP6d07fjEDMtE3cSG1g0=
 
 "use client";
 
@@ -117,7 +117,7 @@ function SameRun({ lines }: { lines: string[] }) {
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 px-2 font-sans text-xs text-muted-foreground"
+        className="h-7 px-2 text-xs text-muted-foreground"
         onClick={() => setOpen(true)}
       >
         Show {lines.length} unchanged lines
@@ -127,7 +127,7 @@ function SameRun({ lines }: { lines: string[] }) {
 }
 
 const ROOT =
-  "min-w-0 font-mono text-sm wrap-anywhere whitespace-pre-wrap text-foreground";
+  "min-w-0 text-sm wrap-anywhere whitespace-pre-wrap text-foreground";
 
 /** The diff itself: `diff` is imported here and nowhere else, so it loads in this chunk only. */
 const DiffBody = React.lazy(() =>

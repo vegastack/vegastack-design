@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-DrBePojMvN+dNpEy1CwxblZrE8dPBUySXEQfg8f4ijE=
+// @vegastack thread-block@0.196.0 sha256-LdDQKfXeCfb9LFh2xN6KMZUprKj0R/jM/OEcIDGqqqA=
 
 "use client";
 
@@ -315,7 +315,7 @@ function ThreadBlockGroup({
  *   failed      a muted ✗-circle; the reason, with Retry
  *   stopped     a muted stop square; who stopped it, with Continue
  *   ready/idle  a check in the check ink; the summary is the line (ready keeps the title in weight)
- *   resolved    a muted check; "Resolved by you", with Reopen
+ *   resolved    a muted check; "Done", or the server's words, with Reopen
  *   suggested   a bulb; the agent proposes it from a brief and nothing exists yet, so there is no
  *               link: Start creates the thread and opens it, Dismiss drops the suggestion
  *
@@ -405,7 +405,7 @@ export type ThreadState =
   | { kind: "idle" }
   | {
       kind: "resolved";
-      /** "Resolved by you", "Resolved automatically". @default "Resolved" */
+      /** The server's words, when it has more to say than "Done". @default "Done" */
       words?: string;
     }
   | {
@@ -460,7 +460,7 @@ export interface ThreadLabels {
   working: string;
   /** A thinking line with no words from the server. @default "Thinking" */
   thinking: string;
-  /** A resolved line with no words from the server. @default "Resolved" */
+  /** A resolved line with no words from the server. @default "Done" */
   resolved: string;
   /** A suggested thread's action. @default "Start" */
   start: string;
@@ -490,7 +490,7 @@ export const THREAD_LABELS: ThreadLabels = {
   resolve: "Resolve",
   working: "Working",
   thinking: "Thinking",
-  resolved: "Resolved",
+  resolved: "Done",
   start: "Start",
   dismiss: "Dismiss",
   spoken: {
@@ -501,7 +501,7 @@ export const THREAD_LABELS: ThreadLabels = {
     stopped: "stopped",
     ready: "ready for review",
     idle: "done",
-    resolved: "resolved",
+    resolved: "done",
     suggested: "suggested",
   },
   status: {
@@ -512,7 +512,7 @@ export const THREAD_LABELS: ThreadLabels = {
     stopped: "Stopped",
     ready: "Done",
     idle: "Done",
-    resolved: "Resolved",
+    resolved: "Done",
     suggested: "Suggested",
   },
 };
@@ -1002,7 +1002,9 @@ function compactReason(
   labels: ThreadLabels,
   summary?: string,
 ): string | undefined {
-  const words = "words" in state ? state.words : undefined;
+  // "Done" says it all: who resolved it is not the reason, the thread's last line is.
+  const words =
+    "words" in state && state.kind !== "resolved" ? state.words : undefined;
   const own = labels.status[state.kind];
   const trimmed =
     words && words.startsWith(`${own} · `)

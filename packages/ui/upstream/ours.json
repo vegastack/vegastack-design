@@ -1957,6 +1957,18 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of file-viewer (the spreadsheet and CSV stage); not listed in extras.md. Operator brief 2026-12-22 (file viewer programme) — approved by MK 2026-12-23"
+    },
+    "setup-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Library parts, second change (assistant simplification), operator-approved design of 24-12-2026",
+      "rationale": "Upstream ships no agent-setup card. Composed from thread-block, agent-face, button and responsive-dialog; no patch."
+    },
+    "run-details": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Library parts, second change (assistant simplification), operator-approved design of 24-12-2026",
+      "rationale": "Upstream ships no run read-out. Composed from upstream's collapsible and our copy-button; no patch."
     }
   }
 }

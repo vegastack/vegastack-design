@@ -84,7 +84,7 @@ from one `ThreadState`, so a thread says its state one way on every surface.
 - **Waiting on someone else:** the face, still, and "Waiting on Arjun Mehta" — no question text.
 - **Failed:** a muted ✗-circle, the reason, Try again. **Stopped:** a muted stop square, who stopped it,
   Continue. **Ready and idle:** ✓ and the summary (ready keeps the title in weight).
-  **Resolved:** a muted ✓, how it was resolved, Reopen.
+  **Done:** a muted ✓, the summary, Reopen.
 - **Suggested:** a bulb; the agent proposes the thread and nothing exists yet. A small Start pill
   creates and opens it (`onStart`, `starting` while it does); `onDismiss` drops it.
 
@@ -92,7 +92,7 @@ At phone width the time (with "Needs you", Stop or Reopen) drops under the title
 and another agent's name never squeeze each other.
 
 Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Try again,
-Continue, Reopen, Resolve, Start, Dismiss, the Working, Thinking and Resolved fallbacks, each
+Continue, Reopen, Resolve, Start, Dismiss, the Working, Thinking and Done fallbacks, each
 state's spoken name and each state's status word — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
 `ThreadStateLine` and `ThreadRow`. Pass only what you change.
 
