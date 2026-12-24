@@ -1,16 +1,14 @@
-// @vegastack helpers@0.196.0 sha256-nCXqN1BIeBlp78C54fDgSJQLhpyTNfwCmolZPPOW47w=
+// @vegastack helpers@0.196.0 sha256-n2sFQc4bvZKsP3k1B7ea2MtMD7NhXI6lsSksSEsknDI=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Circle, Square } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  ThreadBlockGroup,
-  formatThreadDuration,
-} from "@/components/ui/thread-block-rows";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
+import { formatThreadDuration } from "@/components/ui/thread-block-rows";
 import { WorkChip } from "@/components/ui/work-chip";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
@@ -20,30 +18,33 @@ import {
 } from "@/components/ui/work-log";
 
 /* ------------------------------------------------------------------------------------------------
- * Subagents: one block per turn, whose rows open beside the chat.
+ * Helpers: one row each, called by its job ("Marina Bay meetings"), opening in place to its steps.
  *
- * While the turn runs the rows show at once (the turn's live line already carries its one spinner,
- * so the block has none): a status word, the short title the engine gave the Subagent, and quiet
- * meta — "3 steps · 0:41", "needs you", "ran out of steps · Try again". Settled, the block is one
- * muted sentence that opens the same rows. Failures are words with a Retry, never a red ✕.
- * A Subagent that finished says how its part went: Done (the only row with a check), Partially done
- * or Couldn't finish with its reason, or Finished with "No outcome reported" when its answer didn't say.
+ * A row says where the helper stands with its mark (a blue dot while it runs, a check once it said
+ * its part is done, a red dot when it couldn't finish), then its job, what it does now or what it
+ * found, and how long it took. `MessageParts` stands the rows under the live line while one still
+ * runs, and folds them into the finished turn's work.
  * ----------------------------------------------------------------------------------------------*/
 
-/** Where one Subagent stands. */
+/** Where one helper stands. */
 export type SubagentStatus =
   "running" | "waiting" | "done" | "stopped" | "failed";
 
 /**
- * How a finished Subagent said its part went: done, partially done, couldn't finish, or `unknown`
+ * How a finished helper said its part went: done, partially done, couldn't finish, or `unknown`
  * when its answer didn't say (never shown as done).
  */
 export type SubagentOutcome = "done" | "partial" | "couldnt" | "unknown";
 
-/** A Subagent's preliminary or final output, as the server sends it. */
+/** A helper's preliminary or final output, as the server sends it. */
 export interface SubagentOutput {
+  /** Its job, which is what the row calls it: "Marina Bay meetings". */
   title?: string;
   status?: SubagentStatus;
+  /** What it does now, while it runs: "Comparing with open tasks". */
+  now?: string;
+  /** What came of it, once done: "3 promises found". */
+  result?: string;
   /** Why it stopped or failed, in words: "ran out of steps". */
   reason?: string;
   /** How it said its part went, once `status` is `done`; absent reads as `unknown`, never as done. */
@@ -55,13 +56,15 @@ export interface SubagentOutput {
   costMicroUsd?: number;
 }
 
-/** One Subagent, read from its tool part. */
+/** One helper, read from its tool part. */
 export interface SubagentView {
   callId: string;
   title: string;
   status: SubagentStatus;
-  /** The running verb from the server ("Researching"); "Running" by default. */
-  verb?: string;
+  /** What it does now, in the server's words. @default undefined */
+  now?: string;
+  /** What came of it, in the server's words. @default undefined */
+  result?: string;
   reason?: string;
   /** How it said its part went, once done. @default undefined */
   outcome?: SubagentOutcome;
@@ -77,7 +80,7 @@ const inputTitle = (input: unknown): string | undefined =>
     ? String((input as { title: unknown }).title)
     : undefined;
 
-/** Reads a Subagent tool part into what its row shows. */
+/** Reads a helper's tool part into what its row shows. */
 function subagentOf(part: ChatToolPart): SubagentView {
   const output = (
     part.output && typeof part.output === "object" ? part.output : {}
@@ -95,14 +98,15 @@ function subagentOf(part: ChatToolPart): SubagentView {
       inputTitle(part.input) ??
       part.title ??
       words.subject ??
-      "Subagent",
+      "Helper",
     status,
-    verb: words.verb,
+    now: output.now ?? words.doing,
+    result: output.result,
     reason:
       output.reason ??
       (part.state === "output-error" ? part.errorText : undefined) ??
       words.refusal?.words,
-    // Only a part said done is done: an answer that didn't say reads "No outcome reported".
+    // Only a part said done is done: an answer that didn't say is `unknown`.
     ...(status === "done"
       ? {
           outcome: output.outcome ?? "unknown",
@@ -115,264 +119,166 @@ function subagentOf(part: ChatToolPart): SubagentView {
   };
 }
 
-const STATUS_WORD: Record<SubagentStatus, string> = {
-  running: "Working",
-  waiting: "Waiting",
-  done: "Finished",
-  stopped: "Stopped",
-  failed: "Didn't finish",
+/** Where a row stands: its mark, the mark's name for a screen reader, and its words. */
+function standing(view: SubagentView): {
+  mark: "running" | "waiting" | "done" | "stopped" | "failed" | "ended";
+  name: string;
+  words?: string;
+} {
+  if (view.status === "running")
+    return { mark: "running", name: "Working", words: view.now ?? "Working" };
+  if (view.status === "waiting")
+    return { mark: "waiting", name: "Waiting", words: "Needs you" };
+  if (view.status === "stopped")
+    return {
+      mark: "stopped",
+      name: "Stopped",
+      words: view.reason ?? "Stopped",
+    };
+  if (view.status === "failed" || view.outcome === "couldnt")
+    return {
+      mark: "failed",
+      name: "Didn't finish",
+      words: view.reason ?? view.outcomeReason ?? "Didn't finish",
+    };
+  if (view.outcome === "done")
+    return { mark: "done", name: "Done", words: view.result };
+  // Partly done, or an answer that didn't say: finished, and never shown as done.
+  return view.outcome === "partial"
+    ? {
+        mark: "ended",
+        name: "Partly done",
+        words: view.outcomeReason ?? view.result ?? "Partly done",
+      }
+    : { mark: "ended", name: "Finished", words: view.result ?? "Finished" };
+}
+
+const MARK_CLASS = {
+  running: "size-2 text-unread",
+  waiting: "size-2 text-tag-orange",
+  failed: "size-2 text-destructive",
+  stopped: "size-2 text-muted-foreground",
+  ended: "size-2 text-muted-foreground",
 };
 
-/** A finished row's word for what it said of its part; "Finished" when it didn't say. */
-const OUTCOME_WORD: Record<SubagentOutcome, string> = {
-  done: "Done",
-  partial: "Partially done",
-  couldnt: "Didn't finish",
-  unknown: "Finished",
-};
-
-/** The quiet end of a row whose part isn't done: its reason, or that it didn't say. */
-function outcomeMeta(view: SubagentView): string | null {
-  if (view.status !== "done" || !view.outcome || view.outcome === "done")
-    return null;
-  if (view.outcome === "unknown") return "No outcome reported";
-  return view.outcomeReason ?? null;
-}
-
-/** Done with the check: only a finished row whose Subagent said its part is done. */
-const saidDone = (view: SubagentView) =>
-  view.status === "done" && view.outcome === "done";
-
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
-
-/** "$0.006": a small cost, in dollars, to the precision it needs. */
-function formatCost(microUsd: number): string {
-  const usd = microUsd / 1_000_000;
-  return `$${usd >= 1 ? usd.toFixed(2) : usd.toPrecision(1)}`;
-}
-
-/** "Finished 4 Subagents · 1 stopped (ran out of steps) · $0.006". */
-function subagentsSummary(views: readonly SubagentView[]): string {
-  const total = views.length;
-  const running = views.filter(
-    (v) => v.status === "running" || v.status === "waiting",
-  ).length;
-  if (running) {
-    const finished = views.filter((v) => v.status === "done").length;
-    const ended = views.filter(
-      (v) => v.status === "stopped" || v.status === "failed",
-    ).length;
-    return [
-      `${running} running`,
-      finished ? `${finished} finished` : null,
-      ended ? `${ended} stopped` : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  }
-  const stopped = views.filter((v) => v.status === "stopped");
-  const said = (outcome: SubagentOutcome) =>
-    views.filter((v) => v.status === "done" && v.outcome === outcome);
-  const partial = said("partial");
-  const failed = [
-    ...views.filter((v) => v.status === "failed"),
-    ...said("couldnt"),
-  ];
-  const unstated = said("unknown");
-  const bits = [`Finished ${plural(total, "Subagent")}`];
-  const why = (list: SubagentView[]) => {
-    const reasons = [
-      ...new Set(list.map((v) => v.reason ?? v.outcomeReason).filter(Boolean)),
-    ];
-    return reasons.length === 1 ? ` (${reasons[0]})` : "";
-  };
-  if (stopped.length) bits.push(`${stopped.length} stopped${why(stopped)}`);
-  if (partial.length)
-    bits.push(`${partial.length} partially done${why(partial)}`);
-  if (failed.length)
-    bits.push(`${failed.length} couldn't finish${why(failed)}`);
-  if (unstated.length) bits.push(`${unstated.length} no outcome reported`);
-  const cost = views.reduce((sum, v) => sum + (v.costMicroUsd ?? 0), 0);
-  if (cost > 0) bits.push(formatCost(cost));
-  return bits.join(" · ");
-}
-
-/** Props accepted by `HelpersBlock`. */
-export interface HelpersBlockProps {
-  /** The turn's Subagent tool parts, in order. */
-  parts: readonly ChatToolPart[];
-  /** Opens a Subagent's steps beside the chat (a sheet on a phone). */
-  onOpen: (callId: string) => void;
-  /** Opens the request a waiting Subagent asked. @default undefined */
-  onOpenRequest?: (callId: string) => void;
-  /** Re-runs a Subagent that stopped or couldn't finish. @default undefined */
-  onRetry?: (callId: string) => void;
-  /** While the turn runs the rows show at once; settled, they fold behind one line. @default false */
-  live?: boolean;
-  /** The settled line's words from the server; built from the rows by default. @default undefined */
-  summary?: React.ReactNode;
-  /** Extra classes on the block. @default undefined */
-  className?: string;
-}
-
-function SubagentRow({
+function HelperRow({
   view,
-  onOpen,
-  onOpenRequest,
-  onRetry,
+  renderSteps,
 }: {
   view: SubagentView;
-  onOpen: (callId: string) => void;
-  onOpenRequest?: (callId: string) => void;
-  onRetry?: (callId: string) => void;
+  renderSteps?: (callId: string) => React.ReactNode;
 }) {
-  const word =
-    view.status === "running"
-      ? (view.verb ?? STATUS_WORD.running)
-      : view.status === "done" && view.outcome
-        ? OUTCOME_WORD[view.outcome]
-        : STATUS_WORD[view.status];
-  const outcome = outcomeMeta(view);
-  const settledMeta = [
-    view.steps != null ? plural(view.steps, "step") : null,
-    view.durationMs != null ? formatThreadDuration(view.durationMs) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  // A part it didn't finish can be run again, however the call itself ended.
-  const ended =
-    view.status === "stopped" ||
-    view.status === "failed" ||
-    (view.status === "done" &&
-      (view.outcome === "partial" || view.outcome === "couldnt"));
+  const [open, setOpen] = React.useState(false);
+  const { mark, name, words } = standing(view);
+  const Mark = mark === "stopped" ? Square : Circle;
+  const line = (
+    <>
+      <span className="grid size-4 shrink-0 place-items-center">
+        {mark === "done" ? (
+          <Check
+            aria-hidden="true"
+            data-icon-tone=""
+            className="size-3.5 text-check"
+          />
+        ) : (
+          <Mark
+            aria-hidden="true"
+            data-icon-tone=""
+            className={cn("fill-current stroke-none", MARK_CLASS[mark])}
+          />
+        )}
+        <span className="sr-only">{name}</span>
+      </span>{" "}
+      <span className="max-w-1/2 shrink-0 truncate">{view.title}</span>{" "}
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-small text-muted-foreground",
+          mark === "running" && "text-working",
+          mark === "waiting" && "text-tag-orange-text",
+        )}
+      >
+        {words === name ? <span aria-hidden="true">{words}</span> : words}
+      </span>{" "}
+      {view.durationMs != null ? (
+        <span className="shrink-0 text-small text-muted-foreground tabular-nums">
+          {formatThreadDuration(view.durationMs)}
+        </span>
+      ) : null}
+    </>
+  );
+  const row =
+    "flex min-h-9 w-full min-w-0 items-center justify-start gap-2.5 rounded-item px-2 text-start text-sm font-normal pointer-coarse:min-h-11";
   return (
     <li
       data-slot="helper-row"
       data-status={view.status}
       data-outcome={view.outcome}
-      className="flex min-h-9 min-w-0 items-center gap-1 p-1.25"
+      className="min-w-0"
     >
-      <Button
-        variant="ghost"
-        onClick={() => onOpen(view.callId)}
-        className="h-auto min-h-8 min-w-0 flex-1 justify-start gap-2 rounded-item border-0 px-2 py-1 text-start font-normal whitespace-normal"
-        data-slot="helper-open"
-      >
-        <span
-          // MOT-19: a running Subagent's verb carries the live sweep; it settles to muted ink when
-          // the Subagent stops working (waiting, done, stopped or failed).
-          className={cn(
-            "w-24 shrink-0 truncate text-muted-foreground max-sm:w-auto",
-            view.status === "running" && "shimmer-live",
-          )}
-        >
-          {word}
-        </span>{" "}
-        <span className="min-w-0 flex-1 truncate text-foreground">
-          {view.title}
-        </span>{" "}
-        {saidDone(view) ? (
-          <StatusGlyph status="done" size={14} label={null} />
-        ) : null}
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {outcome != null
-            ? outcome
-            : ended
-              ? (view.reason ?? settledMeta)
-              : view.status === "waiting"
-                ? null
-                : settledMeta}
-        </span>
-        <ChevronRight
-          aria-hidden="true"
-          strokeWidth={1.5}
-          className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
-        />
-      </Button>
-      {view.status === "waiting" ? (
-        <Button
-          variant="link"
-          size="xs"
-          onClick={() => onOpenRequest?.(view.callId)}
-          disabled={!onOpenRequest}
-          className="shrink-0"
-        >
-          needs you
-        </Button>
-      ) : null}
-      {ended && onRetry ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => onRetry(view.callId)}
-          className="shrink-0"
-        >
-          Try again
-        </Button>
-      ) : null}
+      {renderSteps ? (
+        <Collapsible open={open}>
+          <Button
+            variant="ghost"
+            press="none"
+            aria-expanded={open}
+            data-disclosure=""
+            data-slot="helper-open"
+            onClick={() => setOpen(!open)}
+            className={cn(row, "h-auto border-0 aria-expanded:bg-transparent")}
+          >
+            {line}
+            <ChevronRight
+              aria-hidden="true"
+              data-icon-tone=""
+              className={cn(
+                "size-3.5 shrink-0 text-muted-foreground transition-transform duration-state ease-standard rtl:rotate-180",
+                open && "rotate-90 rtl:rotate-90",
+              )}
+            />
+          </Button>
+          <CollapsibleContent>
+            <div className="ps-8.5 pt-1.5 pb-1">{renderSteps(view.callId)}</div>
+          </CollapsibleContent>
+        </Collapsible>
+      ) : (
+        <div className={row}>{line}</div>
+      )}
     </li>
   );
 }
 
+/** Props accepted by `HelpersBlock`. */
+export interface HelpersBlockProps {
+  /** The turn's helper tool parts, in order. */
+  parts: readonly ChatToolPart[];
+  /** A helper's own steps (`StepRow`s), drawn under its row once it is opened; without it a row is only words. @default undefined */
+  renderSteps?: (callId: string) => React.ReactNode;
+  /** Extra classes on the list. @default undefined */
+  className?: string;
+}
+
 /**
- * A turn's Subagents as one block. Live, the rows show at once — status word, title, quiet meta,
- * "needs you" linking to the one bundled request, "ran out of steps · Try again" — and each opens
- * its steps beside the chat. Settled, one muted sentence ("Finished 4 Subagents · 1 stopped (ran
- * out of steps) · $0.006") opens the same rows. The block never spins: the turn's live line does.
+ * A turn's helpers, one row each: where it stands, its job, what it does now or what came of it, and
+ * how long it took. A row opens in place to the helper's own steps.
  *
  * @example
- * <HelpersBlock parts={subagentParts} live={running} onOpen={openBeside} onRetry={retry} />
+ * <HelpersBlock parts={helperParts} renderSteps={(callId) => <HelperSteps callId={callId} />} />
  */
-function HelpersBlock({
-  parts,
-  onOpen,
-  onOpenRequest,
-  onRetry,
-  live = false,
-  summary,
-  className,
-}: HelpersBlockProps) {
-  const views = parts.map(subagentOf);
-  if (!views.length) return null;
-  const rows = (
+function HelpersBlock({ parts, renderSteps, className }: HelpersBlockProps) {
+  if (!parts.length) return null;
+  return (
     <ul
-      data-slot="helpers-rows"
-      className="flex min-w-0 flex-col divide-y divide-chat-hairline overflow-hidden rounded-card border border-chat-hairline"
+      data-slot="helpers-block"
+      className={cn("-mx-2 flex min-w-0 flex-col", className)}
     >
-      {views.map((view) => (
-        <SubagentRow
-          key={view.callId}
-          view={view}
-          onOpen={onOpen}
-          onOpenRequest={onOpenRequest}
-          onRetry={onRetry}
+      {parts.map((part) => (
+        <HelperRow
+          key={part.toolCallId}
+          view={subagentOf(part)}
+          renderSteps={renderSteps}
         />
       ))}
     </ul>
-  );
-  return (
-    <div
-      data-slot="helpers-block"
-      data-live={live ? "" : undefined}
-      className={cn("min-w-0", className)}
-    >
-      {live ? (
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {summary ?? subagentsSummary(views)}
-          </p>
-          {rows}
-        </div>
-      ) : (
-        <ThreadBlockGroup
-          summary={summary ?? subagentsSummary(views)}
-          guide={false}
-        >
-          {rows}
-        </ThreadBlockGroup>
-      )}
-    </div>
   );
 }
 
@@ -394,11 +300,11 @@ export interface BackgroundWorkProps {
 
 /**
  * Background work in Claude Code's two weights: live or partly failed, a bordered chip ("◐ 4
- * Subagents · 3 done, 1 running ›"); settled, a muted sentence ("Finished 2 background commands, 1
+ * helpers · 3 done, 1 running ›"); settled, a muted sentence ("Finished 2 background commands, 1
  * failed ›"). Both open the details.
  *
  * @example
- * <BackgroundWork live label="4 Subagents · 3 done, 1 running" onOpen={openRail} />
+ * <BackgroundWork live label="4 helpers · 3 done, 1 running" onOpen={openRail} />
  */
 function BackgroundWork({
   label,
@@ -447,4 +353,4 @@ function BackgroundWork({
   );
 }
 
-export { HelpersBlock, BackgroundWork, subagentOf, subagentsSummary };
+export { HelpersBlock, BackgroundWork, subagentOf };

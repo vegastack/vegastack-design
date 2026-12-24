@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { render } from "vitest-browser-react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -6,6 +6,7 @@ import {
   DraftBlock,
   type DraftPlaceholder,
   type EmailDraft,
+  type EmailDraftItem,
   type SlackDraft,
 } from "./draft-block";
 import { InlineChipProvider } from "./inline-chip";
@@ -20,7 +21,7 @@ import {
 const value: SlackDraft = { to: "sales", text: "Weekly summary is up." };
 const noop = () => {};
 
-test("while it sends the block is busy and its buttons hold; a failure says why under the fields", async () => {
+test("while it sends the block is busy and its buttons hold; a failure says why", async () => {
   const screen = await render(
     <DraftBlock
       kind="slack"
@@ -30,7 +31,6 @@ test("while it sends the block is busy and its buttons hold; a failure says why 
       state="sending"
       error="Slack didn't answer."
       onSend={noop}
-      onSaveDraft={noop}
       onDiscard={noop}
     />,
   );
@@ -59,7 +59,6 @@ test("a scheduled draft's button says Schedule, open or kept, and its own words 
       destinations={[{ value: "sales", label: "#sales" }]}
       state={state}
       onSend={noop}
-      onSaveDraft={noop}
       onDiscard={noop}
       sendLabel="Schedule"
       sendingLabel="Scheduling"
@@ -87,7 +86,6 @@ test("a draft kept here can't be sent while offline or while another action is o
       state="kept"
       offline
       onSend={onSend}
-      onSaveDraft={noop}
       onDiscard={noop}
       onReopen={noop}
     />,
@@ -112,7 +110,6 @@ test("a double press on Send sends once; the next answer frees it", async () => 
     value,
     onChange: noop,
     onSend,
-    onSaveDraft: noop,
     onDiscard: noop,
   };
   const screen = await render(<DraftBlock {...props} />);
@@ -138,7 +135,6 @@ test("a send that returned a promise holds until that promise settles, whatever 
     value,
     onChange: noop,
     onSend,
-    onSaveDraft: noop,
     onDiscard: noop,
   };
   const screen = await render(
@@ -179,7 +175,6 @@ test("a reader the host doesn't let edit gets the words as text, with no editor 
         }}
         onChange={onChange}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       <DraftBlock
@@ -254,7 +249,6 @@ test("the settled line follows only an http(s) link", async () => {
         state="sent"
         settledLink={{ href: "javascript:alert(1)", label: "Bad" }}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       <DraftBlock
@@ -267,7 +261,6 @@ test("the settled line follows only an http(s) link", async () => {
           label: "View in Gmail",
         }}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </>,
@@ -333,7 +326,6 @@ test("Send is disabled while any placeholder is empty, wherever its anchor sits"
       placeholders,
       onFill: noop,
       onSend,
-      onSaveDraft: noop,
       onDiscard: noop,
     } as ComponentProps<typeof DraftBlock>;
     const screen = await render(<DraftBlock {...props} />);
@@ -371,7 +363,6 @@ test("file actions have independent keyboard stops and are hidden for a reader w
     },
     onChange: noop,
     onSend: noop,
-    onSaveDraft: noop,
     onDiscard: noop,
     attachments: [
       {
@@ -447,7 +438,6 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
     },
     onChange: noop,
     onSend,
-    onSaveDraft: noop,
     onDiscard: noop,
     attachments: [
       {
@@ -469,7 +459,7 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
   for (const guard of [
     { offline: true },
     { pending: "send" as const },
-    { pending: "draft" as const },
+    { pending: "always" as const },
     { pending: "discard" as const },
     { state: "sending" as const },
   ]) {
@@ -519,7 +509,6 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
       value={value}
       onChange={noop}
       onSend={noop}
-      onSaveDraft={noop}
       onDiscard={noop}
       offline
       attachments={props.attachments}
@@ -541,7 +530,6 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
       }}
       onChange={noop}
       onSend={noop}
-      onSaveDraft={noop}
       onDiscard={noop}
       pending="send"
       attachments={props.attachments}
@@ -563,4 +551,111 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
   await expect
     .element(screen.getByRole("button", { name: "File actions" }))
     .not.toBeInTheDocument();
+});
+
+test("a field reads as words with its address until it is pressed; an address half typed or wrong is never dropped", async () => {
+  const onChange = vi.fn();
+  const screen = await render(
+    <DraftBlock
+      kind="email"
+      value={{
+        to: ["priya@example.com"],
+        cc: [],
+        bcc: [],
+        from: null,
+        subject: "Quote",
+        body: "Hi",
+      }}
+      names={{ "priya@example.com": "Priya Shah" }}
+      onChange={onChange}
+      onSend={noop}
+      onDiscard={noop}
+    />,
+  );
+  const press = screen.getByRole("button", { name: /^Edit To:/ });
+  await expect
+    .element(press)
+    .toHaveTextContent("Edit To:Priya Shah priya@example.com");
+  await press.click();
+  const input = screen.getByRole("textbox", { name: "To" });
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("arjun@");
+  await screen.getByRole("textbox", { name: "Subject" }).click();
+  // Leaving the field commits what was typed, wrong as it is, and it stays to be fixed.
+  expect(onChange).toHaveBeenCalledWith(
+    expect.objectContaining({ to: ["priya@example.com", "arjun@"] }),
+  );
+});
+
+test("Always is its own press, and Send never fires with it", async () => {
+  const onSend = vi.fn();
+  const onAlways = vi.fn(() => new Promise<void>(() => {}));
+  const screen = await render(
+    <DraftBlock
+      kind="slack"
+      value={value}
+      onChange={noop}
+      destinations={[{ value: "sales", label: "#sales" }]}
+      alwaysLabel="Always post from Slack"
+      onAlways={onAlways}
+      onSend={onSend}
+      onDiscard={noop}
+    />,
+  );
+  const always = screen.getByRole("button", { name: "Always post from Slack" });
+  await always.click();
+  expect(onAlways).toHaveBeenCalledOnce();
+  expect(onSend).not.toHaveBeenCalled();
+  await expect
+    .element(screen.getByRole("button", { name: "Post", exact: true }))
+    .toBeDisabled();
+});
+
+test("several emails: one left out can be put back, and with none left there is nothing to send", async () => {
+  function Several() {
+    const [emails, setEmails] = useState<EmailDraftItem[]>(
+      ["priya@example.com", "arjun@example.com"].map((to) => ({
+        id: to,
+        to: [to],
+        cc: [],
+        bcc: [],
+        from: null,
+        subject: `Quote for ${to}`,
+        body: "Hi",
+      })),
+    );
+    return (
+      <DraftBlock
+        kind="emails"
+        value={emails}
+        onChange={setEmails}
+        onSend={noop}
+        onDiscard={noop}
+      />
+    );
+  }
+  const screen = await render(<Several />);
+  const leaveOut = async (to: string) => {
+    await screen
+      .getByRole("button", { name: new RegExp(`Quote for ${to}`) })
+      .click();
+    await screen.getByRole("button", { name: "Leave this one out" }).click();
+  };
+  await expect
+    .element(screen.getByRole("heading", { name: "Send these 2 emails?" }))
+    .toBeInTheDocument();
+  await leaveOut("priya@example.com");
+  await expect
+    .element(screen.getByRole("heading", { name: "Send this email?" }))
+    .toBeInTheDocument();
+  await leaveOut("arjun@example.com");
+  await expect
+    .element(screen.getByRole("button", { name: "Send", exact: true }))
+    .toBeDisabled();
+  await screen
+    .getByRole("button", { name: "Put back the email to arjun@example.com" })
+    .click();
+  await expect
+    .element(screen.getByRole("button", { name: "Send", exact: true }))
+    .toBeEnabled();
 });

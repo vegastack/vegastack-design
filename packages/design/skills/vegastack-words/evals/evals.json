@@ -85,9 +85,9 @@
       "kind": "trigger",
       "prompt": "Two strings say \"Queued\". (1) Under a message the person sent while the agent was still working. (2) The status of a recording file that finished uploading and waits for transcription. Fix what needs fixing.",
       "files": [],
-      "expected_output": "(1) \"Read at its next step · Take back\" (2) stays: an upload or job state keeps its own word",
+      "expected_output": "(1) \"Answering next\" (2) stays: an upload or job state keeps its own word",
       "expectations": [
-        "(1) becomes \"Read at its next step\", with \"Take back\" as its action",
+        "(1) becomes \"Answering next\"",
         "(2) is left as \"Queued\" (or another upload-state word) because the ban is only for a message sent while the agent works",
         "It explains that the rule is by context, not a bare word ban"
       ]

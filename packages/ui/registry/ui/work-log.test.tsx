@@ -10,7 +10,6 @@ import {
 
 const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
-const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 const step = (
   id: string,
@@ -51,7 +50,7 @@ test("WorkTimer counts working time on from the server's count, and holds while 
   expect(clocks[1]!.textContent).toBe("30s");
 });
 
-test("WorkLog: the live step's words reach a screen reader politely; the header folds the steps", async () => {
+test("WorkLog: the live step's words reach a screen reader politely; the log is closed until its line is pressed", async () => {
   const onOpenChange = vi.fn();
   const screen = await render(
     <WorkLog
@@ -64,12 +63,13 @@ test("WorkLog: the live step's words reach a screen reader politely; the header 
     "Quote check is working: Updating Q-212",
   );
   const header = slot(screen.container, "work-log-header")!;
-  expect(header.getAttribute("aria-expanded")).toBe("true");
+  expect(header.getAttribute("aria-expanded")).toBe("false");
   await userEvent.click(header);
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(header.getAttribute("aria-expanded")).toBe("true");
 });
 
-test("WorkLog: a failed step unfolds to its error; Try again only when the host offers it", async () => {
+test("WorkLog: a failed step says why under it; Try again only when the host offers it", async () => {
   const failed = step("a4", "output-error", { errorText: "Q-212 is locked." });
   const without = await render(<WorkLog parts={[failed]} open />);
   expect(slot(without.container, "step-error")!.textContent).toContain(
@@ -84,26 +84,4 @@ test("WorkLog: a failed step unfolds to its error; Try again only when the host 
   );
   await userEvent.click(offered.getByRole("button", { name: "Try again" }));
   expect(onRetryStep).toHaveBeenCalledWith(failed);
-});
-
-test("WorkLog: 45 s with no event says what it waits on, with Stop and Keep waiting; Keep waiting quiets it", async () => {
-  const onStop = vi.fn();
-  const onKeepWaiting = vi.fn();
-  const screen = await render(
-    <WorkLog
-      parts={[step("a1", "input-available")]}
-      lastEventAt={ago(50_000)}
-      waitingOn="4 Subagents"
-      onStop={onStop}
-      onKeepWaiting={onKeepWaiting}
-    />,
-  );
-  expect(slot(screen.container, "work-log-stuck")!.textContent).toMatch(
-    /Waiting on 4 Subagents · last step 50s ago/,
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
-  expect(onStop).toHaveBeenCalledOnce();
-  await userEvent.click(screen.getByRole("button", { name: "Keep waiting" }));
-  expect(onKeepWaiting).toHaveBeenCalledOnce();
-  expect(slot(screen.container, "work-log-stuck")).toBeNull();
 });

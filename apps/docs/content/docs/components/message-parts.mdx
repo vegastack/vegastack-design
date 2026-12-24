@@ -140,17 +140,16 @@ import { MessageParts } from "@/components/ui/message-parts";
   renderData={{
     "data-plan": (part) => <ChatPlanCard data={part.data as PlanData} />,
   }}
-  onOpenSubagent={openBeside}
+  renderHelperSteps={(callId) => <HelperSteps callId={callId} />}
 />;
 ```
 
 `message` is an AI SDK `UIMessage` (typed structurally, so the registry needs no `ai` dependency).
-From the top: the task list when there is one (it **is** the turn's progress); the work line —
-`LiveLine` while the turn runs, the only moving thing, then `WorkSummary`, the same 28px so the
-swap never reflows — over the work log (a turn whose only work was Subagents settles into the
-Subagents line alone, which then carries the turn's summary); then the Subagents block, the answer's text (never folded,
-new prose fading in while it streams), files and the cards the app draws for data parts; last, an
-error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
+From the top: the task list when there is one (it **is** the turn's progress); the work line, which is
+the live step while the turn runs and the summary after, opening to the work log; the helpers, in the
+open under the live line while one still runs or waits, and with the rest of the work once the turn
+settles; the answer's text (never folded, new prose fading in while it streams), files and the cards
+the app draws for data parts; last, an error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
 
 The live line steps aside while the answer streams. A model can think again after some of its reply:
 while the turn is live, its last text is done and no call runs, the line comes back ("Thinking", or
@@ -162,9 +161,8 @@ A `renderData` card that reports progress too (a compaction, say) reads `liveLin
 argument: when it is true the live line shows the latest `data-status` words, so the card draws
 nothing.
 
-The reader setting decides how much work shows: **Summary** (the default) keeps the log closed;
-**Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
-the thinking notes and each call's input. A person's own toggle wins until the setting changes.
+The work is closed until the reader presses its line, whatever the reader setting. Opened, **Summary**
+(the default) and **Normal** show the steps and the thoughts; **Verbose** also opens each call's input.
 
 Pass `toolIcon` to lead each work-log step that used a connected app with that app's logo
 (`ConnectionIcon` from the tool's connector key); return `null` for VegaStack's own tools, which
@@ -256,8 +254,8 @@ A one-step turn names that step on the closed line.
   file="components/preview/message-parts.tsx"
 />
 
-Subagents nest under the step that started them: a `MessageActivityGroup` with its own count line
-("Subagents: 4 of 4 done"), and each Subagent a step that opens on its own steps.
+Helpers nest under the step that started them: a `MessageActivityGroup` with its own count line
+("Helpers: 4 of 4 done"), and each helper a step that opens on its own steps.
 
 <ComponentPreview
   name="messagePartsActivitySubagents"
@@ -347,7 +345,7 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
 
 #### Settled
 
-The turn settled into one muted sentence over a closed log, the Subagents into one line, and the answer below — never clipped.
+The turn settled into one muted sentence over its closed work, the helpers with it, and the answer below — never clipped.
 
 <ComponentPreview
   name="messagePartsTurnSettled"
@@ -356,7 +354,7 @@ The turn settled into one muted sentence over a closed log, the Subagents into o
 
 #### Summary while live
 
-The default reader setting: one live line, the log closed.
+The default reader setting: one live line, the log closed, the helpers under it.
 
 <ComponentPreview
   name="messagePartsTurnSummary"
@@ -374,7 +372,7 @@ Part of the reply is written and the model is thinking again, so the live line i
 
 #### Verbose
 
-Thinking notes open in full and each call shows its input.
+Opened, each call also shows its input.
 
 <ComponentPreview
   name="messagePartsTurnVerbose"
@@ -392,7 +390,7 @@ The task list leads; its header is a count and a time, never a second spinner.
 
 #### Didn't finish
 
-A quiet row with the amber glyph, what was and wasn't changed, and one action.
+A red dot, what was and wasn't changed, and one action.
 
 <ComponentPreview
   name="messagePartsTurnError"

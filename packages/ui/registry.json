@@ -18441,7 +18441,7 @@
       "name": "helpers",
       "type": "registry:ui",
       "title": "Helpers",
-      "description": "A turn's Subagents as one block whose rows open beside the chat (status word, title, quiet meta, waiting on you, Retry), and BackgroundWork in Claude Code's two weights: a chip while live, a muted line once settled.",
+      "description": "A turn's helpers, one row each (where it stands, its job, what it does now or found, its time) opening in place to its steps, and BackgroundWork in Claude Code's two weights: a chip while live, a muted line once settled.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18453,7 +18453,8 @@
         "@vegastack/thread-block",
         "@vegastack/work-chip",
         "@vegastack/work-log",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/collapsible"
       ],
       "files": [
         {
@@ -18472,7 +18473,7 @@
       "name": "work-log",
       "type": "registry:ui",
       "title": "Work Log",
-      "description": "An agent at work: WorkLog (a live header — dotted ring, the live step swapping in, a timer from 5 s — over its steps, folding to a past-tense summary), StepRow (kind icon, connector, verb tenses, plain record chip, plain result, unfoldable detail), StepError, StreamText, WorkTimer and ErrorRow, drawn from AI SDK parts.",
+      "description": "An agent at work: WorkLog (one line, the live step swapping in with a timer from 5 s, settling to a past-tense summary, that opens to the steps), StepRow (verb tenses, plain record chip, plain result, unfoldable detail), StepError, StreamText, WorkTimer and ErrorRow, drawn from AI SDK parts.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18482,7 +18483,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/status-glyph",
         "@vegastack/inline-chip"
       ],
       "files": [
@@ -18696,7 +18696,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send, transparent with a hairline: an email, a Slack message or a calendar event with inline label and value rows, every field editable in place (the host decides which), placeholders that Send waits on, Send · Save as draft · ⋯ Don't send, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes, an Always and the no side by side, settling into the server's line.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18704,31 +18704,31 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "registryDependencies": [
-        "@vegastack/person-hover-card",
+        "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip-input",
         "@vegastack/connection-icon",
+        "@vegastack/copy-button",
         "@vegastack/date-picker",
-        "@vegastack/input",
-        "@vegastack/label",
+        "@vegastack/date-time",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-kind",
+        "@vegastack/file-tile",
+        "@vegastack/inline-chip",
+        "@vegastack/markdown-view",
+        "@vegastack/people-picker",
+        "@vegastack/person-hover-card",
+        "@vegastack/placeholder",
+        "@vegastack/popover",
+        "@vegastack/progress",
+        "@vegastack/relative-time",
+        "@vegastack/request-card",
         "@vegastack/select",
         "@vegastack/text-edit",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
-        "@vegastack/people-picker",
-        "@vegastack/popover",
-        "@vegastack/relative-time",
-        "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/alert",
-        "@vegastack/copy-button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/text-spinner",
-        "@vegastack/use-media-query",
-        "@vegastack/file-tile",
-        "@vegastack/file-kind",
-        "@vegastack/placeholder",
-        "@vegastack/progress"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -18771,7 +18771,7 @@
       "name": "request-card",
       "type": "registry:ui",
       "title": "Request Card",
-      "description": "Something an agent asks in a thread or a task: a permission (the server answers grouped into small Allow ▾ and Deny ▾ pills, a group of one as a plain pill), a reminder, a blocked step or an agent ask (one small pill per answer); a hint, Waiting for someone who can answer, and one settled line with the result and a saved rule. Replaces thread-request-card, chat-request-card and ask-card.",
+      "description": "Something only a person decides, asked by an agent in a thread or a task: the change as its title, the old value and the new, the server's answers as plain buttons side by side, Waiting for someone who can answer, and one settled line with the result and a way in. Replaces thread-request-card, chat-request-card and ask-card.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18780,9 +18780,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
-        "@vegastack/answer-menu",
         "@vegastack/use-announcer"
       ],
       "files": [

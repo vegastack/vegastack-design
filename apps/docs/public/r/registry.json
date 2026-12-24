@@ -369,7 +369,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.196.0",
-        "integrity": "sha256-3lbsXSV/hNIwdllJUky3pJ6WT1UGT5H5Zymt/nOZuP8="
+        "integrity": "sha256-VqbVvZ/uomvLNG1EpAbaj6KSTFGN78VCilDFUalhsiI="
       }
     },
     {
@@ -18144,7 +18144,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.196.0",
-        "integrity": "sha256-+r2Oic9qSQkbRTXn8OdPuzuD5iDiKHrZK6nReDdhSkc="
+        "integrity": "sha256-1bca54X4UR0nSnUP29A7UJ0YhLWBZJ2wNiFXhX+Co3g="
       }
     },
     {
@@ -20688,7 +20688,7 @@
         "version": "0.196.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-2oqpJwTSvp4Q3SiQLaWA84zrmYtaJ9dO3uykMNqNlFA="
+        "integrity": "sha256-K6WWqIdEO0og8LZuxcRYt3rI5YstVvm91wVp5YY/6Ig="
       }
     },
     {
@@ -22271,7 +22271,7 @@
       "name": "helpers",
       "type": "registry:ui",
       "title": "Helpers",
-      "description": "A turn's Subagents as one block whose rows open beside the chat (status word, title, quiet meta, waiting on you, Retry), and BackgroundWork in Claude Code's two weights: a chip while live, a muted line once settled.",
+      "description": "A turn's helpers, one row each (where it stands, its job, what it does now or found, its time) opening in place to its steps, and BackgroundWork in Claude Code's two weights: a chip while live, a muted line once settled.",
       "categories": [
         "chat"
       ],
@@ -22285,7 +22285,8 @@
         "@vegastack/thread-block",
         "@vegastack/work-chip",
         "@vegastack/work-log",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/collapsible"
       ],
       "files": [
         {
@@ -22298,14 +22299,14 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.196.0",
-        "integrity": "sha256-nCXqN1BIeBlp78C54fDgSJQLhpyTNfwCmolZPPOW47w="
+        "integrity": "sha256-n2sFQc4bvZKsP3k1B7ea2MtMD7NhXI6lsSksSEsknDI="
       }
     },
     {
       "name": "work-log",
       "type": "registry:ui",
       "title": "Work Log",
-      "description": "An agent at work: WorkLog (a live header — dotted ring, the live step swapping in, a timer from 5 s — over its steps, folding to a past-tense summary), StepRow (kind icon, connector, verb tenses, plain record chip, plain result, unfoldable detail), StepError, StreamText, WorkTimer and ErrorRow, drawn from AI SDK parts.",
+      "description": "An agent at work: WorkLog (one line, the live step swapping in with a timer from 5 s, settling to a past-tense summary, that opens to the steps), StepRow (verb tenses, plain record chip, plain result, unfoldable detail), StepError, StreamText, WorkTimer and ErrorRow, drawn from AI SDK parts.",
       "categories": [
         "chat"
       ],
@@ -22317,7 +22318,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/status-glyph",
         "@vegastack/inline-chip"
       ],
       "files": [
@@ -22331,7 +22331,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-5i+IDJn419RPVJOlOM6sueWMZq5u7+eYLxJ1HtVuRdM="
+        "integrity": "sha256-WXDm2UZy0en0nH3nt06pfUXF69M22JB/jgJ7o/DDIsg="
       }
     },
     {
@@ -22490,7 +22490,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.196.0",
-        "integrity": "sha256-p/tIBNpoXQbTUWVY04Azyvtj/M3JRxv70TuQe5K6qmQ="
+        "integrity": "sha256-K1/H1nBWDCqtIBgyz8XcfGzyLbhJdX8HN0/H2CmKD+k="
       }
     },
     {
@@ -22557,7 +22557,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send, transparent with a hairline: an email, a Slack message or a calendar event with inline label and value rows, every field editable in place (the host decides which), placeholders that Send waits on, Send · Save as draft · ⋯ Don't send, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes, an Always and the no side by side, settling into the server's line.",
       "categories": [
         "chat"
       ],
@@ -22567,31 +22567,31 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "registryDependencies": [
-        "@vegastack/person-hover-card",
+        "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip-input",
         "@vegastack/connection-icon",
+        "@vegastack/copy-button",
         "@vegastack/date-picker",
-        "@vegastack/input",
-        "@vegastack/label",
+        "@vegastack/date-time",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-kind",
+        "@vegastack/file-tile",
+        "@vegastack/inline-chip",
+        "@vegastack/markdown-view",
+        "@vegastack/people-picker",
+        "@vegastack/person-hover-card",
+        "@vegastack/placeholder",
+        "@vegastack/popover",
+        "@vegastack/progress",
+        "@vegastack/relative-time",
+        "@vegastack/request-card",
         "@vegastack/select",
         "@vegastack/text-edit",
+        "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
-        "@vegastack/people-picker",
-        "@vegastack/popover",
-        "@vegastack/relative-time",
-        "@vegastack/date-time",
-        "@vegastack/inline-chip",
-        "@vegastack/alert",
-        "@vegastack/copy-button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/text-spinner",
-        "@vegastack/use-media-query",
-        "@vegastack/file-tile",
-        "@vegastack/file-kind",
-        "@vegastack/placeholder",
-        "@vegastack/progress"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -22604,7 +22604,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-Aa9RNNsRk3UTbQTcZk5lkwkpZpWndl1Zpa9b24LyE2c="
+        "integrity": "sha256-53zVblrVeFmKiiA9eSKSvTmUiCIFau+t0RBgv8ez/7g="
       }
     },
     {
@@ -22638,7 +22638,7 @@
       "name": "request-card",
       "type": "registry:ui",
       "title": "Request Card",
-      "description": "Something an agent asks in a thread or a task: a permission (the server answers grouped into small Allow ▾ and Deny ▾ pills, a group of one as a plain pill), a reminder, a blocked step or an agent ask (one small pill per answer); a hint, Waiting for someone who can answer, and one settled line with the result and a saved rule. Replaces thread-request-card, chat-request-card and ask-card.",
+      "description": "Something only a person decides, asked by an agent in a thread or a task: the change as its title, the old value and the new, the server's answers as plain buttons side by side, Waiting for someone who can answer, and one settled line with the result and a way in. Replaces thread-request-card, chat-request-card and ask-card.",
       "categories": [
         "chat"
       ],
@@ -22649,9 +22649,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
-        "@vegastack/answer-menu",
         "@vegastack/use-announcer"
       ],
       "files": [
@@ -22665,7 +22663,7 @@
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-DXAyz6Fw5XgQbJYX5fCz9eCCQydTAq8kvH8Aa4pUljU="
+        "integrity": "sha256-6hsBSBziHYlYI49own4R8+mUyK5HQQ9BfkMfVscW69I="
       }
     },
     {
@@ -22698,7 +22696,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.196.0",
-        "integrity": "sha256-LTR34HHIQdGEPH+bHf3z++MHbi+Kytkp4PbK0r1o/w0="
+        "integrity": "sha256-w3SM1/GFXS3n02oV0zYbmvO6ggQMREmOt+SrglE9PtE="
       }
     },
     {
@@ -22986,7 +22984,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.198.1",
-        "integrity": "sha256-ogbiZ6inAtmprl2etDqE+lF4Y/uzIegwI/1+pJwwrUM="
+        "integrity": "sha256-PB1J1SROXEEtB1m2512qYdFssHhO28YNBrvFZfJXAdQ="
       }
     },
     {
@@ -23159,7 +23157,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-7P2RmJEsHsLch1gSKRJG7mVuyBGBc+LYscToIW/h3FE="
+        "integrity": "sha256-lnA/mQugPvloo4aWcP7hFevelIZrQMii09W/DBJ6bqY="
       }
     },
     {

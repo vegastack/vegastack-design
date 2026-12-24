@@ -12256,11 +12256,10 @@
       "phone": "AppBubble",
       "copy": {
         "showMore": "Show more",
-        "readAtItsNextStep": "Read at its next step",
-        "takeBack": "Take back",
         "editMessage": "Edit message",
         "quoting": "Quoting",
-        "removeQuote": "Remove quote"
+        "removeQuote": "Remove quote",
+        "answeringNext": "Answering next"
       },
       "registryType": "registry:ui",
       "title": "Thread Message",
@@ -12389,6 +12388,7 @@
             "own",
             "other",
             "queued",
+            "file-pile",
             "clipped",
             "expanded",
             "reply-actions",
@@ -12507,8 +12507,7 @@
                 "thread-message-foot",
                 "thread-message-more",
                 "thread-message-queued",
-                "thread-message-reactions",
-                "thread-message-take-back"
+                "thread-message-reactions"
               ]
             },
             {
@@ -12804,12 +12803,10 @@
         "whatsappMessage": "WhatsApp message",
         "teamsMessage": "Teams message",
         "attachments": "Attachments",
-        "saveLabel": "Save as draft",
         "needsAConnection": "Needs a connection",
         "edit": "Edit",
         "when": "When",
         "guests": "Guests",
-        "location": "Location",
         "description": "Description",
         "fillIt": "Fill it",
         "moreDraftActions": "More draft actions",
@@ -12819,19 +12816,26 @@
         "subject": "Subject",
         "noSubject": "No subject",
         "channelOrPerson": "Channel or person",
-        "chooseAChannelOrPerson": "Choose a channel or person",
         "ccBcc": "Cc, Bcc",
         "from": "From",
         "chooseAnAccount": "Choose an account",
         "body": "Body",
-        "title": "Title",
         "starts": "Starts",
         "ends": "Ends",
-        "addPeopleOrAddresses": "Add people or addresses"
+        "addPeopleOrAddresses": "Add people or addresses",
+        "where": "Where",
+        "dontSend": "Don't send",
+        "dontPost": "Don't post",
+        "sendBoth": "Send both",
+        "notSent": "Not sent",
+        "tryAgain": "Try again",
+        "leftOut": "Left out",
+        "putBack": "Put back",
+        "leaveThisOneOut": "Leave this one out"
       },
       "registryType": "registry:ui",
       "title": "Draft Block",
-      "summary": "An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.",
+      "summary": "An agent's draft to send — an email, several emails, a Slack message or an invitation, whole, every field edited where it stands as the host allows, placeholders Send waits on, and its answers in the open — or a text, WhatsApp or Teams message to send from your own app.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -12981,6 +12985,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "EmailDraftItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -13009,6 +13022,8 @@
             "reopened",
             "editable-fields",
             "host-actions",
+            "always",
+            "left-out",
             "placeholder-empty",
             "placeholder-filled",
             "send-waits-on-placeholder",
@@ -13031,11 +13046,13 @@
           "status": "observed",
           "values": [
             "email",
+            "several-emails",
             "slack",
             "event",
             "message",
             "settled",
             "settled-link",
+            "error-line",
             "error-alert",
             "sending-bolt",
             "attachments",
@@ -13043,13 +13060,10 @@
             "attachment-supporting-text",
             "attachment-actions",
             "add-files",
-            "clamped",
             "read-only",
-            "inline-rows",
             "cc-bcc-link",
             "placeholder",
-            "send-check",
-            "settled-row"
+            "send-check"
           ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx"
         }
@@ -13057,7 +13071,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query); under 28rem a long body clamps to six lines with Show all."
+        "rationale": "In a narrow card (container query) an address sits under its name and the answers share the width; with an Always, Send takes a row of its own."
       },
       "motion": {
         "status": "covered",
@@ -13075,8 +13089,6 @@
         "@vegastack/chip-input",
         "@vegastack/connection-icon",
         "@vegastack/date-picker",
-        "@vegastack/input",
-        "@vegastack/label",
         "@vegastack/select",
         "@vegastack/text-edit",
         "@vegastack/textarea",
@@ -13094,7 +13106,9 @@
         "@vegastack/file-tile",
         "@vegastack/file-kind",
         "@vegastack/placeholder",
-        "@vegastack/progress"
+        "@vegastack/progress",
+        "@vegastack/request-card",
+        "@vegastack/markdown-view"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -13102,13 +13116,15 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "While sending the actions hold and a failure is shown under the fields",
+        "While sending the actions hold and a failure is shown under the title",
         "A kept draft cannot be sent while offline or while another action is in flight",
         "A double press sends once; the host's next answer frees Send",
         "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
         "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
         "The settled line follows only an http(s) link",
-        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls"
+        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls",
+        "An address half typed or wrong is never dropped when its field is left",
+        "Always never fires Send; with every email left out there is nothing to send"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {
@@ -13247,14 +13263,11 @@
       "name": "request-card",
       "phone": "AppRequestCard",
       "copy": {
-        "working": "Working",
-        "done": "Done",
-        "tryAgain": "Try again",
-        "agentPermissions": "Agent permissions"
+        "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Request Card",
-      "summary": "Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.",
+      "summary": "Something only a person decides: the change as its title, the old value and the new, plain answers side by side, Waiting for someone else, and one settled line.",
       "status": "preview",
       "since": "0.183.0",
       "family": "chat",
@@ -13281,26 +13294,8 @@
           }
         },
         {
-          "name": "RequestCardAnswerId",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/request-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "RequestCardFact",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/request-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "RequestCardKind",
-          "kind": "type",
           "source": "packages/ui/registry/ui/request-card.tsx",
           "ref": {
             "status": "not-applicable",
@@ -13315,38 +13310,47 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "cardAnswerClass",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "cardAnswersClass",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "kind",
-            "values": ["permission", "reminder", "blocked", "agent-ask"],
-            "evidence": "packages/ui/registry/ui/request-card.tsx"
-          }
-        ],
-        "rationale": "kind picks grouped Allow and Deny pills (permission) or one pill per answer; no CVA."
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; an answer's kind picks its Button variant."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "Fixed structural sizing; pills are Button size sm, shape pill."
+        "rationale": "Fixed structural sizing; answers are pill Buttons, 44px in a narrow card."
       },
       "states": {
         "behavior": {
           "status": "covered",
           "values": [
             "open",
-            "grouped",
-            "every-time",
             "waiting",
             "answering",
             "disabled",
             "error",
-            "deny-note",
             "settled",
-            "saved",
+            "settled-link",
             "result-running",
             "result-done",
             "result-failed"
@@ -13367,7 +13371,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "The pills wrap to a second line on a narrow card; no pill shrinks."
+        "rationale": "In a narrow card the answers share the width; with three, the first takes a row of its own."
       },
       "motion": {
         "status": "covered",
@@ -13381,9 +13385,7 @@
       "docsSlug": "/docs/components/request-card",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
-        "@vegastack/answer-menu",
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
@@ -13392,9 +13394,9 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "A failed, pending or disabled answer holds then frees the pills; one press sends once",
-        "A reader who cannot answer sees waitingFor and no pills",
-        "Escape leaves the deny note with focus back on Deny; settling announces and keeps focus"
+        "A failed, pending or disabled answer holds then frees the buttons; one press sends once",
+        "A reader who cannot answer sees waitingFor and no buttons",
+        "Settling announces and keeps focus"
       ],
       "testFiles": ["packages/ui/registry/ui/request-card.test.tsx"],
       "coverage": {
@@ -13418,10 +13420,6 @@
               "values": []
             },
             {
-              "name": "data-kind",
-              "values": []
-            },
-            {
               "name": "data-result",
               "values": []
             },
@@ -13432,14 +13430,10 @@
                 "request-card-answers",
                 "request-card-error",
                 "request-card-facts",
-                "request-card-footnote",
-                "request-card-hint",
-                "request-card-label",
                 "request-card-logo",
-                "request-card-note",
                 "request-card-result",
-                "request-card-saved",
                 "request-card-settled",
+                "request-card-settled-link",
                 "request-card-settled-words",
                 "request-card-title",
                 "request-card-waiting"
@@ -14417,13 +14411,9 @@
     {
       "name": "helpers",
       "phone": "n/a",
-      "copy": {
-        "needsYou": "needs you",
-        "tryAgain": "Try again"
-      },
       "registryType": "registry:ui",
       "title": "Helpers",
-      "summary": "A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.",
+      "summary": "A turn's helpers, one row each, opening in place to its steps; BackgroundWork.",
       "status": "stable",
       "since": "0.79.0",
       "family": "chat",
@@ -14478,15 +14468,6 @@
         {
           "name": "HelpersBlockProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/helpers.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "subagentsSummary",
-          "kind": "function",
           "source": "packages/ui/registry/ui/helpers.tsx",
           "ref": {
             "status": "not-applicable",
@@ -14568,7 +14549,8 @@
         "@vegastack/thread-block",
         "@vegastack/work-chip",
         "@vegastack/work-log",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/collapsible"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -14588,12 +14570,8 @@
         "HelpersBlock": {
           "attributes": [
             {
-              "name": "data-live",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": ["helpers-block", "helpers-rows"]
+              "values": ["helpers-block"]
             }
           ],
           "cssVariables": []
@@ -14782,13 +14760,11 @@
       "phone": "AppWorkLog",
       "copy": {
         "didntFinish": "Didn't finish",
-        "retryLabel": "Try again",
-        "stop": "Stop",
-        "keepWaiting": "Keep waiting"
+        "retryLabel": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Work Log",
-      "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
+      "summary": "A turn's work as one line that opens to its steps: WorkLog, StepRow, StepError, StreamText, WorkTimer and ErrorRow.",
       "status": "stable",
       "since": "0.79.0",
       "family": "chat",
@@ -15120,7 +15096,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
-        "@vegastack/status-glyph",
         "@vegastack/inline-chip"
       ],
       "npmDependencies": [
@@ -15190,7 +15165,6 @@
                 "work-log",
                 "work-log-header",
                 "work-log-steps",
-                "work-log-stuck",
                 "work-timer"
               ]
             },
@@ -15226,7 +15200,7 @@
       },
       "invariants": [
         "The live line's words reach screen readers politely",
-        "After 45s with no event the line offers Stop and Keep waiting; Keep waiting quiets it",
+        "The log is closed until its line is pressed; a failed step says why with no press",
         "The clock counts on from the server's worked time and holds while paused"
       ],
       "testFiles": ["packages/ui/registry/ui/work-log.test.tsx"]
@@ -40141,8 +40115,7 @@
         "showLessLabel": "Show less",
         "groupLabel": "Steps",
         "results": "Results",
-        "newTabLabel": "(opens in new tab)",
-        "tryThisStepAgain": "Try this step again"
+        "newTabLabel": "(opens in new tab)"
       },
       "registryType": "registry:ui",
       "title": "Message Parts",
@@ -40513,15 +40486,6 @@
             "status": "observed",
             "target": "div",
             "rationale": "Props, including ref, spread onto the row div."
-          }
-        },
-        {
-          "name": "ASK_AGENT_TOOL",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/message-parts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {

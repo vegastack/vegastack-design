@@ -128,7 +128,7 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-/** Working: the ring, the live step, the timer and the steps, open. */
+/** Working: one line says what it does now and for how long; a press opens the steps. */
 export function workLog(): ReactNode {
   return (
     <Frame>
@@ -146,7 +146,7 @@ export function workLogStarting(): ReactNode {
   );
 }
 
-/** Needs you: the amber ring, the timer held. */
+/** Needs you: the timer held. */
 export function workLogWaiting(): ReactNode {
   return (
     <Frame>
@@ -166,24 +166,7 @@ export function workLogWaiting(): ReactNode {
   );
 }
 
-/** 45 seconds with no news: a line says who waits on what, with Stop and Keep waiting. */
-export function workLogStuck(): ReactNode {
-  return (
-    <Frame>
-      <WorkLog
-        parts={RUN(3)}
-        startedAt={Date.now() - 95_000}
-        lastEventAt={new Date(Date.now() - 52_000).toISOString()}
-        waitingOn="Xero"
-        agentName="Scout"
-        onStop={() => {}}
-        onKeepWaiting={() => {}}
-      />
-    </Frame>
-  );
-}
-
-/** A step didn't finish: the red dot, its error unfolded with Try again. */
+/** A step didn't finish: a red dot, its reason under it, and Try again. */
 export function workLogFailed(): ReactNode {
   return (
     <Frame>
@@ -204,7 +187,7 @@ export function workLogFailed(): ReactNode {
   );
 }
 
-/** The answer streaming: the header settled, the last words still soft. */
+/** The answer streaming: the line settled, the last words still soft. */
 export function workLogStreaming(): ReactNode {
   return (
     <Frame>
@@ -247,7 +230,7 @@ export function workLogUnfolded(): ReactNode {
   return <Finished initial />;
 }
 
-/** The parts on their own: a step row and a step's error. */
+/** The parts on their own: a step row, a step's error, and a turn that couldn't finish. */
 export function workLogParts(): ReactNode {
   return (
     <Frame>
@@ -266,7 +249,7 @@ export function workLogParts(): ReactNode {
       <ErrorRow
         words="Couldn't finish: Google refused the slide update."
         changed="Nothing else was changed."
-        action={{ label: "Try this step again", onClick: () => {} }}
+        action={{ label: "Try again", onClick: () => {} }}
       />
     </Frame>
   );

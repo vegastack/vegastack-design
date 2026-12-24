@@ -1,4 +1,4 @@
-// @vegastack question-card@0.196.0 sha256-LTR34HHIQdGEPH+bHf3z++MHbi+Kytkp4PbK0r1o/w0=
+// @vegastack question-card@0.196.0 sha256-w3SM1/GFXS3n02oV0zYbmvO6ggQMREmOt+SrglE9PtE=
 
 "use client";
 
@@ -741,7 +741,7 @@ function Stepper(props: QuestionCardProps) {
                   aria-label={`Back to question ${at + 1}`}
                   disabled={locked}
                   onClick={() => go(at)}
-                  className="-mx-1 -my-2 h-5 w-auto min-w-0 rounded-capsule px-1 hover:bg-transparent"
+                  className="-mx-1 -my-2 h-5 w-auto min-w-0 rounded-capsule px-1 hover:bg-transparent hover:bg-none"
                 >
                   <span className="block h-1 w-1.5 rounded-full bg-foreground/40" />
                 </Button>

@@ -9,6 +9,7 @@ import {
   type DraftPlaceholder,
   type DraftState,
   type EmailDraft,
+  type EmailDraftItem,
   type EventDraft,
   type MessageDraft,
   type SlackDraft,
@@ -32,9 +33,8 @@ const noop = () => {};
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
- * An email the agent drafted, edited in place: Send, Save as draft, ⋯ › Don't send; Copy at the
- * header's end; the files going with it. Send runs the bolt, then the card
- * folds into its line with "View in Gmail".
+ * An email the agent drafted, whole, with every field edited where it stands, then three answers in
+ * the open. Send runs the bolt, then the card folds into its line with "View in Gmail".
  */
 export function draftBlock(): ReactNode {
   const [value, setValue] = useState<EmailDraft>({
@@ -75,15 +75,15 @@ export function draftBlock(): ReactNode {
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           },
         ]}
-        madeBy={scout}
-        menuItems={<DropdownMenuItem>Open in Gmail</DropdownMenuItem>}
+        names={{ "priya@marriott.example": "Priya Shah" }}
+        alwaysLabel="Always send from Gmail"
+        onAlways={send}
         settledLine="Sent to Priya · 2:04 PM"
         settledLink={{
           href: "https://mail.google.com/mail/#sent",
           label: "View in Gmail",
         }}
         onSend={send}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       {state === "sent" ? (
@@ -100,7 +100,7 @@ export function draftBlock(): ReactNode {
   );
 }
 
-/** A Slack message, and a calendar event. */
+/** A Slack message, and a calendar invitation with a note on its time. */
 export function draftBlockKinds(): ReactNode {
   const [slack, setSlack] = useState<SlackDraft>({
     to: "sales",
@@ -108,11 +108,11 @@ export function draftBlockKinds(): ReactNode {
   });
   const [event, setEvent] = useState<EventDraft>({
     title: "Pune site walk-through",
-    start: null,
-    end: null,
+    start: "2026-01-05T05:30:00.000Z",
+    end: "2026-01-05T06:15:00.000Z",
     guests: ["arjun@vegastack.example"],
     location: "Pune site office",
-    description: "",
+    description: "We'll walk the lobby and settle the finish of the pendants.",
   });
   return (
     <Wrapper className="flex-col flex-nowrap items-stretch">
@@ -124,16 +124,19 @@ export function draftBlockKinds(): ReactNode {
           { value: "sales", label: "#sales" },
           { value: "ops", label: "#ops" },
         ]}
+        madeBy={scout}
+        alwaysLabel="Always post from Slack"
+        onAlways={noop}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       <DraftBlock
         kind="event"
         value={event}
         onChange={setEvent}
+        names={{ "arjun@vegastack.example": "Arjun Rao" }}
+        whenNote="Priya is busy from 11:30"
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </Wrapper>
@@ -182,8 +185,9 @@ export function draftBlockMessage(): ReactNode {
 
 /**
  * Sending (Send is the bolt), settled lines with a trailing link, kept here with Edit and Send, not
- * sent, offline, a failed send (its line and a neutral Alert), a send approved as written, and an
- * approver's logged edit.
+ * sent, offline, a send that didn't go through (why, under the title, and Try again), one that may
+ * have gone (its line and a neutral Alert), a send approved as written, an approver's logged edit,
+ * and a draft that waits in the person's own mailbox.
  */
 export function draftBlockStates(): ReactNode {
   const slack: SlackDraft = { to: "sales", text: "Weekly summary is up." };
@@ -194,7 +198,6 @@ export function draftBlockStates(): ReactNode {
     onChange: noop,
     destinations,
     onSend: noop,
-    onSaveDraft: noop,
     onDiscard: noop,
   };
   return (
@@ -212,6 +215,7 @@ export function draftBlockStates(): ReactNode {
       <DraftBlock {...common} state="kept" onReopen={noop} />
       <DraftBlock {...common} state="discarded" />
       <DraftBlock {...common} offline />
+      <DraftBlock {...common} error="Slack is not answering." />
       <DraftBlock
         {...common}
         state="error"
@@ -235,6 +239,19 @@ export function draftBlockStates(): ReactNode {
         value={{ to: "sales", text: "The bot's weekly post." }}
         editNotice="You're editing a send from the workspace's app: your edits are logged."
       />
+      <DraftBlock
+        kind="email"
+        state="read-only"
+        title="Draft in Gmail"
+        value={HALO}
+        onChange={noop}
+        settledLink={{
+          href: "https://mail.google.com/mail/#drafts",
+          label: "Open in Gmail",
+        }}
+        onSend={noop}
+        onDiscard={noop}
+      />
     </Wrapper>
   );
 }
@@ -249,7 +266,6 @@ export function draftBlockSchedule(): ReactNode {
     sendLabel: "Schedule",
     sendingLabel: "Scheduling",
     onSend: noop,
-    onSaveDraft: noop,
     onDiscard: noop,
   };
   return (
@@ -280,7 +296,45 @@ const HALO_FILE = [
 ];
 const ACCOUNTS = [{ value: "mk@aster.in", label: "mk@aster.in" }];
 
-/** Thread › Draft to send: the email draft, transparent, every field in place. */
+/** Several emails in one card: each opens to be read, edited or left out, and one press sends the rest. */
+export function draftBlockSeveral(): ReactNode {
+  const [emails, setEmails] = useState<EmailDraftItem[]>(() =>
+    [
+      ["priya@marriott.example", "Quote Q-207, lobby downlights"],
+      ["rohit.jain@halohotels.in", "Quote Q-212, room fittings"],
+      ["arjun@vegastack.example", "Quote Q-214, terrace bollards"],
+    ].map(([to, subject], index) => ({
+      id: String(index),
+      to: [to!],
+      cc: [],
+      bcc: [],
+      from: "mk@aster.in",
+      subject: subject!,
+      body: "Hi,\n\nHave you had time to look at the quote? I can walk you through it this week.\n\nThanks",
+    })),
+  );
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        kind="emails"
+        value={emails}
+        onChange={setEmails}
+        accounts={ACCOUNTS}
+        names={{
+          "priya@marriott.example": "Priya Shah",
+          "rohit.jain@halohotels.in": "Rohit Jain",
+          "arjun@vegastack.example": "Arjun Rao",
+        }}
+        alwaysLabel="Always send from Gmail"
+        onAlways={noop}
+        onSend={noop}
+        onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** An email in a thread, without an Always: the yes and the no. */
 export function draftBlockEmail(): ReactNode {
   const [value, setValue] = useState<EmailDraft>(HALO);
   return (
@@ -292,14 +346,13 @@ export function draftBlockEmail(): ReactNode {
         accounts={ACCOUNTS}
         attachments={HALO_FILE}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </Wrapper>
   );
 }
 
-/** Thread › the Slack message draft, the channel as its title; and the settled line. */
+/** A Slack message in a thread; and the settled line. */
 export function draftBlockSlack(): ReactNode {
   const [value, setValue] = useState<SlackDraft>({
     to: "sales-quotes",
@@ -312,9 +365,8 @@ export function draftBlockSlack(): ReactNode {
         value={value}
         onChange={setValue}
         destinations={[{ value: "sales-quotes", label: "#sales-quotes" }]}
-        actions={["send", "save"]}
+        actions={["send"]}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       <DraftBlock
@@ -333,7 +385,6 @@ export function draftBlockSlack(): ReactNode {
           label: "Open",
         }}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </Wrapper>
@@ -416,7 +467,6 @@ function PlaceholderDraft({
         </Pick>
       )}
       onSend={noop}
-      onSaveDraft={noop}
       onDiscard={noop}
     />
   );
@@ -474,7 +524,6 @@ export function draftBlockHostGates(): ReactNode {
         editableFields={["subject", "body"]}
         actions={["send"]}
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
       <DraftBlock
@@ -484,7 +533,6 @@ export function draftBlockHostGates(): ReactNode {
         accounts={ACCOUNTS}
         reopened
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </Wrapper>
@@ -552,7 +600,7 @@ export function draftBlockFiles(): ReactNode {
             (file) =>
               file.progress != null || file.supportingText === "Upload failed",
           )
-            ? ["save", "discard"]
+            ? ["discard"]
             : undefined
         }
         attachments={files.map((file) => ({
@@ -684,7 +732,6 @@ export function draftBlockFiles(): ReactNode {
           </Button>
         }
         onSend={noop}
-        onSaveDraft={noop}
         onDiscard={noop}
       />
     </Wrapper>

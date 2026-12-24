@@ -29,7 +29,7 @@ can do, in the product's own words, and stops. Web and phone use the same words.
    access was removed. Never "Retry" or "Reconnect" as a label. When a re-run can't help, no button.
 8. **Status is a word** in the meta line, never a badge: "**Needs you** · reason" (amber),
    "**Working** · the live step", "Blocked · waiting on #152", "Didn't finish". A message sent while
-   an agent works reads "**Read at its next step** · Take back", never "Queued"; an upload or job
+   an agent works reads "**Answering next**", never "Queued"; an upload or job
    state keeps its own word.
 9. **Name the object.** "Couldn't save the page", not "Couldn't save that"; "Couldn't load tasks",
    not "Something went wrong".

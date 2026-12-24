@@ -236,11 +236,7 @@ export function threadMessageThread(): ReactNode {
           <AgentAnswer agent={QUOTE_CHECK}>
             Checking line 7 against Price list v7.
           </AgentAnswer>
-          <ThreadMessage
-            text="And post the result in #sales-quotes."
-            queued
-            onTakeBack={() => {}}
-          />
+          <ThreadMessage text="And post the result in #sales-quotes." queued />
         </div>
       </AgentScope>
     </Wrapper>
@@ -273,6 +269,37 @@ export function threadMessageColour(): ReactNode {
           </div>
         </AgentScope>
       ))}
+    </Wrapper>
+  );
+}
+
+const DRAWINGS = [
+  "Lobby plan",
+  "Lobby ceiling",
+  "Reception desk",
+  "Corridor",
+  "Stairs",
+  "Terrace",
+  "Restaurant",
+  "Meeting rooms",
+  "Guest rooms",
+  "Facade",
+];
+
+/** More files than fit as tiles are one line; a press lists them. */
+export function threadMessagePile(): ReactNode {
+  return (
+    <Wrapper className="items-start bg-background">
+      <div className="w-full max-w-170">
+        <ThreadMessage
+          text="Compare these with the fixture schedule."
+          files={DRAWINGS.map((name) => ({
+            url: `#${name}`,
+            mediaType: "application/pdf",
+            filename: `${name}.pdf`,
+          }))}
+        />
+      </div>
     </Wrapper>
   );
 }

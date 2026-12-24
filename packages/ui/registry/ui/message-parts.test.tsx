@@ -208,35 +208,68 @@ const message = (
   metadata: { turn: { startedAt: new Date().toISOString(), ...turn } },
 });
 
-test("reader setting: Summary keeps the log closed; Normal opens it while the turn runs and folds when the answer starts", async () => {
+test("the work is closed until it is pressed, whatever the reader setting, and a new step or the answer leaves it as it was", async () => {
   const work = [tool("c1", "output-available"), tool("c2", "input-available")];
-  const summary = await render(
-    <MessageParts message={message(work)} detail="summary" live />,
-  );
-  expect(
-    summary.container
-      .querySelector('[data-slot="work-log-header"]')!
-      .getAttribute("aria-expanded"),
-  ).toBe("false");
-  await summary.unmount();
+  for (const detail of ["summary", "normal", "verbose"] as const) {
+    const screen = await render(
+      <MessageParts message={message(work)} detail={detail} live />,
+    );
+    const line = () =>
+      screen.container.querySelector<HTMLElement>(
+        '[data-slot="work-log-header"]',
+      )!;
+    expect(line().getAttribute("aria-expanded"), detail).toBe("false");
+    line().click();
+    await expect.poll(() => line().getAttribute("aria-expanded")).toBe("true");
+    await screen.rerender(
+      <MessageParts
+        message={message([
+          ...work,
+          { type: "text", text: "The answer", state: "streaming" },
+        ])}
+        detail={detail}
+        live
+      />,
+    );
+    expect(line().getAttribute("aria-expanded"), detail).toBe("true");
+    await screen.unmount();
+  }
+});
 
-  const normal = await render(
-    <MessageParts message={message(work)} detail="normal" live />,
-  );
-  const trigger = () =>
-    normal.container.querySelector('[data-slot="work-log-header"]')!;
-  expect(trigger().getAttribute("aria-expanded")).toBe("true");
-  await normal.rerender(
+test("helpers stand in the open while one still runs, then fold into the finished work", async () => {
+  const helper = (id: string, status: string) => ({
+    type: "dynamic-tool",
+    toolName: "vegastack__start_subagent",
+    toolCallId: id,
+    state: "output-available",
+    input: { title: `Job ${id}` },
+    output: { title: `Job ${id}`, status, outcome: "done" },
+    preliminary: status === "running",
+  });
+  const rows = () =>
+    screen.container.querySelectorAll('[data-slot="helper-row"]').length;
+  const screen = await render(
     <MessageParts
-      message={message([
-        ...work,
-        { type: "text", text: "The answer", state: "streaming" },
-      ])}
-      detail="normal"
+      message={message([helper("h1", "running"), helper("h2", "done")])}
       live
     />,
   );
-  expect(trigger().getAttribute("aria-expanded")).toBe("false");
+  expect(rows()).toBe(2);
+  await screen.rerender(
+    <MessageParts
+      message={message(
+        [
+          helper("h1", "done"),
+          helper("h2", "done"),
+          { type: "text", text: "The answer", state: "done" },
+        ],
+        { summary: "2 helpers finished", state: "done" },
+      )}
+    />,
+  );
+  await expect.poll(rows).toBe(0);
+  await screen.getByRole("button", { name: "2 helpers finished" }).click();
+  await expect.poll(rows).toBe(2);
 });
 
 test("settled: one muted sentence from the server; the answer is never folded; data parts go to the app", async () => {

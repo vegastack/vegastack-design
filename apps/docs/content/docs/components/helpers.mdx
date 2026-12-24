@@ -1,11 +1,11 @@
 ---
 title: Helpers
-description: "A turn's Subagents as one block whose rows open beside the chat, and background work."
+description: "A turn's helpers, one row each, opening in place to their steps, and background work."
 audience: public
 registry: helpers
 status: stable
 since: 0.79.0
-a11y: each row is a named button; the settled line is a disclosure
+a11y: each row is a named button that discloses its steps
 preview: helpers
 ---
 
@@ -19,19 +19,17 @@ preview: helpers
 import { BackgroundWork, HelpersBlock } from "@/components/ui/helpers";
 
 <HelpersBlock
-  parts={subagentParts}
-  live={running}
-  onOpen={openBeside}
-  onRetry={retry}
+  parts={helperParts}
+  renderSteps={(callId) => <HelperSteps callId={callId} />}
 />;
 ```
 
-While the turn runs the rows show at once: a status word, the short title the engine gave the
-Subagent and quiet meta ("3 steps · 41s", "needs you", "ran out of steps · Try again"). Each row
-opens its steps beside the chat (a sheet on a phone). Settled, the block is one muted sentence
-("Finished 4 Subagents · 1 stopped (ran out of steps) · $0.006") that opens the same rows. The
-block never spins — the turn's live line does. `BackgroundWork` is a chip while work is live or
-partly failed, and a muted line once it settles.
+One row per helper, called by its job ("Lobby fittings"): a mark for where it stands, the job, what
+it does now or what came of it, and how long it took. `now` and `result` are the server's words. A
+press opens the helper's own steps under its row (`renderSteps`); without it a row is only words.
+[`MessageParts`](/docs/components/message-parts) stands the rows under the live line while one still
+runs, and folds them into the finished work. `BackgroundWork` is a chip while work is live or partly
+failed, and a muted line once it settles.
 
 <ComponentPreview name="helpers" file="components/preview/helpers.tsx" />
 
@@ -41,19 +39,11 @@ partly failed, and a muted line once it settles.
 
 ## Examples
 
-### Settled
-
-One sentence that opens the rows.
-
-<ComponentPreview name="helpersSettled" file="components/preview/helpers.tsx" />
-
 ### How its part went
 
-A Subagent that finished says how its part went, in `outcome` (`done`, `partial`, `couldnt`,
-`unknown`) with `outcomeReason`. Only Done has the check. Partially done and Didn't finish show
-the reason and a Try again button; an answer that didn't say, or an output with no `outcome`, reads Finished
-with "No outcome reported", never as done. Settled, the line counts them: "1 partially done (2 of
-3 catalogues)", "1 couldn't finish (the price list was empty)", "1 no outcome reported".
+A finished helper says how its part went, in `outcome` (`done`, `partial`, `couldnt`, `unknown`)
+with `outcomeReason`. Only done has the check. Partly done and couldn't finish show the reason; an
+answer that didn't say, or an output with no `outcome`, reads Finished, never as done.
 
 <ComponentPreview
   name="helpersOutcomes"
@@ -83,14 +73,13 @@ A chip while live or partly failed; a muted line once settled.
 
 ## Accessibility
 
-- Each row is a button named by its status word, title and meta; Try again and "needs you" are separate buttons.
-- The settled line is a disclosure (`aria-expanded`).
+- Each row is a button with `aria-expanded`, named by where the helper stands, its job, its words and its time; the mark is never colour alone.
 
 <StatesTested name="helpers" />
 
 ## Do / Don't
 
 <DoDont
-  do="Let a failed Subagent say why in words and offer Try again."
+  do="Call a helper by its job, and let one that failed say why in words."
   dont="Show a spinner per row or a red ✕."
 />

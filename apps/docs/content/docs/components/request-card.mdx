@@ -1,11 +1,11 @@
 ---
 title: Request Card
-description: Something an agent asks in a thread or a task — a permission, a reminder, a blocked step — with the server's answers as small pills, settling into one line.
+description: Something only a person decides — the change as its title, the old value and the new — with plain answers side by side, settling into one line.
 audience: public
 registry: request-card
 status: preview
 since: 0.183.0
-a11y: Busy while answering; each menu item reads its answer
+a11y: Busy while answering; settling is announced
 preview: requestCard
 ---
 
@@ -19,31 +19,28 @@ preview: requestCard
 import { RequestCard } from "@/components/ui/request-card";
 
 <RequestCard
-  logo={<Logo provider="slack" name="Slack" />}
-  label={request.label}
+  logo={<Landmark aria-hidden="true" />}
   title={request.title}
   facts={request.facts}
-  hint={request.hint}
   answers={request.answers}
   waitingFor={request.canAnswer ? undefined : request.waitingFor}
-  onAnswer={(id, note) => answer(request.id, id, note)}
+  onAnswer={(id) => answer(request.id, id)}
 />;
 ```
 
-The card draws only the answers the server sends, in its order and with its words. A permission
-(the default `kind`) splits them into two groups: the allow group and the deny group. Each group is
-one small pill wearing its first answer's label, filled for the allow group, and its ▾ lists the
-group's answers. Deny ▾ adds Deny with a note, then the Block widths in destructive ink. A group of
-one answer is a plain pill that answers at once (an every-time ask). A reminder, a blocked step or
-an agent's ask shows each answer as its own small pill. The card is transparent with a hairline and
-never tinted.
+The title is the change as a question ("Make Priya Shah an Admin?"), and the body shows what changes:
+`facts`, one line each, with `from` for the old value beside the new, or your own `children` when
+lines don't say it. The answers are the server's, in its order and with its words, each a plain
+button in the open: no menu, and nothing it doesn't offer. `kind` picks the weight: `primary` filled,
+`neutral` a quiet fill, `decline` bare muted words. In a narrow card they share the width, 44px tall.
+It is the same card as [`DraftBlock`](/docs/components/draft-block), which asks before a send.
 
-A reader who can't answer sees `waitingFor` ("Waiting for Priya") in place of the pills; an empty
+A reader who can't answer sees `waitingFor` ("Waiting for Arjun") in place of the buttons; an empty
 `answers` draws none. While an answer is on its way, from this card or `pending` from elsewhere, the
-pills hold; `disabled` holds them too. If an answer fails they free and a line says so; the
-server's `error` ("Already answered by Priya.") reads the same way. Once answered the card is one
-muted line: the server's words with ✓ or ✗, then Done, Working or Didn't finish with Try again,
-and "Saved for … Agent permissions" under it when a rule was saved.
+buttons hold; `disabled` holds them too. If an answer fails they free and a line says so; the
+server's `error` ("Already answered by Arjun.") reads the same way. Once answered the card is one
+line: the server's words, how the allowed work went, Try again when it couldn't finish, and
+`settledLink` as the way in.
 
 <ComponentPreview
   name="requestCard"
@@ -56,27 +53,17 @@ and "Saved for … Agent permissions" under it when a rule was saved.
 
 ## Examples
 
-### Allowed three times
-
-The server lists Always allow first, so it leads the allow group and is the filled pill; the hint
-says why.
+### Your own words as the body
 
 <ComponentPreview
-  name="requestCardRepeat"
+  name="requestCardBody"
   file="components/preview/request-card.tsx"
 />
 
-### Every time
+### Three answers
 
 <ComponentPreview
-  name="requestCardEveryTime"
-  file="components/preview/request-card.tsx"
-/>
-
-### From an automation
-
-<ComponentPreview
-  name="requestCardAutomation"
+  name="requestCardThree"
   file="components/preview/request-card.tsx"
 />
 
@@ -97,34 +84,7 @@ says why.
 ### Settled
 
 <ComponentPreview
-  name="requestCardAllowed"
-  file="components/preview/request-card.tsx"
-/>
-
-<ComponentPreview
-  name="requestCardSaved"
-  file="components/preview/request-card.tsx"
-/>
-
-<ComponentPreview
-  name="requestCardRunning"
-  file="components/preview/request-card.tsx"
-/>
-
-<ComponentPreview
-  name="requestCardFailed"
-  file="components/preview/request-card.tsx"
-/>
-
-<ComponentPreview
-  name="requestCardDenied"
-  file="components/preview/request-card.tsx"
-/>
-
-### Reminders, blocked steps and agents' asks
-
-<ComponentPreview
-  name="requestCardKinds"
+  name="requestCardSettled"
   file="components/preview/request-card.tsx"
 />
 
@@ -138,15 +98,9 @@ says why.
 ## Accessibility
 
 - The card is busy (`aria-busy`) while an answer is on its way; a failed answer is an alert.
-- Each menu item reads its answer, then its line.
-- <kbd>Esc</kbd> in the deny note goes back to the pills, with focus on Deny.
+- Each button is named by its answer and described by its line.
 - When the card settles its settled words are announced, and if focus was in the card it moves to
   the settled line.
-
-| Key                                 | Action                     |
-| ----------------------------------- | -------------------------- |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Answer, or open a group    |
-| <kbd>Esc</kbd>                      | Close the menu or the note |
 
 <StatesTested name="request-card" />
 
@@ -159,5 +113,5 @@ says why.
 
 <DoDont
   do="Show waitingFor to a reader who can't answer."
-  dont="Draw pills the reader may not press."
+  dont="Draw buttons the reader may not press."
 />

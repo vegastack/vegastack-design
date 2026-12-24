@@ -50,7 +50,7 @@ import {
   MessageSystemNote,
   MessageVersionSwitch,
 } from "@/components/ui/message-parts";
-import type { ChatDetail } from "@/components/ui/work-log";
+import { StepRow, type ChatDetail } from "@/components/ui/work-log";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { SourceList } from "@/components/ui/source-list";
 
@@ -467,7 +467,7 @@ export function messagePartsActivityOneStep(): ReactNode {
 }
 
 export function messagePartsActivitySubagents(): ReactNode {
-  // Subagents nest under the step that started them, each opening on its own steps.
+  // Helpers nest under the step that started them, each opening on its own steps.
   return (
     <Wrapper className="items-start justify-start">
       <MessageActivity
@@ -486,14 +486,11 @@ export function messagePartsActivitySubagents(): ReactNode {
         <MessageActivityStep
           defaultOpen
           icon={<Users />}
-          verb="Ran Subagents"
+          verb="Ran helpers"
           summary="4 of 4 done"
           ms={41_000}
         >
-          <MessageActivityGroup
-            label="Subagents"
-            summary="Subagents: 4 of 4 done"
-          >
+          <MessageActivityGroup label="Helpers" summary="Helpers: 4 of 4 done">
             <MessageActivityStep
               defaultOpen
               icon={<Users />}
@@ -736,7 +733,7 @@ const words = (
 const WORK = [
   {
     type: "reasoning",
-    text: "Looking for Indian makers of LED downlights that sell to the same buyers as Regent, then splitting the research so each Subagent takes a pair.",
+    text: "Looking for Indian makers of LED downlights that sell to the same buyers as Regent, then splitting the research so each helper takes a pair.",
   },
   {
     type: "dynamic-tool",
@@ -801,7 +798,7 @@ const subagent = (
 const LIVE_SUBAGENTS = [
   subagent("s1", "Hublit and Halonix", {
     status: "running",
-    steps: 3,
+    now: "Reading Halonix's catalogue",
     durationMs: 41_000,
   }),
   subagent(
@@ -812,31 +809,35 @@ const LIVE_SUBAGENTS = [
   ),
   subagent("s3", "Wipro Lighting", {
     status: "done",
-    steps: 5,
+    outcome: "done",
+    result: "18 downlights",
     durationMs: 52_000,
   }),
   subagent("s4", "Surya Roshni", {
     status: "stopped",
-    reason: "ran out of steps",
+    reason: "Ran out of steps",
   }),
 ];
 
 const SETTLED_SUBAGENTS = [
   subagent("s1", "Hublit and Halonix", {
     status: "done",
-    steps: 6,
+    outcome: "done",
+    result: "31 downlights",
     durationMs: 71_000,
     costMicroUsd: 1_500,
   }),
   subagent("s2", "Bhagwati and Instapower", {
     status: "done",
-    steps: 4,
+    outcome: "done",
+    result: "Makes drivers, not fittings",
     durationMs: 63_000,
     costMicroUsd: 1_500,
   }),
   subagent("s3", "Wipro Lighting", {
     status: "done",
-    steps: 5,
+    outcome: "done",
+    result: "18 downlights",
     durationMs: 52_000,
     costMicroUsd: 1_500,
   }),
@@ -852,7 +853,7 @@ const TURN_ANSWER = `Here's what I found. **Halonix** and **Wipro Lighting** are
 - Hublit is consumer-first and rarely bids on projects.
 - Bhagwati makes drivers, not fittings — a supplier, not a rival.
 
-I couldn't finish Surya Roshni: its Subagent ran out of steps. Want me to retry it?`;
+I couldn't finish Surya Roshni: its helper ran out of steps. Want me to retry it?`;
 
 function liveTurn(): ChatMessageLike {
   return {
@@ -863,7 +864,6 @@ function liveTurn(): ChatMessageLike {
       turn: {
         state: "running",
         startedAt: ago(80_000),
-        lastEventAt: ago(4_000),
         waitingOn: "subagents",
       },
     },
@@ -921,10 +921,19 @@ function Turn({ live, initial }: { live: boolean; initial: ChatDetail }) {
         message={message}
         detail={detail}
         live={live}
-        onOpenSubagent={() => {}}
-        onOpenSubagentRequest={() => {}}
-        onRetrySubagent={() => {}}
-        onStop={() => {}}
+        renderHelperSteps={(callId) => (
+          <StepRow
+            step={{
+              id: `${callId}-1`,
+              kind: "read",
+              text: {
+                live: "Reading its catalogue",
+                past: "Read its catalogue",
+              },
+              status: "done",
+            }}
+          />
+        )}
       />
     </div>
   );
@@ -971,7 +980,6 @@ export function messagePartsTurnThinkingAgain(): ReactNode {
       turn: {
         state: "running",
         startedAt: ago(80_000),
-        lastEventAt: ago(4_000),
         waitingOn: "model",
       },
     },
@@ -979,7 +987,7 @@ export function messagePartsTurnThinkingAgain(): ReactNode {
   return (
     <Wrapper className="items-start justify-start bg-background">
       <div className="w-full max-w-180">
-        <MessageParts message={message} live onStop={() => {}} />
+        <MessageParts message={message} live />
       </div>
     </Wrapper>
   );
@@ -1013,7 +1021,7 @@ export function messagePartsTurnTaskList(): ReactNode {
             },
             {
               id: "b",
-              text: "Research them with 4 Subagents",
+              text: "Research them with 4 helpers",
               status: "in_progress",
               running: 3,
             },

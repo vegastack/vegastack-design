@@ -46,12 +46,12 @@
 
 - **Working line:** a plain live step ("Updating Q-212"), a timer only after 5 s ("12s", then
   "1m 04s"), then a summary: "Read 2 records, updated 1 quote, drafted 1 email · 14s".
-- **A message sent while the agent works:** "Read at its next step · Take back".
+- **A message sent while the agent works:** "Answering next".
 - **Questions:** each has Skip and Next; the last button is Send (one) or Send all (several);
   "Something else" for a free answer.
-- **Drafts:** Send · Save as draft · ⋯ › Don't send. Send approves exactly what is shown.
-- **Permission asks:** Allow ▾ · Deny ▾; settled lines "Allowed once by you · Posted in
-  #sales-quotes", "Denied by Priya".
+- **Drafts:** Send · Always send from Outlook · Don't send, all in the open. Send approves exactly what is shown.
+- **What only a person decides:** the change as the title ("Make Priya an Admin?"), Allow · Don't
+  allow; settled lines "Made Priya an Admin at 09:12", "You didn't allow it".
 - **Agents leaving:** Retire, Bring back, Retired (agents only; spaces and projects keep Archived).
 
 ## Settings rows
@@ -69,7 +69,7 @@
 | Reconnect (an expired Google sign-in)     | Sign in again                         | 7, Never list      |
 | Reconnect now (an editing server dropped) | Try again                             | 7, Never list      |
 | New chat                                  | New thread                            | 1, Never list      |
-| Queued (a message sent mid-run)           | Read at its next step · Take back     | 8, Never list      |
+| Queued (a message sent mid-run)           | Answering next                        | 8, Never list      |
 | Needs input                               | Needs you · {reason}                  | 8, Never list      |
 | Added from outside                        | Also on this project                  | 12, Never list     |
 | Archive agent                             | Retire                                | 1 (decision 46)    |

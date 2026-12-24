@@ -1,10 +1,10 @@
-// @vegastack thread-message@0.196.0 sha256-p/tIBNpoXQbTUWVY04Azyvtj/M3JRxv70TuQe5K6qmQ=
+// @vegastack thread-message@0.196.0 sha256-K1/H1nBWDCqtIBgyz8XcfGzyLbhJdX8HN0/H2CmKD+k=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowDown, Clock3, Pencil, Quote, X } from "lucide-react";
+import { ArrowDown, Pencil, Quote, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -13,7 +13,7 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
-import { FileGlyph } from "@/components/ui/file-tile";
+import { FileGlyph, FileTile } from "@/components/ui/file-tile";
 import { useShownText } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
@@ -114,6 +114,106 @@ const OTHER_TINT = "[--bubble-tint:var(--muted)] bg-(--bubble-tint)";
 const QUEUED_TINT =
   "[--bubble-tint:var(--background)] bg-transparent shadow-[inset_0_0_0_1px_var(--thread-hairline)]";
 
+/** How many files a message shows as tiles; more stand as one pile. */
+const MAX_TILES = 6;
+/** How many names the opened pile lists before "and N more". */
+const PILE_NAMES = 8;
+
+/** Many files on one message: three tiles and a count, a button that opens to their names. */
+function FilePile({
+  files,
+  own,
+  onOpenFile,
+}: {
+  files: readonly ThreadMessageFile[];
+  own: boolean;
+  onOpenFile?: (file: ThreadMessageFile) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [all, setAll] = React.useState(false);
+  const listId = React.useId();
+  const listed = all ? files : files.slice(0, PILE_NAMES);
+  const rest = files.length - listed.length;
+  return (
+    <div
+      data-slot="thread-message-pile"
+      className={cn(
+        "mb-2 flex max-w-full min-w-0 flex-col gap-2",
+        own ? "items-end" : "items-start",
+      )}
+    >
+      <Button
+        variant="ghost"
+        data-disclosure=""
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => setOpen(!open)}
+        className="h-11 gap-2.5 rounded-item px-1.5 font-normal aria-expanded:bg-transparent"
+      >
+        <span aria-hidden="true" className="isolate flex">
+          {files.slice(0, 3).map((file, index) => (
+            <FileTile
+              key={file.url}
+              contentType={file.mediaType}
+              name={nameOf(file)}
+              size={32}
+              // The first stands in front: each next one is under the one before it.
+              className={cn(
+                "relative shadow-[0_0_0_2px_var(--background)]",
+                index === 0 ? "z-20" : index === 1 ? "z-10 -ms-2" : "-ms-2",
+              )}
+            />
+          ))}
+        </span>
+        {files.length} files
+      </Button>
+      {open ? (
+        <ul
+          id={listId}
+          aria-label="Files"
+          className={cn(
+            "w-72 max-w-full rounded-card border border-chat-hairline px-3 py-2",
+            SMALL_TYPE,
+          )}
+        >
+          {listed.map((file) => {
+            const name = nameOf(file) ?? "File";
+            return (
+              <li key={file.url} className="min-w-0">
+                {onOpenFile ? (
+                  <Button
+                    variant="link"
+                    onClick={() => onOpenFile(file)}
+                    className={cn(
+                      "h-6 max-w-full justify-start rounded-inline px-0 font-normal text-foreground pointer-coarse:h-11 pointer-coarse:after:content-none",
+                      SMALL_TYPE,
+                    )}
+                  >
+                    <span className="min-w-0 truncate">{name}</span>
+                  </Button>
+                ) : (
+                  <span className="block truncate leading-6">{name}</span>
+                )}
+              </li>
+            );
+          })}
+          {rest > 0 ? (
+            <li>
+              <Button
+                variant="inline"
+                onClick={() => setAll(true)}
+                className={cn("h-6 font-normal", SMALL_TYPE)}
+              >
+                and {rest} more
+              </Button>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 /** Props accepted by `ThreadMessage`. */
 export interface ThreadMessageProps {
   /** What the person wrote, as Markdown (the composer's stored form). */
@@ -122,7 +222,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. @default undefined */
+  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph and name. More than six stand as one pile that opens to their names. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -143,13 +243,11 @@ export interface ThreadMessageProps {
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
   time?: React.ReactNode;
   /**
-   * Sent while the agent works: a transparent bubble with a hairline, and "Read at its next step"
-   * under it until the agent takes it.
+   * Sent while the agent works: a transparent bubble with a hairline, and "Answering next" under it
+   * until the agent takes it.
    * @default false
    */
   queued?: boolean;
-  /** Takes a queued message back; shows "Take back" beside its line. @default undefined */
-  onTakeBack?: () => void;
   /** Where a mention links to; passed to the Markdown view. @default undefined */
   mentionHref?: React.ComponentProps<typeof MarkdownView>["mentionHref"];
   /** Extra classes on the root. @default undefined */
@@ -158,7 +256,7 @@ export interface ThreadMessageProps {
 
 /**
  * A person's message in a thread: their Markdown rendered (mentions as chips), its files 6 above
- * it (a picture as a 56px thumbnail, any other file named), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
+ * it (a picture as a 56px thumbnail, any other file named; more than six as one pile that opens to their names), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
  * bubble's own tint into "Show more", which opens it in place. On hover or focus your own show the
@@ -188,7 +286,6 @@ function ThreadMessage({
   reactions,
   time,
   queued = false,
-  onTakeBack,
   mentionHref,
   className,
 }: ThreadMessageProps) {
@@ -284,7 +381,9 @@ function ThreadMessage({
           ) : null}
         </div>
       ) : null}
-      {files?.length ? (
+      {files && files.length > MAX_TILES ? (
+        <FilePile files={files} own={own} onOpenFile={onOpenFile} />
+      ) : files?.length ? (
         // What you attached, above the bubble on its side; each opens the viewer. A picture is the
         // composer's 56px tile and keeps its box before it loads (T2); any other file says its name,
         // as glyphs alone can't tell two sheets apart.
@@ -415,27 +514,9 @@ function ThreadMessage({
       {queued ? (
         <p
           data-slot="thread-message-queued"
-          className={cn(
-            "mt-1 flex items-center gap-1.5 text-muted-foreground",
-            SMALL_TYPE,
-          )}
+          className={cn("mt-1 text-muted-foreground", SMALL_TYPE)}
         >
-          <Clock3 aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
-          Read at its next step
-          {onTakeBack ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <Button
-                variant="link"
-                size="xs"
-                onClick={onTakeBack}
-                className={cn("h-auto px-0 text-link", SMALL_TYPE)}
-                data-slot="thread-message-take-back"
-              >
-                Take back
-              </Button>
-            </>
-          ) : null}
+          Answering next
         </p>
       ) : shares ? (
         // With `actions` or `reactions` the row keeps its room for a mouse too: what follows may be 8px

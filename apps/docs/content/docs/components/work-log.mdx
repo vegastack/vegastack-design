@@ -1,6 +1,6 @@
 ---
 title: Work Log
-description: "An agent at work: a live header that rolls from step to step, the steps it took, then a past-tense summary that folds."
+description: "An agent at work: one line that says the live step, then a past-tense summary, and opens to the steps it took."
 audience: public
 registry: work-log
 status: stable
@@ -29,16 +29,17 @@ import { StreamText, WorkLog } from "@/components/ui/work-log";
 <StreamText streaming={answer.state === "streaming"}>{answer.text}</StreamText>
 ```
 
-The header is a dotted ring in the accent, the live step in present tense with the `text-working`
-sweep and a quiet timer: nothing under 5 seconds, then "12s", then "1m 04s" (`formatElapsed`). As
-the work moves on the label swaps with `motion-swap`, and its width follows the new words. When the
-turn settles the ring goes and the header becomes the server's past-tense summary; the steps fold.
+The line above an answer is a dotted ring, the live step in present tense with the `text-working`
+sweep and a quiet timer: nothing under 5 seconds, then "12s", then "1m 04s" (`formatElapsed`). As the work moves on
+the label swaps with `motion-swap`, and its width follows the new words. When the turn settles the
+ring goes and the line is the server's past-tense summary with how long it took. The whole line is pressed to open the
+steps, with no fill under the pointer; the log is closed until then, while it works and after.
 
-Each step is a kind icon (search, read, check, update, draft, send, run) joined to the next by a
-thin connector, then the verb and the record it touched as a plain `InlineChip`, and the result as
-plain muted text. The live step's verb is in the foreground; finished steps are muted and past
-tense. **Colour means state only**: the accent ring while it works, amber when it needs you, red for
-a step that didn't finish. `MessageParts` composes the log for a whole turn.
+Opened, each step is the verb and the record it touched as a plain `InlineChip`, with the result as
+plain muted text; what the agent thought stands between them in full. The live step's verb is in the
+foreground; finished steps are muted and past tense. **Colour means state only**: red for a step
+that didn't finish. `children` are drawn under the steps (a turn's finished helpers). `MessageParts`
+composes the log for a whole turn.
 
 <ComponentPreview name="workLog" file="components/preview/work-log.tsx" />
 
@@ -68,8 +69,8 @@ A step that asks for approval turns the ring amber and holds the timer.
 
 ### A step didn't finish
 
-A red dot in place of its icon; it unfolds to the plain error. Try again shows only when the host
-passes `onRetryStep`.
+A red dot in place of its mark and the plain reason under it, with nothing to press to read it. Try again
+shows only when the host passes `onRetryStep`.
 
 <ComponentPreview name="workLogFailed" file="components/preview/work-log.tsx" />
 
@@ -85,7 +86,7 @@ passes `onRetryStep`.
 
 ### Finished
 
-Folded by default; the header unfolds it. A step with output (`renderResult`) gets a ⌄ that unfolds
+Closed until the line is pressed. A step with output (`renderResult`) gets a ⌄ that unfolds
 a preview.
 
 <ComponentPreview name="workLogFolded" file="components/preview/work-log.tsx" />

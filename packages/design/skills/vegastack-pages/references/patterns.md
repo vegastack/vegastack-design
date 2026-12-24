@@ -151,8 +151,8 @@ it" text (decision 18).
 Show **the thing proposed** itself (the task with its title, owner, due date and source; the field
 values; the rows), never a header and a count. Then the words the glossary gives it: a suggestion
 gets **Start** · **Dismiss** (decision 59); an agent's review card **Create {n} tasks** ·
-**Discard**; a request for your go-ahead **Approve**; a permission ask **Allow ▾** · **Deny ▾** as
-small pills. Nothing is created until the person acts.
+**Discard**; a request for your go-ahead **Approve**; a permission ask **Allow** ·
+**Don't allow**. Nothing is created until the person acts.
 
 ## Empty states
 

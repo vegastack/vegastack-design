@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-5i+IDJn419RPVJOlOM6sueWMZq5u7+eYLxJ1HtVuRdM=
+// @vegastack work-log@0.196.0 sha256-WXDm2UZy0en0nH3nt06pfUXF69M22JB/jgJ7o/DDIsg=
 
 "use client";
 
@@ -12,7 +12,6 @@ import {
   Circle,
   Mail,
   PencilLine,
-  RotateCcw,
   Search,
   Send,
   Zap,
@@ -20,7 +19,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
   InlineChip,
   markdownAsShown,
@@ -36,13 +34,14 @@ import {
  *
  * Header: a dotted ring in the accent while it works (an amber ring when it needs you), the live
  * step in present tense with the `text-working` sweep, swapped with `motion-swap` as the work moves
- * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron that folds the steps. When the
- * turn settles the ring goes and the header becomes the server's past-tense summary.
+ * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron. When the turn settles the ring
+ * goes and the header becomes the server's past-tense summary. The steps are closed until the person
+ * presses the line, live or settled: nothing opens by itself.
  *
  * Steps: a kind icon joined to the next by a thin connector, the verb (foreground while live,
  * muted and past tense once done), the record it touched as a plain `InlineChip`, and the result as
  * plain muted text. Colour means state only: the accent ring, amber for needs you, red for a step
- * that didn't finish (its detail unfolds to the plain error with Try again). No `font-pixel`, no
+ * that didn't finish (why, and its Try again, stand under it). No `font-pixel`, no
  * working word (decision 65: the working line is the live step itself).
  *
  * The data stays the AI SDK's `UIMessage` parts, typed structurally so the registry needs no `ai`
@@ -69,7 +68,7 @@ export interface ChatWords {
   durationMs?: number;
   /** The step's words while it runs, for the live line: "Searching the web". */
   doing?: string;
-  /** The call that started this one (a Subagent's own steps). */
+  /** The call that started this one (a helper's own steps). */
   parentCallId?: string;
   /** Why a step was refused, in words. */
   refusal?: { code: string; words: string };
@@ -430,7 +429,7 @@ export interface WorkStep {
   record?: React.ReactNode;
   /** A plain, muted result once done: "14 lines", "21% · floor 18%". */
   result?: React.ReactNode;
-  /** What unfolds under the step: its output, or the error with Try again (`StepError`). */
+  /** What unfolds under the step: its output. On a failed step, why (`StepError`), always in view. */
   detail?: React.ReactNode;
 }
 
@@ -470,7 +469,7 @@ export interface StepRowProps {
  * One step: its kind icon joined to the next by a thin connector, the verb (live in the foreground,
  * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
  * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
- * dot in place of its icon.
+ * dot in place of its icon, and its `detail` (why, and Try again) under it with nothing to press.
  *
  * @example
  * <StepRow step={{ id: "a3", kind: "check", text: { live: "Checking the margin", past: "Checked the margin" },
@@ -588,7 +587,7 @@ function StepRow({
               {step.result}
             </span>
           ) : null}
-          {step.detail != null && onOpenChange ? (
+          {step.detail != null && !failed && onOpenChange ? (
             <Button
               variant="ghost"
               size="icon-xs"
@@ -596,7 +595,7 @@ function StepRow({
               aria-label={open ? "Hide details" : "Show details"}
               onClick={() => onOpenChange(!open)}
               data-slot="step-row-toggle"
-              className="-my-1 size-5 self-center text-muted-foreground opacity-70 hover:bg-transparent aria-expanded:bg-transparent"
+              className="-my-1 size-5 self-center text-muted-foreground opacity-70 hover:bg-transparent hover:bg-none aria-expanded:bg-transparent"
             >
               {open ? (
                 <ChevronUp aria-hidden="true" />
@@ -606,10 +605,10 @@ function StepRow({
             </Button>
           ) : null}
         </div>
-        {step.detail != null && open ? (
+        {step.detail != null && (open || failed) ? (
           <div
             data-slot="step-row-detail"
-            className="mt-1.5 min-w-0 motion-swap"
+            className={cn("min-w-0", !failed && "mt-1.5 motion-swap")}
           >
             {step.detail}
           </div>
@@ -627,13 +626,12 @@ export interface StepErrorProps {
   onRetry?: () => void;
   /** The retry's words. @default "Try again" */
   retryLabel?: string;
-  /** Extra classes on the box. @default undefined */
+  /** Extra classes on the root. @default undefined */
   className?: string;
 }
 
 /**
- * A failed step's detail: the plain error in a hairline box, then a small Try again when the host
- * offers one.
+ * Why a step didn't finish: one muted sentence, then Try again when the host offers one.
  *
  * @example
  * <StepError onRetry={retry}>Q-212 is open in Priya's edit, so it's locked.</StepError>
@@ -645,23 +643,15 @@ function StepError({
   className,
 }: StepErrorProps) {
   return (
-    <div
-      data-slot="step-error"
-      className={cn(
-        "rounded-item border border-thread-hairline px-3 py-2 text-small",
-        className,
-      )}
-    >
+    <div data-slot="step-error" className={cn("text-sm", className)}>
       <div className="text-muted-foreground">{children}</div>
       {onRetry ? (
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
-          shape="pill"
           onClick={onRetry}
-          className="mt-2 px-3 text-small font-medium"
+          className="mt-2.5"
         >
-          <RotateCcw aria-hidden="true" />
           {retryLabel}
         </Button>
       ) : null}
@@ -683,7 +673,7 @@ export interface TaskListDataItem {
   status: TaskListItemState;
   /** Why a task was skipped or failed, in words. */
   reason?: string;
-  /** How many of its Subagents are running. */
+  /** How many of its helpers are running. */
   running?: number;
   /** A finished group: the tasks it stands for. */
   members?: {
@@ -862,16 +852,13 @@ function stepsOf(
     );
 }
 
-/** A thought, in Normal and Verbose: muted, two lines until Verbose. Mentions as this reader may see them. */
-function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
+/** What the agent thought, in muted words. Mentions as this reader may see them. */
+function WorkNote({ text: markdown }: { text: string }) {
   const text = useShownText()(markdown);
   return (
     <p
       data-slot="work-note"
-      className={cn(
-        "min-w-0 ps-6.5 pb-2.5 text-sm whitespace-pre-line text-muted-foreground",
-        clamp && "line-clamp-2",
-      )}
+      className="min-w-0 ps-6.5 pb-2.5 text-sm whitespace-pre-line text-muted-foreground"
     >
       {text}
     </p>
@@ -880,14 +867,9 @@ function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
 
 /* ----------------------------------------------------------------------------------- the log */
 
-/** A turn is "stuck" after this long with no new event. */
-const STUCK_AFTER_MS = 45_000;
-/** "Keep waiting" quiets the stuck line for this long. */
-const KEEP_WAITING_MS = 5 * 60_000;
-
 /** Props accepted by `WorkLog`. */
 export interface WorkLogProps {
-  /** The turn's parts: its tool calls (Subagents have their own block), thoughts and task list. */
+  /** The turn's parts: its tool calls (helpers go in `children`), thoughts and task list. */
   parts: readonly ChatPart[];
   /** The turn is running: the ring, the live label and the ticking timer. @default a step is running */
   live?: boolean;
@@ -903,11 +885,11 @@ export interface WorkLogProps {
   workedMs?: number;
   /** When `workedMs` was counted (epoch ms or ISO). @default undefined */
   countedAt?: number | string;
-  /** Whether the steps show (controlled). @default open while live, folded once settled */
+  /** Whether the steps show (controlled). @default closed until the line is pressed */
   open?: boolean;
   /** Called when the header folds or unfolds the steps. @default undefined */
   onOpenChange?: (open: boolean) => void;
-  /** The reader setting: Normal adds thoughts; Verbose opens every step and shows its call's input. @default "summary" */
+  /** The reader setting: once the log is open, Verbose also unfolds every step and shows its call's input. @default "summary" */
   detail?: ChatDetail;
   /** Replaces a step's kind icon (a connected app's logo); `null` keeps the kind icon. @default undefined */
   toolIcon?: (part: ChatToolPart) => React.ReactNode;
@@ -915,24 +897,18 @@ export interface WorkLogProps {
   renderResult?: (part: ChatToolPart) => React.ReactNode;
   /** Tries a failed step again: its Try again (offered only with this). @default undefined */
   onRetryStep?: (part: ChatToolPart) => void;
-  /** Who is working, for the screen reader's status and the stuck line. @default undefined */
+  /** Who is working, for the screen reader's status. @default undefined */
   agentName?: string;
-  /** When the turn's last event arrived (ISO); 45 s later a line says what it waits on. @default undefined */
-  lastEventAt?: string;
-  /** What the turn waits on, for the stuck line: "4 Subagents", "you". @default undefined */
-  waitingOn?: string;
-  /** The stuck line's Stop (the composer's Stop). @default undefined */
-  onStop?: () => void;
-  /** The stuck line's Keep waiting; it also quiets the line for five minutes. @default undefined */
-  onKeepWaiting?: () => void;
+  /** Goes under the steps, inside the fold: the finished turn's helpers (`HelpersBlock`). @default undefined */
+  children?: React.ReactNode;
   /** Extra classes on the root. @default undefined */
   className?: string;
 }
 
 /**
  * One turn's work: a header (the live ring, the live step's words swapping as it moves on, a timer
- * from 5 s and a fold chevron; once settled, the past-tense summary) over its steps (`StepRow`).
- * The steps come from the parts; a step that didn't finish unfolds to its error.
+ * from 5 s and a chevron; once settled, the past-tense summary) over its steps (`StepRow`), closed
+ * until the line is pressed. The steps come from the parts; one that didn't finish says why.
  *
  * @example
  * <WorkLog parts={message.parts} live={running} startedAt={turn.startedAt}
@@ -954,24 +930,18 @@ function WorkLog({
   renderResult,
   onRetryStep,
   agentName,
-  lastEventAt,
-  waitingOn,
-  onStop,
-  onKeepWaiting,
+  children,
   className,
 }: WorkLogProps) {
   const verbose = detail === "verbose";
   const resolver = useInlineChipResolver();
   const derived = stepsOf(parts, verbose, resolver, renderResult, onRetryStep);
   const steps = derived.map((d) => d.step);
-  const notes =
-    detail === "summary"
-      ? []
-      : parts.filter(
-          (part): part is ChatReasoningPart =>
-            part.type === "reasoning" &&
-            Boolean((part as ChatReasoningPart).text?.trim()),
-        );
+  const notes = parts.filter(
+    (part): part is ChatReasoningPart =>
+      part.type === "reasoning" &&
+      Boolean((part as ChatReasoningPart).text?.trim()),
+  );
   const asking = parts.some(
     (part) => isToolPart(part) && part.state === "approval-requested",
   );
@@ -981,14 +951,9 @@ function WorkLog({
     .reverse()
     .find((d) => d.step.status === "working");
 
-  // Open while it works and folded once it settles, unless the person (or the host) says otherwise.
-  const [manual, setManual] = React.useState<boolean | null>(null);
-  const [seenLive, setSeenLive] = React.useState(live);
-  if (seenLive !== live) {
-    setSeenLive(live);
-    setManual(null);
-  }
-  const open = openProp ?? manual ?? (live || verbose);
+  // Closed until the person (or the host) opens it: nothing opens by itself.
+  const [manual, setManual] = React.useState(false);
+  const open = openProp ?? manual;
   const setOpen = (next: boolean) => {
     setManual(next);
     onOpenChange?.(next);
@@ -1011,14 +976,7 @@ function WorkLog({
         .join(" ");
   } else words = "Starting";
 
-  // The stuck line: after 45 s with no event, what the turn waits on, with Stop and Keep waiting.
-  const [quietUntil, setQuietUntil] = React.useState(0);
-  const now = useNow(live && (lastEventAt != null || quietUntil > 0));
-  const quiet = sinceMs(lastEventAt, now);
-  const stuck =
-    live && lastEventAt != null && quiet >= STUCK_AFTER_MS && now >= quietUntil;
-
-  const foldable = steps.length > 0 || notes.length > 0;
+  const foldable = steps.length > 0 || notes.length > 0 || Boolean(children);
   const time = live ? (
     <WorkTimer
       startedAt={startedAt}
@@ -1087,7 +1045,7 @@ function WorkLog({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
           data-slot="work-log-header"
-          className="h-7 max-w-full justify-start gap-0 border-0 px-0 text-sm font-normal hover:bg-transparent aria-expanded:bg-transparent"
+          className="h-7 max-w-full justify-start gap-0 border-0 px-0 text-sm font-normal hover:bg-transparent hover:bg-none aria-expanded:bg-transparent"
         >
           {header}
         </Button>
@@ -1106,48 +1064,12 @@ function WorkLog({
           {words}
         </span>
       ) : null}
-      {stuck ? (
-        <div
-          data-slot="work-log-stuck"
-          className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground motion-swap"
-        >
-          <span className="min-w-0">
-            {waitingOn
-              ? agentName
-                ? `${agentName} is waiting on ${waitingOn}`
-                : `Waiting on ${waitingOn}`
-              : "No news for a while"}
-            {` · last step ${formatElapsed(quiet) ?? "just now"}${formatElapsed(quiet) ? " ago" : ""}`}
-          </span>
-          <span className="flex items-center gap-1">
-            {onStop ? (
-              <Button variant="outline" size="xs" onClick={onStop}>
-                Stop
-              </Button>
-            ) : null}
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => {
-                setQuietUntil(Date.now() + KEEP_WAITING_MS);
-                onKeepWaiting?.();
-              }}
-            >
-              Keep waiting
-            </Button>
-          </span>
-        </div>
-      ) : null}
       {foldable ? (
         <Collapsible open={open}>
           <CollapsibleContent data-slot="work-log-steps" className="min-w-0">
             <div className="pt-2">
               {notes.map((note, index) => (
-                <WorkNote
-                  key={`note-${index}`}
-                  text={note.text.trim()}
-                  clamp={!verbose}
-                />
+                <WorkNote key={`note-${index}`} text={note.text.trim()} />
               ))}
               {derived.map(({ step, part }, index) => (
                 <StepRow
@@ -1155,14 +1077,13 @@ function WorkLog({
                   step={step}
                   last={index === derived.length - 1}
                   icon={part ? (toolIcon?.(part) ?? undefined) : undefined}
-                  open={
-                    stepOpen[step.id] ?? (verbose || step.status === "failed")
-                  }
+                  open={stepOpen[step.id] ?? verbose}
                   onOpenChange={(next) =>
                     setStepOpen((s) => ({ ...s, [step.id]: next }))
                   }
                 />
               ))}
+              {children}
             </div>
           </CollapsibleContent>
         </Collapsible>
@@ -1290,45 +1211,46 @@ export interface ChatNoticeRowProps {
   words: React.ReactNode;
   /** What was and wasn't changed: "Nothing else was changed." @default undefined */
   changed?: React.ReactNode;
-  /** The one thing to do next: "Try this step again". @default undefined */
+  /** The one thing to do next: "Try again". @default undefined */
   action?: { label: string; onClick: () => void };
   /** Extra classes on the row. @default undefined */
   className?: string;
 }
 
 /**
- * A turn that couldn't finish, as a quiet row: a neutral glyph (shape, not colour), muted words,
- * what was and wasn't changed, and one action. Never a red fill.
+ * A turn that couldn't finish: a red dot, one sentence, what was and wasn't changed in muted words,
+ * and at most one button under them. Never a red fill.
  *
  * @example
  * <ErrorRow words="Couldn't finish: Google refused the slide update." changed="Nothing else was changed."
- *   action={{ label: "Try this step again", onClick: retry }} />
+ *   action={{ label: "Try again", onClick: retry }} />
  */
 function ErrorRow({ words, changed, action, className }: ChatNoticeRowProps) {
   return (
     <div
       data-slot="error-row"
-      className={cn("flex min-w-0 items-start gap-2 py-1 text-sm", className)}
+      className={cn("flex min-w-0 items-start gap-2.5 text-sm", className)}
     >
-      <StatusGlyph
-        status="failed"
-        label={null}
-        className="mt-0.5 text-muted-foreground"
-      />
-      <p className="min-w-0 flex-1 text-muted-foreground">
-        {words}
-        {changed ? <span> {changed}</span> : null}
-      </p>
-      {action ? (
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={action.onClick}
-          className="shrink-0"
-        >
-          {action.label}
-        </Button>
-      ) : null}
+      <span className="grid h-lh w-4 shrink-0 place-items-center">
+        <Circle
+          aria-hidden="true"
+          className="size-2 fill-current stroke-none text-destructive"
+        />
+      </span>
+      <div className="min-w-0">
+        <p>{words}</p>
+        {changed ? <p className="text-muted-foreground">{changed}</p> : null}
+        {action ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={action.onClick}
+            className="mt-2.5"
+          >
+            {action.label}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

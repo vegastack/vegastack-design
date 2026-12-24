@@ -344,10 +344,10 @@ starts with `icon-` is a component and never an icon.
 - **`context-usage`** — How full a chat's context window is: a still 10px ring and its share, opening its ContextUsage on hover, focus or click.
 - **`contributor-row`** — One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.
 - **`day-line`** — The one line a thread draws per day, and New since you left, which replaces the day line it lands on (New · Today); both carry data-turn for the thread rhythm.
-- **`draft-block`** — An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.
+- **`draft-block`** — An agent's draft to send — an email, several emails, a Slack message or an invitation, whole, every field edited where it stands as the host allows, placeholders Send waits on, and its answers in the open — or a text, WhatsApp or Teams message to send from your own app.
 - **`effect-pill`** — A small pill naming one plan step's effect (read, draft, change, send, remove, spend) with an icon, hued by reach; icon-only for narrow columns.
 - **`file-preview`** — A file in a chat answer previewed on the chat card — Markdown formatted, a CSV's first rows, a PDF's first page, an image — with Download, Open and a reasoned error with Retry.
-- **`helpers`** — A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.
+- **`helpers`** — A turn's helpers, one row each, opening in place to its steps; BackgroundWork.
 - **`made-card`** — A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.
 - **`media-group`** — The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.
 - **`message-parts`** — What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions, a version switch and a fold.
@@ -357,7 +357,7 @@ starts with `icon-` is a component and never an icon.
 - **`question-card`** — An agent asks one question at a time: dots and "2 of 3", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.
 - **`question-option-row`** — One answer to a question as a full-width row: 48px, a hairline round it, an unread-blue tint and accent hairline on hover and when picked, and its number key on the web.
 - **`record-changes`** — The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.
-- **`request-card`** — Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.
+- **`request-card`** — Something only a person decides: the change as its title, the old value and the new, plain answers side by side, Waiting for someone else, and one settled line.
 - **`resource-pill`** — The person's own thing in an answer — its type icon and real title as an inline chip — never a numbered source.
 - **`review-block`** — Changes an agent proposes, before → after per field, with Apply, Edit and Discard, a pickable list and per-row results.
 - **`run-timeline`** — An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.
@@ -378,7 +378,7 @@ starts with `icon-` is a component and never an icon.
 - **`tool-call-chip`** — An agent-activity chip — tool action label + muted result meta, optionally rendered as a button.
 - **`typing-placeholder`** — A prompt's hint that types the person's own example asks one after another (each types in, holds, then clears), starting on the first whole; under reduced motion the first example stays, still. useTypingPlaceholder gives the same text for a field's own placeholder (ComposerInput, InputGroupInput typePlaceholder).
 - **`work-chip`** — A compact pill for background work and counts on the chat card surface, with an attention tone that never fills.
-- **`work-log`** — A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.
+- **`work-log`** — A turn's work as one line that opens to its steps: WorkLog, StepRow, StepError, StreamText, WorkTimer and ErrorRow.
 
 ## Communication
 

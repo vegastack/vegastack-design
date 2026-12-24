@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-7P2RmJEsHsLch1gSKRJG7mVuyBGBc+LYscToIW/h3FE=
+// @vegastack message-parts@0.196.0 sha256-lnA/mQugPvloo4aWcP7hFevelIZrQMii09W/DBJ6bqY=
 
 "use client";
 
@@ -69,7 +69,7 @@ import {
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
-import { HelpersBlock } from "@/components/ui/helpers";
+import { HelpersBlock, type HelpersBlockProps } from "@/components/ui/helpers";
 import {
   ErrorRow,
   WorkLog,
@@ -77,7 +77,6 @@ import {
   isToolPart,
   isToolRunning,
   isWorkPart,
-  toolNameOf,
   wordsOf,
   type ChatDetail,
   type ChatPart,
@@ -1492,7 +1491,7 @@ export interface MessageActivityStepProps extends Omit<
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
   /**
    * What opens under the step: `MessageActivityResults`, or a `MessageActivityGroup` of nested
-   * steps (Subagents, a fold). With it, the step is a disclosure.
+   * steps (helpers, a fold). With it, the step is a disclosure.
    * @default undefined
    */
   children?: React.ReactNode;
@@ -1508,7 +1507,7 @@ export interface MessageActivityStepProps extends Omit<
  * `MessageActivityStep` — one thing the agent did, on `MessageActivity`'s timeline: its marker,
  * the verb, what it acted on in ink, the result muted and its time at the end. A failed step says
  * why under it, with the next step. A step with children is a button that opens them in place — a
- * search's results, or a `MessageActivityGroup` of nested steps for Subagents — indented on a rule
+ * search's results, or a `MessageActivityGroup` of nested steps for helpers — indented on a rule
  * of their own.
  *
  * @example
@@ -1668,20 +1667,20 @@ export function MessageActivityStep({
 
 /** Props accepted by `MessageActivityGroup`. */
 export interface MessageActivityGroupProps extends React.ComponentProps<"ol"> {
-  /** Names the nested list for a screen reader: "Subagents", "Records read". */
+  /** Names the nested list for a screen reader: "Helpers", "Records read". */
   label: string;
-  /** A muted count line over the list: "Subagents: 4 of 4 done". @default undefined */
+  /** A muted count line over the list: "Helpers: 4 of 4 done". @default undefined */
   summary?: React.ReactNode;
 }
 
 /**
- * `MessageActivityGroup` — a nested timeline inside a `MessageActivityStep`: the Subagents a step
+ * `MessageActivityGroup` — a nested timeline inside a `MessageActivityStep`: the helpers a step
  * started, each its own step that opens on its own steps, or the steps a fold stands for. It
  * draws the same rule and markers one level in.
  *
  * @example
- * <MessageActivityStep icon={<Users />} verb="Ran Subagents" summary="4 of 4 done">
- *   <MessageActivityGroup label="Subagents" summary="Subagents: 4 of 4 done">
+ * <MessageActivityStep icon={<Users />} verb="Ran 4 helpers" summary="4 of 4 done">
+ *   <MessageActivityGroup label="Helpers" summary="Helpers: 4 of 4 done">
  *     <MessageActivityStep verb="Triaged" target="Billing tickets" summary="12 tickets" />
  *   </MessageActivityGroup>
  * </MessageActivityStep>
@@ -1852,20 +1851,13 @@ export function MessageActivityResults({
  *
  * Layout, top to bottom: the work log (`WorkLog`: the live ring and step while the turn runs, the
  * past-tense summary once the answer starts, the steps under it; a task list's tasks are its
- * steps); then, in the order they arrived, the
- * Subagents block, the answer's text (never folded), files, and the cards the app draws for data
- * parts (`renderData`); last, an error row if the turn couldn't finish.
+ * steps), with a row for each helper under the live line while one still runs and inside the closed
+ * log after; then, in the order they arrived, the answer's text (never folded), files, and the cards
+ * the app draws for data parts (`renderData`); last, an error row if the turn couldn't finish.
  *
- * The reader setting decides how much work shows: Summary keeps the log closed; Normal opens it while
- * the turn runs and folds it when the answer starts; Verbose also opens the notes and each call's
- * input. A person's own toggle wins until the setting changes.
+ * The log is closed until the person presses its line. Verbose also opens each call's input in it.
  * ----------------------------------------------------------------------------------------------*/
 
-/**
- * The tool an agent asks another agent with — the app's `vegastack__ask_agent`. A running call
- * names the agent a turn waits on.
- */
-export const ASK_AGENT_TOOL = "vegastack__ask_agent";
 /** The turn's facts, under `metadata.turn` (the chat contract's `ChatMetadata`). */
 export interface ChatTurn {
   state?: "running" | "paused" | "done" | "stopped" | "failed";
@@ -1886,8 +1878,6 @@ export interface ChatTurn {
   };
   /** What a running turn waits on; `null` once it isn't waiting (a streamed update can't drop a key). */
   waitingOn?: "subagents" | "agents" | "person" | "limit" | "model" | null;
-  /** When the last event arrived (ISO); the stuck line shows 45s later. */
-  lastEventAt?: string;
 }
 
 /** A `UIMessage`, structurally: any app message whose parts are AI SDK parts fits. */
@@ -1933,20 +1923,12 @@ export interface MessagePartsProps {
   renderData?: Partial<Record<`data-${string}`, ChatDataRenderer>>;
   /** Draws any other part this component doesn't (sources, custom parts); return `undefined` to skip. @default undefined */
   renderPart?: (part: ChatPart, index: number) => React.ReactNode;
-  /** Opens a Subagent's steps beside the chat. @default undefined */
-  onOpenSubagent?: (callId: string) => void;
-  /** Opens the request a waiting Subagent asked. @default undefined */
-  onOpenSubagentRequest?: (callId: string) => void;
-  /** Re-runs a Subagent that stopped. @default undefined */
-  onRetrySubagent?: (callId: string) => void;
+  /** A helper's own steps (`StepRow`s), drawn under its row once it is opened. @default undefined */
+  renderHelperSteps?: HelpersBlockProps["renderSteps"];
   /** Opens a file the agent made. @default undefined */
   onOpenFile?: (url: string, mediaType: string, filename?: string) => void;
   /** Retries the step the turn couldn't finish (only offered when the error is retryable). @default undefined */
   onRetry?: () => void;
-  /** The stuck line's Stop. @default undefined */
-  onStop?: () => void;
-  /** The stuck line's Keep waiting. @default undefined */
-  onKeepWaiting?: () => void;
   /**
    * The logo of the connected app each work-log step used (`ConnectionIcon`), before its verb;
    * `null` for VegaStack's own tools. Passed to `WorkLog`.
@@ -2003,13 +1985,15 @@ function liveLineOf(parts: readonly ChatPart[]): {
         };
     }
   }
-  const subagents = parts.filter(isSubagentPart);
+  const waitedOn = parts
+    .filter(isSubagentPart)
+    .filter((part) => isToolRunning(part)).length;
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i]!;
     if (!isToolPart(part) || !isToolRunning(part)) continue;
     if (isSubagentPart(part))
       return {
-        words: `Running ${plural(subagents.length, "Subagent")}`,
+        words: `Waiting for ${plural(waitedOn, "helper")}`,
         started: true,
       };
     const words = wordsOf(part);
@@ -2021,37 +2005,6 @@ function liveLineOf(parts: readonly ChatPart[]): {
       };
   }
   return { words: "Thinking", started: false };
-}
-
-function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
-  switch (turn.waitingOn) {
-    case "subagents": {
-      const running = parts
-        .filter(isSubagentPart)
-        .filter((p) => isToolRunning(p)).length;
-      return running ? plural(running, "helper") : "helpers";
-    }
-    case "agents": {
-      const asked = parts
-        .filter(isToolPart)
-        .filter((p) => toolNameOf(p) === ASK_AGENT_TOOL && isToolRunning(p))
-        .map((p) => wordsOf(p).subject)
-        .filter((name): name is string => !!name);
-      return asked.length === 1
-        ? asked[0]
-        : asked.length > 1
-          ? plural(asked.length, "agent")
-          : "another agent";
-    }
-    case "person":
-      return "you";
-    case "limit":
-      return "a usage limit";
-    case "model":
-      return "the model";
-    default:
-      return undefined;
-  }
 }
 
 /** How long the model must have been thinking again before the live line comes back. */
@@ -2073,13 +2026,13 @@ function useHeldFor(on: boolean, ms: number): boolean {
 
 /**
  * One agent turn from its AI SDK parts: the task list, one live line (or its settled sentence) over
- * the work log, the Subagents block, the answer (never folded), files and the app's cards. At most
+ * the work log, its helpers, the answer (never folded), files and the app's cards. At most
  * one spinner, whatever the parts.
  *
  * @example
  * <MessageParts message={message} detail={detail} live={running}
  *   renderData={{ "data-plan": (part) => <ChatPlanCard data={part.data as PlanData} … /> }}
- *   onOpenSubagent={openBeside} />
+ *   renderHelperSteps={(callId) => <HelperSteps callId={callId} />} />
  */
 function MessageParts({
   message,
@@ -2088,13 +2041,9 @@ function MessageParts({
   live = false,
   renderData,
   renderPart,
-  onOpenSubagent,
-  onOpenSubagentRequest,
-  onRetrySubagent,
+  renderHelperSteps,
   onOpenFile,
   onRetry,
-  onStop,
-  onKeepWaiting,
   toolIcon,
   renderResult,
   markdownProps,
@@ -2113,16 +2062,6 @@ function MessageParts({
     (part, index) =>
       part.type === "text" && index > lastWork && textOf(part).trim(),
   );
-
-  // The reader setting opens the log; a person's own toggle wins until the setting changes.
-  const auto = detail !== "summary" && live && !answerStarted;
-  const [manual, setManual] = React.useState<boolean | null>(null);
-  const [seenDetail, setSeenDetail] = React.useState(detail);
-  if (seenDetail !== detail) {
-    setSeenDetail(detail);
-    setManual(null);
-  }
-  const open = manual ?? auto;
 
   // With interleaved thinking the model can think again after some of its reply: the turn is live,
   // its last text is done and nothing runs. Not while it waits on a person or a limit, and not once
@@ -2165,41 +2104,30 @@ function MessageParts({
   // The settled line fades in only when it replaces a live line, never on a history load.
   const [wasLive, setWasLive] = React.useState(showLive);
   if (showLive && !wasLive) setWasLive(true);
-  // A settled turn whose only work was Subagents says so once: the Subagents block's own line
-  // carries the turn's summary, and no second line repeats it.
-  const subagentsOnly = !live && workParts.length === 0 && subagents.length > 0;
   const showWork =
     showLive ||
     logParts.length > 0 ||
-    (wasLive &&
-      !subagentsOnly &&
-      (subagents.length > 0 || turn.summary != null));
+    subagents.length > 0 ||
+    (wasLive && turn.summary != null);
+  // A row for each helper: in view while one still runs, inside the closed log after.
+  const helpers = subagents.length ? (
+    <HelpersBlock parts={subagents} renderSteps={renderHelperSteps} />
+  ) : null;
+  const helpersRun =
+    live &&
+    subagents.some(
+      (part) => isToolRunning(part) || part.state === "approval-requested",
+    );
   const summary =
     turn.summary ??
     (workParts.length
       ? plural(workParts.length, "step")
-      : `Ran ${plural(subagents.length, "Subagent")}`);
+      : `Ran ${plural(subagents.length, "helper")}`);
 
   const body: React.ReactNode[] = [];
-  let subagentsPlaced = false;
   parts.forEach((part, index) => {
     const key = `${part.type}-${index}`;
-    if (isSubagentPart(part)) {
-      if (subagentsPlaced) return;
-      subagentsPlaced = true;
-      body.push(
-        <HelpersBlock
-          key="subagents"
-          parts={subagents}
-          live={live}
-          summary={subagentsOnly ? (turn.summary ?? undefined) : undefined}
-          onOpen={(callId) => onOpenSubagent?.(callId)}
-          onOpenRequest={onOpenSubagentRequest}
-          onRetry={onRetrySubagent}
-        />,
-      );
-      return;
-    }
+    if (isSubagentPart(part)) return;
     if (isWorkPart(part) || part === taskList) return;
     if (part.type === "text") {
       const text = textOf(part);
@@ -2284,18 +2212,17 @@ function MessageParts({
           startedAt={Number.isFinite(startedAt) ? startedAt : undefined}
           workedMs={turn.workedMs}
           countedAt={showLive ? turn.countedAt : undefined}
-          open={open}
-          onOpenChange={setManual}
           detail={detail}
           toolIcon={toolIcon}
           renderResult={renderResult}
           agentName={agentName}
-          lastEventAt={turn.lastEventAt}
-          waitingOn={waitingWords(turn, parts)}
-          onStop={onStop}
-          onKeepWaiting={onKeepWaiting}
-        />
+          // 8 to the answer, 12 between the answer's own parts.
+          className="-mb-1"
+        >
+          {helpersRun ? null : helpers}
+        </WorkLog>
       ) : null}
+      {helpersRun ? helpers : null}
       {body}
       {turn.error && !live ? (
         <ErrorRow
@@ -2303,7 +2230,7 @@ function MessageParts({
           changed={turn.error.changed}
           action={
             turn.error.retryable && onRetry
-              ? { label: "Try this step again", onClick: onRetry }
+              ? { label: "Try again", onClick: onRetry }
               : undefined
           }
         />

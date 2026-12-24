@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-ogbiZ6inAtmprl2etDqE+lF4Y/uzIegwI/1+pJwwrUM=
+// @vegastack composer@0.198.1 sha256-PB1J1SROXEEtB1m2512qYdFssHhO28YNBrvFZfJXAdQ=
 
 "use client";
 
@@ -1617,7 +1617,7 @@ function AttachmentItem({
             data-slot="composer-attachment-retry"
             disabled={disabled}
             onClick={() => onRetry(id)}
-            className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent dark:hover:bg-transparent"
+            className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent hover:bg-none dark:hover:bg-transparent"
           >
             <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
               <RotateCw

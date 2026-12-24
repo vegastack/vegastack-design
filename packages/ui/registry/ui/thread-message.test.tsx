@@ -63,7 +63,6 @@ test("a read-only draft and a version diff show a restricted mention only as its
         value={{ to: "sales", text }}
         onChange={() => {}}
         onSend={() => {}}
-        onSaveDraft={() => {}}
         onDiscard={() => {}}
         state="read-only"
       />
@@ -103,6 +102,7 @@ test("every part that shows a person's or an agent's Markdown as plain text show
         />
       </ul>
       <WorkLog
+        open
         detail="verbose"
         parts={[
           { type: "reasoning", text },

@@ -88,7 +88,7 @@ the table. Every row names its web twin; the few with none say _phone-only_.
 | `AppChip`, `AppInlineChip` | `Chip`, `InlineChip` |                                                          |
 | `AppWorkLog`               | `WorkLog`            | a plain live step; the timer after 5 s                   |
 | `AppDraft`                 | `DraftBlock`         | Send stays disabled while a placeholder is left          |
-| `AppRequestCard`           | `RequestCard`        | small Allow and Deny pills, hairline, no tint            |
+| `AppRequestCard`           | `RequestCard`        | the change, then plain answers; hairline, no tint        |
 | `AppQuestionCard`          | `QuestionCard`       | Skip, Next, then Send or Send all                        |
 | `AppQuestionOptionRow`     | `QuestionOptionRow`  | full width, 52 tall                                      |
 | `AppAnswerBar`             | `AnswerBar`          | floating glass                                           |
