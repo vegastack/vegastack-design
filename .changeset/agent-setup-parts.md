@@ -7,3 +7,5 @@
 On a phone, Put back in `DraftBlock` is as tall as its row needs (32px).
 
 In a thread, the line between two steps keeps the same gap to the mark above and the one below, and touches neither. The live rings in `WorkLog`, `HelpersBlock` and `AgentActivity` turn in the text's colour; a running helper has the same ring instead of a blue dot, which means unread.
+
+`WorkLog` says Thinking, not Starting, once a thought arrives and no step has.

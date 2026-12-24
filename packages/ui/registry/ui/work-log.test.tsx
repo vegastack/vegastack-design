@@ -85,3 +85,12 @@ test("WorkLog: a failed step says why under it; Try again only when the host off
   await userEvent.click(offered.getByRole("button", { name: "Try again" }));
   expect(onRetryStep).toHaveBeenCalledWith(failed);
 });
+
+test("a live turn says Thinking once a thought arrives, Starting before", async () => {
+  const screen = await render(<WorkLog live parts={[]} />);
+  await expect.element(screen.getByText("Starting").first()).toBeVisible();
+  await screen.rerender(
+    <WorkLog live parts={[{ type: "reasoning", text: "19% is under." }]} />,
+  );
+  await expect.element(screen.getByText("Thinking").first()).toBeVisible();
+});

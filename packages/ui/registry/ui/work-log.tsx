@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-xzx2hwr0v1iPB809dxTSqJsPBYC3hGc/rUGAVvKrlyU=
+// @vegastack work-log@0.196.0 sha256-3Hzv1DGOqnmCf5S8BbFJ9CU4FEdQ6OrXEZwMt2Agg8I=
 
 "use client";
 
@@ -1020,6 +1020,7 @@ function WorkLog({
     onOpenChange?.(next);
   };
 
+  const thought = notesOf(parts).length > 0;
   let words: React.ReactNode;
   if (!live) words = summary ?? plural(steps.length, "step");
   else if (label != null) words = label;
@@ -1034,10 +1035,9 @@ function WorkLog({
       ]
         .filter(Boolean)
         .join(" ");
-  } else words = "Starting";
+  } else words = thought ? "Thinking" : "Starting";
 
-  const foldable =
-    steps.length > 0 || notesOf(parts).length > 0 || Boolean(children);
+  const foldable = steps.length > 0 || thought || Boolean(children);
   const time = live ? (
     <WorkTimer
       startedAt={startedAt}

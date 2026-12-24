@@ -22332,7 +22332,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-xzx2hwr0v1iPB809dxTSqJsPBYC3hGc/rUGAVvKrlyU="
+        "integrity": "sha256-3Hzv1DGOqnmCf5S8BbFJ9CU4FEdQ6OrXEZwMt2Agg8I="
       }
     },
     {
