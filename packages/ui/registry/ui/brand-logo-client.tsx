@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.196.0 sha256-/f+YggNmJ6ABXWAPF4KQaif6E03SGtlZsqzTpl97BnE=
+// @vegastack brand-logo@0.196.0 sha256-vRqoXQ+HHvG/C3zjAc1vydOxbQkDbG7EjraGyPF1Txo=
 
 "use client";
 
@@ -21,6 +21,38 @@ export const LOGO_PLATE_UNKNOWN = cn(
   LOGO_PLATE,
   "dark:from-[color-mix(in_oklch,var(--foreground)_96%,var(--background))] dark:to-[color-mix(in_oklch,var(--foreground)_90%,var(--background))]",
 );
+
+/**
+ * Whether a logo's file is there, or both files of its light and dark pair: a pair shows only once
+ * both arrived, and one that fails fails the logo. Spread `file(src)` on each `<img>`.
+ */
+export function useLogoFiles(src: string | null, darkSrc?: string) {
+  const key = `${src ?? ""} ${darkSrc ?? ""}`;
+  const [state, setState] = React.useState<LogoFiles>({ key, there: [] });
+  const now = state.key === key ? state : { key, there: [] };
+  const settle = (file: string, ok: boolean) =>
+    setState((last) => {
+      const from = last.key === key ? last : { key, there: [] };
+      if (from.failed || from.there.includes(file)) return from;
+      return ok
+        ? { key, there: [...from.there, file] }
+        : { ...from, failed: true };
+    });
+  return {
+    failed: !!now.failed,
+    loaded: !now.failed && now.there.length === (darkSrc ? 2 : 1),
+    file: (file: string) => ({
+      src: file,
+      // An image that loaded or failed before hydration fires no event for React.
+      ref: (node: HTMLImageElement | null) => {
+        if (node?.complete) settle(file, node.naturalWidth > 0);
+      },
+      onLoad: () => settle(file, true),
+      onError: () => settle(file, false),
+    }),
+  };
+}
+type LogoFiles = { key: string; there: readonly string[]; failed?: boolean };
 
 /** Props accepted by `BrandFavicon`. */
 export interface BrandFaviconProps extends Omit<
@@ -66,12 +98,8 @@ export function BrandFavicon({
   className,
   ...props
 }: BrandFaviconProps): React.ReactElement {
-  const [state, setState] = React.useState<{
-    src: string;
-    status: "loaded" | "failed";
-  } | null>(null);
-  const status = state?.src === src ? state.status : null;
-  if (status === "failed") return <>{fallback}</>;
+  const { loaded, failed, file } = useLogoFiles(src, darkSrc);
+  if (failed) return <>{fallback}</>;
   return (
     <span
       data-mark="site-icon"
@@ -79,17 +107,15 @@ export function BrandFavicon({
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
         plate && "overflow-hidden rounded-tile",
-        plate &&
-          status === "loaded" &&
-          (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
+        plate && loaded && (known ? LOGO_PLATE : LOGO_PLATE_UNKNOWN),
         className,
       )}
     >
       <img
-        src={src}
+        {...file(src)}
         alt=""
         decoding="async"
-        // The hidden one of a pair still has to load: it says whether the logo is there.
+        // The hidden one of a pair still has to load: a pair shows once both are there.
         loading={darkSrc ? "eager" : "lazy"}
         referrerPolicy="no-referrer"
         className={cn(
@@ -97,20 +123,10 @@ export function BrandFavicon({
           imageClassName,
           darkSrc && "dark:hidden",
         )}
-        // An image that loaded or failed before hydration fires no event for React.
-        ref={(node) => {
-          if (node?.complete && !status)
-            setState({
-              src,
-              status: node.naturalWidth > 0 ? "loaded" : "failed",
-            });
-        }}
-        onLoad={() => setState({ src, status: "loaded" })}
-        onError={() => setState({ src, status: "failed" })}
       />
       {darkSrc ? (
         <img
-          src={darkSrc}
+          {...file(darkSrc)}
           alt=""
           decoding="async"
           referrerPolicy="no-referrer"

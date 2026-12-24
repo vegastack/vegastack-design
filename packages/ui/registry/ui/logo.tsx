@@ -1,4 +1,4 @@
-// @vegastack logo@0.196.0 sha256-Wg0sz2qwIozflFz2RJoRYwNGGWSBaWrP5vXCSHYQLlQ=
+// @vegastack logo@0.196.0 sha256-QlOykPYpN6F/YWeq/Lt7ZTM+bL5wT5SAmY5aL42Metg=
 
 "use client";
 
@@ -16,6 +16,7 @@ import {
 import {
   LOGO_PLATE,
   LOGO_PLATE_UNKNOWN,
+  useLogoFiles,
 } from "@/components/ui/brand-logo-client";
 import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 
@@ -219,12 +220,7 @@ export function Logo({
   const imageSrc =
     src || (host ? iconUrl(host, `https://${host}/`) : own?.src) || null;
 
-  const [state, setState] = React.useState<{
-    src: string | null;
-    status: "loaded" | "failed";
-  } | null>(null);
-  const loaded = state?.src === imageSrc && state.status === "loaded";
-  const failed = state?.src === imageSrc && state.status === "failed";
+  const { loaded, failed, file } = useLogoFiles(imageSrc, own?.darkSrc);
   const showMark = !!brand?.hasMark;
   const ownLogoOnly = !!provider && OWN_LOGO_ONLY.has(provider);
   // A company's own icon may be black on nothing; a service known by name never is.
@@ -284,7 +280,7 @@ export function Logo({
           {!loaded && monogram}
           {imageSrc && !failed && (
             <img
-              src={imageSrc}
+              {...file(imageSrc)}
               alt=""
               decoding="async"
               // A list of companies loads as it scrolls; a provider's logo is small and always kept.
@@ -295,25 +291,18 @@ export function Logo({
                 !loaded && "invisible",
                 own?.darkSrc && "dark:hidden",
               )}
-              // An image that loaded or failed before hydration fires no event for React.
-              ref={(node) => {
-                if (!node?.complete || state?.src === imageSrc) return;
-                setState({
-                  src: imageSrc,
-                  status: node.naturalWidth > 0 ? "loaded" : "failed",
-                });
-              }}
-              onLoad={() => setState({ src: imageSrc, status: "loaded" })}
-              onError={() => setState({ src: imageSrc, status: "failed" })}
             />
           )}
-          {own?.darkSrc && loaded && (
+          {own?.darkSrc && !failed && (
             <img
-              src={own.darkSrc}
+              {...file(own.darkSrc)}
               alt=""
               decoding="async"
               referrerPolicy="no-referrer"
-              className="relative hidden size-[68%] object-contain dark:block"
+              className={cn(
+                "relative hidden size-[68%] object-contain dark:block",
+                !loaded && "invisible",
+              )}
             />
           )}
         </>

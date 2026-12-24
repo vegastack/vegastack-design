@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.196.0 sha256-Jz0aY4tI9t1CXoVkVWJMYOcX1FmCwqiZUhHZngPZh+I=
+// @vegastack settings-row@0.196.0 sha256-1QbnhrthjU/PImgO8+GTShtvyzUs6iEvAImQEB7s5hA=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -380,7 +380,8 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
   children?: React.ReactNode;
   /**
    * A button that goes with the control ("Set up" beside a switch). It sits before the control; on
-   * a narrow row it goes under the description, and the control stays beside the label.
+   * a narrow row it goes under the description, and the control stays beside the label. For a plain
+   * row: one that opens something (`href`, `render`) or is `inline` keeps its own layout.
    * @default undefined
    */
   action?: React.ReactNode;
@@ -473,6 +474,7 @@ export function SettingsRow({
   const press = href !== undefined || render !== undefined;
   const fact = meta != null;
   const swap = fact && children != null;
+  const control = children != null || (fact && !press);
   const labelClass = cn(
     "text-sm font-medium text-foreground",
     inline && "font-normal text-muted-foreground",
@@ -569,7 +571,13 @@ export function SettingsRow({
             : inline
               ? "flex-col gap-1 @xs/settings-row:flex-row @xs/settings-row:items-center @xs/settings-row:gap-4"
               : action != null
-                ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 @sm/settings-row:grid-cols-[minmax(0,1fr)_auto_auto]"
+                ? [
+                    "grid items-center gap-x-4 gap-y-3",
+                    // No control, no column for one: the button keeps the row's edge.
+                    control
+                      ? "grid-cols-[minmax(0,1fr)_auto] @sm/settings-row:grid-cols-[minmax(0,1fr)_auto_auto]"
+                      : "@sm/settings-row:grid-cols-[minmax(0,1fr)_auto]",
+                  ]
                 : [
                     "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
                     // A switch is narrow: its row stays side by side at every width, a phone's included.
@@ -612,7 +620,7 @@ export function SettingsRow({
             {action}
           </div>
         ) : null}
-        {children != null || (fact && !press) ? (
+        {control ? (
           <div
             data-slot="settings-row-control"
             data-control-size={controlSize}
