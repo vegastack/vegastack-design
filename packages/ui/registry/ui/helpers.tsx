@@ -1,4 +1,4 @@
-// @vegastack helpers@0.196.0 sha256-toM5qaXRJ0oXuwLq9acqskUneRlFjqsCvtCuh3vWeRw=
+// @vegastack helpers@0.196.0 sha256-2EFatVjB3bFUityEC/vPHgiZ73COGsmai92Q09p09Ds=
 
 "use client";
 
@@ -174,7 +174,7 @@ function HelperRow({
     <>
       <span className="grid size-4 shrink-0 place-items-center">
         {mark === "done" ? (
-          <StatusGlyph state="done" size={14} label={null} />
+          <StatusGlyph status="done" size={14} label={null} />
         ) : mark === "running" ? (
           <StatusGlyph state="working" size={14} label={null} />
         ) : (

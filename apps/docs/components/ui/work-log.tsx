@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-ZbBsuYFRkgNYWIa6P6roBiDA44HpY57ME1swbI2xH1E=
+// @vegastack work-log@0.196.0 sha256-hOjss92phWjNoIGCs6agZJ2IHJGWyQmjVun3YChz9cU=
 
 "use client";
 
@@ -39,7 +39,8 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
  * goes and the header becomes the server's past-tense summary. The steps are closed until the person
  * presses the line, live or settled: nothing opens by itself.
  *
- * Steps: a kind icon joined to the next by a thin connector, the verb (foreground while live,
+ * Steps: a mark joined to the next by a thin connector (the bolt while live, a small check once done,
+ * the kind icon before it starts), the verb (foreground while live,
  * muted and past tense once done), the record it touched as a plain `InlineChip`, and the result as
  * plain muted text. Colour means state only, and working isn't one: amber for needs you, red for a step
  * that didn't finish (why, and its Try again, stand under it). No `font-pixel`, no
@@ -435,14 +436,14 @@ export interface StepRowProps {
   open?: boolean;
   /** Opens or closes the detail; without it the chevron is not offered. @default undefined */
   onOpenChange?: (open: boolean) => void;
-  /** Replaces the kind icon until the step is done (a connected app's logo, monochrome in a thread). @default undefined */
+  /** Replaces the kind icon while the step waits its turn (a connected app's logo, monochrome in a thread). @default undefined */
   icon?: React.ReactNode;
   /** Extra classes on the row. @default undefined */
   className?: string;
 }
 
 /**
- * One step: its kind icon, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
+ * One step: its kind icon while it waits its turn, the dotted bolt while it runs, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
  * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
  * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
  * dot in place of its icon, and its `detail` (why, and Try again) under it with nothing to press.
@@ -506,6 +507,8 @@ function StepRow({
             label={null}
             className={cn("text-muted-foreground", settled && "motion-check")}
           />
+        ) : live ? (
+          <StatusGlyph state="working" size={14} label={null} />
         ) : icon != null ? (
           <span
             aria-hidden="true"
@@ -517,10 +520,7 @@ function StepRow({
           <Icon
             aria-hidden="true"
             strokeWidth={2}
-            className={cn(
-              "size-3.5",
-              live ? "text-foreground" : "text-muted-foreground/80",
-            )}
+            className="size-3.5 text-muted-foreground/80"
           />
         )}
         {last ? null : (

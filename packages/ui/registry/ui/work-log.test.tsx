@@ -115,7 +115,7 @@ test("the live line's bolt is 14px in its button, whatever the button does to ic
   expect([bolt.width, bolt.height]).toEqual(["14px", "14px"]);
 });
 
-test("a finished step shows a check; the live one keeps its icon, and only the live line has the bolt", async () => {
+test("a finished step shows a check, and the live one the bolt, as the live line does", async () => {
   const screen = await render(
     <WorkLog
       parts={[step("a", "output-available"), step("b", "input-available")]}
@@ -132,8 +132,9 @@ test("a finished step shows a check; the live one keeps its icon, and only the l
       mark.getAttribute("data-state"),
     );
   expect(marks(row("done"))).toEqual(["done"]);
-  expect(marks(row("working"))).toEqual([]);
+  expect(marks(row("working"))).toEqual(["working"]);
   expect(marks(screen.container).filter((mark) => mark !== "done")).toEqual([
+    "working",
     "working",
   ]);
 });

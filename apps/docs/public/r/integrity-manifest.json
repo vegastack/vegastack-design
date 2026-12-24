@@ -218,7 +218,7 @@
   "health-picker": "sha256-nA8L8celqZ/xVA2ZjxJiJ9Sf0vM1S1ABTU2ueCTaoOE=",
   "heatmap": "sha256-iJUEtRTnaebMpBuorN4gqz/z4dH9tnmrZ2JMiu5XhNs=",
   "help-menu": "sha256-uP3G96QUrTozucQ1j4ES/gCdwf8kbYkDki2jWd2+U/s=",
-  "helpers": "sha256-toM5qaXRJ0oXuwLq9acqskUneRlFjqsCvtCuh3vWeRw=",
+  "helpers": "sha256-2EFatVjB3bFUityEC/vPHgiZ73COGsmai92Q09p09Ds=",
   "hero-band": "sha256-FZ75q82PPPhbyAEn8HPUrA7Tyvx4W/HveyYRbPdU9So=",
   "hero-panel": "sha256-jVYlk5Q5a/acLyiajqIWDK5KiWznQMKzCrMSu9B/6Xs=",
   "hero-surface": "sha256-sl34hRo1SuMnB/Gve7tjWL77mmgoQepX7Y6WjMMPD2c=",
@@ -949,6 +949,6 @@
   "version-list": "sha256-Bflze6nTYYW6E+ZiSvpLac+aiWdAPz7Ea0pNWRJhF3Y=",
   "video-player": "sha256-6DH+THhSK5O8q4UGx1NNQn/w/3msd/v9Hw1WcErJbfQ=",
   "work-chip": "sha256-6ZfXr/RxHomhv+mRDiidgmaa2JmSHyHx6iJyM/4vA70=",
-  "work-log": "sha256-ZbBsuYFRkgNYWIa6P6roBiDA44HpY57ME1swbI2xH1E=",
+  "work-log": "sha256-hOjss92phWjNoIGCs6agZJ2IHJGWyQmjVun3YChz9cU=",
   "workflow-icon": "sha256-RbgNWbYgXeQC0TC1CJ99LwsTM3N03W2Y3Q1p0odmDTA="
 }
