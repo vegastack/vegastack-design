@@ -92,6 +92,7 @@ authority, and CI fails only if it would still change the tree.
 | `packages/ui/registry/ui/*`            | `pnpm registry:build`                | docs copy-in `apps/docs/components/ui/*`, `apps/docs/public/r/*` |
 | `packages/ui/registry/brand-marks/*`   | `node tooling/gen-brand-marks.mjs`   | `packages/ui/registry/ui/brand-marks/*`; phone: tokens build     |
 | `packages/ui/component-contracts.json` | `pnpm design:derived`                | matrix, skill roster, README inventory, page `status`/`since`    |
+| `packages/ui/registry.json` (`meta`)   | `pnpm design:derived`                | the skill roster's when-to-use lines                             |
 | `.changeset/*.md`                      | release (`changelog-assemble`)       | `/CHANGELOG.md` and the docs changelog page                      |
 | `docs/RUNBOOK.md`                      | `node tooling/sync-runbook-page.mjs` | `apps/docs/content/internal/runbook.mdx`                         |
 | `design.md`                            | `pnpm design:sync`                   | its derived doc surfaces                                         |

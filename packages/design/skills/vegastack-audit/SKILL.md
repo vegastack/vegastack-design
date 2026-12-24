@@ -1,153 +1,126 @@
 ---
 name: vegastack-audit
-description: Read-only audit of an app that consumes the VegaStack design system — finds hardcoded values, off-system utilities, className overrides on design-system parts (live and dead), the slop patterns, token drift, retired names, accessibility gaps, setup mistakes and copied-in parts that drifted from the registry, and checks a project's override baseline. Reports file:line findings with severity; never edits. Use when asked to audit a project for design-system alignment, find overrides or stale VegaStack parts, or check a branch before it lands. Not for building UI (vegastack-ui), reviewing screenshots (vegastack-screen-review) or auditing the design system's own source.
+description: Read-only audit of an app's code against the VegaStack design system — hardcoded values, off-system utilities, className overrides on design-system parts, slop patterns, token drift, retired names, accessibility gaps, setup mistakes, copied-in parts that drifted from the registry, and a project's override baseline. Reports file:line findings with severity. Use when asked to audit a project for design-system alignment, find overrides or stale VegaStack parts, or check a branch before it lands. Not for building UI (vegastack-ui), reviewing screenshots (vegastack-screen-review) or auditing the design system's own source.
 ---
 
-# VegaStack audit (read-only)
+# VegaStack audit
 
-**Reports findings; never edits.** The output is a list grouped by file:
-`file:line · rule · fix · severity`. Never auto-fix: the owner decides.
+Report findings and edit nothing: the owner decides. Each finding is
+`file:line · rule · fix · severity`, where the rule is a register ID or a section below and the fix is
+the part, prop or token to use.
 
-Scope it to the app's own UI source. **Exclude the copied-in parts directory** (`components/ui/`,
-or the `ui` alias in `components.json`): those files are the registry's; their drift is §1, not a
-styling finding. The search commands for every section are in
-[references/checks.md](references/checks.md); open it before you run anything.
+Audit the app's own UI source. Leave out the copied-in parts (`components/ui/`, or the `ui` alias in
+`components.json`): those are the registry's, and their drift is section 1.
+[references/checks.md](references/checks.md) has a search for each section.
 
-**Searches give candidates, not findings.** Open every hit before reporting it. A `#` in a comment,
-a URL fragment or an id selector is not a colour; an arbitrary value that holds a `var(--…)`, a
-`calc()` over one, `fr`, `%`, `auto` or a CSS keyword is legitimate. A false error costs the owner
-more trust than the finding is worth.
+A search gives candidates; open each hit before reporting it. A `#` in a comment, a URL fragment or an
+id selector isn't a colour. An arbitrary value holding `var(--…)`, a `calc()` over one, `fr`, `%`,
+`auto` or a CSS keyword is fine. A false error costs the owner more trust than a finding is worth.
 
-Rules are cited by their register ID (the design system's rule register, published with its docs at
-<https://design.vegastack.com/docs>); quote the ID, never paraphrase the row. The slop patterns are listed in the vegastack-ui skill's quality bar.
-
-## 1. Drift, retired names and setup (run first)
+## 1. Drift, retired names and setup
 
 ```bash
-npx --package=@vegastack/design vegastack-design check-updates
-npx --package=@vegastack/design vegastack-design doctor
+pnpm exec vegastack-design check-updates
+pnpm exec vegastack-design doctor
 ```
 
-- `⬆ update`: a newer registry version — **info**, worth a deliberate `--diff` review.
-- `≈ drift`: the copied-in file differs from the registry item. Edited on purpose (a commit or
-  comment owns it): **warning**, it no longer gets fixes; name the way back (a token override, a
-  prop, a wrapper, then re-pull). Nobody meant it: **error**.
-- An item the registry removed or shrank, still installed: **error** — `check-updates` names the
-  file to delete. A pulled copy nothing imports any more: **warning**, delete it.
-- `doctor` lists retired vocabulary with `file:line` and the replacement: each is an **error**; cite
-  it rather than re-deriving it. Retired names compile to nothing, so the page looks subtly wrong
-  rather than broken.
-- Setup: theme CSS imported before the app's CSS; `isolation: isolate` on the app root; one
-  `VegaStackProvider` at the root with `suppressHydrationWarning` on `<html>`; never a second
-  provider or one below a route boundary. Each failure is an **error**.
+- `⬆ update`: **info**; review it with `--diff`.
+- `≈ drift`: edited on purpose (a commit or comment owns it) is a **warning**, since it no longer gets
+  fixes; name the way back (a token override, a prop or a wrapper, then pull again). Otherwise **error**.
+- An item the registry removed or shrank, still installed: **error**, delete the file `check-updates`
+  names. A copy nothing imports: **warning**, delete it.
+- Each retired name `doctor` lists: **error**, with its replacement. A retired name compiles to nothing,
+  so the page looks slightly wrong instead of breaking.
+- Setup, each an **error**: theme CSS after the app's CSS; no `isolation: isolate` on the app root; no
+  `suppressHydrationWarning` on `<html>`; a second `VegaStackProvider`, or one below a route boundary.
 
 ## 2. Overrides on design-system parts
 
-An app override on a DS part means a missing variant or a habit the part already covers (MANDATE
-principle 4). Three kinds:
-
-- **Dead override** — the part already does it: `SelectTrigger w-full`, `AlertAction` flex/gap,
-  `FieldCounter self-end`, `ItemContent min-w-0`, a body slot re-stacked with
-  `flex flex-col gap-N` (use its `gap` prop). Delete it. **warning**
-- **Override with a prop** — a class that a variant or prop expresses: `text-right tabular-nums` on
-  a cell (`numeric`), `truncate` on `ItemTitle` (`lines`), an inline-link button (`variant="inline"`),
-  a resized `PersonAvatar` (`size`), a `SettingsCard variant`, a quiet `AppLink`,
+- **Dead override**, which the part already does: `w-full` on `SelectTrigger`, `min-w-0` on
+  `ItemContent`, flex or gap on `AlertAction`, `self-end` on `FieldCounter`, `variant` on `SettingsCard`, `flex flex-col gap-N` on a
+  body slot (use its `gap`). Delete it. **warning**
+- **Override a prop replaces**: `text-right tabular-nums` on a cell (`numeric`), `truncate` on
+  `ItemTitle` (`lines`), an inline-link button (`variant="inline"`), a resized `PersonAvatar` (`size`),
   `TooltipTrigger inline-flex text-muted-foreground` (`InfoHint`), `[&_tbody]:motion-stagger`
   (`DataList stagger`). Name the prop. **warning**
-- **Real override** — layout, colour, radius, border or spacing that no prop expresses, a descendant
-  selector `[&_…]` into a part, `-mx-*` on a row part, sizing classes on `Skeleton`, a border on
-  `Empty`. Report it as a design-system gap with the variant it needs. **warning**; **error** when it
-  breaks a rule (radius off-role, colour off-token, a ring).
+- **Real override**: layout, colour, radius, border or spacing no prop expresses, a `[&_…]` selector
+  into a part, `-mx-*` on a row, sizes on a `Skeleton`, a border on `Empty`. Report it as a
+  design-system gap with the variant it needs. **warning**; **error** when it breaks a rule (radius off
+  role, colour off token, a ring).
 
-**Ratchet baseline.** If the project keeps a baseline of known overrides (a file → count map that
-may only shrink, e.g. `scripts/ui-rules-baseline.json` in the VegaStack web app), compare: a count
-above its baseline, or a file not in it, is an **error**; a file now below its count is **info**
-("lower the baseline to n"). Never propose raising a baseline.
+**Baseline.** Where a project keeps a file → count map of known overrides (such as
+`scripts/ui-rules-baseline.json`), a count above it or a file not in it is an **error**, and a count
+below it is **info** ("lower the baseline to n"). A baseline only goes down.
 
 ## 3. Hardcoded values and off-system utilities
 
-- Hex literal, raw palette class (`bg-red-500`), or an inline style with a visual property (only
-  `--*` custom properties are allowed): **error** (COL-20).
-- Arbitrary px where a stock utility says the same (`h-[32px]`): **warning**. Arbitrary font size
-  (`text-[13px]`: `text-small`; `text-[15px]`: `text-chat`): **error** (TYP-18).
-- Off-role corner (`rounded-md`, bare `rounded`, `rounded-[…]`), or a shape that contradicts what
-  the element is: **error** / **warning** (BRD-12). A sharp chip in a round field: **warning**
-  (BRD-9).
-- Focus ring, glow or focus border colour in app code: **error** (FOC-14). `outline-none` with no
-  other focus affordance: **error**.
-- Status fill as ink on its own tint (`bg-destructive/10 text-destructive`): **error**; use `-text`.
-- Local `tracking-*` (except `tracking-widest` on a shortcut hint) or `uppercase`: **error** (TYP-6,
-  TYP-7).
-- A ring as a surface edge; a decorative border on a card; a removed settings divider: **warning**
-  (BRD-1, BRD-14).
-- Per-component scrollbar styling; an `overflow-*` scroller without positioning; a nested vertical
-  scroller inside the scrolling page: **warning**.
+**Error:**
 
-**Not findings** (upstream's own vocabulary, reporting them is noise): `shadow-md`, `text-4xl`,
-`font-semibold`, `transition-colors`, `duration-100`, `ease-in-out`, `z-50`, `opacity-50`, a `/NN`
-alpha, `h-8`, `size-4`, `cursor-default` on a menu row, a `hover:` without an `active:`.
+- a hex literal, a raw palette class (`bg-red-500`) or a visual property in an inline style; only `--*`
+  properties are allowed there (COL-20);
+- an arbitrary font size (TYP-18): `text-[13px]` is `text-small`, `text-[15px]` is `text-chat`;
+- a corner off its role: `rounded-md`, `rounded-lg`, bare `rounded`, `rounded-[…]` (BRD-12);
+- a focus ring, glow or focus border colour in app code (FOC-14), or `outline-none` with no other focus
+  sign;
+- a status fill as ink on its own tint (`bg-destructive/10 text-destructive`): use `-text`;
+- `uppercase` or a local `tracking-*`, except `tracking-widest` on a shortcut hint (TYP-6, TYP-7);
+- `React.forwardRef`: React 19 takes `ref` as a prop.
+
+**Warning:**
+
+- arbitrary px a stock utility says (`h-[32px]`);
+- a shape that contradicts what the element is, or a sharp chip in a round field (BRD-12, BRD-9);
+- a ring as a surface edge, a decorative border on a card, a removed settings divider (BRD-1, BRD-14);
+- per-component scrollbar styling, an `overflow-*` scroller without positioning, a vertical scroller
+  nested in the scrolling page;
+- `truncate` on a flex element.
+
+**Not findings:** `shadow-md`, `text-4xl`, `font-semibold`, `transition-colors`, `duration-100`,
+`ease-in-out`, `z-50`, `opacity-50`, a `/NN` alpha, `h-8`, `size-4`, `cursor-default` on a menu row, a
+`hover:` without an `active:`.
 
 ## 4. Token drift
 
-- The app redefines a `--color-*` bridge variable, or shadows a DS token under its own name: **error**.
-- A literal that equals a token (`oklch(…)` copied from the theme, a `cubic-bezier` or duration
-  copied from the motion tokens, `200ms` where `duration-*` exists): **warning**, use the token.
-- A runtime token override (`:root { --primary: … }`) is legitimate; one that breaks contrast in
-  either theme is **error**.
-- `@vegastack/design-tokens` older than the version the installed parts were built against
-  (`check-updates` shows both): **warning**; mixed versions are the usual cause of "unknown
-  utility" bugs.
+- A redefined `--color-*` bridge variable, or a design-system token shadowed under its own name:
+  **error**. Override the runtime variable instead (`--primary`), which is legitimate unless it breaks
+  contrast in either theme (**error**).
+- A literal that copies a token, such as an `oklch(…)`, a `cubic-bezier` or a duration: **warning**, name
+  the token (motion is `duration-{instant,quick,state,layout}` and `ease-{standard,enter,exit}`).
+- An installed `@vegastack/design-tokens` older than the latest while parts were pulled since: **warning**.
+  Mixed versions are the usual cause of "unknown utility" bugs.
 
-## 5. The slop patterns
+## 5. Slop patterns in code
 
-Check every screen file for the patterns the quality bar lists. Mechanical signals (candidates, then
-open each):
-
-- **Reserved hover slot:** `opacity-0 … group-hover:opacity-100` on a ⋯ or action group with a
-  fixed width or `min-w-*` — the ⋯ must swap with a trailing fact (`ItemTrailing swap`). **warning**
-- **Edge-touching fills:** a row part with `-mx-*`, or a hover fill with no inset. **warning**
-- **Opaque hover:** `hover:bg-muted`, `hover:bg-accent`, `hover:bg-secondary` (any alpha) on a row,
-  item or control is a finding on its own, accent or not: a hover is the translucent `state-layer`
-  utility, which reads the same on every ground and in both themes (COL-24, INT-4). **warning**
-- **Big buttons:** `size="lg"` (or `default` in a row, card or thread ask) more than once per screen.
-  **warning**
-- **Chrome that says nothing:** a label or chip naming the agent above a composer. **warning**
-- **Filled cards behind content:** `bg-muted`/`bg-card` on a draft, email, preview or question card.
-  **warning**
-- **Theme-blind states:** a hover or active class that sets `text-foreground` or a neutral fill on a
-  part with an accent selected state, with no `not-data-active` guard. **error** (COL-24)
-- **Uneven group gaps:** a nav section with no title, or a stray margin on one item. **warning**
-- **Static hero placeholder:** a hero input (Ask, Search, New task) with a fixed `placeholder` where
-  `typePlaceholder` examples exist. **info**
-- **Badges for status:** `Badge variant="warning|info|success|destructive"` carrying a status word in
-  a row or header. **warning** (COL-25). Flag the word too: "Needs input" is "Needs you", written in
-  the row's meta line with its reason (`MetaLine`, amber word and glyph), never a badge.
-- Also: ASCII or dot-matrix empty art, serif on a UI label (TYP-22), emoji as an icon (ICO-12), a
-  hand-written `<svg>` icon (ICO-3), a second icon library (ICO-1), `<p>No …</p>` instead of `Empty`.
+- **Reserved hover slot:** `opacity-0 … group-hover:opacity-100` on an action group with a fixed or
+  minimum width; the ⋯ takes the place of a trailing fact (`ItemTrailing swap`). **warning**
+- **Edge-touching fill:** a row with `-mx-*`, or a hover fill with no inset (LAY-20). **warning**
+- **Opaque hover:** `hover:bg-muted`, `-accent` or `-secondary`, at any alpha, on a row or control; use
+  the translucent `state-layer` (COL-24, INT-4). **warning**
+- **Theme-blind state:** a hover or active class that sets `text-foreground` or a neutral fill on a part
+  with an accent selected state, with no `not-data-active` guard (COL-24). **error**
+- **Big buttons:** `size="lg"` more than once per screen, or `lg` or `default` in a row, card or thread
+  ask. **warning**
+- **Badge for status:** a `Badge` with a status word in a row or header (COL-25). Flag the word too:
+  "Needs input" is "Needs you", with its reason, in the row's `MetaLine`. **warning**
+- **Filled card** (`bg-muted`, `bg-card`) behind a draft, email, preview or question; **a label naming the
+  agent** above a composer; **uneven gaps** in a nav group. **warning**
+- **Art and icons:** ASCII or dot-matrix empty art, serif on a UI label (TYP-22), emoji as an icon
+  (ICO-12), a hand-written `<svg>` icon (ICO-3), a second icon library (ICO-1), `<p>No …</p>` instead of
+  `Empty`. **warning**
+- **Static hero placeholder** (Ask, Search, New task) where `typePlaceholder` exists. **info**
 
 ## 6. Parts, states and accessibility
 
-- Raw `<button>`, `<input>`, `<select>`, `<textarea>`, or a hand-rolled dialog, menu, tooltip, tab
-  set, pill, tile, avatar stack or empty state where a part exists: **warning**.
-- Icon-only control with no accessible name: **error**.
-- A control without a 44 × 44 hit area on a coarse pointer (no `hit-slop`, no DS part): **warning**
-  (A11Y-24). Never fix it by enlarging the visible control. The rows of a menu, select or combobox are
-  drawn 44 tall on touch by the parts themselves: an app rule that does it again is a **warning**.
-- A data surface with no loading, empty or error state: **warning**. A hand-sized `Skeleton` where the
-  part exports its own skeleton: **warning**.
-- `truncate` on a flex element: **warning**.
-- `React.forwardRef`: **error** (React 19 takes `ref` as a prop).
+- A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or a hand-built dialog, menu, tooltip, tab
+  set, pill, tile, avatar stack or empty state, where a part exists: **warning**.
+- An icon-only control with no accessible name: **error**.
+- A control without a 44 × 44 hit area on touch (no `hit-slop`, no design-system part): **warning**
+  (A11Y-24); the fix isn't a larger visible control. Menu, select and combobox rows already do this on
+  touch, so an app rule that repeats it is a **warning**.
+- A data surface with no loading, empty or error state, or a hand-sized `Skeleton` where the part exports
+  its own: **warning**.
 
-## 7. Output
+## The report
 
-Group by file; inside a file, by line. Each finding: `file:line` · rule (register ID or section) ·
-the fix (the part, prop or token to use) · severity.
-
-- **error** — a hardcoded value, a rule broken, an accessibility violation, retired vocabulary, a
-  removed item still installed, an unintended edit to a copied-in part, a baseline exceeded.
-- **warning** — an override, raw HTML where a part exists, a slop pattern, a missing state, token
-  drift with a working fallback, an owned (deliberately edited) copy.
-- **info** — an available update, a baseline that can shrink, a hint worth adopting.
-
-End with counts per severity and the three changes that would remove the most findings. Report,
-and let the owner decide.
+Group by file, then line. End with the counts per severity and the three changes that would remove the
+most findings.

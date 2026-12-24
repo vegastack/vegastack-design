@@ -1,0 +1,30 @@
+# Data display parts
+
+<!-- GENERATED from the design system's component contract. Do not hand-edit. -->
+
+- `accordion`: Group related content into collapsible sections — FAQs, settings groups. Not for: Hiding critical content, or sequential steps (stepper).
+- `avatar`: Represent a user/entity with a photo, falling back to initials — alone or stacked in a group. Not for: When you must fetch/resolve the image source — presentational; resolve R2/CDN keys app-side.
+- `badge`: Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New. Not for: An action — use a Button. A Badge is a label; it can be a link through render, but never a control.
+- `card`: Group related content into a bordered surface — summaries, plan tiles, settings sections. Not for: Single standalone values or page layout regions; never nest cards or add shadows.
+- `carousel`: A horizontal or vertical run of peer items the reader scrolls through one or a few at a time — a gallery, a set of feature cards, a testimonial run. Not for: Content the reader must not miss, or a list they need to scan and compare — put that in the page, not behind a control.
+- `chart`: Visualizing series data (trends, comparisons, breakdowns) with a Line/Bar/Area/Pie/Radar chart that needs to match the design system's theme automatically in light and dark. Draw a one-series chart in --chart-single and reach for --chart-1…--chart-8 from two series up. Not for: Tabular/exact-value data a user needs to read precisely (Table), a single KPI number (a stat tile), or a progress/completion metric (Progress).
+- `collapsible`: A single show/hide region — extra detail, an optional form section, 'read more'. Not for: Several coordinated sections where one opens at a time — use Accordion.
+- `empty`: When a list, table, or panel has no content — communicate the zero state and offer the next action. Not for: While loading (skeleton/spinner) or for transient post-action feedback (toast).
+- `health-indicator`: The health of a project in a row, a side panel's details or a timeline's leading slot. Not for: A task's workflow status (WorkflowIcon), a run step's state (StatusGlyph), or a request's lifecycle (RequestLine).
+- `home`: Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day. Not for: Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).
+- `icon-glyph`: Reusable identity glyphs and picker content. Not for: Entity data or permission rules.
+- `inline-chip`: A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target. Not for: A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).
+- `item`: A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size="xs": a short list of plain entries in a sheet, dialog or popover. Not for: Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).
+- `kbd`: Display a keyboard shortcut or key in menus, tooltips, command palettes, help text. Not for: As an interactive control or to capture keystrokes — Kbd is presentational only.
+- `markdown-view`: Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose. Not for: Editing markdown (use an editor), or when the source needs embedded raw HTML.
+- `milestone-list`: The big steps of a project, in order, with their dates and progress. Not for: A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).
+- `place-icon`: Identifying a space, a project or a team in a row, chip, picker, card or header. Not for: A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).
+- `priority-icon`: Show a task or item's priority in rows, cards and pickers — beside WorkflowIcon. Not for: Status (WorkflowIcon) or a severity message (Alert, Badge).
+- `recording-icon`: Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control. Not for: Voice input (the microphone) or a generic loading state (Spinner).
+- `relative-time`: Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table. Not for: API/JSON output — keep ISO strings there.
+- `stage-dot`: Marking a deal stage or an option's colour beside its name. Not for: A status with a group glyph (WorkflowIcon), an unread or presence mark (NotificationDot).
+- `strength-bars`: How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers. Not for: A value against a limit (Meter), progress (Progress), or a score that is not a relationship.
+- `table`: Display tabular data with header/body/footer rows — lists, comparisons, summaries. Not for: Page layout or non-tabular content — use a grid/flex layout.
+- `timeline`: A list of dated work laid out against the calendar: a space's projects, a roadmap, a release plan. Not for: A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).
+- `truncated-text`: Long values in constrained layouts — table cells, nav labels, IDs/paths. Not for: Essential action text or content that must be fully visible.
+- `workflow-icon`: Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour. Not for: Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).

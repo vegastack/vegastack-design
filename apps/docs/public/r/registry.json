@@ -493,9 +493,9 @@
       ],
       "meta": {
         "whenToUse": "Looking at a record from a list, board, table, search result, Inbox or a mention chip, without leaving it: ↑ ↓ walk the list, ⤢ opens the full page.",
-        "whenNotToUse": "Working on one record — open its page (RecordLayout); a form or a confirmation — Dialog or Sheet.",
+        "whenNotToUse": "Working on one record — open its page (RecordLayout); a form or a confirmation — Drawer or ConfirmDialog.",
         "version": "0.196.0",
-        "integrity": "sha256-q00it3IfE/dxknGkUa5iD8TOnYN9vE+48LPaznjlDZc="
+        "integrity": "sha256-1b1Rlvrms6sqoMmWb1tyBVrQDQpA1LGAda00BhhKBG0="
       }
     },
     {
@@ -658,9 +658,9 @@
       ],
       "meta": {
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
-        "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
+        "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (a bottom Drawer).",
         "version": "0.196.0",
-        "integrity": "sha256-TbXj/V+wM2T+aAuMhqLTaoP2WCaCbc0EPrLd/BgTCG0="
+        "integrity": "sha256-oEnlFIWmnafYL/Ys4QUf5QCYkyt8XjYLhPBNuTKgnx0="
       }
     },
     {
@@ -1339,9 +1339,9 @@
       ],
       "meta": {
         "whenToUse": "A profile or member settings row where someone sets their own photo.",
-        "whenNotToUse": "Attaching files to a record (Dropzone / Attachment) or picking a person (SearchableSelect).",
+        "whenNotToUse": "Attaching files to a record (Dropzone / Attachment) or picking a person (PeoplePicker).",
         "version": "0.196.0",
-        "integrity": "sha256-J1JcxkfMX5ox8hFbgHVU+0ypLfcxxbKkUVAIhJsY0Bw="
+        "integrity": "sha256-0Qf9MkexBCka7pOgg90+C81zM+1yMkTgJfzWchl4tpI="
       }
     },
     {
@@ -1486,9 +1486,9 @@
       ],
       "meta": {
         "whenToUse": "The Suggested lane of a task board (Board's leading slot) and the board header's Needs you filter.",
-        "whenNotToUse": "A task that exists (BoardCard), or a suggestion inside a form or a record (SuggestionRow).",
+        "whenNotToUse": "A task that exists (BoardCard), or a suggestion inside a form or a record (SuggestionChip, FillValue).",
         "version": "0.196.0",
-        "integrity": "sha256-QAba7/T2gYt/DBCYEfShZdgpca9A8Y55I9XoQQLMAfU="
+        "integrity": "sha256-4lIi4nh0qK1grqbwRS1YSq0yhc9qDfhsSp23ZZQj4ps="
       }
     },
     {
@@ -1581,9 +1581,9 @@
       ],
       "meta": {
         "whenToUse": "Two to four everyday actions under a record's name: Call, Message, Email and Log on a contact.",
-        "whenNotToUse": "A page's one primary action or a toolbar (Button), Home's personal shortcuts (QuickActions), or a menu of ways to reach someone (ContactMenu).",
+        "whenNotToUse": "A page's one primary action or a toolbar (Button), or a menu of ways to reach someone (ContactMenu).",
         "version": "0.196.0",
-        "integrity": "sha256-4zwZlKh3adcZEIKvb6BFGDPWt7NYMZ7+eQgtEOsTTHU="
+        "integrity": "sha256-DReDCToO4zfMcRHVR+ya9PDkGN3N8ecDVNt1Kj+b8Ik="
       }
     },
     {
@@ -2156,9 +2156,9 @@
       ],
       "meta": {
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
-        "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
+        "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.196.0",
-        "integrity": "sha256-9sJz5M1HLSWpoAO1rkz5yjq35QQIq634bV6aHfXTzm0="
+        "integrity": "sha256-616RCLm1fUoegWOZ6khMFZSuxJXD5qYnZj408Q9mK1Q="
       }
     },
     {
@@ -2373,9 +2373,9 @@
       ],
       "meta": {
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
-        "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
+        "whenNotToUse": "Choosing among existing options (Select search, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.196.0",
-        "integrity": "sha256-KVhXFhwI993lvw/y8RGYdpIF9R0m2Wp9djTkTC1VTwM="
+        "integrity": "sha256-MfamZ0nbvfQVtirCPyWbSqJ2HTRefTiVtHbGU0tNNjQ="
       }
     },
     {
@@ -2410,9 +2410,9 @@
       ],
       "meta": {
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
-        "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
+        "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with WorkflowIcon).",
         "version": "0.196.0",
-        "integrity": "sha256-krVLdRBBPZFhprM0T7655lAwdtY8KrJlvRq4rXySYUs="
+        "integrity": "sha256-zrD0IhlxBHdlA33kg+nTQN2+xZ0BFiBwPQdrO5o8geA="
       }
     },
     {
@@ -3415,8 +3415,8 @@
       "meta": {
         "version": "0.174.0",
         "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
-        "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone).",
-        "integrity": "sha256-PXNfvVfuh8asZPpuG4Wp0LurJn3S1c1kF0U6dcaxfe4="
+        "whenNotToUse": "A status with no pipeline (WorkflowIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone).",
+        "integrity": "sha256-giS/o+R4Mw5hIdAx/BKuArBTX3wupHqVFrFHzz0GKGM="
       }
     },
     {
@@ -3962,9 +3962,9 @@
       ],
       "meta": {
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
-        "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
+        "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (the shell's panel, RecordPanel).",
         "version": "0.196.0",
-        "integrity": "sha256-wbytgYdCwgNGSS7sQYkM+scrM7pnrWXReKttMcCG+eQ="
+        "integrity": "sha256-ljrEOZDm/NoySnyfQ0p+TBzP6jk0nsKF5ZOTcMgdFDc="
       }
     },
     {
@@ -18713,10 +18713,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
+        "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.196.0",
-        "integrity": "sha256-J3+jxjQdjcw8YYkDtaupOYrNJXJlcbb2kRyv1n2EXGs="
+        "integrity": "sha256-uDMuRhMhwsPmDJuIfBnXRVr45h5ZJlDB80qO8s3KtqA="
       }
     },
     {
@@ -18805,9 +18805,9 @@
       ],
       "meta": {
         "whenToUse": "Marking something unread — a row in a list, an inbox item, a nav or rail item. The row says \"unread\" in its own accessible name.",
-        "whenNotToUse": "A count (use Badge) or a status (use StatusIcon).",
+        "whenNotToUse": "A count (use Badge) or a status (use WorkflowIcon).",
         "version": "0.196.0",
-        "integrity": "sha256-nK7RPgaZ+AO5+9HyNg42JWqqSKi9YN+KG0XnwaasQPg="
+        "integrity": "sha256-WDMm/Sw9ULk91p7DGVrA4A544dlrTWpEGIqnZVaR+Ec="
       }
     },
     {
@@ -19101,9 +19101,9 @@
       ],
       "meta": {
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
-        "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
+        "whenNotToUse": "A picker of people (PeoplePicker), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.196.0",
-        "integrity": "sha256-158BT5YSOt55LzV6lAIAzfnalBw5ho8PcXCQ/Hh7Yf0="
+        "integrity": "sha256-R8ZjdbjonCgAPPFvjx9o5y2Lo5NKxhwOEkl5gNK4/ho="
       }
     },
     {
@@ -19143,9 +19143,9 @@
       ],
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
-        "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
+        "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.196.0",
-        "integrity": "sha256-dcGhWCeEU3AQzC/PU1u6UXOR8P5sMx1kqqu9Yk+a0Ps="
+        "integrity": "sha256-Eo63v71Vub7zgs7XQ3AUtXlPyBvOiy3j3l2l6Wq3+JE="
       }
     },
     {
@@ -19179,9 +19179,9 @@
       ],
       "meta": {
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
-        "whenNotToUse": "A fixed option list (Select, SearchableSelect), people (PeoplePicker) or a place to move something (DestinationPicker).",
+        "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.196.0",
-        "integrity": "sha256-DHngKsXGrr9mZJdps5QTtVTPAHycA06Jwy6Mv5R4E7E="
+        "integrity": "sha256-Z+yzYqOkK9Wq8rxn3IZ+RE7HV7I7w8r9w1WOGmgswDo="
       }
     },
     {
@@ -19247,9 +19247,9 @@
       ],
       "meta": {
         "whenToUse": "Choose or show the access level of one person, team or group on a sharing or membership row.",
-        "whenNotToUse": "A form field choosing a value (Select), or a row's general actions (DropdownMenu or RowActionMenu).",
+        "whenNotToUse": "A form field choosing a value (Select), or a row's general actions (DropdownMenu).",
         "version": "0.196.0",
-        "integrity": "sha256-K2a09ClpvhtQB51tq0E5bw0jP4+NdO9JAeh/EWDXr80="
+        "integrity": "sha256-7qZeypvtosHysXGnr4p6118aIZCH1RI0KwTUCp9oCYU="
       }
     },
     {
@@ -19318,9 +19318,9 @@
       ],
       "meta": {
         "whenToUse": "Choosing or showing which space a record lives in, in a create dialog title or a property row.",
-        "whenNotToUse": "Choosing anything that is not a space (SearchableSelect, Combobox).",
+        "whenNotToUse": "Choosing anything that is not a space (Select search, RecordPicker).",
         "version": "0.196.0",
-        "integrity": "sha256-w/E9KvDB3/qx1+r2JVV+YLbNGgM5Xzwo/HDZ560wVlo="
+        "integrity": "sha256-3zehzzytmc43I5ebgZLO7mTLjar6rI6x/QxH7xhA0U8="
       }
     },
     {
@@ -19690,9 +19690,9 @@
       ],
       "meta": {
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
-        "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
+        "whenNotToUse": "A request's lifecycle (RequestLine), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.196.0",
-        "integrity": "sha256-nxkx2S/fAC7ShBuhRCDWcOHEc+IF1cO3i3tXEFJl3e8="
+        "integrity": "sha256-1Y494EnU1qjA+5muxx0+PJ0mAbn06fIaTahAiqXJk/c="
       }
     },
     {
@@ -20057,9 +20057,9 @@
       ],
       "meta": {
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
-        "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
+        "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
         "version": "0.197.0",
-        "integrity": "sha256-odFatkw+TfRqgbk29DW180TXNMwsK/sL10f7kaYPW18="
+        "integrity": "sha256-/bItTFEd8cBno1mfATXqyyVWfWaB3S7tUkHk8BZT7JM="
       }
     },
     {
@@ -20175,9 +20175,9 @@
       ],
       "meta": {
         "whenToUse": "The first row of a settings column, and of the phone's settings list.",
-        "whenNotToUse": "A person in a list (PersonName, UserItem) or a person's details (PersonCard).",
+        "whenNotToUse": "A person in a list (PersonName) or a person's details (PersonCard).",
         "version": "0.196.0",
-        "integrity": "sha256-5veJJONeII6UnVE45LaVZm7z/pfBepd5Z8GmVrfBBzk="
+        "integrity": "sha256-LkrdEamaNFSQx2IhOBDwTYtG5y9kuMHAIduB5LNjAVQ="
       }
     },
     {
@@ -20252,9 +20252,9 @@
       ],
       "meta": {
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
-        "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
+        "whenNotToUse": "Choosing a stage (Select with StageDot) or a full pipeline board (Board).",
         "version": "0.198.0",
-        "integrity": "sha256-+6KL3DXILbeDL7y9mgIn6lLa+WFEoUkeYFa+C9ACPWQ="
+        "integrity": "sha256-WTFxn4isMQKJQqwgZftIFdCGnfuhIxwfW/BcSjB6eOg="
       }
     },
     {
@@ -20333,9 +20333,9 @@
       ],
       "meta": {
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
-        "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
+        "whenNotToUse": "A list page (PageHeader and DataList), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.196.0",
-        "integrity": "sha256-A9qSQF5EWvFAsVyBPgbIv1sEQmLwQi7GB5X6nMD7PMo="
+        "integrity": "sha256-aH0QzQu0CVbwHShaEKnmOmTCYHkj7jUKUpvo6G/AoM8="
       }
     },
     {
@@ -20730,8 +20730,8 @@
       "meta": {
         "version": "0.196.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
-        "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-4bBKY7VXEF/sL2IS3BIynW0/XTMT60x961+UZD8rIbY="
+        "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataList).",
+        "integrity": "sha256-0kQ/GZ390KmXQlYxbNpdGKKNXc59L6EWIlFcBOuCTJg="
       }
     },
     {
@@ -21061,10 +21061,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Show a task or item's priority in rows, cards and pickers — beside StatusIcon.",
-        "whenNotToUse": "Status (StatusIcon) or a severity message (Alert, Badge).",
+        "whenToUse": "Show a task or item's priority in rows, cards and pickers — beside WorkflowIcon.",
+        "whenNotToUse": "Status (WorkflowIcon) or a severity message (Alert, Badge).",
         "version": "0.196.0",
-        "integrity": "sha256-hEJ6bH4ZNPLWBiI9KzWJlGinmEbDvbaqwKZSBlpPmXA="
+        "integrity": "sha256-aSpUk+0j05nZQwRhUMcEiqeFF5+u1zonS4c7WiPTPBE="
       }
     },
     {
@@ -21121,9 +21121,9 @@
       ],
       "meta": {
         "whenToUse": "Marking a deal stage or an option's colour beside its name.",
-        "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
+        "whenNotToUse": "A status with a group glyph (WorkflowIcon), an unread or presence mark (NotificationDot).",
         "version": "0.196.0",
-        "integrity": "sha256-28Edyc5xynyIt6p5iObyvYBufkz04e/kv6BcINOh3w8="
+        "integrity": "sha256-3pf3hijmdsDBONazn5Z+Y3KLbRY/lFz/kVCajlfrkBA="
       }
     },
     {
@@ -21748,9 +21748,9 @@
       ],
       "meta": {
         "whenToUse": "Setting an answer per target for many targets at once — access levels, policies or permissions per resource, grouped, with inherited and locked values and rules.",
-        "whenNotToUse": "One person's access on a sharing row (PermissionMenu), or an agent's tools in the chat family (ToolPermissionList).",
+        "whenNotToUse": "One person's access on a sharing row (PermissionMenu).",
         "version": "0.196.0",
-        "integrity": "sha256-GncwnHGwl2L0uQvHxkoWv0LISDsLVlBCVMmk16p2le4="
+        "integrity": "sha256-gMK4Y2dqxPeFCzOb5iDhH2p69MwTfVI7PDkmv7f/dL0="
       }
     },
     {
@@ -21845,9 +21845,9 @@
       ],
       "meta": {
         "whenToUse": "The health of a project in a row, a side panel's details or a timeline's leading slot.",
-        "whenNotToUse": "A task's workflow status (StatusIcon), a run step's state (StatusGlyph), or a request's lifecycle (RequestStatusChip).",
+        "whenNotToUse": "A task's workflow status (WorkflowIcon), a run step's state (StatusGlyph), or a request's lifecycle (RequestLine).",
         "version": "0.196.0",
-        "integrity": "sha256-kXGEsH02nuui7dAFZRtDtCqVbYoqfxuB3dGVuEJEB0c="
+        "integrity": "sha256-jFZbz7d+ETMjfIGdtuWOtkNWmeaw1/tKQVkWuWFTaxg="
       }
     },
     {
@@ -21979,9 +21979,9 @@
       ],
       "meta": {
         "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd beside the model.",
-        "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsage).",
+        "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsageChip).",
         "version": "0.196.0",
-        "integrity": "sha256-TacY6szZVQfPVsF31IFxpeJr9V0YTuahrOUUW1eb6gE="
+        "integrity": "sha256-yk3WYPVNpwg/PwaEXDTtgyWbAkSZCfNk5peZeO9iaRc="
       }
     },
     {
@@ -22012,9 +22012,9 @@
       ],
       "meta": {
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
-        "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
+        "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (WorkflowIcon).",
         "version": "0.196.0",
-        "integrity": "sha256-vbkiIS9NEvmd0IYWqC1qux4wTNCl82GEbMiTbmlaP7o="
+        "integrity": "sha256-dDGJ199MzptroumSGLK3QKjd6k7wnq2AQ5lUuyliRXI="
       }
     },
     {
@@ -22067,9 +22067,9 @@
       ],
       "meta": {
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
-        "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
+        "whenNotToUse": "Workflow status of a record (WorkflowIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.196.0",
-        "integrity": "sha256-zkhFE2onSHtveV7eOE4aJD63r4j1PJ60bIi/swOcHfo="
+        "integrity": "sha256-bocWYffjUHBJFy9WNZW1idGO2W0Olte4u0r7V9eDb7c="
       }
     },
     {
@@ -22197,9 +22197,9 @@
       ],
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
-        "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
+        "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadPanel).",
         "version": "0.196.0",
-        "integrity": "sha256-ytzaLXNmkn+ZAI8mnJ7d/NYzF8FNhFwjs/i8PuhvwPI="
+        "integrity": "sha256-/Mv/7dzC59GHmH8WQozoR5+4rsSOupmuOX/mndFaFXE="
       }
     },
     {
@@ -22871,10 +22871,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.; mode=\"thread\" for a plan inside an agent's turn (was ChatPlanCard)",
+        "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.196.0",
-        "integrity": "sha256-TC10cMZ4UE1XubF1SbzPO4ngBhwoYybDRWraWxjSEFk="
+        "integrity": "sha256-+TULrGFFyw1Km0I6VNVCdD2zU7YDOIxSjgUNwwqrNT4="
       }
     },
     {
@@ -23271,10 +23271,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Server-side search over a list that pages by cursor: a remote SearchableSelect, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
+        "whenToUse": "Server-side search over a list that pages by cursor: a remote Select search, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
         "whenNotToUse": "Filtering items already in memory (pass them to the component and let it filter); a one-shot fetch with no query (use your data library directly).",
         "version": "0.196.0",
-        "integrity": "sha256-FH/fv999EzepqbIDu69nkOMHTwnEMApHCLfLq0YuEKQ="
+        "integrity": "sha256-4rMRF9rd38knWxTNl8b7B7sECE1VTIggf0Gi5EP1vss="
       }
     },
     {
@@ -23450,10 +23450,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Switching a layout between desktop and mobile treatments (e.g. Sidebar's rail vs. Sheet mode) based on real viewport width.",
+        "whenToUse": "Switching a layout between desktop and mobile treatments (e.g. a sidebar's rail vs. its drawer) based on real viewport width.",
         "whenNotToUse": "CSS-only responsive layout — reach for a Tailwind breakpoint utility instead when no JS branching is needed.",
         "version": "0.183.0",
-        "integrity": "sha256-FOm0ReK9iU/XjWoF9TrRnHLbTgdyaaA9hTdcsRXtJ34="
+        "integrity": "sha256-5hmTTLa659bsR/Lep+9KRXs+OZtF67WYRuYJMuRonIw="
       }
     },
     {
@@ -27382,9 +27382,9 @@
       ],
       "meta": {
         "whenToUse": "An opened request a person answers: AnswerMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
-        "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
+        "whenNotToUse": "A record's general actions (DropdownMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.196.0",
-        "integrity": "sha256-WjAPwABn+JG+wD/nF3DTRwmkz8ACqfFhapX9FNnlluQ="
+        "integrity": "sha256-6pyI3qq8jdmpTtWEed2WqRkUsmqACrG7jKRiub7LFsM="
       }
     },
     {
@@ -28710,9 +28710,9 @@
       ],
       "meta": {
         "whenToUse": "A project in a list, a picker, a breadcrumb or the Spaces column.",
-        "whenNotToUse": "A space (PlaceIcon) or a percentage chart (ProgressCell).",
+        "whenNotToUse": "A space (PlaceIcon) or a percentage chart (Progress).",
         "version": "0.196.0",
-        "integrity": "sha256-TD/0z0IZyOTI0vy5/GSNSx964j9vXGb7jKVjuYcGimU="
+        "integrity": "sha256-0DEUS0RMjxKKO1svBsq40wnlX0wKXUzrId+NFluAUfY="
       }
     },
     {

@@ -20,7 +20,7 @@ const ALLOWED = [
   /^docs\/ledger\/component-matrix\.md$/,
   /^docs\/research\/design-md-audit\/(audit-register|audits\/coverage)\.json$/,
   /^README\.md$/,
-  /^packages\/design\/skills\/vegastack-ui\/references\/components\.md$/,
+  /^packages\/design\/skills\/vegastack-ui\/references\/components(\/[a-z-]+)?\.md$/,
 ];
 const HEADER_ONLY = [
   /^packages\/ui\/registry\/.+\.(tsx?|css)$/,
