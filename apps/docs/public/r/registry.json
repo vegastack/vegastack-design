@@ -2694,8 +2694,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.196.0",
-        "integrity": "sha256-XSv6q9vemMQzyJCigpAOdu01vlU1dSkxsMhX2Taem1A="
+        "version": "0.198.0",
+        "integrity": "sha256-6OBE7OdLxOGmKX3uWGG9b6/Wf7qIHZzLOgFlWLs+Sio="
       }
     },
     {
@@ -3135,8 +3135,8 @@
       "meta": {
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
-        "version": "0.174.0",
-        "integrity": "sha256-Xk0icCZw1VPLoX/h1DxeewmApoRHUmvIYyL5KY9jTls="
+        "version": "0.198.0",
+        "integrity": "sha256-cTRWbV4t/f1WbxIAe0DmthtSYqeGwbyqUjHcqy/qRyQ="
       }
     },
     {
@@ -4456,8 +4456,8 @@
       "meta": {
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
-        "version": "0.196.0",
-        "integrity": "sha256-DAd3p/MWtm9/YZU+tXwmzVhu4AOX5F8wRHymir0uX/U="
+        "version": "0.198.0",
+        "integrity": "sha256-7d656cFsaHx5KVRF+lQCopF5y0KA6xSwOoL/Bcb5xsI="
       }
     },
     {
@@ -20224,8 +20224,8 @@
       "meta": {
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
-        "version": "0.196.0",
-        "integrity": "sha256-lOTy2VaHMLJDw9JyftKIPg8I/+OycYfNMseIGbnWHd4="
+        "version": "0.198.0",
+        "integrity": "sha256-GOPi+agYOKObIdfzgUgXQ4ojyTbkffB4oxvzHs9Vrzg="
       }
     },
     {
@@ -20253,8 +20253,8 @@
       "meta": {
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
-        "version": "0.196.0",
-        "integrity": "sha256-bsfjhffDXBZhMCTpDXNGZ0RRswjd7fECLgRU5TAQG1U="
+        "version": "0.198.0",
+        "integrity": "sha256-+6KL3DXILbeDL7y9mgIn6lLa+WFEoUkeYFa+C9ACPWQ="
       }
     },
     {
@@ -21306,8 +21306,8 @@
       "meta": {
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
-        "version": "0.196.0",
-        "integrity": "sha256-nheWSeAL0ax9lgr7J2LqadzG4ZFNau8nGxBHm+KiyfA="
+        "version": "0.198.0",
+        "integrity": "sha256-vQvRxc3jcghIMDewS1wUG2EPajZNr8c3nWRrEAjayIk="
       }
     },
     {
@@ -21624,8 +21624,8 @@
       "meta": {
         "whenToUse": "An immediate view or scope switch over the same content (Mine | Team, Grid | List) — pass deselectable={false} so one item always stays pressed — or related toggle buttons such as formatting; wrap lets a long option set fall onto rows on a narrow screen.",
         "whenNotToUse": "A form value (RadioGroup), swapping page regions (Tabs), moving between URLs (links), or a single on/off control (Toggle/Switch).",
-        "version": "0.196.0",
-        "integrity": "sha256-M7eYz/yxKyG4VUb6UubpYn3ae4m1WVCmfryXSC3QWuU="
+        "version": "0.198.0",
+        "integrity": "sha256-wN93Fc566HYkLss6xDtICEwTa9bEByDT2opld6fNTk4="
       }
     },
     {
@@ -23188,8 +23188,8 @@
       "meta": {
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
-        "version": "0.196.0",
-        "integrity": "sha256-stHFsTgCdtPeh0kxLaDP6sbchvglGlgb5GCHRcSmv2Y="
+        "version": "0.198.0",
+        "integrity": "sha256-vWjWMo+8X8tqFqm38k4pw329+cGvvafTvlU8Y+AERkc="
       }
     },
     {
@@ -27886,8 +27886,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.196.0",
-        "integrity": "sha256-pJkHrJbWB767XCVbxR/gmazYkoyQXIWVbVtgCVS+knw="
+        "version": "0.198.0",
+        "integrity": "sha256-rMJDUDeVhN4LT1auO4Eo9e08miFbVCdCWJ3SHeLjdbQ="
       }
     },
     {
@@ -28051,8 +28051,8 @@
       "meta": {
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
-        "version": "0.196.0",
-        "integrity": "sha256-c2IthvMYOjKwP6YG8lbTyEasyiTllJzaPv1D/WEs+AU="
+        "version": "0.198.0",
+        "integrity": "sha256-nQy8evucK+EXPTGbyDJHGelxT5AzK397T1FpCLhdmGU="
       }
     },
     {
@@ -28239,8 +28239,8 @@
       "meta": {
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (Empty).",
-        "version": "0.196.0",
-        "integrity": "sha256-3jDHPrD1/+O2oEqpSZK8jCjuHUzxvAnhmVTRqr07eoA="
+        "version": "0.198.0",
+        "integrity": "sha256-jVYlk5Q5a/acLyiajqIWDK5KiWznQMKzCrMSu9B/6Xs="
       }
     },
     {
@@ -28332,8 +28332,8 @@
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (Empty).",
-        "version": "0.196.0",
-        "integrity": "sha256-vw05NINPhlcs53JeBx+7rPg36hi4NWgwWWIcyZihypE="
+        "version": "0.198.0",
+        "integrity": "sha256-Mo0FmCktXdpL9r+Q2YsLz80rrec2VS2G6E6+3RN+TkY="
       }
     },
     {
@@ -29242,8 +29242,8 @@
       "meta": {
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (Empty); its first visit (FeatureIntro).",
-        "version": "0.196.0",
-        "integrity": "sha256-IruEHBmlCsBIvHDGqU+WNORLn84YxV4TeUa1+us3HlE="
+        "version": "0.198.0",
+        "integrity": "sha256-FZ75q82PPPhbyAEn8HPUrA7Tyvx4W/HveyYRbPdU9So="
       }
     },
     {

@@ -1,5 +1,21 @@
 # @vegastack/ui
 
+## 0.198.0
+
+### Minor Changes
+
+- [#1282](https://github.com/vegastack/vegastack-design/pull/1282) [`d79198b`](https://github.com/vegastack/vegastack-design/commit/d79198beb478a44068064395badc9d65110d715e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **More old parts nothing uses are gone.** Neither the web app nor the desktop app uses any of them.
+
+  - `MiniCalendar`, `MiniThread` and `MiniRoute` (in `preview-card`): draw a card's preview with `MiniList`, `MiniChart`, `MiniDoc` or `MiniStages`.
+  - `EmptyHero`: use `<Empty tier="hero" art="sketch-tasks" title=… description=… action=… />`. `starters` and `drawIn` have no replacement.
+  - `TabsList overflow="menu"`: use `ScopeTabs`, which folds into a menu by itself. `scroll` (the default) and `visible` stay.
+
+### Patch Changes
+
+- [#1282](https://github.com/vegastack/vegastack-design/pull/1282) [`d79198b`](https://github.com/vegastack/vegastack-design/commit/d79198beb478a44068064395badc9d65110d715e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 After the first tooltip in a group, its neighbours show at once with no fade (`data-instant`); a tooltip or hover card opened by keyboard focus, or closed with Escape or a press, skips the fade too. ToggleGroup and Tooltip drop the Radix `data-[state=on|delayed-open]` selectors Base UI never sets.
+
+- [#1282](https://github.com/vegastack/vegastack-design/pull/1282) [`d79198b`](https://github.com/vegastack/vegastack-design/commit/d79198beb478a44068064395badc9d65110d715e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A retired agent's name as plain text (`plainAgentName`, `status: "archived"`) reads "Scout (Retired)", the word its badge already uses. It read "(Archived)", so pickers, member lists and notices that write the name as text said something else.
+
 ## 0.197.0
 
 ### Minor Changes

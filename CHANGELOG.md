@@ -9,6 +9,30 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.198.0] — December 24, 2026
+
+<!-- assembled from 3 changesets: 1ef70811e5c7 -->
+
+### 🔧 Changed components
+
+- After the first tooltip in a group, its neighbours show at once with no fade (`data-instant`); a tooltip or hover card opened by keyboard focus, or closed with Escape or a press, skips the fade too. ToggleGroup and Tooltip drop the Radix `data-[state=on|delayed-open]` selectors Base UI never sets.
+  [`d79198b`](https://github.com/VegaStack/vegastack-design/commit/d79198b)
+- A retired agent's name as plain text (`plainAgentName`, `status: "archived"`) reads "Scout (Retired)", the word its badge already uses. It read "(Archived)", so pickers, member lists and notices that write the name as text said something else.
+  [`d79198b`](https://github.com/VegaStack/vegastack-design/commit/d79198b)
+
+### 🗑 Removed / renamed
+
+- **More old parts nothing uses are gone.** Neither the web app nor the desktop app uses any of them.
+
+  - `MiniCalendar`, `MiniThread` and `MiniRoute` (in `preview-card`): draw a card's preview with `MiniList`, `MiniChart`, `MiniDoc` or `MiniStages`.
+  - `EmptyHero`: use `<Empty tier="hero" art="sketch-tasks" title=… description=… action=… />`. `starters` and `drawIn` have no replacement.
+  - `TabsList overflow="menu"`: use `ScopeTabs`, which folds into a menu by itself. `scroll` (the default) and `visible` stay.
+    [`d79198b`](https://github.com/VegaStack/vegastack-design/commit/d79198b)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.197.0 → 0.198.0.
+
 ## [0.197.0] — December 24, 2026
 
 <!-- assembled from 8 changesets: 53b32c7b354e -->
