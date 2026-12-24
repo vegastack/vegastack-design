@@ -552,38 +552,126 @@ test("a file mutation menu closes when a draft goes offline or starts an action,
     .not.toBeInTheDocument();
 });
 
-test("a field reads as words with its address until it is pressed; an address half typed or wrong is never dropped", async () => {
-  const onChange = vi.fn();
-  const screen = await render(
+const EMAIL: EmailDraft = {
+  to: ["priya@example.com"],
+  cc: [],
+  bcc: [],
+  from: "mk@example.com",
+  subject: "Quote",
+  body: "Hi",
+};
+
+function Email(
+  props: Partial<Extract<ComponentProps<typeof DraftBlock>, { kind: "email" }>>,
+) {
+  const [email, setEmail] = useState(EMAIL);
+  return (
     <DraftBlock
       kind="email"
-      value={{
-        to: ["priya@example.com"],
-        cc: [],
-        bcc: [],
-        from: null,
-        subject: "Quote",
-        body: "Hi",
-      }}
-      names={{ "priya@example.com": "Priya Shah" }}
-      onChange={onChange}
+      value={email}
+      onChange={setEmail}
       onSend={noop}
       onDiscard={noop}
-    />,
+      {...props}
+    />
   );
-  const press = screen.getByRole("button", { name: /^Edit To:/ });
-  await expect
-    .element(press)
-    .toHaveTextContent("Edit To:Priya Shah priya@example.com");
-  await press.click();
-  const input = screen.getByRole("textbox", { name: "To" });
-  await expect.element(input).toHaveFocus();
-  await userEvent.keyboard("arjun@");
+}
+const people = async () => ({
+  items: [
+    { id: "om", name: "Om Patel", email: "om@example.com" },
+    { id: "omar", name: "Omar Shah", email: "omar@example.com" },
+  ],
+});
+const chips = (root: Element, row: string) =>
+  [
+    ...root.querySelectorAll(
+      `[role="group"][aria-label="${row}"] [data-slot="draft-block-recipient"]`,
+    ),
+  ].map((chip) => chip.textContent);
+
+test("the plus adds the person picked or the address typed; one typed wrong stays, and holds Send", async () => {
+  const screen = await render(<Email people={people} />);
+  const root = screen.container;
+  await screen.getByRole("button", { name: "Add to To" }).click();
+  const field = screen.getByRole("combobox", { name: "Add to To" });
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("omar");
+  await screen.getByRole("option", { name: /Omar Shah/ }).click();
+  expect(chips(root, "To")).toEqual(["priya@example.com", "omar@example.com"]);
+  // A whole address goes in as typed, whoever the list has first.
+  await userEvent.keyboard("arjun@example.com{Enter}");
+  expect(chips(root, "To").at(-1)).toBe("arjun@example.com");
+  await userEvent.keyboard("nina@");
   await screen.getByRole("textbox", { name: "Subject" }).click();
-  // Leaving the field commits what was typed, wrong as it is, and it stays to be fixed.
-  expect(onChange).toHaveBeenCalledWith(
-    expect.objectContaining({ to: ["priya@example.com", "arjun@"] }),
+  expect(chips(root, "To").at(-1)).toBe("nina@");
+  const send = screen.getByRole("button", { name: "Send", exact: true });
+  await expect.element(send).toBeDisabled();
+  await screen.getByRole("button", { name: "Remove nina@" }).click();
+  await expect.element(send).toBeEnabled();
+  await expect
+    .element(screen.getByRole("button", { name: "Add to To" }))
+    .toHaveFocus();
+});
+
+test("+ Cc becomes a row with its field open, and + Bcc stays after it", async () => {
+  const screen = await render(<Email />);
+  await screen.getByRole("button", { name: "Add Cc", exact: true }).click();
+  await expect
+    .element(screen.getByRole("combobox", { name: "Add to Cc" }))
+    .toHaveFocus();
+  await userEvent.keyboard("nina@example.com,");
+  expect(chips(screen.container, "Cc")).toEqual(["nina@example.com"]);
+  const bcc = screen.getByRole("button", { name: "Add Bcc" }).element();
+  expect(bcc.closest('[role="group"]')?.getAttribute("aria-label")).toBe("Cc");
+  expect(screen.container.querySelector('[data-action="add-cc"]')).toBeNull();
+});
+
+test("an email has More, Save as draft, then Send; the no is in More", async () => {
+  const onDiscard = vi.fn();
+  const onSaveDraft = vi.fn();
+  const screen = await render(
+    <Email onDiscard={onDiscard} onSaveDraft={onSaveDraft} />,
   );
+  expect(
+    [
+      ...screen.container.querySelectorAll(
+        '[data-slot="draft-block-actions"] button',
+      ),
+    ].map((button) => button.textContent),
+  ).toEqual(["More", "Save as draft", "Send"]);
+  await screen.getByRole("button", { name: "Save as draft" }).click();
+  expect(onSaveDraft).toHaveBeenCalledTimes(1);
+  await screen.rerender(
+    <Email onDiscard={onDiscard} onSaveDraft={onSaveDraft} error="No." />,
+  );
+  await screen.rerender(
+    <Email onDiscard={onDiscard} onSaveDraft={onSaveDraft} />,
+  );
+  await screen.getByRole("button", { name: "More" }).click();
+  await screen.getByRole("menuitem", { name: "Don't send" }).click();
+  expect(onDiscard).toHaveBeenCalledTimes(1);
+});
+
+test("a sent email stays to be read, and one the reader has no words of is a line", async () => {
+  const link = { href: "https://mail.example.com/1", label: "Open in Gmail" };
+  const sent = {
+    state: "sent" as const,
+    settledLine: "Sent, 2:04 PM",
+    settledLink: link,
+  };
+  const screen = await render(<Email {...sent} />);
+  const root = screen.container;
+  expect(chips(root, "To")).toEqual(["priya@example.com"]);
+  expect(root.querySelector("input, textarea, [contenteditable]")).toBeNull();
+  expect(root.querySelectorAll("button").length).toBe(0);
+  await expect.element(screen.getByText("Sent, 2:04 PM")).toBeVisible();
+  await expect
+    .element(screen.getByRole("link", { name: "Open in Gmail" }))
+    .toHaveAttribute("href", link.href);
+  await screen.rerender(
+    <Email {...sent} value={{ ...EMAIL, to: [], body: "" }} />,
+  );
+  expect(root.querySelector('[data-state="settled"]')).not.toBeNull();
 });
 
 test("several emails: one left out can be put back, and with none left there is nothing to send", async () => {

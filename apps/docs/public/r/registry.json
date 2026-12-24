@@ -22073,7 +22073,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-QnYuBIdJjhAxy7DogylhRO2mq4oSZyz9ld6uy7ngIyo="
+        "integrity": "sha256-UwRCwKe5pEL+N42XTsgQ+yJx6WUXbzw6Lb5LvWatwjE="
       }
     },
     {
@@ -22336,7 +22336,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-y3HNJpXE4umUT49STfRx34zycUi6BAT0ZI90pJJ7BHc="
+        "integrity": "sha256-ZbBsuYFRkgNYWIa6P6roBiDA44HpY57ME1swbI2xH1E="
       }
     },
     {
@@ -22563,7 +22563,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and the yes and the no side by side, settling into the server's line.",
+      "description": "An agent's draft to send: an email, several emails in one card, a Slack message or a calendar invitation, whole, under a title that names the act, every field edited where it stands (the host decides which), placeholders that Send waits on, and its answers in the open, settling into the server's line; a sent email stays, marked Sent.",
       "categories": [
         "chat"
       ],
@@ -22575,7 +22575,8 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/chip-input",
+        "@vegastack/chip",
+        "@vegastack/combobox",
         "@vegastack/connection-icon",
         "@vegastack/copy-button",
         "@vegastack/date-picker",
@@ -22585,17 +22586,20 @@
         "@vegastack/file-tile",
         "@vegastack/inline-chip",
         "@vegastack/people-picker",
+        "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/placeholder",
-        "@vegastack/popover",
         "@vegastack/progress",
         "@vegastack/relative-time",
         "@vegastack/request-card",
         "@vegastack/select",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/textarea",
         "@vegastack/thread-block",
+        "@vegastack/use-announcer",
+        "@vegastack/use-async-search",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -22609,7 +22613,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-dk1Nbuk0B7NfM1f4DwaPRODloB4hji3Ji+4udMqX8E0="
+        "integrity": "sha256-nws3Ost80U5hnmIbmkIUjvN/vMbwzPxkCD72sX4/1dk="
       }
     },
     {

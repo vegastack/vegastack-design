@@ -127,9 +127,13 @@ test("a finished step shows a check; the live one keeps its icon, and only the l
     screen.container.querySelector(
       `[data-slot="step-row"][data-status="${status}"]`,
     )!;
-  expect(slot(row("done"), "step-row-done")).not.toBeNull();
-  expect(slot(row("working"), "step-row-done")).toBeNull();
-  expect(
-    screen.container.querySelectorAll('[data-slot="status-glyph"]').length,
-  ).toBe(1);
+  const marks = (from: Element) =>
+    [...from.querySelectorAll('[data-slot="status-glyph"]')].map((mark) =>
+      mark.getAttribute("data-state"),
+    );
+  expect(marks(row("done"))).toEqual(["done"]);
+  expect(marks(row("working"))).toEqual([]);
+  expect(marks(screen.container).filter((mark) => mark !== "done")).toEqual([
+    "working",
+  ]);
 });

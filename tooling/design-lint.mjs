@@ -2061,7 +2061,12 @@ for (const root of tokenCssRoots) {
                 !attribute.initializer
               )
                 continue;
-              if (stringsIn(attribute.initializer).some(greenClass)) {
+              // One drawing is green (operator, 2026-12-24): StatusGlyph's `state="done"`, the
+              // mark beside a name and on Sent.
+              if (
+                base !== "status-glyph.tsx" &&
+                stringsIn(attribute.initializer).some(greenClass)
+              ) {
                 console.log(
                   `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
                 );

@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-y3HNJpXE4umUT49STfRx34zycUi6BAT0ZI90pJJ7BHc=
+// @vegastack work-log@0.196.0 sha256-ZbBsuYFRkgNYWIa6P6roBiDA44HpY57ME1swbI2xH1E=
 
 "use client";
 
@@ -10,7 +10,6 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
-  CircleCheck,
   Mail,
   PencilLine,
   Search,
@@ -501,13 +500,11 @@ function StepRow({
             className="mt-0.5 size-2.5 fill-current text-destructive"
           />
         ) : step.status === "done" ? (
-          <CircleCheck
-            aria-hidden="true"
-            data-slot="step-row-done"
-            className={cn(
-              "size-3.5 fill-muted-foreground text-muted-foreground [&>path]:stroke-background",
-              settled && "motion-check",
-            )}
+          <StatusGlyph
+            state="done"
+            size={14}
+            label={null}
+            className={cn("text-muted-foreground", settled && "motion-check")}
           />
         ) : icon != null ? (
           <span

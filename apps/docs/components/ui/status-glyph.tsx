@@ -1,10 +1,10 @@
-// @vegastack status-glyph@0.198.2 sha256-QnYuBIdJjhAxy7DogylhRO2mq4oSZyz9ld6uy7ngIyo=
+// @vegastack status-glyph@0.198.2 sha256-UwRCwKe5pEL+N42XTsgQ+yJx6WUXbzw6Lb5LvWatwjE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
-  Check,
   CircleAlert,
+  CircleCheck,
   CircleDashed,
   CircleSlash,
   Contrast,
@@ -24,18 +24,21 @@ const GLYPH: Record<ChatStatus, LucideIcon> = {
   pending: CircleDashed,
   // ◐ drawn still: a turn has one moving thing, its live line (MOT-14).
   running: Contrast,
-  done: Check,
+  done: CircleCheck,
   skipped: CircleSlash,
   failed: X,
   // ✋ the person's turn: not an error, so not ⚠ (COL-25 amended 2026-12-15).
   "needs-you": Hand,
 };
 
-// COL-25: checks are `check` ink, never green; status hues are a glyph, never a fill.
+/** The one check mark: a disc in the ink it is given, the check cut out in the surface's colour. */
+const DISC = "fill-current [&>path]:stroke-background";
+
+// COL-25: a step's check is the `check` ink; status hues are a glyph, never a fill.
 const INK: Record<ChatStatus, string> = {
   pending: "text-muted-foreground",
   running: "text-info-text",
-  done: "text-check",
+  done: cn("text-check", DISC),
   skipped: "text-muted-foreground",
   failed: "text-muted-foreground",
   "needs-you": "text-foreground",
@@ -53,7 +56,8 @@ const LABEL: Record<ChatStatus, string> = {
 /**
  * The state at a row's leading edge (slop 11): working (an agent at work: the dotted bolt in the
  * text's colour, filling), thinking (the same bolt, fading: before its first step, summing up a long
- * chat, reconnecting), loading (anything else that loads or saves: lucide's loader), needs you (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
+ * chat, reconnecting), loading (anything else that loads or saves: lucide's loader), needs you (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc, its check cut out: beside a name, on Sent;
+ * a finished step passes `text-muted-foreground`),
  * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
  */
 export type StatusGlyphState =
@@ -108,7 +112,7 @@ export interface StatusGlyphProps extends Omit<
  * `StatusGlyph` — a state as a glyph, the same everywhere. `state` draws the refresh's row states
  * (an agent's working bolt, a loader for anything else that loads, needs-you amber, suggested bulb, done, queued, failed, unread dot).
  *
- * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
+ * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done as the same disc in the check ink, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
  * words beside it), ✋ needs you in the body ink (the person's turn, not an error). Lucide outline at stroke 1.5.
  *
@@ -233,6 +237,16 @@ function StateGlyph({
         )}
       />
     );
+  if (state === "done")
+    return (
+      <CircleCheck
+        {...shared}
+        width={size}
+        height={size}
+        strokeWidth={2}
+        className={cn("shrink-0 text-success", DISC, className)}
+      />
+    );
   if (state === "unread")
     return (
       <span
@@ -250,7 +264,6 @@ function StateGlyph({
       className={cn(
         "relative grid shrink-0 place-items-center rounded-full",
         state === "needs" && "border-2 border-tag-orange",
-        state === "done" && "bg-tag-green text-white",
         state === "queued" &&
           "border-[1.5px] border-dashed border-foreground/30",
         className,
@@ -258,8 +271,6 @@ function StateGlyph({
     >
       {state === "needs" ? (
         <span className="absolute inset-[3px] rounded-full bg-tag-orange" />
-      ) : state === "done" ? (
-        <Check aria-hidden className="size-[70%]" strokeWidth={3} />
       ) : null}
     </span>
   );

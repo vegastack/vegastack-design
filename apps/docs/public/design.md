@@ -3620,12 +3620,14 @@ amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
 Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
-(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
+(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a success `Alert`, which takes its family's ink like the other three, and `StatusGlyph state="done"`; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
 always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
 person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
-(COL-25, amended 2026-12-15).
+(COL-25, amended 2026-12-15). A check is one drawing: a disc in its ink with the check cut out in the
+surface's colour, the size of the words beside it. `state="done"` is green (`success`) beside a name
+and on Sent, and `muted-foreground` in a finished step (COL-25, amended 2026-12-24).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
-and never the ink of a check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
+and never the ink of any other check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
 appears only for something a person acts on or opens — a waiting request, question or plan, the
 task list, a file preview, and in a thread every block of a reply (a draft, a review, a file, a
