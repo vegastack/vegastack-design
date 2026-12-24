@@ -8,8 +8,6 @@ A done check is one drawing: a filled disc with the check cut out of it, so it n
 
 In a `WorkLog`, the step running now has the dotted bolt in place of its icon, and a finished one the muted check; a step that waits for approval has the amber ring (`WorkStep` `status="waiting"`), and one its turn left behind stands still (`WorkSteps` `live={false}`). A finished `MessageStep` has the muted check too.
 
-⚠ `toolIcon` is gone from `WorkLog`, `WorkSteps` and `MessageParts`, and `icon` from `StepRow`: a step shows the bolt, then the check, so no logo is ever drawn. Drop the prop.
-
 In `DraftBlock` a light outline stands round the field being typed in. A send that failed says so in red over the buttons, and an email or a Slack message offers Copy beside Try again, in place of Don't send.
 
 By touch, holding a message opens a menu at it: `ThreadMessage`'s `hold` for a person's own (Edit, Copy, Try again), `MessageHold` round an answer's words (Copy, Quote, Try again), each with when it was sent.
