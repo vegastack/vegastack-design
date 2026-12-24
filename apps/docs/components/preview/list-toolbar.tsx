@@ -41,7 +41,6 @@ import {
   sortSummary,
   type SortMenuValue,
 } from "@/components/ui/sort-menu";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 
 type Opt = { id: string; name: string };
@@ -184,15 +183,18 @@ function TasksToolbar({
           </Button>
         }
         tabs={
-          <Tabs value={scope} onValueChange={(next) => setScope(String(next))}>
-            <TabsList overflow="menu" aria-label="Whose tasks">
-              <TabsTrigger value="mine">My tasks</TabsTrigger>
-              <TabsTrigger value="created">Created by me</TabsTrigger>
-              <TabsTrigger value="team">My team</TabsTrigger>
-              <TabsTrigger value="shared">Shared with me</TabsTrigger>
-              <TabsTrigger value="all">All</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <ScopeTabs
+            label="Whose tasks"
+            items={[
+              { value: "mine", label: "My tasks" },
+              { value: "created", label: "Created by me" },
+              { value: "team", label: "My team" },
+              { value: "shared", label: "Shared with me" },
+              { value: "all", label: "All" },
+            ]}
+            value={scope}
+            onValueChange={setScope}
+          />
         }
         search={{
           value: query,

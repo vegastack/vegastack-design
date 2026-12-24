@@ -4,6 +4,10 @@
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
+#   MOT-16 (DS-2.12): a hover card marked `data-instant` shows and leaves with no fade
+#     (`duration-0`, never `animate-none`: see tooltip.patch). Base UI's
+#     PreviewCard sets it on a keyboard-focus open and an Escape or press close only: it has no
+#     delay group, so a neighbour opened by the pointer still waits and fades.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the popup enters on `quick` with `enter` and
 #     leaves on `quick-exit` with `exit` (upstream's `duration-100`), scales from .98 not .95 and
 #     slides 4px (`-1`, not `-2`) from its trigger, about `--transform-origin`.
@@ -20,7 +24,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/hover-card.tsx b/hover-card.tsx
-index 1856809..ca6991f 100644
+index 1856809..5e9950a 100644
 --- a/hover-card.tsx
 +++ b/hover-card.tsx
 @@ -1,16 +1,17 @@
@@ -68,7 +72,7 @@ index 1856809..ca6991f 100644
            className={cn(
 -            "z-50 w-64 origin-(--transform-origin) rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 -            className
-+            "z-50 w-64 origin-(--transform-origin) rounded-card bg-popover p-2.5 text-sm text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
++            "z-50 w-64 origin-(--transform-origin) rounded-card bg-popover p-2.5 text-sm text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-instant:duration-0 data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
            )}
            {...props}

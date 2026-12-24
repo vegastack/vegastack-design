@@ -1,6 +1,6 @@
 ---
 title: Preview Card
-description: A designed card — title, one line, a small living preview drawn with real data, and one action — plus its grid and the seven mini previews.
+description: A designed card — title, one line, a small living preview drawn with real data, and one action — plus its grid and the mini previews.
 audience: public
 registry: preview-card
 status: stable
@@ -17,7 +17,6 @@ preview: previewCard
 
 ```tsx
 import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
-import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { MiniList } from "@/components/ui/mini-list";
 
 <PreviewCardGrid columns={3}>
@@ -26,7 +25,7 @@ import { MiniList } from "@/components/ui/mini-list";
     description="4 meetings, a free hour at 11"
     href="/calendar"
     linkRender={<Link href="/calendar" />}
-    preview={<MiniCalendar hideDays events={today} />}
+    preview={<MiniList items={today} />}
   />
   <PreviewCard
     title="Your work"
@@ -70,7 +69,7 @@ take two columns, and `action` adds its one button — above the card's link, so
 
 One accent at most (L11): `accent="serif"` sets the title in Geist Serif, for a Library
 document only (R3). Every card keeps one anatomy — preview, title, one line. An agent at work shows
-in the preview (a `MiniThread` step, faces at work) or as `live`, the presence dot beside the title;
+in the preview (faces at work) or as `live`, the presence dot beside the title;
 never both, so a card carries one presence mark, and never as an extra line.
 
 <ComponentPreview
@@ -135,15 +134,12 @@ Each mini preview takes its data as props (no fetching), fills the card's previe
 light and dark, and never moves. Pass `label` when the preview says something the card's words do
 not; without it the preview is decorative (`aria-hidden`).
 
-| Part           | Draws                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| `MiniCalendar` | Today or a few days as columns of time blocks, one `highlight` in the accent, a now line |
-| `MiniList`     | A short task or email list (checks, kind icons, avatars), or a `stack` of cards          |
-| `MiniChart`    | A headline number over a `sparkline`, `bars` or a `ring`                                 |
-| `MiniDoc`      | A page's first heading in Geist Serif and two faded lines on a sheet of paper            |
-| `MiniThread`   | A person's ask, a tool step in Geist Pixel, the agent's reply with its face              |
-| `MiniRoute`    | Two labelled ends and the arc between, travelled to a marker: a trip, a handoff          |
-| `MiniStages`   | A stage track, filled in the current stage's colour up to it: a deal, a hire, an order   |
+| Part         | Draws                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `MiniList`   | A short task or email list (checks, kind icons, avatars), or a `stack` of cards        |
+| `MiniChart`  | A headline number over a `sparkline`, `bars` or a `ring`                               |
+| `MiniDoc`    | A page's first heading in Geist Serif and two faded lines on a sheet of paper          |
+| `MiniStages` | A stage track, filled in the current stage's colour up to it: a deal, a hire, an order |
 
 ## API Reference
 
@@ -159,13 +155,6 @@ not; without it the preview is decorative (`aria-hidden`).
 <ApiTable
   path="../../packages/ui/registry/ui/preview-card.tsx"
   name="PreviewCardGridProps"
-/>
-
-### MiniCalendar
-
-<ApiTable
-  path="../../packages/ui/registry/ui/mini-calendar.tsx"
-  name="MiniCalendarProps"
 />
 
 ### MiniList
@@ -187,20 +176,6 @@ not; without it the preview is decorative (`aria-hidden`).
 <ApiTable
   path="../../packages/ui/registry/ui/mini-doc.tsx"
   name="MiniDocProps"
-/>
-
-### MiniThread
-
-<ApiTable
-  path="../../packages/ui/registry/ui/mini-thread.tsx"
-  name="MiniThreadProps"
-/>
-
-### MiniRoute
-
-<ApiTable
-  path="../../packages/ui/registry/ui/mini-route.tsx"
-  name="MiniRouteProps"
 />
 
 ### MiniStages

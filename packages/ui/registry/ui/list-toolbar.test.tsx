@@ -16,7 +16,7 @@ import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
 import { Button } from "./button";
-import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { ScopeTabs } from "./scope-tabs";
 
 const sheet = document.createElement("style");
 sheet.textContent = geometryCss;
@@ -39,15 +39,16 @@ function Harness({ width = 1120 }: { width?: number }) {
     <div style={{ width }}>
       <ListToolbar
         tabs={
-          <Tabs defaultValue="mine">
-            <TabsList overflow="menu" aria-label="Scope">
-              <TabsTrigger value="mine">My tasks</TabsTrigger>
-              <TabsTrigger value="created">Created by me</TabsTrigger>
-              <TabsTrigger value="reports">My reports</TabsTrigger>
-              <TabsTrigger value="shared">Shared with me</TabsTrigger>
-              <TabsTrigger value="all">All</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <ScopeTabs
+            label="Scope"
+            items={[
+              { value: "mine", label: "My tasks" },
+              { value: "created", label: "Created by me" },
+              { value: "reports", label: "My reports" },
+              { value: "shared", label: "Shared with me" },
+              { value: "all", label: "All" },
+            ]}
+          />
         }
         search={{
           value: query,

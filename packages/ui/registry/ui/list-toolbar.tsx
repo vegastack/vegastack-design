@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.196.0 sha256-73S5udBHMD/2kXNXqmri+SWGwWFNbNyFG3qaT8psRcM=
+// @vegastack list-toolbar@0.196.0 sha256-XSv6q9vemMQzyJCigpAOdu01vlU1dSkxsMhX2Taem1A=
 
 "use client";
 
@@ -284,9 +284,8 @@ export interface ListToolbarProps extends Omit<
   "children"
 > {
   /**
-   * The row ABOVE the toolbar: `ScopeTabs`, `Tabs` (`TabsList overflow="menu"`)
-   * or a table's saved views in it. At most one. It folds into a dropdown on its own
-   * when it does not fit.
+   * The row ABOVE the toolbar: `ScopeTabs` (a scope, or a table's saved views). At most one. It
+   * folds into a dropdown on its own when it does not fit.
    * @default undefined
    */
   tabs?: React.ReactNode;
@@ -968,7 +967,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  *
  * @example
  * <ListToolbar
- *   tabs={<Tabs value={scope} onValueChange={setScope}><TabsList overflow="menu">…</TabsList></Tabs>}
+ *   tabs={<ScopeTabs label="Whose tasks" items={scopes} value={scope} onValueChange={setScope} />}
  *   search={{ value: query, onValueChange: setQuery, placeholder: "Search tasks" }}
  *   filterRow={<FilterRow addFilter={<AddFilterMenu fields={fields} onPick={add} />} chips={chips} onClear={clear} />}
  *   sort={{ content: <SortMenu fields={sortFields} value={sort} onValueChange={setSort} />, isDefault }}

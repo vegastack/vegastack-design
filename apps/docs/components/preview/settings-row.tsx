@@ -16,7 +16,6 @@ import { Switch } from "@/components/ui/switch";
 import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
 import { MiniChart } from "@/components/ui/mini-chart";
 import { MiniList } from "@/components/ui/mini-list";
-import { MiniThread } from "@/components/ui/mini-thread";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -429,11 +428,10 @@ export function settingsOverview(): ReactNode {
           description="What agents may do on their own"
           href="#agents"
           preview={
-            <MiniThread
-              agent={{ name: "Scout" }}
-              turns={[
-                { from: "step", text: "Asked before sending email" },
-                { from: "agent", text: "May I send the Bay 3 quote to Priya?" },
+            <MiniList
+              items={[
+                { title: "Send email", meta: "Asks first", icon: <Mail /> },
+                { title: "Mention people", meta: "Allowed", icon: <AtSign /> },
               ]}
             />
           }

@@ -291,7 +291,6 @@ export * from "./thread-request-card";
 export * from "./thread-row";
 export * from "./scope-tabs";
 export * from "./confirm-dialog";
-export * from "./empty-hero";
 export * from "./feature-intro";
 export * from "./vegastack-mark";
 export * from "./icon-tile";

@@ -20,17 +20,20 @@ import { AddFilterMenu } from "@/components/ui/add-filter-menu";
 import { DisplayMenu } from "@/components/ui/display-menu";
 import { FilterRow } from "@/components/ui/filter-row";
 import { ListToolbar, ListToolbarMenu } from "@/components/ui/list-toolbar";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { SortMenu } from "@/components/ui/sort-menu";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 <ListToolbar
   tabs={
-    <Tabs value={scope} onValueChange={setScope}>
-      <TabsList overflow="menu" aria-label="Whose tasks">
-        <TabsTrigger value="mine">My tasks</TabsTrigger>
-        <TabsTrigger value="all">All</TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <ScopeTabs
+      label="Whose tasks"
+      items={[
+        { value: "mine", label: "My tasks" },
+        { value: "all", label: "All" },
+      ]}
+      value={scope}
+      onValueChange={setScope}
+    />
   }
   search={{
     value: query,

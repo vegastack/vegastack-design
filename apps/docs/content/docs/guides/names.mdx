@@ -102,7 +102,8 @@ plainAgentName(scout, manoj, everyone); // "Scout, for Manoj Kumar"
   for telling two people apart in text, so a reader is never sent to the wrong person.
 - `plainAgentName(agent, forPerson?, everyone?)` returns "Scout" or "Scout, for Manoj Kumar",
   with `plainName`'s rule for the person.
-- Someone who left reads "Asha Rao (Inactive)", a removed agent "Scout (Removed)".
+- Someone who left reads "Asha Rao (Inactive)", a removed agent "Scout (Removed)", a retired one
+  (`status: "archived"`) "Scout (Retired)".
 
 Picker rows tell namesakes apart the same way on screen: their second line is the person's first
 group and email ("Sales · asha@acme.com", [`PeoplePicker`](/docs/components/people-picker)).

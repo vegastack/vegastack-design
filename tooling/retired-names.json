@@ -120,6 +120,14 @@
     "allow": []
   },
   {
+    "name": "EmptyHero",
+    "kind": "export",
+    "package": "DS last batch",
+    "replacedBy": "Empty tier=\"hero\"",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "EmptyHeroMark",
     "kind": "export",
     "package": "DS-3.11",
@@ -232,10 +240,34 @@
     "allow": []
   },
   {
+    "name": "MiniCalendar",
+    "kind": "export",
+    "package": "DS last batch",
+    "replacedBy": "MiniList",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "MiniFaces",
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "MiniList",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MiniRoute",
+    "kind": "export",
+    "package": "DS last batch",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "MiniThread",
+    "kind": "export",
+    "package": "DS last batch",
+    "replacedBy": null,
     "match": "token",
     "allow": []
   },

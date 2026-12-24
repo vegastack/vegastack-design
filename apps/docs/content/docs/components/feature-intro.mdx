@@ -44,8 +44,7 @@ identity mark; one primary pill and one quiet line, usually about privacy. The
 `stage` takes a real screenshot (an `<img>` with its alt text, filling the frame from its top) or a
 scene built from the app's own parts. The frame rises from the stage and runs off its bottom edge.
 
-It is shown once per person. `once` works as [`EmptyHero`](/docs/components/empty-hero)'s `drawIn`:
-`seen` reads and `markSeen` writes the app's per-person store under `storageKey`. On the first visit
+It is shown once per person. `once.seen` reads and `markSeen` writes the app's per-person store under `storageKey`. On the first visit
 the intro shows and is marked seen; after that `children`, the module itself, shows instead. Until
 the store has been read, nothing shows.
 
@@ -118,5 +117,5 @@ Each of `points`:
 
 <DoDont
   do="Show the real product on the stage, and say in three points what it is for."
-  dont="Use it for steps to complete (MultiStepForm) or for a module with nothing in it yet (EmptyHero)."
+  dont="Use it for steps to complete (MultiStepForm) or for a module with nothing in it yet (Empty)."
 />

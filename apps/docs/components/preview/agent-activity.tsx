@@ -18,7 +18,6 @@ import {
   ComposerSubmit,
 } from "@/components/ui/composer";
 import { Empty } from "@/components/ui/empty";
-import { EmptyHero } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { RecordBrief } from "@/components/ui/record-brief";
@@ -502,52 +501,6 @@ export function characterComposer(): ReactNode {
         </Composer>
       </div>
     </Wrapper>
-  );
-}
-
-/** The empty agent directory: the mark draws itself in on the first view ever, then is still. */
-export function characterEmptyDraw(): ReactNode {
-  return (
-    <Wrapper className="flex-col items-stretch gap-2">
-      <EmptyDrawDemo />
-    </Wrapper>
-  );
-}
-
-function EmptyDrawDemo(): ReactNode {
-  // Stands in for the app's per-person store (a user preference).
-  const store = useRef(new Set<string>());
-  const [view, setView] = useState(0);
-  return (
-    <>
-      <EmptyHero
-        key={view}
-        mark="agents"
-        title="No agents yet"
-        description="Agents take on the routine work in your spaces. Make one, or start from a template."
-        action={<Button size="sm">New agent</Button>}
-        drawIn={{
-          storageKey: "empty.agents.drawn",
-          seen: (key) => store.current.has(key),
-          markSeen: (key) => void store.current.add(key),
-        }}
-      />
-      <div className="flex gap-2">
-        <Button size="xs" variant="ghost" onClick={() => setView((v) => v + 1)}>
-          Visit again
-        </Button>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            store.current.clear();
-            setView((v) => v + 1);
-          }}
-        >
-          Reset first view
-        </Button>
-      </div>
-    </>
   );
 }
 

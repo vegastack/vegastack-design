@@ -8,7 +8,6 @@ import { FieldCellEditor } from "./field-cell";
 import { CommentItem } from "./comments";
 import { WorkLog } from "./work-log";
 import { MessageActivityNote, ReplyRow } from "./message-parts";
-import { MiniThread } from "./mini-thread";
 import { RecordBrief } from "./record-brief";
 import { ReviewSplit } from "../blocks/review-split-01/components/review-split";
 import { QuotedReplyChip, ThreadMessage } from "./thread-message";
@@ -224,15 +223,6 @@ test("every part that shows a person's or an agent's Markdown as plain text show
   // Everything drawn, portals included, and the copied value.
   for (const value of [copied, document.body.innerHTML])
     expect.soft(value).not.toMatch(/Secret plan|Board pl|\bt9\b/);
-
-  // A server-safe part (no provider) still never shows a `restricted:` mention's stored label.
-  const mini = await render(
-    <MiniThread agent={{ name: "Scout" }} turns={[{ from: "person", text }]} />,
-  );
-  expect.soft(mini.container.textContent).toContain("Restricted item");
-  expect
-    .soft(mini.container.innerHTML)
-    .not.toMatch(/Secret plan|mention:\/\/|\bt[89]\b/);
 });
 
 test("an attached file says its name and a picture stays a tile", async () => {

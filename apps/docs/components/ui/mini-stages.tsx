@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.196.0 sha256-Fg6hkqVkuxocAs+LSjnwSB3NXhVnqwPOn0TzFxXnH9k=
+// @vegastack mini-stages@0.196.0 sha256-bsfjhffDXBZhMCTpDXNGZ0RRswjd7fECLgRU5TAQG1U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,8 +8,8 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
  * MiniStages — a pipeline drawn small for a PreviewCard (L12): the deal's stage track. One segment
  * per stage, filled in the current stage's one colour (COL-30, `stageColor`): the stages it has
  * passed at 55%, the current one full, the stages ahead a faint track. The current stage's name sits
- * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
- * stays for routes. `variant="names"` is the same track on a deal's own page: every stage's name
+ * under the track in the ink, the last stage's muted at the end. Real data in, static.
+ * `variant="names"` is the same track on a deal's own page: every stage's name
  * under its segment from 1024px, the current one in the ink; below that, or where the names don't all
  * fit whole, the current one keeps its place under its segment and the last is named if it fits too.
  * ----------------------------------------------------------------------------------------------*/

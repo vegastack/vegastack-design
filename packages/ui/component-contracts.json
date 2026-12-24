@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 951,
-    "components": 338,
+    "totalRegistryItems": 950,
+    "components": 337,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -25,7 +25,7 @@
     "Forms/editing": 68,
     "Navigation/layout": 30,
     "Overlays": 29,
-    "Data display": 99,
+    "Data display": 98,
     "Content/marketing": 19,
     "Shared internals": 7,
     "AI/chat": 60,
@@ -266,7 +266,6 @@
       "preview-card",
       "mini-stages",
       "record-files",
-      "empty-hero",
       "feature-intro",
       "vegastack-mark",
       "section-header",
@@ -54314,12 +54313,9 @@
       "wave": "Data display",
       "sourceFiles": [
         "packages/ui/registry/ui/preview-card.tsx",
-        "packages/ui/registry/ui/mini-calendar.tsx",
         "packages/ui/registry/ui/mini-list.tsx",
         "packages/ui/registry/ui/mini-chart.tsx",
-        "packages/ui/registry/ui/mini-doc.tsx",
-        "packages/ui/registry/ui/mini-thread.tsx",
-        "packages/ui/registry/ui/mini-route.tsx"
+        "packages/ui/registry/ui/mini-doc.tsx"
       ],
       "publicSymbols": [
         {
@@ -54380,33 +54376,6 @@
           "name": "PreviewCardSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/preview-card.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniCalendar",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/mini-calendar.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "MiniCalendar forwards its ref to its root element."
-          }
-        },
-        {
-          "name": "MiniCalendarProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-calendar.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniCalendarEvent",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-calendar.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -54474,60 +54443,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "MiniThread",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/mini-thread.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "MiniThread forwards its ref to its root element."
-          }
-        },
-        {
-          "name": "MiniThreadProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-thread.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniThreadTurn",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/mini-thread.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniRoute",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/mini-route.tsx",
-          "ref": {
-            "status": "forwarded",
-            "rationale": "MiniRoute forwards its ref to its root element."
-          }
-        },
-        {
-          "name": "MiniRouteProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-route.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "MiniRouteEnd",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-route.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -54543,19 +54458,10 @@
           },
           {
             "name": "mini",
-            "values": [
-              "calendar",
-              "list",
-              "chart",
-              "doc",
-              "thread",
-              "route",
-              "faces",
-              "stages"
-            ]
+            "values": ["list", "chart", "doc", "faces", "stages"]
           }
         ],
-        "rationale": "A card stacks its preview over its words or sets them side by side; one personality accent at most; seven mini previews."
+        "rationale": "A card stacks its preview over its words or sets them side by side; one personality accent at most; the mini previews."
       },
       "sizes": {
         "status": "observed",
@@ -54585,7 +54491,7 @@
             "decorative-preview",
             "labelled-preview"
           ],
-          "evidence": "packages/ui/registry/ui/preview-card.tsx + packages/ui/registry/ui/mini-calendar.tsx + packages/ui/registry/ui/mini-list.tsx + packages/ui/registry/ui/mini-chart.tsx + packages/ui/registry/ui/mini-doc.tsx + packages/ui/registry/ui/mini-thread.tsx + packages/ui/registry/ui/mini-route.tsx"
+          "evidence": "packages/ui/registry/ui/preview-card.tsx + packages/ui/registry/ui/mini-list.tsx + packages/ui/registry/ui/mini-chart.tsx + packages/ui/registry/ui/mini-doc.tsx"
         },
         "visual": {
           "status": "observed",
@@ -54612,17 +54518,13 @@
       "docsSlug": "/docs/components/preview-card",
       "previewModule": "preview-card",
       "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/chip",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
-        "@vegastack/chart-tones",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/chart-tones"
       ],
       "npmDependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
@@ -54703,24 +54605,6 @@
           ],
           "cssVariables": []
         },
-        "MiniCalendar": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "mini-calendar",
-                "mini-calendar-day",
-                "mini-calendar-event",
-                "mini-calendar-now"
-              ]
-            },
-            {
-              "name": "data-tone",
-              "values": ["default"]
-            }
-          ],
-          "cssVariables": []
-        },
         "MiniList": {
           "attributes": [
             {
@@ -54778,42 +54662,6 @@
                 "mini-doc-page",
                 "mini-doc-title"
               ]
-            }
-          ],
-          "cssVariables": []
-        },
-        "MiniThread": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "mini-thread",
-                "mini-thread-agent",
-                "mini-thread-person",
-                "mini-thread-step"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "MiniRoute": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "mini-route",
-                "mini-route-ahead",
-                "mini-route-marker",
-                "mini-route-travelled"
-              ]
-            },
-            {
-              "name": "data-tone",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -60467,22 +60315,15 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/tabs",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow"
-      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
         "Arrow keys follow orientation and reading direction; disabled tabs cannot be activated",
-        "The active tab scrolls into view on mount, controlled change and arrowing",
-        "An overflowing list folds into a menu that still picks a tab"
+        "The active tab scrolls into view on mount, controlled change and arrowing"
       ],
       "testFiles": ["packages/ui/registry/ui/tabs.test.tsx"],
       "coverage": {
@@ -60560,7 +60401,8 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "registryDependencies": []
     },
     {
       "name": "tag-group",
@@ -72170,134 +72012,6 @@
                 "connect-notice-actions",
                 "connect-notice-art",
                 "connect-notice-body"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "empty-hero",
-      "phone": "n/a",
-      "copy": {
-        "startersLabel": "Start with"
-      },
-      "registryType": "registry:ui",
-      "title": "Empty Hero",
-      "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a sans headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
-      "status": "deprecated",
-      "since": "0.174.0",
-      "family": "feedback",
-      "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/empty-hero.tsx"],
-      "publicSymbols": [
-        {
-          "name": "EmptyHeroMarkName",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "EmptyHeroStarter",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "EmptyHeroProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only and value exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "EmptyHero",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/empty-hero.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "EmptyHero does not forward a stable public ref."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Props, not a variant axis."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Inherits the composed parts' tiers."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["default", "starters", "custom-mark", "no-mark"],
-          "evidence": "packages/ui/registry/ui/empty-hero.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["labeled"],
-          "evidence": "packages/ui/registry/ui/empty-hero.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "starters", "custom-mark", "no-mark"],
-          "evidence": "packages/ui/registry/ui/empty-hero.tsx"
-        }
-      },
-      "responsive": {
-        "status": "not-applicable",
-        "risks": [],
-        "rationale": "Measured folds and container widths in the composed parts."
-      },
-      "motion": {
-        "status": "observed",
-        "mechanisms": ["keyed presence: motion-stagger on the column (MOT-16)"],
-        "reducedMotion": {
-          "status": "observed",
-          "rationale": "base.css zeroes the stagger delays and durations; the hero shows at rest."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/empty-hero",
-      "registryDependencies": ["@vegastack/button"],
-      "npmDependencies": [
-        "@vegastack/design@^0.50.0",
-        "@vegastack/design-tokens@^0.50.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "empty-hero",
-      "dataAttributes": {
-        "EmptyHero": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "empty-hero",
-                "empty-hero-action",
-                "empty-hero-description",
-                "empty-hero-media",
-                "empty-hero-starter",
-                "empty-hero-starters",
-                "empty-hero-title"
               ]
             }
           ],
@@ -92701,7 +92415,7 @@
       "name": "person-name",
       "registryType": "registry:lib",
       "title": "Person Name",
-      "summary": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email, and marks someone who left (Inactive); plainAgentName reads \"Scout, for Manoj\" and marks a removed agent (Removed). Plain functions for server and client.",
+      "summary": "Names as plain text for places that can't draw PersonName or AgentName — plainName tells two people with the same name apart by group, then email, and marks someone who left (Inactive); plainAgentName reads \"Scout, for Manoj\" and marks a removed agent (Removed) or a retired one (Retired). Plain functions for server and client.",
       "family": "lib",
       "wave": "Libs",
       "sourceFiles": ["packages/ui/registry/lib/person-name.ts"],
