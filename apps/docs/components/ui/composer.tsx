@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-IYiQ1aPwCmAAfeoMvx5OtRRCqmtE+GcGn0jlT3ZFJKI=
+// @vegastack composer@0.198.1 sha256-CO/7yWrairnzhi9ZW34F0GMpY91kz774Ge9g99gML8o=
 
 "use client";
 
@@ -2139,7 +2139,7 @@ export function ComposerInput({
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty). While
         // someone speaks from it, the sound line takes its place.
-        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:[&_[role=textbox]]:overflow-hidden",
+        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:[&_.overflow-y-auto]:overflow-hidden",
       )}
     >
       <div className="relative min-w-0">
