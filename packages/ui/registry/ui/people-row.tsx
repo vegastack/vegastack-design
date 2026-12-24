@@ -1,4 +1,4 @@
-// @vegastack people-row@0.196.0 sha256-jQ5Fl0DPNXbMvvOA/JvLwZ1NvMDkMGsHqPY6zj96jkc=
+// @vegastack people-row@0.196.0 sha256-bnU+CdhrR6JauYvsESwpps/nSOqYEkVCQnM5kZjZATc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -25,7 +25,7 @@ import {
 
 /* ---
 `PeopleRow` is a task's people on one line, under its title (decision 36: faces): the Assignee, then
-the Contributors, each a label and one chip, then whatever the host adds (Due). While an agent among the Contributors works, one loader follows the names; one that needs you keeps its ring, and its name says either. It
+the Contributors, each a label and one chip, then whatever the host adds (Due). While an agent among the Contributors works, one bolt follows the names; one that needs you keeps its ring, and its name says either. It
 wraps, never clips.
 
 With `renderField` a chip is the trigger of the host's picker; without it the row is read-only and
@@ -35,7 +35,7 @@ says so, the row does not filter.
 
 /** One Contributor: a person, or an agent with what it is doing. */
 export interface PeopleRowContributor extends Person {
-  /** What the agent is doing, drawn as the loader or the ring; people have none. @default "idle" */
+  /** What the agent is doing, drawn as the bolt or the ring; people have none. @default "idle" */
   state?: AgentActivityState;
 }
 
@@ -262,7 +262,7 @@ function Contributors({
                 <AgentActivity
                   size="mark"
                   faceSize={20}
-                  // The loader stands after the names, never between two faces.
+                  // The bolt stands after the names, never between two faces.
                   state={isBusy(person) ? "idle" : (person.state ?? "idle")}
                   agent={person}
                 />

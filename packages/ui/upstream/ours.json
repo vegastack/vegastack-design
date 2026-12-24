@@ -866,7 +866,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-8 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, text-spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
+      "rationale": "Upstream ships no task-contributor row. A composition of our agent-face, agent-panel's AgentStateBadge, spinner and truncated-text with upstream button and tooltip: one 36px row for a person or an agent, After <agent> and Start now while queued, a one-line status, a hover-revealed remove, and the task's summary line led by the most urgent state; no patch."
     },
     "agent-panel": {
       "disposition": "keep",
@@ -1039,7 +1039,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph4 design-system foundations — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2)",
-      "rationale": "Upstream ships only an icon spinner. The dot-matrix bolt text loader the operator chose (ICO-8 amended 2026-11-15): CSS-only `motion-strike` / `motion-pulse` on an aria-hidden SVG, a still bolt under reduced motion; no patch."
+      "rationale": "Upstream ships only an icon spinner. The dot-matrix bolt that marks an agent at work, the operator's choice (ICO-8 amended 2026-11-15 and 2026-12-24): CSS-only `motion-strike` / `motion-pulse` on an aria-hidden SVG, a still bolt under reduced motion; no patch."
     },
     "status-glyph": {
       "disposition": "keep",
@@ -1442,7 +1442,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
-      "rationale": "Upstream ships no agent-state part. One vocabulary: StatusGlyph's turning loader in the text's colour and its still marks, beside a plain AgentFace; no patch."
+      "rationale": "Upstream ships no agent-state part. One vocabulary: StatusGlyph's dotted bolt in the text's colour and its still marks, beside a plain AgentFace; no patch."
     },
     "template-card": {
       "disposition": "keep",

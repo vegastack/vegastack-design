@@ -3112,8 +3112,8 @@ every wrapper, keeps its resting `border-border`/`border-input` in every state �
 `focus-visible:`, `focus-within:`, `data-focused:` or `data-popup-open:` border change. Text entry —
 Input, Textarea, the Questionnaire answer, the InputOTP active slot, the bordered field groups that
 frame a text control (InputGroup and everything built on it: NumberField, ChipInput, Combobox,
-Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
-variant (the comment composer) — shows focus as `border-input-focus` easing in over
+Command, the popup search rows; the combobox chips), a `DraftBlock`'s fields (no border at rest) and
+TextEdit's `boxed` variant (the comment composer) — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
 it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
 (FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
@@ -3266,7 +3266,7 @@ size (TYP-14). Icons are lucide,
 the lucide-animated mirrors and `thesvg` brand glyphs through `Icon`/`BrandIcon` and nothing else
 (ICO-1); no inline `<svg>` as an icon (ICO-3); the animated-icon factory owns the trigger and
 reduced-motion rules (ICO-6); **the indeterminate loading mark is lucide `Loader`, never
-`Loader2`/`LoaderCircle`**, an agent's working mark included (`StatusGlyph state="working"`), and the dot-bolt `TextSpinner` is the one inline text loader (ICO-8). The token additions themselves are the next section.
+`Loader2`/`LoaderCircle`**, for anything that loads or saves, and an agent or AI at work is the dotted bolt everywhere, one drawing behind `StatusGlyph state="working"` and `TextSpinner` (ICO-8). The token additions themselves are the next section.
 
 **COL-20 is narrower than it was.** `bg-black/10` and `bg-white` pass — they are upstream's own scrim
 vocabulary — and a raw `/NN` alpha or an `opacity-50` is ordinary Tailwind now, because the alpha and
@@ -3290,8 +3290,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (MOT-14) is the one cadence for agent UI — `instant` 100, `quick` 160/120, `state` 220/160,
   `layout` 280, `ease-enter` in and `ease-exit` out — and `CollapsibleContent` animates its height
   both ways on it. Motion never shifts layout (fixed-width glyphs, tabular figures), completion is a
-  state change rather than a celebration, and nothing animates on history load. The dot-bolt
-  `TextSpinner` is the one inline text loader (ICO-8, amended), Strike for work and Pulse for waiting; a turn shows at most one.
+  state change rather than a celebration, and nothing animates on history load. The dotted
+  bolt marks an agent at work (ICO-8, amended 2026-12-24), Strike for work and Pulse for waiting; a row shows at most one, never on or round a face.
 - **Dictation** (composer and check-in, Regent operator 12-12-2026) — dictation's words not yet settled are
   italic muted at the caret and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice, never bars. The pulse is two rings, a transition driven by the sound level
@@ -3385,11 +3385,11 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (`tooling/agent-face-spec.mjs` fails the build). A vendor's logo goes in the hover card's footer,
   never on the face. The face shows what the agent is doing (`FaceState`): motion means busy, the
   cue's colour says who acts next, grey means it can't act; it moves only where the person is
-  looking at that agent (MOT-15). A face at work beside a loader stays plain (operator, 2026-12-24); on its own page a
+  looking at that agent (MOT-15). A face at work beside the bolt stays plain (operator, 2026-12-24); on its own page a
   Pebble has a thought cloud (thinking) and a speech bubble (writing). In a stack its Mini draws a halo round its own silhouette, and an
   `AgentStateRing` hands its state to the face instead of ringing it. The one ring is the small mark
   beside a record's title, in a task's people and on a board card (`AgentActivity size="mark"`,
-  refresh decision 36): the plain face with a loader beside it while the agent works, a still amber ring when it needs you, and none otherwise.
+  refresh decision 36): the plain face with the bolt beside it while the agent works, a still amber ring when it needs you, and none otherwise.
 - **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
   line of text (title, description, meta) starts in one text column beside it, and trailing parts
   (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.
@@ -3682,7 +3682,7 @@ one family: one link, tags on the name line, the people, and one secondary actio
 one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
 where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live loader for the run, never one per row.
+log does (`RunTimeline`), with one live bolt for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a

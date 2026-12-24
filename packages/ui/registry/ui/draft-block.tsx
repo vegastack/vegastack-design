@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-ke6x/UT66DngRiON0bVq3dBvJlzT3JL3ticCyqtrXOA=
+// @vegastack draft-block@0.196.0 sha256-AI1/DGlzaUfpUp5z/F82IaoJG5MukBLClQIcydk1j5M=
 
 "use client";
 
@@ -282,7 +282,8 @@ interface DraftSendProps extends DraftBlockCommon {
   /** Which button's action is on its way. @default undefined */
   pending?: "send" | "discard";
   /**
-   * Why it didn't go through. While `editing` or `sending`: a line under the title; the fields stay. In
+   * Why it didn't go through. While `editing` or `sending`: a red line under the words, the fields
+   * stay, and an email's or a Slack message's Copy takes the no's place beside Try again. In
    * `error`: a neutral Alert under the settled line. @default undefined
    */
   error?: React.ReactNode;
@@ -566,8 +567,9 @@ const Rule = () => (
 const pressable =
   "-mx-1.5 h-auto max-w-[calc(100%+0.75rem)] min-w-0 justify-start rounded-item border-0 px-1.5 py-0 text-start text-sm font-normal whitespace-normal pointer-coarse:text-base pointer-coarse:after:-inset-y-1";
 
-/** Words typed straight onto the card; the tint says where the caret is. */
-const bareField = "-mx-1.5 w-[calc(100%+0.75rem)] px-1.5 focus:bg-muted";
+/** Words typed straight onto the card; a light outline stands round the one being typed in. */
+const bareField =
+  "-mx-1.75 -my-px w-[calc(100%+0.875rem)] border border-transparent px-1.5 focus:border-input-focus";
 
 /** Who it goes to, one line each: the name, and always the address, which is what the mail follows. */
 function Recipients({
@@ -604,9 +606,9 @@ function Recipients({
   );
 }
 
-/** An inline chip input with no box: it sits in its row like the words it replaces. */
+/** An inline chip input: no box at rest, the same light outline while it is typed in. */
 const inlineChips =
-  "[&_[data-slot=chip-input]]:min-h-7 [&_[data-slot=chip-input]]:border-0 [&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=chip-input]]:p-0 dark:[&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=tag]]:border-transparent [&_[data-slot=tag]]:bg-foreground/6";
+  "[&_[data-slot=chip-input]]:-ms-1.75 [&_[data-slot=chip-input]]:min-h-7 [&_[data-slot=chip-input]]:rounded-item [&_[data-slot=chip-input]]:border-transparent [&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=chip-input]]:px-1.5 [&_[data-slot=chip-input]]:py-0 [&_[data-slot=chip-input]]:focus-within:border-input-focus dark:[&_[data-slot=chip-input]]:bg-transparent [&_[data-slot=tag]]:border-transparent [&_[data-slot=tag]]:bg-foreground/6";
 
 /**
  * An address list, read as words until it is pressed: then typed addresses as chips and, when the
@@ -1047,6 +1049,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // The read body and message are the person's Markdown: shown with their mentions as the reader
   // may see them (a restricted one as its kind), never stored labels or ids.
   const shownText = useShownText();
+  const resolver = useInlineChipResolver();
 
   // Sending once: a press holds its button until the host answers — a new `state`, `pending` or
   // `error`, or the returned promise settling — so a double press never sends twice. A press that
@@ -1117,6 +1120,11 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     </span>
   ) : null;
 
+  const copyOf = (text: string) =>
+    markdownAsShown(
+      bakePlaceholders(text, "body", placeholders ?? []),
+      resolver,
+    ).trim();
   const act = actOf(props);
   const sendLabel =
     sendLabelProp ?? (error && !sending ? "Try again" : act.send);
@@ -1243,6 +1251,13 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // The title of a Slack draft is where it goes; any other title leaves that to a row.
   const placeInTitle = plainTitle === act.title;
 
+  // It didn't go: its words to take elsewhere stand beside Try again, in the no's place.
+  const copy =
+    error && props.kind === "email"
+      ? copyOf(props.value.body)
+      : error && props.kind === "slack"
+        ? copyOf(props.value.text)
+        : null;
   const first = left[0];
   const count =
     (actions.includes("send") ? 1 : 0) + (actions.includes("discard") ? 1 : 0);
@@ -1282,18 +1297,6 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
           )}
         </h3>
       </div>
-      {error ? (
-        <p
-          role="alert"
-          data-slot="draft-block-error"
-          className={cn(
-            "px-4 pb-2 text-destructive-text pointer-coarse:text-chat",
-            smallType,
-          )}
-        >
-          {error}
-        </p>
-      ) : null}
       {/* What is on its way can't change under it. */}
       <div data-slot="draft-block-fields" inert={busy} className="min-w-0">
         {props.kind === "email" ? (
@@ -1370,6 +1373,21 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
           ) : null}
         </p>
       ) : null}
+      {error ? (
+        <div
+          role="alert"
+          data-slot="draft-block-error"
+          className={cn(
+            "flex min-w-0 items-start gap-1.5 px-4 pt-1.5 text-destructive-text pointer-coarse:text-chat",
+            smallType,
+          )}
+        >
+          <span className="flex h-lh shrink-0 items-center">
+            <CircleAlert aria-hidden="true" className="size-3.5" />
+          </span>
+          <span className="min-w-0 wrap-anywhere">{error}</span>
+        </div>
+      ) : null}
       {readOnly ? (
         webHref(settledLink?.href) && settledLink ? (
           <div className={cardAnswersClass}>
@@ -1391,7 +1409,16 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       ) : (
         <div data-slot="draft-block-actions" className={cardAnswersClass}>
           {offlineNote}
-          {actions.includes("discard") ? (
+          {copy ? (
+            <CopyButton
+              value={copy}
+              showLabel
+              size="default"
+              shape="pill"
+              data-action="copy"
+              className="px-3.5 @max-sm/ask-card:h-11"
+            />
+          ) : actions.includes("discard") ? (
             <Button
               data-action="discard"
               shape="pill"
@@ -1410,7 +1437,11 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
               sendingLabel={sendingLabel}
               disabled={off || held}
               sending={sending}
-              className={cardAnswerClass("primary", count)}
+              className={
+                copy
+                  ? "px-4 @max-sm/ask-card:h-11"
+                  : cardAnswerClass("primary", count)
+              }
               onClick={press("send", onSend)}
             />
           ) : null}
@@ -1873,14 +1904,14 @@ function BodyEditor({
 }
 
 /**
- * The words themselves, each line break kept, since that is how they are sent. The tint that says
- * they are being edited stands round them; nothing moves.
+ * The words themselves, each line break kept, since that is how they are sent. While they are edited
+ * a light outline stands round them; nothing moves.
  */
 function Words({ children }: { children: React.ReactNode }) {
   return (
     <div
       data-slot="draft-block-body"
-      className="mx-2 my-1 min-w-0 rounded-item px-2 py-2 text-sm leading-5.5 focus-within:bg-muted pointer-coarse:text-base pointer-coarse:leading-6 [&_:is(p,li)]:leading-5.5 [&_:is(p,li)]:whitespace-pre-wrap pointer-coarse:[&_:is(p,li)]:text-base pointer-coarse:[&_:is(p,li)]:leading-6 [&_p:not(:first-child)]:mt-2.5"
+      className="mx-1.75 my-0.75 min-w-0 rounded-item border border-transparent px-2 py-2 text-sm leading-5.5 focus-within:border-input-focus pointer-coarse:text-base pointer-coarse:leading-6 [&_:is(p,li)]:leading-5.5 [&_:is(p,li)]:whitespace-pre-wrap pointer-coarse:[&_:is(p,li)]:text-base pointer-coarse:[&_:is(p,li)]:leading-6 [&_p:not(:first-child)]:mt-2.5"
     >
       {children}
     </div>

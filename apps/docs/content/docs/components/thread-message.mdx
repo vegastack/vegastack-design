@@ -120,6 +120,20 @@ const { attachContent, atBottom, scrollToBottom } = useStickToBottom({
   file="components/preview/thread-message.tsx"
 />
 
+### Holding a message
+
+By touch, a finger held on a message for 450ms opens a [`DropdownMenu`](/docs/components/dropdown-menu) at it,
+or above it when there is no room under it. Give a person's own message `hold` (Edit, Copy and Try again, their
+right edges in line), and wrap an answer's words in `MessageHold` (Copy, Quote and Try again, on the left). Only
+the actions you pass are offered, and `time` stands at the foot. A mouse has the message's row instead, and a
+link or button inside a message keeps its own hold. Offer Try again on your own message only when its answer
+failed or never came.
+
+<ComponentPreview
+  name="threadMessageHold"
+  file="components/preview/thread-message.tsx"
+/>
+
 ### Quoting a reply
 
 <ComponentPreview
@@ -143,6 +157,16 @@ const { attachContent, atBottom, scrollToBottom } = useStickToBottom({
 
 <ApiTable
   path="../../packages/ui/registry/ui/thread-message.tsx"
+  name="MessageHoldProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-message.tsx"
+  name="MessageHoldActions"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-message.tsx"
   name="AgentScopeProps"
 />
 
@@ -154,6 +178,7 @@ const { attachContent, atBottom, scrollToBottom } = useStickToBottom({
 ## Accessibility
 
 - Edit, Copy, React, Quote, Try again and Remove quote are named buttons, in the tab order while hidden.
+- The held menu adds nothing a screen reader or a keyboard lacks: the same actions are in the row.
 - A day divider is a `separator` named by its day.
 - Jump to latest is named "Jump to latest, 3 new" while messages wait below.
 

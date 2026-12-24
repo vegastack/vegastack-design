@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-PB1J1SROXEEtB1m2512qYdFssHhO28YNBrvFZfJXAdQ=
+// @vegastack composer@0.198.1 sha256-kimrp1s/nr2ZlZIb3svkkUP/8JPDcUu60HCBkDFvRPA=
 
 "use client";
 
@@ -41,6 +41,7 @@ import {
   type TypingExamples,
 } from "@/components/ui/typing-placeholder";
 import { useShownText } from "@/components/ui/inline-chip";
+import { Spinner } from "@/components/ui/spinner";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
@@ -95,7 +96,7 @@ import {
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * Where the turn stands. `sending` — the message is on its way (Send shows a spinner; the host
+ * Where the turn stands. `sending` — the message is on its way (Send shows the bolt; the host
  * keeps it at most ~300ms). `running` — the agent works: Send is Stop. `stopping` — Stop was
  * pressed and the agent is winding down: Stop is held.
  */
@@ -485,7 +486,7 @@ export interface ComposerProps extends Omit<
 /**
  * `Composer` — the root: a card (one `rounded-overlay` radius, one hairline that darkens a little
  * while the text has focus) that owns the turn. Enter sends and Shift+Enter breaks the line, except on a
- * phone, where return breaks the line and Send sends. Send morphs in place — the bolt spinner while
+ * phone, where return breaks the line and Send sends. Send morphs in place — the bolt while
  * the message goes (`state="sending"`), Stop while the agent works (`running`), Stop held while it
  * winds down (`stopping`). Typing carries on meanwhile; with `queues`, Enter sends it as a steer,
  * which the host shows in `steers` above the card. Files dropped or pasted on the card go to
@@ -1340,8 +1341,8 @@ export interface ComposerNoticeProps extends Omit<
   /** What the person should know: "Reconnecting — your agent kept working". */
   children: React.ReactNode;
   /**
-   * `info` is neutral; `warning` draws ⚠ in the warning ink; `progress` leads with the bolt
-   * spinner's Pulse (Reconnecting, Stopping: waiting, not working), the one moving thing. The card
+   * `info` is neutral; `warning` draws ⚠ in the warning ink; `progress` leads with the
+   * bolt's Pulse (Reconnecting, Stopping: waiting, not working), the one moving thing. The card
    * never turns red. @default "info"
    */
   tone?: "info" | "warning" | "progress";
@@ -2826,7 +2827,7 @@ export function ComposerMic({
           }
         >
           {busy ? (
-            <TextSpinner label="" className="text-muted-foreground" />
+            <Spinner aria-hidden role={undefined} aria-label={undefined} />
           ) : live ? (
             <Square
               aria-hidden
@@ -2921,7 +2922,7 @@ function ActionButton({
 
 /**
  * `ComposerSubmit` — the one round action at the end of the row, the size of the icon buttons:
- * ↑ Send (a quiet fill while there is nothing to send), the bolt spinner while the message goes,
+ * ↑ Send (a quiet fill while there is nothing to send), the bolt while the message goes,
  * ■ Stop while the agent works (with the root's `onStop`), held while it winds down. Its name
  * follows its face. A double click on Send never lands on the Stop that replaces it. With `queues`
  * and text in the box while it works, a Send stands beside Stop, for a phone with no Enter.

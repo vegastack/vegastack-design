@@ -46,6 +46,8 @@ export function statusGlyphSizes(): ReactNode {
 
 const ROW_STATES: { state: StatusGlyphState; words: string }[] = [
   { state: "working", words: "Drafting the Halo quote" },
+  { state: "thinking", words: "Thinking" },
+  { state: "loading", words: "Importing 240 rows" },
   { state: "needs", words: "Approve sending to Priya" },
   { state: "suggested", words: "Chase the unpaid invoices" },
   { state: "done", words: "Booked the site visit" },
@@ -54,7 +56,7 @@ const ROW_STATES: { state: StatusGlyphState; words: string }[] = [
   { state: "unread", words: "New reply from Arjun" },
 ];
 
-/** A row's state at its leading edge: the refresh's seven glyphs. */
+/** A row's state at its leading edge: the refresh's nine glyphs. */
 export function statusGlyphStates(): ReactNode {
   return (
     <Wrapper className="flex-col items-start">

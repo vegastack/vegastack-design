@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.196.0 sha256-PT4jpKqjioLbmi6lqUFhjTHHxkuQvPMitwWYAp0b5j0=
+// @vegastack agent-face@0.196.0 sha256-sy1QQZm8wCkwMXcukdU59uDRrrbkrht3e3raPy6E3ik=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -15,7 +15,7 @@ import { faceNameHash } from "@/lib/agent-face-anchor";
 
 /**
  * What an agent is doing, as its face shows it. `idle` ready · `thinking` working out a plan ·
- * `working` using a tool (the face alone: the loader stands beside it, `AgentActivity`) · `writing` the answer is arriving · `needs-you` waiting on a person ·
+ * `working` using a tool (the face alone: the bolt stands beside it, `AgentActivity`) · `writing` the answer is arriving · `needs-you` waiting on a person ·
  * `replied` finished with something new to read · `failed` stuck · `scheduled` asleep until its
  * next run · `paused` turned off.
  */
@@ -1690,7 +1690,7 @@ function Mini({
  * one way every surface draws an agent — agents are no longer hexagons. From 40px it is the
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
  * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder
- * and no badge. Nothing marks a working face; `AgentActivity` puts the loader beside it. The face shows nine states (`FaceState`): motion means busy, the cue's
+ * and no badge. Nothing marks a working face; `AgentActivity` puts the bolt beside it. The face shows nine states (`FaceState`): motion means busy, the cue's
  * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *

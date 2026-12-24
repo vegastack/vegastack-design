@@ -95,7 +95,7 @@ test("a live turn says Thinking once a thought arrives, Starting before", async 
   await expect.element(screen.getByText("Thinking").first()).toBeVisible();
 });
 
-test("the live line's loader is 14px in its button, whatever the button does to icons", async () => {
+test("the live line's bolt is 14px in its button, whatever the button does to icons", async () => {
   const screen = await render(
     <WorkLog
       parts={[step("a", "input-available")]}
@@ -105,6 +105,25 @@ test("the live line's loader is 14px in its button, whatever the button does to 
   );
   const header = slot(screen.container, "work-log-header")!;
   expect(header.tagName).toBe("BUTTON");
-  const loader = getComputedStyle(slot(header, "status-glyph")!);
-  expect([loader.width, loader.height]).toEqual(["14px", "14px"]);
+  const bolt = getComputedStyle(slot(header, "status-glyph")!);
+  expect([bolt.width, bolt.height]).toEqual(["14px", "14px"]);
+});
+
+test("a finished step shows a check; the live one keeps its icon, and only the live line has the bolt", async () => {
+  const screen = await render(
+    <WorkLog
+      parts={[step("a", "output-available"), step("b", "input-available")]}
+      live
+      open
+    />,
+  );
+  const row = (status: string) =>
+    screen.container.querySelector(
+      `[data-slot="step-row"][data-status="${status}"]`,
+    )!;
+  expect(slot(row("done"), "step-row-done")).not.toBeNull();
+  expect(slot(row("working"), "step-row-done")).toBeNull();
+  expect(
+    screen.container.querySelectorAll('[data-slot="status-glyph"]').length,
+  ).toBe(1);
 });

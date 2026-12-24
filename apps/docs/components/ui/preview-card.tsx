@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.198.0 sha256-LRnSFauD5hQu8rLpC2bsURJ1yzunl1XpUuOYVWh+xGw=
+// @vegastack preview-card@0.198.0 sha256-wcRrCzciyaAuZJmIdJ7e9OkyNPXguAs6UwtMf0lW+Qs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -70,7 +70,7 @@ export interface PreviewCardProps extends Omit<
    */
   accent?: "none" | "serif";
   /**
-   * An agent is at work on this card's thing: the loader (`AgentActivity`'s `dot`) beside the
+   * An agent is at work on this card's thing: the bolt (`AgentActivity`'s `dot`) beside the
    * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
    * one line — so an agent's state goes here or into the preview (working faces),
    * never both (one working mark per card) and never a line of its own. @default false
@@ -258,7 +258,7 @@ export function PreviewCard({
   );
 }
 
-/** The card's title: its heading, the stretched link, and the loader. */
+/** The card's title: its heading, the stretched link, and the bolt. */
 function PreviewCardTitle({
   TitleTag,
   titleNode,
@@ -292,7 +292,7 @@ function PreviewCardTitle({
     >
       {titleNode}
       {live ? (
-        // R15: an agent at work on this card's thing is the loader beside its title.
+        // R15: an agent at work on this card's thing is the bolt beside its title.
         <AgentActivity
           data-slot="preview-card-live"
           size="dot"

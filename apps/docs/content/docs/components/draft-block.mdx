@@ -46,7 +46,7 @@ measured by its own width, so a side panel gets the phone's layout.
 
 While a press is on its way it holds: a second press is the same press, until the host answers
 with a new `state`, `pending` or `error`, or the promise `onSend` returned settles. While it sends,
-Send becomes the bolt loader and the block is busy; then the card folds into the server's line
+Send becomes the bolt and the block is busy; then the card folds into the server's line
 ("Sent to Priya · 2:04 PM") on the motion tokens, with `settledLink` as a quiet button at its end ("Open", `http(s)` only). Under reduced motion it goes straight to the line. Offline, the buttons
 are off and "Needs a connection" says why. A draft kept here offers Edit and Send on its line, and
 opened again it is drawn open with `reopened`. A send that didn't
@@ -199,7 +199,7 @@ its way; `discardLabel` words the no where nothing would be sent ("Don't save").
 - Each file and its action group are named separately, and upload progress is named for the file.
 - Every field has its label; address fields are named for their row.
 - The block is busy while an answer is on its way; Send keeps its name ("Sending" to a screen
-  reader) while the bolt runs. A failure while editing is an alert under the title; a failed send
+  reader) while the bolt runs. A failure while editing is a red line under the words, with Copy beside Try again; a failed send
   is a neutral Alert under its line.
 - A field that reads as text is a button named "Edit" and its row; pressed, its editor takes focus.
 - A row of several emails says whether it is open (`aria-expanded`).

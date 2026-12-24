@@ -1346,7 +1346,7 @@
       "name": "people-row",
       "type": "registry:ui",
       "title": "People Row",
-      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, a loader follows the names while an agent works, and it wraps instead of clipping.",
+      "description": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, the bolt follows the names while an agent works, and it wraps instead of clipping.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -17984,7 +17984,7 @@
       "name": "run-timeline",
       "type": "registry:ui",
       "title": "Run Timeline",
-      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one loader for the run and folding of long tool runs.",
+      "description": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one bolt for the run and folding of long tool runs.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -18192,7 +18192,7 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): one turning loader while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the loader beside it.",
+      "description": "What an agent is doing, said one way everywhere (R15): one dotted bolt while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the loader beside it.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -18220,7 +18220,7 @@
       "name": "text-spinner",
       "type": "registry:ui",
       "title": "Text Spinner",
-      "description": "The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
+      "description": "The mark of an agent at work, at the size of the words: a dotted bolt, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -18235,8 +18235,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "The one moving thing on a chat turn's live line, Send while it sends, or dots before the first event (\"·· Thinking\", \"·· Reconnecting\").",
-        "whenNotToUse": "Page or section loading (Spinner), a running task-list or Subagent row (StatusGlyph running, drawn still), or progress with a known amount (Progress).",
+        "whenToUse": "An agent or AI at work where the bolt takes the size of the words: inside Send while a message to an agent goes, a notice's lead (\"Reconnecting\"). In a row, a header or after a name use StatusGlyph state=working, the same drawing.",
+        "whenNotToUse": "Anything no agent does: a page, a file, a save, an import (Spinner), or progress with a known amount (Progress).",
         "version": "0.196.0"
       }
     },
@@ -18244,14 +18244,14 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink — never green, never a fill.",
+      "description": "One glyph per state: the dotted bolt while an agent works or thinks, lucide's loader while anything else loads, then needs you, suggested, done, queued, didn't finish and unread.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
         "@vegastack/design-tokens@^0.50.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/text-spinner"],
       "files": [
         {
           "path": "packages/ui/registry/ui/status-glyph.tsx",
@@ -18261,7 +18261,7 @@
       ],
       "meta": {
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
-        "whenNotToUse": "Workflow status of a record (WorkflowIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
+        "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2"
       }
     },
@@ -18621,6 +18621,7 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
         "@vegastack/file-tile",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
@@ -19064,7 +19065,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/date-time",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/use-announcer"
       ],
       "files": [
@@ -19127,6 +19128,7 @@
         "@vegastack/composer-surface",
         "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
+        "@vegastack/spinner",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
@@ -19273,7 +19275,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/separator",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/status-line",
         "@vegastack/tool-call-chip",
         "@vegastack/bubble",
@@ -19629,7 +19631,7 @@
         "@vegastack/button",
         "@vegastack/media-dock",
         "@vegastack/media-player-controls",
-        "@vegastack/text-spinner",
+        "@vegastack/spinner",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -22367,7 +22369,7 @@
         "@vegastack/agent-face",
         "@vegastack/agent-panel",
         "@vegastack/button",
-        "@vegastack/text-spinner",
+        "@vegastack/spinner",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],

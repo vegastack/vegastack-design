@@ -90,7 +90,7 @@ export function agentActivity(): ReactNode {
           ) : null}
           {sent ? (
             <li className="flex min-h-7 items-center gap-2 text-sm">
-              {/* The face holds its still pose: the loader is the row's one moving thing. */}
+              {/* The face holds its still pose: the bolt is the row's one moving thing. */}
               <AgentFace
                 name={scout.name}
                 size={20}
@@ -329,7 +329,7 @@ const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
 const HOUR = 3_600_000;
 
-/** The sidebar's chats: the busy chat's icon is the loader; the rest keep theirs. */
+/** The sidebar's chats: the busy chat's icon is the bolt; the rest keep theirs. */
 export function characterSidebar(): ReactNode {
   return (
     <Wrapper className="items-start justify-start">
@@ -421,7 +421,7 @@ export function characterArrived(): ReactNode {
   );
 }
 
-/** A record while its agent is still editing: the brief's change line leads with the loader. */
+/** A record while its agent is still editing: the brief's change line leads with the bolt. */
 export function characterRecordRun(): ReactNode {
   function Demo(): ReactNode {
     const [live, setLive] = useState(true);

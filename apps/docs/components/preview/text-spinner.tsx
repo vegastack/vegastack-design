@@ -8,7 +8,7 @@ import { TextSpinner } from "@/components/ui/text-spinner";
 export function textSpinner(): ReactNode {
   return (
     <Wrapper>
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm">
         <TextSpinner label="" />
         Searching the web · 12s
       </p>
@@ -19,13 +19,13 @@ export function textSpinner(): ReactNode {
 export function textSpinnerVariants(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-2">
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm">
         <TextSpinner label="" /> Reading 4 sites · 41s
       </p>
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm">
         <TextSpinner variant="waiting" label="" /> Thinking
       </p>
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm">
         <TextSpinner variant="waiting" label="" /> Reconnecting
       </p>
     </Wrapper>

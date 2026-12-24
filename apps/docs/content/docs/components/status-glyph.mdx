@@ -40,8 +40,9 @@ Nothing here is ever a coloured fill. For a record's workflow status use
 
 ### Row states
 
-`state` draws a row's state at its leading edge (slop 11): the turning loader in the text's colour while
-working (the one working mark everywhere), an amber ring with a dot when it needs you, a bulb when suggested, a green check when done,
+`state` draws a row's state at its leading edge (slop 11), or after a name: the dotted bolt in the text's
+colour while an agent is `working` (it fills) or `thinking` (it fades: before the first step, summing up a long
+chat, reconnecting), lucide's loader while anything else is `loading`, an amber ring with a dot when it needs you, a bulb when suggested, a green check when done,
 a dashed ring when queued, a red disc with a white "!" when it didn't finish, the unread dot (`unread`: blue in the default accent, the accent otherwise) when unread. `size` takes
 any px (14 in a meta line, 16–18 in a row). Without `state`, `status` draws the older chat-step set.
 
@@ -50,9 +51,14 @@ any px (14 in a meta line, 16–18 in a row). Without `state`, `status` draws th
   file="components/preview/status-glyph.tsx"
 />
 
+**The bolt means an agent or AI is at work. The loader means something loads or saves.** Before drawing
+either, ask what is being waited for: a reply, a step, a summary, an agent's email on its way is the bolt; a
+page, a file, a save, an import, a person's own press is the loader ([`Spinner`](/docs/components/spinner), or
+`StatusGlyph state="loading"` in a row).
+
 ### Sizes
 
-16px in a row, 14px in a meta line.
+16px in a row, 14px in a meta line. The bolt is 13px tall in 14 and 14.5px in 16, its dots on whole pixels at 2x.
 
 <ComponentPreview
   name="statusGlyphSizes"
@@ -70,7 +76,7 @@ any px (14 in a meta line, 16–18 in a row). Without `state`, `status` draws th
 
 - The glyph is an image named with its state ("Done", "Needs you"), so colour is never the only
   cue. Pass `label={null}` when the words beside it already say the state.
-- Running is drawn still: a turn's one moving thing is its live line.
+- The older `status="running"` is drawn still. Under reduced motion the bolt is still and full.
 
 <StatesTested name="status-glyph" />
 

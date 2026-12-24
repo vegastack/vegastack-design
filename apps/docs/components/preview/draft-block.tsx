@@ -181,7 +181,7 @@ export function draftBlockMessage(): ReactNode {
 
 /**
  * Sending (Send is the bolt), settled lines with a trailing link, kept here with Edit and Send, not
- * sent, offline, a send that didn't go through (why, under the title, and Try again), one that may
+ * sent, offline, a send that didn't go through (why, in red over the buttons, with Copy and Try again), one that may
  * have gone (its line and a neutral Alert), a send approved as written, an approver's logged edit,
  * and a draft that waits in the person's own mailbox.
  */

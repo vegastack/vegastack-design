@@ -1,4 +1,4 @@
-// @vegastack task-list@0.196.0 sha256-J+/JQos36O7nIKyAC6qvjhMYD4pRnQzDMfJvW2aVwNc=
+// @vegastack task-list@0.196.0 sha256-Q/DYvExnGSb8ubZxuV0gQmBBTvBHETlysnw9hR8ScMw=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/collapsible";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { formatDuration } from "@/lib/date-time";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /* ------------------------------------------------------------------------------------------------
@@ -414,14 +414,7 @@ const ROW_ICON =
 function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
   switch (tone) {
     case "in_progress":
-      return (
-        <Spinner
-          aria-hidden
-          role={undefined}
-          aria-label={undefined}
-          className="size-3.5 text-foreground"
-        />
-      );
+      return <StatusGlyph state="working" size={14} label={null} />;
     case "completed":
       return (
         <CircleCheck
@@ -684,28 +677,14 @@ export function TaskList({
     headerIcon = <Hand aria-hidden className="text-foreground" />;
     headerText = labels.waitingHeader(liveRow.item.text);
   } else if (liveRow) {
-    headerIcon = (
-      <Spinner
-        aria-hidden
-        role={undefined}
-        aria-label={undefined}
-        className="size-3.5"
-      />
-    );
+    headerIcon = <StatusGlyph state="working" size={14} label={null} />;
     headerText =
       open && liveRow.item.doing
         ? labels.working(liveRow.item.doing)
         : labels.step(liveRow.index + 1, total, liveRow.item.text);
     if (!open || !liveRow.item.doing) headerCount = null;
   } else {
-    headerIcon = (
-      <Spinner
-        aria-hidden
-        role={undefined}
-        aria-label={undefined}
-        className="size-3.5"
-      />
-    );
+    headerIcon = <StatusGlyph state="working" size={14} label={null} />;
     headerText = labels.count(doneCount, total);
     headerCount = null;
   }
@@ -1131,11 +1110,7 @@ export function TaskListProgress({
           {waiting ? (
             <Hand className="text-foreground" />
           ) : (
-            <Spinner
-              role={undefined}
-              aria-label={undefined}
-              className="size-3.5"
-            />
+            <StatusGlyph state="working" size={14} label={null} />
           )}
         </span>
         <span className="min-w-0 truncate">

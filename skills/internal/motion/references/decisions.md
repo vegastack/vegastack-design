@@ -27,7 +27,7 @@
 | Hover lift (translateY -2px + shadow) on cards             | none; hover is a background fill only (MOT-20)                    |
 | Celebration confetti when a task is done                   | strike then collapse; no celebration                              |
 | List re-sorts animate after a filter change                | none: sort and filter results never animate                       |
-| A spinner with a "…" text loop                             | `TextSpinner` (Strike/Pulse); under reduced motion a still `…`    |
+| A spinner with a "…" text loop                             | `TextSpinner` (Strike/Pulse); under reduced motion a still bolt   |
 
 ## Phone
 

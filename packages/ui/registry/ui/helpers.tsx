@@ -1,4 +1,4 @@
-// @vegastack helpers@0.196.0 sha256-YzL8+OZwOj3MnSuf/nCxh4qcVwazimkftXe82cyIIAM=
+// @vegastack helpers@0.196.0 sha256-KRGxxV1pvYgzo+E6LtkQedzGFhypf0RcwDkfbSzYgxA=
 
 "use client";
 
@@ -20,7 +20,7 @@ import {
 /* ------------------------------------------------------------------------------------------------
  * Helpers: one row each, called by its job ("Marina Bay meetings"), opening in place to its steps.
  *
- * A row says where the helper stands with its mark (the live loader while it runs, a check once it said
+ * A row says where the helper stands with its mark (the live bolt while it runs, a check once it said
  * its part is done, a red dot when it couldn't finish), then its job, what it does now or what it
  * found, and how long it took. `MessageParts` stands the rows under the live line while one still
  * runs, and folds them into the finished turn's work.
@@ -319,11 +319,11 @@ function BackgroundWork({
     return (
       <WorkChip
         icon={
-          <StatusGlyph
-            status={attention ? "failed" : "running"}
-            size={14}
-            label={null}
-          />
+          attention ? (
+            <StatusGlyph status="failed" size={14} label={null} />
+          ) : (
+            <StatusGlyph state="working" size={14} label={null} />
+          )
         }
         tone={attention ? "attention" : "default"}
         label={label}

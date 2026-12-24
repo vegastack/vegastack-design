@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.196.0 sha256-Xz93CtHGnt9rpYZy/20zrFj+uzk3xHtiKha7KEIkSNg=
+// @vegastack thread-request-card@0.196.0 sha256-/FgwCutLbdcyq866ZfAngtaXH8VIJi2oc2LgGktt5ag=
 
 "use client";
 
@@ -83,7 +83,7 @@ export interface RequestLineProps extends Omit<
 
 /**
  * A settled request as muted lines: a ✓ or ✗ with the server's words, then "Saved for … Agent
- * permissions" when the answer saved a permission, then the result — "Running" with the loader,
+ * permissions" when the answer saved a permission, then the result — "Running" with the bolt,
  * "Done" with what happened, or "Couldn't finish" with Retry. No Undo, Revoke or expiry.
  *
  * @example

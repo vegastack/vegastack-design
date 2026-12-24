@@ -3397,7 +3397,7 @@
         "@vegastack/agent-face",
         "@vegastack/agent-panel",
         "@vegastack/button",
-        "@vegastack/text-spinner",
+        "@vegastack/spinner",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],
@@ -10672,7 +10672,9 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
+        "@vegastack/spinner",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
@@ -10682,7 +10684,6 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/dropdown-menu",
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
@@ -12272,7 +12273,11 @@
         "editMessage": "Edit message",
         "quoting": "Quoting",
         "removeQuote": "Remove quote",
-        "answeringNext": "Answering next"
+        "answeringNext": "Answering next",
+        "edit": "Edit",
+        "copy": "Copy",
+        "quote": "Quote",
+        "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
       "title": "Thread Message",
@@ -12382,6 +12387,34 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MessageHold",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "MessageHoldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MessageHoldActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -12407,7 +12440,8 @@
             "reply-actions",
             "quote-chip",
             "day-divider",
-            "jump-count"
+            "jump-count",
+            "held"
           ],
           "evidence": "packages/ui/registry/ui/thread-message.tsx"
         },
@@ -12440,6 +12474,8 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-tile",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
@@ -12448,7 +12484,6 @@
         "@vegastack/date-time",
         "@vegastack/inline-chip",
         "@vegastack/agent-face",
-        "@vegastack/file-tile",
         "@vegastack/message-parts",
         "@vegastack/use-stick-to-bottom"
       ],
@@ -12460,10 +12495,12 @@
       "invariants": [
         "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token",
         "With useStickToBottom’s atBottom, Jump to latest is inert at the end and goes there when pressed",
-        "With actions or reactions, a message's buttons, pills and files never lie on one another or under the next message; on touch their 44px targets neither"
+        "With actions or reactions, a message's buttons, pills and files never lie on one another or under the next message; on touch their 44px targets neither",
+        "Holding a message with a finger opens its menu at the message, never a scroll, a mouse press or a press on something inside it, and lifting the finger leaves it open"
       ],
       "testFiles": [
         "packages/ui/registry/ui/thread-message.test.tsx",
+        "packages/ui/registry/ui/message-hold.test.tsx",
         "packages/ui/registry/ui/use-stick-to-bottom.test.tsx"
       ],
       "coverage": {
@@ -12485,6 +12522,15 @@
             {
               "name": "data-slot",
               "values": ["agent-scope"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MessageHold": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["message-hold"]
             }
           ],
           "cssVariables": []
@@ -13127,7 +13173,7 @@
         "@vegastack/design-tokens@^0.50.0"
       ],
       "invariants": [
-        "While sending the actions hold and a failure is shown under the title",
+        "While sending the actions hold; a failure is said over the buttons, and an email or a Slack message that did not go offers Copy, then Try again",
         "A kept draft cannot be sent while offline or while another action is in flight",
         "A double press sends once; the host's next answer frees Send",
         "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
@@ -15473,6 +15519,7 @@
                 "step-row",
                 "step-row-connector",
                 "step-row-detail",
+                "step-row-done",
                 "step-row-failed",
                 "step-row-record",
                 "step-row-result",
@@ -15550,7 +15597,8 @@
       "invariants": [
         "The live line's words reach screen readers politely",
         "The log is closed until its line is pressed; a failed step says why with no press",
-        "The clock counts on from the server's worked time and holds while paused"
+        "The clock counts on from the server's worked time and holds while paused",
+        "A finished step shows a check; the live one keeps its own icon and the bolt stays on the live line"
       ],
       "testFiles": ["packages/ui/registry/ui/work-log.test.tsx"]
     },
@@ -41024,7 +41072,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/separator",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/status-line",
         "@vegastack/tool-call-chip",
         "@vegastack/bubble",
@@ -58989,11 +59037,13 @@
         "suggested": "Suggested",
         "queued": "Queued",
         "didntFinish": "Didn't finish",
-        "unread": "Unread"
+        "unread": "Unread",
+        "thinking": "Thinking",
+        "loading": "Loading"
       },
       "registryType": "registry:ui",
       "title": "Status Glyph",
-      "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
+      "summary": "One glyph per state: the dotted bolt while an agent works or thinks, lucide's loader while anything else loads, then needs you, suggested, done, queued, didn't finish and unread.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -59050,6 +59100,20 @@
               "failed",
               "needs-you"
             ]
+          },
+          {
+            "name": "state",
+            "values": [
+              "working",
+              "thinking",
+              "loading",
+              "needs",
+              "suggested",
+              "done",
+              "queued",
+              "failed",
+              "unread"
+            ]
           }
         ],
         "rationale": "One glyph and one ink per state (COL-25)."
@@ -59103,16 +59167,16 @@
         "rationale": "Text truncates inside a min-w-0 row; nothing has a fixed width beyond its glyphs."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "covered",
+        "mechanisms": ["css-loop"],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
+          "status": "covered",
+          "rationale": "The bolt's keyframes end on the full bolt and the loader's turn stops, both through the global reset; no motion-reduce override."
         }
       },
       "engines": [],
       "docsSlug": "/docs/components/status-glyph",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/text-spinner"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.50.0",
@@ -59120,7 +59184,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -59141,7 +59205,11 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "An agent at work is the dotted bolt and anything else that loads is the loader: the bolt is one drawing, 14 or 16 square whatever holds it, and still and full under reduced motion"
+      ],
+      "testFiles": ["packages/ui/registry/ui/status-glyph.test.tsx"]
     },
     {
       "name": "workflow-icon",
@@ -61294,7 +61362,7 @@
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
         "@vegastack/date-time",
-        "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/use-announcer"
       ],
       "npmDependencies": [
@@ -62744,7 +62812,7 @@
       },
       "registryType": "registry:ui",
       "title": "Text Spinner",
-      "summary": "The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
+      "summary": "The mark of an agent at work, at the size of the words: a dotted bolt, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
       "status": "stable",
       "since": "0.77.0",
       "family": "chat",
@@ -62762,6 +62830,24 @@
         },
         {
           "name": "TextSpinnerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-spinner.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkingBolt",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-spinner.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WorkingBoltProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-spinner.tsx",
           "ref": {
@@ -62805,7 +62891,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Text truncates inside a min-w-0 row; the bolt sits in a fixed 0.6em slot sized in em, so it scales with the text beside it."
+        "rationale": "Text truncates inside a min-w-0 row; the bolt sits in a slot one em square, so it scales with the text beside it."
       },
       "motion": {
         "status": "covered",
@@ -65953,10 +66039,10 @@
       "docsSlug": "/docs/components/video-player",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/media-dock",
         "@vegastack/media-player-controls",
-        "@vegastack/text-spinner",
-        "@vegastack/use-media-query",
-        "@vegastack/media-dock"
+        "@vegastack/spinner",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

@@ -42,7 +42,7 @@ them running. This skill is the decision guide.
 | Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
 | Sent message                       | `motion-send`                                                                                                  |
 | Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
-| Agent working or thinking          | `StatusGlyph state="working"`, the turning loader; a working line wears `text-working`                         |
+| Agent working or thinking          | `StatusGlyph state="working"`, the dotted bolt; a working line wears `text-working`                            |
 | Route change                       | Nothing: the new page or its skeleton is there at once; a fade over a page already on screen blinks white      |
 | Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
 

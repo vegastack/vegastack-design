@@ -34,7 +34,7 @@ const claude: AgentCardAgent = {
   tone: "orange",
 };
 
-/** The directory: Needs you leads, a working agent has the loader, a paused agent keeps its place. */
+/** The directory: Needs you leads, a working agent has the bolt, a paused agent keeps its place. */
 export function agentCard(): ReactNode {
   return (
     <Wrapper className="items-stretch">

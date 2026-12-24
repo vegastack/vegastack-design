@@ -1,4 +1,4 @@
-// @vegastack context-usage@0.198.2 sha256-Df/WYH0M3kqsSD+XIkAbHpZ2uFsOF9EPwtZn8lM41q8=
+// @vegastack context-usage@0.198.2 sha256-WYFhETMZ8d9E0ZUI721KaO0Ix+CjppqlgYxtZiEoFps=
 
 "use client";
 
@@ -372,7 +372,7 @@ export function ContextUsage({
           onClick={summarize}
           className="self-end"
         >
-          {/* The bolt loader is the one moving thing (no icon spinner). */}
+          {/* The bolt is the one moving thing (no icon spinner). */}
           {busy ? <TextSpinner label="" /> : null}
           {busy
             ? (labels?.summarizing ?? "Starting")

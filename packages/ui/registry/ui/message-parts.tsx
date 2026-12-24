@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-Cpmpvv4okji3NOMaNV4Z5yot3Fc0UYYiUa0wiYFKfts=
+// @vegastack message-parts@0.196.0 sha256-nUoC9RQSytgs4I2YR5pTbXd7oZvb6fPlI4wsKtTb/ys=
 
 "use client";
 
@@ -60,7 +60,7 @@ import {
 } from "@/components/ui/inline-chip";
 import { QUICK_REACTIONS } from "@/components/ui/reactions";
 import { SiteIcon } from "@/components/ui/source-list";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Toggle } from "@/components/ui/toggle";
 import {
   Tooltip,
@@ -205,14 +205,14 @@ const STEP_STATUS_LABELS: Record<MessageStepStatus, string> = {
 
 const STEP_ICONS: Record<MessageStepStatus, React.ReactNode> = {
   pending: <Circle aria-hidden className="text-muted-foreground/50" />,
-  running: <Spinner aria-hidden role={undefined} aria-label={undefined} />,
+  running: <StatusGlyph state="working" size={14} label={null} />,
   done: <Check aria-hidden className="text-check" />,
   failed: <X aria-hidden className="text-muted-foreground" />,
   stopped: <Minus aria-hidden />,
 };
 
 /**
- * `MessageStep` — one step in `MessageSteps`: a `ToolCallChip` with a spinner, a check, a cross or a
+ * `MessageStep` — one step in `MessageSteps`: a `ToolCallChip` with the working bolt, a check, a cross or a
  * dash, and the reason under it when it failed.
  *
  * @example
@@ -291,14 +291,7 @@ const PLAN_STATE_LABELS: Record<MessagePlanItemState, string> = {
 
 const PLAN_ICONS: Record<MessagePlanItemState, React.ReactNode> = {
   todo: <Circle aria-hidden className="text-muted-foreground" />,
-  doing: (
-    <Spinner
-      aria-hidden
-      role={undefined}
-      aria-label={undefined}
-      className="size-3.5"
-    />
-  ),
+  doing: <StatusGlyph state="working" size={14} label={null} />,
   done: <CircleCheck aria-hidden className="text-check" />,
   failed: <CircleX aria-hidden className="text-muted-foreground" />,
   stopped: <CircleMinus aria-hidden className="text-muted-foreground" />,
@@ -1181,7 +1174,7 @@ function useElapsed(
  * `MessageActivity` — what the agent thought and did on the way to its answer, above the text: one
  * disclosure. Closed, a single line: the current note or step with a shimmer and a live timer while
  * it works, a summary and the time it took once done. Open, a timeline on a thin rule: notes in
- * muted text, and steps with their markers (a spinner while running, a check or the step's icon
+ * muted text, and steps with their markers (the bolt while running, a check or the step's icon
  * when done, a faint circle while pending, a cross when failed). A step with children opens in
  * place, indented on a rule of its own (a search's results). Every string is the caller's.
  *
@@ -1491,7 +1484,7 @@ export interface MessageActivityStepProps extends Omit<
   /** How long the step took, at the row's end in tabular figures; shown from half a second. @default undefined */
   ms?: number | null;
   /**
-   * The step's marker once done (a magnifier, a globe). Running shows a spinner, pending a faint
+   * The step's marker once done (a magnifier, a globe). Running shows the bolt, pending a faint
    * circle, failed a cross, stopped a dash.
    * @default a check
    */
@@ -1937,7 +1930,7 @@ export interface MessagePartsProps {
   agentName?: string;
   /** The reader setting. @default "summary" */
   detail?: ChatDetail;
-  /** The turn is running: the live line shows, with its spinner and timer. @default false */
+  /** The turn is running: the live line shows, with its bolt and timer. @default false */
   live?: boolean;
   /** The cards for data parts, keyed by part type: `{ "data-plan": (part) => <ChatPlanCard … /> }`. `data-tasklist` has a default. @default undefined */
   renderData?: Partial<Record<`data-${string}`, ChatDataRenderer>>;
@@ -1985,7 +1978,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 
 /**
  * The live line's words: the server's status, else the running step, else "Thinking" — and
- * whether any of that is work yet (`started`), which picks the spinner's Strike over its Pulse. A
+ * whether any of that is work yet (`started`), which picks the bolt's Strike over its Pulse. A
  * status is work only in its `working` phase (or with no phase); thinking, stopping and
  * reconnecting wait.
  */
@@ -2047,7 +2040,7 @@ function useHeldFor(on: boolean, ms: number): boolean {
 /**
  * One agent turn from its AI SDK parts: the task list, one live line (or its settled sentence) over
  * the work log, its helpers, the answer (never folded), files and the app's cards. At most
- * one spinner, whatever the parts.
+ * one bolt, whatever the parts.
  *
  * @example
  * <MessageParts message={message} detail={detail} live={running}

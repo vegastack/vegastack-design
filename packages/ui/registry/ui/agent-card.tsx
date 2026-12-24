@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.196.0 sha256-wsRjzgrTezWtOYkvaxO4AdtNhySwf4f11vs8qH5olbQ=
+// @vegastack agent-card@0.196.0 sha256-ufFStIWHc8BSXxZZjhHX1pStbFDzxJeuzkOzOQk0bH8=
 
 "use client";
 
@@ -21,7 +21,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
  * (Does), the week in a sentence (Did) and the one thing it needs from you (Needs). Status shows
  * once: "Needs you · reason" in amber, or "Paused · by Dev"; a week that ended badly reads
  * "Failed · reason" in its line's place; a working agent has the
- * loader after its name (beside its face on the band), never on the face.
+ * bolt after its name (beside its face on the band), never on the face.
  *
  *   card      a face on a band of the agent's hue with the card pattern (decision 28), the name,
  *             the role in up to two lines, the week line, and the needs or paused line on a
@@ -58,7 +58,7 @@ export interface AgentCardAgent {
    * box. @default undefined
    */
   logo?: React.ReactNode;
-  /** It is working now: the loader stands after its name, or beside its face on the banner. @default false */
+  /** It is working now: the bolt stands after its name, or beside its face on the banner. @default false */
   working?: boolean;
   /** The band's hue. @default the face palette's hue */
   tone?: AgentCardTone;

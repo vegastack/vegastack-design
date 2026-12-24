@@ -1,10 +1,10 @@
-// @vegastack thread-message@0.196.0 sha256-kVgw9UO9V4YzlJrVR6s5A9jWnYZ5Ouhy1g5WHgZqHVo=
+// @vegastack thread-message@0.196.0 sha256-b30QHQNT3OEqHoS79tTtAkrY568i8LR/K2yQSAz5ZQM=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowDown, Pencil, Quote, X } from "lucide-react";
+import { ArrowDown, Copy, Pencil, Quote, RotateCcw, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -13,8 +13,21 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { FileGlyph, FileTile } from "@/components/ui/file-tile";
-import { useShownText } from "@/components/ui/inline-chip";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+} from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
   MessageScrollerButton,
@@ -221,6 +234,211 @@ function FilePile({
   );
 }
 
+/** How long a finger rests on a message before its menu opens. */
+const HOLD_MS = 450;
+/** How far it may drift meanwhile and still be a hold, not a scroll. */
+const HOLD_SLOP = 10;
+/** The room the menu wants under a message, or over it. */
+const HOLD_ROOM = 260;
+
+/** What a message held with a finger offers: only the ones given, in this order. */
+export interface MessageHoldActions {
+  /** Edit: the reader's own message. @default undefined */
+  onEdit?: () => void;
+  /** Quote it in the composer: an answer. @default undefined */
+  onQuote?: () => void;
+  /** Try again: an answer, or the reader's own message whose answer failed or never came. @default undefined */
+  onRetry?: () => void;
+  /** When it was sent, at the menu's foot ("Today, 7:30 PM"). @default undefined */
+  time?: React.ReactNode;
+}
+
+/**
+ * The menu of a message held with a finger: the handlers for the element that is the message, and
+ * the menu to draw inside it (that element is `relative`). A mouse has the message's row instead.
+ */
+function useMessageHold({
+  text,
+  align,
+  actions,
+}: {
+  text: string;
+  align: "start" | "end";
+  actions: MessageHoldActions | undefined;
+}) {
+  const resolver = useInlineChipResolver();
+  const [open, setOpen] = React.useState(false);
+  // A message taller than the screen has no edge in view: its menu opens where the finger is.
+  const [at, setAt] = React.useState<number | null>(null);
+  const timer = React.useRef<number | undefined>(undefined);
+  const from = React.useRef({ x: 0, y: 0 });
+  // The finger that opened it is still down: lifting it isn't a press outside the menu.
+  const held = React.useRef(false);
+  const stop = () => window.clearTimeout(timer.current);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  if (!actions)
+    return { handlers: undefined, className: undefined, menu: null };
+  const { onEdit, onQuote, onRetry, time } = actions;
+  const copy = markdownAsShown(text, resolver);
+  const release = () => {
+    stop();
+    window.setTimeout(() => (held.current = false), 0);
+  };
+  const handlers = {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      stop();
+      const message = event.currentTarget;
+      const target = event.target as Element;
+      // A press in the menu itself reaches here through its portal; a control keeps its own hold.
+      if (
+        event.pointerType !== "touch" ||
+        !event.isPrimary ||
+        !message.contains(target) ||
+        target.closest("a, button, input, textarea, [role=button]")
+      )
+        return;
+      const y = event.clientY;
+      from.current = { x: event.clientX, y };
+      timer.current = window.setTimeout(() => {
+        const box = message.getBoundingClientRect();
+        const fits =
+          window.innerHeight - box.bottom >= HOLD_ROOM || box.top >= HOLD_ROOM;
+        setAt(fits ? null : y - box.top);
+        held.current = true;
+        setOpen(true);
+      }, HOLD_MS);
+    },
+    onPointerMove: (event: React.PointerEvent) => {
+      if (
+        Math.hypot(
+          event.clientX - from.current.x,
+          event.clientY - from.current.y,
+        ) > HOLD_SLOP
+      )
+        stop();
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    // The browser's own long-press menu would open over this one.
+    onContextMenu: (event: React.MouseEvent) => {
+      if (held.current) event.preventDefault();
+    },
+  };
+  const menu = (
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next || !held.current) setOpen(next);
+      }}
+    >
+      {/* Only where the menu stands: the message is held, never this pressed. */}
+      <DropdownMenuTrigger
+        nativeButton={false}
+        tabIndex={-1}
+        aria-hidden="true"
+        render={<span />}
+        className="pointer-events-none absolute inset-0"
+        style={at == null ? undefined : { top: at, bottom: "auto", height: 0 }}
+      />
+      <DropdownMenuContent
+        align={align}
+        sideOffset={6}
+        aria-label="Message actions"
+        data-slot="message-hold-menu"
+        // Edit takes the focus to its field; the message itself never had it.
+        finalFocus={false}
+        className="w-52 min-w-0"
+      >
+        {onEdit ? (
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil aria-hidden="true" />
+            Edit
+          </DropdownMenuItem>
+        ) : null}
+        {copy.trim() ? (
+          <DropdownMenuItem
+            onClick={() =>
+              void navigator.clipboard.writeText(copy).catch(() => undefined)
+            }
+          >
+            <Copy aria-hidden="true" />
+            Copy
+          </DropdownMenuItem>
+        ) : null}
+        {onQuote ? (
+          <DropdownMenuItem onClick={onQuote}>
+            <Quote aria-hidden="true" />
+            Quote
+          </DropdownMenuItem>
+        ) : null}
+        {onRetry ? (
+          <DropdownMenuItem onClick={onRetry}>
+            <RotateCcw aria-hidden="true" />
+            Try again
+          </DropdownMenuItem>
+        ) : null}
+        {time != null ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="font-normal">
+                {time}
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  return {
+    handlers,
+    // A hold is the menu's, not a text selection's.
+    className:
+      "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]",
+    menu,
+  };
+}
+
+/** Props accepted by `MessageHold`. */
+export interface MessageHoldProps extends React.ComponentPropsWithRef<"div"> {
+  /** The answer's words as Markdown: what Copy takes. */
+  text: string;
+  /** What else its menu offers. */
+  actions: MessageHoldActions;
+}
+
+/**
+ * An answer that can be held with a finger: the menu opens under it, their left edges in line, or
+ * above it when there is no room: Copy, then Quote and Try again when given, and when it was sent.
+ * Wrap the answer's words, not its row of buttons. A person's own message has it with
+ * `ThreadMessage`'s `hold`.
+ *
+ * @example
+ * <MessageHold text={answer} actions={{ onQuote: quote, onRetry: retry, time: "Today, 7:31 PM" }}>
+ *   <MarkdownView typeScale="chat">{answer}</MarkdownView>
+ * </MessageHold>
+ */
+function MessageHold({
+  text,
+  actions,
+  className,
+  children,
+  ...props
+}: MessageHoldProps) {
+  const hold = useMessageHold({ text, align: "start", actions });
+  return (
+    <div
+      data-slot="message-hold"
+      className={cn("relative min-w-0", hold.className, className)}
+      {...props}
+      {...hold.handlers}
+    >
+      {children}
+      {hold.menu}
+    </div>
+  );
+}
+
 /** Props accepted by `ThreadMessage`. */
 export interface ThreadMessageProps {
   /** What the person wrote, as Markdown (the composer's stored form). */
@@ -243,6 +461,11 @@ export interface ThreadMessageProps {
   clampLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
+  /**
+   * Holding the bubble with a finger opens a menu at it, their outer edges in line: Edit, Copy and
+   * Try again as given, and when it was sent. @default undefined
+   */
+  hold?: MessageHoldActions;
   /** More actions in the message's own row, after Copy and Edit: `ReactionAdd`. The row gives each its size. @default undefined */
   actions?: React.ReactNode;
   /** The message's reactions (`Reactions showAdd={false}`): beside the row at the bubble's edge, and on touch under it. Nothing drawn takes no room. @default undefined */
@@ -268,7 +491,7 @@ export interface ThreadMessageProps {
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
  * bubble's own tint into "Show more", which opens it in place. On hover or focus your own show the
  * time, Copy and Edit 6 under the bubble, flush with its edge, without reserving a row; others' show
- * Copy. On touch the row is always there and takes its room, so nothing under it is covered.
+ * Copy. With `hold`, a finger held on the bubble opens its menu. On touch the row is always there and takes its room, so nothing under it is covered.
  * `actions` puts more in that row (Add reaction) and `reactions` shows the pills; with either, the row
  * keeps its room for a mouse too, so the next message never covers it. Its root carries `data-turn="you"` for the `thread-rhythm`.
  *
@@ -289,6 +512,7 @@ function ThreadMessage({
   typeScale = "chat",
   clampLines = 9,
   onEdit,
+  hold: holdActions,
   actions,
   reactions,
   time,
@@ -303,6 +527,11 @@ function ThreadMessage({
   const bodyId = React.useId();
   const own = side === "own";
   const chat = typeScale === "chat";
+  const hold = useMessageHold({
+    text,
+    align: own ? "end" : "start",
+    actions: holdActions,
+  });
 
   React.useLayoutEffect(() => {
     const body = bodyRef.current;
@@ -460,8 +689,11 @@ function ThreadMessage({
             "relative max-w-[82%] min-w-0 rounded-bubble px-(--bubble-padding-x) py-(--bubble-padding-y) text-foreground",
             queued ? QUEUED_TINT : own ? OWN_TINT : OTHER_TINT,
             chat ? CHAT_TYPE : "text-sm leading-6",
+            hold.className,
           )}
+          {...hold.handlers}
         >
+          {hold.menu}
           <div className="relative min-w-0">
             <div
               ref={bodyRef}
@@ -841,6 +1073,7 @@ function ThreadJumpToLatest({
 
 export {
   AgentScope,
+  MessageHold,
   ThreadMessage,
   QuotedReplyChip,
   ThreadDayDivider,

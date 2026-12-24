@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.198.2 sha256-ZUxMQMJ22+M6yL37aMxr/2wB7tP8j+5IP8httYq/xdM=
+// @vegastack agent-activity@0.198.2 sha256-ubXxq/QLcmOPu4Lp674L8IhGdwYDfrBDjnq4tUL5DD8=
 
 "use client";
 
@@ -19,11 +19,11 @@ const AgentFace = React.lazy(() =>
 
 /* ------------------------------------------------------------------------------------------------
  * AgentActivity — what an agent is doing right now, said the same way everywhere (R15): one turning
- * loader in the text's colour (`StatusGlyph state="working"`), with words.
+ * bolt in the text's colour (`StatusGlyph state="working"`), with words.
  *
  *   idle       nothing (or, on a face, the face alone)
- *   thinking   the loader — before the first step, and while it works out a plan
- *   working    the loader, with the real step's words: "Reading 3 files"
+ *   thinking   the bolt — before the first step, and while it works out a plan
+ *   working    the bolt, with the real step's words: "Reading 3 files"
  *   queued     a still clock and "Queued": it waits for its turn, behind another agent
  *   needs-you  a still ✋ in the body ink and "Needs you" in weight — the person's turn, not an
  *              error and not the agent's presence (COL-25 amended)
@@ -32,7 +32,7 @@ const AgentFace = React.lazy(() =>
  *
  * A face stays plain while its agent works (operator, 24-12-2026): nothing turns on or round it. The
  * words beside it say it (`inline` with an `agent`); where the face stands alone (`mark`, `face`) the
- * loader stands beside it. `inline` and `mark` ring it in still amber when it needs you.
+ * bolt stands beside it. `inline` and `mark` ring it in still amber when it needs you.
  *
  * It stays small (R14): the words are ink or muted in Geist Sans, and a row shows one of these at
  * most. Only thinking and working move, and only while a real state is behind them.
@@ -72,6 +72,10 @@ const FACE_STATE: Record<AgentActivityState, FaceState> = {
 
 const isLive = (state: AgentActivityState) =>
   state === "thinking" || state === "working";
+
+/** The bolt's motion: it fades before the first step, and fills while it works. */
+const liveGlyph = (state: AgentActivityState) =>
+  state === "thinking" ? "thinking" : "working";
 
 /**
  * What moves once, on this render: `settle` the done ✓ after live work turned into done, `step`
@@ -144,7 +148,7 @@ export function AgentActivityMark({
       {...props}
     >
       {isLive(state) ? (
-        <StatusGlyph state="working" size={14} label={null} />
+        <StatusGlyph state={liveGlyph(state)} size={14} label={null} />
       ) : state === "queued" ? (
         <Clock
           strokeWidth={1.5}
@@ -186,14 +190,14 @@ export interface AgentActivityProps extends Omit<
   /**
    * `inline` — the mark and its words, at the text size of the line it sits in (a row's status
    * slot, a card's meta line). `dot` — the mark alone, the words for screen readers. `face` — the
-   * agent's face (`agent`), with the loader beside it while it thinks or works. `mark` — the same for
+   * agent's face (`agent`), with the bolt beside it while it thinks or works. `mark` — the same for
    * a title or a board card, ringed in amber when it needs you.
    * @default "inline"
    */
   size?: AgentActivitySize;
   /**
    * The agent: its face, else one picked from its name. `inline` with it leads with the face
-   * instead of the loader; `mark` and `face` need it.
+   * instead of the bolt; `mark` and `face` need it.
    * @default undefined
    */
   agent?: { name: string; face?: AgentFaceSpec | null };
@@ -220,7 +224,7 @@ export interface AgentActivityProps extends Omit<
 }
 
 /**
- * `AgentActivity` — the one way an agent shows it is alive (R15): a turning loader while it thinks
+ * `AgentActivity` — the one way an agent shows it is alive (R15): a dotted bolt while it thinks
  * or works, with the real step, a still ✋ and "Needs you" when it waits on a person, one settle when
  * it finishes, a still ✗ when it couldn't. Small: one per row, nothing when idle.
  *
@@ -284,7 +288,9 @@ export function AgentActivity({
         {...props}
       >
         <AgentMarkFace state={state} agent={agent} size={faceSize ?? 20} />
-        {live ? <StatusGlyph state="working" size={14} label={null} /> : null}
+        {live ? (
+          <StatusGlyph state={liveGlyph(state)} size={14} label={null} />
+        ) : null}
       </span>
     );
   }
@@ -406,7 +412,7 @@ function AgentMarkFace({
   );
 }
 
-/** `AgentActivity` at `size="face"`: the face itself, the loader beside it while its agent is busy. */
+/** `AgentActivity` at `size="face"`: the face itself, the bolt beside it while its agent is busy. */
 function AgentActivityFace({
   state,
   words,
@@ -454,7 +460,7 @@ function AgentActivityFace({
         />
       </React.Suspense>
       {isLive(state) ? (
-        <StatusGlyph state="working" size={14} label={null} />
+        <StatusGlyph state={liveGlyph(state)} size={14} label={null} />
       ) : null}
     </span>
   );

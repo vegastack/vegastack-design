@@ -308,6 +308,8 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/composer.tsx",
   // The same card's surface (a lib of its own), shared by CommentComposer without ChatComposer.
   "lib/composer-surface.ts",
+  // A draft's fields read as words and wear the outline only while typed in (operator, 2026-12-24).
+  "ui/draft-block.tsx",
 ];
 const TEXT_ENTRY_FOCUS_BORDER = /:border-input-focus$/;
 const isTextEntryFocusBorderFile = (file) => {

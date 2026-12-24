@@ -1,4 +1,4 @@
-// @vegastack comments@0.197.0 sha256-h/v2hvQeGNCBlxyz+qDW632RXsUi/4OL58ZnL65/cF0=
+// @vegastack comments@0.197.0 sha256-Qcqm514kEnnA80xmZeePeJ/nIotNODMKjM65oKAq+l4=
 
 "use client";
 
@@ -2172,7 +2172,7 @@ export interface CommentWorkingRowProps extends React.ComponentPropsWithRef<"div
    */
   avatar?: React.ReactNode;
   /**
-   * `working` — a spinner after the text. `error` — it couldn't finish: an alert icon, and the text
+   * `working` — the bolt after the text. `error` — it couldn't finish: an alert icon, and the text
    * in the destructive ink.
    * @default "working"
    */

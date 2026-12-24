@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-HdfYta8rs1sCdMuzUX0HacKggYEtZlm1mQMEjeOvGOk=
+// @vegastack person-hover-card@0.198.2 sha256-c5W36WdUxaAyLsm+LFhwkCf7mJmowkjVjjXud2tJc3s=
 
 "use client";
 
@@ -321,7 +321,7 @@ export function AgentCard({
   labels: labelsProp,
   className,
 }: AgentCardProps) {
-  // The face stays plain at work: the loader after the name says it.
+  // The face stays plain at work: the bolt after the name says it.
   const busy =
     agent.status !== "removed" &&
     (faceState === "working" || faceState === "thinking");

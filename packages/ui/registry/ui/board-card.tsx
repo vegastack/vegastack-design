@@ -1,4 +1,4 @@
-// @vegastack board-card@0.196.0 sha256-3OYbcjovtG3tkVJ8VAzzfDkYPDUbUpH8f6E7e4HwHIw=
+// @vegastack board-card@0.196.0 sha256-E82wSuup3eccUFIoKueFuL7ja6Vy5UACm3S2su6nL10=
 
 "use client";
 
@@ -119,7 +119,7 @@ export interface BoardCardProps extends Omit<
   titleWeight?: "normal" | "medium";
   /**
    * The agent working on the card, an 18px mark after the title's last word: an
-   * `<AgentActivity size="mark" faceSize={18} />`, its face with the loader beside it.
+   * `<AgentActivity size="mark" faceSize={18} />`, its face with the bolt beside it.
    * @default undefined
    */
   agent?: React.ReactNode;

@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.198.2 sha256-GoEv03xyR/8lzi9FdWqFAU+9mnrq2OT6+5cmEhO/SCo=
+// @vegastack status-glyph@0.198.2 sha256-QnYuBIdJjhAxy7DogylhRO2mq4oSZyz9ld6uy7ngIyo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -14,6 +14,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { WorkingBolt } from "@/components/ui/text-spinner";
 
 /** The six states a chat step, task, run or request can be in. */
 export type ChatStatus =
@@ -50,15 +51,26 @@ const LABEL: Record<ChatStatus, string> = {
 };
 
 /**
- * The state at a row's leading edge (slop 11): working (a turning loader in the text's colour), needs you
- * (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
+ * The state at a row's leading edge (slop 11): working (an agent at work: the dotted bolt in the
+ * text's colour, filling), thinking (the same bolt, fading: before its first step, summing up a long
+ * chat, reconnecting), loading (anything else that loads or saves: lucide's loader), needs you (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
  * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
  */
 export type StatusGlyphState =
-  "working" | "needs" | "suggested" | "done" | "queued" | "failed" | "unread";
+  | "working"
+  | "thinking"
+  | "loading"
+  | "needs"
+  | "suggested"
+  | "done"
+  | "queued"
+  | "failed"
+  | "unread";
 
 const STATE_LABEL: Record<StatusGlyphState, string> = {
   working: "Working",
+  thinking: "Thinking",
+  loading: "Loading",
   needs: "Needs you",
   suggested: "Suggested",
   done: "Done",
@@ -94,7 +106,7 @@ export interface StatusGlyphProps extends Omit<
 
 /**
  * `StatusGlyph` — a state as a glyph, the same everywhere. `state` draws the refresh's row states
- * (working loader, needs-you amber, suggested bulb, done, queued, failed, unread dot).
+ * (an agent's working bolt, a loader for anything else that loads, needs-you amber, suggested bulb, done, queued, failed, unread dot).
  *
  * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
@@ -184,8 +196,17 @@ function StateGlyph({
         className={cn("shrink-0 text-muted-foreground", className)}
       />
     );
-  // The one working mark: the same loader in a chat's live line, a helper's row and beside a face.
-  if (state === "working")
+  // An agent at work, everywhere: a chat's live line, a helper's row, after a name.
+  if (state === "working" || state === "thinking")
+    return (
+      <WorkingBolt
+        {...shared}
+        size={size}
+        variant={state === "working" ? "working" : "waiting"}
+        className={cn("text-foreground", className)}
+      />
+    );
+  if (state === "loading")
     return (
       <LoaderIcon
         {...shared}

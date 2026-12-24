@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-i2s17MdDEh2P5tXTvPMOxxwEqYAigAWf3EzR5R4HyS0=
+// @vegastack work-log@0.196.0 sha256-ErgJG4rEyDiOWB0GsNwG4FwTy3F4snJOHDMACeC50E0=
 
 "use client";
 
@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
+  CircleCheck,
   Mail,
   PencilLine,
   Search,
@@ -33,7 +34,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
  * The agent at work (DS-2.39, the design's `kit/worklog.tsx`): one turn's work as a header and its
  * steps.
  *
- * Header: a turning loader in the text's colour while it works (an amber ring when it needs you), the live
+ * Header: a dotted bolt in the text's colour while it works (an amber ring when it needs you), the live
  * step in present tense with the `text-working` sweep, swapped with `motion-swap` as the work moves
  * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron. When the turn settles the ring
  * goes and the header becomes the server's past-tense summary. The steps are closed until the person
@@ -435,14 +436,14 @@ export interface StepRowProps {
   open?: boolean;
   /** Opens or closes the detail; without it the chevron is not offered. @default undefined */
   onOpenChange?: (open: boolean) => void;
-  /** Replaces the kind icon (a connected app's logo, monochrome in a thread). @default undefined */
+  /** Replaces the kind icon until the step is done (a connected app's logo, monochrome in a thread). @default undefined */
   icon?: React.ReactNode;
   /** Extra classes on the row. @default undefined */
   className?: string;
 }
 
 /**
- * One step: its kind icon joined to the next by a thin connector, the verb (live in the foreground,
+ * One step: its kind icon, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
  * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
  * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
  * dot in place of its icon, and its `detail` (why, and Try again) under it with nothing to press.
@@ -498,6 +499,15 @@ function StepRow({
             aria-label="Didn't finish"
             data-slot="step-row-failed"
             className="mt-0.5 size-2.5 fill-current text-destructive"
+          />
+        ) : step.status === "done" ? (
+          <CircleCheck
+            aria-hidden="true"
+            data-slot="step-row-done"
+            className={cn(
+              "size-3.5 fill-muted-foreground text-muted-foreground [&>path]:stroke-background",
+              settled && "motion-check",
+            )}
           />
         ) : icon != null ? (
           <span
@@ -949,7 +959,7 @@ export interface WorkLogProps {
 }
 
 /**
- * One turn's work: a header (the live loader, the live step's words swapping as it moves on, a timer
+ * One turn's work: a header (the live bolt, the live step's words swapping as it moves on, a timer
  * from 5 s and a chevron; once settled, the past-tense summary) over its steps (`StepRow`), closed
  * until the line is pressed. The steps come from the parts; one that didn't finish says why.
  *
@@ -1049,7 +1059,11 @@ function WorkLog({
           waiting ? (
             <WaitingRing />
           ) : (
-            <StatusGlyph state="working" size={14} label={null} />
+            <StatusGlyph
+              state={steps.length || children ? "working" : "thinking"}
+              size={14}
+              label={null}
+            />
           )
         ) : null}
       </span>

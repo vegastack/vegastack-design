@@ -92,7 +92,7 @@ A hit is a defect even when nothing else is wrong.
 ## Signals and list rhythm
 
 - **C28 One form per signal.** Needs you is the amber word with its reason; unread is the blue dot, in
-  lists only; working is the turning loader and the live step; presence is the agent's small mark (COL-32). Two
+  lists only; working is the dotted bolt and the live step; presence is the agent's small mark (COL-32). Two
   marks of different colour and meaning in one card or row fail: keep the one that matches the signal.
 - **C29 Time and slots.** Times sit in one right-aligned column with tabular figures. A leading slot
   (avatar, mark, tile) keeps the text column, so a row without one doesn't shift.
@@ -102,11 +102,11 @@ A hit is a defect even when nothing else is wrong.
 
 ## Agents and threads
 
-- **C32 Agent states.** Idle is still. Working shows the loader, in the text's colour, and a plain live step in the present tense
+- **C32 Agent states.** Idle is still. Working shows the dotted bolt, in the text's colour, and a plain live step in the present tense
   ("Updating Q-212"), a timer only after 5 s, then a past-tense summary. No playful working word or pixel
   type. Live words sweep (MOT-19) and stop when the state ends.
 - **C33 Faces.** Agents are their faces (BRD-13) with nothing behind them. A working face stays
-  plain, with the loader beside it and nothing turning on or round it; a face that needs you may sit in
+  plain, with the bolt beside it and nothing turning on or round it; a face that needs you may sit in
   a still amber ring (`AgentActivity`). One animated mark per row; no loop without a state change (MOT-8).
 - **C34 Your bubble** takes the agent's colour at its bubble tint; outside an agent, the accent. Thread
   text uses the chat type scale (TYP-20).

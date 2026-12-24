@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-Xl4oQkgJBMCnVKMGSoHI0EkDcsBm3KHIPSLeKTX4j04=
+// @vegastack thread-block@0.196.0 sha256-OehvaGRqc3IDGvM5TZRkxuHAlz6O6/SAUZTW+PgVets=
 
 "use client";
 
@@ -216,7 +216,7 @@ function ThreadBlockRow({
 export interface ThreadBlockGroupProps {
   /** The fold's one-line summary ("Worked for 41s · searched 3 times, opened 4 sites"). */
   summary: React.ReactNode;
-  /** While the work is live, the summary leads with the working loader (`AgentActivityMark`). @default false */
+  /** While the work is live, the summary leads with the working bolt (`AgentActivityMark`). @default false */
   live?: boolean;
   /** Controlled open state. @default undefined */
   open?: boolean;
@@ -235,7 +235,7 @@ export interface ThreadBlockGroupProps {
 /**
  * A fold of work: one quiet summary line and a chevron that turns, then the rows behind a hairline
  * guide. It opens and closes on the chat motion (MOT-14, through `Collapsible`). While `live`, the
- * summary carries the turn's one moving thing, the loader.
+ * summary carries the turn's one moving thing, the bolt.
  *
  * @example
  * <ThreadBlockGroup summary="Worked for 41s · searched 3 times, opened 4 sites">
@@ -306,7 +306,7 @@ function ThreadBlockGroup({
  * `ThreadState` and draws the same `ThreadMark` and `ThreadStateLine`, so every surface says a
  * thread's state one way (the main-chat plan's one state function, `threadGroup`).
  *
- *   working     the agent's plain face and the turning loader; the working line in
+ *   working     the agent's plain face and the dotted bolt; the working line in
  *               Geist Pixel with the live sweep (`shimmer-live`, MOT-19). Its words are the
  *               server's: the tool's action, the checklist item, or the turn's one thinking verb.
  *   waiting-on  someone else decides (a lent connection's owner): the face, still; "Waiting on …"
@@ -323,7 +323,7 @@ function ThreadBlockGroup({
  * the title, the status word and its reason ("Needs you · Post the result in #sales-quotes?"),
  * the time and an Open chevron — the whole line is the link, with no buttons in it.
  *
- * One moving mark per row: only the loader moves. Any button pair puts the secondary first
+ * One moving mark per row: only the bolt moves. Any button pair puts the secondary first
  * and the primary action last (D11).
  * ----------------------------------------------------------------------------------------------*/
 
@@ -570,7 +570,7 @@ export interface ThreadMarkProps extends Omit<
   surface?: string;
   /**
    * `mark` — the conversation's mark (the agent's face while it works, ✋ for Needs you).
-   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working loader, the amber Needs you
+   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working bolt, the amber Needs you
    * ring, the suggested bulb, done, queued for waiting on someone, failed. @default "mark"
    */
   variant?: "mark" | "glyph";
@@ -590,7 +590,7 @@ const GLYPH_STATE: Partial<Record<ThreadState["kind"], StatusGlyphState>> = {
 
 /**
  * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face while it
- * works or someone else decides, the loader with no agent; ✋ for Needs you; a muted
+ * works or someone else decides, the bolt with no agent; ✋ for Needs you; a muted
  * ✗-circle failed; a muted stop square stopped; ✓ done; a muted ✓ resolved. Decorative: the row
  * says the state in words.
  *
@@ -1079,7 +1079,7 @@ function ThreadStatusWords({
  * tone: the mark in the glyph column, the title and its time (with Stop while it works, Reopen once
  * resolved), then one line: the state line while it works, waits on you or someone, failed or was
  * stopped, else the summary and what it produced. "Needs you" is a still ✋ and the words in
- * weight, never amber; only the loader moves.
+ * weight, never amber; only the bolt moves.
  *
  * @example
  * <ThreadLine title="Compare Marina Bay driver quotes" time="4m" agent={scout} onStop={stop}
