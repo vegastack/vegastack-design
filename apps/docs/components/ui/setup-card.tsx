@@ -1,4 +1,4 @@
-// @vegastack setup-card@0.196.0 sha256-CHQ5vaAoZmKBZBSL5+A4SSQ88plkxwtUWdVP9ZyrXWE=
+// @vegastack setup-card@0.196.0 sha256-Z1Sg/shTpRDYS3XoXikzTrOcRdyg5Qxk2yPPVkrvV8I=
 
 "use client";
 
@@ -28,7 +28,9 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * (`SetupCardChange`). Nothing exists until the press. Pressed, it folds to one row: "✓ Created ·
  * First run 28 December", with Open; replaced by a newer card, to a quiet one: "Updated below".
  *
- * On a phone the lines marked `rest` wait under Show all, a sheet with every line and the same press.
+ * In a narrow card, measured by its own width, a line's label stands above its value, which takes the
+ * whole width. On a phone the lines marked `rest` wait under Show all, a sheet with every line and
+ * the same press.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One part of the setup, as a line of the card. */
@@ -104,12 +106,12 @@ function SetupCardLines({
 }) {
   return (
     <WholeContext value={whole}>
-      <dl data-slot="setup-card-lines">
+      <dl data-slot="setup-card-lines" className="@container/setup-lines">
         {lines.map((line) => (
           <div
             key={line.label}
             className={cn(
-              "grid grid-cols-[7.25rem_minmax(0,1fr)] gap-x-3 border-t border-thread-hairline py-2.5 max-sm:grid-cols-[5.75rem_minmax(0,1fr)]",
+              "relative grid grid-cols-[7.25rem_minmax(0,1fr)] gap-x-3 border-t border-thread-hairline py-2.5 @max-md/setup-lines:grid-cols-1 @max-md/setup-lines:gap-y-0.5",
               line.rest && !whole && "max-sm:hidden",
             )}
           >
@@ -458,7 +460,7 @@ export function SetupCardText({ lines }: SetupCardTextProps) {
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="-my-0.5 h-6 shrink-0 px-1 text-small font-normal text-muted-foreground"
+          className="-my-0.5 h-6 shrink-0 px-1 text-small font-normal text-muted-foreground @max-md/setup-lines:absolute @max-md/setup-lines:end-0 @max-md/setup-lines:top-2.5 @max-md/setup-lines:-me-1"
         >
           {open ? "Show less" : `Show ${lines.length} lines`}
         </Button>
@@ -503,7 +505,7 @@ export function SetupCardAccess({ items }: SetupCardAccessProps) {
           <span className="grid size-6 shrink-0 place-items-center">
             {item.mark}
           </span>
-          <span className="flex min-w-0 flex-1 items-baseline gap-x-2 max-sm:flex-col">
+          <span className="flex min-w-0 flex-1 items-baseline gap-x-2 @max-md/setup-lines:flex-col">
             <span className="max-w-full min-w-0 truncate">
               {item.added ? <Added>{item.name}</Added> : item.name}
             </span>
