@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-rWCKdOYHuMAwWa+aYA+I9JCwLRSK12W/9RrcVWN46ak=
+// @vegastack draft-block@0.196.0 sha256-d8UkCq9vlN7pQT1LWhe2Km4bG5o9D3TRDUsT3MwyZdY=
 
 "use client";
 
@@ -2286,7 +2286,7 @@ function SeveralEmails({
                       size="sm"
                       data-action="put-back"
                       onClick={() => leave(email.id, false)}
-                      className="font-normal text-foreground pointer-coarse:rounded-full pointer-coarse:bg-secondary"
+                      className="font-normal text-foreground pointer-coarse:h-8 pointer-coarse:rounded-full pointer-coarse:bg-secondary pointer-coarse:px-3.5 pointer-coarse:text-sm"
                     >
                       Put back
                       <span className="sr-only"> the email to {who}</span>
