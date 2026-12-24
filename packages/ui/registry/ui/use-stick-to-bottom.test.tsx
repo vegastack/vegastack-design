@@ -270,8 +270,9 @@ test("page mode: the page's own scroller follows, lets go on scroll up, and atBo
     screen.container.querySelector('[data-testid="scrolls"]')!.textContent,
   ).toBe("page");
   await streamFor(controls.current!, 20);
-  expect(isAtScrollBottom(pageEl, 4)).toBe(true);
+  // It slides there, and says it is at the end all the way.
   expect(flag()).toBe("true");
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
   scrollUp(pageEl, 300);
   await wait(50);
   const held = pageEl.scrollTop;
@@ -358,7 +359,9 @@ test("a slow finger dragging up through the last pixels is never pulled back whi
   for (let moved = 1; moved <= 12; moved++) {
     touch("touchmove", 100 + moved);
     pageEl.scrollTop = from - moved;
-    controls.current!.stream("token token token token ");
+    // The scroll is told in one frame, a new line of words comes in a later one.
+    await wait(40);
+    controls.current!.stream("token ".repeat(12));
     await wait(40);
     expect(pageEl.scrollTop).toBe(from - moved);
   }
