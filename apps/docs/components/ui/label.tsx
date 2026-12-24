@@ -1,4 +1,4 @@
-// @vegastack label@0.196.0 sha256-VQgARYy7eaTFQQJEEDhcqdyz4Pphb+MGyBm6BRetRRk=
+// @vegastack label@0.200.0 sha256-72g+JghktfMFa1YpXYz5Q3MY9QmiD16QmxNsyYi3bJM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

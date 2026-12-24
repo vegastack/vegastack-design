@@ -1,5 +1,15 @@
 # @vegastack/design-tokens
 
+## 0.51.0
+
+### Minor Changes
+
+- [#1287](https://github.com/vegastack/vegastack-design/pull/1287) [`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ The utilities `motion-breathe` and `motion-breathe-think` are gone: an agent's face stays plain while it works, with the dotted bolt beside it. The screen-review checklist says so.
+
+### Patch Changes
+
+- [#1287](https://github.com/vegastack/vegastack-design/pull/1287) [`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 On a phone, the thread fades out over the 24px above a docked `Composer` and is the page's own colour from the card's top edge, with no blur. No line of text is cut by the card any more.
+
 ## 0.50.0
 
 ### Minor Changes

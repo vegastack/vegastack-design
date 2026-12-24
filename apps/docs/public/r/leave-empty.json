@@ -4,14 +4,14 @@
   "title": "Leave Empty",
   "description": "A picker's None fits row: leaves the field empty, because an empty field beats a wrong guess.",
   "dependencies": [
-    "@vegastack/design@^0.50.0",
-    "@vegastack/design-tokens@^0.50.0"
+    "@vegastack/design@^0.51.0",
+    "@vegastack/design-tokens@^0.51.0"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/leave-empty.tsx",
-      "content": "// @vegastack leave-empty@0.196.0 sha256-Xs3rq2yKhmZbjY4cvW5JvESTbemlOQxCaOfiBev28fU=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`LeaveEmpty` is a picker's \"None fits\" row: it leaves the field empty, because an empty field\nbeats a wrong guess (smart-input.md). A dashed ring leads it, where the options show a face or a mark.\n--- */\n\n/** Props accepted by `LeaveEmpty`. */\nexport interface LeaveEmptyProps extends Omit<\n  React.ComponentProps<\"button\">,\n  \"onSelect\"\n> {\n  /** The row's words. @default \"None fits\" */\n  label?: React.ReactNode;\n  /** Leave the field empty. */\n  onSelect: () => void;\n  /** It is the current answer (the field is empty). @default false */\n  selected?: boolean;\n}\n\n/**\n * `LeaveEmpty` — \"None fits\": leaves the field empty.\n *\n * @example\n * <LeaveEmpty onSelect={() => setAssignee(null)} />\n */\nexport function LeaveEmpty({\n  label = \"None fits\",\n  onSelect,\n  selected = false,\n  className,\n  ...props\n}: LeaveEmptyProps) {\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"leave-empty\"\n      data-pick-option=\"\"\n      aria-pressed={selected}\n      onClick={onSelect}\n      {...props}\n      className={cn(\n        \"flex min-h-9 w-full items-center gap-2.5 rounded-item px-2 py-1.5 text-start text-sm text-muted-foreground state-layer hover:text-foreground\",\n        className,\n      )}\n    >\n      <span className=\"flex w-5 shrink-0 justify-center\">\n        <span\n          aria-hidden\n          className=\"size-5 rounded-full border border-dashed border-foreground/25\"\n        />\n      </span>\n      <span className=\"min-w-0 flex-1 truncate\">{label}</span>\n    </button>\n  );\n}\n",
+      "content": "// @vegastack leave-empty@0.200.0 sha256-BPmURgrSfROH2yNr2khQaUkqm45U1/x68hCyprzEjBI=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`LeaveEmpty` is a picker's \"None fits\" row: it leaves the field empty, because an empty field\nbeats a wrong guess (smart-input.md). A dashed ring leads it, where the options show a face or a mark.\n--- */\n\n/** Props accepted by `LeaveEmpty`. */\nexport interface LeaveEmptyProps extends Omit<\n  React.ComponentProps<\"button\">,\n  \"onSelect\"\n> {\n  /** The row's words. @default \"None fits\" */\n  label?: React.ReactNode;\n  /** Leave the field empty. */\n  onSelect: () => void;\n  /** It is the current answer (the field is empty). @default false */\n  selected?: boolean;\n}\n\n/**\n * `LeaveEmpty` — \"None fits\": leaves the field empty.\n *\n * @example\n * <LeaveEmpty onSelect={() => setAssignee(null)} />\n */\nexport function LeaveEmpty({\n  label = \"None fits\",\n  onSelect,\n  selected = false,\n  className,\n  ...props\n}: LeaveEmptyProps) {\n  return (\n    <button\n      type=\"button\"\n      data-slot=\"leave-empty\"\n      data-pick-option=\"\"\n      aria-pressed={selected}\n      onClick={onSelect}\n      {...props}\n      className={cn(\n        \"flex min-h-9 w-full items-center gap-2.5 rounded-item px-2 py-1.5 text-start text-sm text-muted-foreground state-layer hover:text-foreground\",\n        className,\n      )}\n    >\n      <span className=\"flex w-5 shrink-0 justify-center\">\n        <span\n          aria-hidden\n          className=\"size-5 rounded-full border border-dashed border-foreground/25\"\n        />\n      </span>\n      <span className=\"min-w-0 flex-1 truncate\">{label}</span>\n    </button>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/leave-empty.tsx"
     }
@@ -19,8 +19,8 @@
   "meta": {
     "whenToUse": "Inside a picker where nothing may fit.",
     "whenNotToUse": "Clearing a filled field outside a picker.",
-    "version": "0.196.0",
-    "integrity": "sha256-Xs3rq2yKhmZbjY4cvW5JvESTbemlOQxCaOfiBev28fU="
+    "version": "0.200.0",
+    "integrity": "sha256-BPmURgrSfROH2yNr2khQaUkqm45U1/x68hCyprzEjBI="
   },
   "categories": [
     "data"

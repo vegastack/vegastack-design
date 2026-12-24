@@ -1,5 +1,16 @@
 # @vegastack/design
 
+## 0.51.0
+
+### Patch Changes
+
+- [#1287](https://github.com/vegastack/vegastack-design/pull/1287) [`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ The utilities `motion-breathe` and `motion-breathe-think` are gone: an agent's face stays plain while it works, with the dotted bolt beside it. The screen-review checklist says so.
+
+- [#1287](https://github.com/vegastack/vegastack-design/pull/1287) [`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 The skills say what the chat parts now say: "Answering next" for a message sent while an agent works, Allow and Don't allow, and Send and Don't send in the open.
+
+- Updated dependencies [[`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff), [`fe33dde`](https://github.com/vegastack/vegastack-design/commit/fe33dde87219922c257d1b1d3aade5a9abbc11ff)]:
+  - @vegastack/design-tokens@0.51.0
+
 ## 0.50.1
 
 ### Patch Changes
