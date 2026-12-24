@@ -62604,7 +62604,10 @@
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once"
       ],
-      "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/text-edit-editor.test.tsx",
+        "packages/ui/registry/ui/text-edit.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
