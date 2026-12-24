@@ -77,7 +77,7 @@ everywhere … use primary checkmarks only"). [`StatusGlyph`](/docs/components/s
 | needs you — the person's turn, always with its words | ✋ `Hand`                   | `text-foreground`, the words in weight, never amber             |
 | partial, a cost warning                              | ⚠ `TriangleAlert`           | `text-warning-text`, the glyph only                             |
 
-`success`, `warning` and `destructive` are never a fill in agent UI and never the ink of a check;
+`success`, `warning` and `destructive` are never a fill in agent UI and never the ink of a check other than `StatusGlyph`'s done disc;
 red text stays for destructive buttons and form errors. `design-lint` enforces it in the registry
 (`no-success-check`, `no-status-fill`) and `vegastack-design doctor` in an app's own code (`check
 colour`, a failure).

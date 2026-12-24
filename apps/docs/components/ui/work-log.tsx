@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-KP5mG5mCgwsTTdNrKS3HpI98b1G8NE6KgYz8D1G0T04=
+// @vegastack work-log@0.196.0 sha256-lywUpwBYivlY/DF0k1jtA5PT/8NqwhNepru8wdMC44A=
 
 "use client";
 
@@ -285,20 +285,6 @@ function WorkTimer({
 
 /* -------------------------------------------------------------------------------- the header */
 
-/** Needs you: an amber ring with its dot. */
-function WaitingRing() {
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="work-log-ring"
-      data-waiting=""
-      className="relative block size-3.5 shrink-0 rounded-full border-[1.5px] border-tag-orange"
-    >
-      <span className="absolute inset-[2.5px] rounded-full bg-tag-orange" />
-    </span>
-  );
-}
-
 /**
  * A label that swaps as the work moves on: the new words come in with `motion-swap` (blur to
  * sharp) while the old ones fade, and the box's width follows the new words. Live words carry the
@@ -400,8 +386,8 @@ export interface WorkStep {
   kind: WorkStepKind;
   /** The verb in both tenses: `{ live: "Drafting email to", past: "Drafted email to" }`. */
   text: { live: string; past: string };
-  /** Where the step stands. */
-  status: "queued" | "working" | "done" | "failed";
+  /** Where the step stands; `waiting`: on the person, before it runs. */
+  status: "queued" | "working" | "waiting" | "done" | "failed";
   /** The record it touched, as `<InlineChip plain …>` (or a person's chip). */
   record?: React.ReactNode;
   /** A plain, muted result once done: "14 lines", "21% · floor 18%". */
@@ -436,14 +422,12 @@ export interface StepRowProps {
   open?: boolean;
   /** Opens or closes the detail; without it the chevron is not offered. @default undefined */
   onOpenChange?: (open: boolean) => void;
-  /** Replaces the kind icon while the step waits its turn (a connected app's logo, monochrome in a thread). @default undefined */
-  icon?: React.ReactNode;
   /** Extra classes on the row. @default undefined */
   className?: string;
 }
 
 /**
- * One step: its kind icon while it waits its turn, the dotted bolt while it runs, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
+ * One step: its kind icon while it waits its turn, the dotted bolt while it runs, the amber ring while it waits on the person, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
  * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
  * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
  * dot in place of its icon, and its `detail` (why, and Try again) under it with nothing to press.
@@ -457,16 +441,16 @@ function StepRow({
   last = false,
   open = false,
   onOpenChange,
-  icon,
   className,
 }: StepRowProps) {
   const Icon = KIND_ICON[step.kind] ?? Zap;
-  const live = step.status === "working";
+  const waiting = step.status === "waiting";
+  const live = step.status === "working" || waiting;
   const failed = step.status === "failed";
   const queued = step.status === "queued";
   // The tense swaps (and the result fades in) only when a step settles on screen, never on mount.
   const seen = React.useRef(step.status);
-  const settled = seen.current === "working" && step.status === "done";
+  const settled = isOngoing({ status: seen.current }) && step.status === "done";
   React.useEffect(() => {
     seen.current = step.status;
   }, [step.status]);
@@ -508,14 +492,11 @@ function StepRow({
             className={cn(settled && "motion-check")}
           />
         ) : live ? (
-          <StatusGlyph state="working" size={14} label={null} />
-        ) : icon != null ? (
-          <span
-            aria-hidden="true"
-            className="flex size-3.5 items-center justify-center [&_svg]:size-3.5"
-          >
-            {icon}
-          </span>
+          <StatusGlyph
+            state={waiting ? "needs" : "working"}
+            size={14}
+            label={null}
+          />
         ) : (
           <Icon
             aria-hidden="true"
@@ -690,6 +671,10 @@ export interface TaskListData {
   elapsedMs?: number;
 }
 
+/** The step under way: running, or waiting on the person. */
+const isOngoing = (step: Pick<WorkStep, "status">) =>
+  step.status === "working" || step.status === "waiting";
+
 /** A step with the tool part it came from (none for a task). */
 interface DerivedStep {
   step: WorkStep;
@@ -753,7 +738,8 @@ function toolStep(
 ): DerivedStep {
   const words = wordsOf(part);
   const named = words.subject ?? part.title ?? humanize(toolNameOf(part));
-  const running = isToolRunning(part) || part.state === "approval-requested";
+  const asking = part.state === "approval-requested";
+  const running = isToolRunning(part) || asking;
   const failed =
     part.state === "output-error" || part.state === "output-denied";
   // Without a verb the subject is the whole line: "Submit form".
@@ -817,7 +803,13 @@ function toolStep(
       id: part.toolCallId,
       kind: words.kind ?? "run",
       text: { live: present, past },
-      status: failed ? "failed" : running ? "working" : "done",
+      status: failed
+        ? "failed"
+        : asking
+          ? "waiting"
+          : running
+            ? "working"
+            : "done",
       record,
       result: failed ? undefined : words.meta,
       detail,
@@ -871,7 +863,7 @@ function WorkNote({ text: markdown }: { text: string }) {
 /** Props accepted by `WorkSteps`. */
 export interface WorkStepsProps extends Pick<
   WorkLogProps,
-  "parts" | "detail" | "toolIcon" | "renderResult" | "onRetryStep"
+  "parts" | "detail" | "live" | "renderResult" | "onRetryStep"
 > {
   /** Extra classes on the list. @default undefined */
   className?: string;
@@ -887,7 +879,7 @@ export interface WorkStepsProps extends Pick<
 function WorkSteps({
   parts,
   detail = "summary",
-  toolIcon,
+  live = true,
   renderResult,
   onRetryStep,
   className,
@@ -895,18 +887,20 @@ function WorkSteps({
   const verbose = detail === "verbose";
   const resolver = useInlineChipResolver();
   const derived = stepsOf(parts, verbose, resolver, renderResult, onRetryStep);
+  // A step its turn left behind (stopped, or cut short) stands still: nobody works on it now.
+  const standing = (step: WorkStep): WorkStep =>
+    !live && isOngoing(step) ? { ...step, status: "queued" } : step;
   const [stepOpen, setStepOpen] = React.useState<Record<string, boolean>>({});
   return (
     <div data-slot="work-steps" className={cn("min-w-0", className)}>
       {notesOf(parts).map((note, index) => (
         <WorkNote key={`note-${index}`} text={note.text.trim()} />
       ))}
-      {derived.map(({ step, part }, index) => (
+      {derived.map(({ step }, index) => (
         <StepRow
           key={step.id}
-          step={step}
+          step={standing(step)}
           last={index === derived.length - 1}
-          icon={part ? (toolIcon?.(part) ?? undefined) : undefined}
           open={stepOpen[step.id] ?? verbose}
           onOpenChange={(next) =>
             setStepOpen((s) => ({ ...s, [step.id]: next }))
@@ -946,8 +940,6 @@ export interface WorkLogProps {
   onOpenChange?: (open: boolean) => void;
   /** The reader setting: once the log is open, Verbose also unfolds every step and shows its call's input. @default "summary" */
   detail?: ChatDetail;
-  /** Replaces a step's kind icon (a connected app's logo); `null` keeps the kind icon. @default undefined */
-  toolIcon?: (part: ChatToolPart) => React.ReactNode;
   /** What a step produced (media, a record card, a draft preview), unfolding under it. @default undefined */
   renderResult?: (part: ChatToolPart) => React.ReactNode;
   /** Tries a failed step again: its Try again (offered only with this). @default undefined */
@@ -982,7 +974,6 @@ function WorkLog({
   open: openProp,
   onOpenChange,
   detail = "summary",
-  toolIcon,
   renderResult,
   onRetryStep,
   agentName,
@@ -995,12 +986,10 @@ function WorkLog({
   const asking = parts.some(
     (part) => isToolPart(part) && part.state === "approval-requested",
   );
-  const live = liveProp ?? steps.some((s) => s.status === "working");
+  const live = liveProp ?? steps.some(isOngoing);
   const waiting = live && (waitingProp ?? asking);
   const thinking = thinkingProp ?? (steps.length === 0 && !children);
-  const current = [...derived]
-    .reverse()
-    .find((d) => d.step.status === "working");
+  const current = [...derived].reverse().find((d) => isOngoing(d.step));
 
   // Closed until the person (or the host) opens it: nothing opens by itself.
   const [manual, setManual] = React.useState(false);
@@ -1061,7 +1050,7 @@ function WorkLog({
       >
         {live ? (
           waiting ? (
-            <WaitingRing />
+            <StatusGlyph state="needs" size={14} label={null} />
           ) : (
             <StatusGlyph
               state={thinking ? "thinking" : "working"}
@@ -1141,7 +1130,7 @@ function WorkLog({
               <WorkSteps
                 parts={parts}
                 detail={detail}
-                toolIcon={toolIcon}
+                live={live}
                 renderResult={renderResult}
                 onRetryStep={onRetryStep}
               />

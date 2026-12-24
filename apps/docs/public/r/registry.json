@@ -331,7 +331,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.196.0",
-        "integrity": "sha256-huc50j3s4auJqWgbHSbRaorO9luMvo01l97+Uc/U9sY="
+        "integrity": "sha256-MlgGjKfMGTsu9uuLxm62Rf8hmVsrwfb3jos2VtmmP4o="
       }
     },
     {
@@ -22073,7 +22073,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-2MEZpfMAz/dta5BxA6g5yRYX3on0pRq5iidXlnylibY="
+        "integrity": "sha256-hCd1VHzBzFShBiL8Gnl96Zrh88V9wREQwLSvQxgKv+Q="
       }
     },
     {
@@ -22336,7 +22336,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-KP5mG5mCgwsTTdNrKS3HpI98b1G8NE6KgYz8D1G0T04="
+        "integrity": "sha256-lywUpwBYivlY/DF0k1jtA5PT/8NqwhNepru8wdMC44A="
       }
     },
     {
@@ -22409,7 +22409,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-htRw30kCtxQGfwhHw4lb/UPcBZtIVC+B6GrePD3CUJI="
+        "integrity": "sha256-xl1VaJibJC6VLgKAky7Zj/aGKBuK1Q+LCcHSvuBvPkc="
       }
     },
     {
@@ -23233,7 +23233,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-PTil6B/yKk4J7d9JMDW+6fI1HHuTUv1iBqg9w/Ixr2Q="
+        "integrity": "sha256-scrQ1eZPxeAmYeJzfLWTg1YCgTY/qAmcrYg42W52uJ4="
       }
     },
     {
@@ -26970,7 +26970,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.196.0",
-        "integrity": "sha256-KkEunpdK1jDklNiwaRtU2vQU/7fBEe7aLWjNCULhxxg="
+        "integrity": "sha256-cU+gQsmbvww54bfV1fCZgN8lqbhvrQanoGthC33QPC4="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.198.2 sha256-2MEZpfMAz/dta5BxA6g5yRYX3on0pRq5iidXlnylibY=
+// @vegastack status-glyph@0.198.2 sha256-hCd1VHzBzFShBiL8Gnl96Zrh88V9wREQwLSvQxgKv+Q=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -51,7 +51,9 @@ function CheckDisc(props: React.ComponentProps<"svg">) {
   );
 }
 
-/** A size step rather than a bare width, so a button's own icon size never stretches the glyph. */
+/** A size step where there is one, so a caller's own step still wins and a button never stretches it. */
+const sizeStyle = (size: number, style?: React.CSSProperties) =>
+  sizeClass(size) ? style : { width: size, height: size, ...style };
 const sizeClass = (size: number) =>
   size === 12
     ? "size-3"
@@ -169,7 +171,8 @@ function StatusGlyph({
         state={state}
         size={size}
         name={name}
-        className={className as string | undefined}
+        className={className}
+        {...props}
       />
     );
   }
@@ -197,11 +200,12 @@ function StateGlyph({
   size,
   name,
   className,
-}: {
+  style,
+  ...props
+}: Omit<React.ComponentProps<"svg">, "children" | "name"> & {
   state: StatusGlyphState;
   size: number;
   name: string | null;
-  className?: string;
 }) {
   const a11y = name
     ? ({ role: "img", "aria-label": name } as const)
@@ -211,7 +215,9 @@ function StateGlyph({
     "data-slot": "status-glyph",
     "data-state": state,
     ...a11y,
+    ...props,
   };
+  const span = shared as unknown as React.ComponentProps<"span">;
   if (state === "suggested")
     return (
       <Lightbulb
@@ -219,6 +225,7 @@ function StateGlyph({
         width={size}
         height={size}
         strokeWidth={1.8}
+        style={style}
         className={cn("shrink-0 text-muted-foreground", className)}
       />
     );
@@ -229,6 +236,7 @@ function StateGlyph({
         {...shared}
         size={size}
         variant={state === "working" ? "working" : "waiting"}
+        {...(style ? { style } : null)}
         className={cn("text-foreground", className)}
       />
     );
@@ -240,7 +248,7 @@ function StateGlyph({
         height={size}
         strokeWidth={2}
         // Inline, so a button's own icon size never stretches it.
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, ...style }}
         className={cn("shrink-0 animate-spin text-foreground", className)}
       />
     );
@@ -253,6 +261,7 @@ function StateGlyph({
         width={size}
         height={size}
         strokeWidth={2}
+        style={style}
         className={cn(
           "shrink-0 fill-destructive text-destructive [&>line]:stroke-destructive-foreground",
           className,
@@ -265,6 +274,7 @@ function StateGlyph({
         {...shared}
         width={size}
         height={size}
+        style={sizeStyle(size, style)}
         className={cn("shrink-0 text-success", sizeClass(size), className)}
       />
     );
@@ -274,9 +284,11 @@ function StateGlyph({
     return (
       <svg
         {...shared}
+        data-icon-tone=""
         viewBox="0 0 24 24"
         width={size}
         height={size}
+        style={sizeStyle(size, style)}
         className={cn("shrink-0 text-tag-orange", sizeClass(size), className)}
       >
         <circle
@@ -293,8 +305,8 @@ function StateGlyph({
   if (state === "unread")
     return (
       <span
-        {...shared}
-        style={box}
+        {...span}
+        style={{ ...box, ...style }}
         className={cn("grid shrink-0 place-items-center", className)}
       >
         <span className="block size-[62.5%] rounded-full bg-unread" />
@@ -302,10 +314,10 @@ function StateGlyph({
     );
   return (
     <span
-      {...shared}
-      style={box}
+      {...span}
+      style={{ ...box, ...style }}
       className={cn(
-        "shrink-0 rounded-full border-[1.5px] border-dashed border-foreground/30",
+        "block shrink-0 rounded-full border-[1.5px] border-dashed border-foreground/30",
         className,
       )}
     />
