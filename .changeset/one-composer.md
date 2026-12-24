@@ -12,4 +12,4 @@
 - **What goes next:** `steers` stand in a strip behind the top of the box, with `onTakeBack`; `ComposerHandle.prepend` puts the words back ahead of what is half typed.
 - **Speaking:** words not settled yet are grey, never italic, here and in `CheckInMic`.
 - **A box that posts:** `lead`, `hint`, `maxLength`, `size="sm"`, `ComposerCancel` and words in `ComposerSubmit`.
-- `ComposerAttachments rest="hide"` and `ComposerAddButton rest="hide"` show only once the box is open. `composerRestClasses` is the resting line's size, for a plain field in its place.
+- `ComposerAddButton rest="hide"` shows only once the box is open. `composerRestClasses` is the resting line's size, for a plain field in its place.

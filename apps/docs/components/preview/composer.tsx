@@ -377,21 +377,11 @@ export function composerRest(): ReactNode {
   );
 }
 
-/** A page's own ask: no +, no mic, and the page's chip only once the box is open. */
+/** Over a record: the same box. */
 export function composerContext(): ReactNode {
   return (
     <Column width="max-w-md">
-      <ChatComposer onSubmit={() => {}}>
-        <ComposerAttachments rest="hide">
-          <ContextChip />
-        </ComposerAttachments>
-        <ComposerInput placeholder="Ask about this page" />
-        <ComposerActions>
-          <ComposerActionsEnd>
-            <ComposerSubmit />
-          </ComposerActionsEnd>
-        </ComposerActions>
-      </ChatComposer>
+      <Composer placeholder="Ask about this page" />
     </Column>
   );
 }

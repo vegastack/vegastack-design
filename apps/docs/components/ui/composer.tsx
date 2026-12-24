@@ -1,4 +1,4 @@
-// @vegastack composer@0.198.1 sha256-pT7USZT/BeL4uCjiONmzta4yQcV3Rd3AguJgB7Ebam8=
+// @vegastack composer@0.198.1 sha256-sIMd455i0aSVwDPGHZ669OYkvZJL64VXOGaGuWjJx3U=
 
 "use client";
 
@@ -316,11 +316,11 @@ function takesDrag(
 
 /**
  * Something in the card that keeps it open at rest: a menu opened from one of its controls (focus
- * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips (unless
- * `rest="hide"`), or the host's own `data-composer-hold` (a mode that is on).
+ * is in the menu's portal, its trigger says it is open), a notice, a quote, files or chips, or
+ * the host's own `data-composer-hold` (a mode that is on).
  */
 const HOLDS_OPEN =
-  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"]:not([data-rest-hide]),[data-composer-hold]';
+  '[aria-expanded="true"],[data-slot="composer-notice"],[data-slot="composer-quote"],[data-slot="composer-attachments"],[data-composer-hold]';
 
 /**
  * The same holds, read from the parts as given (before anything renders), through every level of
@@ -333,7 +333,6 @@ function holdsOpen(node: React.ReactNode): boolean {
     if (!React.isValidElement(child)) return false;
     const props = child.props as {
       children?: React.ReactNode;
-      rest?: string;
       "data-composer-hold"?: unknown;
     };
     const hold = props["data-composer-hold"];
@@ -341,10 +340,7 @@ function holdsOpen(node: React.ReactNode): boolean {
       return true;
     if (hold !== undefined && hold !== null && hold !== false) return true;
     if (child.type === ComposerAttachments)
-      return (
-        props.rest !== "hide" &&
-        React.Children.toArray(props.children).length > 0
-      );
+      return React.Children.toArray(props.children).length > 0;
     return props.children != null && holdsOpen(props.children);
   });
 }
@@ -1923,12 +1919,6 @@ export interface ComposerAttachmentsProps extends Omit<
    * turn. @default undefined
    */
   children?: React.ReactNode;
-  /**
-   * What the row does to a card at rest. `keep`: it holds the card open. `hide`: a chip that is only
-   * context (the page being read) leaves the card at one line and shows once it opens. The root's
-   * `attachments` always hold it open. @default "keep"
-   */
-  rest?: "keep" | "hide";
 }
 
 /**
@@ -1945,7 +1935,6 @@ export interface ComposerAttachmentsProps extends Omit<
  * </Composer>
  */
 export function ComposerAttachments({
-  rest = "keep",
   className,
   ...props
 }: ComposerAttachmentsProps) {
@@ -1953,7 +1942,6 @@ export function ComposerAttachments({
   return (
     <ComposerFileRow
       data-slot="composer-attachments"
-      data-rest-hide={rest === "hide" ? "" : undefined}
       attachments={composer.attachments}
       onRemove={composer.onRemoveAttachment}
       onRetry={composer.onRetryAttachment}
@@ -1970,10 +1958,7 @@ export function ComposerAttachments({
 }
 
 /** Props accepted by `ComposerFileRow`. */
-export interface ComposerFileRowProps extends Omit<
-  ComposerAttachmentsProps,
-  "rest"
-> {
+export interface ComposerFileRowProps extends ComposerAttachmentsProps {
   /** The files. @default undefined */
   attachments?: readonly ComposerAttachment[];
   /** ✕ on a file. @default undefined */

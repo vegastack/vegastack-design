@@ -10833,10 +10833,6 @@
         "ComposerAttachments": {
           "attributes": [
             {
-              "name": "data-rest-hide",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": ["composer-attachments"]
             }
