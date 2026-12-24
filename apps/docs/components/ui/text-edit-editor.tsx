@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.197.0 sha256-Rx6oZ0cT71cvQnAeMNTyg8dkZs4hwiJyO/gsAJ0bf/Y=
+// @vegastack text-edit@0.197.0 sha256-fa6l+astqj+5+e1QEzxxYuO552W3a+3nkQYvwQ4qL0U=
 
 "use client";
 
@@ -1232,9 +1232,12 @@ function useCaretInside(
   );
 }
 
+/** Whether ⌘Enter submits this editor's text (`onSubmit`), so it leaves no code block. */
+const SubmitsContext = React.createContext(false);
+
 /**
  * The footer under a code block (or a diagram's source) while the caret is in it: how to leave
- * it — ⌘↵ (Ctrl+Enter), or ↓ on its last line (UXP-07).
+ * it — ⌘↵ (Ctrl+Enter), or ↓ on its last line (UXP-07), the only one where ⌘↵ submits.
  */
 function CodeExitHint({
   editor,
@@ -1242,6 +1245,7 @@ function CodeExitHint({
 }: Pick<ReactNodeViewProps, "editor" | "getPos">) {
   const inside = useCaretInside(editor, getPos);
   const { os } = usePlatform();
+  const submits = React.useContext(SubmitsContext);
   if (!inside) return null;
   return (
     <p
@@ -1249,7 +1253,7 @@ function CodeExitHint({
       contentEditable={false}
       className="m-0 px-4 pb-2 text-xs text-muted-foreground select-none print:hidden"
     >
-      {os === "mac" ? "⌘↵" : "Ctrl+Enter"} to exit
+      {submits ? "↓" : os === "mac" ? "⌘↵" : "Ctrl+Enter"} to exit
     </p>
   );
 }
@@ -1436,6 +1440,100 @@ function exitBlock(editor: Editor, end: number) {
   const tr = state.tr.insert(end, paragraph);
   tr.setSelection(TextSelection.create(tr.doc, end + 1));
   editor.view.dispatch(tr.scrollIntoView());
+}
+
+/** A line that opens a code block: ``` with its language or without. */
+const FENCE_LINE = /^```([^\s`]*)[ \t]*$/;
+/** A line that closes one. */
+const FENCE_END = /^```[ \t]*$/;
+
+/** The caret's line in a paragraph or a heading, when it is only a fence that opens a code block. */
+function fencedLine(state: EditorState) {
+  const { $from, empty } = state.selection;
+  const { parent, parentOffset } = $from;
+  if (!empty || !parent.isTextblock || parent.type.spec.code) return null;
+  const read = (from: number, to: number) =>
+    parent
+      .textBetween(from, to, undefined, (leaf) =>
+        leaf.type.name === "hardBreak" ? "\n" : "\ufffc",
+      )
+      .split("\n");
+  const before = read(0, parentOffset);
+  const after = read(parentOffset, parent.content.size);
+  const head = before.pop()!;
+  const tail = after.shift()!;
+  const fence = head.startsWith("```") && FENCE_LINE.exec(head + tail);
+  if (!fence) return null;
+  // Behind a fence left open as text, this one closes it.
+  const open = before.reduce(
+    (was, line) => (was ? !FENCE_END.test(line) : FENCE_LINE.test(line)),
+    false,
+  );
+  if (open) return null;
+  return {
+    language: fence[1] || null,
+    head,
+    tail,
+    first: !before.length,
+    last: !after.length,
+  };
+}
+
+/**
+ * The caret's fenced line becomes a code block; the lines before and after it stay in blocks of
+ * their own. Tiptap's input rule covers a fence that starts the paragraph; it can't see one behind
+ * a line break, which is how a line is made where Enter submits. False where a code block can't
+ * stand (a list item's first line).
+ */
+function openFencedLine(
+  view: EditorView,
+  {
+    language,
+    head,
+    tail,
+    first,
+    last,
+  }: NonNullable<ReturnType<typeof fencedLine>>,
+): boolean {
+  const { state } = view;
+  const { parent, pos } = state.selection.$from;
+  const { codeBlock, paragraph } = state.schema.nodes;
+  if (!codeBlock || !paragraph) return false;
+  const heading = parent.type.name === "heading";
+  if (heading ? first : parent.type !== paragraph) return false;
+  const from = pos - head.length;
+  const to = pos + tail.length;
+  const tr = state.tr;
+  if (!last) {
+    tr.delete(to, to + 1).split(to);
+    if (heading) tr.setBlockType(to + 2, to + 2, paragraph);
+  }
+  // The break before the line goes with it.
+  if (first) tr.delete(from, to);
+  else tr.delete(from - 1, to).split(from - 1);
+  const caret = first ? from : from + 1;
+  tr.setBlockType(caret, caret, codeBlock, { language });
+  if (tr.doc.resolve(caret).parent.type !== codeBlock) return false;
+  tr.setSelection(TextSelection.create(tr.doc, caret)).scrollIntoView();
+  dispatchOwnStep(view, tr);
+  return true;
+}
+
+/** ``` alone on a code block's last line, the caret after it, closes the block: the line goes. */
+function closeFencedCode(
+  editor: Editor,
+  code: { pos: number; node: PMNode },
+): boolean {
+  const { view, state } = editor;
+  const { pos, parentOffset } = state.selection.$from;
+  const text = code.node.textContent;
+  const closing = /(?:^|\n)```[ \t]*$/.exec(text);
+  if (!closing || parentOffset !== text.length) return false;
+  dispatchOwnStep(view, state.tr.delete(pos - closing[0].length, pos));
+  // A diagram goes back to its preview, as ↓ on its last line does.
+  if (!blockViewKey(view, editor))
+    exitBlock(editor, code.pos + code.node.nodeSize - closing[0].length);
+  return true;
 }
 
 /**
@@ -14690,6 +14788,41 @@ export function TextEditEditor({
           return true;
         }
       }
+      // Where Enter submits, a code block opens and closes with ``` on a line of its own, whichever
+      // Enter ends that line; elsewhere only Enter opens one.
+      const submits =
+        !!callbacks.current.submitOnEnter && !!callbacks.current.onSubmit;
+      const lineEnter =
+        event.key === "Enter" &&
+        !mod &&
+        !event.altKey &&
+        (submits || !event.shiftKey) &&
+        view.editable;
+      const line = lineEnter ? fencedLine(view.state) : null;
+      const fence =
+        line && allowsKind(textEditBlockKind("codeBlock", line)!) ? line : null;
+      if (
+        (fence && openFencedLine(view, fence)) ||
+        (lineEnter &&
+          submits &&
+          code &&
+          closeFencedCode(editorRef.current!, code))
+      ) {
+        event.preventDefault();
+        return true;
+      }
+      // Shift+Enter is the new line there, in a code block too (the hard break's own key leaves it).
+      const { $from, $to } = view.state.selection;
+      if (
+        lineEnter &&
+        event.shiftKey &&
+        $from.parent.type.spec.code &&
+        $from.sameParent($to)
+      ) {
+        event.preventDefault();
+        view.dispatch(view.state.tr.insertText("\n").scrollIntoView());
+        return true;
+      }
       // In a block view's source, ⌘Enter and Escape go back to its preview.
       if (
         ((event.key === "Enter" && mod) || event.key === "Escape") &&
@@ -14703,11 +14836,9 @@ export function TextEditEditor({
         !mod &&
         !event.shiftKey &&
         !event.altKey &&
-        !!callbacks.current.submitOnEnter &&
-        !!callbacks.current.onSubmit &&
-        !view.state.selection.$from.parent.type.spec.code &&
-        // ``` then Enter opens a code block: an input rule, which runs after this handler.
-        !/^```\w*$/.test(view.state.selection.$from.parent.textContent) &&
+        submits &&
+        !fence &&
+        !$from.parent.type.spec.code &&
         !window.matchMedia("(pointer: coarse)").matches;
       if ((event.key === "Enter" && mod) || plainEnter) {
         event.preventDefault();
@@ -16201,7 +16332,9 @@ export function TextEditEditor({
         style={contentStyle}
         hidden={hidden}
       >
-        <EditorContent editor={editor} />
+        <SubmitsContext.Provider value={!!onSubmit}>
+          <EditorContent editor={editor} />
+        </SubmitsContext.Provider>
       </div>
     </FloatingHostContext.Provider>
   );

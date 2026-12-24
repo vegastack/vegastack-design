@@ -706,7 +706,11 @@ still shows as a card.
 - **Leaving a code block**: <kbd>Mod</kbd> <kbd>Enter</kbd>, or <kbd>↓</kbd> on its last line, puts
   the caret on the line below — a new paragraph when nothing follows — and a footer under the block
   says so ("⌘↵ to exit") while the caret is in it. A composer with `onSubmit` keeps sending on
-  <kbd>Mod</kbd> <kbd>Enter</kbd>.
+  <kbd>Mod</kbd> <kbd>Enter</kbd>, so its footer says "↓ to exit".
+- **Opening a code block**: three backticks, with the language or without, then <kbd>Enter</kbd>, on
+  a line of their own: the block's first, or one made with <kbd>Shift</kbd> <kbd>Enter</kbd>. With
+  `submitOnEnter`, <kbd>Shift</kbd> <kbd>Enter</kbd> opens it too and adds a line inside it, and
+  three backticks on its last line close it.
 - **Block chrome**: a code block's wrap and copy, an image's Replace, Caption, Alt text and Open
   (Download and Copy link in ⋯), and a diagram's expand and actions all sit in a
   [`BlockToolbar`](/docs/components/block-toolbar): the top-right corner, 28px buttons, four at
