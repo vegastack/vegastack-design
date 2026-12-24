@@ -3617,9 +3617,9 @@ hover and press on it while open, and a table row holding it is not painted sele
 amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
-A done check is `StatusGlyph`'s: a disc in its ink with the check cut out in the surface's colour, the
-size of the words beside it, green (`success`) for `state="done"` (beside a name, on Sent, an accepted
-plan) and `muted-foreground` for a finished step (`status="done"`; COL-25, amended 2026-12-24). A check
+A done check is `StatusGlyph`'s, one drawing: a disc in its ink with the check cut out, so the surface
+shows through, green (`success`) for `state="done"` (beside a name, on Sent, an accepted plan) and
+`muted-foreground` for a finished step (`status="done"`; COL-25, amended 2026-12-24). A check
 that says something else (selected, allowed, remembered, uploaded) is the `check` ink (`text-check`: a
 near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a
 success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed

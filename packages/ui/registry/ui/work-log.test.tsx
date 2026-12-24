@@ -128,8 +128,9 @@ test("a finished step shows a check, and the live one the bolt, as the live line
       `[data-slot="step-row"][data-status="${status}"]`,
     )!;
   const marks = (from: Element) =>
-    [...from.querySelectorAll('[data-slot="status-glyph"]')].map((mark) =>
-      mark.getAttribute("data-state"),
+    [...from.querySelectorAll('[data-slot="status-glyph"]')].map(
+      (mark) =>
+        mark.getAttribute("data-state") ?? mark.getAttribute("data-status"),
     );
   expect(marks(row("done"))).toEqual(["done"]);
   expect(marks(row("working"))).toEqual(["working"]);

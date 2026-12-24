@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-hOjss92phWjNoIGCs6agZJ2IHJGWyQmjVun3YChz9cU=
+// @vegastack work-log@0.196.0 sha256-KP5mG5mCgwsTTdNrKS3HpI98b1G8NE6KgYz8D1G0T04=
 
 "use client";
 
@@ -502,10 +502,10 @@ function StepRow({
           />
         ) : step.status === "done" ? (
           <StatusGlyph
-            state="done"
+            status="done"
             size={14}
             label={null}
-            className={cn("text-muted-foreground", settled && "motion-check")}
+            className={cn(settled && "motion-check")}
           />
         ) : live ? (
           <StatusGlyph state="working" size={14} label={null} />

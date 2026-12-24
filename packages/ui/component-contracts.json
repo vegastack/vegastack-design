@@ -59201,10 +59201,6 @@
         "StatusGlyph": {
           "attributes": [
             {
-              "name": "data-icon-tone",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": ["status-glyph"]
             },

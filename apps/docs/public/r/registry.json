@@ -22073,7 +22073,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-52wwIvnQopqOmMUfhRxEFmoK0saI5lL9Eq3nNRYBUoA="
+        "integrity": "sha256-2MEZpfMAz/dta5BxA6g5yRYX3on0pRq5iidXlnylibY="
       }
     },
     {
@@ -22336,7 +22336,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-hOjss92phWjNoIGCs6agZJ2IHJGWyQmjVun3YChz9cU="
+        "integrity": "sha256-KP5mG5mCgwsTTdNrKS3HpI98b1G8NE6KgYz8D1G0T04="
       }
     },
     {

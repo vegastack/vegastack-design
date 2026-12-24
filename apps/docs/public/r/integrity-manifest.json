@@ -871,7 +871,7 @@
   "start-page-01": "sha256-Zq7qZzCFU/QEvfV4iCyj9EQzueFtv203NfSJLN3THHQ=",
   "stat": "sha256-KoiI5fz8sZzBqaiMvOwA9AzOx0pZO2oq+kOMGsdR3iI=",
   "status-chip": "sha256-Eb2MDM5PrlRGkMoikJ5qT7fMjiMMAbrF/TfrdoBq3HY=",
-  "status-glyph": "sha256-52wwIvnQopqOmMUfhRxEFmoK0saI5lL9Eq3nNRYBUoA=",
+  "status-glyph": "sha256-2MEZpfMAz/dta5BxA6g5yRYX3on0pRq5iidXlnylibY=",
   "status-group-editor": "sha256-nbc6Ta7R5P3BbDY6ldDz+F54P2panG+6xONeDDC6k3Q=",
   "status-line": "sha256-8hSXz2gjjSx3cCMmuO0jGj6b9o83ZMZWCwMKYjHrTrU=",
   "status-pages-01": "sha256-/bCGT2HQ+NhRdUviIP+yNjBb/kqDjb8+gGDWJtjJFNY=",
@@ -949,6 +949,6 @@
   "version-list": "sha256-Bflze6nTYYW6E+ZiSvpLac+aiWdAPz7Ea0pNWRJhF3Y=",
   "video-player": "sha256-6DH+THhSK5O8q4UGx1NNQn/w/3msd/v9Hw1WcErJbfQ=",
   "work-chip": "sha256-6ZfXr/RxHomhv+mRDiidgmaa2JmSHyHx6iJyM/4vA70=",
-  "work-log": "sha256-hOjss92phWjNoIGCs6agZJ2IHJGWyQmjVun3YChz9cU=",
+  "work-log": "sha256-KP5mG5mCgwsTTdNrKS3HpI98b1G8NE6KgYz8D1G0T04=",
   "workflow-icon": "sha256-RbgNWbYgXeQC0TC1CJ99LwsTM3N03W2Y3Q1p0odmDTA="
 }

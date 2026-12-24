@@ -1,10 +1,9 @@
-// @vegastack status-glyph@0.198.2 sha256-52wwIvnQopqOmMUfhRxEFmoK0saI5lL9Eq3nNRYBUoA=
+// @vegastack status-glyph@0.198.2 sha256-2MEZpfMAz/dta5BxA6g5yRYX3on0pRq5iidXlnylibY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
   CircleAlert,
-  CircleCheck,
   CircleDashed,
   CircleSlash,
   Contrast,
@@ -20,25 +19,53 @@ import { WorkingBolt } from "@/components/ui/text-spinner";
 export type ChatStatus =
   "pending" | "running" | "done" | "skipped" | "failed" | "needs-you";
 
-const GLYPH: Record<ChatStatus, LucideIcon> = {
+const GLYPH: Record<Exclude<ChatStatus, "done">, LucideIcon> = {
   pending: CircleDashed,
   // ◐ drawn still: a turn has one moving thing, its live line (MOT-14).
   running: Contrast,
-  done: CircleCheck,
   skipped: CircleSlash,
   failed: X,
   // ✋ the person's turn: not an error, so not ⚠ (COL-25 amended 2026-12-15).
   "needs-you": Hand,
 };
 
-/** The one check mark: a disc in the ink it is given, the check cut out in the surface's colour. */
-const DISC = "fill-current [&>path]:stroke-background";
+/**
+ * The one done mark, drawn as the phone app draws it: on a 24 grid, a disc of radius 11 with the check
+ * (`M7.5 12.5 10.7 15.6 16.5 9`, stroke 2.6, round ends) cut out of it, so the surface shows through.
+ * One shape, whatever box it stands in: the check's outline is a hole in the disc, never a second box.
+ */
+const CHECK_DISC =
+  "M1 12a11 11 0 1 0 22 0a11 11 0 1 0-22 0ZM6.6 13.43 9.8 16.53A1.3 1.3 0 0 0 11.68 16.46L17.48 9.86A1.3 1.3 0 0 0 15.52 8.14L10.62 13.72 8.4 11.57A1.3 1.3 0 0 0 6.6 13.43Z";
+
+function CheckDisc(props: React.ComponentProps<"svg">) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      // A button's hover colours its icons, but not one that says how something went.
+      data-icon-tone=""
+      {...props}
+    >
+      <path fillRule="evenodd" d={CHECK_DISC} />
+    </svg>
+  );
+}
+
+/** A size step rather than a bare width, so a button's own icon size never stretches the glyph. */
+const sizeClass = (size: number) =>
+  size === 12
+    ? "size-3"
+    : size === 14
+      ? "size-3.5"
+      : size === 16
+        ? "size-4"
+        : undefined;
 
 // COL-25: a finished step is muted; status hues are a glyph, never a fill.
 const INK: Record<ChatStatus, string> = {
   pending: "text-muted-foreground",
   running: "text-info-text",
-  done: cn("text-muted-foreground", DISC),
+  done: "text-muted-foreground",
   skipped: "text-muted-foreground",
   failed: "text-muted-foreground",
   "needs-you": "text-foreground",
@@ -57,7 +84,7 @@ const LABEL: Record<ChatStatus, string> = {
  * The state at a row's leading edge (slop 11): working (an agent at work: the dotted bolt in the
  * text's colour, filling), thinking (the same bolt, fading: before its first step, summing up a long
  * chat, reconnecting), loading (anything else that loads or saves: lucide's loader), needs you (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc, its check cut out: beside a name, on Sent;
- * a finished step passes `text-muted-foreground`),
+ * a finished step is `status="done"`, the same disc muted),
  * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
  */
 export type StatusGlyphState =
@@ -146,25 +173,19 @@ function StatusGlyph({
       />
     );
   }
-  const Glyph = GLYPH[status];
+  const Glyph = status === "done" ? CheckDisc : GLYPH[status];
   const name = label === undefined ? LABEL[status] : label;
   return (
     <Glyph
       data-slot="status-glyph"
       data-status={status}
-      data-icon-tone={status === "done" ? "" : undefined}
       strokeWidth={1.5}
       {...(name
         ? { role: "img", "aria-label": name }
         : { "aria-hidden": true })}
       width={size}
       height={size}
-      className={cn(
-        "shrink-0",
-        size === 14 ? "size-3.5" : size === 16 ? "size-4" : undefined,
-        INK[status],
-        className,
-      )}
+      className={cn("shrink-0", sizeClass(size), INK[status], className)}
       {...props}
     />
   );
@@ -240,15 +261,34 @@ function StateGlyph({
     );
   if (state === "done")
     return (
-      <CircleCheck
+      <CheckDisc
         {...shared}
-        // A button's hover colours its icons, but for one that says how something went.
-        data-icon-tone=""
         width={size}
         height={size}
-        strokeWidth={2}
-        className={cn("shrink-0 text-success", DISC, className)}
+        className={cn("shrink-0 text-success", sizeClass(size), className)}
       />
+    );
+  // A ring and its dot, one drawing on the same 24 grid as the disc: the dot keeps its share of the
+  // ring at every size, in whatever box it stands.
+  if (state === "needs")
+    return (
+      <svg
+        {...shared}
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        className={cn("shrink-0 text-tag-orange", sizeClass(size), className)}
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.8"
+        />
+        <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+      </svg>
     );
   if (state === "unread")
     return (
@@ -265,17 +305,10 @@ function StateGlyph({
       {...shared}
       style={box}
       className={cn(
-        "relative grid shrink-0 place-items-center rounded-full",
-        state === "needs" && "border-2 border-tag-orange",
-        state === "queued" &&
-          "border-[1.5px] border-dashed border-foreground/30",
+        "shrink-0 rounded-full border-[1.5px] border-dashed border-foreground/30",
         className,
       )}
-    >
-      {state === "needs" ? (
-        <span className="absolute inset-[3px] rounded-full bg-tag-orange" />
-      ) : null}
-    </span>
+    />
   );
 }
 
