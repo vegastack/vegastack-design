@@ -12,6 +12,7 @@ import {
   SettingsRow,
   SettingsSection,
 } from "@/components/ui/settings-row";
+import { Logo } from "@/components/ui/logo";
 import { Switch } from "@/components/ui/switch";
 import { PreviewCard, PreviewCardGrid } from "@/components/ui/preview-card";
 import { MiniChart } from "@/components/ui/mini-chart";
@@ -61,6 +62,31 @@ export function settingsRow(): ReactNode {
           <Switch aria-label="Two-factor authentication" />
         </SettingsRow>
       </SettingsCard>
+    </Wrapper>
+  );
+}
+
+export function settingsRowAction(): ReactNode {
+  return (
+    <Wrapper className="grid gap-6 bg-background">
+      {["max-w-xl", "max-w-xs"].map((width) => (
+        <SettingsCard key={width} className={`mx-auto w-full ${width}`}>
+          <SettingsRow
+            lead={
+              <Logo provider="google" name="Google" size={28} aria-hidden />
+            }
+            label="Google Workspace"
+            description="Gmail, Calendar, Drive and Contacts"
+            action={
+              <Button size="sm" variant="outline">
+                Set up
+              </Button>
+            }
+          >
+            <Switch defaultChecked aria-label="Google Workspace" />
+          </SettingsRow>
+        </SettingsCard>
+      ))}
     </Wrapper>
   );
 }
