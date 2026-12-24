@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.188.0 sha256-YO2QuOS4IMZxrIKF/yluDEiJaevfZ1gDl/4Op82GwdY=
+// @vegastack use-stick-to-bottom@0.188.0 sha256-rD6hR87nQ/aB7ighSkgug7LNSRlEwd2Xtb/t2MHKtls=
 
 "use client";
 
@@ -226,9 +226,17 @@ export function useStickToBottom<
     // Where an upward gesture let go. If the view never moved from there (a nested scroller took
     // the wheel, a pinch), the release was only provisional and the next resize pins it again.
     let gesture: { top: number; at: number } | null = null;
+    // The browser's own scroll anchoring moves the view a second time when something above it changes
+    // height: off while the view slides, and while the reader opens something.
+    const anchoring = viewport.style.overflowAnchor;
+    const setAnchoring = () => {
+      viewport.style.overflowAnchor =
+        easing || performance.now() < heldUntil ? "none" : anchoring;
+    };
     const stopEasing = () => {
       cancelAnimationFrame(easing);
       easing = 0;
+      setAnchoring();
     };
     const toBottom = () => {
       const left = rangeOf() - viewport.scrollTop;
@@ -248,8 +256,14 @@ export function useStickToBottom<
       let at = viewport.scrollTop;
       const step = (now: number) => {
         easing = 0;
-        if (!pinned.current) return report();
-        // Moved by something else (Jump to latest, a place put back): go on from there.
+        // The reader moved up between two steps, by the keyboard or the scrollbar: they let go.
+        if (viewport.scrollTop < at - 1 && !isAtScrollBottom(viewport, 1))
+          pinned.current = false;
+        if (!pinned.current) {
+          setAnchoring();
+          return report();
+        }
+        // Moved on by something else (Jump to latest): go on from there.
         if (Math.abs(viewport.scrollTop - at) > 1) at = viewport.scrollTop;
         const rest = rangeOf() - at;
         at += rest * (1 - Math.exp(-Math.max(0, now - last) / EASE_MS));
@@ -259,9 +273,11 @@ export function useStickToBottom<
           viewport.scrollTop = at;
           easing = requestAnimationFrame(step);
         }
+        setAnchoring();
         report();
       };
       easing = requestAnimationFrame(step);
+      setAnchoring();
     };
     const release = () => {
       // Only a pinned view has something to let go of; a reader already up stays where they are.
@@ -280,19 +296,18 @@ export function useStickToBottom<
       report();
     };
     // The reader opened or closed something: what grows is theirs to read, so the view stays put.
-    // The browser's own scroll anchoring would keep a node below the opened part in place and so
-    // push the opened text up out of view (measured: a Show more near the bottom moved the view
-    // ~100px a frame later), so it is off for the hold too.
+    // Anchoring would keep a node below the opened part in place and so push the opened text up out
+    // of view (measured: a Show more near the bottom moved the view ~100px a frame later).
     let unhold: number | undefined;
-    const anchoring = viewport.style.overflowAnchor;
     const onPress = (event: Event) => {
       const target = event.target as Element | null;
       if (!target?.closest?.("[aria-expanded],[aria-controls]")) return;
       heldUntil = performance.now() + OPEN_HOLD_MS;
-      viewport.style.overflowAnchor = "none";
+      stopEasing();
       window.clearTimeout(unhold);
       unhold = window.setTimeout(() => {
-        viewport.style.overflowAnchor = anchoring;
+        heldUntil = 0;
+        setAnchoring();
       }, OPEN_HOLD_MS);
     };
     const onKey = (event: KeyboardEvent) => {

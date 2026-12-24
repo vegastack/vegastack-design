@@ -371,3 +371,31 @@ test("a slow finger dragging up through the last pixels is never pulled back whi
   await streamFor(controls.current!, 10);
   await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
 });
+
+test("moving up with the keyboard or the scrollbar, no wheel and no touch, lets go while words arrive", async () => {
+  const controls: { current: Controls | null } = { current: null };
+  const screen = await render(<PageThread controls={controls} />);
+  const pageEl = screen.container.querySelector<HTMLElement>(
+    '[data-testid="page"]',
+  )!;
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+  await wait(100);
+  const words = setInterval(
+    () => controls.current!.stream("token ".repeat(12)),
+    60,
+  );
+  await wait(400);
+  await new Promise<void>((done) => {
+    let frames = 0;
+    const up = () => {
+      pageEl.scrollTop -= 2;
+      if (++frames < 40) requestAnimationFrame(up);
+      else done();
+    };
+    up();
+  });
+  const held = pageEl.scrollTop;
+  await wait(400);
+  clearInterval(words);
+  expect(pageEl.scrollTop).toBe(held);
+});
