@@ -1,4 +1,4 @@
-// @vegastack people-row@0.196.0 sha256-bWlds8aiwmg/QfEFZB66CUK5uLrapDbmqX9yNglqyIk=
+// @vegastack people-row@0.196.0 sha256-jQ5Fl0DPNXbMvvOA/JvLwZ1NvMDkMGsHqPY6zj96jkc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -52,6 +52,10 @@ export interface PeopleRowLabels {
   contributors: string;
   /** The Contributors' chip when there are none and the viewer can add one. @default "Add" */
   add: string;
+  /** After the name of an agent at work, in the row's name and tooltip. @default "working" */
+  working: string;
+  /** After the name of an agent that waits for a person. @default "needs you" */
+  needsYou: string;
 }
 
 const LABELS: PeopleRowLabels = {
@@ -59,6 +63,8 @@ const LABELS: PeopleRowLabels = {
   nobody: "Nobody",
   contributors: "Contributors",
   add: "Add",
+  working: "working",
+  needsYou: "needs you",
 };
 
 /** Props accepted by `PeopleRow`. */
@@ -212,13 +218,6 @@ function AssigneeFace({
   );
 }
 
-/** The states a Contributor's name says; the rest say nothing. */
-const STATE_WORD: Partial<Record<AgentActivityState, string>> = {
-  thinking: "working",
-  working: "working",
-  "needs-you": "needs you",
-};
-
 const isBusy = (person: PeopleRowContributor) =>
   person.kind === "agent" &&
   (person.state === "working" || person.state === "thinking");
@@ -238,7 +237,11 @@ function Contributors({
   const extra = people.length - shown.length;
   const all = people
     .map((p) => {
-      const word = p.kind === "agent" && p.state ? STATE_WORD[p.state] : null;
+      const word = isBusy(p)
+        ? labels.working
+        : p.kind === "agent" && p.state === "needs-you"
+          ? labels.needsYou
+          : null;
       return word
         ? `${personAccessibleName(p)} (${word})`
         : personAccessibleName(p);

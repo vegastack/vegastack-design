@@ -124,7 +124,7 @@
       "components": [0.68, 0.09, 276],
       "alpha": 1
     },
-    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+    "$description": "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
   },
   "presence-glow": {
     "$type": "color",

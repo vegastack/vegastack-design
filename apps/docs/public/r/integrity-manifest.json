@@ -15,7 +15,7 @@
   "agent-face-spec": "sha256-SnPNJAVz+OXWLD+9aCPCx9LuwZqXjCplASTcfHMhLAc=",
   "agent-panel": "sha256-/D4cQeZr8ZlYm646O1DjxfZvQItvBWMK76xfsAtatvM=",
   "agent-question-form": "sha256-/vY7HdxT4V8QzaEI80tXbcwa3PvEDgiVxrBcdNMktOU=",
-  "alert": "sha256-bl5o0ykgmmRtg5tJ/0+xe9v903M7UpVU+thfnyQ3y5k=",
+  "alert": "sha256-1M3WQ17xbahCs6rkrIoaOy8mPkvXYLM1Nt94sEhI0WI=",
   "alert-dialog": "sha256-D6GgFKrP0J74EOTcVWlchw521PiIESuq75J6qGfZXJM=",
   "analytics-range": "sha256-/T4i49rXqzd0nKAsRtAL58O2UwWzYB7P9jul0aF8tK8=",
   "answer-bar": "sha256-QuNpoJvoja82Gn+PJXJ5vpirsyYBdr7VSOMw6aKboWU=",
@@ -765,7 +765,7 @@
   "password-input": "sha256-evhRUHm1NVMhlm8prOmZFtxXGRPixkNsDgYZyA7l0GI=",
   "peek": "sha256-LvI6mHjrOQdFk88hviwqapapnydZ2GMSozk+cSoB35U=",
   "people-picker": "sha256-nTzrHvVP9+TDFW4g0Nwn4quV5MUKeNFn48BD7eGdzN4=",
-  "people-row": "sha256-bWlds8aiwmg/QfEFZB66CUK5uLrapDbmqX9yNglqyIk=",
+  "people-row": "sha256-jQ5Fl0DPNXbMvvOA/JvLwZ1NvMDkMGsHqPY6zj96jkc=",
   "period-summary": "sha256-RfknC4MxwEvV0B6VS1gxufnNaWCO8AA0LMV7r3WQbk4=",
   "permission-menu": "sha256-97wzRjmcQwE/HduhkuLuGyTRosh+9q6xmqcOHRHqizs=",
   "permission-table": "sha256-a4snzxgW9E2WEwe86J5ZTxQP73fcOOgDnD3vPZswa8U=",
@@ -949,6 +949,6 @@
   "version-list": "sha256-Bflze6nTYYW6E+ZiSvpLac+aiWdAPz7Ea0pNWRJhF3Y=",
   "video-player": "sha256-fUHeXgit4qNieFx7kJe17g6aE6ByYbJEt7F1B8BHY8c=",
   "work-chip": "sha256-6ZfXr/RxHomhv+mRDiidgmaa2JmSHyHx6iJyM/4vA70=",
-  "work-log": "sha256-ZeaOmb891BgrkxeDdlydKBYP6ZEPrOU/XLF9T3Un3H4=",
+  "work-log": "sha256-i2s17MdDEh2P5tXTvPMOxxwEqYAigAWf3EzR5R4HyS0=",
   "workflow-icon": "sha256-RbgNWbYgXeQC0TC1CJ99LwsTM3N03W2Y3Q1p0odmDTA="
 }

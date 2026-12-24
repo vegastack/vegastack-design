@@ -448,7 +448,7 @@ export function personHoverCardMixed(): ReactNode {
 
 /**
  * `indicator` puts a presence dot or a state icon at a person's corner, sized to the step; an
- * agent never takes it — its face draws its own state, an
+ * agent never takes it, since its face draws its own state. An
  * `AgentStateRing` follows the hexagon. In a dense row, `AgentStateBadge iconOnly` keeps the state
  * as an icon with its word in a tooltip, and a long state word truncates.
  */

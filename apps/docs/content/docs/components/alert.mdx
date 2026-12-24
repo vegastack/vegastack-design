@@ -97,7 +97,7 @@ Use `AlertAction` for the alert's actions, as `Button variant="ghost"` (its 14px
 and an `outline` one are in the alert's own colour, with nothing to pass: a label in its family, a faint
 tint of it under the pointer, no fill, and a line round the outline one; in `default` and `agent` they are ink.
 The dismiss follows in the same colour, a step quieter. The part sets the order: plain buttons first, the
-action last, then the dismiss, for the eye and the keyboard alike, whatever order you pass them in. A filled `default` button stays ink (COL-27) for the rare
+action last, then the dismiss, for the eye and the keyboard alike, whatever order you pass them in. It reads `variant` on each child, or on a trigger's `render`; a component of your own counts as an action. A filled `default` button stays ink (COL-27) for the rare
 alert whose action is the page's next step.
 
 When you move focus to an alert (after a failed submit, say), it shows no focus ring: it is a

@@ -1,4 +1,4 @@
-// @vegastack alert@0.196.0 sha256-bl5o0ykgmmRtg5tJ/0+xe9v903M7UpVU+thfnyQ3y5k=
+// @vegastack alert@0.196.0 sha256-1M3WQ17xbahCs6rkrIoaOy8mPkvXYLM1Nt94sEhI0WI=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -117,10 +117,12 @@ function AlertDescription({
   );
 }
 
-/** A button with no fill and no line: it stands before the action it sits beside. */
-const isPlain = (node: React.ReactNode) =>
-  React.isValidElement<{ variant?: string }>(node) &&
-  (node.props.variant === "ghost" || node.props.variant === "link");
+/** A button with no fill and no line, or a trigger drawn as one: it stands before the action. */
+const isPlain = (node: React.ReactNode): boolean =>
+  React.isValidElement<{ variant?: string; render?: React.ReactNode }>(node) &&
+  (node.props.variant === "ghost" ||
+    node.props.variant === "link" ||
+    isPlain(node.props.render));
 
 /** The buttons in one flat list, out of any fragment they were passed in. */
 const flat = (children: React.ReactNode): React.ReactNode[] =>

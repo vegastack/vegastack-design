@@ -52615,7 +52615,7 @@
       },
       "registryType": "registry:ui",
       "title": "Run Timeline",
-      "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
+      "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one loader for the run and folding of long tool runs.",
       "status": "stable",
       "since": "0.123.0",
       "family": "chat",

@@ -1,3 +1,4 @@
+import { cloneElement } from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
@@ -25,4 +26,25 @@ test("plain buttons come before the action, then the dismiss, on screen and by k
   expect(document.activeElement?.textContent).toBe("Details");
   await userEvent.keyboard("{Tab}");
   expect(document.activeElement?.textContent).toBe("Try again");
+});
+
+const Trigger = ({
+  render: button,
+  children,
+}: {
+  render: React.ReactElement<{ children?: React.ReactNode }>;
+  children: React.ReactNode;
+}) => cloneElement(button, {}, children);
+
+test("a trigger drawn as a plain button comes first too", async () => {
+  const screen = await render(
+    <Alert>
+      <AlertTitle>Read only</AlertTitle>
+      <AlertAction>
+        <Button variant="outline">Try again</Button>
+        <Trigger render={<Button variant="ghost" />}>Details</Trigger>
+      </AlertAction>
+    </Alert>,
+  );
+  expect(screen.container.querySelector("button")?.textContent).toBe("Details");
 });

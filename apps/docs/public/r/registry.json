@@ -196,7 +196,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.196.0",
-        "integrity": "sha256-bl5o0ykgmmRtg5tJ/0+xe9v903M7UpVU+thfnyQ3y5k="
+        "integrity": "sha256-1M3WQ17xbahCs6rkrIoaOy8mPkvXYLM1Nt94sEhI0WI="
       }
     },
     {
@@ -1525,7 +1525,7 @@
         "whenToUse": "The people line under a task's title: Assignee, Contributors, then Due.",
         "whenNotToUse": "A board card's or a row's faces (MembersStack variant assignee), or a place's members (MembersStack, MemberList).",
         "version": "0.196.0",
-        "integrity": "sha256-bWlds8aiwmg/QfEFZB66CUK5uLrapDbmqX9yNglqyIk="
+        "integrity": "sha256-jQ5Fl0DPNXbMvvOA/JvLwZ1NvMDkMGsHqPY6zj96jkc="
       }
     },
     {
@@ -22334,7 +22334,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-ZeaOmb891BgrkxeDdlydKBYP6ZEPrOU/XLF9T3Un3H4="
+        "integrity": "sha256-i2s17MdDEh2P5tXTvPMOxxwEqYAigAWf3EzR5R4HyS0="
       }
     },
     {

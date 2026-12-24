@@ -26,8 +26,8 @@ generated:
       sha256: "caa28ac8825f0e80e3772d2cb9b22c4b247db9af81b73a0e31b214d9cc54ae79"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44968
-      sha256: "73bc3299a0fe24065ec6e9ddfb146d536e1c2c49bac827c15f6c9664c108921c"
+      bytes: 44956
+      sha256: "1363a7f4f59f7b6cdee64e161d8f9b3c9cd0038a0c8e678fbe2892a599de16bc"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -2444,7 +2444,7 @@ themes:
     presence:
       type: "color"
       value: "oklch(0.68 0.09 276)"
-      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (its face's aura, a working state, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
+      description: "COL-32 (ours, Regent operator 2026-12-15, polish program amendment 1 L11): agent presence, the one warm note, used only where an agent is present (an agent toast's dot, the focused composer's glow) and never for chrome. Black: a warm amber; an accent: its fill in light, `primary-text` in dark (accents.mjs). Non-text, 3:1 on every surface."
     presence-glow:
       type: "color"
       value: "oklch(0.66 0.1 276 / 0.22)"

@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-ZeaOmb891BgrkxeDdlydKBYP6ZEPrOU/XLF9T3Un3H4=
+// @vegastack work-log@0.196.0 sha256-i2s17MdDEh2P5tXTvPMOxxwEqYAigAWf3EzR5R4HyS0=
 
 "use client";
 
@@ -1073,12 +1073,12 @@ function WorkLog({
         open ? (
           <ChevronUp
             aria-hidden="true"
-            className="ms-1 h-5 w-3.5 shrink-0 text-muted-foreground"
+            className="my-0.75 ms-1 size-3.5 shrink-0 text-muted-foreground"
           />
         ) : (
           <ChevronDown
             aria-hidden="true"
-            className="ms-1 h-5 w-3.5 shrink-0 text-muted-foreground"
+            className="my-0.75 ms-1 size-3.5 shrink-0 text-muted-foreground"
           />
         )
       ) : null}

@@ -50,7 +50,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/alert.tsx b/alert.tsx
-index babd454..1ba63d4 100644
+index babd454..89e1c70 100644
 --- a/alert.tsx
 +++ b/alert.tsx
 @@ -1,36 +1,89 @@
@@ -171,7 +171,7 @@ index babd454..1ba63d4 100644
  }
  
  function AlertDescription({
-@@ -54,22 +107,114 @@ function AlertDescription({
+@@ -54,22 +107,116 @@ function AlertDescription({
      <div
        data-slot="alert-description"
        className={cn(
@@ -187,10 +187,12 @@ index babd454..1ba63d4 100644
  }
  
 -function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-+/** A button with no fill and no line: it stands before the action it sits beside. */
-+const isPlain = (node: React.ReactNode) =>
-+  React.isValidElement<{ variant?: string }>(node) &&
-+  (node.props.variant === "ghost" || node.props.variant === "link");
++/** A button with no fill and no line, or a trigger drawn as one: it stands before the action. */
++const isPlain = (node: React.ReactNode): boolean =>
++  React.isValidElement<{ variant?: string; render?: React.ReactNode }>(node) &&
++  (node.props.variant === "ghost" ||
++    node.props.variant === "link" ||
++    isPlain(node.props.render));
 +
 +/** The buttons in one flat list, out of any fragment they were passed in. */
 +const flat = (children: React.ReactNode): React.ReactNode[] =>
