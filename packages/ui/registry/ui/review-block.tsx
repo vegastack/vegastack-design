@@ -1,4 +1,4 @@
-// @vegastack review-block@0.196.0 sha256-irCbc7drgWdMSsuOTttBGPkLy6Ko+q2liyaezV5xjuo=
+// @vegastack review-block@0.196.0 sha256-fLU+0a3ndLtLDbJigvvDBy27DzZcUDlHb0S8T2ydJiE=
 
 "use client";
 
@@ -181,7 +181,7 @@ function ResultLine({
         data-status="done"
         className="flex items-center gap-1.5 text-xs text-muted-foreground"
       >
-        <StatusGlyph status="done" size={14} label={null} />
+        <StatusGlyph state="done" size={14} label={null} />
         Applied{result.at ? ` ${result.at}` : ""}
       </p>
     );

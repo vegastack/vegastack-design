@@ -1,10 +1,10 @@
-// @vegastack helpers@0.196.0 sha256-+kdTqqFSFlnkrfM9r5QBXLQN9r9sc3JQEm2EXaQGIks=
+// @vegastack helpers@0.196.0 sha256-toM5qaXRJ0oXuwLq9acqskUneRlFjqsCvtCuh3vWeRw=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { Check, ChevronRight, Circle, Square } from "lucide-react";
+import { ChevronRight, Circle, Square } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -174,11 +174,7 @@ function HelperRow({
     <>
       <span className="grid size-4 shrink-0 place-items-center">
         {mark === "done" ? (
-          <Check
-            aria-hidden="true"
-            data-icon-tone=""
-            className="size-3.5 text-check"
-          />
+          <StatusGlyph state="done" size={14} label={null} />
         ) : mark === "running" ? (
           <StatusGlyph state="working" size={14} label={null} />
         ) : (

@@ -2068,7 +2068,7 @@ for (const root of tokenCssRoots) {
                 stringsIn(attribute.initializer).some(greenClass)
               ) {
                 console.log(
-                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                  `${file}:${lineOf(node)} [no-success-check] a check in success/green ink (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
                 );
                 violations++;
               }
@@ -2090,7 +2090,7 @@ for (const root of tokenCssRoots) {
               )
             ) {
               console.log(
-                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): every check is the blue accent — \`text-info-text\` or StatusGlyph — never green`,
+                `${file}:${lineOf(node)} [no-success-check] a check icon paired with a success/green class (COL-25): a done check is StatusGlyph's, and no other check is green — \`text-check\``,
               );
               violations++;
             }

@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.198.2 sha256-UwRCwKe5pEL+N42XTsgQ+yJx6WUXbzw6Lb5LvWatwjE=
+// @vegastack status-glyph@0.198.2 sha256-52wwIvnQopqOmMUfhRxEFmoK0saI5lL9Eq3nNRYBUoA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -34,11 +34,11 @@ const GLYPH: Record<ChatStatus, LucideIcon> = {
 /** The one check mark: a disc in the ink it is given, the check cut out in the surface's colour. */
 const DISC = "fill-current [&>path]:stroke-background";
 
-// COL-25: a step's check is the `check` ink; status hues are a glyph, never a fill.
+// COL-25: a finished step is muted; status hues are a glyph, never a fill.
 const INK: Record<ChatStatus, string> = {
   pending: "text-muted-foreground",
   running: "text-info-text",
-  done: cn("text-check", DISC),
+  done: cn("text-muted-foreground", DISC),
   skipped: "text-muted-foreground",
   failed: "text-muted-foreground",
   "needs-you": "text-foreground",
@@ -112,7 +112,7 @@ export interface StatusGlyphProps extends Omit<
  * `StatusGlyph` — a state as a glyph, the same everywhere. `state` draws the refresh's row states
  * (an agent's working bolt, a loader for anything else that loads, needs-you amber, suggested bulb, done, queued, failed, unread dot).
  *
- * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done as the same disc in the check ink, ◌ not
+ * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done as the same disc, muted, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
  * words beside it), ✋ needs you in the body ink (the person's turn, not an error). Lucide outline at stroke 1.5.
  *
@@ -152,6 +152,7 @@ function StatusGlyph({
     <Glyph
       data-slot="status-glyph"
       data-status={status}
+      data-icon-tone={status === "done" ? "" : undefined}
       strokeWidth={1.5}
       {...(name
         ? { role: "img", "aria-label": name }
@@ -241,6 +242,8 @@ function StateGlyph({
     return (
       <CircleCheck
         {...shared}
+        // A button's hover colours its icons, but for one that says how something went.
+        data-icon-tone=""
         width={size}
         height={size}
         strokeWidth={2}

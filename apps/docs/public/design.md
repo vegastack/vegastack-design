@@ -3617,13 +3617,15 @@ hover and press on it while open, and a table row holding it is not painted sele
 amended 2026-12-01).
 
 **Status in agent UI is one quiet language (COL-25; operator 2026-11-13, agent chat ground up).**
-Every check — done, selected, approved, allowed, remembered, uploaded — is the `check` ink
-(`text-check`: a near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a success `Alert`, which takes its family's ink like the other three, and `StatusGlyph state="done"`; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
+A done check is `StatusGlyph`'s: a disc in its ink with the check cut out in the surface's colour, the
+size of the words beside it, green (`success`) for `state="done"` (beside a name, on Sent, an accepted
+plan) and `muted-foreground` for a finished step (`status="done"`; COL-25, amended 2026-12-24). A check
+that says something else (selected, allowed, remembered, uploaded) is the `check` ink (`text-check`: a
+near-black circle-check in light, a near-white one in dark) and never green, outside the icon of a
+success `Alert`, which takes its family's ink like the other three; pending ◌, skipped ⊘ and failed ✗ are `muted-foreground`, failed
 always with words; ⚠ (partial, a cost warning) is `warning-text` as a glyph only. Needs you is the
 person's turn, not an error: a still ✋ in the body ink with "Needs you" in weight, never ⚠ or amber
-(COL-25, amended 2026-12-15). A check is one drawing: a disc in its ink with the check cut out in the
-surface's colour, the size of the words beside it. `state="done"` is green (`success`) beside a name
-and on Sent, and `muted-foreground` in a finished step (COL-25, amended 2026-12-24).
+(COL-25, amended 2026-12-15).
 `success`, `warning` and `destructive` are never a fill in agent UI (the destructive Button excepted)
 and never the ink of any other check. `StatusGlyph` draws the six states; `design-lint` (`no-success-check`,
 `no-status-fill`) and `vegastack-design doctor` (`no-success-check`, over app code) keep it. A card
@@ -3668,11 +3670,11 @@ one primary. `AskCard` remains for surfaces not yet moved to threads. A send or 
 its words before its buttons. What only a person decides, a payment or a permission, is a `RequestCard`: the
 change as its title, the old value and the new, and plain answers side by side, with no menu, Always or
 Block. A draft to send is a `DraftBlock` (API-57), the same card: the finished message, whole, under a
-title that names the act, edited where it stands; Send is the approval, beside an Always when the
-host offers one and Don't send; who may edit is the host's `editable`, never the block's. A message
+title that names the act (one email's title is its subject), edited where it stands; Send is the
+approval, beside Don't send, or in one email after More (with Don't send in it) and Save as draft; who may edit is the host's `editable`, never the block's. A message
 the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
 its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
-line with a trailing link (MOT-21); a send that failed says why in red over
+line with a trailing link (MOT-21), but for a sent email, which stays to be read; a send that failed says why in red over
 its buttons and offers Copy beside Try again; one that may have gone keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the

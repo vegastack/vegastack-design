@@ -12875,13 +12875,15 @@
         "subject": "Subject",
         "noSubject": "No subject",
         "channelOrPerson": "Channel or person",
-        "ccBcc": "Cc, Bcc",
+        "cc": "Cc",
+        "bcc": "Bcc",
+        "more": "More",
+        "saveAsDraft": "Save as draft",
         "from": "From",
         "chooseAnAccount": "Choose an account",
         "body": "Body",
         "starts": "Starts",
         "ends": "Ends",
-        "addPeopleOrAddresses": "Add people or addresses",
         "where": "Where",
         "dontSend": "Don't send",
         "dontPost": "Don't post",
@@ -59199,6 +59201,10 @@
         "StatusGlyph": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["status-glyph"]
             },
@@ -61394,10 +61400,6 @@
           "attributes": [
             {
               "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-icon-tone",
               "values": [""]
             },
             {
