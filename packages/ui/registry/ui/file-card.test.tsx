@@ -4,7 +4,7 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { AttachmentGroup } from "./attachment";
-import { FileCard, UploadCard } from "./file-card";
+import { FileCard } from "./file-card";
 import type { FileViewerItem } from "./file-viewer";
 
 const slot = (root: ParentNode, name: string) =>
@@ -70,17 +70,14 @@ test("href with download downloads, and target _blank opens safely in a new tab"
   expect(blank.getAttribute("rel")).toBe("noopener");
 });
 
-test("UploadCard shows a named progress bar and a Cancel that calls back", async () => {
+test("upload shows a named progress bar and a Cancel that calls back", async () => {
   const onCancel = vi.fn();
   const screen = await render(
     <List>
-      <UploadCard
+      <FileCard
         name="photo.jpg"
-        type="image/jpeg"
-        progress={40}
-        error={null}
-        onCancel={onCancel}
-        onRetry={() => {}}
+        contentType="image/jpeg"
+        upload={{ progress: 40, onCancel, onRetry: () => {} }}
       />
     </List>,
   );
@@ -91,17 +88,19 @@ test("UploadCard shows a named progress bar and a Cancel that calls back", async
   expect(onCancel).toHaveBeenCalledTimes(1);
 });
 
-test("UploadCard error shows the reason and Try again, and no bar", async () => {
+test("upload error shows the reason and Try again, and no bar", async () => {
   const onRetry = vi.fn();
   const screen = await render(
     <List>
-      <UploadCard
+      <FileCard
         name="photo.jpg"
-        type="image/jpeg"
-        progress={10}
-        error="Upload failed"
-        onCancel={() => {}}
-        onRetry={onRetry}
+        contentType="image/jpeg"
+        upload={{
+          progress: 10,
+          error: "Upload failed",
+          onCancel: () => {},
+          onRetry,
+        }}
       />
     </List>,
   );
@@ -112,26 +111,23 @@ test("UploadCard error shows the reason and Try again, and no bar", async () => 
   expect(onRetry).toHaveBeenCalledTimes(1);
 });
 
-test("UploadCard finishing swaps the bar for text and disables Cancel; cancellable=false does too", async () => {
+test("upload finishing swaps the bar for text and disables Cancel; no onCancel does too", async () => {
   const screen = await render(
     <>
-      <UploadCard
+      <FileCard
         name="a.jpg"
-        type="image/jpeg"
-        progress={100}
-        error={null}
-        finishing
-        onCancel={() => {}}
-        onRetry={() => {}}
+        contentType="image/jpeg"
+        upload={{
+          progress: 100,
+          finishing: true,
+          onCancel: () => {},
+          onRetry: () => {},
+        }}
       />
-      <UploadCard
+      <FileCard
         name="b.jpg"
-        type="image/jpeg"
-        progress={5}
-        error={null}
-        cancellable={false}
-        onCancel={() => {}}
-        onRetry={() => {}}
+        contentType="image/jpeg"
+        upload={{ progress: 5, onRetry: () => {} }}
       />
     </>,
   );

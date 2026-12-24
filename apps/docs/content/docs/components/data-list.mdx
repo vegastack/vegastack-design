@@ -417,7 +417,9 @@ render: (task) => (
 
 ### Loading & Empty states
 
-`loading` swaps the body for `loadingRows` skeleton rows (default `5`). When `data` is empty and not loading,
+`loading` swaps the body for `loadingRows` skeleton rows (default `5`). Each keeps the room its row will
+take: a square for the first column's `leading` or `thumbnail`, and a bar for every line folded under
+the title on a narrow list. When `data` is empty and not loading,
 `DataList` renders one of two standard `Empty` states — never hand-roll empty markup:
 
 - **`empty`** — there is nothing at all yet (no filters applied). The built-in `Empty` shows an

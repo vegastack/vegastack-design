@@ -1,6 +1,6 @@
 ---
 title: File Card
-description: One file as a card row (thumbnail or icon, name, details, actions) that opens the viewer or links to a download or page; UploadCard is its twin for uploads.
+description: One file as a card row (thumbnail or icon, name, details, actions) that opens the viewer or links to a download or page, and shows an upload's progress.
 audience: public
 registry: file-card
 status: stable
@@ -17,7 +17,7 @@ preview: fileCard
 
 ```tsx
 import { AttachmentGroup } from "@/components/ui/attachment";
-import { FileCard, UploadCard } from "@/components/ui/file-card";
+import { FileCard } from "@/components/ui/file-card";
 
 <AttachmentGroup layout="cards" role="list" aria-label="Files">
   <FileCard
@@ -27,13 +27,10 @@ import { FileCard, UploadCard } from "@/components/ui/file-card";
     file={file}
     actions={[{ label: "Remove", destructive: true, onSelect: remove }]}
   />
-  <UploadCard
+  <FileCard
     name="install-guide.pdf"
-    type="application/pdf"
-    progress={64}
-    error={null}
-    onCancel={cancel}
-    onRetry={retry}
+    contentType="application/pdf"
+    upload={{ progress: 64, onCancel: cancel, onRetry: retry }}
   />
 </AttachmentGroup>;
 ```
@@ -118,7 +115,7 @@ button).
 ### Wording
 
 The built-in names and text — `Actions for {name}`, `Download {name}`, `Try again: {name}`, "Finishing
-upload" — are overridable through the `labels` prop of `FileCard` and of `UploadCard`, for another
+upload" — are overridable through the `labels` prop of `FileCard` and of its `upload`, for another
 language or house style.
 
 ### Sizes
@@ -144,21 +141,12 @@ its byte size as `bytes`. `variant` and the tile sizes `xs`, `sm` and `default` 
 `upload` draws the file while it uploads, laid out as the card it becomes: a determinate bar
 (`progress`), "preparing" while `progress` is `null`, "Finishing upload" once the bytes are up
 (`finishing`), and on `error` the reason with Try again (`onRetry`). Cancel is disabled without
-`onCancel`. It replaces `UploadCard`, which is kept until R2.
+`onCancel`.
 
 <ComponentPreview
   name="fileCardUpload"
   file="components/preview/file-card.tsx"
 />
-
-### Uploading (UploadCard, kept until R2)
-
-`UploadCard` lays out like a `FileCard`, so a list swaps one for the other as a file finishes. It shows
-a determinate bar (`progress`), "preparing" while `progress` is `null`, "Finishing upload" once the
-bytes are up (`finishing`), and on `error` the reason with Try again. Cancel is always there; `cancellable={false}`
-disables it.
-
-<ComponentPreview name="uploadCard" file="components/preview/file-card.tsx" />
 
 ## API Reference
 
@@ -169,20 +157,13 @@ disables it.
   name="FileCardProps"
 />
 
-### UploadCard
-
-<ApiTable
-  path="../../packages/ui/registry/ui/file-card.tsx"
-  name="UploadCardProps"
-/>
-
 ## Accessibility
 
 - Each card is a `listitem`: give the `AttachmentGroup` `role="list"` and an `aria-label`.
 - The open button and the link are named for the file and for what activating them does — `Open {name}`, `Download {name}`, `Open {name} in a new tab` — and the whole card is the target.
 - The ⋯ menu button is named `Actions for {name}`; it and any `extra` control sit above the open button
   or link, so each stays separately focusable and clickable.
-- `UploadCard`'s bar is a named progress bar (`Uploading {name}`, `Preparing {name}`) that announces its
+- An upload's bar is a named progress bar (`Uploading {name}`, `Preparing {name}`) that announces its
   percentage; a failure's reason is text, never colour alone.
 - Focus is the global outline from `base.css`, on the open button or link, following the card's corner.
 

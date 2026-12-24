@@ -1,4 +1,4 @@
-// @vegastack select@0.196.0 sha256-99Y3BgkgHOv63bAESN39Dra6evPU+dAhNquZ3J0vLZw=
+// @vegastack select@0.196.0 sha256-M248rmVDHE9522vVMUeyWON61KNLXkgxC+SDIXM+3rw=
 
 "use client";
 
@@ -352,6 +352,36 @@ function SelectTrigger({
   );
 }
 
+/**
+ * OVL-32: the least room the list takes over its field: five rows, or all of a shorter list. With
+ * less, Base UI (which reads the positioner's `min-height`, 100px unless set) opens it beside the
+ * field instead, on the side with room.
+ */
+function measureLeastRoom(positioner: HTMLElement | null) {
+  const list = positioner?.querySelector<HTMLElement>(
+    '[data-slot="select-list"]',
+  );
+  const row = list?.querySelector<HTMLElement>('[role="option"]');
+  // Hidden, as it is from the moment its field has focus: measured once it opens.
+  if (!positioner || !list || !row?.offsetHeight) return;
+  const room = Math.min(list.scrollHeight, row.offsetHeight * 5 + 10);
+  positioner.style.setProperty("--select-least-room", `${room}px`);
+}
+
+/** Measures as a list already in the page opens, before Base UI places it. */
+function MeasureOnOpen({
+  open,
+  positioner,
+}: {
+  open: boolean;
+  positioner: React.RefObject<HTMLDivElement | null>;
+}) {
+  React.useLayoutEffect(() => {
+    if (open) measureLeastRoom(positioner.current);
+  }, [open, positioner]);
+  return null;
+}
+
 function SelectContent({
   className,
   children,
@@ -396,17 +426,34 @@ function SelectContent({
     retryLabel?: string;
   }) {
   const themeScope = useInternalThemeScope();
+  const positioner = React.useRef<HTMLDivElement>(null);
+  // Mounted open, by a first click: measured as it enters the page.
+  const setPositioner = React.useMemo(
+    () => mergeRefs(positioner, measureLeastRoom),
+    [],
+  );
 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        ref={setPositioner}
+        // Ahead of the list, so it measures before the list is placed.
+        render={(box, { open }) => (
+          <div {...box}>
+            <MeasureOnOpen open={open} positioner={positioner} />
+            {box.children}
+          </div>
+        )}
         side={side}
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
         collisionPadding={FLOATING.collisionPadding}
-        className={cn("isolate z-50", themeScope)}
+        className={cn(
+          "isolate z-50 data-[side=none]:min-h-(--select-least-room)",
+          themeScope,
+        )}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"

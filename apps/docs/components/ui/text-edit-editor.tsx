@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.196.0 sha256-MkVjd9iZyoeTsXQqnwfRH8ZmelCGEHBe6He7NUtKZ3E=
+// @vegastack text-edit@0.196.0 sha256-ZdXDcVGsVCKwuzwbWKYJZGj1eSNsqYnZrY88GIQGpRs=
 
 "use client";
 
@@ -70,6 +70,7 @@ import {
   NodeSelection,
   Plugin,
   PluginKey,
+  Selection,
   TextSelection,
   type EditorState,
   type Transaction,
@@ -3563,6 +3564,62 @@ function discardDictationIn(editor: Editor) {
     tr.delete(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
   tr.setMeta(SAID_KEY, { begin: true } satisfies SaidMeta);
   dispatchOwnStep(editor.view, tr.scrollIntoView());
+}
+
+/**
+ * Focus moved into the text from a menu's item goes with the menu as it closes: to the page, or back
+ * to what opened the menu. One look on the next frame puts it back, unless the page or the person
+ * moved it somewhere else since.
+ */
+function keepFocusIn(editor: Editor, from: Element | null) {
+  const dom = editor.view.dom;
+  const doc = dom.ownerDocument;
+  // Where a closing menu leaves the focus: its own items, what opened it (for a sub-menu, on to the
+  // menu around it), or nothing.
+  const home = new Set<Element | null>([null, doc.body, from]);
+  const menus: Element[] = [];
+  for (let at = from; at; at = at.parentElement) {
+    const opener = at.id
+      ? doc.querySelector(`[aria-controls~="${CSS.escape(at.id)}"]`)
+      : null;
+    if (!opener || home.has(opener)) continue;
+    menus.push(at);
+    home.add(opener);
+    at = opener;
+  }
+  const left = (el: Element | null) =>
+    home.has(el) || menus.some((menu) => menu.contains(el));
+  let moved = false;
+  const watch = (event: Event) => {
+    const el = event.target as Element | null;
+    if (event.type === "pointerdown" || !(left(el) || dom.contains(el)))
+      moved = true;
+  };
+  doc.addEventListener("pointerdown", watch, true);
+  doc.addEventListener("focusin", watch, true);
+  requestAnimationFrame(() => {
+    doc.removeEventListener("pointerdown", watch, true);
+    doc.removeEventListener("focusin", watch, true);
+    if (!moved && !editor.isDestroyed && left(doc.activeElement))
+      editor.view.focus();
+  });
+}
+
+/**
+ * Forget what ⌘Z would undo in a document of one's own, keeping everything else the editor holds:
+ * ProseMirror has no call for it, but a plugin's state starts anew when it leaves and comes back.
+ */
+function forgetHistoryIn(editor: Editor) {
+  const { state } = editor;
+  const plugins = [...state.plugins];
+  const others = plugins.filter(
+    (plugin) =>
+      !(plugin as unknown as { key: string }).key.startsWith("history$"),
+  );
+  if (others.length === plugins.length) return;
+  editor.view.updateState(
+    state.reconfigure({ plugins: others }).reconfigure({ plugins }),
+  );
 }
 
 /** An upload's placeholder widget at `pos`; `ref` is its Yjs relative position when shared. */
@@ -12991,6 +13048,10 @@ export function TextEditEditor({
   headingLinkRef.current = headingLinkHref;
   const [emojiMenu, setEmojiMenu] = React.useState<EmojiMenuState | null>(null);
   const emojiMenuRef = React.useRef<EmojiMenuState | null>(null);
+  const setEmoji = React.useCallback((next: EmojiMenuState | null) => {
+    emojiMenuRef.current = next;
+    setEmojiMenu(next);
+  }, []);
   // The find bar: open, and a counter that asks its field for focus on each ⌘F.
   const [find, setFind] = React.useState<{
     key: number;
@@ -13051,6 +13112,10 @@ export function TextEditEditor({
   }));
   const [slash, setSlashState] = React.useState<SlashState | null>(null);
   const slashStateRef = React.useRef<SlashState | null>(null);
+  const setSlash = React.useCallback((next: SlashState | null) => {
+    slashStateRef.current = next;
+    setSlashState(next);
+  }, []);
   const [mentionMenu, setMentionState] =
     React.useState<MentionMenuState | null>(null);
   const mentionStateRef = React.useRef<MentionMenuState | null>(null);
@@ -13636,10 +13701,7 @@ export function TextEditEditor({
         actions: slashActionsRef,
         lg: menuLgRef,
         get: () => slashStateRef.current,
-        set: (next) => {
-          slashStateRef.current = next;
-          setSlashState(next);
-        },
+        set: setSlash,
         open: openPanel,
       },
       {
@@ -13737,10 +13799,7 @@ export function TextEditEditor({
           ? [
               emojiExtension({
                 get: () => emojiMenuRef.current,
-                set: (next) => {
-                  emojiMenuRef.current = next;
-                  setEmojiMenu(next);
-                },
+                set: setEmoji,
               }),
             ]
           : []),
@@ -15043,16 +15102,21 @@ export function TextEditEditor({
   onReadDocRef.current = onReadDoc;
   // External value: applied at once while unfocused, deferred to blur while focused, and until the
   // host has the words in the editor: a refused save must never be typed over.
-  const applyValue = React.useCallback(
+  const setContent = React.useCallback(
     (ed: Editor, next: string) => {
-      committedRef.current = next;
-      if (serialize(ed) === next) return;
       ed.commands.setContent(next, {
         emitUpdate: false,
         ...(markdown ? { contentType: "markdown" as const } : {}),
       });
     },
-    [markdown, serialize],
+    [markdown],
+  );
+  const applyValue = React.useCallback(
+    (ed: Editor, next: string) => {
+      committedRef.current = next;
+      if (serialize(ed) !== next) setContent(ed, next);
+    },
+    [serialize, setContent],
   );
   applyPendingRef.current = () => {
     const ed = editorRef.current;
@@ -15511,7 +15575,52 @@ export function TextEditEditor({
         );
       },
       focus: (position) => {
-        editorRef.current?.commands.focus(position ?? null);
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return;
+        if (!position && ed.view.hasFocus()) return;
+        // Synchronous (tiptap's `focus()` waits a frame): the next key pressed lands in the text.
+        const from = ed.view.dom.ownerDocument.activeElement;
+        const moves = !ed.view.hasFocus();
+        ed.view.focus();
+        if (moves) keepFocusIn(ed, from);
+        if (position) {
+          const { doc, tr } = ed.state;
+          ed.view.dispatch(
+            tr.setSelection(
+              position === "start"
+                ? Selection.atStart(doc)
+                : Selection.atEnd(doc),
+            ),
+          );
+        }
+        ed.commands.scrollIntoView();
+      },
+      setValue: (next) => {
+        const ed = editorRef.current;
+        if (quiet || !ed || ed.isDestroyed) return false;
+        // What hung on the old text goes with it: a pasted link still asking, dictated words, and an
+        // open list, whose rows would write where the old text had its `@`, `:` or `/`.
+        pastedRef.current?.controller.abort();
+        setPasted(null);
+        setPanel(null);
+        setSlash(null);
+        setMention(null);
+        setEmoji(null);
+        // Always: an empty heading or blank lines read as "" too, and would shape what is typed next.
+        committedRef.current = next;
+        setContent(ed, next);
+        const { doc, tr } = ed.state;
+        ed.view.dispatch(
+          tr
+            .setSelection(Selection.atEnd(doc))
+            .setMeta(INTERIM_KEY, { set: null } satisfies InterimMeta)
+            .setMeta(SAID_KEY, { begin: true } satisfies SaidMeta)
+            .setMeta("addToHistory", false),
+        );
+        forgetHistoryIn(ed);
+        pendingValueRef.current = undefined;
+        markSaved();
+        return true;
       },
       getAnchorForSelection,
       markSaved,
@@ -15625,6 +15734,11 @@ export function TextEditEditor({
       getAnchorForSelection,
       markSaved,
       rootRef,
+      setContent,
+      setEmoji,
+      setMention,
+      setPasted,
+      setSlash,
       settlePasted,
       uploadFiles,
     ],
@@ -15851,9 +15965,8 @@ export function TextEditEditor({
           query={sheetQuery}
           onQueryChange={(query) => {
             setSheetQuery(query);
-            const next = { ...slash, index: 0 };
-            slashStateRef.current = next;
-            setSlashState(next);
+            const state = slashStateRef.current;
+            if (state) setSlash({ ...state, index: 0 });
           }}
           onClose={() => {
             const ed = editorRef.current;
@@ -15888,13 +16001,12 @@ export function TextEditEditor({
           })}
           activeIndex={Math.min(slash.index, Math.max(slashRows.length - 1, 0))}
           onActiveIndexChange={(index) => {
-            const next = { ...slash, index };
-            slashStateRef.current = next;
-            setSlashState(next);
+            const state = slashStateRef.current;
+            if (state) setSlash({ ...state, index });
           }}
           onSelect={(index) => {
             const spec = slashRows[index];
-            if (spec && !spec.disabled) slash.command(spec);
+            if (spec && !spec.disabled) slashStateRef.current?.command(spec);
           }}
         />
       ) : null}
@@ -15921,7 +16033,9 @@ export function TextEditEditor({
           query={sheetQuery}
           onQueryChange={(query) => {
             setSheetQuery(query);
-            setMention({ ...mentionMenu, query, index: 0, sub: null });
+            const state = mentionStateRef.current;
+            if (!state) return;
+            setMention({ ...state, query, index: 0, sub: null });
             runSearch(query, true);
           }}
           onClose={() => {
@@ -15975,7 +16089,8 @@ export function TextEditEditor({
               index,
               sub,
             );
-            if (option) mentionMenu.command(option);
+            // The list as it is now: a new text (`setValue`) closed it before React drew that.
+            if (option) mentionStateRef.current?.command(option);
           }}
         />
       ) : null}
@@ -15998,11 +16113,12 @@ export function TextEditEditor({
           }))}
           activeIndex={emojiMenu.index}
           onActiveIndexChange={(index) => {
-            const next = { ...emojiMenu, index };
-            emojiMenuRef.current = next;
-            setEmojiMenu(next);
+            const state = emojiMenuRef.current;
+            if (state) setEmoji({ ...state, index });
           }}
-          onSelect={(index) => emojiMenu.command(emojiMenu.items[index]!)}
+          onSelect={(index) =>
+            emojiMenuRef.current?.command(emojiMenu.items[index]!)
+          }
         />
       ) : null}
       {onMakeTask && editable && editor && !diffing && !coarsePointer ? (

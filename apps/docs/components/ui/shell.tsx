@@ -1,4 +1,4 @@
-// @vegastack shell@0.196.0 sha256-y2GIWoY60b73Cf5OCXctfjdTYKS6TMbOzi7ytoTgX0k=
+// @vegastack shell@0.196.0 sha256-6YLARwbDdC4WEFDjFSVKHFLWcO8d1Fl+DihmpOgtU34=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -603,11 +603,11 @@ export function ShellColumnSearch({
 
 /*
  * At phone width (S6): 56px (`--shell-topbar-height` there) with no ground and no hairline. A wash of the page's colour keeps the
- * bar's room calm while rows pass under the glass: solid down past the title, gone 16px under the bar, and the three columns keep the title in the
+ * bar's room calm: solid to the bar's own edge, so no row shows between it and what a page sticks under it, gone 16px further down; the three columns keep the title in the
  * middle whatever stands on either side.
  */
 const PHONE_BAR =
-  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-60% @max-[40rem]/shell:before:to-transparent";
+  "@max-[40rem]/shell:gap-2 @max-[40rem]/shell:border-b-0 @max-[40rem]/shell:px-4 @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid @max-[40rem]/shell:has-data-[slot=shell-topbar-start]:grid-cols-[1fr_minmax(0,auto)_1fr] @max-[40rem]/shell:before:pointer-events-none @max-[40rem]/shell:before:absolute @max-[40rem]/shell:before:inset-x-0 @max-[40rem]/shell:before:top-0 @max-[40rem]/shell:before:-bottom-4 @max-[40rem]/shell:before:-z-1 @max-[40rem]/shell:before:bg-linear-to-b @max-[40rem]/shell:before:from-background @max-[40rem]/shell:before:from-[length:var(--shell-topbar-height)] @max-[40rem]/shell:before:to-transparent";
 
 /** Props accepted by `ShellTopBar`. */
 export interface ShellTopBarProps extends React.ComponentProps<"header"> {

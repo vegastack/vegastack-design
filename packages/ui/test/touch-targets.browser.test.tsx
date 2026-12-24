@@ -3,7 +3,7 @@
 // layout, from the compiled token CSS.
 import type * as React from "react";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { beforeEach, expect, test } from "vitest";
 import geometryCss from "./geometry.css?inline";
 import { AddFilterMenu } from "../registry/ui/add-filter-menu";
@@ -57,6 +57,13 @@ import {
   MenubarTrigger,
 } from "../registry/ui/menubar";
 import { ReactionAdd, Reactions } from "../registry/ui/reactions";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "../registry/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -266,6 +273,109 @@ test("a long menu under a finger stays on the screen and scrolls to its last row
       return box.bottom <= innerHeight && last.element().contains(at);
     })
     .toBe(true);
+});
+
+/** Opens a select the way that pointer does: Base UI lays the list over the field for a mouse only. */
+const openSelect = async (
+  kind: "mouse" | "finger" | "focused" | "keyboard",
+) => {
+  const field = page.getByRole("combobox", { name: "Reason" });
+  await expect.element(field).toBeVisible();
+  // The sheet has slid in: its field no longer moves.
+  let top = Number.NaN;
+  await expect
+    .poll(() => {
+      const was = top;
+      top = field.element().getBoundingClientRect().top;
+      return top === was;
+    })
+    .toBe(true);
+  if (kind === "focused" || kind === "keyboard") {
+    (field.element() as HTMLElement).focus();
+    // Base UI mounts the list, hidden, as its field takes focus.
+    await expect
+      .poll(() => document.querySelectorAll('[role="option"]').length)
+      .toBeGreaterThan(0);
+    if (kind === "keyboard") return userEvent.keyboard("{Enter}");
+  }
+  if (kind !== "finger") return userEvent.click(field);
+  // A tap: the finger's own events, then the mouse ones the browser sends after it.
+  const el = field.element();
+  const finger = { bubbles: true, cancelable: true, pointerType: "touch" };
+  el.dispatchEvent(new PointerEvent("pointerdown", finger));
+  el.dispatchEvent(new PointerEvent("pointerup", finger));
+  const mouse = { bubbles: true, cancelable: true, detail: 1 };
+  el.dispatchEvent(new MouseEvent("mousedown", mouse));
+  el.dispatchEvent(new MouseEvent("mouseup", mouse));
+  el.dispatchEvent(new PointerEvent("click", { ...finger, detail: 1 }));
+};
+const reasons = (count: number) => (
+  <Select>
+    <SelectTrigger aria-label="Reason">
+      <SelectValue placeholder="Choose a reason" />
+    </SelectTrigger>
+    <SelectContent>
+      {Array.from({ length: count }, (_, i) => (
+        <SelectItem key={i} value={i}>
+          Reason {i + 1}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+);
+/** How many rows of the open list are in sight, whole; a list still hidden has none. */
+const inSight = () => {
+  const list = document.querySelector('[data-slot="select-list"]');
+  if (!list) return 0;
+  const box = list.getBoundingClientRect();
+  return [...list.querySelectorAll('[role="option"]')].filter((row) => {
+    const { top, bottom, height } = row.getBoundingClientRect();
+    return (
+      height > 0 &&
+      top >= Math.max(0, box.top) - 1 &&
+      bottom <= Math.min(innerHeight, box.bottom) + 1
+    );
+  }).length;
+};
+
+test.each([
+  ["mouse", 12, 5],
+  ["mouse", 4, 4],
+  ["focused", 12, 5],
+  ["keyboard", 12, 5],
+  ["finger", 12, 5],
+  ["finger", 4, 4],
+] as const)(
+  "a select low in a phone's sheet opens where its rows fit (%s, %i options)",
+  async (kind, count, least) => {
+    pointer(kind === "finger" ? "finger" : "mouse");
+    await render(
+      <ResponsiveDialog open>
+        <ResponsiveDialogContent>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>Mark as lost?</ResponsiveDialogTitle>
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogBody>
+            {reasons(count)}
+            <div className="h-10" />
+          </ResponsiveDialogBody>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>,
+    );
+    await openSelect(kind);
+    await expect.poll(inSight).toBeGreaterThanOrEqual(least);
+  },
+);
+
+test("with room below, a mouse's select still lies over its field", async () => {
+  pointer("mouse");
+  await render(<div className="p-4 pt-40">{reasons(12)}</div>);
+  await openSelect("mouse");
+  await expect.poll(inSight).toBe(12);
+  expect(
+    document.querySelector<HTMLElement>('[data-slot="select-content"]')!.dataset
+      .side,
+  ).toBe("none");
 });
 
 test.each([

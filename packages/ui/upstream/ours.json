@@ -721,7 +721,7 @@
       "disposition": "keep",
       "family": "media",
       "source": "Operator brief 2026-10-12 (Regent product view — one file tile for the Tasks attachment panel and product Files, Images and Accessories), requested by MK 2026-10-12",
-      "rationale": "Upstream ships no file card. A fixed composition of our attachment, data-table-parts, dropdown-menu, file-viewer, image and file-kind parts: the Regent app's FileCard and UploadCard promoted so every file list shares one tile; no patch."
+      "rationale": "Upstream ships no file card. A fixed composition of our attachment, data-table-parts, dropdown-menu, file-viewer, image and file-kind parts: the Regent app's FileCard and its upload card promoted so every file list shares one tile; no patch."
     },
     "mermaid-block": {
       "disposition": "keep",

@@ -12,7 +12,7 @@ import { AttachmentPreview } from "@/components/ui/attachment";
 import { Wrapper } from "./wrapper";
 import { AttachmentGroup } from "@/components/ui/attachment";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
-import { FileCard, UploadCard } from "@/components/ui/file-card";
+import { FileCard } from "@/components/ui/file-card";
 
 const LANDSCAPE: FileViewerItem = {
   id: "landscape",
@@ -149,48 +149,6 @@ export function fileCardMadeBy(): ReactNode {
   );
 }
 
-/** `UploadCard` beside finished cards: progress, preparing, and a failure with Retry. */
-export function uploadCard(): ReactNode {
-  return (
-    <Wrapper>
-      <div className="w-full max-w-xl">
-        <AttachmentGroup layout="list" role="list" aria-label="Files">
-          <FileCard
-            name="spec-sheet.pdf"
-            contentType="application/pdf"
-            descriptions={["64 KB"]}
-            file={SPEC}
-          />
-          <UploadCard
-            name="install-guide.pdf"
-            type="application/pdf"
-            progress={64}
-            error={null}
-            onCancel={() => {}}
-            onRetry={() => {}}
-          />
-          <UploadCard
-            name="site-photo.jpg"
-            type="image/jpeg"
-            progress={null}
-            error={null}
-            onCancel={() => {}}
-            onRetry={() => {}}
-          />
-          <UploadCard
-            name="warranty-scan.tiff"
-            type="image/tiff"
-            progress={20}
-            error="Upload failed. Check your connection and retry."
-            onCancel={() => {}}
-            onRetry={() => {}}
-          />
-        </AttachmentGroup>
-      </div>
-    </Wrapper>
-  );
-}
-
 /** Rows in a side panel's Files section: 44px, the name, one meta line, the source as an icon. */
 export function fileCardRow(): ReactNode {
   return (
@@ -224,7 +182,7 @@ export function fileCardRow(): ReactNode {
   );
 }
 
-/** `upload`: a file still uploading, laid out as the card it becomes (absorbs `UploadCard`). */
+/** `upload`: a file still uploading, laid out as the card it becomes. */
 export function fileCardUpload(): ReactNode {
   return (
     <Wrapper>

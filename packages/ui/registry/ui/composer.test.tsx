@@ -1,7 +1,14 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { render } from "vitest-browser-react";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { InlineChipProvider } from "./inline-chip";
 import {
   Composer,
@@ -290,6 +297,240 @@ test("the handle fills the box and focuses it", async () => {
   await vi.waitFor(() =>
     expect(document.activeElement?.textContent).toBe("Plan my day"),
   );
+});
+
+/** Exactly these words are in the box. */
+const words = (text: string) =>
+  vi.waitFor(() => expect(box().element().textContent).toBe(text));
+
+/** A key pressed in this very moment, wherever the focus is: no frame passes first. */
+const press = (key: string) => document.execCommand("insertText", false, key);
+
+test("keys pressed straight after setValue land in the new text, and ⌘Z stops at it", async () => {
+  const handle = React.createRef<ComposerHandle>();
+  const onValueChange = vi.fn();
+  await mount({ handleRef: handle, onValueChange, onSubmit: () => {} });
+  await typeInto("old words");
+  handle.current!.setValue("Plan my day");
+  press("!");
+  await words("Plan my day!");
+  await vi.waitFor(() =>
+    expect(onValueChange).toHaveBeenLastCalledWith("Plan my day!"),
+  );
+  // What was typed since goes; the text it replaced (another draft, a sent message) never returns.
+  await userEvent.keyboard("{ControlOrMeta>}zzz{/ControlOrMeta}");
+  await words("Plan my day");
+});
+
+test("keys pressed straight after a send stay in the box, and are sent next", async () => {
+  const onSubmit = vi.fn();
+  await mount({ onSubmit });
+  await typeInto("first");
+  onSubmit.mockImplementationOnce(() => void press("s"));
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("econd");
+  await words("second");
+  await userEvent.keyboard("{Enter}");
+  expect(onSubmit.mock.calls).toEqual([["first"], ["second"]]);
+});
+
+test("a draft set before the editor is in keeps the keys that follow it", async () => {
+  function Arrives() {
+    const handle = React.useRef<ComposerHandle>(null);
+    React.useEffect(() => {
+      handle.current!.setValue("Draft");
+      // What a key sends: `execCommand` skips it, and the view that stands in listens for it.
+      document.activeElement!.dispatchEvent(
+        new InputEvent("beforeinput", {
+          inputType: "insertText",
+          data: "!",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }, []);
+    return <Full handleRef={handle} placeholder="Ask anything" />;
+  }
+  await render(<Arrives />);
+  await words("Draft!");
+  await vi.waitFor(() =>
+    expect(document.activeElement?.className).toContain("ProseMirror"),
+  );
+  await userEvent.keyboard("?");
+  await words("Draft!?");
+});
+
+test("a new text empties the box whatever block was left in it: the next message is no heading", async () => {
+  const handle = React.createRef<ComposerHandle>();
+  const onValueChange = vi.fn();
+  await mount({ handleRef: handle, onValueChange });
+  for (const left of ["# ", "{Shift>}{Enter}{Enter}{/Shift}"]) {
+    await typeInto(left);
+    handle.current!.setValue("");
+    await userEvent.keyboard("hello");
+    await vi.waitFor(() =>
+      expect(onValueChange).toHaveBeenLastCalledWith("hello"),
+    );
+    handle.current!.setValue("");
+  }
+});
+
+test("a click still waiting on the old text's @ list writes nothing into the new text", async () => {
+  const thrown = vi.fn();
+  window.addEventListener("error", thrown);
+  onTestFinished(() => window.removeEventListener("error", thrown));
+  const handle = React.createRef<ComposerHandle>();
+  const onValueChange = vi.fn();
+  await mount({
+    handleRef: handle,
+    onValueChange,
+    mentions: {
+      kinds: [{ id: "agent", noun: "Agent", plural: "Agents", order: 0 }],
+      search: async () => [{ kind: "agent", id: "a1", label: "Sam Lee" }],
+    },
+  });
+  for (const [typed, next] of [
+    ["@", ""],
+    ["hi @s", ""],
+    ["@", "A longer draft"],
+  ] as const) {
+    await typeInto(typed);
+    const row = page.getByRole("option", { name: "Sam Lee" });
+    await expect.element(row).toBeVisible();
+    const old = row.element() as HTMLElement;
+    handle.current!.setValue(next);
+    old.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(box().element().textContent).toBe(next);
+    expect(onValueChange).toHaveBeenLastCalledWith(next);
+    expect(thrown).not.toHaveBeenCalled();
+    handle.current!.setValue("");
+  }
+});
+
+/** A menu beside the box, whose item runs `pick`, and another field of the page. */
+const withMenu = async (pick: (box: ComposerHandle) => void) => {
+  const handle = React.createRef<ComposerHandle>();
+  await render(
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger>More</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={() => pick(handle.current!)}>
+            Ask
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <input aria-label="Title" />
+      <Full handleRef={handle} />
+    </>,
+  );
+  await vi.waitFor(() =>
+    expect(document.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+};
+const frames = async (count: number) => {
+  for (let i = 0; i < count; i++)
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+test.each(["mouse", "keyboard"])(
+  "a menu item that fills or focuses the box leaves the caret there as the menu closes (%s)",
+  async (by) => {
+    const picks: [string, (handle: ComposerHandle) => void][] = [
+      ["Ask: k", (handle) => handle.setValue("Ask: ")],
+      ["Ask: kk", (handle) => handle.focus()],
+    ];
+    let pick = picks[0]![1];
+    await withMenu((handle) => pick(handle));
+    for (const [text, does] of picks) {
+      pick = does;
+      const trigger = page.getByRole("button", { name: "More" });
+      if (by === "mouse") {
+        await trigger.click();
+        await page.getByRole("menuitem", { name: "Ask" }).click();
+      } else {
+        (trigger.element() as HTMLElement).focus();
+        await userEvent.keyboard("{Enter}");
+        await vi.waitFor(() =>
+          expect(document.activeElement?.role).toBe("menuitem"),
+        );
+        await userEvent.keyboard("{Enter}");
+      }
+      await frames(3);
+      await userEvent.keyboard("k");
+      await words(text);
+    }
+  },
+);
+
+test("the box never takes the caret back once the page or the person moved it on", async () => {
+  const handle = React.createRef<ComposerHandle>();
+  await render(
+    <>
+      <button
+        type="button"
+        onClick={(event) => {
+          handle.current!.setValue("Ask: ");
+          // On to another field, or back to the button itself by way of one.
+          document.querySelector<HTMLElement>('[aria-label="Title"]')!.focus();
+          if (event.shiftKey) event.currentTarget.focus();
+        }}
+      >
+        Fill
+      </button>
+      <input aria-label="Title" />
+      <Full handleRef={handle} />
+    </>,
+  );
+  await vi.waitFor(() =>
+    expect(document.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  const fill = page.getByRole("button", { name: "Fill" });
+  await fill.click();
+  await frames(5);
+  await expect
+    .element(page.getByRole("textbox", { name: "Title" }))
+    .toHaveFocus();
+  await fill.click({ modifiers: ["Shift"] });
+  await frames(5);
+  await expect.element(fill).toHaveFocus();
+});
+
+test("on a page just hidden, the old editor's last words never reach the new text", async () => {
+  const onSubmit = vi.fn();
+  const onValueChange = vi.fn();
+  let kept: ComposerHandle | null = null;
+  let show = (_shown: boolean) => {};
+  function Host() {
+    const [shown, setShown] = React.useState(true);
+    show = setShown;
+    return (
+      <React.Activity mode={shown ? "visible" : "hidden"}>
+        <Full
+          handleRef={(handle) => {
+            if (handle) kept = handle;
+          }}
+          onSubmit={onSubmit}
+          onValueChange={onValueChange}
+        />
+      </React.Activity>
+    );
+  }
+  await render(<Host />);
+  await typeInto("chat A words");
+  await words("chat A words");
+  const old = document.querySelector(".ProseMirror")!;
+  flushSync(() => show(false));
+  kept!.setValue("Chat B");
+  old.querySelector("p")!.firstChild!.nodeValue = "chat A words late";
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  show(true);
+  await words("Chat B");
+  expect(onValueChange).toHaveBeenLastCalledWith("Chat B");
+  await send().click();
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  expect(onSubmit).toHaveBeenCalledWith("Chat B");
 });
 
 test("+ without a menu calls the host's picker; files dropped reach onFiles", async () => {
@@ -735,6 +976,23 @@ test("Send while speaking sends once, with the last words in", async () => {
   expect(onSubmit.mock.calls[0]![0]).toBe("Hello there");
   await expect.element(box()).toHaveTextContent("");
   expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+test("a new text drops a Send that waits for the mic: it was for the text it replaces", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(<Speaking onSubmit={onSubmit} />);
+  await typeInto("Hello");
+  await screen.getByRole("button", { name: "Speak" }).click();
+  await screen.getByRole("button", { name: "Send" }).click();
+  dictation.box.current!.setValue("Unsent draft of chat B");
+  dictation.box.current!.clearInterim({ finished: true });
+  dictation.setState("idle");
+  await expect
+    .element(screen.getByRole("button", { name: "Speak" }))
+    .toBeInTheDocument();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(onSubmit).not.toHaveBeenCalled();
+  await words("Unsent draft of chat B");
 });
 
 test("after ✕, Send waits for a mic that is still stopping, so the host can't add the words thrown away", async () => {

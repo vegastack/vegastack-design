@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.196.0 sha256-EOSBAmwLNFTH7yws5lla0vl1355k6x11Y6Bzpi18O7M=
+// @vegastack document-layout@0.196.0 sha256-J4ft8ppGVBdRCmN7DGarxuA9S4MaUDXLPGuiSI02BjU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -254,8 +254,7 @@ export type DocumentLayoutTitleGroupProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `DocumentLayoutTitleGroup` — the page's icon over its title, 4px apart: a
- * `DocumentLayoutIcon` (optional) and a `DocumentLayoutTitle`. Hovering or focusing anywhere in
- * it shows a `DocumentLayoutIcon` that has `reveal`.
+ * `DocumentLayoutIcon` (optional) and a `DocumentLayoutTitle`.
  *
  * @example
  * <DocumentLayoutTitleGroup>
@@ -271,7 +270,7 @@ export function DocumentLayoutTitleGroup({
     <div
       data-slot="document-layout-title-group"
       className={cn(
-        "group/document-title relative flex min-w-0 flex-col items-start gap-1",
+        "relative flex min-w-0 flex-col items-start gap-1",
         className,
       )}
       {...props}
@@ -280,16 +279,7 @@ export function DocumentLayoutTitleGroup({
 }
 
 /** Props accepted by `DocumentLayoutIcon`. */
-export interface DocumentLayoutIconProps extends React.ComponentPropsWithRef<"div"> {
-  /**
-   * Hidden until the title group is hovered or holds focus (a fine pointer only; a coarse
-   * pointer always sees it). It keeps its row, so showing it moves nothing.
-   * @deprecated A page's icon is its kind's tile, set in the page's menu; there is no "Add icon"
-   * control over the title (ICO-12). Kept while an app still sets it.
-   * @default false
-   */
-  reveal?: boolean;
-}
+export type DocumentLayoutIconProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `DocumentLayoutIcon` — the page's kind above its title, in a 32px row: an `IconTile` at 32
@@ -301,20 +291,18 @@ export interface DocumentLayoutIconProps extends React.ComponentPropsWithRef<"di
  * </DocumentLayoutIcon>
  */
 export function DocumentLayoutIcon({
-  reveal = false,
   className,
   ...props
 }: DocumentLayoutIconProps) {
   return (
     <div
       data-slot="document-layout-icon"
-      data-reveal={reveal ? "" : undefined}
       className={cn(
-        // One 32px row whatever it holds — an emoji, the button around one, "Add icon" — so
+        // One 32px row whatever it holds — a tile or the button around one — so
         // adding or removing an icon never moves the title, and the skeleton reserves the same.
         "flex h-8 items-center text-3xl leading-none",
         "[&>[data-slot=button]]:-ms-1.5 [&>[data-slot=button]:has(>span:only-child)]:-ms-1 [&>[data-slot=button]:has(>span:only-child)]:h-8 [&>[data-slot=button]:has(>span:only-child)]:px-1 [&>[data-slot=button]:has(>span:only-child)]:py-0 [&>[data-slot=button]:has(>span:only-child)]:text-3xl [&>[data-slot=button]:has(>span:only-child)]:leading-none",
-        "data-reveal:text-muted-foreground data-reveal:opacity-0 data-reveal:transition-opacity data-reveal:group-focus-within/document-title:opacity-100 data-reveal:group-hover/document-title:opacity-100 data-reveal:has-data-popup-open:opacity-100 data-reveal:pointer-coarse:opacity-100 print:hidden",
+        "print:hidden",
         className,
       )}
       {...props}

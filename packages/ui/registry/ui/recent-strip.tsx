@@ -1,4 +1,4 @@
-// @vegastack recent-strip@0.196.0 sha256-fDG5P7f1N44xCziELHie8VkqKVLhMCMXlgmdGA6OCf8=
+// @vegastack recent-strip@0.196.0 sha256-iawKW6qIquP90lFYwVzUZO5GEG4FrHLX72M/LlDrQuM=
 
 "use client";
 
@@ -6,13 +6,8 @@ import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
@@ -59,24 +54,6 @@ export interface RecentStripProps extends Omit<
    * @default <h2 />
    */
   headingRender?: React.ReactElement;
-  /**
-   * The heading becomes a toggle that folds the strip away to its heading row.
-   * @deprecated Recent is always open (design refresh, Library): leave it out.
-   * @default false
-   */
-  collapsible?: boolean;
-  /**
-   * Whether a collapsible strip is open (controlled). Pair with `onOpenChange`.
-   * @deprecated Goes with `collapsible`.
-   * @default undefined
-   */
-  open?: boolean;
-  /**
-   * Called when the toggle opens or folds the strip — persist it to remember the choice.
-   * @deprecated Goes with `collapsible`.
-   * @default undefined
-   */
-  onOpenChange?: (open: boolean) => void;
   /**
    * The element each card renders as — a router link (`<Link />`); it receives `href`, the card's
    * classes and its content.
@@ -141,9 +118,6 @@ export function RecentStrip({
   max = 6,
   label = "Recent",
   headingRender,
-  collapsible = false,
-  open,
-  onOpenChange,
   linkRender,
   loading = false,
   emptyState,
@@ -155,8 +129,6 @@ export function RecentStrip({
   const headingId = React.useId();
   const shown = items.slice(0, Math.max(0, max));
   const empty = !loading && shown.length === 0;
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(true);
-  const isOpen = collapsible ? (open ?? uncontrolledOpen) : true;
 
   if (empty && emptyState === undefined) return null;
 
@@ -185,7 +157,6 @@ export function RecentStrip({
   return (
     <section
       data-slot="recent-strip"
-      data-state={isOpen ? "open" : "closed"}
       data-loading={loading ? "" : undefined}
       aria-labelledby={headingId}
       aria-busy={loading || undefined}
@@ -195,54 +166,16 @@ export function RecentStrip({
       )}
       {...props}
     >
-      {collapsible ? (
-        <Collapsible
-          open={isOpen}
-          onOpenChange={(next) => {
-            if (open === undefined) setUncontrolledOpen(next);
-            onOpenChange?.(next);
-          }}
-          className="flex min-w-0 flex-col gap-2"
-        >
-          {React.cloneElement(
-            headingRender ?? <h2 />,
-            mergeProps((headingRender?.props ?? {}) as object, {
-              "data-slot": "recent-strip-heading",
-              className: headingClass,
-              children: (
-                <CollapsibleTrigger
-                  data-slot="recent-strip-toggle"
-                  data-disclosure=""
-                  id={headingId}
-                  className="-ms-1 inline-flex h-7 min-w-0 items-center gap-1 rounded-item px-1 text-sm font-medium text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
-                >
-                  <span className="truncate">{label}</span>
-                  <ChevronDown
-                    aria-hidden
-                    className="transition-transform duration-state ease-standard in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
-                  />
-                </CollapsibleTrigger>
-              ),
-            }) as object,
-          )}
-          <CollapsibleContent data-slot="recent-strip-content">
-            {body}
-          </CollapsibleContent>
-        </Collapsible>
-      ) : (
-        <>
-          {React.cloneElement(
-            headingRender ?? <h2 />,
-            mergeProps((headingRender?.props ?? {}) as object, {
-              "data-slot": "recent-strip-heading",
-              id: headingId,
-              className: headingClass,
-              children: <span className="truncate">{label}</span>,
-            }) as object,
-          )}
-          {body}
-        </>
+      {React.cloneElement(
+        headingRender ?? <h2 />,
+        mergeProps((headingRender?.props ?? {}) as object, {
+          "data-slot": "recent-strip-heading",
+          id: headingId,
+          className: headingClass,
+          children: <span className="truncate">{label}</span>,
+        }) as object,
       )}
+      {body}
     </section>
   );
 }

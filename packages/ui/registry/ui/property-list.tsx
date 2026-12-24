@@ -1,4 +1,4 @@
-// @vegastack property-list@0.196.0 sha256-GgwAnd3y1NwL+VtUw++37hvWxwRdFa3BA7EMxLrPR2k=
+// @vegastack property-list@0.196.0 sha256-pzQvD2OHulmb82NIocttSbpV4wj2888ANtMOE2vaPA0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -246,9 +246,12 @@ export function PropertyValue({
         // status icon or avatar) starts where plain values do and its tint sits in the gutter. A row
         // holding a chip is exactly as tall as a row holding text, whatever the pane's width.
         "[&>[data-slot=record-chip][data-variant=ghost]]:-my-0.5 [&>[data-slot=record-chip][data-variant=ghost]]:-ms-1.5 [&>[data-slot=record-chip][data-variant=ghost]]:max-w-[calc(100%+--spacing(1.5))]",
+        // So does one inside an element that draws no box of its own (`contents`: a mark or a provider
+        // an app puts around its picker).
+        "[&>.contents>[data-slot=record-chip][data-variant=ghost]]:-my-0.5 [&>.contents>[data-slot=record-chip][data-variant=ghost]]:-ms-1.5 [&>.contents>[data-slot=record-chip][data-variant=ghost]]:max-w-[calc(100%+--spacing(1.5))]",
         // A ghost SpaceChip is the same 24px capsule with 6px of padding: hung the same way, so its
         // tile starts where a status icon or an avatar does.
-        "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5",
+        "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5 [&>.contents>[data-chip=ghost]]:-my-0.5 [&>.contents>[data-chip=ghost]]:-ms-1.5",
         // A ContactValue (a phone, an email, a website) keeps its link's 24px target but hangs it
         // 2px above and below the line, so its text sits on the key's baseline and the row is as
         // tall as a plain one; it wraps here rather than truncating (see ContactValue).

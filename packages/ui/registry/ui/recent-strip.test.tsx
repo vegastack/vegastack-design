@@ -1,6 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { FileText, Table2 } from "lucide-react";
 import { RecentStrip, type RecentStripItem } from "./recent-strip";
 
@@ -36,43 +36,4 @@ test("is one Tab stop; arrows, Home and End rove between the cards", async () =>
   });
   links[0]!.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(false);
-});
-
-test("collapsible: the heading is a toggle that folds the strip and reports it", async () => {
-  const onOpenChange = vi.fn();
-  const screen = await render(
-    <RecentStrip items={ITEMS} collapsible onOpenChange={onOpenChange} />,
-  );
-  const toggle = screen.getByRole("button", { name: "Recent" });
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect
-    .element(screen.getByRole("region", { name: "Recent" }))
-    .toBeInTheDocument();
-  await toggle.click();
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
-  await expect
-    .poll(
-      () =>
-        screen.container.querySelectorAll('[data-slot="recent-strip-link"]')
-          .length,
-    )
-    .toBe(0);
-  expect(
-    screen.container
-      .querySelector('[data-slot="recent-strip"]')!
-      .getAttribute("data-state"),
-  ).toBe("closed");
-});
-
-test("collapsible honours a controlled closed state", async () => {
-  const screen = await render(
-    <RecentStrip items={ITEMS} collapsible open={false} />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Recent" }))
-    .toHaveAttribute("aria-expanded", "false");
-  expect(
-    screen.container.querySelectorAll('[data-slot="recent-strip-link"]'),
-  ).toHaveLength(0);
 });

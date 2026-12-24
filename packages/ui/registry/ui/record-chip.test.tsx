@@ -1,5 +1,12 @@
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
+import "../../test/geometry.css";
+import {
+  PropertyLabel,
+  PropertyList,
+  PropertyRow,
+  PropertyValue,
+} from "./property-list";
 import { RecordChip } from "./record-chip";
 
 test("a restricted record never renders its name, link or a caller attribute that could name it", async () => {
@@ -20,4 +27,28 @@ test("a restricted record never renders its name, link or a caller attribute tha
     /Board pay review|board-pay-review|records\/r9/,
   );
   expect(screen.container.textContent).toContain("Private item");
+});
+
+test("a borderless chip starts on its property's value edge, inside an app's `contents` wrapper too", async () => {
+  const chip = <RecordChip variant="ghost" value="Acme" />;
+  const screen = await render(
+    <PropertyList>
+      <PropertyRow>
+        <PropertyLabel>Client</PropertyLabel>
+        <PropertyValue>{chip}</PropertyValue>
+      </PropertyRow>
+      <PropertyRow>
+        <PropertyLabel>Contact</PropertyLabel>
+        <PropertyValue>
+          <span className="contents">{chip}</span>
+        </PropertyValue>
+      </PropertyRow>
+    </PropertyList>,
+  );
+  const [direct, wrapped] = Array.from(
+    screen.container.querySelectorAll("[data-slot=record-chip]"),
+    (el) => el.getBoundingClientRect(),
+  );
+  expect(wrapped!.left).toBe(direct!.left);
+  expect(wrapped!.height).toBe(direct!.height);
 });
