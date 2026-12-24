@@ -7021,6 +7021,62 @@ test("typing, Enter, Backspace and a paste on the read view while the editor loa
   await vi.waitFor(() => expect(onImageUpload).toHaveBeenCalledTimes(1));
 });
 
+test.each([
+  [
+    "a line break",
+    "Ship it",
+    ["ab", "insertLineBreak", "c "],
+    "ab\\\nc Ship it",
+  ],
+  [
+    "a code block opened and closed",
+    "",
+    [
+      "a",
+      "insertLineBreak",
+      "```",
+      "insertParagraph",
+      "b",
+      "insertLineBreak",
+    ].concat(["```", "insertParagraph", "c"]),
+    "a\n\n```\nb\n```\n\nc",
+  ],
+])(
+  "submitOnEnter: keys on the read view while the editor loads do there what they do in the editor, and submit nothing: %s",
+  async (_name, defaultValue, inputs, markdown) => {
+    const onSubmit = vi.fn();
+    const onValueChange = vi.fn();
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Message"
+        defaultValue={defaultValue}
+        citation={cite}
+        submitOnEnter
+        onSubmit={onSubmit}
+        onValueChange={onValueChange}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    for (const input of inputs)
+      view.dispatchEvent(
+        new InputEvent("beforeinput", {
+          ...(input.startsWith("insert")
+            ? { inputType: input }
+            : { inputType: "insertText", data: input }),
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    view.focus();
+    await vi.waitFor(() => expect(lastValue(onValueChange)).toBe(markdown));
+    expect(onSubmit).not.toHaveBeenCalled();
+  },
+);
+
 test("a read-only document opens Find from the handle — without Replace", async () => {
   const handle = React.createRef<TextEditHandle>();
   const screen = await render(
@@ -8093,6 +8149,107 @@ test('inset="none" on touch: no grip, and a long press opens the block menu with
       ).toContain("Duplicate"),
     { timeout: 2000 },
   );
+});
+
+const BREAK = "{Shift>}{Enter}{/Shift}";
+test.each([
+  [
+    "a new line, then Enter",
+    `Run this:${BREAK}\`\`\`ts{Enter}const a = 1;{Enter}const b = 2;`,
+    "Run this:\n\n```ts\nconst a = 1;\nconst b = 2;\n```",
+  ],
+  [
+    "Shift+Enter throughout, closed with ```",
+    `Run this:${BREAK}\`\`\`c++${BREAK}int a;${BREAK}\`\`\`{Enter}done`,
+    "Run this:\n\n```c++\nint a;\n```\n\ndone",
+  ],
+  [
+    "a line between others",
+    `one${BREAK}\`\`\`${BREAK}{ArrowDown}two{ArrowUp}code`,
+    "one\n\n```\ncode\n```\n\ntwo",
+  ],
+  [
+    "a heading's new line",
+    `# Title${BREAK}\`\`\`{Enter}code`,
+    "# Title\n\n```\ncode\n```",
+  ],
+  // A list item can't start with a code block: the text stays, and still nothing is sent.
+  ["a list item's first line", "- \`\`\`ts{Enter}x", "- \\`\\`\\`ts\n- x"],
+])(
+  "submitOnEnter: ``` on a line of its own is a code block, never a submit: %s",
+  async (_name, keys, markdown) => {
+    const onSubmit = vi.fn();
+    const onValueChange = vi.fn();
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Message"
+        submitOnEnter
+        onSubmit={onSubmit}
+        onValueChange={onValueChange}
+      />,
+    );
+    const box = screen.getByRole("textbox", { name: "Message" });
+    await userEvent.click(box);
+    await userEvent.keyboard(keys);
+    await vi.waitFor(() =>
+      expect(onValueChange.mock.lastCall?.[0]).toBe(markdown),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+    // ⌘Enter sends from here, so the line under the block names the key that does leave it.
+    const hint = box
+      .element()
+      .querySelector('[data-slot="text-edit-code-hint"]');
+    if (hint) expect(hint.textContent).toBe("↓ to exit");
+  },
+);
+
+test("submitOnEnter: ``` after words, or where `blocks` leaves code out, is text and Enter submits it", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(
+    <>
+      <TextEdit
+        format="markdown"
+        aria-label="Any"
+        submitOnEnter
+        onSubmit={onSubmit}
+      />
+      <TextEdit
+        format="markdown"
+        aria-label="Few"
+        blocks={["bold"]}
+        submitOnEnter
+        onSubmit={onSubmit}
+      />
+    </>,
+  );
+  await userEvent.click(screen.getByRole("textbox", { name: "Any" }));
+  await userEvent.keyboard(`a${BREAK}see \`\`\`{Enter}`);
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  await userEvent.click(screen.getByRole("textbox", { name: "Few" }));
+  await userEvent.keyboard(`a${BREAK}\`\`\`{Enter}`);
+  expect(onSubmit).toHaveBeenCalledTimes(2);
+  expect(onSubmit.mock.lastCall?.[0]).toContain("\\`\\`\\`");
+});
+
+test("without submitOnEnter, ``` behind a fence left as text opens no empty block", async () => {
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Page"
+      onValueChange={onValueChange}
+    />,
+  );
+  const box = screen.getByRole("textbox", { name: "Page" });
+  await userEvent.click(box);
+  await userEvent.keyboard(
+    `Run:${BREAK}\`\`\`ts${BREAK}x${BREAK}\`\`\`{Enter}after`,
+  );
+  await vi.waitFor(() =>
+    expect(onValueChange.mock.lastCall?.[0]).toMatch(/\n\nafter$/),
+  );
+  expect(box.element().querySelector("pre")).toBeNull();
 });
 
 test("without submitOnEnter, Enter still breaks the line", async () => {

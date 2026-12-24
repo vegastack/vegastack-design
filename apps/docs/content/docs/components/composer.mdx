@@ -282,7 +282,8 @@ attachment is a 56px tile, 8px apart, its corner nested in the card's (`--corner
 A picture or a video with a `thumbUrl` fills its tile (a video adds a play mark and its `duration`);
 any other file is a neutral [`FileTile mono`](/docs/components/file-tile), no type colour in the
 composer. Hovering or focusing a tile shows its name and `size` in a tooltip and a ✕ in its corner
-(`onRemoveAttachment`; always shown on a touch screen); Backspace or Delete on a focused tile, or
+(`onRemoveAttachment`; always shown on a touch screen, where a tile is 64px with the file's name
+under it); Backspace or Delete on a focused tile, or
 Backspace in the empty box, takes one off. While it uploads (`progress`, 0–1) the tile dims under a
 filling ring; one that didn't upload (`error`) shows Try again in its centre
 (`onRetryAttachment`). Many scroll sideways and fade at the edge that has more (`scroll-edge-x`).

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.197.0 sha256-Rx6oZ0cT71cvQnAeMNTyg8dkZs4hwiJyO/gsAJ0bf/Y=
+// @vegastack text-edit@0.197.0 sha256-vcOqLxGCB9kq3jHNbOYYBbNPa+kgLnpaBugdSso18Ns=
 
 "use client";
 
@@ -1426,7 +1426,7 @@ type Intent = { x: number; y: number; checkbox: boolean } | "start" | "end";
 /** An edit made on the read view while the editor loaded, kept to replay into it. */
 type ReadInput =
   | { text: string }
-  | { key: "Enter" | "Backspace" | "Delete" }
+  | { key: "Enter" | "Shift-Enter" | "Backspace" | "Delete" }
   | { html: string; text: string; files: File[] };
 
 /** Keep a cancelled `beforeinput`: text joins the text before it, a deletion trims it first. */
@@ -1445,8 +1445,11 @@ function keepInput(queue: ReadInput[], event: InputEvent) {
       else queue.push({ text: event.data });
       return;
     case "insertParagraph":
-    case "insertLineBreak":
       queue.push({ key: "Enter" });
+      return;
+    case "insertLineBreak":
+      // Not Enter, which submits a message box.
+      queue.push({ key: "Shift-Enter" });
       return;
     case "deleteContentBackward":
       if (typed) trim(/[\s\S]$/u);
@@ -1494,9 +1497,17 @@ function replayInput(editor: Editor, input: ReadInput) {
     editor.commands.insertContent({ type: "text", text: input.text });
     return;
   }
-  const before = editor.state.doc;
-  editor.commands.keyboardShortcut(input.key);
-  if (input.key === "Enter" || editor.state.doc !== before) return;
+  // Through the key handlers themselves: Tiptap's `keyboardShortcut` holds every step back until
+  // the last, so a key that takes two (``` and Enter) would work on the old document.
+  const event = new KeyboardEvent("keydown", {
+    key: input.key === "Shift-Enter" ? "Enter" : input.key,
+    shiftKey: input.key === "Shift-Enter",
+    bubbles: true,
+    cancelable: true,
+  });
+  const { view } = editor;
+  if (view.someProp("handleKeyDown", (handle) => handle(view, event))) return;
+  if (event.key === "Enter") return;
   // A character the browser itself would have deleted (no key binding takes plain text).
   const { selection } = editor.state;
   if (!selection.empty) {

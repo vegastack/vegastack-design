@@ -1,4 +1,4 @@
-// @vegastack composer@0.197.0 sha256-ZkikKymcHs1jP/xEXUqIafGIalxr2ko9m6CWZtVPWoA=
+// @vegastack composer@0.197.0 sha256-W/KDcNdy2WVPvmC8eS29U674cKjNS/5BWD5Ix/Ar0FU=
 
 "use client";
 
@@ -1475,7 +1475,8 @@ function ProgressRing({
  * (`--corner-composer-inner`, through the row's `corner-scope`). A picture or a video's frame fills it (a video adds a play mark and
  * its length); any other file is a neutral `FileTile mono`. Uploading dims it under a filling ring;
  * one that didn't upload shows Try again in its centre. ✕ shows on hover and keyboard focus
- * (always on a touch screen); Backspace or Delete on the focused tile takes it off.
+ * (always on a touch screen, where the tile is 64px with its name under it); Backspace or Delete on
+ * the focused tile takes it off.
  */
 function AttachmentItem({
   attachment,
@@ -1512,133 +1513,146 @@ function AttachmentItem({
       data-slot="composer-attachment"
       data-kind={picture ? (video ? "video" : "image") : "file"}
       data-state={state}
-      className="group/attachment relative size-14 shrink-0 overflow-hidden rounded-(--corner-inner)"
+      className="group/attachment w-14 shrink-0 pointer-coarse:w-16"
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <span
-              role="img"
-              tabIndex={0}
-              aria-label={named}
-              data-slot="composer-attachment-tile"
-              onKeyDown={(event) => {
-                if (
-                  (event.key === "Backspace" || event.key === "Delete") &&
-                  onRemove &&
-                  !disabled
-                ) {
-                  event.preventDefault();
-                  onRemove(id);
-                }
-              }}
-              className={cn(
-                "absolute inset-0 block rounded-[inherit] outline-none",
-                picture && "bg-muted",
-              )}
-            />
-          }
-        >
-          <span
-            className={cn(
-              "absolute inset-0",
-              (uploading || error) && "opacity-45",
-            )}
-          >
-            {picture ? (
-              <img src={thumbUrl} alt="" className="size-full object-cover" />
-            ) : uploading || error ? (
-              // A file on its way, or one that didn't upload: the neutral tile alone under the
-              // ring or Try again.
-              <span className="block size-full bg-file-mono" />
-            ) : (
-              <FileTile
-                aria-hidden
-                mono
-                contentType={mediaType}
-                name={name}
-                size={44}
-                className="size-full rounded-none"
+      <div className="relative aspect-square overflow-hidden rounded-(--corner-inner)">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span
+                role="img"
+                tabIndex={0}
+                aria-label={named}
+                data-slot="composer-attachment-tile"
+                onKeyDown={(event) => {
+                  if (
+                    (event.key === "Backspace" || event.key === "Delete") &&
+                    onRemove &&
+                    !disabled
+                  ) {
+                    event.preventDefault();
+                    onRemove(id);
+                  }
+                }}
+                className={cn(
+                  "absolute inset-0 block rounded-[inherit] outline-none",
+                  picture && "bg-muted",
+                )}
               />
-            )}
-          </span>
-          {picture ? (
-            // A hairline inside the picture, so a white photo keeps its edge.
+            }
+          >
             <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
-            />
-          ) : null}
-          {video && picture && state === "ready" ? (
-            <>
+              className={cn(
+                "absolute inset-0",
+                (uploading || error) && "opacity-45",
+              )}
+            >
+              {picture ? (
+                <img src={thumbUrl} alt="" className="size-full object-cover" />
+              ) : uploading || error ? (
+                // A file on its way, or one that didn't upload: the neutral tile alone under the
+                // ring or Try again.
+                <span className="block size-full bg-file-mono" />
+              ) : (
+                <FileTile
+                  aria-hidden
+                  mono
+                  contentType={mediaType}
+                  name={name}
+                  size={44}
+                  className="size-full rounded-none"
+                />
+              )}
+            </span>
+            {picture ? (
+              // A hairline inside the picture, so a white photo keeps its edge.
               <span
                 aria-hidden
-                className="absolute inset-0 grid place-items-center"
-              >
-                <span className="grid size-6 place-items-center rounded-full bg-scrim/40 text-scrim-foreground backdrop-blur-sm">
-                  <Play className="ms-px size-3 fill-current" />
-                </span>
-              </span>
-              {duration ? (
+                className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
+              />
+            ) : null}
+            {video && picture && state === "ready" ? (
+              <>
                 <span
                   aria-hidden
-                  className="absolute end-1 bottom-1 rounded-mark bg-scrim/50 px-1 text-2xs leading-3.5 font-medium text-scrim-foreground tabular-nums"
+                  className="absolute inset-0 grid place-items-center"
                 >
-                  {duration}
+                  <span className="grid size-6 place-items-center rounded-full bg-scrim/40 text-scrim-foreground backdrop-blur-sm">
+                    <Play className="ms-px size-3 fill-current" />
+                  </span>
                 </span>
-              ) : null}
-            </>
-          ) : null}
-          {uploading ? (
-            <span className="absolute inset-0 grid place-items-center">
-              <ProgressRing value={progress} onPicture={picture} />
+                {duration ? (
+                  <span
+                    aria-hidden
+                    className="absolute end-1 bottom-1 rounded-mark bg-scrim/50 px-1 text-2xs leading-3.5 font-medium text-scrim-foreground tabular-nums"
+                  >
+                    {duration}
+                  </span>
+                ) : null}
+              </>
+            ) : null}
+            {uploading ? (
+              <span className="absolute inset-0 grid place-items-center">
+                <ProgressRing value={progress} onPicture={picture} />
+              </span>
+            ) : null}
+            {error && !onRetry ? (
+              <span className="absolute inset-0 grid place-items-center">
+                <TriangleAlert
+                  aria-hidden
+                  className="size-4 text-warning-text"
+                />
+              </span>
+            ) : null}
+          </TooltipTrigger>
+          <TooltipContent>
+            {name}
+            {size ? <span className="opacity-70"> · {size}</span> : null}
+          </TooltipContent>
+        </Tooltip>
+        {error && onRetry ? (
+          <Button
+            variant="ghost"
+            aria-label={retryLabel}
+            data-slot="composer-attachment-retry"
+            disabled={disabled}
+            onClick={() => onRetry(id)}
+            className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent dark:hover:bg-transparent"
+          >
+            <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
+              <RotateCw
+                aria-hidden
+                className="size-3.5 text-destructive-text"
+                strokeWidth={2.2}
+              />
             </span>
-          ) : null}
-          {error && !onRetry ? (
-            <span className="absolute inset-0 grid place-items-center">
-              <TriangleAlert aria-hidden className="size-4 text-warning-text" />
-            </span>
-          ) : null}
-        </TooltipTrigger>
-        <TooltipContent>
-          {name}
-          {size ? <span className="opacity-70"> · {size}</span> : null}
-        </TooltipContent>
-      </Tooltip>
-      {error && onRetry ? (
-        <Button
-          variant="ghost"
-          aria-label={retryLabel}
-          data-slot="composer-attachment-retry"
-          disabled={disabled}
-          onClick={() => onRetry(id)}
-          className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent dark:hover:bg-transparent"
-        >
-          <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
-            <RotateCw
-              aria-hidden
-              className="size-3.5 text-destructive-text"
-              strokeWidth={2.2}
-            />
-          </span>
-        </Button>
-      ) : null}
-      {onRemove ? (
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={removeLabel}
-          data-slot="composer-attachment-remove"
-          disabled={disabled}
-          onClick={() => onRemove(id)}
-          className={cn(
-            tileOverlayButtonClasses,
-            "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
-          )}
-        >
-          <X aria-hidden strokeWidth={2.5} />
-        </Button>
-      ) : null}
+          </Button>
+        ) : null}
+        {onRemove ? (
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            aria-label={removeLabel}
+            data-slot="composer-attachment-remove"
+            disabled={disabled}
+            onClick={() => onRemove(id)}
+            className={cn(
+              tileOverlayButtonClasses,
+              "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
+            )}
+          >
+            <X aria-hidden strokeWidth={2.5} />
+          </Button>
+        ) : null}
+      </div>
+      {/* No tooltip on a touch screen: the name stands under the tile. */}
+      <span
+        aria-hidden
+        data-slot="composer-attachment-name"
+        className="mt-1 hidden truncate text-center text-2xs text-muted-foreground pointer-coarse:block"
+      >
+        {name}
+      </span>
     </li>
   );
 }
@@ -1763,8 +1777,8 @@ export interface ComposerAttachmentsProps extends Omit<
 /**
  * `ComposerAttachments` — one row above the text, one height: the root's `attachments` as 56px
  * tiles 8px apart (pictures and videos as thumbnails, other files as neutral tiles with a
- * monochrome glyph; a ring while uploading, Try again when it didn't upload, ✕ on hover), then
- * its children. Many scroll sideways and fade at the edge that has more (`scroll-edge-x`); with
+ * monochrome glyph; a ring while uploading, Try again when it didn't upload, ✕ on hover; 64px with
+ * the name under it on a touch screen), then its children. Many scroll sideways and fade at the edge that has more (`scroll-edge-x`); with
  * nothing in it, it renders nothing.
  *
  * @example
@@ -1824,7 +1838,7 @@ export function ComposerAttachments({
       className={cn(
         // 10px in from the card's outer edge (1px border + 9px), so the card's 24 less 10 leaves
         // the tiles and chips `--corner-composer-inner` (14): their own corner scope.
-        "relative flex min-w-0 items-center gap-2 overflow-x-auto px-[9px] pt-[9px] corner-scope scroll-edge-x [--corner-outer:var(--corner-composer-inner)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "relative flex min-w-0 items-start gap-2 overflow-x-auto px-[9px] pt-[9px] corner-scope scroll-edge-x [--corner-outer:var(--corner-composer-inner)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       {...props}
@@ -1842,7 +1856,7 @@ export function ComposerAttachments({
       {children ? (
         <li
           data-slot="composer-chips"
-          className="flex shrink-0 items-center gap-1.5"
+          className="flex shrink-0 items-center gap-1.5 self-center"
         >
           {children}
         </li>
