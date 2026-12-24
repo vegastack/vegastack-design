@@ -54,7 +54,7 @@ and the callbacks. **The callbacks decide what shows**: pass `onReply`, `onInstr
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
 its turn), **Working** (the bolt, `AgentActivityMark`, beside the word; the avatar stays plain),
 **Needs you** (✋ in the body ink: it can't go on without someone, and its sentence says why) and **Done**
-(✓, the check ink). Where several agents share a record, `mostUrgentAgentState(states)` picks the
+(a green disc with its check cut out). Where several agents share a record, `mostUrgentAgentState(states)` picks the
 one to show — Needs you, then Working, then Queued, then Done.
 
 The card's header is the agent itself — its avatar, its name (which gets the room and truncates

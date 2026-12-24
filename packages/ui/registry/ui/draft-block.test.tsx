@@ -580,6 +580,7 @@ const people = async () => ({
   items: [
     { id: "om", name: "Om Patel", email: "om@example.com" },
     { id: "omar", name: "Omar Shah", email: "omar@example.com" },
+    { id: "arjun", name: "Arjun Rao", email: "arjun@example.com.au" },
   ],
 });
 const chips = (root: Element, row: string) =>
@@ -599,11 +600,31 @@ test("the plus adds the person picked or the address typed; one typed wrong stay
   await screen.getByRole("option", { name: /Omar Shah/ }).click();
   expect(chips(root, "To")).toEqual(["priya@example.com", "omar@example.com"]);
   // A whole address goes in as typed, whoever the list has first.
-  await userEvent.keyboard("arjun@example.com{Enter}");
+  await userEvent.keyboard("arjun@example.com");
+  await expect
+    .element(screen.getByRole("option", { name: /Arjun Rao/ }))
+    .toBeVisible();
+  await userEvent.keyboard("{Enter}");
   expect(chips(root, "To").at(-1)).toBe("arjun@example.com");
+  await userEvent.keyboard("Priya@example.com{Enter}");
+  expect(chips(root, "To").length).toBe(3);
+  // The Enter that ends a composition (229) adds nothing yet.
   await userEvent.keyboard("nina@");
+  field.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  expect(chips(root, "To").length).toBe(3);
   await screen.getByRole("textbox", { name: "Subject" }).click();
-  expect(chips(root, "To").at(-1)).toBe("nina@");
+  expect(chips(root, "To").at(-1)).toBe("nina@, not an email address");
+  expect(
+    root.querySelector('[data-slot="draft-block-address-problem"]')
+      ?.textContent,
+  ).toBe('"nina@" isn\'t an email address.');
   const send = screen.getByRole("button", { name: "Send", exact: true });
   await expect.element(send).toBeDisabled();
   await screen.getByRole("button", { name: "Remove nina@" }).click();
@@ -659,16 +680,23 @@ test("a sent email stays to be read, and one the reader has no words of is a lin
     settledLine: "Sent, 2:04 PM",
     settledLink: link,
   };
-  const screen = await render(<Email {...sent} />);
+  const screen = await render(
+    <Email
+      {...sent}
+      value={{ ...EMAIL, body: "Holds {{ph:a}}." }}
+      placeholders={[
+        { id: "a", field: "body", label: "how long", value: "2 weeks" },
+      ]}
+    />,
+  );
   const root = screen.container;
   expect(chips(root, "To")).toEqual(["priya@example.com"]);
+  await expect.element(screen.getByText("Holds 2 weeks.")).toBeVisible();
   expect(root.querySelector("input, textarea, [contenteditable]")).toBeNull();
   expect(root.querySelectorAll("button").length).toBe(0);
   await expect.element(screen.getByText("Sent, 2:04 PM")).toBeVisible();
   expect(root.querySelector("a")?.getAttribute("href")).toBe(link.href);
-  await screen.rerender(
-    <Email {...sent} value={{ ...EMAIL, to: [], body: "" }} />,
-  );
+  await screen.rerender(<Email {...sent} value={{ ...EMAIL, body: "" }} />);
   expect(root.querySelector('[data-state="settled"]')).not.toBeNull();
 });
 

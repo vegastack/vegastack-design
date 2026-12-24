@@ -1,4 +1,4 @@
-// @vegastack date-time@0.166.0 sha256-1JfSQqEMjjCsTshncUcFxJThaBpw/JghkExxty8GqBI=
+// @vegastack date-time@0.166.0 sha256-qG2HvynRuCEVTqE+rCMYezVaVFMj6ewZAUDsvTpJdPc=
 
 export type DateInput = Date | string | number;
 
@@ -619,15 +619,15 @@ export function formatDateTime(
 ): string {
   const target = toDate(date);
   if (Number.isNaN(target.getTime())) return "";
-  const delta = options.relativeDay === false ? 99 : dayDelta(target, options);
+  const delta = dayDelta(target, options);
   const day =
-    !options.withYear && Math.abs(delta) <= 1
+    options.relativeDay !== false && !options.withYear && Math.abs(delta) <= 1
       ? delta === 0
         ? "Today"
         : delta === 1
           ? "Tomorrow"
           : "Yesterday"
-      : options.weekday && delta < 0 && delta >= -6
+      : options.weekday && !options.withYear && delta < 0 && delta >= -6
         ? clean(
             dtf(options.locale, {
               weekday: "long",

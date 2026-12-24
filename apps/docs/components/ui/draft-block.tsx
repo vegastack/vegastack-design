@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-pRocyW4hSU6tZ9BWjejgWXmcKpdr4lYEH+Hmr4FjaXQ=
+// @vegastack draft-block@0.196.0 sha256-lIiajoFIUFAF+7M1nf/swc5nJfs0rrG14SlNH/zXKTE=
 
 "use client";
 
@@ -87,13 +87,15 @@ import { fileKindOf, fileLabelOf, formatBytes } from "@/lib/file-kind";
  * DraftBlock — something an agent drafted for the person to send: an email, several emails, a Slack
  * message or a calendar invitation; or a text, WhatsApp or Teams message the person sends themself
  * from their own app. The same card as `RequestCard`: the app's mark and a title that names the act
- * ("Send this email?"), the finished message, whole, with every field edited where it stands, the
- * files, then the answers side by side: the yes and the no.
+ * ("Post this to #design?"; one email's title is its subject), the finished message, whole, with
+ * every field edited where it stands, the files, then the answers side by side: the yes and the no
+ * (one email: More, with the no in it, Save as draft and Send).
  * Sending is the permission (decision 17), so no request card stands beside it (API-57): Send sends
  * exactly what is shown. A gap the agent couldn't fill is a `Placeholder` in the text
  * (`{{ph:<id>}}`); Send waits while one is empty, with "1 placeholder left · Fill it" (decision 75).
  * While it sends, Send becomes the bolt; once acted on, the card folds into one line the server
- * wrote ("Sent to Priya · 14:02", MOT-21). Who may edit which field, and which actions show, is the
+ * wrote ("Sent to Priya · 14:02", MOT-21), but for a sent email, which stays with that line at its
+ * foot. Who may edit which field, and which actions show, is the
  * host's call (`editable`, `editableFields`, `actions`): the component never decides it.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -413,11 +415,11 @@ const SETTLED_DEFAULT: Partial<Record<DraftState, string>> = {
 const SETTLED = new Set<DraftState>(["sent", "saved", "kept", "discarded"]);
 const ALL_ACTIONS: readonly DraftAction[] = ["send", "save", "discard"];
 
-/** A sent email stays the email it was, while the host still has one to show. */
+/** A sent email stays the email it was, for a reader the host gives its words. */
 const staysOpen = (props: DraftBlockProps): boolean =>
   props.kind === "email" &&
   props.state === "sent" &&
-  (props.value.to.length > 0 || props.value.body.trim() !== "");
+  props.value.body.trim() !== "";
 /** Lines a body shows in a narrow block before "Show all". */
 const CLAMP_LINES = 6;
 
@@ -427,8 +429,7 @@ const chatType = "text-chat";
 const smallType = "text-small";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const validEmail = (chip: string) =>
-  EMAIL.test(chip) ? null : "Enter an address like name@example.com";
+const problemOf = (address: string) => `"${address}" isn't an email address.`;
 
 /** An outside address a link may follow: `http(s)` only, never `javascript:` or `data:`. */
 function webHref(href: string | null | undefined): string | null {
@@ -664,31 +665,43 @@ function AddAddress({
   /** Done adding: `back` when the keyboard ended it, so the plus takes the focus again. */
   onClose: (back: boolean) => void;
 }) {
-  const found = useAsyncSearch<PeoplePickerOption>(people ?? nobody, {
-    enabled: false,
-  });
+  const search = people ?? nobody;
+  // Each person with the words they were found by.
+  const found = useAsyncSearch<{ person: PeoplePickerOption; by: string }>(
+    async (query, options) => {
+      const page = await search(query, options);
+      return {
+        ...page,
+        items: page.items.map((person) => ({ person, by: query })),
+      };
+    },
+    { enabled: false },
+  );
   const text = found.query;
   const type = found.onSearchChange;
   const [listing, setListing] = React.useState(true);
   const highlighted = React.useRef(false);
   const input = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => input.current?.focus(), []);
-  // What the last search found is held to what is typed now, so Enter never picks a stale row.
+  const has = new Set(taken.map((one) => one.toLowerCase()));
+  // The search's own word on who matches; while the next one runs, those found before are held to
+  // what is typed now, so Enter never picks a stale row.
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows = words.length
-    ? found.items.filter((person) => {
+    ? found.items.flatMap(({ person, by }) => {
         const address = person.email?.trim();
         const own = `${person.name} ${address}`.toLowerCase();
-        return (
-          address &&
+        return address &&
           person.active !== false &&
           person.status !== "inactive" &&
-          !taken.includes(address) &&
-          words.every((word) => own.includes(word))
-        );
+          !has.has(address.toLowerCase()) &&
+          (by === text || words.every((word) => own.includes(word)))
+          ? [person]
+          : [];
       })
     : [];
-  const open = listing && rows.length > 0;
+  const failed = words.length ? found.error : undefined;
+  const open = listing && (rows.length > 0 || failed != null);
   const add = (typed: string) => {
     const addresses = typed
       .split(/[,;\n]/)
@@ -727,10 +740,12 @@ function AddAddress({
         showTrigger={false}
         aria-label={`Add to ${label}`}
         autoComplete="off"
+        autoCapitalize="none"
         inputMode="email"
         className="h-7 w-32 rounded-item"
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
+          // Safari ends a composition with an Enter it no longer calls composing (229).
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter" && !(open && highlighted.current)) {
             event.preventDefault();
             event.preventBaseUIHandler();
@@ -750,23 +765,31 @@ function AddAddress({
           event.preventDefault();
           add(`${text}${pasted}`);
         }}
-        onBlur={() => {
+        onBlur={(event) => {
+          // The window went, not the reader.
+          if (document.activeElement === event.currentTarget) return;
           add(text);
           onClose(false);
         }}
       />
       <ComboboxContent
         className="w-72 max-w-(--available-width)"
+        error={failed}
+        onRetry={found.reload}
         // Focus stays in the field while a row is pressed.
         onMouseDown={(event) => event.preventDefault()}
       >
         <ComboboxList>
           {(person: PeoplePickerOption) => (
-            <ComboboxItem key={person.id} value={person}>
+            <ComboboxItem
+              key={person.id}
+              value={person}
+              disabled={!!person.disabledReason}
+            >
               <PersonOption
                 avatar={<PersonAvatar person={person} aria-hidden />}
                 name={person.name}
-                email={person.email}
+                email={person.disabledReason ?? person.email}
               />
             </ComboboxItem>
           )}
@@ -809,9 +832,9 @@ function AddressChips({
     toPlus.current = false;
     plus.current.focus();
   });
-  const problem = onValueChange
-    ? value.map(validEmail).find((one) => one != null)
-    : null;
+  const unfit = (address: string) =>
+    onValueChange !== undefined && !EMAIL.test(address);
+  const problem = value.filter(unfit).map(problemOf).join(" ");
   const remove = (index: number) => {
     toPlus.current = !adding;
     announce(`Removed ${value[index]}`);
@@ -822,7 +845,7 @@ function AddressChips({
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         {value.map((address, index) => {
           const name = names?.[address];
-          const wrong = onValueChange && validEmail(address) != null;
+          const wrong = unfit(address);
           return (
             <Chip
               key={`${address}-${index}`}
@@ -841,6 +864,9 @@ function AddressChips({
                 )}
               >
                 {address}
+                {wrong ? (
+                  <span className="sr-only">, not an email address</span>
+                ) : null}
               </span>
             </Chip>
           );
@@ -851,11 +877,20 @@ function AddressChips({
             people={people}
             taken={value}
             onAdd={(addresses) => {
-              const added = [...new Set(addresses)].filter(
-                (one) => !value.includes(one),
+              const has = new Set(value.map((one) => one.toLowerCase()));
+              const added = addresses.filter((one) => {
+                const known = has.has(one.toLowerCase());
+                has.add(one.toLowerCase());
+                return !known;
+              });
+              if (!added.length)
+                return announce(`${addresses.join(", ")} is already there`);
+              announce(
+                [
+                  `Added ${added.join(", ")}.`,
+                  ...added.filter(unfit).map(problemOf),
+                ].join(" "),
               );
-              if (!added.length) return;
-              announce(`Added ${added.join(", ")}`);
               onValueChange([...value, ...added]);
             }}
             onRemoveLast={() => {
@@ -1094,12 +1129,13 @@ function SettledLink({ link }: { link: DraftLink | null | undefined }) {
 /**
  * A draft from an agent: an email, several emails in one card, a Slack message or a calendar
  * invitation, under a title that names the act and over the answers in the open — the yes
- * and the no. A press on a field or on the words edits it where it stands. Or a
+ * and the no. One email's title is its subject, who it goes to are chips, and its last row is More
+ * (`menuItems`, Copy and the no), Save as draft (`onSaveDraft`) and Send. A press on a field or on the words edits it where it stands. Or a
  * text, WhatsApp or Teams message (`kind "message"`) shown as a bubble with its character count,
  * Edit and Open in the person's own app. Gaps are `Placeholder`s anchored in the text
  * (`placeholders`); Send waits while one is empty, and "Fill it" opens the first (`onFill`,
  * `renderPick`). While it sends, Send becomes the bolt and the block is `aria-busy`; then it folds
- * into the server's line with a link at its end. A failure while editing stands in red over
+ * into the server's line with a link at its end; a sent email stays, with both at its foot. A failure while editing stands in red over
  * the buttons, with Copy beside Try again for one email or message;
  * one that may have gone keeps its line and adds a neutral Alert. Offline the buttons are off with
  * "Needs a connection". A reader who can't change it (`editable={false}`, or `read-only`) sees the
@@ -1304,7 +1340,12 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
 
   const copyOf = (text: string) =>
     markdownAsShown(
-      bakePlaceholders(text, "body", placeholders ?? []),
+      // A gap still empty is copied as what it asks for.
+      bakePlaceholders(text, "body", placeholders ?? []).replace(
+        new RegExp(ANCHOR, "g"),
+        (_, gap: string) =>
+          `[${placeholders?.find((p) => p.id === gap)?.label ?? "…"}]`,
+      ),
       resolver,
     ).trim();
   const act = actOf(props);
@@ -1314,7 +1355,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   // emails, or every email is left out.
   const wrong = (field: DraftFieldId, addresses: readonly string[]) =>
     mayEditField(field) &&
-    addresses.some((one) => !ANCHOR.test(one) && validEmail(one) != null);
+    addresses.some((one) => !ANCHOR.test(one) && !EMAIL.test(one));
   const held =
     left.length > 0 ||
     (props.kind === "email"
@@ -2133,11 +2174,13 @@ function AnchoredWords({
     onOpen();
     if (refocus && host)
       requestAnimationFrame(() =>
-        host
-          .querySelector<HTMLElement>(
+        // A row of chips by its plus, not by the first one's ✕.
+        (
+          host.querySelector<HTMLElement>('[data-action="add-address"]') ??
+          host.querySelector<HTMLElement>(
             'input, textarea, button, [contenteditable="true"], [tabindex="0"]',
           )
-          ?.focus(),
+        )?.focus(),
       );
   };
   return (
@@ -2296,7 +2339,6 @@ function PlainField({
   mayEdit,
   placeholder,
   strong = false,
-  focus = false,
 }: {
   label: string;
   value: string;
@@ -2304,7 +2346,6 @@ function PlainField({
   mayEdit: boolean;
   placeholder: string;
   strong?: boolean;
-  focus?: boolean;
 }) {
   const weight = strong ? "font-medium" : undefined;
   if (!mayEdit)
@@ -2319,7 +2360,6 @@ function PlainField({
       submitOnEnter
       rows={1}
       aria-label={label}
-      autoFocus={focus}
       placeholder={placeholder}
       value={value}
       // One line, whatever is pasted: a subject is a mail header.
@@ -2526,27 +2566,26 @@ function EmailFields({
     const list = value[field];
     const may = mayEditField(field);
     const end = host === field ? addCopies : null;
+    // The same `Field` in both, so the focus the words had can go to what takes their place.
     if (list.some((address) => ANCHOR.test(address)))
       return (
-        <>
-          <Field label={label}>
-            <AnchoredWords
-              refocus
-              text={list.join(", ")}
-              field={field}
-              label={label}
-              shared={shared}
-              onOpen={() =>
-                set({
-                  [field]: list.map((address) =>
-                    bakePlaceholders(address, field, shared.placeholders),
-                  ),
-                })
-              }
-            />
-          </Field>
-          {end ? <Field label="">{end}</Field> : null}
-        </>
+        <Field label={label}>
+          <AnchoredWords
+            refocus
+            text={list.join(", ")}
+            field={field}
+            label={label}
+            shared={shared}
+            onOpen={() =>
+              set({
+                [field]: list.map((address) =>
+                  bakePlaceholders(address, field, shared.placeholders),
+                ),
+              })
+            }
+          />
+          {end ? <div className="pt-1.5">{end}</div> : null}
+        </Field>
       );
     if (field === "to" ? !toShows : !shows(field)) return null;
     return (
@@ -2632,7 +2671,11 @@ function EmailFields({
       {settled ? (
         <Words>
           <Fade on={clip}>
-            <ReadWords text={shared.shown(value.body)} />
+            <ReadWords
+              text={shared.shown(
+                bakePlaceholders(value.body, "body", shared.placeholders),
+              )}
+            />
           </Fade>
         </Words>
       ) : (

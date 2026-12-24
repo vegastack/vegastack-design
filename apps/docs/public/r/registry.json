@@ -331,7 +331,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.196.0",
-        "integrity": "sha256-huc50j3s4auJqWgbHSbRaorO9luMvo01l97+Uc/U9sY="
+        "integrity": "sha256-MlgGjKfMGTsu9uuLxm62Rf8hmVsrwfb3jos2VtmmP4o="
       }
     },
     {
@@ -3114,7 +3114,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown as text — on the server, in route handlers, emails or client code.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.0",
-        "integrity": "sha256-1JfSQqEMjjCsTshncUcFxJThaBpw/JghkExxty8GqBI="
+        "integrity": "sha256-qG2HvynRuCEVTqE+rCMYezVaVFMj6ewZAUDsvTpJdPc="
       }
     },
     {
@@ -22073,7 +22073,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
         "version": "0.198.2",
-        "integrity": "sha256-UwRCwKe5pEL+N42XTsgQ+yJx6WUXbzw6Lb5LvWatwjE="
+        "integrity": "sha256-hCd1VHzBzFShBiL8Gnl96Zrh88V9wREQwLSvQxgKv+Q="
       }
     },
     {
@@ -22303,7 +22303,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.196.0",
-        "integrity": "sha256-+kdTqqFSFlnkrfM9r5QBXLQN9r9sc3JQEm2EXaQGIks="
+        "integrity": "sha256-2EFatVjB3bFUityEC/vPHgiZ73COGsmai92Q09p09Ds="
       }
     },
     {
@@ -22336,7 +22336,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.196.0",
-        "integrity": "sha256-ZbBsuYFRkgNYWIa6P6roBiDA44HpY57ME1swbI2xH1E="
+        "integrity": "sha256-lywUpwBYivlY/DF0k1jtA5PT/8NqwhNepru8wdMC44A="
       }
     },
     {
@@ -22409,7 +22409,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.196.0",
-        "integrity": "sha256-htRw30kCtxQGfwhHw4lb/UPcBZtIVC+B6GrePD3CUJI="
+        "integrity": "sha256-xl1VaJibJC6VLgKAky7Zj/aGKBuK1Q+LCcHSvuBvPkc="
       }
     },
     {
@@ -22613,7 +22613,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.196.0",
-        "integrity": "sha256-pRocyW4hSU6tZ9BWjejgWXmcKpdr4lYEH+Hmr4FjaXQ="
+        "integrity": "sha256-lIiajoFIUFAF+7M1nf/swc5nJfs0rrG14SlNH/zXKTE="
       }
     },
     {
@@ -22806,7 +22806,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-irCbc7drgWdMSsuOTttBGPkLy6Ko+q2liyaezV5xjuo="
+        "integrity": "sha256-fLU+0a3ndLtLDbJigvvDBy27DzZcUDlHb0S8T2ydJiE="
       }
     },
     {
@@ -22947,7 +22947,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.198.2",
-        "integrity": "sha256-EOA2pcwpxgUIoENnscdFt2WQ/y5N5C3UgLzxgp0QTPM="
+        "integrity": "sha256-yTMgmxy++hWXF4uwmL/AQ2JTICyOLMwsrOICwE6iy2w="
       }
     },
     {
@@ -22982,7 +22982,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.196.0",
-        "integrity": "sha256-Q/DYvExnGSb8ubZxuV0gQmBBTvBHETlysnw9hR8ScMw="
+        "integrity": "sha256-ElEEOze6Ahs69+Y/l/wtpFoGDro04R4NaQRzRGDG5OU="
       }
     },
     {
@@ -23233,7 +23233,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.196.0",
-        "integrity": "sha256-yldZzodU5s311S4GnYwD8TZ0NMz5cSuWPoYV9fEtb8c="
+        "integrity": "sha256-scrQ1eZPxeAmYeJzfLWTg1YCgTY/qAmcrYg42W52uJ4="
       }
     },
     {
@@ -26970,7 +26970,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.196.0",
-        "integrity": "sha256-/91vu21Q1SAjfh79ucAM1/1X9PNk2gzaP5v5CLT09A0="
+        "integrity": "sha256-cU+gQsmbvww54bfV1fCZgN8lqbhvrQanoGthC33QPC4="
       }
     },
     {

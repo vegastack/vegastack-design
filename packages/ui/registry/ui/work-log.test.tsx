@@ -115,7 +115,7 @@ test("the live line's bolt is 14px in its button, whatever the button does to ic
   expect([bolt.width, bolt.height]).toEqual(["14px", "14px"]);
 });
 
-test("a finished step shows a check; the live one keeps its icon, and only the live line has the bolt", async () => {
+test("a finished step shows a check, and the live one the bolt, as the live line does", async () => {
   const screen = await render(
     <WorkLog
       parts={[step("a", "output-available"), step("b", "input-available")]}
@@ -128,12 +128,39 @@ test("a finished step shows a check; the live one keeps its icon, and only the l
       `[data-slot="step-row"][data-status="${status}"]`,
     )!;
   const marks = (from: Element) =>
-    [...from.querySelectorAll('[data-slot="status-glyph"]')].map((mark) =>
-      mark.getAttribute("data-state"),
+    [...from.querySelectorAll('[data-slot="status-glyph"]')].map(
+      (mark) =>
+        mark.getAttribute("data-state") ?? mark.getAttribute("data-status"),
     );
   expect(marks(row("done"))).toEqual(["done"]);
-  expect(marks(row("working"))).toEqual([]);
+  expect(marks(row("working"))).toEqual(["working"]);
   expect(marks(screen.container).filter((mark) => mark !== "done")).toEqual([
     "working",
+    "working",
   ]);
+});
+
+test("the bolt is only for work under way: a step waiting for approval has the ring, one left behind stands still", async () => {
+  const marks = (root: Element) =>
+    [...root.querySelectorAll('[data-slot="status-glyph"]')].map(
+      (mark) =>
+        mark.getAttribute("data-state") ?? mark.getAttribute("data-status"),
+    );
+  const asking = await render(
+    <WorkLog
+      parts={[step("a", "output-available"), step("b", "approval-requested")]}
+      live
+      open
+    />,
+  );
+  expect(marks(asking.container)).toEqual(["needs", "done", "needs"]);
+  await asking.unmount();
+  const stopped = await render(
+    <WorkLog
+      parts={[step("a", "output-available"), step("b", "input-available")]}
+      live={false}
+      open
+    />,
+  );
+  expect(marks(stopped.container)).toEqual(["done"]);
 });

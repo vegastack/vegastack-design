@@ -1,6 +1,6 @@
 ---
 title: Status Glyph
-description: "One glyph per state in agent UI: a check for done in the primary ink, then not started, running, skipped, failed and needs you. Never green, never a fill."
+description: "One glyph per state in agent UI: one filled check for done, then not started, running, skipped, failed and needs you."
 audience: public
 registry: status-glyph
 status: stable
@@ -23,11 +23,12 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
 </p>;
 ```
 
-Agent UI speaks one quiet status language (COL-25). Every check — done, selected, approved,
-allowed, remembered, uploaded — is `primary`, never green (near-black in light, near-white in dark). Not started, skipped and failed are
+Agent UI speaks one quiet status language (COL-25). Done is one drawing everywhere: a
+filled disc with the check cut out of it, muted in a finished step (`status="done"`) and green beside a name
+(`state="done"`). Any other check (selected, allowed, remembered, uploaded) is `text-check`, never green. Not started, skipped and failed are
 muted, and failed always comes with words that say why. Needs you is a ✋ in the body ink: the
 person's turn, not an error, so never ⚠ or amber (COL-25, amended 2026-12-15).
-Nothing here is ever a coloured fill. For a record's workflow status use
+For a record's workflow status use
 [`StatusIcon`](/docs/components/workflow-icon); inside a
 button, where the bolt takes the words' size, use [`TextSpinner`](/docs/components/text-spinner).
 
@@ -42,7 +43,7 @@ button, where the bolt takes the words' size, use [`TextSpinner`](/docs/componen
 
 `state` draws a row's state at its leading edge (slop 11), or after a name: the dotted bolt in the text's
 colour while an agent is `working` (it fills) or `thinking` (it fades: before the first step, summing up a long
-chat, reconnecting), lucide's loader while anything else is `loading`, an amber ring with a dot when it needs you, a bulb when suggested, a green check when done,
+chat, reconnecting), lucide's loader while anything else is `loading`, an amber ring with a dot when it needs you, a bulb when suggested, a green disc with its check cut out when done,
 a dashed ring when queued, a red disc with a white "!" when it didn't finish, the unread dot (`unread`: blue in the default accent, the accent otherwise) when unread. `size` takes
 any px (14 in a meta line, 16–18 in a row). Without `state`, `status` draws the older chat-step set.
 
@@ -83,6 +84,6 @@ page, a file, a save, an import, a person's own press is the loader ([`Spinner`]
 ## Do / Don't
 
 <DoDont
-  do="Draw every check with StatusGlyph so it is primary everywhere."
-  dont="Colour a check green, or put a state on a red, amber or green fill."
+  do="Draw every done check with StatusGlyph: green beside a name, muted in a finished step."
+  dont="Draw a second done check, colour any other check green, or put a state on a red, amber or green surface."
 />
