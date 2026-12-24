@@ -934,6 +934,11 @@ test("phone drawer: opens at its first detent, drags up to the next, and down pa
   )!;
   // It opens at the first detent: not expanded.
   await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(false);
+  // Its first frames sit near the top, before it has measured itself: a drag from there is too
+  // short to reach the next detent. Wait until it rests at the first one.
+  await expect
+    .poll(() => header.getBoundingClientRect().top)
+    .toBeGreaterThan(window.innerHeight * 0.3);
 
   await dragTo(header, 2);
   await expect.poll(() => detents.at(-1)).toBe(1);
