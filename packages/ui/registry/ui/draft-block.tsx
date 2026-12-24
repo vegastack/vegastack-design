@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.196.0 sha256-AI1/DGlzaUfpUp5z/F82IaoJG5MukBLClQIcydk1j5M=
+// @vegastack draft-block@0.196.0 sha256-dk1Nbuk0B7NfM1f4DwaPRODloB4hji3Ji+4udMqX8E0=
 
 "use client";
 
@@ -929,7 +929,8 @@ function SettledLink({ link }: { link: DraftLink | null | undefined }) {
  * Edit and Open in the person's own app. Gaps are `Placeholder`s anchored in the text
  * (`placeholders`); Send waits while one is empty, and "Fill it" opens the first (`onFill`,
  * `renderPick`). While it sends, Send becomes the bolt and the block is `aria-busy`; then it folds
- * into the server's line with a link at its end. A failure while editing stands under the title;
+ * into the server's line with a link at its end. A failure while editing stands in red over
+ * the buttons, with Copy beside Try again for one email or message;
  * one that may have gone keeps its line and adds a neutral Alert. Offline the buttons are off with
  * "Needs a connection". A reader who can't change it (`editable={false}`, or `read-only`) sees the
  * fields as text; the host may open only some fields (`editableFields`) and offer only some actions

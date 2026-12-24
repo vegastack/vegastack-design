@@ -746,38 +746,58 @@ test("the main button is last, on a draft it sends and on one it opens elsewhere
   expect(order(text.container)).toEqual(["copy", "edit", "open"]);
 });
 
-test("an email that did not go says so over its buttons, and offers Copy, then Try again", async () => {
-  const write = vi
-    .spyOn(navigator.clipboard, "writeText")
-    .mockResolvedValue(undefined);
-  onTestFinished(() => write.mockRestore());
-  const onSend = vi.fn();
-  const screen = await render(
-    <DraftBlock
-      kind="slack"
-      value={{ to: "sales", text: "The order is ready." }}
-      onChange={noop}
-      error="It didn't go out, so nothing was sent."
-      onSend={onSend}
-      onDiscard={noop}
-    />,
-  );
-  const alert = screen.getByRole("alert").element();
-  const buttons = [
-    ...screen.container.querySelectorAll<HTMLElement>("[data-action]"),
-  ];
-  expect(buttons.map((b) => b.getAttribute("data-action"))).toEqual([
-    "copy",
-    "send",
-  ]);
-  const body = screen.container.querySelector(
-    '[data-slot="draft-block-body"]',
-  )!;
-  const after = Node.DOCUMENT_POSITION_FOLLOWING;
-  expect(body.compareDocumentPosition(alert) & after).toBeTruthy();
-  expect(alert.compareDocumentPosition(buttons[0]!) & after).toBeTruthy();
-  await userEvent.click(buttons[0]!);
-  expect(write).toHaveBeenCalledWith("The order is ready.");
-  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(onSend).toHaveBeenCalledTimes(1);
-});
+test.each([
+  {
+    kind: "slack" as const,
+    value: { to: "sales", text: "The order is ready." },
+  },
+  {
+    kind: "email" as const,
+    value: {
+      to: ["priya@marriott.example"],
+      cc: [],
+      bcc: [],
+      from: "mk@vegastack.example",
+      subject: "Order",
+      body: "The order is ready.",
+    },
+  },
+])(
+  "$kind that did not go says so over its buttons, and offers Copy, then Try again",
+  async (draft) => {
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue(undefined);
+    onTestFinished(() => write.mockRestore());
+    const onSend = vi.fn();
+    const screen = await render(
+      <DraftBlock
+        {...draft}
+        onChange={noop}
+        error="It didn't go out, so nothing was sent."
+        onSend={onSend}
+        onDiscard={noop}
+      />,
+    );
+    const alert = screen.getByRole("alert").element();
+    const buttons = [
+      ...screen.container.querySelectorAll<HTMLElement>(
+        '[data-slot="draft-block-actions"] [data-action]',
+      ),
+    ];
+    expect(buttons.map((b) => b.getAttribute("data-action"))).toEqual([
+      "copy",
+      "send",
+    ]);
+    const body = screen.container.querySelector(
+      '[data-slot="draft-block-body"]',
+    )!;
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(body.compareDocumentPosition(alert) & after).toBeTruthy();
+    expect(alert.compareDocumentPosition(buttons[0]!) & after).toBeTruthy();
+    await userEvent.click(buttons[0]!);
+    expect(write).toHaveBeenCalledWith("The order is ready.");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onSend).toHaveBeenCalledTimes(1);
+  },
+);

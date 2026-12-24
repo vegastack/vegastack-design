@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.196.0 sha256-PGDnn23B0Ecdhvy2RIgsA0d7faMfjp88/OO/u5awP2o=
+// @vegastack run-timeline@0.196.0 sha256-jZ6zWKLzfucqVGtVz8CSRpRZqt+FWSUUn/qEG+E30Gw=
 
 "use client";
 
@@ -189,11 +189,15 @@ function fold(
 }
 
 /** True when any step, nested ones included, is in `status`. */
-function some(steps: RunTimelineStep[], status: RunStepStatus): boolean {
+function some(
+  steps: RunTimelineStep[],
+  status: RunStepStatus,
+  kinds?: readonly RunStepKind[],
+): boolean {
   return steps.some(
     (step) =>
-      step.status === status ||
-      (step.children ? some(step.children, status) : false),
+      (step.status === status && (!kinds || kinds.includes(step.kind))) ||
+      (step.children ? some(step.children, status, kinds) : false),
   );
 }
 
@@ -520,9 +524,16 @@ export function RunTimeline({
           className="flex min-h-7 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
           {running || waiting ? (
-            // R15: the run's state is `AgentActivity`'s bolt, with its word.
+            // R15: the run's state is `AgentActivity`'s, with its word: the bolt only while it
+            // works, a still mark while it waits on a person or a time.
             <AgentActivity
-              state={running ? "working" : "thinking"}
+              state={
+                running
+                  ? "working"
+                  : some(steps, "waiting", ["ask", "approval"])
+                    ? "needs-you"
+                    : "queued"
+              }
               label={running ? "Working" : "Waiting"}
             />
           ) : null}

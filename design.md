@@ -3672,8 +3672,8 @@ title that names the act, edited where it stands; Send is the approval, beside a
 host offers one and Don't send; who may edit is the host's `editable`, never the block's. A message
 the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
 its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
-line with a trailing link (MOT-21); a send that failed says why under the title
-and offers Try again; one that may have gone keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
+line with a trailing link (MOT-21); a send that failed says why in red over
+its buttons and offers Copy beside Try again; one that may have gone keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an

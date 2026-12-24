@@ -1,4 +1,4 @@
-// @vegastack request-card@0.196.0 sha256-MPv3Vg/o+3gzANWBDM4baBfp7wyHJtHSzxGM9ARc3rk=
+// @vegastack request-card@0.196.0 sha256-mhd+BGyoPT2lhITMc6yzHYFtwgr8bhM0FlYT7D3J40U=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppLink } from "@/components/ui/link-provider";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * RequestCard — something only a person decides, asked by an agent in a thread or a task. The title
@@ -238,10 +239,17 @@ function RequestCard({
             {result === "running" ? (
               <span
                 data-slot="request-card-result"
-                className="animate-pulse text-muted-foreground"
+                className="text-muted-foreground"
               >
                 {" "}
-                · Working
+                ·{" "}
+                <StatusGlyph
+                  state="working"
+                  size={14}
+                  label={null}
+                  className="me-1 inline-block align-[-2px]"
+                />
+                Working
               </span>
             ) : result === "failed" ? (
               <span

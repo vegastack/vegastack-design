@@ -17888,7 +17888,7 @@
       ],
       "meta": {
         "whenToUse": "Tool invocations in an agent/chat transcript (searched, executed, created).",
-        "whenNotToUse": "Status badges (Badge) or long-running task rows (Marker + Spinner).",
+        "whenNotToUse": "Status badges (Badge) or long-running task rows (Marker + StatusGlyph).",
         "version": "0.196.0"
       },
       "registryDependencies": ["@vegastack/badge"]
@@ -18192,7 +18192,7 @@
       "name": "agent-activity",
       "type": "registry:ui",
       "title": "Agent Activity",
-      "description": "What an agent is doing, said one way everywhere (R15): one dotted bolt while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the loader beside it.",
+      "description": "What an agent is doing, said one way everywhere (R15): one dotted bolt while it thinks or works, with the real step, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a small mark, an inline line, or the agent's face, plain with the bolt beside it.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.50.0",
@@ -18784,6 +18784,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
+        "@vegastack/status-glyph",
         "@vegastack/use-announcer"
       ],
       "files": [

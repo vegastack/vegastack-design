@@ -52,7 +52,7 @@
 - `thread-row`: Each row of a thread list, the agent's Threads tab and the Automations filter. Not for: A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).
 - `thread-skeleton`: Loading a chat thread; returning a scrolled-up reader to the latest message. Not for: Page-level loading (Spinner).
 - `thread-task-list`: The data-tasklist part of an agent turn. Not for: A to-do list a person edits (Checkbox lists, Tasks).
-- `tool-call-chip`: Tool invocations in an agent/chat transcript (searched, executed, created). Not for: Status badges (Badge) or long-running task rows (Marker + Spinner).
+- `tool-call-chip`: Tool invocations in an agent/chat transcript (searched, executed, created). Not for: Status badges (Badge) or long-running task rows (Marker + StatusGlyph).
 - `typing-placeholder`: A start page's prompt (Home's Ask, Search, New task) showing the person's own example asks: ComposerInput and InputGroupInput take it as typePlaceholder={{ examples }}. Not for: A thread's reply box, or any field whose placeholder says what to type (a plain placeholder).
 - `work-chip`: Live or partly failed background work, Subagents running, or a count that opens a panel. Not for: Settled work (a muted line), a person's own things such as a Doc or a PR (a resource pill), or a filter or tag (Chip).
 - `work-log`: The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row. Not for: Answers (MarkdownView) or cards a person acts on (ChatCard).

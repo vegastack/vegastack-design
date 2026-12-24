@@ -1,4 +1,4 @@
-// @vegastack work-log@0.196.0 sha256-ErgJG4rEyDiOWB0GsNwG4FwTy3F4snJOHDMACeC50E0=
+// @vegastack work-log@0.196.0 sha256-y3HNJpXE4umUT49STfRx34zycUi6BAT0ZI90pJJ7BHc=
 
 "use client";
 
@@ -928,6 +928,11 @@ export interface WorkLogProps {
   live?: boolean;
   /** The turn waits on the person (an amber ring). @default a step asks for approval */
   waiting?: boolean;
+  /**
+   * The live line's bolt fades instead of filling: it thinks before its first step, sums up or
+   * reconnects. @default no step and no `children` yet
+   */
+  thinking?: boolean;
   /** The header's live words, when the server says them (`data-status`). @default the live step's words */
   label?: React.ReactNode;
   /** The settled header, the server's past-tense summary: "Read 2 records, updated 1 quote". @default "N steps" */
@@ -971,6 +976,7 @@ function WorkLog({
   parts,
   live: liveProp,
   waiting: waitingProp,
+  thinking: thinkingProp,
   label,
   summary,
   startedAt,
@@ -994,6 +1000,7 @@ function WorkLog({
   );
   const live = liveProp ?? steps.some((s) => s.status === "working");
   const waiting = live && (waitingProp ?? asking);
+  const thinking = thinkingProp ?? (steps.length === 0 && !children);
   const current = [...derived]
     .reverse()
     .find((d) => d.step.status === "working");
@@ -1060,7 +1067,7 @@ function WorkLog({
             <WaitingRing />
           ) : (
             <StatusGlyph
-              state={steps.length || children ? "working" : "thinking"}
+              state={thinking ? "thinking" : "working"}
               size={14}
               label={null}
             />

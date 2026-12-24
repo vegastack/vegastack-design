@@ -48,7 +48,11 @@ test("holding your own message opens its menu at the bubble, their right edges i
   touch(bubble, "pointerdown");
   await vi.waitFor(() => expect(heldMenu()).not.toBeNull());
   touch(bubble, "pointerup");
-  (bubble as HTMLElement).click();
+  // The mouse press a touch screen sends after the finger lifts isn't a press outside.
+  await wait(50);
+  bubble.dispatchEvent(
+    new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
+  );
   await wait(400);
   const menu = heldMenu()!;
   expect(
@@ -61,6 +65,32 @@ test("holding your own message opens its menu at the bubble, their right edges i
   expect(at.top).toBeGreaterThanOrEqual(from.bottom);
   await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
   expect(onEdit).toHaveBeenCalledTimes(1);
+});
+
+test("a menu its host takes away doesn't come back open by itself", async () => {
+  const answer = (offered: boolean) => (
+    <div style={{ width: 360, padding: "0 16px" }}>
+      <MessageHold text="Done." actions={offered ? {} : undefined}>
+        <p>Done.</p>
+      </MessageHold>
+    </div>
+  );
+  const screen = await render(answer(true));
+  const words = () =>
+    screen.container.querySelector('[data-slot="message-hold"]')!;
+  touch(words(), "pointerdown", 20, 5);
+  await vi.waitFor(() => expect(heldMenu()).not.toBeNull());
+  await screen.rerender(answer(false));
+  await vi.waitFor(() => expect(heldMenu()).toBeNull());
+  await screen.rerender(answer(true));
+  await wait(200);
+  expect(heldMenu()).toBeNull();
+  // Taken away while the finger rests: nothing opens later either.
+  touch(words(), "pointerdown", 20, 5);
+  await screen.rerender(answer(false));
+  await screen.rerender(answer(true));
+  await wait(600);
+  expect(heldMenu()).toBeNull();
 });
 
 test("holding an answer opens Copy, Quote and Try again at its left edge; a link in it keeps its own hold", async () => {

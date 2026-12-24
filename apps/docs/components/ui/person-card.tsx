@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.198.2 sha256-c5W36WdUxaAyLsm+LFhwkCf7mJmowkjVjjXud2tJc3s=
+// @vegastack person-hover-card@0.198.2 sha256-7eM3ymP+MGPM4w8Vk2VQG2/oeiSAjA6OoOykVAHCu04=
 
 "use client";
 
@@ -352,7 +352,12 @@ export function AgentCard({
           <span className="text-sm font-medium wrap-anywhere text-foreground">
             {agent.name}
           </span>
-          {busy ? <StatusGlyph state="working" size={14} /> : null}
+          {busy ? (
+            <StatusGlyph
+              state={faceState === "thinking" ? "thinking" : "working"}
+              size={14}
+            />
+          ) : null}
           {removed ? (
             <Badge
               variant="outline"

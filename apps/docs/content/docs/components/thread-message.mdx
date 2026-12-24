@@ -126,7 +126,7 @@ By touch, a finger held on a message for 450ms opens a [`DropdownMenu`](/docs/co
 or above it when there is no room under it. Give a person's own message `hold` (Edit, Copy and Try again, their
 right edges in line), and wrap an answer's words in `MessageHold` (Copy, Quote and Try again, on the left). Only
 the actions you pass are offered, and `time` stands at the foot. A mouse has the message's row instead, and a
-link or button inside a message keeps its own hold. Offer Try again on your own message only when its answer
+link, a button or a field inside a message keeps its own hold, and a message of files alone has none. Offer Try again on your own message only when its answer
 failed or never came.
 
 <ComponentPreview
@@ -178,7 +178,8 @@ failed or never came.
 ## Accessibility
 
 - Edit, Copy, React, Quote, Try again and Remove quote are named buttons, in the tab order while hidden.
-- The held menu adds nothing a screen reader or a keyboard lacks: the same actions are in the row.
+- A mouse, a keyboard and a screen reader have the row, not the held menu: what you pass to `hold`, put in the row
+  too (`onEdit`, and Try again on your own message through `actions`).
 - A day divider is a `separator` named by its day.
 - Jump to latest is named "Jump to latest, 3 new" while messages wait below.
 

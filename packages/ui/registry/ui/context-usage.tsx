@@ -1,4 +1,4 @@
-// @vegastack context-usage@0.198.2 sha256-WYFhETMZ8d9E0ZUI721KaO0Ix+CjppqlgYxtZiEoFps=
+// @vegastack context-usage@0.198.2 sha256-lT4MbTYg1uUjdUvq8GqrbS6A+jeP8hPcDcTLark2g4Y=
 
 "use client";
 
@@ -373,7 +373,7 @@ export function ContextUsage({
           className="self-end"
         >
           {/* The bolt is the one moving thing (no icon spinner). */}
-          {busy ? <TextSpinner label="" /> : null}
+          {busy ? <TextSpinner variant="waiting" label="" /> : null}
           {busy
             ? (labels?.summarizing ?? "Starting")
             : (labels?.summarize ?? "Continue in a new thread")}

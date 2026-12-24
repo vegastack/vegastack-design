@@ -1,4 +1,4 @@
-// @vegastack thread-task-list@0.196.0 sha256-Bdzv0BPs7oVG/BYK/rrJDT2M8bRUJYxG7dV6bRM0EH0=
+// @vegastack thread-task-list@0.196.0 sha256-gw6doFbFIJUwwIRswGnEqsEdXwTjDBF6mMykwtqQMwA=
 
 "use client";
 
@@ -108,6 +108,16 @@ const LABEL: Record<TaskListItemState, string> = {
   skipped: "Skipped",
   failed: "Didn't finish",
 };
+
+/** A task's glyph: the agent's bolt on the one it is at, a still mark on the others. */
+const TaskGlyph = ({ status }: { status: TaskListItemState }) => (
+  <StatusGlyph
+    {...(status === "in_progress"
+      ? { state: "working" }
+      : { status: GLYPH[status] })}
+    label={LABEL[status]}
+  />
+);
 
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
@@ -389,7 +399,7 @@ function TaskRow({
       className="flex min-w-0 flex-col"
     >
       <div className="flex min-h-7 min-w-0 items-center gap-2 text-sm">
-        <StatusGlyph status={GLYPH[item.status]} label={LABEL[item.status]} />
+        <TaskGlyph status={item.status} />
         <span
           className={cn(
             "min-w-0 truncate",
@@ -438,10 +448,7 @@ function TaskRow({
               data-status={member.status}
               className="flex min-h-7 min-w-0 items-center gap-2 text-sm"
             >
-              <StatusGlyph
-                status={GLYPH[member.status]}
-                label={LABEL[member.status]}
-              />
+              <TaskGlyph status={member.status} />
               <span className="min-w-0 truncate text-muted-foreground">
                 {member.text}
               </span>

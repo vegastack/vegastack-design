@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.196.0 sha256-b30QHQNT3OEqHoS79tTtAkrY568i8LR/K2yQSAz5ZQM=
+// @vegastack thread-message@0.196.0 sha256-hHoNO86ZPNsn5Tt1QHXc0/D/FVPjgRvIc8lBKCJQ8+o=
 
 "use client";
 
@@ -236,8 +236,13 @@ function FilePile({
 
 /** How long a finger rests on a message before its menu opens. */
 const HOLD_MS = 450;
+/** How long after the finger lifts a press still counts as its own. */
+const LIFTED_MS = 500;
 /** How far it may drift meanwhile and still be a hold, not a scroll. */
 const HOLD_SLOP = 10;
+/** What a finger does something else with, inside a message. */
+const HOLDS_ITS_OWN =
+  "a, button, input, textarea, label, summary, video, [role=button], [contenteditable]:not([contenteditable=false])";
 /** The room the menu wants under a message, or over it. */
 const HOLD_ROOM = 260;
 
@@ -272,17 +277,30 @@ function useMessageHold({
   const [at, setAt] = React.useState<number | null>(null);
   const timer = React.useRef<number | undefined>(undefined);
   const from = React.useRef({ x: 0, y: 0 });
-  // The finger that opened it is still down: lifting it isn't a press outside the menu.
+  // The finger that opened it is still down, or just up: a touch screen then sends the mouse press
+  // it stands for, which isn't a press outside the menu.
   const held = React.useRef(false);
+  const lifted = React.useRef<number | undefined>(undefined);
   const stop = () => window.clearTimeout(timer.current);
-  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Its host may take the menu away under the finger: it doesn't come back open by itself.
+  const offered = actions !== undefined;
+  React.useEffect(() => {
+    if (!offered) return;
+    return () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(lifted.current);
+      held.current = false;
+      setOpen(false);
+    };
+  }, [offered]);
   if (!actions)
     return { handlers: undefined, className: undefined, menu: null };
   const { onEdit, onQuote, onRetry, time } = actions;
   const copy = markdownAsShown(text, resolver);
   const release = () => {
     stop();
-    window.setTimeout(() => (held.current = false), 0);
+    window.clearTimeout(lifted.current);
+    lifted.current = window.setTimeout(() => (held.current = false), LIFTED_MS);
   };
   const handlers = {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
@@ -294,7 +312,7 @@ function useMessageHold({
         event.pointerType !== "touch" ||
         !event.isPrimary ||
         !message.contains(target) ||
-        target.closest("a, button, input, textarea, [role=button]")
+        target.closest(HOLDS_ITS_OWN)
       )
         return;
       const y = event.clientY;
@@ -304,6 +322,7 @@ function useMessageHold({
         const fits =
           window.innerHeight - box.bottom >= HOLD_ROOM || box.top >= HOLD_ROOM;
         setAt(fits ? null : y - box.top);
+        window.clearTimeout(lifted.current);
         held.current = true;
         setOpen(true);
       }, HOLD_MS);
@@ -327,8 +346,9 @@ function useMessageHold({
   const menu = (
     <DropdownMenu
       open={open}
-      onOpenChange={(next) => {
-        if (next || !held.current) setOpen(next);
+      onOpenChange={(next, { reason }) => {
+        if (!next && held.current && reason === "outside-press") return;
+        setOpen(next);
       }}
     >
       {/* Only where the menu stands: the message is held, never this pressed. */}
@@ -336,6 +356,7 @@ function useMessageHold({
         nativeButton={false}
         tabIndex={-1}
         aria-hidden="true"
+        data-slot="message-hold-anchor"
         render={<span />}
         className="pointer-events-none absolute inset-0"
         style={at == null ? undefined : { top: at, bottom: "auto", height: 0 }}
@@ -344,6 +365,8 @@ function useMessageHold({
         align={align}
         sideOffset={6}
         aria-label="Message actions"
+        // Its trigger has no words to name it by.
+        aria-labelledby={undefined}
         data-slot="message-hold-menu"
         // Edit takes the focus to its field; the message itself never had it.
         finalFocus={false}
@@ -358,7 +381,7 @@ function useMessageHold({
         {copy.trim() ? (
           <DropdownMenuItem
             onClick={() =>
-              void navigator.clipboard.writeText(copy).catch(() => undefined)
+              void navigator.clipboard?.writeText(copy).catch(() => undefined)
             }
           >
             <Copy aria-hidden="true" />
@@ -392,9 +415,12 @@ function useMessageHold({
   );
   return {
     handlers,
-    // A hold is the menu's, not a text selection's.
-    className:
-      "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]",
+    // A hold is the menu's, not a text selection's; a link keeps its own. Under the open menu
+    // nothing is pressed: the tap that closes it can't open a link.
+    className: cn(
+      "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none] pointer-coarse:[&_a]:[-webkit-touch-callout:default]",
+      open && "pointer-events-none",
+    ),
     menu,
   };
 }
@@ -403,8 +429,8 @@ function useMessageHold({
 export interface MessageHoldProps extends React.ComponentPropsWithRef<"div"> {
   /** The answer's words as Markdown: what Copy takes. */
   text: string;
-  /** What else its menu offers. */
-  actions: MessageHoldActions;
+  /** What else its menu offers; `undefined`: it opens none, such as while the answer streams. */
+  actions: MessageHoldActions | undefined;
 }
 
 /**

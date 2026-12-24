@@ -5,7 +5,7 @@ import { Database, ListFilter, Zap } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/tool-call-chip` (dogfoods the registry) → auto-scanned.
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 export function toolCallChip(): ReactNode {
   // Agent-transcript chips: action label (ink) + result meta (muted).
@@ -18,7 +18,7 @@ export function toolCallChip(): ReactNode {
         <Database aria-hidden />
       </ToolCallChip>
       <ToolCallChip label="Running workflow…">
-        <Spinner aria-hidden role={undefined} aria-label={undefined} />
+        <StatusGlyph state="working" size={14} label={null} />
       </ToolCallChip>
       {/* Interactive: render as a button to expand the call's detail. */}
       <ToolCallChip

@@ -89,10 +89,16 @@ test("WorkLog: a failed step says why under it; Try again only when the host off
 test("a live turn says Thinking once a thought arrives, Starting before", async () => {
   const screen = await render(<WorkLog live parts={[]} />);
   await expect.element(screen.getByText("Starting").first()).toBeVisible();
+  const bolt = () =>
+    slot(screen.container, "status-glyph")!.getAttribute("data-state");
+  expect(bolt()).toBe("thinking");
   await screen.rerender(
     <WorkLog live parts={[{ type: "reasoning", text: "19% is under." }]} />,
   );
   await expect.element(screen.getByText("Thinking").first()).toBeVisible();
+  // Work its host knows of, such as helpers it draws itself.
+  await screen.rerender(<WorkLog live thinking={false} parts={[]} />);
+  expect(bolt()).toBe("working");
 });
 
 test("the live line's bolt is 14px in its button, whatever the button does to icons", async () => {

@@ -1,4 +1,4 @@
-// @vegastack helpers@0.196.0 sha256-KRGxxV1pvYgzo+E6LtkQedzGFhypf0RcwDkfbSzYgxA=
+// @vegastack helpers@0.196.0 sha256-+kdTqqFSFlnkrfM9r5QBXLQN9r9sc3JQEm2EXaQGIks=
 
 "use client";
 
@@ -300,7 +300,7 @@ export interface BackgroundWorkProps {
 }
 
 /**
- * Background work in Claude Code's two weights: live or partly failed, a bordered chip ("◐ 4
+ * Background work in Claude Code's two weights: live or partly failed, a bordered chip (the bolt, "4
  * helpers · 3 done, 1 running ›"); settled, a muted sentence ("Finished 2 background commands, 1
  * failed ›"). Both open the details.
  *

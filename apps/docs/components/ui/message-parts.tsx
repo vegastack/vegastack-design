@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.196.0 sha256-nUoC9RQSytgs4I2YR5pTbXd7oZvb6fPlI4wsKtTb/ys=
+// @vegastack message-parts@0.196.0 sha256-yldZzodU5s311S4GnYwD8TZ0NMz5cSuWPoYV9fEtb8c=
 
 "use client";
 
@@ -1977,15 +1977,16 @@ const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
 /**
- * The live line's words: the server's status, else the running step, else "Thinking" — and
- * whether any of that is work yet (`started`), which picks the bolt's Strike over its Pulse. A
- * status is work only in its `working` phase (or with no phase); thinking, stopping and
- * reconnecting wait.
+ * The live line's words: the server's status, else the running step, else "Thinking"; whether any
+ * of that is work yet (`started`); and whether its bolt fades (`waits`): it thinks before its first
+ * step, stops or reconnects. A status is work only in its `working` phase (or with no phase).
  */
 function liveLineOf(parts: readonly ChatPart[]): {
   words: string;
   started: boolean;
+  waits: boolean;
 } {
+  const worked = parts.some(isToolPart);
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i]!;
     if (part.type === "data-status") {
@@ -1995,6 +1996,10 @@ function liveLineOf(parts: readonly ChatPart[]): {
         return {
           words: status.words,
           started: (status.phase ?? "working") === "working",
+          waits:
+            status.phase === "thinking"
+              ? !worked
+              : (status.phase ?? "working") !== "working",
         };
     }
   }
@@ -2008,16 +2013,18 @@ function liveLineOf(parts: readonly ChatPart[]): {
       return {
         words: `Waiting for ${plural(waitedOn, "helper")}`,
         started: true,
+        waits: false,
       };
     const words = wordsOf(part);
-    if (words.doing) return { words: words.doing, started: true };
+    if (words.doing) return { words: words.doing, started: true, waits: false };
     if (words.verb || words.subject)
       return {
         words: [words.verb, words.subject].filter(Boolean).join(" "),
         started: true,
+        waits: false,
       };
   }
-  return { words: "Thinking", started: false };
+  return { words: "Thinking", started: false, waits: !worked };
 }
 
 /** How long the model must have been thinking again before the live line comes back. */
@@ -2039,8 +2046,8 @@ function useHeldFor(on: boolean, ms: number): boolean {
 
 /**
  * One agent turn from its AI SDK parts: the task list, one live line (or its settled sentence) over
- * the work log, its helpers, the answer (never folded), files and the app's cards. At most
- * one bolt, whatever the parts.
+ * the work log, its helpers, the answer (never folded), files and the app's cards. The
+ * live line has the turn's bolt; a running helper has its own.
  *
  * @example
  * <MessageParts message={message} detail={detail} live={running}
@@ -2220,6 +2227,7 @@ function MessageParts({
           parts={logParts}
           live={showLive}
           waiting={showLive && turn.waitingOn === "person" ? true : undefined}
+          thinking={liveLine.waits}
           label={liveLine.started || thinkingAgain ? liveLine.words : undefined}
           summary={summary}
           startedAt={Number.isFinite(startedAt) ? startedAt : undefined}

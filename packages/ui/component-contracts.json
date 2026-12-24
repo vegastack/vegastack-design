@@ -13444,7 +13444,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/status-glyph"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

@@ -18,7 +18,7 @@ preview: textSpinner
 ```tsx
 import { TextSpinner } from "@/components/ui/text-spinner";
 
-<p className="flex items-center gap-2 text-sm text-muted-foreground">
+<p className="flex items-center gap-2 text-sm">
   <TextSpinner label="" /> Searching the web · 12s
 </p>;
 ```
@@ -28,8 +28,9 @@ square, so it scales with the text beside it and the words and the timer never m
 `motion-strike` and `motion-pulse` utilities), so it renders on the server and never re-renders.
 
 **The bolt means an agent or AI is at work. The loader means something loads or saves.** Before drawing
-either, ask what is being waited for: a reply, a step, a summary, an agent's email on its way is the bolt; a
-page, a file, a save, an import, a person's own press is the loader ([`Spinner`](/docs/components/spinner), or
+either, ask what is being waited for: a reply, a step, a summary, an agent's
+email on its way (Send on its draft) is the bolt; a
+page, a file, a save, an import, a press that saves is the loader ([`Spinner`](/docs/components/spinner), or
 `StatusGlyph state="loading"` in a row).
 
 In a row, a header or a list, reach for [`StatusGlyph`](/docs/components/status-glyph) with
@@ -46,7 +47,7 @@ In a row, a header or a list, reach for [`StatusGlyph`](/docs/components/status-
 ### Variants
 
 `working` is Strike: the bolt fills top to bottom, holds and clears, 80ms a frame. It is real
-work: the live line while a step runs, Send while a message to an agent goes. `waiting` is Pulse: the whole bolt
+work: the live line while a step runs, Send while a message to an agent, or an agent's email, goes. `waiting` is Pulse: the whole bolt
 fades through six slower frames (300ms each). It comes before the first step and while the turn is
 paused or the connection comes back: "Thinking", "Reconnecting", a composer notice.
 

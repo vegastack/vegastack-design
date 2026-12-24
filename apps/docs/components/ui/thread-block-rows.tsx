@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.196.0 sha256-OehvaGRqc3IDGvM5TZRkxuHAlz6O6/SAUZTW+PgVets=
+// @vegastack thread-block@0.196.0 sha256-htRw30kCtxQGfwhHw4lb/UPcBZtIVC+B6GrePD3CUJI=
 
 "use client";
 
@@ -609,7 +609,12 @@ function ThreadMark({
   const glyph = variant === "glyph" ? GLYPH_STATE[kind] : undefined;
   let mark: React.ReactNode;
   if (glyph) {
-    mark = <StatusGlyph state={glyph} label={null} />;
+    mark = (
+      <StatusGlyph
+        state={kind === "working" && state.thinking ? "thinking" : glyph}
+        label={null}
+      />
+    );
   } else if (kind === "suggested") {
     mark = <StatusGlyph state="suggested" label={null} />;
   } else if ((kind === "working" || kind === "waiting-on") && agent) {
@@ -1247,6 +1252,14 @@ function ThreadLine({
         <div className="flex min-h-5 min-w-0 items-start gap-2 max-sm:flex-col max-sm:gap-0.5">
           <span className="flex min-w-0 flex-1 items-baseline gap-1 max-sm:w-full">
             {titleNode}
+            {kind === "working" && agent ? (
+              <StatusGlyph
+                state={state.thinking ? "thinking" : "working"}
+                size={14}
+                label={null}
+                className="self-center"
+              />
+            ) : null}
             {agentLabel ? (
               // At phone width the name leads the meta line under the title instead.
               <span className="shrink-0 text-xs text-muted-foreground max-sm:hidden">
