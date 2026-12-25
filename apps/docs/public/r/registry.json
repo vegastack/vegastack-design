@@ -19780,7 +19780,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.203.0",
-        "integrity": "sha256-6k/ApGvFn99LU2Dnw98wyoXYhNoHITsqwKhl6hLBTmk="
+        "integrity": "sha256-zD/RwTyYdajwi4y3mgLG29dptGTTYNnJdiVLNDqgZHU="
       }
     },
     {

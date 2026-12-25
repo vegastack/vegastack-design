@@ -1,6 +1,6 @@
 ---
 title: Media Group
-description: A step's pictures and videos laid out by count — one whole, two to four as a grid, five or more as a carousel — opening one viewer.
+description: A step's pictures and videos laid out by count — one alone, two to four in rows, five or more as a carousel — each whole at its own shape, opening one viewer.
 audience: public
 registry: media-group
 status: stable
@@ -25,10 +25,9 @@ import { MediaGroup } from "@/components/ui/media-group";
 ```
 
 The pictures an agent made in one step show together, laid out by how many there are (chat
-artifacts A4): one shows whole at its own shape (pass `width` and `height` so its box keeps that
-shape before it loads; 4:3 when they're unknown), two side by side, three in a row, four as a 2 ×
-2 grid, and five or more as a carousel with
-a counter. Each tile opens the [`FileViewer`](/docs/components/file-viewer) at itself. Inside an
+artifacts A4): one alone, two or three in a row, four as two rows, and five or more as a carousel
+with a counter. Every picture shows whole at its own shape: pass `width` and `height`, and its box
+has that shape before it loads. Without them it is fitted inside a neutral box, never cut. Each tile opens the [`FileViewer`](/docs/components/file-viewer) at itself. Inside an
 [`AttachmentPreview`](/docs/components/attachment) the viewer is that scope's one viewer, paging
 through the group with the chat's file cards and players; with no scope around it the group pages
 through its own tiles. Items are `FileViewerItem`s, so a tile hands the viewer the same file it
@@ -84,19 +83,30 @@ wears the block corner with a hairline drawn inside the picture, never a frame a
   file="components/preview/media-group.tsx"
 />
 
-### Two to four: a grid
+### Two to four: rows
 
-Two or four tiles sit two to a row; three sit in one row of three. Tiles sit 6px apart.
+Two or four tiles sit two to a row; three sit in one row of three. A row has one height, and each
+tile is as wide as its picture's shape needs. When a banner leaves its neighbour less than 96px of
+height, it takes a row of its own. Tiles sit 6px apart.
 
 <ComponentPreview
   name="mediaGroupGrid"
   file="components/preview/media-group.tsx"
 />
 
+#### Different shapes
+
+A banner, a square and a tall picture together: none is cut.
+
+<ComponentPreview
+  name="mediaGroupShapes"
+  file="components/preview/media-group.tsx"
+/>
+
 ### Five or more: a carousel
 
-One row that snaps tile by tile, three to a view on a wide container and most of one on a phone,
-so the next picture peeks in. The counter reads "1 / 7". The arrows show on hover or focus, never
+One row that snaps tile by tile, every picture up to 208px high and as wide as its shape needs, but
+never the whole width, so the next one peeks in. The counter reads "1 / 7". The arrows show on hover or focus, never
 on a touch screen, where the row swipes; <kbd>←</kbd> and <kbd>→</kbd> move it. It never moves on
 its own.
 
