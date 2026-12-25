@@ -1,5 +1,17 @@
 # @vegastack/ui
 
+## 0.205.7
+
+### Patch Changes
+
+- [#1307](https://github.com/vegastack/vegastack-design/pull/1307) [`27f7886`](https://github.com/vegastack/vegastack-design/commit/27f7886f534f0505f532afc3f150a00faecfbcee) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - Agent parts say one word for each thing: **Failed** (was "Didn't finish"; in a `TaskList` a person stopped, **Stopped**), **Helper** (was "Subagent"), **Can edit** (was "Maintainers") and "in this chat" on `PlanCard`. A host that reads or tests the old default words changes them with this version.
+  - The words skill's glossary says the same: chat and thread, Failed, Don't allow, helpers, Teammates.
+
+- Updated dependencies [[`27f7886`](https://github.com/vegastack/vegastack-design/commit/27f7886f534f0505f532afc3f150a00faecfbcee)]:
+  - @vegastack/design@0.55.7
+
 ## 0.205.6
 
 ### Patch Changes

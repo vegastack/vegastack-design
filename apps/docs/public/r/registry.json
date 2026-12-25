@@ -19114,8 +19114,8 @@
       "meta": {
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (PeoplePicker), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
-        "version": "0.205.0",
-        "integrity": "sha256-xhb0sAfCHfBui80la3zeLuKQld3mChCTHmFsJun0oNg="
+        "version": "0.205.7",
+        "integrity": "sha256-gFTGJWHLaAAzeHp1POdr0VZezX5amAVQ3V9ruiHmYzA="
       }
     },
     {
@@ -19501,8 +19501,8 @@
       "meta": {
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
-        "version": "0.205.0",
-        "integrity": "sha256-BAIgh2uYqtmrI91BnctTPbmx5brtudfHDwqontW5X3U="
+        "version": "0.205.7",
+        "integrity": "sha256-uNMs+BpVOGuDCKneqk5j11apEMPZhyHXU3O0DZudNso="
       }
     },
     {
@@ -21805,8 +21805,8 @@
       "meta": {
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
-        "version": "0.205.0",
-        "integrity": "sha256-rr+PY4PYKsd0QD62P5LKpIXClSlCgRMrjjcVaCIcKck="
+        "version": "0.205.7",
+        "integrity": "sha256-ksOOMl17Q3EhDQLmF6XR1ABIUpcG37GRniFYfi/tlek="
       }
     },
     {
@@ -22033,8 +22033,8 @@
       "meta": {
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (WorkflowIcon).",
-        "version": "0.205.0",
-        "integrity": "sha256-tZZKRc0p73QP1PjTQLev2kSRPXJFutpUfeMhBxFV/zM="
+        "version": "0.205.7",
+        "integrity": "sha256-Eq/EC1htsxYqCuW2JXu74S3XI3iUuDk20X5HNseV2Ww="
       }
     },
     {
@@ -22090,8 +22090,8 @@
       "meta": {
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (WorkflowIcon), or a pass/fail result outside agent UI (Badge).",
-        "version": "0.205.0",
-        "integrity": "sha256-EDEEa3B4nGaNCPftDkeHW0EYuGLIZtw18oXTQ2wrW1g="
+        "version": "0.205.7",
+        "integrity": "sha256-dfQ9GyZJ5hOuW1WyE+0iKb6TG1IekZTNYFk5rT5s1Fk="
       }
     },
     {
@@ -22285,8 +22285,8 @@
       "meta": {
         "whenToUse": "The data-tasklist part of an agent turn.",
         "whenNotToUse": "A to-do list a person edits (Checkbox lists, Tasks).",
-        "version": "0.205.0",
-        "integrity": "sha256-SBRDjya9CejPUSaXSC/5dOXiAjQ4Aj/OUfrwYdp4Dm4="
+        "version": "0.205.7",
+        "integrity": "sha256-PLuU5tuMlUdo+W/EZJATe6LdeV//xRHB2/i+khuEqNw="
       }
     },
     {
@@ -22320,8 +22320,8 @@
       "meta": {
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
-        "version": "0.205.0",
-        "integrity": "sha256-eGm+uFX9zOO5x/NYDBO5Dfa4DJ05uFf7OnGp/QtY07U="
+        "version": "0.205.7",
+        "integrity": "sha256-DOb4T9ewKVt8rbalwsQZe1OWiAaXBiBn5u770lznUns="
       }
     },
     {
@@ -22353,8 +22353,8 @@
       "meta": {
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.205.0",
-        "integrity": "sha256-Ocm/ResouVWHxJ92kaRm35ekTFKuCkEYBqzVsMoTDos="
+        "version": "0.205.7",
+        "integrity": "sha256-6JesEFjX2yggIqSJ/nP14yXkJx1suanabTUo8gQYUog="
       }
     },
     {
@@ -22383,8 +22383,8 @@
       "meta": {
         "whenToUse": "Live or partly failed background work, Helpers running, or a count that opens a panel.",
         "whenNotToUse": "Settled work (a muted line), a person's own things such as a Doc or a PR (a resource pill), or a filter or tag (Chip).",
-        "version": "0.205.0",
-        "integrity": "sha256-+BrK/9e9ji5WT6q8lTG1ORDsJjDUdc6kEnQEnZzMzSo="
+        "version": "0.205.7",
+        "integrity": "sha256-xiTNT1Sq5OMbSs7Ihts6FlyfGlmKBQnBX/OoUvPdH+I="
       }
     },
     {
@@ -22426,8 +22426,8 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ThreadBlockRow); a fold of work (ThreadBlockGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.205.0",
-        "integrity": "sha256-v9l8Uhos45h7ywC8FzBcdtBlbpJb+qtSohrQzuWyxgc="
+        "version": "0.205.7",
+        "integrity": "sha256-ROJ5BSbqaE6sg8DHAr4Iq3ms2eLl+Of5oVfFjnDb+qs="
       }
     },
     {
@@ -22964,8 +22964,8 @@
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer; mode=\"thread\" for a plan inside an agent's turn",
         "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
-        "version": "0.205.0",
-        "integrity": "sha256-0BVOD+FI4P9DKGZm4w5HCdfE+EhcJHHUrIVrpwKZbhw="
+        "version": "0.205.7",
+        "integrity": "sha256-DANzI6N5NnyEwR3cNRix448XWxm4kRazwM4JUBeQ67Y="
       }
     },
     {
@@ -22999,8 +22999,8 @@
       "meta": {
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
-        "version": "0.205.0",
-        "integrity": "sha256-5DYmfPbp+3zC8MSHfLZu3v/8BhreAjqOs+JdBhe/UJg="
+        "version": "0.205.7",
+        "integrity": "sha256-MlPGahMjSGa2S2d9ta0Pns/tteRd6ACZ/6TnyUzWp04="
       }
     },
     {
@@ -23033,8 +23033,8 @@
       "meta": {
         "whenToUse": "Show what an agent run used: the chip under an answer, the panel in a run drawer, the table of model calls for maintainers and admins.",
         "whenNotToUse": "Workspace-wide spend over time (a chart) or a single context gauge in the composer (ContextRing).",
-        "version": "0.205.0",
-        "integrity": "sha256-iEaRP1r5dxC9jYAWlmR/2rSD5Fcvy77WMzF6BWy//aY="
+        "version": "0.205.7",
+        "integrity": "sha256-7Ks4SQjc2rJXZy0pQJV6DlF0iDqdEy9lgxfCQh4x0HM="
       }
     },
     {
@@ -23255,8 +23255,8 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.205.0",
-        "integrity": "sha256-RvanPCv69WeU+pgS/vjHkL1t2ffaZwYzUkN1yKjpJLs="
+        "version": "0.205.7",
+        "integrity": "sha256-JL1myWnIS8OpjkOQCdZPYKxSFlwqS+9cUnWUlCL8uzI="
       }
     },
     {
