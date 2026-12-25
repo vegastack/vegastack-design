@@ -3138,7 +3138,7 @@
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
         "version": "0.198.0",
-        "integrity": "sha256-cTRWbV4t/f1WbxIAe0DmthtSYqeGwbyqUjHcqy/qRyQ="
+        "integrity": "sha256-HE/zAmUBxlmQVt0NGa6odUmIhD1bHxfNmE/y39pcfk4="
       }
     },
     {
@@ -19113,7 +19113,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (PeoplePicker), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.203.0",
-        "integrity": "sha256-KcQ5gCAu0HiNwonu9KkB9L0H43cNbWVwH+nJWWzhV9c="
+        "integrity": "sha256-u+bnHGQPc0fp6eDj6cqOSeXuld0ZEoLvVLRqnUolAJg="
       }
     },
     {
@@ -21731,7 +21731,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.203.0",
-        "integrity": "sha256-6HqC5UeOCa+UeymMceCWRa0xOWYse+yajkGubb5esNw="
+        "integrity": "sha256-bqkYMel1f+U/qpfZVYEfpZLZb1wxEdPUkwbDGlSPb5Q="
       }
     },
     {
