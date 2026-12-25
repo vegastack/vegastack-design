@@ -1581,6 +1581,12 @@ for (const size of ["default", "sm"] as const)
     await vi.waitFor(() =>
       expect(getComputedStyle(slot("composer-parts")).paddingTop).toBe("0px"),
     );
+    // The words glide to their open place: where they come to stand counts.
+    await Promise.all(
+      slot("composer-input")
+        .getAnimations()
+        .map((glide) => glide.finished),
+    );
     expect(line().start).toBeCloseTo(resting.start, 0);
   });
 
