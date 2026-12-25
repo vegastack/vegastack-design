@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.205.0 sha256-lAI4CgsM5nLFeNVrSP8VO3HX3CMg6wNa+adTbG64h/U=
+// @vegastack add-filter-menu@0.205.1 sha256-HjHcoDHKPMNZfNSkxRaI3YCYxwbYzeIC4axjNBEOYQk=
 
 "use client";
 

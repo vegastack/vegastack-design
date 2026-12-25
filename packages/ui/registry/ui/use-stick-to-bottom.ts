@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.201.0 sha256-vfk7ybTjz2b7TPKBeCcVqtO89ZuA1EYjGCpsPzsyOME=
+// @vegastack use-stick-to-bottom@0.205.1 sha256-zfmFj4ySs90xXwlQ9zMvhlhvE5Q2Ik2zB0NO0dZ1wsA=
 
 "use client";
 

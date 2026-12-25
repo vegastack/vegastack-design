@@ -1,5 +1,18 @@
 # @vegastack/design
 
+## 0.55.1
+
+### Patch Changes
+
+- [#1298](https://github.com/vegastack/vegastack-design/pull/1298) [`43202b8`](https://github.com/vegastack/vegastack-design/commit/43202b88a31001de58df25b2a8fa5555fe68094f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **useStickToBottom, ComposerDock**: a card that asks something stays under the pointer while an answer arrives, so a press on "Allow once" lands. Once the pointer has left the card, the thread goes back to its newest line. `RequestCard`, `ThreadRequestCard` and `QuestionCard` do this by themselves; any other card that asks sets `data-keeps-place`.
+
+- [#1298](https://github.com/vegastack/vegastack-design/pull/1298) [`43202b8`](https://github.com/vegastack/vegastack-design/commit/43202b88a31001de58df25b2a8fa5555fe68094f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **useStickToBottom**: a row that gives way to a taller one, such as a working line to its answer, no longer lets go of the end. The view stays on the newest line.
+  - **ComposerDock**: a composer that gets shorter, as after a send, no longer makes a thread in a panel let go of its end while an answer arrives.
+
 ## 0.55.0
 
 ### Minor Changes
