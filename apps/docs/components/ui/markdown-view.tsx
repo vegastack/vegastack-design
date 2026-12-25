@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.203.0 sha256-/MEq0TwIVqMG3bRS9LoIVhgQnm6jLFYuhIMQXvYl70E=
+// @vegastack markdown-view@0.203.0 sha256-U+CiF7lp+u8cHS5/seP/q++s7RoIwvZCKvV8RhkVh3M=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2920,15 +2920,15 @@ function renderNode(
       ) : (
         <ul key={key}>{children()}</ul>
       );
-    case "ol":
+    case "ol": {
+      const start = Number(attrs.start) || undefined;
+      const last = (start ?? 1) + childElements(node).length - 1;
       return (
-        <ol
-          key={key}
-          start={attrs.start ? Number(attrs.start) || undefined : undefined}
-        >
+        <ol key={key} start={start} data-wide={last > 99 ? "" : undefined}>
           {children()}
         </ol>
       );
+    }
     case "li": {
       if (attrs["data-type"] !== "taskItem")
         return <li key={key}>{children()}</li>;

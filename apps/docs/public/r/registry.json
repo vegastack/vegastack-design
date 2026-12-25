@@ -18088,7 +18088,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.203.0",
-        "integrity": "sha256-/MEq0TwIVqMG3bRS9LoIVhgQnm6jLFYuhIMQXvYl70E="
+        "integrity": "sha256-U+CiF7lp+u8cHS5/seP/q++s7RoIwvZCKvV8RhkVh3M="
       }
     },
     {
@@ -18429,7 +18429,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; upload for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.203.0",
-        "integrity": "sha256-UnbAemPaueWA1nlAwS/l/myHwQqWDRdjRJ9GMfMp1JU="
+        "integrity": "sha256-4E2TYOLt/hVYen25ucuJfrlfN25tQSpcUGWzt+4dIB4="
       }
     },
     {
