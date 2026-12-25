@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.194.0 sha256-CknHuKhJtKvLWpCaP0XEnufFzIiqUzxM4syT0zw9yhg=
+// @vegastack email-kit@0.205.10 sha256-6gIW93h+7BcD4IytlBY2TcJEWkqu2jCQAGrGu+KO7Yk=
 
 import { Section } from "react-email";
 

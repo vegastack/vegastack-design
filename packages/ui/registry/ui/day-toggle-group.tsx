@@ -1,4 +1,4 @@
-// @vegastack day-toggle-group@0.205.0 sha256-fFUxU80KgfCs/7BRZJx2h7FoSTpO5VzYgpci5VGCUxI=
+// @vegastack day-toggle-group@0.205.10 sha256-Lh6B4GiEwVuPiat/+6OQtv0a0CUCxo1ulaYJQ+uwWSI=
 
 "use client";
 

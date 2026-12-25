@@ -1,4 +1,4 @@
-// @vegastack issue-detail-01@0.202.0 sha256-jEOiU0xvrRdiJkkjbHWsxkDEjQ9yJ2tOb5A3me7yCFA=
+// @vegastack issue-detail-01@0.205.10 sha256-RE5gahrzFYxByDcyT8ckEsu/Y1+pGIvLGQePHFkvczE=
 
 import { IssueDetail } from "./components/issue-detail";
 import { ShellPage } from "@/components/ui/shell";

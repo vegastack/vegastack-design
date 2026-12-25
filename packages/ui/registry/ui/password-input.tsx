@@ -1,4 +1,4 @@
-// @vegastack password-input@0.205.0 sha256-232DOHtfAlW1BY5oOuTvHeHValXURyGnfX6WHGzOWxg=
+// @vegastack password-input@0.205.10 sha256-dUtBgtJ7+ShI08Be/mLr5G9SxTyoO7sCQF1sI5OsCu0=
 
 "use client";
 

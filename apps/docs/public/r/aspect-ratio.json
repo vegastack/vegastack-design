@@ -5,13 +5,13 @@
   "description": "Constrains its children to a given width-to-height ratio.",
   "dependencies": [
     "@vegastack/design@^0.55.0",
-    "@vegastack/design-tokens@^0.53.0"
+    "@vegastack/design-tokens@^0.55.10"
   ],
   "registryDependencies": [],
   "files": [
     {
       "path": "packages/ui/registry/ui/aspect-ratio.tsx",
-      "content": "// @vegastack aspect-ratio@0.205.0 sha256-TlSSFEYB6UUdzm38MV3p6OtLMJu2L/52SXo9hiBqXw8=\n\nimport { cn } from \"@vegastack/design\";\n\nfunction AspectRatio({\n  ratio,\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & { ratio: number }) {\n  return (\n    <div\n      data-slot=\"aspect-ratio\"\n      style={\n        {\n          \"--ratio\": ratio,\n        } as React.CSSProperties\n      }\n      className={cn(\"relative aspect-(--ratio)\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { AspectRatio };\n",
+      "content": "// @vegastack aspect-ratio@0.205.10 sha256-ejYJVkAqEzIwZlIwpRueU/ndxwygGAYP+AsJlu4qiIE=\n\nimport { cn } from \"@vegastack/design\";\n\nfunction AspectRatio({\n  ratio,\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & { ratio: number }) {\n  return (\n    <div\n      data-slot=\"aspect-ratio\"\n      style={\n        {\n          \"--ratio\": ratio,\n        } as React.CSSProperties\n      }\n      className={cn(\"relative aspect-(--ratio)\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { AspectRatio };\n",
       "type": "registry:ui",
       "target": "@ui/aspect-ratio.tsx"
     }
@@ -19,8 +19,8 @@
   "meta": {
     "whenToUse": "Reserve a fixed ratio for media — a video embed, a cover image, a map tile — so the layout does not shift as it loads.",
     "whenNotToUse": "Content whose height must follow its text; use ordinary flow instead.",
-    "version": "0.205.0",
-    "integrity": "sha256-TlSSFEYB6UUdzm38MV3p6OtLMJu2L/52SXo9hiBqXw8="
+    "version": "0.205.10",
+    "integrity": "sha256-ejYJVkAqEzIwZlIwpRueU/ndxwygGAYP+AsJlu4qiIE="
   },
   "categories": [
     "layout"
