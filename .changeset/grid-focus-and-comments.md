@@ -10,3 +10,6 @@
 - **TextEdit**: `pulseAnnotation` scrolls to the commented words, not to the middle of a long block; undoing a deletion brings the comment's highlight back at once.
 - **FieldCellEditor**: with people already in the cell, an empty search says "No one else found".
 - **TextEdit**: in a shared document a click on a page, task or other record chip opens it, as ⌘-click does in a new tab; a message or an unsaved note still needs ⌘-click.
+- **Calendar**: a redraw around an open calendar no longer rebuilds it, which threw the focus out of the day.
+- **DataGrid**: a column with a `headerMenu` can be dragged: its menu opens on release, no longer on press.
+- **Peek**, **PeekResizeHandle**: a double-click on the edge goes back to the default width (`defaultWidth`), as on the shell's column.

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-b+h62UX8dO3QI8A6BIn9T/DXvBgMOiNx1Du+uGDRVE0=
+// @vegastack text-edit@0.203.0 sha256-GhCntyeisXdEzbFJiR9Ut9vL3XwTa5G3O2DkdnuOM8Q=
 
 "use client";
 
@@ -2987,6 +2987,14 @@ function resolveAnchorY(
   return placed === undefined ? resolveInDoc(state.doc, anchor) : placed;
 }
 
+/** Whether `tr` is an undo or redo of a single writer's history (its key is numbered per copy). */
+function fromHistory(tr: Transaction, state: EditorState) {
+  return state.plugins.some((plugin) => {
+    const { key } = plugin as unknown as { key: string };
+    return key.startsWith("history$") && tr.getMeta(key) !== undefined;
+  });
+}
+
 /** Whether `tr` put text into `range` (a range in its new document). */
 function insertedIn(tr: Transaction, range: { from: number; to: number }) {
   const { maps } = tr.mapping;
@@ -3088,7 +3096,7 @@ function annotationsExtension(runtime: {
                 const remote = isChangeOrigin(tr);
                 // A single writer's undo or redo can bring deleted words back. (A shared document's
                 // ranges are read from their Yjs positions, which follow the restored text.)
-                const undone = tr.getMeta("history$") !== undefined;
+                const undone = fromHistory(tr, newState);
                 lost = new Map();
                 for (const [id, range] of previous.ranges) {
                   const refs = y.get(id);
@@ -5718,7 +5726,8 @@ function BookmarkView({
           tr.setSelection(TextSelection.create(tr.doc, below + 1)),
         );
       }
-      editor.commands.focus();
+      // At once: the editor's own command waits a frame, and letters typed in it would be lost.
+      editor.view.focus();
     };
     return (
       <NodeViewWrapper

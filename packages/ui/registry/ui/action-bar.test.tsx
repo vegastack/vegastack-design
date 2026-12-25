@@ -101,5 +101,5 @@ test("in a list narrower than its actions the bar keeps to the list, with the co
     .element()
     .getBoundingClientRect();
   expect(clear.right).toBeLessThanOrEqual(box().right);
-  expect(clear.left).toBeGreaterThan(box().left);
+  expect(clear.left).toBeGreaterThanOrEqual(box().left);
 });

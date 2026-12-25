@@ -9329,15 +9329,6 @@
       },
       "previewModule": "calendar",
       "dataAttributes": {
-        "Calendar": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["calendar"]
-            }
-          ],
-          "cssVariables": []
-        },
         "CalendarDayButton": {
           "attributes": [
             {

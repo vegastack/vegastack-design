@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.203.0 sha256-hPFKct52IjasFd7vEfWTkPhoyo5z6J2/9SUY6gsALGE=
+// @vegastack data-grid@0.203.0 sha256-WNpdLAs7hlrRe8rUM0VBXnpU1cJ3ok6fGPnmDmTm6FM=
 
 "use client";
 
@@ -2271,7 +2271,12 @@ function GridHeadCellImpl<T>({
         open={menuOpen}
         onOpenChange={(open) => actions.setMenuOpen(key, open)}
       >
-        <DropdownMenuTrigger render={menuButton} />
+        <DropdownMenuTrigger
+          render={menuButton}
+          // On release, not on press: a press that moves drags the column.
+          onMouseDown={(event) => event.preventBaseUIHandler()}
+          onClick={() => actions.setMenuOpen(key, true)}
+        />
         <DropdownMenuContent align={align === "end" ? "end" : "start"}>
           {column.headerMenu}
         </DropdownMenuContent>
