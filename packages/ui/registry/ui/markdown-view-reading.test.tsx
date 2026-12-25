@@ -58,3 +58,21 @@ test("a group keeps unresolved markers as text, and actionable sources keep a pi
   await both.getByRole("button", { name: "Clip 2" }).click();
   expect(selected).toEqual([2]);
 });
+
+test("a record's long name in a cell wraps whole, and its table stays in the answer's column", async () => {
+  const name =
+    "Navigation, a very long favourite name written to check ".repeat(3);
+  const screen = await render(
+    <div style={{ width: 340 }}>
+      <MarkdownView typeScale="reading">
+        {`| Time | What to do |\n| --- | --- |\n| 3:15 PM | [@${name}](mention://task/t1): check it |`}
+      </MarkdownView>
+    </div>,
+  );
+  const box = screen.container.querySelector<HTMLElement>(
+    '[data-slot="markdown-table"]',
+  )!;
+  const chip = box.querySelector('[data-slot="inline-chip"]')!;
+  expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth);
+});
