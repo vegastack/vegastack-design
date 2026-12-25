@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.203.0 sha256-WEZaLX+OhzSXvbeAiPQYnyoVzxrqSVGnceUXiE65lrA=
+// @vegastack field-cell@0.203.0 sha256-sjy37s3yga48svwDad4girL2wrVccvh/BtPQ7lbhQ2I=
 
 "use client";
 
@@ -2458,43 +2458,53 @@ function CellTextBox({
 /** A `cell` number editor: the number as typed, no grouping and no steppers. */
 function CellNumberInput({
   value,
+  number,
   invalid,
   onChange,
   ...a11y
 }: {
   value: string;
+  /** `value` as read: `null` for nothing, `undefined` when it isn't one clear number. */
+  number: number | null | undefined;
   invalid: boolean;
   onChange: (next: string) => void;
   "aria-label": string;
 }) {
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => caretToEnd(field.current), []);
-  const mark = decimalMark();
+  // Red once a save was refused, not halfway through "1,25,000".
+  const [refused, setRefused] = React.useState(false);
   return (
     <Input
       {...a11y}
       ref={field}
       inputMode="decimal"
       autoComplete="off"
-      aria-invalid={invalid || undefined}
+      aria-invalid={(invalid && refused) || undefined}
       value={value}
       // Where the figure stands at rest: a grid lines numbers up at the end.
       className="h-8 w-full px-2.5 text-end tabular-nums"
       onChange={(event) => {
-        // Letters aren't typed. All else stays as written: a character taken out would leave
-        // another number, and what is there is read whole when it is saved (`readNumber`).
-        const next = event.target.value;
-        if (!/\p{L}/u.test(next)) onChange(next);
+        // All of it stays as written, letters too: a character taken out would leave another
+        // number ("5L"). What is there is read whole when it is saved (`readNumber`).
+        setRefused(false);
+        onChange(event.target.value);
+      }}
+      onPaste={(event) => {
+        // Several cells of a sheet are not one number.
+        const text = event.clipboardData.getData("text/plain");
+        if (/[\t\r\n]/.test(text.trim())) event.preventDefault();
       }}
       onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === "Tab") setRefused(true);
         // The arrow keys step the value by one, as a number field's always have.
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         event.preventDefault();
         event.stopPropagation();
-        const places = value.split(mark)[1]?.length ?? 0;
-        const next =
-          (readNumber(value) ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
-        onChange(next.toFixed(places).replace(".", mark));
+        if (number === undefined) return;
+        const places = String(number ?? 0).split(".")[1]?.length ?? 0;
+        const next = (number ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
+        onChange(next.toFixed(places).replace(".", decimalMark()));
       }}
     />
   );
@@ -3235,6 +3245,7 @@ function FieldCellEditorBody({
         <CellNumberInput
           aria-label={label}
           value={typeof draft === "string" ? draft : ""}
+          number={typedNumber}
           invalid={!valid}
           onChange={setDraft}
         />

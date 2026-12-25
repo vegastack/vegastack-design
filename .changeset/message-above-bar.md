@@ -3,7 +3,7 @@
 "@vegastack/design": minor
 ---
 
-- **FieldCellEditor**, **EditableCell**: a number typed with grouping commas (`1,25,000`) is saved whole; only its first digits were kept. What was typed stays as typed and is read once, on saving: text that is not one clear number (`99,50` where the mark is a point) is marked invalid, not saved as another amount. `readNumber` and `decimalMark` in `number-format`.
+- **FieldCellEditor**, **EditableCell**: a number typed with grouping commas (`1,25,000`) is saved whole; only its first digits were kept. What was typed stays as typed and is read once, on saving: text that is not one clear number (`99,50` where the mark is a point) is marked invalid, not saved as another amount; letters stay too, so `5L` is refused instead of saved as 5. `EditableCell` reads and opens in the reader's own decimal mark, and several pasted cells are not one number. `readNumber` and `decimalMark` in `number-format`.
 - **Toaster**: a message stands above the bar for selected rows instead of covering its buttons.
 - **Shell**: the column's edge can be seen and dragged over its whole 8px in Chrome, Edge and Firefox; its outer half was clipped away. Safari has no `overflow-clip-margin` yet and keeps the inner half.
 - **SortMenu**: a picked field starts in its natural direction (names A to Z, dates newest first, numbers highest first); the page's `defaultValue` counts first, and `startDirection` sets another.
@@ -15,3 +15,5 @@
 - `ActionBar`: with a `containerRef` the bar is never wider than that list, so beside an open panel its count, actions and × stay in reach; the actions scroll between them.
 - `DataList`: `section.count: null` shows no count, for a list that is still loading.
 - `HomeForYouCount` shows "99+" above 99, as the Inbox tab does.
+- `formatShortAmount`: European numbers in an English product read "₹19,3M", not "19,3 Mio. ₹".
+- `RecordPanelItem`: names start at the same place when the row is a button.

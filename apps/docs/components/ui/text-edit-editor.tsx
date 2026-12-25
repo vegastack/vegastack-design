@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-4Il0Y3/gjy446nl0Ry3IZHQZ3qEubyz3L5HPaLwO6Bg=
+// @vegastack text-edit@0.203.0 sha256-8f3bd6dVFOW4+vANx5Rt6BfAZLdnm3OrQY5AGp+jmTg=
 
 "use client";
 
@@ -111,8 +111,6 @@ import {
   Search,
   WholeWord,
   X,
-  BetweenHorizontalEnd,
-  BetweenHorizontalStart,
   BetweenVerticalEnd,
   BetweenVerticalStart,
   Bold,

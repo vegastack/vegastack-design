@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.203.0",
-        "integrity": "sha256-A3ylZI3CrifH6v1ZXekkPkmlltazckOy1XNKv6AoOm8="
+        "integrity": "sha256-+xrAojMj7ip16WrFOo0svRCsobIxbHa1mVpqFLy1yU4="
       }
     },
     {
@@ -3734,7 +3734,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.183.0",
-        "integrity": "sha256-9/YE7yEPKE9VSYyWa3UVciOq3E8+Wtl5GQk9fNF7xgk="
+        "integrity": "sha256-ZFKKrISwAR/fg2Z6woQfaa0FWiKYtbXwD/M4Rsa29w8="
       }
     },
     {
@@ -4113,7 +4113,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.203.0",
-        "integrity": "sha256-v+FxJy89FSJpvIV5OBgivk5JD38phr8KDE5Q8981WuY="
+        "integrity": "sha256-oCNH2rVSgIynugZ0ZyFb99AjyTjkqadPYBB8hhrck3A="
       }
     },
     {
@@ -4184,7 +4184,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.203.0",
-        "integrity": "sha256-WEZaLX+OhzSXvbeAiPQYnyoVzxrqSVGnceUXiE65lrA="
+        "integrity": "sha256-sjy37s3yga48svwDad4girL2wrVccvh/BtPQ7lbhQ2I="
       }
     },
     {
@@ -21514,7 +21514,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.203.0",
-        "integrity": "sha256-4Il0Y3/gjy446nl0Ry3IZHQZ3qEubyz3L5HPaLwO6Bg="
+        "integrity": "sha256-8f3bd6dVFOW4+vANx5Rt6BfAZLdnm3OrQY5AGp+jmTg="
       }
     },
     {

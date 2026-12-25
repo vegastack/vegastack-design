@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.203.0 sha256-v+FxJy89FSJpvIV5OBgivk5JD38phr8KDE5Q8981WuY=
+// @vegastack editable-cell@0.203.0 sha256-oCNH2rVSgIynugZ0ZyFb99AjyTjkqadPYBB8hhrck3A=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
   toCalendarDay,
   type DateFormat,
 } from "@/lib/date-time";
-import { readNumber } from "@/lib/number-format";
+import { decimalMark, readNumber } from "@/lib/number-format";
 import { useDateFormat } from "@/components/ui/relative-time";
 import type { AutoSaveStatus } from "@/components/ui/auto-save-input";
 import {
@@ -460,16 +460,29 @@ export interface EditableCellProps {
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * A typed number with its grouping (`1,234`, `1 234`) removed; `null` when it is not a number, or
- * can't be read for certain (`1,5`). The draft is the value as stored, so its mark is a point.
+ * A number as typed, in the reader's own marks; `null` when it is not one, or can't be read for
+ * certain (`1,5` where the mark is a point).
  */
 function parseNumber(draft: string): number | null {
-  return readNumber(draft, ".") ?? null;
+  return readNumber(draft) ?? null;
+}
+
+/** The stored value (its mark is a point) as an edit opens on it: the reader's mark, no grouping. */
+function typedNumber(value: string): string {
+  const n = readNumber(value, ".") ?? null;
+  return n === null
+    ? value
+    : n
+        .toLocaleString("en-US", {
+          useGrouping: false,
+          maximumFractionDigits: 20,
+        })
+        .replace(".", decimalMark());
 }
 
 /** `1234.5` → `1,234.5` in the reader's locale; a value that is not a number shows as typed. */
 function formatNumber(value: string): string {
-  const n = parseNumber(value);
+  const n = readNumber(value, ".") ?? null;
   return n === null
     ? value
     : n.toLocaleString(undefined, { maximumFractionDigits: 20 });
@@ -765,6 +778,12 @@ function InlineTextBody({
   const onPaste = (
     event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
+    // Several cells of a sheet are not one number.
+    if (
+      inputMode === "decimal" &&
+      /[\t\r\n]/.test(event.clipboardData.getData("text/plain").trim())
+    )
+      return event.preventDefault();
     if (maxLength === undefined || softMaxLength) return;
     const field = event.currentTarget;
     const kept =
@@ -1337,7 +1356,9 @@ export function EditableCell({
               editor.locale,
               dateFormat,
             )
-          : displayValue;
+          : number
+            ? typedNumber(displayValue)
+            : displayValue;
     const TextLeaf = isCustom ? InlineTextDisplay : InlineTextEditor;
     editorSurface = (
       <TextLeaf

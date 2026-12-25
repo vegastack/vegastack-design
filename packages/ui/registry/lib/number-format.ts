@@ -1,4 +1,4 @@
-// @vegastack number-format@0.183.0 sha256-9/YE7yEPKE9VSYyWa3UVciOq3E8+Wtl5GQk9fNF7xgk=
+// @vegastack number-format@0.183.0 sha256-ZFKKrISwAR/fg2Z6woQfaa0FWiKYtbXwD/M4Rsa29w8=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -78,9 +78,12 @@ export function decimalMark(): string {
   );
 }
 
-/** A whole number, plain or grouped by one separator: in threes, or the Indian way (12,34,567). */
+/**
+ * A whole number, plain or grouped by one separator: in threes, or the Indian way (12,34,567). A
+ * group never starts at 0 ("0,250" is no 250), and a tab or a line break separates cells, not groups.
+ */
 const WHOLE =
-  /^(?:\d*|\d{1,3}(?:([.,'’\s])\d{3})(?:\1\d{3})*|\d{1,2}(?:([.,'’\s])\d{2})(?:\2\d{2})*\2\d{3})$/;
+  /^(?:\d*|[1-9]\d{0,2}(?:([.,'’ \u00a0\u2009\u202f])\d{3})(?:\1\d{3})*|[1-9]\d?(?:([.,'’ \u00a0\u2009\u202f])\d{2})(?:\2\d{2})*\2\d{3})$/;
 
 /**
  * The number a person typed or pasted, in their decimal `mark`: `null` for nothing, `undefined`
@@ -108,11 +111,13 @@ export function readNumber(
   const sign = /^(?:-\s*\p{Sc}?|\p{Sc}?\s*-)/u.exec(typed)?.[0] ?? "";
   typed = typed
     .slice(sign.length)
-    .replace(/^\+?\s*\p{Sc}\s*|\s*\p{Sc}$/gu, "")
+    .replace(sign ? "" : /^\+\s*/, "")
+    .replace(/^\p{Sc}\s*|\s*\p{Sc}$/gu, "")
     .trim();
   let point = mark === "٫" && !typed.includes("٫") ? "." : mark;
   // Where a point only groups, a lone one that groups nothing is the number pad's decimal key.
-  if (point === "," && /^\d*\.(?:\d{0,2}|\d{4,})$/.test(typed)) point = ".";
+  if (point === "," && /^(?:0*\.\d*|\d*\.(?:\d{0,2}|\d{4,}))$/.test(typed))
+    point = ".";
   const parts = typed.split(point);
   const [whole = "", decimals = ""] = parts;
   if (parts.length > 2 || !WHOLE.test(whole) || !/^\d*$/.test(decimals))
@@ -176,13 +181,18 @@ export function formatShortAmount(
   if (!Number.isFinite(amount)) return String(value);
   const resolved = style ?? numberStyleOfLanguage(language);
   try {
-    const parts = new Intl.NumberFormat(LOCALE_OF[resolved], {
+    // European numbers in an English product keep English short forms ("₹19,3M", not "19,3 Mio. ₹").
+    const comma =
+      resolved === "european" && numberStyleOfLanguage(language) !== "european";
+    const parts = new Intl.NumberFormat(comma ? "en-US" : LOCALE_OF[resolved], {
       notation: "compact",
       maximumFractionDigits: 1,
       ...(currency ? { style: "currency", currency } : {}),
     }).formatToParts(amount);
     return parts.some((part) => part.type === "compact")
-      ? parts.map((part) => part.value).join("")
+      ? parts
+          .map((part) => (comma && part.type === "decimal" ? "," : part.value))
+          .join("")
       : formatAmount(amount, { currency, style, language });
   } catch {
     return formatAmount(amount, { currency, style, language });

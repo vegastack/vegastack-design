@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.203.0 sha256-A3ylZI3CrifH6v1ZXekkPkmlltazckOy1XNKv6AoOm8=
+// @vegastack record-layout@0.203.0 sha256-+xrAojMj7ip16WrFOo0svRCsobIxbHa1mVpqFLy1yU4=
 
 "use client";
 
@@ -1078,7 +1078,7 @@ export function RecordPanelItem({
       {
         className: cn(
           // As wide as the list, also when it is rendered as a button.
-          "flex min-h-7.5 w-full min-w-0 items-center gap-2 rounded-item px-2 text-sm text-foreground no-underline outline-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+          "flex min-h-7.5 w-full min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-foreground no-underline outline-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
           render !== undefined && "state-layer cursor-pointer",
           // While the action shows, the row's end makes room for it (the detail steps aside).
           hasAction && shownAction("pe-8"),

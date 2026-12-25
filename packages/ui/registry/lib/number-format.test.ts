@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readNumber } from "./number-format";
+import { formatShortAmount, readNumber } from "./number-format";
 
 it("a typed amount is read whole or refused, never saved as another one", () => {
   const read = (mark: string, cases: [string, number | null | undefined][]) =>
@@ -16,6 +16,11 @@ it("a typed amount is read whole or refused, never saved as another one", () => 
     ["1.", 1],
     [".5", 0.5],
     ["", null],
+    ["+5", 5],
+    ["0,250", undefined],
+    ["100\t200", undefined],
+    ["5L", undefined],
+    ["1.5e6", undefined],
     ["99,50", undefined],
     ["12.500,75", undefined],
     ["1,25", undefined],
@@ -30,6 +35,7 @@ it("a typed amount is read whole or refused, never saved as another one", () => 
     ["1 250,5", 1250.5],
     // The number pad's decimal key.
     ["1.5", 1.5],
+    ["0.125", 0.125],
     ["1,250.50", undefined],
     ["1,250,000", undefined],
   ]);
@@ -37,4 +43,15 @@ it("a typed amount is read whole or refused, never saved as another one", () => 
     ["١٬٢٥٠٫٥", 1250.5],
     ["1.5", 1.5],
   ]);
+});
+
+it("European numbers in an English product keep English short forms", () => {
+  const short = (language: string) =>
+    formatShortAmount(19_300_000, {
+      currency: "INR",
+      style: "european",
+      language,
+    });
+  expect(short("en")).toBe("₹19,3M");
+  expect(short("de")).toContain("Mio.");
 });
