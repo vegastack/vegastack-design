@@ -387,7 +387,8 @@ rules: code wraps, tables print in full, highlights and controls drop out, exter
 their address. `TextEdit` takes the same `typeScale`, so a page reads and edits at identical
 metrics. Place it in a [`DocumentLayout`](/docs/components/document-layout) for the page's 680px
 text column. A table that is wider than the text scrolls in its own box, fading at the edge with more
-beyond it; while it scrolls the box is a named, focusable region.
+beyond it; while it scrolls the box is a named, focusable region. A record's chip wider than 240px
+wraps inside a cell, so a long name shows whole and doesn't stretch its column.
 
 <ComponentPreview
   name="markdownViewDocument"

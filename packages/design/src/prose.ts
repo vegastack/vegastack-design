@@ -133,6 +133,9 @@ export const prose = {
   // take the radius so a header or selected fill never pokes past the curve. Cells take
   // `break-word`, not the root's `anywhere`, so a column keeps its words whole and the table scrolls
   // in its box rather than crushing to one character per line.
+  // A record's chip wraps in a cell, unlike in a sentence: kept on one line, a long name would make
+  // its column as wide as itself and push the other columns out of sight. Read, a column takes its
+  // width from the chip, which wraps past 240px; in the editor the columns have their own.
   // A table a component draws inside prose (an embedded DataGrid in a live block) is its own:
   // anything under `[data-prose="off"]` is left alone by every table rule here.
   table:
@@ -140,7 +143,7 @@ export const prose = {
   tableRules:
     "[&_th:not([data-prose=off]_*)]:border-e [&_th:not([data-prose=off]_*)]:border-b [&_th:not([data-prose=off]_*)]:border-border [&_td:not([data-prose=off]_*)]:border-e [&_td:not([data-prose=off]_*)]:border-b [&_td:not([data-prose=off]_*)]:border-border [&_tr:not([data-prose=off]_*)>*:last-child]:border-e-0 [&_tbody:not([data-prose=off]_*)>tr:last-child>*]:border-b-0 [&_tr:not([data-prose=off]_*):first-child>*:first-child]:rounded-ss-block [&_tr:not([data-prose=off]_*):first-child>*:last-child]:rounded-se-block [&_tbody:not([data-prose=off]_*)>tr:last-child>*:first-child]:rounded-es-block [&_tbody:not([data-prose=off]_*)>tr:last-child>*:last-child]:rounded-ee-block",
   tableCells:
-    "[&_th:not([data-prose=off]_*)]:bg-muted/50 [&_th:not([data-prose=off]_*)]:px-3 [&_th:not([data-prose=off]_*)]:py-2 [&_th:not([data-prose=off]_*)]:text-start [&_th:not([data-prose=off]_*)]:align-top [&_th:not([data-prose=off]_*)]:font-medium [&_td:not([data-prose=off]_*)]:px-3 [&_td:not([data-prose=off]_*)]:py-2 [&_td:not([data-prose=off]_*)]:align-top [&_td_p:not([data-prose=off]_*)]:my-0 [&_th_p:not([data-prose=off]_*)]:my-0 [&_th:not([data-prose=off]_*)]:wrap-break-word [&_td:not([data-prose=off]_*)]:wrap-break-word",
+    "[&_th:not([data-prose=off]_*)]:bg-muted/50 [&_th:not([data-prose=off]_*)]:px-3 [&_th:not([data-prose=off]_*)]:py-2 [&_th:not([data-prose=off]_*)]:text-start [&_th:not([data-prose=off]_*)]:align-top [&_th:not([data-prose=off]_*)]:font-medium [&_td:not([data-prose=off]_*)]:px-3 [&_td:not([data-prose=off]_*)]:py-2 [&_td:not([data-prose=off]_*)]:align-top [&_td_p:not([data-prose=off]_*)]:my-0 [&_th_p:not([data-prose=off]_*)]:my-0 [&_th:not([data-prose=off]_*)]:wrap-break-word [&_td:not([data-prose=off]_*)]:wrap-break-word [&_:is(th,td):not([data-prose=off]_*)_[data-slot=inline-chip]]:whitespace-normal [&_[data-slot=markdown-table]_[data-slot=inline-chip]]:w-max [&_[data-slot=markdown-table]_[data-slot=inline-chip]]:max-w-60",
 
   img: "[&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-block [&_img]:border [&_img]:border-border",
 } as const;

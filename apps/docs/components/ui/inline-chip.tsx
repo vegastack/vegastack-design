@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.205.0 sha256-76m8K9fQhro80azgg8HE/5h9WFj9Tv61G8skF+Y7944=
+// @vegastack inline-chip@0.205.0 sha256-9FdEBfUOJmsOU54qZTJXxEyayHi3mV+HRMuIEdCRsoQ=
 
 "use client";
 
@@ -49,6 +49,7 @@ import {
  * reads at the size, baseline and line height of whatever it sits in (a paragraph, a heading, a
  * list item, a table cell). The chip is one unit (web app POL-25): its icon and label never part
  * across a line break, and a chip wider than its line is cut with an ellipsis at `max-w-full`.
+ * A prose table's cell is the exception: there a long label wraps (`prose.tableCells`).
  * The cut is `overflow: clip`, not `hidden`: a `hidden` inline-block takes its baseline from its
  * bottom edge and drops off the line, while `clip` keeps the text's own baseline.
  * ----------------------------------------------------------------------------------------------*/
