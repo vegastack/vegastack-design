@@ -143,7 +143,13 @@ const RUNTIME_VARIABLES = new Set([
 // face; a thread drawing (`Illustration`, DS-2.23) reads it with `--unread` as the fallback.
 // `--illustration-scale` is how much smaller than its use size a host shows an `Illustration` with CSS;
 // its line falls back to the scale of its own `size`.
-const SCOPED_VARIABLES = new Set(["--agent", "--illustration-scale"]);
+// `--prose-list-indent` is how far a list is set in: the prose classes (`@vegastack/design/prose`) set
+// it on a document's or a long numbered list, and `MarkdownView`'s section bar falls back to a chat's 20px.
+const SCOPED_VARIABLES = new Set([
+  "--agent",
+  "--illustration-scale",
+  "--prose-list-indent",
+]);
 
 /** The scoped variables a file reads with no fallback: `var(--x)` or the shorthand `(--x)`. */
 function bareScopedReads(rawSource) {
