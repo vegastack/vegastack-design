@@ -8563,4 +8563,12 @@ test("the hint comes back once everything typed is deleted again", async () => {
   await userEvent.keyboard("{Backspace}{Backspace}");
   await vi.waitFor(() => expect(box.element().textContent).toBe(""));
   expect(hinted()?.getAttribute("data-placeholder")).toBe("Ask anything");
+  // A second empty line: the first one's hint goes, as the caret is no longer there.
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() =>
+    expect(box.element().querySelectorAll("p")).toHaveLength(2),
+  );
+  expect(
+    box.element().querySelector("p.is-editor-empty:first-child"),
+  ).toBeNull();
 });

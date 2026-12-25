@@ -1625,5 +1625,5 @@ test("words with nothing before them at rest stay put as the box opens, and a na
     await view.rerender(row(true, width));
     if (shown()) expect(effort.scrollWidth).toBe(effort.offsetWidth);
   }
-  expect(shown()).toBe(true);
+  await vi.waitFor(() => expect(shown()).toBe(true));
 });
