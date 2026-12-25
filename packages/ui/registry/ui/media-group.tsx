@@ -212,7 +212,7 @@ export function MediaGroup({
       data-count={items.length}
       // The pictures keep their cap; the action row spans the column, so Make variations sits at
       // its end.
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-2", className)}
       {...props}
     >
       {layout === "single" ? (

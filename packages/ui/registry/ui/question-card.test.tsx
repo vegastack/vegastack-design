@@ -229,6 +229,41 @@ test("Something else opens a field whose words are the answer", async () => {
   expect(onSubmit).toHaveBeenCalledWith({ tone: "Friendly but short" });
 });
 
+test("a question with no options is its text field: typed words are the answer, and Next lands in the next field", async () => {
+  const onSubmit = vi.fn();
+  const open = (id: string, prompt: string) => ({
+    ...DATA.questions[1]!,
+    id,
+    prompt,
+    options: [],
+  });
+  const screen = await render(
+    <QuestionCard
+      mode="thread"
+      data={{
+        ...DATA,
+        questions: [
+          open("from", "From which city?"),
+          open("when", "Which day?"),
+        ],
+      }}
+      onSubmit={onSubmit}
+      onSkip={() => {}}
+    />,
+  );
+  expect(screen.container.querySelector('[role="radio"]')).toBeNull();
+  await userEvent.fill(
+    screen.getByRole("textbox", { name: "From which city?" }),
+    "Delhi",
+  );
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("textbox", { name: "Which day?" }))
+    .toHaveFocus();
+  await userEvent.keyboard("Monday 1{Enter}");
+  expect(onSubmit).toHaveBeenCalledWith({ from: "Delhi", when: "Monday 1" });
+});
+
 test("several answers: number keys toggle, Enter sends what is picked", async () => {
   const onSubmit = vi.fn();
   const multi: QuestionData = {

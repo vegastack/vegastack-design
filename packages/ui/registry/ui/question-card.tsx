@@ -35,7 +35,7 @@ export type QuestionItem = {
   prompt: string;
   /** The choices, each with an optional muted description. */
   options: { id: string; label: string; description?: string }[];
-  /** Adds "Something else", a field for the person's own words. */
+  /** Adds "Something else", a field for the person's own words; with no options, the field alone. */
   allowOther: boolean;
   /** Several options can be picked; the answer is their ids joined by ", ". */
   multi?: boolean;
@@ -75,7 +75,7 @@ export type QuestionFormQuestion = {
   question: string;
   /** Any number of options may be picked. @default false */
   multiSelect?: boolean;
-  /** Two to four options; the first is the recommended one when the form's `recommended` is set. */
+  /** Two to four options, or none for a text field alone; the first is the recommended one when the form's `recommended` is set. */
   options: QuestionFormOption[];
 };
 
@@ -259,6 +259,10 @@ function writeKept(name: string, kept: Kept | null) {
   }
 }
 
+/** A question with nothing to pick from: its text field is the whole question. */
+const isOpen = (question: Question) =>
+  question.allowOther && question.options.length === 0;
+
 function isAnswered(draft: Draft | undefined): boolean {
   if (!draft) return false;
   return (
@@ -272,7 +276,8 @@ const composing = (event: React.KeyboardEvent) =>
 
 /**
  * An agent's questions, one at a time (decision 49): dots and "2 of 3" when there are several, the
- * question, grouped option rows with inset dividers, "Something else" as a field in place, and
+ * question, grouped option rows with inset dividers, "Something else" as a field in place
+ * (a question with no options is that field alone, open from the start), and
  * Skip with Next, Send or Send all. Keys 1–9 pick while the card holds focus, arrows rove, Enter
  * picks and moves on.
  *
@@ -462,7 +467,11 @@ function Stepper(props: QuestionCardProps) {
   const draftOf = (q: Question, over?: Record<string, Draft>): Draft => {
     const d = over?.[q.key] ?? drafts[q.key] ?? emptyDraft();
     const offered = new Set(q.options.map((o) => o.key));
-    return { ...d, picked: d.picked.filter((key) => offered.has(key)) };
+    return {
+      ...d,
+      picked: d.picked.filter((key) => offered.has(key)),
+      otherOn: d.otherOn || isOpen(q),
+    };
   };
   const draft = draftOf(question);
   const answered = isAnswered(draft);
@@ -471,7 +480,8 @@ function Stepper(props: QuestionCardProps) {
     ...(question.allowOther ? [OTHER] : []),
   ];
 
-  // After the person moves to another question, focus follows: its picked option, else its first.
+  // After the person moves to another question, focus follows: its picked option, else its first,
+  // else the field of a question with none.
   React.useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
@@ -479,7 +489,9 @@ function Stepper(props: QuestionCardProps) {
     (
       rows?.querySelector<HTMLElement>(
         '[data-slot="question-option-row"][data-picked]',
-      ) ?? rows?.querySelector<HTMLElement>('[data-slot="question-option-row"]')
+      ) ??
+      rows?.querySelector<HTMLElement>('[data-slot="question-option-row"]') ??
+      otherRef.current
     )?.focus();
   }, [index]);
 
@@ -849,21 +861,29 @@ function Stepper(props: QuestionCardProps) {
       </h3>
       <div
         ref={optionsRef}
-        role={question.multi ? "group" : "radiogroup"}
-        aria-labelledby={titleId}
+        role={
+          isOpen(question) ? undefined : question.multi ? "group" : "radiogroup"
+        }
+        aria-labelledby={isOpen(question) ? undefined : titleId}
         data-slot="question-card-options"
         className="-mx-2 mt-1.5 flex min-w-0 flex-col"
       >
         {question.options.map((option, at) => row(option.key, at, option))}
-        {question.allowOther ? row(OTHER, question.options.length) : null}
+        {question.allowOther && !isOpen(question)
+          ? row(OTHER, question.options.length)
+          : null}
         {question.allowOther && draft.otherOn ? (
           <div
             data-slot="question-card-other"
-            className="grid min-w-0 gap-1 ps-9.5 pe-2 pb-2"
+            className={cn(
+              "grid min-w-0 gap-1 pe-2 pb-2",
+              isOpen(question) ? "ps-2" : "ps-9.5",
+            )}
           >
             <Textarea
               ref={otherRef}
-              aria-label={words.other}
+              aria-label={isOpen(question) ? undefined : words.other}
+              aria-labelledby={isOpen(question) ? titleId : undefined}
               placeholder={words.otherPlaceholder}
               maxLength={limits.other}
               rows={1}
@@ -1118,7 +1138,9 @@ function QuestionAnswers({
             ) : null}
             {answer?.other ? (
               <dd className="wrap-anywhere whitespace-pre-wrap">
-                <span className="text-muted-foreground">{words.other}: </span>
+                {question.options.length ? (
+                  <span className="text-muted-foreground">{words.other}: </span>
+                ) : null}
                 {answer.other}
               </dd>
             ) : null}

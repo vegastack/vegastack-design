@@ -246,6 +246,30 @@ export function questionCardSomethingElse(): ReactNode {
   );
 }
 
+/** No options to pick from: the text field is the question. */
+export function questionCardOpen(): ReactNode {
+  return (
+    <Column>
+      <QuestionCard
+        mode="thread"
+        data={{
+          ...ONE,
+          questions: [
+            {
+              id: "city",
+              prompt: "Which city do you fly from?",
+              allowOther: true,
+              options: [],
+            },
+          ],
+        }}
+        onSubmit={never}
+        onSkip={never}
+      />
+    </Column>
+  );
+}
+
 /** Answered: the card settles into one line. */
 export function questionCardAnswered(): ReactNode {
   return (

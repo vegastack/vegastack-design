@@ -62,7 +62,8 @@ stay in the browser tab: a reload comes back to the same question with them in p
   needs an answer.
 - "Recommended" shows only where the agent sent one (a thread item's `recommended`, a form's
   `recommended`); the fallback line shows only when the agent sent a date (`fallback`).
-- "Something else" opens a field in place for the person's own words.
+- "Something else" opens a field in place for the person's own words. A question with no options is
+  that field alone, open from the start.
 - `disabled` locks a form for a reader who may not answer, or once answered elsewhere; `pending`
   holds either mode while the host sends; `error` shows the host's reason.
 
@@ -101,6 +102,15 @@ Send all, with the fallback date the agent sent.
 
 <ComponentPreview
   name="questionCardSomethingElse"
+  file="components/preview/question-card.tsx"
+/>
+
+### No options
+
+The text field is the question, open at once.
+
+<ComponentPreview
+  name="questionCardOpen"
   file="components/preview/question-card.tsx"
 />
 
