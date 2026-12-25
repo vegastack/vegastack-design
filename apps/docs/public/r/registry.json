@@ -18032,8 +18032,8 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.205.0",
-        "integrity": "sha256-9FdEBfUOJmsOU54qZTJXxEyayHi3mV+HRMuIEdCRsoQ="
+        "version": "0.205.9",
+        "integrity": "sha256-jW6Jnu9/vZpA70tCYhbdlaBeHJ08f+47pEU2OK2+Bg8="
       }
     },
     {

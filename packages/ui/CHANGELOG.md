@@ -1,5 +1,17 @@
 # @vegastack/ui
 
+## 0.205.9
+
+### Patch Changes
+
+- [#1308](https://github.com/vegastack/vegastack-design/pull/1308) [`856eb13`](https://github.com/vegastack/vegastack-design/commit/856eb137ea3c7074601cad563cd1b3e3923ed525) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - `MarkdownView`: a record's chip wider than 240px wraps inside a table cell, so a long name shows whole and no longer makes its column as wide as itself.
+  - `TextEdit`: a chip wider than its table cell wraps there, where its name was cut.
+
+- Updated dependencies [[`856eb13`](https://github.com/vegastack/vegastack-design/commit/856eb137ea3c7074601cad563cd1b3e3923ed525)]:
+  - @vegastack/design@0.55.9
+
 ## 0.205.8
 
 ### Patch Changes
