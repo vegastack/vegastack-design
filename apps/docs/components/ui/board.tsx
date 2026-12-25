@@ -1,4 +1,4 @@
-// @vegastack board@0.205.0 sha256-fkQAQiSU5a2AktNVc2Zmw0dC+FpVgWOeEGUG11jwnwo=
+// @vegastack board@0.205.0 sha256-6PQXLjiBiOAho+/rQnOGTTnr73TFZOjft9nlJnHMkQk=
 
 "use client";
 
@@ -246,6 +246,12 @@ export interface BoardProps<T> {
    * announces it and raises an error toast.
    */
   onMove: (move: DragReorderMove) => void | Promise<void>;
+  /**
+   * Who orders the cards in a lane. `sorted`: the host's sort does, so a card dragged or moved by
+   * keyboard within its own lane keeps its place, and only a move to another lane calls `onMove`.
+   * @default "manual"
+   */
+  laneOrder?: "manual" | "sorted";
   /**
    * Plain-text card name — used in the card's accessible name, its menu control ("Move Write
    * spec") and in move announcements. Without it the card is named by its content, the control
@@ -749,6 +755,7 @@ export function Board<T>({
   getItemId,
   renderCard,
   onMove,
+  laneOrder = "manual",
   getItemLabel,
   getItemActions,
   actionsLabel = defaultActionsLabel,
@@ -1105,6 +1112,9 @@ export function Board<T>({
     const ids = (listsRef.current[container] ?? []).filter(
       (id) => id !== current.id,
     );
+    // A sorted lane has one place for its own card: the one it came from.
+    if (laneOrder === "sorted" && container === current.from.container)
+      return current.from;
     const body = laneBodies.current.get(container);
     if (!body || laneNode.hasAttribute("data-board-strip"))
       return { container, index: ids.length };
@@ -1393,6 +1403,7 @@ export function Board<T>({
     const ghost = moveInLists(listsRef.current, current.id, current.to);
     let to = current.to;
     if (key === "ArrowUp" || key === "ArrowDown") {
+      if (laneOrder === "sorted") return;
       const count = ghost[to.container]?.length ?? 1;
       const index = Math.max(
         0,
@@ -1413,7 +1424,10 @@ export function Board<T>({
       const count = (ghost[next.id] ?? []).filter(
         (id) => id !== current.id,
       ).length;
-      to = { container: next.id, index: Math.min(to.index, count) };
+      to =
+        laneOrder === "sorted" && next.id === current.from.container
+          ? current.from
+          : { container: next.id, index: Math.min(to.index, count) };
     }
     if (to.container === current.to.container && to.index === current.to.index)
       return;

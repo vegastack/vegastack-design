@@ -378,6 +378,56 @@ test("revoking a lifted card cancels drop and pending moves serialize later lift
   await expect.poll(() => laneCards("lead")).toEqual(["d1", "d2"]);
 });
 
+test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard and by pointer, and still moves to another', async () => {
+  const onMove = vi.fn();
+  const screen = await render(
+    <Controlled onMove={onMove} laneOrder="sorted" />,
+  );
+  surface("d1").focus();
+  await userEvent.keyboard(" {ArrowDown} ");
+  expect(laneCards("lead")).toEqual(["d1", "d2"]);
+  expect(onMove).not.toHaveBeenCalled();
+
+  // Dragged below the lane's last card: the gap stays where the card came from.
+  const lane = screen.container.querySelector('[data-board-lane="lead"]')!;
+  const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(lane);
+  const pointer = (type: string, target: EventTarget, y: number) =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 78,
+        pointerType: "mouse",
+        button: 0,
+        clientX: 10,
+        clientY: y,
+      }),
+    );
+  try {
+    pointer("pointerdown", surface("d1"), 10);
+    pointer("pointermove", window, 5000);
+    await expect
+      .poll(
+        () =>
+          lane.querySelector('[data-slot="board-card-placeholder"]')
+            ?.nextElementSibling?.textContent ?? "",
+      )
+      .toContain(surface("d2").textContent);
+    pointer("pointerup", window, 5000);
+    await expect
+      .poll(() =>
+        screen.container.querySelector('[data-slot="board-drag-overlay"]'),
+      )
+      .toBeNull();
+    expect(onMove).not.toHaveBeenCalled();
+  } finally {
+    hit.mockRestore();
+  }
+
+  surface("d1").focus();
+  await userEvent.keyboard(" {ArrowRight} ");
+  expect(onMove).toHaveBeenCalledTimes(1);
+});
+
 test("pointer drop rechecks permission after its settling animation", async () => {
   const onMove = vi.fn();
   const screen = await render(

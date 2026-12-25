@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.0 sha256-KmOvIwbmN24ZrQ0lSWS/y03hNjjCVFi6pSKBBbxu2so=
+// @vegastack list-toolbar@0.205.0 sha256-uVhxPL4tOE1wIOBpI6TlRjwkWbBH/38PDE8Q01iO//U=
 
 "use client";
 
@@ -132,7 +132,10 @@ export interface ListToolbarSearch {
   suggestion?: ListToolbarSearchSuggestion;
 }
 
-/** The action a toolbar search offers under its field (`ListToolbarSearch.suggestion`). */
+/**
+ * The action a toolbar search offers beside its field, or under it where the toolbar has no room
+ * (`ListToolbarSearch.suggestion`).
+ */
 export interface ListToolbarSearchSuggestion {
   /** The row's text. */
   label: string;
@@ -159,6 +162,34 @@ export interface ListToolbarSearchSuggestion {
 }
 
 /** Words in a query: runs of non-space characters. */
+/** The suggestion's own width (`SuggestionMenu`'s `w-64`) and the air at each side of it. */
+const SUGGESTION_ROOM = 256 + 8 + 8;
+/** The gap `SuggestionMenu` keeps below its anchor (`CARET_GAP`). */
+const SUGGESTION_GAP = 4;
+
+/**
+ * Where a search suggestion opens: beside the field, level with it, when the toolbar is empty that
+ * far, so it never lies on the first result. Otherwise under the field.
+ */
+function suggestionSpot(root: HTMLElement, field: HTMLElement): DOMRect {
+  const at = field.getBoundingClientRect();
+  if (getComputedStyle(root).direction === "rtl") return at;
+  let end = root.getBoundingClientRect().right;
+  for (const node of root.querySelectorAll("button, a, input, [role]")) {
+    const box = node.getBoundingClientRect();
+    if (
+      box.width &&
+      box.left >= at.right &&
+      box.top < at.bottom &&
+      box.bottom > at.top
+    )
+      end = Math.min(end, box.left);
+  }
+  if (end - at.right < SUGGESTION_ROOM) return at;
+  // A caret of no height at the field's top edge: the menu opens a gap below its anchor.
+  return new DOMRect(at.right + 8, at.top - SUGGESTION_GAP, 0, 0);
+}
+
 const wordCount = (value: string) =>
   value.trim() === "" ? 0 : value.trim().split(/\s+/u).length;
 
@@ -1428,7 +1459,11 @@ export function ListToolbar({
       const field = rootRef.current?.querySelector<HTMLElement>(
         '[data-slot="list-toolbar-search"]',
       );
-      setSuggestionAnchor(field ? field.getBoundingClientRect() : null);
+      setSuggestionAnchor(
+        field && rootRef.current
+          ? suggestionSpot(rootRef.current, field)
+          : null,
+      );
     };
     measure();
     // The field moves with the window, a scroll, and the toolbar's own size (a resized pane).

@@ -2,10 +2,10 @@ import * as React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
@@ -610,6 +610,42 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(onSelect).toHaveBeenCalledWith("two words and more");
   // Picked: the row hides until the query changes.
   expect(document.querySelector('[role="listbox"]')).toBeNull();
+});
+
+test("search suggestion: stands beside the field where the toolbar has room, else under it", async () => {
+  await page.viewport(1280, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const Case = ({ width }: { width: number }) => (
+    <div style={{ width }}>
+      <ListToolbar
+        style={{ position: "relative", height: 32 }}
+        search={{
+          value: "three words here",
+          onValueChange: () => {},
+          placeholder: "Search tasks",
+          suggestion: { label: "Refine with words", onSelect: () => {} },
+        }}
+      />
+    </div>
+  );
+  const screen = await render(<Case width={1200} />);
+  await userEvent.click(screen.getByRole("combobox", { name: "Search tasks" }));
+  const box = () =>
+    document
+      .querySelector('[data-slot="list-toolbar-search"]')!
+      .getBoundingClientRect();
+  const menu = () =>
+    document
+      .querySelector('[role="listbox"]')
+      ?.closest<HTMLElement>('[style*="left"]');
+  await expect
+    .poll(() => parseFloat(menu()?.style.left ?? ""))
+    .toBeGreaterThan(box().right);
+  expect(parseFloat(menu()?.style.top ?? "")).toBeCloseTo(box().top, 0);
+  await screen.rerender(<Case width={box().width + 100} />);
+  await expect
+    .poll(() => parseFloat(menu()?.style.top ?? ""))
+    .toBeGreaterThan(box().bottom);
 });
 
 test("search suggestion: Escape hides it, a second Escape clears the field", async () => {
