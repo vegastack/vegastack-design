@@ -14094,7 +14094,8 @@
       "invariants": [
         "Thread answers go once, keyed by question id; a skipped question has no key, and Skip with nothing answered skips them all",
         "A form sends one answer per question: options, trimmed own words and notes; an onSubmit error keeps it editable; disabled locks every answer",
-        "Number keys pick only in the card that holds focus; a new interactionId starts clean"
+        "Number keys pick only in the card that holds focus; a new interactionId starts clean",
+        "With keepAs, a reload keeps the answers not sent yet and the question on screen; sending or skipping removes them"
       ],
       "testFiles": ["packages/ui/registry/ui/question-card.test.tsx"],
       "coverage": {

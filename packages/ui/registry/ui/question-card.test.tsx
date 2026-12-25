@@ -450,3 +450,31 @@ test("form: an error keeps it editable; disabled locks every answer", async () =
     rows(locked.container).every((row) => row.hasAttribute("data-disabled")),
   ).toBe(true);
 });
+
+test("a reload brings back the answers not sent yet and the question on screen; once sent they are gone", async () => {
+  const onSubmit = vi.fn();
+  const card = (
+    <QuestionCard
+      mode="thread"
+      keepAs="kept"
+      data={DATA}
+      onSubmit={onSubmit}
+      onSkip={() => {}}
+    />
+  );
+  const first = await render(card);
+  await first.getByText("sm@vegastack.com").click();
+  await first.getByRole("button", { name: "Next" }).click();
+  await first.getByText("Formal", { exact: true }).click();
+  await first.unmount();
+
+  const again = await render(card);
+  await expect.element(again.getByText("2 of 2")).toBeInTheDocument();
+  await again.getByRole("button", { name: "Send all" }).click();
+  await vi.waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith({ address: "sm", tone: "formal" }),
+  );
+  await vi.waitFor(() =>
+    expect(sessionStorage.getItem("vs_question:kept")).toBeNull(),
+  );
+});

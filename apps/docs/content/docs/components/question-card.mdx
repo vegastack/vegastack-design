@@ -46,6 +46,9 @@ card the two share the width); a send that throws lets the person try again.
 to show it, which keeps the card editable, or with `null` once sent, which keeps it locked.
 `QuestionAnswers` reads a form's answers back.
 
+Give the questions a name with `keepAs` (the interaction's id does well) and the answers not sent yet
+stay in the browser tab: a reload comes back to the same question with them in place.
+
 <ComponentPreview
   name="questionCard"
   file="components/preview/question-card.tsx"
