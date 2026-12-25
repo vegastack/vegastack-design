@@ -1,4 +1,4 @@
-// @vegastack skeleton@0.203.0 sha256-woqK6ZGsu+s53rprz6pLoAw3NxijfxU6Dhx5i0bDvs8=
+// @vegastack skeleton@0.205.0 sha256-JuAZF8xmw1L58pLO4Wj0xXcqfkrKSC59AKThZMBwngw=
 
 import { cn } from "@vegastack/design";
 

@@ -1,4 +1,4 @@
-// @vegastack made-card@0.203.0 sha256-NJ0ab76WHDyMTNQMPtQciAi2tmYBUb+61r4S/s9IQ3g=
+// @vegastack made-card@0.205.0 sha256-HB7gQafI3MZkrVgwHjbfAE3nmVqyYOeiOBMc4mXDLSE=
 
 import * as React from "react";
 import type { FileShownKind } from "@/lib/file-kind";
