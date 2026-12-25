@@ -22781,8 +22781,8 @@
       "meta": {
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
-        "version": "0.203.0",
-        "integrity": "sha256-7r/ZR4j8V2XNGyIrw4GNCAlocw6SFhHPagT0U6O+990="
+        "version": "0.204.0",
+        "integrity": "sha256-ERX40nec38L58knoPPzMhysmCyE2ysrss3Bg3VXWGhQ="
       }
     },
     {
