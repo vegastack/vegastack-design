@@ -296,6 +296,10 @@ test("one picture shows whole in its own shape, several are tiles", async () => 
   expect(await boxes([drawn(600, 1200)])).toEqual([[128, 256]]);
   expect(await boxes([drawn(1600, 800)])).toEqual([[352, 176]]);
   expect(await boxes([drawn(1600, 800)], 300)).toEqual([[246, 123]]);
+  // A small one is not enlarged past its own size, or a tile's.
+  expect(await boxes([drawn(120, 90)])).toEqual([[120, 90]]);
+  expect(await boxes([drawn(24, 24)])).toEqual([[56, 56]]);
+  expect(await boxes([drawn(12, 60)])).toEqual([[56, 60]]);
   // A strip keeps a tile's height.
   expect(await boxes([drawn(2000, 200)], 300)).toEqual([[246, 56]]);
   expect(await boxes([drawn(600, 1200, "a"), drawn(1600, 800, "b")])).toEqual([

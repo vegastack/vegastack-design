@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.205.0 sha256-UXOiw7J4NSjFqmxX9kYCyx4yYoyf67WADxdXMx8RMEo=
+// @vegastack thread-message@0.205.0 sha256-zmIvLo0MW7+r2ikE05rbhWDvndNvpzSNj8p4/ibF30g=
 
 "use client";
 
@@ -149,16 +149,16 @@ const PILE_NAMES = 8;
 /** The one picture of a message is 16rem high and 22rem wide at most, and never thinner than a tile. */
 const PICTURE = { height: 16, width: 22, least: 3.5 };
 
-/** A picture's width by its height, when the host knows both. */
-const shapeOf = (file: ThreadMessageFile) => {
-  const size =
-    file.width && file.height ? file : file.providerMetadata?.vegastack;
-  return size?.width && size.height ? size.width / size.height : null;
+/** A picture's pixels, when the host knows both. */
+const sizeOf = (file: ThreadMessageFile) => {
+  const { width, height } =
+    file.width && file.height ? file : (file.providerMetadata?.vegastack ?? {});
+  return width && height ? { width, height } : null;
 };
 
 /**
  * One file above the bubble. A picture is a 56px tile, or with `whole` (a message's only one) shows
- * whole in its own shape: until it has loaded, when the host gives no size, its box is 4:3 and as
+ * whole in its own shape and never enlarged: until it has loaded, when the host gives no size, its box is 4:3 and as
  * high as it can get, so a tall picture moves nothing. Any other file, and a picture that can't
  * load, says its name.
  */
@@ -171,7 +171,7 @@ function SentFile({
   whole: boolean;
   onOpen?: () => void;
 }) {
-  const [loaded, setLoaded] = React.useState<number | null>(null);
+  const [loaded, setLoaded] = React.useState<ReturnType<typeof sizeOf>>(null);
   const [failed, setFailed] = React.useState(false);
   const imgRef = React.useRef<HTMLImageElement>(null);
   // A picture that loaded or failed before React was there told nobody: ask again.
@@ -181,9 +181,22 @@ function SentFile({
   const name = nameOf(file);
   const picture = isPicture(file);
   const shown = picture && !failed;
+  const size = loaded ?? sizeOf(file);
   const shape = Math.min(
     PICTURE.width / PICTURE.least,
-    Math.max(PICTURE.least / PICTURE.height, loaded ?? shapeOf(file) ?? 4 / 3),
+    Math.max(
+      PICTURE.least / PICTURE.height,
+      size ? size.width / size.height : 4 / 3,
+    ),
+  );
+  // A small picture is never drawn larger than it is.
+  const width = Math.max(
+    PICTURE.least,
+    Math.min(
+      PICTURE.width,
+      PICTURE.height * shape,
+      size ? size.width / 16 : Infinity,
+    ),
   );
   return (
     <Button
@@ -197,15 +210,19 @@ function SentFile({
       style={
         shown && whole
           ? {
-              width: `${Math.min(PICTURE.width, PICTURE.height * shape)}rem`,
+              width: `${width}rem`,
               aspectRatio: shape,
+              // A box widened to a tile's doesn't grow taller than its picture.
+              maxHeight: size
+                ? `${Math.max(PICTURE.least, size.height / 16)}rem`
+                : undefined,
             }
           : undefined
       }
       className={cn(
         "relative min-w-0 overflow-hidden",
         shown && whole
-          ? "h-auto min-h-14 max-w-full rounded-block bg-muted p-0"
+          ? "h-auto min-h-14 max-w-full rounded-block border-0 bg-muted p-0"
           : "h-14 rounded-(--corner-inner)",
         shown && !whole && "w-14 p-0",
         !shown &&
@@ -221,11 +238,11 @@ function SentFile({
             loading="lazy"
             className={cn(
               "absolute inset-0 size-full",
-              whole ? "object-contain" : "object-cover",
+              whole ? "object-scale-down" : "object-cover",
             )}
             onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
               if (naturalWidth && naturalHeight)
-                setLoaded(naturalWidth / naturalHeight);
+                setLoaded({ width: naturalWidth, height: naturalHeight });
             }}
             onError={() => setFailed(true)}
           />
