@@ -18727,7 +18727,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.205.10",
-        "integrity": "sha256-G/+8w5RUa6UKieXyNDDsICoY5sqkyldP2GHo1MaAw6I="
+        "integrity": "sha256-HcUPYbfWuLsm92fcAAJPtGNJHv3sq9Hjf6zFEoR37Rk="
       }
     },
     {

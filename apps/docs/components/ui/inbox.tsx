@@ -1,4 +1,4 @@
-// @vegastack inbox@0.205.10 sha256-G/+8w5RUa6UKieXyNDDsICoY5sqkyldP2GHo1MaAw6I=
+// @vegastack inbox@0.205.10 sha256-HcUPYbfWuLsm92fcAAJPtGNJHv3sq9Hjf6zFEoR37Rk=
 
 "use client";
 
@@ -1921,6 +1921,11 @@ export interface InboxStepperProps {
   index: number;
   /** How many items the list holds. Under 2 the stepper is not drawn. */
   total: number;
+  /**
+   * More items wait past the ones loaded, so `total` is not all: "8 of 50+".
+   * @default false
+   */
+  more?: boolean;
   /** Opens the item before (K); the button is held on the first. */
   onPrev: () => void;
   /** Opens the item after (J); the button is held on the last. */
@@ -1943,10 +1948,13 @@ export interface InboxStepperProps {
  *
  * @example
  * <InboxStepper index={2} total={12} onPrev={prev} onNext={next} />
+ * @example
+ * <InboxStepper index={7} total={50} more onPrev={prev} onNext={next} />
  */
 export function InboxStepper({
   index,
   total,
+  more = false,
   onPrev,
   onNext,
   keys = true,
@@ -1989,6 +1997,7 @@ export function InboxStepper({
     >
       <span className="me-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {index + 1} of {total}
+        {more ? "+" : null}
       </span>
       <InboxHeaderAction
         label={prevLabel}

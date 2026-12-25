@@ -2134,11 +2134,19 @@ test("a loading row holds the room its real row takes: the lead, the folded valu
       />
     </div>
   );
-  // The lane shortens every transition to an instant, not to none: a new class lands a frame later.
-  const settled = () =>
-    new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    );
+  // The lane shortens every transition to an instant, not to none: a new class lands a frame or more
+  // later, so wait until none runs.
+  const settled = async () => {
+    await new Promise(requestAnimationFrame);
+    await expect
+      .poll(
+        () =>
+          document
+            .getAnimations()
+            .filter((animation) => animation instanceof CSSTransition).length,
+      )
+      .toBe(0);
+  };
   for (const width of [360, 900])
     for (const media of ["leading", "thumbnail"] as const) {
       const screen = await render(list([], media, width));
