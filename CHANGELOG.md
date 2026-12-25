@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.3] — December 25, 2026
+
+<!-- assembled from 1 changeset: 8986b828527f -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Board**: `laneOrder="sorted"` for lanes a sort orders. A card keeps its place in its own lane, and only a move to another lane calls `onMove`.
+    [`f6a6ca8`](https://github.com/VegaStack/vegastack-design/commit/f6a6ca8)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.3`** (was `0.55.2`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.2 → 0.205.3.
+
 ## [0.205.2] — December 25, 2026
 
 <!-- assembled from 1 changeset: 0fd0e3be835d -->

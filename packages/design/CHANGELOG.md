@@ -1,5 +1,13 @@
 # @vegastack/design
 
+## 0.55.3
+
+### Patch Changes
+
+- [#1302](https://github.com/vegastack/vegastack-design/pull/1302) [`f6a6ca8`](https://github.com/vegastack/vegastack-design/commit/f6a6ca8ffdf9f7c84b76b399fda0fbed7b1bc12c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Board**: `laneOrder="sorted"` for lanes a sort orders. A card keeps its place in its own lane, and only a move to another lane calls `onMove`.
+
 ## 0.55.2
 
 ### Patch Changes
