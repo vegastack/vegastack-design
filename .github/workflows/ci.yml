@@ -256,6 +256,36 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: node tooling/verify.mjs a11y --shard "$SHARD/11" --concurrency 4
 
+  # The export is about 140 MB and only the shards read it. A day of runs kept some 5 GB of them
+  # (25-12-2026), so the last job writes a few bytes over it: `overwrite` deletes this run's own
+  # artifact with the runner's own token, which needs no `actions: write`. After a failed sweep the
+  # export stays (one day): "Re-run failed jobs" reads it, and a shard can't build one in its time.
+  export-cleanup:
+    name: Remove the docs export
+    needs: [docs, a11y]
+    if: (cancelled() || needs.a11y.result == 'success' || needs.a11y.result == 'skipped') && needs.docs.outputs.docs == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Write the note that takes its place
+        run: |
+          set -euo pipefail
+          mkdir -p export-removed
+          echo "The accessibility sweep has read this export; it was removed to save storage." > export-removed/removed.txt
+      - name: Overwrite the docs export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-export
+          path: export-removed
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
   consume:
     name: Registry consume
     if: github.event.pull_request.head.repo.full_name == github.repository
