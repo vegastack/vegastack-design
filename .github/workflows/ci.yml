@@ -258,12 +258,12 @@ jobs:
 
   # The export is about 140 MB and only the shards read it. A day of runs kept some 5 GB of them
   # (25-12-2026), so the last job writes a few bytes over it: `overwrite` deletes this run's own
-  # artifact with the run's own token, which needs no `actions: write`. It runs after a failed or
-  # cancelled sweep too: a shard that is run again finds no export and builds one (a11y-sweep.mjs).
+  # artifact with the runner's own token, which needs no `actions: write`. After a failed sweep the
+  # export stays (one day): "Re-run failed jobs" reads it, and a shard can't build one in its time.
   export-cleanup:
     name: Remove the docs export
     needs: [docs, a11y]
-    if: always() && needs.docs.outputs.docs == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    if: (cancelled() || needs.a11y.result == 'success' || needs.a11y.result == 'skipped') && needs.docs.outputs.docs == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 5
     runs-on: ubuntu-latest
     container:
