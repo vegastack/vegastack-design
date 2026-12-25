@@ -355,7 +355,7 @@ importers:
   packages/design:
     dependencies:
       '@vegastack/design-tokens':
-        specifier: ^0.55.10
+        specifier: ^0.55.12
         version: link:../design-tokens
       clsx:
         specifier: ^2.1.1

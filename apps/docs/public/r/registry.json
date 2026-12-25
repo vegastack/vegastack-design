@@ -401,8 +401,8 @@
       "meta": {
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
-        "version": "0.205.11",
-        "integrity": "sha256-j3pT2Ma5XQrOTJJ3PgE2iweZc1bjYHwnnASJRVdGXUE="
+        "version": "0.205.13",
+        "integrity": "sha256-4U8784apuu2AYquZgvnFVWUg1lAKyxcQigqk/GtnpSI="
       }
     },
     {
@@ -23080,8 +23080,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.205.11",
-        "integrity": "sha256-6jrZsuRHfTuYipc854vAdnNiy/sr/pexjyZdhmHYE2c="
+        "version": "0.205.13",
+        "integrity": "sha256-kk7eQ0f+RWLb4FAHkwSd/jNsVqQrtfvcysSNtmaX098="
       }
     },
     {

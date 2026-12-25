@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.13] — December 25, 2026
+
+<!-- assembled from 1 changeset: 886ef2c492ef -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Record panel**: a docked panel slides the whole way as it opens and closes, also right to left. Before, it jumped open and shut.
+  - **Rail**: Create stands 5px closer to Settings, as far from its icon as the label is from the avatar.
+  - **Composer**: words the app puts in (a saved draft, a starter prompt) stand in their place at once. Before, they glided across the model's name on a phone.
+    [`b09ed9c`](https://github.com/VegaStack/vegastack-design/commit/b09ed9c)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.12`** (was `0.55.11`).
+- **`@vegastack/design-tokens`** → **`0.55.12`** (was `0.55.10`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.12 → 0.205.13.
+
 ## [0.205.12] — December 25, 2026
 
 <!-- assembled from 1 changeset: bf1a743686d2 -->

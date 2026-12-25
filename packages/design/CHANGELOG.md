@@ -1,5 +1,18 @@
 # @vegastack/design
 
+## 0.55.12
+
+### Patch Changes
+
+- [#1312](https://github.com/vegastack/vegastack-design/pull/1312) [`b09ed9c`](https://github.com/vegastack/vegastack-design/commit/b09ed9c3679f669ca2579ae83f5763578dbea33b) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Record panel**: a docked panel slides the whole way as it opens and closes, also right to left. Before, it jumped open and shut.
+  - **Rail**: Create stands 5px closer to Settings, as far from its icon as the label is from the avatar.
+  - **Composer**: words the app puts in (a saved draft, a starter prompt) stand in their place at once. Before, they glided across the model's name on a phone.
+
+- Updated dependencies [[`b09ed9c`](https://github.com/vegastack/vegastack-design/commit/b09ed9c3679f669ca2579ae83f5763578dbea33b)]:
+  - @vegastack/design-tokens@0.55.12
+
 ## 0.55.11
 
 ### Patch Changes
