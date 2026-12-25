@@ -13,5 +13,5 @@
 - **DocumentLayoutFloatingButton**: on a phone it moves above the editor's format bar instead of under it.
 - **Item**, **SettingsRow**: a tile, a picture or a face beside a title and a description is centred on those two lines; a third line leaves it at the top. It stood 4 to 6 px too high or too low. A bare icon stays on the first line.
 - **FileTile**: a document keeps its glyph; its first page at 40 px was an almost empty square. Images and videos still show their picture.
-- Numbered lists of 100 items or more get room for three digits; a scroller cut the first one off.
+- Numbered lists of 100 items or more get room for their numbers (up to four digits); a scroller cut the first one off.
 - **DataList**: an avatar, a logo or a tile as `leading` follows the same rule: the middle of the first two lines; a single line stands in the middle of a taller face. A lead moved by hand (`translate-y-*`) drops that class.

@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.203.0 sha256-U+CiF7lp+u8cHS5/seP/q++s7RoIwvZCKvV8RhkVh3M=
+// @vegastack markdown-view@0.203.0 sha256-6Xq68z34/G0rpud+02KKUxnW7yOLwpgclPDAlS/QTco=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2924,7 +2924,11 @@ function renderNode(
       const start = Number(attrs.start) || undefined;
       const last = (start ?? 1) + childElements(node).length - 1;
       return (
-        <ol key={key} start={start} data-wide={last > 99 ? "" : undefined}>
+        <ol
+          key={key}
+          start={start}
+          data-wide={last > 999 ? "more" : last > 99 ? "" : undefined}
+        >
           {children()}
         </ol>
       );
