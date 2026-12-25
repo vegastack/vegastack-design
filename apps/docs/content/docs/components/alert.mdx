@@ -141,9 +141,10 @@ that no screen reader announces on its own.
 ### Action placement
 
 `AlertAction` takes its own column beside the title and description, centred on the first line, so
-a long label never reaches under the text (LAY-15). When the alert itself is narrower than 28rem —
-a phone, a side panel — the actions drop below the text, the first label on the text column. The
-switch follows the alert's own width (a container query), not the viewport's.
+a long label never reaches under the text (LAY-15). In a narrower alert (a phone, a page beside a
+side panel) the actions drop below the text, the first label on the text column, so the words keep
+a readable width: one button under 28rem, two under 32rem, three or more under 42rem. The switch
+follows the alert's own width (a container query), not the viewport's.
 
 <ComponentPreview name="alertActionWidth" file="components/preview/alert.tsx" />
 

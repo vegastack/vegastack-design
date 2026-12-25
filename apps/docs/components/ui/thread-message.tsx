@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.205.0 sha256-a3jiDIxD2wiQ/mDegWl2lheJZSZtlEuSQcDS5SMgXcU=
+// @vegastack thread-message@0.205.0 sha256-UXOiw7J4NSjFqmxX9kYCyx4yYoyf67WADxdXMx8RMEo=
 
 "use client";
 
@@ -106,12 +106,24 @@ export interface ThreadMessageFile {
   filename?: string;
   /** Its size, after its type on the card: "4.2 MB". @default undefined */
   size?: string;
-  /** A thread keeps a file's name here when the part has no `filename` (a streamed `file` chunk carries none). */
-  providerMetadata?: { vegastack?: { filename?: string } };
+  /** A picture's pixel width. With `height` its box has its shape before it loads. @default undefined */
+  width?: number;
+  /** A picture's pixel height. @default undefined */
+  height?: number;
+  /**
+   * A thread keeps a file's name here when the part has no `filename` (a streamed `file` chunk
+   * carries none), and a picture's size when it has no `width` and `height`.
+   */
+  providerMetadata?: {
+    vegastack?: { filename?: string; width?: number; height?: number };
+  };
 }
 
 const nameOf = (file: ThreadMessageFile) =>
   file.filename ?? file.providerMetadata?.vegastack?.filename;
+
+const isPicture = (file: ThreadMessageFile) =>
+  file.mediaType.startsWith("image/") && !!file.url;
 
 /** The chat type (TYP-21, `text-chat`: 15/24 on web, 12 between paragraphs). */
 const CHAT_TYPE = "text-chat [&_p]:my-3";
@@ -133,6 +145,106 @@ const QUEUED_TINT =
 const MAX_TILES = 6;
 /** How many names the opened pile lists before "and N more". */
 const PILE_NAMES = 8;
+
+/** The one picture of a message is 16rem high and 22rem wide at most, and never thinner than a tile. */
+const PICTURE = { height: 16, width: 22, least: 3.5 };
+
+/** A picture's width by its height, when the host knows both. */
+const shapeOf = (file: ThreadMessageFile) => {
+  const size =
+    file.width && file.height ? file : file.providerMetadata?.vegastack;
+  return size?.width && size.height ? size.width / size.height : null;
+};
+
+/**
+ * One file above the bubble. A picture is a 56px tile, or with `whole` (a message's only one) shows
+ * whole in its own shape: until it has loaded, when the host gives no size, its box is 4:3 and as
+ * high as it can get, so a tall picture moves nothing. Any other file, and a picture that can't
+ * load, says its name.
+ */
+function SentFile({
+  file,
+  whole,
+  onOpen,
+}: {
+  file: ThreadMessageFile;
+  whole: boolean;
+  onOpen?: () => void;
+}) {
+  const [loaded, setLoaded] = React.useState<number | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const imgRef = React.useRef<HTMLImageElement>(null);
+  // A picture that loaded or failed before React was there told nobody: ask again.
+  React.useEffect(() => {
+    if (imgRef.current?.complete) imgRef.current.src = file.url;
+  }, [file.url]);
+  const name = nameOf(file);
+  const picture = isPicture(file);
+  const shown = picture && !failed;
+  const shape = Math.min(
+    PICTURE.width / PICTURE.least,
+    Math.max(PICTURE.least / PICTURE.height, loaded ?? shapeOf(file) ?? 4 / 3),
+  );
+  return (
+    <Button
+      variant="ghost"
+      data-slot="thread-message-file"
+      data-kind={picture ? "image" : "file"}
+      data-whole={shown && whole ? "" : undefined}
+      onClick={onOpen}
+      aria-label={`Open ${name ?? (picture ? "image" : "file")}`}
+      title={name}
+      style={
+        shown && whole
+          ? {
+              width: `${Math.min(PICTURE.width, PICTURE.height * shape)}rem`,
+              aspectRatio: shape,
+            }
+          : undefined
+      }
+      className={cn(
+        "relative min-w-0 overflow-hidden",
+        shown && whole
+          ? "h-auto min-h-14 max-w-full rounded-block bg-muted p-0"
+          : "h-14 rounded-(--corner-inner)",
+        shown && !whole && "w-14 p-0",
+        !shown &&
+          "max-w-60 justify-start border border-border bg-background px-2.5",
+      )}
+    >
+      {shown ? (
+        <>
+          <img
+            ref={imgRef}
+            src={file.url}
+            alt=""
+            loading="lazy"
+            className={cn(
+              "absolute inset-0 size-full",
+              whole ? "object-contain" : "object-cover",
+            )}
+            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
+              if (naturalWidth && naturalHeight)
+                setLoaded(naturalWidth / naturalHeight);
+            }}
+            onError={() => setFailed(true)}
+          />
+          {/* The inner hairline, so a light picture keeps its edge. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
+          />
+        </>
+      ) : (
+        <FileLine
+          contentType={file.mediaType}
+          name={name ?? (picture ? "Image" : "File")}
+          size={file.size}
+        />
+      )}
+    </Button>
+  );
+}
 
 /** Many files on one message: three tiles and a count, a button that opens to their names. */
 function FilePile({
@@ -475,7 +587,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message, above it in one row, 56px high: a picture as its thumbnail, any other file as its glyph, name, type and `size`. More than six stand as one pile that opens to their names. @default undefined */
+  /** Files attached to the message, above it: one picture whole in its own shape, several as 56px tiles, any other file as its glyph, name, type and `size`. More than six stand as one pile that opens to their names. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -514,7 +626,7 @@ export interface ThreadMessageProps {
 
 /**
  * A person's message in a thread: their Markdown rendered (mentions as chips), its files 6 above
- * it (a picture as a 56px thumbnail, any other file named; more than six as one pile that opens to their names), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
+ * it (one picture whole, several as 56px tiles, any other file named; more than six as one pile that opens to their names), in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
  * bubble's own tint into "Show more", which opens it in place. On hover or focus your own show the
@@ -618,6 +730,7 @@ function ThreadMessage({
         {actions}
       </ReplyRow>
     ) : null;
+  const onePicture = files?.filter(isPicture).length === 1;
   return (
     <div
       data-slot="thread-message"
@@ -648,60 +761,24 @@ function ThreadMessage({
       {files && files.length > MAX_TILES ? (
         <FilePile files={files} own={own} onOpenFile={onOpenFile} />
       ) : files?.length ? (
-        // What you attached, above the bubble on its side; each opens the viewer. A picture is the
-        // composer's 56px tile and keeps its box before it loads (T2); any other file says its name,
-        // as glyphs alone can't tell two sheets apart.
+        // What you attached, above the bubble on its side; each opens the viewer. One picture shows
+        // whole; several are a row of the composer's 56px tiles, which keep their box before they
+        // load (T2). Any other file says its name, as glyphs alone can't tell two sheets apart.
         <div
           data-slot="thread-message-files"
           className={cn(
-            "mb-1.5 flex max-w-[82%] flex-wrap gap-2 corner-scope [--corner-outer:var(--corner-composer-inner)]",
+            "mb-1.5 flex max-w-[82%] flex-wrap items-end gap-2 corner-scope [--corner-outer:var(--corner-composer-inner)]",
             align,
           )}
         >
-          {files.map((file) => {
-            const name = nameOf(file);
-            const picture = file.mediaType.startsWith("image/") && !!file.url;
-            return (
-              <Button
-                key={file.url}
-                variant="ghost"
-                data-slot="thread-message-file"
-                data-kind={picture ? "image" : "file"}
-                onClick={onOpenFile ? () => onOpenFile(file) : undefined}
-                aria-label={`Open ${name ?? (picture ? "image" : "file")}`}
-                title={name}
-                className={cn(
-                  "relative h-14 overflow-hidden rounded-(--corner-inner)",
-                  picture
-                    ? "w-14 p-0"
-                    : "max-w-60 min-w-0 justify-start border border-border bg-background px-2.5",
-                )}
-              >
-                {picture ? (
-                  <>
-                    <img
-                      src={file.url}
-                      alt=""
-                      width={56}
-                      height={56}
-                      className="size-full object-cover"
-                      loading="lazy"
-                    />
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
-                    />
-                  </>
-                ) : (
-                  <FileLine
-                    contentType={file.mediaType}
-                    name={name ?? "File"}
-                    size={file.size}
-                  />
-                )}
-              </Button>
-            );
-          })}
+          {files.map((file) => (
+            <SentFile
+              key={file.url}
+              file={file}
+              whole={onePicture}
+              onOpen={onOpenFile ? () => onOpenFile(file) : undefined}
+            />
+          ))}
         </div>
       ) : null}
       {text.trim() ? (

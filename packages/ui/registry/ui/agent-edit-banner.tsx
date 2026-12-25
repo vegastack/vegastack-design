@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.205.0 sha256-VWLLbruFhcdpHT/t1VWt7k3cnjELkKlt2BX18dW7/+s=
+// @vegastack agent-edit-banner@0.205.0 sha256-fu5i1HDau4BVk1M/YrIgbYkrDxKDPoR77+jHkYX7Jm4=
 
 "use client";
 
@@ -241,8 +241,8 @@ function Summary({
  * each disabling every action; `refused` adds the reason line and swaps Undo for Open versions. The callbacks decide which buttons show: none for
  * a read-only viewer, no Undo or View changes when the agent's checkpoint is gone. `kind="created"`
  * reads "Created by Scout, for Manoj · 5m ago". `moreAgents` ends the line with "+1 more agent",
- * a popover listing the rest, each with its own Undo. Under a 42rem container the buttons move to
- * their own row; the banner is a polite live region.
+ * a popover listing the rest, each with its own Undo. In a narrow banner the buttons
+ * move to their own row (`AlertAction`: three under 42rem); the banner is a polite live region.
  *
  * @example
  * <AgentEditBanner

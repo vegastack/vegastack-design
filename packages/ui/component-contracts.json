@@ -12599,10 +12599,6 @@
               "values": [""]
             },
             {
-              "name": "data-kind",
-              "values": ["file", "image"]
-            },
-            {
               "name": "data-queued",
               "values": [""]
             },
@@ -12618,7 +12614,6 @@
                 "thread-message-body",
                 "thread-message-content",
                 "thread-message-fade",
-                "thread-message-file",
                 "thread-message-files",
                 "thread-message-foot",
                 "thread-message-more",

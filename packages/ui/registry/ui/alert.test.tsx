@@ -2,6 +2,7 @@ import { cloneElement } from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
+import "../../test/geometry.css";
 import { Alert, AlertAction, AlertDismiss, AlertTitle } from "./alert";
 import { Button } from "./button";
 
@@ -47,4 +48,43 @@ test("a trigger drawn as a plain button comes first too", async () => {
     </Alert>,
   );
   expect(screen.container.querySelector("button")?.textContent).toBe("Details");
+});
+
+test("the buttons stand beside the words only where the words keep room", async () => {
+  const words = "Edited by Assistant, for Tom Lee · 1 change · now";
+  const placed = async (labels: string[], width: number) => {
+    const screen = await render(
+      <div style={{ width }}>
+        <Alert>
+          <AlertTitle>{words}</AlertTitle>
+          <AlertAction>
+            {labels.map((label) => (
+              <Button key={label} variant="ghost">
+                {label}
+              </Button>
+            ))}
+          </AlertAction>
+          <AlertDismiss />
+        </Alert>
+      </div>,
+    );
+    const at = (slot: string) =>
+      screen.container
+        .querySelector(`[data-slot=${slot}]`)!
+        .getBoundingClientRect();
+    const title = at("alert-title");
+    const below = at("alert-action").top >= title.bottom;
+    await screen.unmount();
+    return { below, room: title.width };
+  };
+  const three = ["View changes", "Approve", "Undo this agent's changes"];
+  const panel = await placed(three, 550);
+  expect(panel.below).toBe(true);
+  expect(panel.room).toBeGreaterThan(400);
+  const wide = await placed(three, 720);
+  expect(wide.below).toBe(false);
+  expect(wide.room).toBeGreaterThan(180);
+  expect((await placed(["Approve", "Undo"], 500)).below).toBe(true);
+  expect((await placed(["Approve", "Undo"], 560)).below).toBe(false);
+  expect((await placed(["Undo"], 490)).below).toBe(false);
 });
