@@ -1,4 +1,4 @@
-// @vegastack toast@0.203.0 sha256-tQ5NbT4W9JTfpYpcGT2NDQDP0Sqb1BAsnVraacgeiYw=
+// @vegastack toast@0.203.0 sha256-CNwtrrHZ8QB/1aWEmyoQJOoLcy7vdjUkNJ1EcavfFd4=
 
 "use client";
 
@@ -212,12 +212,14 @@ function ToastPortal({ children, ...props }: ToastPrimitive.Portal.Props) {
 /** A sheet, a dialog, a confirmation: what holds buttons over the page. A popover's come and go. */
 const SHEET =
   '[role="dialog"]:not([data-slot="popover-content"]),[role="alertdialog"]:not([data-slot="toast"])';
+const ACTION_BAR = '[data-action-bar][data-active="true"]';
 const SHEET_FOOTER = '[data-slot="drawer-footer"],[data-slot$="dialog-footer"]';
 
 /**
  * OVL-15: a bottom stack never covers an open sheet's buttons. Where the front toast would land on
  * the sheet on top it stands 8px above that sheet, or, with no room there, 8px above its footer.
- * Measured while a toast is up, again as sheets come, go and change size.
+ * With no sheet in its way it stands 8px above the bar for selected rows (`ActionBar`).
+ * Measured while a toast is up, again as sheets and bars come, go and change size.
  */
 function useClearOfSheet(showing: boolean) {
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
@@ -248,7 +250,24 @@ function useClearOfSheet(showing: boolean) {
             !el.hasAttribute("data-ending-style"),
         )
         .at(-1);
-      if (!toasts[0] || !sheet) return lift(0);
+      if (!toasts[0]) return lift(0);
+      const stand = viewport.getBoundingClientRect();
+      // Where the stack ends with nothing in its way.
+      const floor = stand.bottom + clear;
+      const overBar = () => {
+        const bar = document.querySelector<HTMLElement>(ACTION_BAR);
+        if (!bar?.offsetHeight) return 0;
+        sizes.observe(bar);
+        const box = bar.getBoundingClientRect();
+        if (box.right <= stand.left || box.left >= stand.right) return 0;
+        // Where it comes to rest: it slides in from under the window.
+        const top =
+          window.innerHeight -
+          parseFloat(getComputedStyle(bar).bottom) -
+          bar.offsetHeight;
+        return Math.max(0, Math.round(floor - top + gap));
+      };
+      if (!sheet) return lift(overBar());
       sizes.observe(sheet);
       // Where `VirtualKeyboardProvider` writes how far the phone's keyboard lifts the drawer.
       const drawer = sheet.closest<HTMLElement>(
@@ -259,9 +278,6 @@ function useClearOfSheet(showing: boolean) {
           drawer?.style.getPropertyValue("--drawer-keyboard-inset") ?? "",
         ) || 0;
       if (drawer) keyboard.observe(drawer, { attributeFilter: ["style"] });
-      const stand = viewport.getBoundingClientRect();
-      // Where the stack ends with nothing in its way.
-      const floor = stand.bottom + clear;
       const box = sheet.getBoundingClientRect();
       // A sheet on its way in from the bottom is measured where it comes to rest (`offsetTop` knows no
       // transform), and any sheet again once it has.
@@ -310,6 +326,7 @@ function useClearOfSheet(showing: boolean) {
         "data-open",
         "data-starting-style",
         "data-ending-style",
+        "data-active",
         "hidden",
       ],
     });

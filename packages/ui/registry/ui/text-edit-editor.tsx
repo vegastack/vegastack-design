@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-3KJvToZAf9tbee4383jwXfIQ4kHVqs5y+ipi0BsEqSw=
+// @vegastack text-edit@0.203.0 sha256-4Il0Y3/gjy446nl0Ry3IZHQZ3qEubyz3L5HPaLwO6Bg=
 
 "use client";
 
@@ -96,6 +96,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
   CaseSensitive,
   Check,
   ChevronRight,
@@ -1772,21 +1774,123 @@ function siblingsOf(view: EditorView, pos: number) {
   return { parent, start, index: $pos.index(), siblings: out };
 }
 
-/** Move the node at `pos` to sibling slot `target` (0…count, a gap between siblings). */
-function moveNodeTo(view: EditorView, pos: number, target: number): boolean {
+/**
+ * Whether the node at `pos`, with the `count - 1` siblings after it, can stand at sibling slot
+ * `target`: somewhere else, and where their parent takes them (a toggle's title and a list item's
+ * line stay first).
+ */
+function canMoveNodeTo(
+  view: EditorView,
+  pos: number,
+  target: number,
+  count = 1,
+): boolean {
+  const { siblings, index, parent } = siblingsOf(view, pos);
+  if (target < 0 || target > siblings.length) return false;
+  if (index + count > siblings.length) return false;
+  if (target >= index && target <= index + count) return false;
+  const nodes = siblings.map((item) => item.node);
+  const moved = nodes.splice(index, count);
+  nodes.splice(target > index ? target - count : target, 0, ...moved);
+  return parent.type.validContent(Fragment.from(nodes));
+}
+
+/**
+ * Move the node at `pos`, and the `count - 1` siblings after it, to sibling slot `target`
+ * (0…count, a gap between siblings). A text selection inside them moves along.
+ */
+function moveNodeTo(
+  view: EditorView,
+  pos: number,
+  target: number,
+  count = 1,
+): boolean {
   const { siblings, index, start, parent } = siblingsOf(view, pos);
-  if (target === index || target === index + 1) return false;
-  const node = siblings[index]!.node;
+  if (!canMoveNodeTo(view, pos, target, count)) return false;
+  const nodes = siblings.slice(index, index + count).map((item) => item.node);
+  const end = pos + nodes.reduce((size, node) => size + node.nodeSize, 0);
   const gap =
     target < siblings.length
       ? siblings[target]!.pos
       : start + parent.content.size;
-  const tr = view.state.tr.delete(pos, pos + node.nodeSize);
+  const { selection } = view.state;
+  const tr = view.state.tr.delete(pos, end);
   const insertAt = tr.mapping.map(gap);
-  tr.insert(insertAt, node);
-  tr.setSelection(TextSelection.near(tr.doc.resolve(insertAt + 1)));
+  tr.insert(insertAt, nodes);
+  const by = insertAt - pos;
+  // A card or a divider holds no text: a run ending in one is selected up to the line after it.
+  const past =
+    nodes.at(-1)!.isAtom && tr.doc.resolve(end + by).nodeAfter?.isTextblock;
+  const inRun = (at: number) =>
+    at < end ? at + by : end + by + (past ? 1 : -1);
+  tr.setSelection(
+    // An end that only touches the next block's start stays with the moved blocks, so the same
+    // ones are selected for the next move.
+    selection instanceof TextSelection &&
+      selection.from > pos &&
+      selection.from < end
+      ? TextSelection.between(
+          tr.doc.resolve(inRun(selection.anchor)),
+          tr.doc.resolve(inRun(selection.head)),
+        )
+      : TextSelection.near(tr.doc.resolve(insertAt + 1)),
+  );
   view.dispatch(tr.scrollIntoView());
   return true;
+}
+
+/**
+ * An empty line right above or below the block at `pos`, with the caret in it; `null` where the
+ * parent takes no paragraph there. Beside a table, a card or a divider no key or click makes one.
+ */
+function lineBeside(
+  view: EditorView,
+  pos: number,
+  side: "above" | "below",
+): (() => void) | null {
+  const $pos = view.state.doc.resolve(pos);
+  const { paragraph } = view.state.schema.nodes;
+  const slot = $pos.index() + (side === "above" ? 0 : 1);
+  if (!$pos.parent.canReplaceWith(slot, slot, paragraph!)) return null;
+  return () => {
+    const at =
+      side === "above"
+        ? pos
+        : pos + (view.state.doc.nodeAt(pos)?.nodeSize ?? 0);
+    const tr = view.state.tr.insert(at, paragraph!.create());
+    tr.setSelection(TextSelection.create(tr.doc, at + 1));
+    view.dispatch(tr.scrollIntoView());
+    view.focus();
+  };
+}
+
+/**
+ * The blocks a text selection reaches, when it reaches more than one: siblings of the document or
+ * of one list, the first one's position and how many. Null for a caret or a selection in one block.
+ */
+function selectedBlocks(
+  state: EditorState,
+): { pos: number; count: number; last: number; end: number } | null {
+  const { selection } = state;
+  if (!(selection instanceof TextSelection) || selection.empty) return null;
+  const { $from, $to } = selection;
+  let depth = $from.sharedDepth($to.pos);
+  while (depth > 0 && !LIST_TYPES.has($from.node(depth).type.name)) depth--;
+  const first = $from.index(depth);
+  // Ending at the very start of a block (a triple click does) doesn't reach it.
+  let atStart = $to.depth > depth && $to.parentOffset === 0;
+  for (let inner = depth + 1; inner < $to.depth; inner++)
+    if ($to.index(inner) > 0) atStart = false;
+  const last = $to.index(depth) - (atStart ? 1 : 0);
+  if (last <= first) return null;
+  const parent = $from.node(depth);
+  const lastPos = $to.posAtIndex(last, depth);
+  return {
+    pos: $from.posAtIndex(first, depth),
+    count: last - first + 1,
+    last: lastPos,
+    end: lastPos + parent.child(last).nodeSize,
+  };
 }
 
 /** The block the caret is in: its innermost list item, else its top-level node. */
@@ -1797,14 +1901,16 @@ function caretBlockPos(state: EditorState): number | null {
   return $from.depth >= 1 ? $from.before(1) : null;
 }
 
-/** ⌘⇧↑ / ⌘⇧↓ — move the caret's block one slot, the keyboard twin of the drag handle. */
+/** ⌘⇧↑ / ⌘⇧↓ — move the caret's block, or the selected ones, one slot: the drag handle by keyboard. */
 function moveBlockBy(editor: Editor, step: -1 | 1): boolean {
-  const pos = caretBlockPos(editor.state);
+  const run = selectedBlocks(editor.state);
+  const pos = run?.pos ?? caretBlockPos(editor.state);
   if (pos === null) return false;
+  const count = run?.count ?? 1;
   const { index, siblings } = siblingsOf(editor.view, pos);
-  const target = step < 0 ? index - 1 : index + 2;
+  const target = step < 0 ? index - 1 : index + count + 1;
   if (target < 0 || target > siblings.length) return false;
-  return moveNodeTo(editor.view, pos, target);
+  return moveNodeTo(editor.view, pos, target, count);
 }
 
 interface TableCursor {
@@ -5503,6 +5609,7 @@ function BookmarkView({
   node,
   selected,
   editor,
+  getPos,
   updateAttributes,
   deleteNode,
 }: ReactNodeViewProps) {
@@ -5529,6 +5636,19 @@ function BookmarkView({
       }
       // The address as the URL parser writes it, so it round-trips exactly (`bookmarkMarkdown`).
       updateAttributes({ url: new URL(href).href });
+      // The caret goes to the line below: with the card still selected, the next letter typed
+      // would replace it.
+      const at = getPos();
+      if (typeof at === "number") {
+        const { tr, schema } = editor.state;
+        const below = at + node.nodeSize;
+        // Another card, a picture or a list right below: a line of its own between them.
+        if (!tr.doc.resolve(below).nodeAfter?.isTextblock)
+          tr.insert(below, schema.nodes.paragraph!.create());
+        editor.view.dispatch(
+          tr.setSelection(TextSelection.create(tr.doc, below + 1)),
+        );
+      }
       editor.commands.focus();
     };
     return (
@@ -8660,7 +8780,8 @@ function resolveCell(view: EditorView, cell: HTMLElement) {
 }
 
 /**
- * Drag the block at `pos` among its siblings (a line shows the drop slot), or `onClick` when the
+ * Drag the block at `pos` (all selected blocks when it is one of them) among its siblings (a line
+ * shows the drop slot), or `onClick` when the
  * pointer never travelled. Shared by the block handle and the table's corner grip.
  *
  * Safe while others edit: the block is held from the press (`holdPosition`), and the drop
@@ -8679,7 +8800,12 @@ function startBlockDrag(
   },
 ) {
   if (event.button !== 0) return;
+  // Pressed inside a selection of several blocks: all of them move, held by the first and the last.
+  const run = selectedBlocks(editor.state);
+  const group = run && pos >= run.pos && pos < run.end ? run : null;
+  if (group) pos = group.pos;
   const held = holdPosition(editor, pos, true);
+  const lastHeld = group ? holdPosition(editor, group.last, true) : null;
   let rects: DOMRect[] = [];
   let left = 0;
   let right = 0;
@@ -8764,19 +8890,23 @@ function startBlockDrag(
     onDrop: () => {
       if (slot < 0) return;
       const now = held.get();
-      if (now === null) {
+      const last = lastHeld ? lastHeld.get() : now;
+      if (now === null || last === null) {
         toast.add({
           title: "That block changed while you moved it. Try again.",
         });
         return;
       }
-      moveNodeTo(editor.view, now, slot);
+      const { siblings, index } = siblingsOf(editor.view, now);
+      const lastIndex = siblings.findIndex((item) => item.pos === last);
+      moveNodeTo(editor.view, now, slot, Math.max(1, lastIndex - index + 1));
     },
     onClick: handlers.onClick,
     onEnd: () => {
       cancelAnimationFrame(frame);
       editor.off("transaction", onRemote);
       held.release();
+      lastHeld?.release();
       handlers.setLine(null);
       handlers.onEnd();
     },
@@ -9279,8 +9409,32 @@ function TableControls({
       destructive: true,
     },
   ];
+  const place = siblingsOf(view, cursor.tablePos);
   const tableItems: (TableMenuItem | "separator")[] = [
     ...(!markdown ? [headerRowItem, headerColItem] : []),
+    {
+      label: "Move up",
+      icon: ArrowUp,
+      run: () => moveNodeTo(view, cursor.tablePos, place.index - 1),
+      disabled: !canMoveNodeTo(view, cursor.tablePos, place.index - 1),
+    },
+    {
+      label: "Move down",
+      icon: ArrowDown,
+      run: () => moveNodeTo(view, cursor.tablePos, place.index + 2),
+      disabled: !canMoveNodeTo(view, cursor.tablePos, place.index + 2),
+    },
+    {
+      label: "Duplicate",
+      icon: Copy,
+      run: () => duplicateBlock(editor, cursor.tablePos),
+    },
+    ...(["above", "below"] as const).flatMap((side) => {
+      const run = lineBeside(view, cursor.tablePos, side);
+      const icon =
+        side === "above" ? BetweenHorizontalStart : BetweenHorizontalEnd;
+      return run ? [{ label: `Add line ${side}`, icon, run }] : [];
+    }),
     { label: "Clear contents", icon: Eraser, run: clear("table") },
     "separator",
     {
@@ -11324,7 +11478,7 @@ function blockActions(
   runtime: BlockMenuRuntime,
 ): (BlockAction | null)[] {
   const { pos, node } = block;
-  const { index, siblings } = siblingsOf(editor.view, pos);
+  const { index } = siblingsOf(editor.view, pos);
   const link = node.type.name === "heading" ? runtime.headingLink(pos) : null;
   const makeTask = runtime.makeTask();
   const tasks =
@@ -11406,7 +11560,7 @@ function blockActions(
       label: "Move up",
       icon: ArrowUp,
       shortcut: "⌘⇧↑",
-      disabled: index === 0,
+      disabled: !canMoveNodeTo(editor.view, pos, index - 1),
       run: move(-1),
     },
     {
@@ -11414,10 +11568,21 @@ function blockActions(
       label: "Move down",
       icon: ArrowDown,
       shortcut: "⌘⇧↓",
-      disabled: index >= siblings.length - 1,
+      disabled: !canMoveNodeTo(editor.view, pos, index + 2),
       run: move(1),
     },
   );
+  // Text has Enter for this; a card, a divider, code or a table has no line to press it in.
+  if (!node.isTextblock || node.type.spec.code)
+    for (const side of ["above", "below"] as const)
+      if (lineBeside(editor.view, pos, side) && !/Item$/.test(node.type.name))
+        actions.push({
+          key: `line-${side}`,
+          label: `Add line ${side}`,
+          icon:
+            side === "above" ? BetweenHorizontalStart : BetweenHorizontalEnd,
+          run: live((now) => lineBeside(editor.view, now.pos, side)?.()),
+        });
   if (node.type.name === "toggle")
     actions.push({
       key: "open",
@@ -13302,9 +13467,10 @@ export function TextEditEditor({
           tr.insert(from, embed);
         }
         size = embed.nodeSize;
-        if (tr.doc.resolve(from + size).nodeAfter === null)
+        // The next letter goes on the line below; right above another card it gets one.
+        if (!tr.doc.resolve(from + size).nodeAfter?.isTextblock)
           tr.insert(from + size, schema.nodes.paragraph!.create());
-        tr.setSelection(TextSelection.near(tr.doc.resolve(from + size + 1)));
+        tr.setSelection(TextSelection.create(tr.doc, from + size + 1));
       } else {
         // The pasted text's own marks (bold, …) stay; a link's or a mention's are its own.
         const marks =

@@ -1,4 +1,4 @@
-// @vegastack inbox@0.203.0 sha256-uCEemcC2x9BRow5EE2L4WzCgsjEW1nJ6vtc0eulmF1Q=
+// @vegastack inbox@0.203.0 sha256-NLI/QSyhxfFUlsG6S33Be081pEsoXzDYa/MNU0metG4=
 
 "use client";
 
@@ -388,7 +388,7 @@ export function Inbox({
         data-slot="inbox-body"
         className={cn(
           !page && "relative min-h-0 flex-1 overflow-y-auto",
-          split && "scroll-fade-y pt-1 pb-6",
+          split && "scroll-fade-y pb-6",
         )}
       >
         <InboxContext.Provider value={context}>
@@ -650,7 +650,7 @@ export function InboxGroup({
         data-slot="inbox-group-label"
         // In a pane the label starts where the rows' leads do (8px list inset + 10px row padding);
         // on a page it starts at the page's own edge, in line with the rows' avatars.
-        className="sticky top-0 z-10 bg-background px-4.5 pt-4 pb-1 text-small text-muted-foreground group-first/inbox-group:pt-1 group-data-[layout=page]/inbox:px-0"
+        className="sticky top-0 z-10 bg-background px-4.5 pt-4 pb-1 text-small text-muted-foreground group-first/inbox-group:pt-2 group-data-[layout=page]/inbox:px-0"
       >
         {label}
         {count != null ? (

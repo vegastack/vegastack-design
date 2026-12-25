@@ -1040,6 +1040,10 @@
         "ActionBar": {
           "attributes": [
             {
+              "name": "data-action-bar",
+              "values": [""]
+            },
+            {
               "name": "data-active",
               "values": ["false", "true"]
             },
@@ -1052,6 +1056,7 @@
               "values": [
                 "action-bar",
                 "action-bar-actions",
+                "action-bar-end",
                 "action-bar-more",
                 "action-bar-status"
               ]
@@ -26589,6 +26594,7 @@
         "@vegastack/button",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/relative-time",
         "@vegastack/select",
         "@vegastack/spinner",
@@ -28042,6 +28048,7 @@
         "@vegastack/chip",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/editable-cell",
         "@vegastack/field",
         "@vegastack/file-kind",
@@ -92828,6 +92835,24 @@
         {
           "name": "StatGoodDirection",
           "kind": "type",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "decimalMark",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readNumber",
+          "kind": "function",
           "source": "packages/ui/registry/lib/number-format.ts",
           "ref": {
             "status": "not-applicable",

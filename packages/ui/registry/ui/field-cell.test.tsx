@@ -2135,9 +2135,15 @@ test('FieldCellEditor variant="cell": currency and percent are Number\'s plain e
       '[data-slot="number-field"], [data-slot="input-group"], [data-slot^="number-field-"]',
     ),
   ).toBeNull();
-  await field.fill("99.5");
-  await userEvent.keyboard("{Enter}");
-  expect(onCommit).toHaveBeenCalledWith(99.5, "down");
+  // An amount that can't be read for certain is not saved as another one.
+  await field.fill("");
+  await userEvent.keyboard("12.500,75{Enter}");
+  expect((field.element() as HTMLInputElement).value).toBe("12.500,75");
+  expect(onCommit).not.toHaveBeenCalled();
+  // Commas group: an amount typed with them is that amount, not its first digits.
+  await field.fill("");
+  await userEvent.keyboard("1,25,000.50{Enter}");
+  expect(onCommit).toHaveBeenCalledWith(125000.5, "down");
 
   // A percent is stored as a fraction and typed as the points the cell shows.
   const committed = vi.fn();

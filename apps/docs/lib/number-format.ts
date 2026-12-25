@@ -1,4 +1,4 @@
-// @vegastack number-format@0.183.0 sha256-KrrUO8VOWkFL4JemCRe6RyaCNkUBmQAtxn7zCqYbQQY=
+// @vegastack number-format@0.183.0 sha256-9/YE7yEPKE9VSYyWa3UVciOq3E8+Wtl5GQk9fNF7xgk=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -67,6 +67,62 @@ export function formatNumber(
     LOCALE_OF[resolved],
     currency ? { style: "currency", currency } : undefined,
   ).format(value);
+}
+
+/** The decimal mark of the reader's own locale: what they type between a number and its decimals. */
+export function decimalMark(): string {
+  return (
+    new Intl.NumberFormat()
+      .formatToParts(1.1)
+      .find((part) => part.type === "decimal")?.value ?? "."
+  );
+}
+
+/** A whole number, plain or grouped by one separator: in threes, or the Indian way (12,34,567). */
+const WHOLE =
+  /^(?:\d*|\d{1,3}(?:([.,'’\s])\d{3})(?:\1\d{3})*|\d{1,2}(?:([.,'’\s])\d{2})(?:\2\d{2})*\2\d{3})$/;
+
+/**
+ * The number a person typed or pasted, in their decimal `mark`: `null` for nothing, `undefined`
+ * when it can't be read for certain. It is read once, whole, and never repaired: a comma where the
+ * mark is a point only groups, and only in well-formed groups ("1,25,000"), so an amount is refused
+ * ("99,50", "12.500,75") rather than saved as another one. A currency sign around it is ignored.
+ *
+ * @example
+ * readNumber("₹1,25,000.50", ".") // 125000.5
+ * readNumber("1.250,5", ",") // 1250.5
+ * readNumber("99,50", ".") // undefined
+ */
+export function readNumber(
+  text: string,
+  mark: string = decimalMark(),
+): number | null | undefined {
+  let typed = text
+    // Arabic and Persian digits and marks, to ours.
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
+    .replaceAll("٬", "’")
+    .replace(/−/g, "-")
+    .trim();
+  if (typed === "") return null;
+  const sign = /^(?:-\s*\p{Sc}?|\p{Sc}?\s*-)/u.exec(typed)?.[0] ?? "";
+  typed = typed
+    .slice(sign.length)
+    .replace(/^\+?\s*\p{Sc}\s*|\s*\p{Sc}$/gu, "")
+    .trim();
+  let point = mark === "٫" && !typed.includes("٫") ? "." : mark;
+  // Where a point only groups, a lone one that groups nothing is the number pad's decimal key.
+  if (point === "," && /^\d*\.(?:\d{0,2}|\d{4,})$/.test(typed)) point = ".";
+  const parts = typed.split(point);
+  const [whole = "", decimals = ""] = parts;
+  if (parts.length > 2 || !WHOLE.test(whole) || !/^\d*$/.test(decimals))
+    return undefined;
+  if (whole === "" && decimals === "") return undefined;
+  const number = Number(
+    `${whole.replace(/\D/g, "") || "0"}.${decimals || "0"}`,
+  );
+  if (!Number.isFinite(number)) return undefined;
+  return sign ? -number : number;
 }
 
 /** Options for `formatAmount`: the workspace's currency and number style. */

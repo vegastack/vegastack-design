@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.203.0 sha256-l4EqD4E40Td6g3k6VtBWLsPYWbqEQCMB+6UcCPweb+8=
+// @vegastack editable-cell@0.203.0 sha256-v+FxJy89FSJpvIV5OBgivk5JD38phr8KDE5Q8981WuY=
 
 "use client";
 
@@ -21,6 +21,7 @@ import {
   toCalendarDay,
   type DateFormat,
 } from "@/lib/date-time";
+import { readNumber } from "@/lib/number-format";
 import { useDateFormat } from "@/components/ui/relative-time";
 import type { AutoSaveStatus } from "@/components/ui/auto-save-input";
 import {
@@ -458,12 +459,12 @@ export interface EditableCellProps {
  * Number editor helpers
  * ----------------------------------------------------------------------------------------------*/
 
-/** A typed number with its grouping (`1,234`, `1 234`) removed; `null` when it is not a number. */
+/**
+ * A typed number with its grouping (`1,234`, `1 234`) removed; `null` when it is not a number, or
+ * can't be read for certain (`1,5`). The draft is the value as stored, so its mark is a point.
+ */
 function parseNumber(draft: string): number | null {
-  const plain = draft.replace(/[\s,_]/g, "");
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(plain)) return null;
-  const n = Number(plain);
-  return Number.isFinite(n) ? n : null;
+  return readNumber(draft, ".") ?? null;
 }
 
 /** `1234.5` → `1,234.5` in the reader's locale; a value that is not a number shows as typed. */
@@ -981,7 +982,7 @@ function InlineTextBody({
           id={`${textId}-count`}
           data-slot="editable-cell-count"
           data-state={over > 0 ? "over" : undefined}
-          className="pointer-events-none absolute inset-x-0 top-full z-10 mt-1 font-sans text-xs font-normal text-end text-pretty wrap-anywhere text-muted-foreground tabular-nums data-[state=over]:text-destructive-text"
+          className="pointer-events-none absolute end-0 top-full z-10 mt-1 max-w-full rounded-control bg-background px-1.5 py-0.5 font-sans text-xs font-normal text-end text-pretty wrap-anywhere text-muted-foreground tabular-nums data-[state=over]:text-destructive-text"
         >
           {edit.draft.length}/{maxLength}
           {clipped ? ` · Only the first ${maxLength} characters fit` : null}

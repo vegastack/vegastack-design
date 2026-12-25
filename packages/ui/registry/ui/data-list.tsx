@@ -1,4 +1,4 @@
-// @vegastack data-list@0.203.0 sha256-O6wLj8zyBObSu3DQBvPD9R2K4T46Mh79lWp99R1lZG0=
+// @vegastack data-list@0.203.0 sha256-yBmhVo0I+oNrnPiahlnUgW7b3W4sdhnQakwVxRRaV4Q=
 
 "use client";
 
@@ -1375,10 +1375,11 @@ export interface DataListSection {
   actions?: RowAction[];
   /**
    * The count shown in the header. Defaults to the rows loaded into the section; pass the
-   * server's total when more exist than are loaded.
+   * server's total when more exist than are loaded, or `null` for no count (it isn't known yet).
+   * A board lane always counts its cards.
    * @default the loaded row count
    */
-  count?: number;
+  count?: number | null;
   /**
    * Board view: this lane is loading its first batch (it shows skeleton cards).
    * @default the list's `loading`
@@ -3367,7 +3368,7 @@ export function DataList<T>({
     const out: {
       id: string;
       label: React.ReactNode | null;
-      count?: number;
+      count?: number | null;
       indexes: number[];
       /** The quiet group label that stands before a row, by the row's index. */
       labels?: ReadonlyMap<number, React.ReactNode>;
@@ -3381,7 +3382,8 @@ export function DataList<T>({
         id: section.id,
         label: section.label,
         // Every row the section holds, nested ones folded away included.
-        count: section.count ?? nestedCount(indexes),
+        count:
+          section.count === undefined ? nestedCount(indexes) : section.count,
         indexes: withNested(indexes),
         labels,
       });
@@ -4286,21 +4288,25 @@ export function DataList<T>({
             {group.label != null ? (
               <h3 className="text-sm font-medium">
                 {group.label}
-                <span
-                  aria-hidden="true"
-                  className="font-normal text-muted-foreground"
-                >
-                  {" · "}
-                  <span className="tabular-nums">
-                    {displayCount(group.count ?? group.indexes.length)}
-                  </span>
-                </span>
-                <span className="sr-only">
-                  ,{" "}
-                  {(sectionCountLabel ?? rowCount)(
-                    group.count ?? group.indexes.length,
-                  )}
-                </span>
+                {group.count === null ? null : (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="font-normal text-muted-foreground"
+                    >
+                      {" · "}
+                      <span className="tabular-nums">
+                        {displayCount(group.count ?? group.indexes.length)}
+                      </span>
+                    </span>
+                    <span className="sr-only">
+                      ,{" "}
+                      {(sectionCountLabel ?? rowCount)(
+                        group.count ?? group.indexes.length,
+                      )}
+                    </span>
+                  </>
+                )}
               </h3>
             ) : null}
             {gridCards(group.indexes)}
@@ -4326,7 +4332,7 @@ export function DataList<T>({
     items: sectionOf
       ? data.filter((row) => sectionOf(row) === section.id)
       : data,
-    count: section.count,
+    count: section.count ?? undefined,
     loading: section.loading ?? loading,
     loadMore: section.loadMore,
     empty: section.empty ?? empty,

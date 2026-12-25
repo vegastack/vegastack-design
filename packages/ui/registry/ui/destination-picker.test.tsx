@@ -45,6 +45,14 @@ test("a space is its top level; opening it loads its folders, and a folder can b
   await expect.element(screen.getByTestId("value")).toHaveTextContent("s1/f1");
 });
 
+test("defaultOpen starts with a place open and its folders loaded", async () => {
+  const screen = await render(
+    <Host defaultOpen={[{ spaceId: "s1", folderId: null }]} />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Contracts" }));
+  await expect.element(screen.getByTestId("value")).toHaveTextContent("s1/f1");
+});
+
 test("a destination with a reason is shown, refused and explained", async () => {
   const screen = await render(
     <Host

@@ -1,4 +1,4 @@
-// @vegastack shell@0.203.0 sha256-Q5an+Ig42Sv90QNrbm9HxZILKZOL1olEk3Rj7QLPlT4=
+// @vegastack shell@0.203.0 sha256-9Uo2XYvx0ZO/Xq/zXOkW7a0tt+9inwLP8ftF2mfn9Mc=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -129,6 +129,8 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   visibility: hidden;
   opacity: 0;
   contain: layout paint;
+  /* The edge's drag handle stands half outside: without this only its inner half could be seen or held. */
+  overflow-clip-margin: 0.25rem;
   transition: opacity var(--duration-quick) var(--motion-ease-standard), visibility 0s linear var(--duration-quick);
 }
 [data-slot="shell-floating-area"] {

@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.203.0 sha256-0z99+54nzB1upFHKbXAWbs2WrP0bgWGyA90QsAqbMFI=
+// @vegastack field-cell@0.203.0 sha256-WEZaLX+OhzSXvbeAiPQYnyoVzxrqSVGnceUXiE65lrA=
 
 "use client";
 
@@ -106,6 +106,7 @@ import {
 } from "@/lib/date-time";
 import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
+import { decimalMark, readNumber } from "@/lib/number-format";
 import { typedFirstLineParts } from "@/lib/text-edit-grammar";
 
 /* ---
@@ -2357,15 +2358,6 @@ const CELL_BARE =
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
   "[&_[data-slot=input-group-addon]:has([data-slot^=number-field-])]:hidden";
 
-/** The decimal mark of the reader's locale: a number is typed as they write it. */
-function decimalMark(): string {
-  return (
-    new Intl.NumberFormat()
-      .formatToParts(1.1)
-      .find((part) => part.type === "decimal")?.value ?? "."
-  );
-}
-
 /**
  * `scale` of a number-like type in its cell editor: a percent is stored as a fraction and typed as
  * the points the cell shows (0.42 is "42"); a number and a currency are typed as they are.
@@ -2420,13 +2412,6 @@ function numberDraft(value: FieldValue, scale = 1): string {
   return typeof value === "number"
     ? String(scaled(value, scale, "up")).replace(".", decimalMark())
     : "";
-}
-
-/** A number draft's value: `null` when empty, `undefined` while it is not (yet) a number ("-"). */
-function readNumberDraft(draft: string): number | null | undefined {
-  if (draft === "") return null;
-  const number = Number(draft.replace(decimalMark(), "."));
-  return Number.isFinite(number) ? number : undefined;
 }
 
 /** Puts the caret after the text, as a cell editor opened on a value or a typed key does. */
@@ -2496,10 +2481,10 @@ function CellNumberInput({
       // Where the figure stands at rest: a grid lines numbers up at the end.
       className="h-8 w-full px-2.5 text-end tabular-nums"
       onChange={(event) => {
-        // What may be typed on the way to a number: "-", "." and "1." are steps, not values. The
-        // other mark ("." in a comma locale) is typed as the reader's own.
-        const next = event.target.value.trim().replace(/[.,]/, mark);
-        if (/^-?\d*[.,]?\d*$/.test(next)) onChange(next);
+        // Letters aren't typed. All else stays as written: a character taken out would leave
+        // another number, and what is there is read whole when it is saved (`readNumber`).
+        const next = event.target.value;
+        if (!/\p{L}/u.test(next)) onChange(next);
       }}
       onKeyDown={(event) => {
         // The arrow keys step the value by one, as a number field's always have.
@@ -2508,7 +2493,7 @@ function CellNumberInput({
         event.stopPropagation();
         const places = value.split(mark)[1]?.length ?? 0;
         const next =
-          (readNumberDraft(value) ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
+          (readNumber(value) ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
         onChange(next.toFixed(places).replace(".", mark));
       }}
     />
@@ -2919,7 +2904,9 @@ function FieldCellEditorBody({
     ? parseTypedDay(typedText, timeZone, undefined, dateFormat)
     : undefined;
   const typedNumber =
-    cellNumber && typeof draft === "string" ? readNumberDraft(draft) : null;
+    cellNumber && typeof draft === "string"
+      ? readNumber(type === "percent" ? draft.replace(/%\s*$/, "") : draft)
+      : null;
   const valid = typedDate
     ? typedText === "" || typedDay !== undefined
     : cellNumber

@@ -62,7 +62,7 @@
         "whenToUse": "A floating bar of contextual actions tied to transient state — N selected, unsaved changes, a batch operation in flight. The host owns the state; the bar shows status and actions.",
         "whenNotToUse": "Transient outcome notifications (toast), page-level primary actions (PageHeader), or owning selection — the host's list keeps selectedIds.",
         "version": "0.203.0",
-        "integrity": "sha256-HIOVm8Ru3mv2mRw0LD+1yvr3KmBcXcgfotAXu3oBfe4="
+        "integrity": "sha256-AgXY9Pn4Y3MXbhg+36uCg1VqdRFFSb9xIQpoxAqjF7g="
       }
     },
     {
@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.203.0",
-        "integrity": "sha256-Q5an+Ig42Sv90QNrbm9HxZILKZOL1olEk3Rj7QLPlT4="
+        "integrity": "sha256-9Uo2XYvx0ZO/Xq/zXOkW7a0tt+9inwLP8ftF2mfn9Mc="
       }
     },
     {
@@ -2461,7 +2461,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.203.0",
-        "integrity": "sha256-O6wLj8zyBObSu3DQBvPD9R2K4T46Mh79lWp99R1lZG0="
+        "integrity": "sha256-yBmhVo0I+oNrnPiahlnUgW7b3W4sdhnQakwVxRRaV4Q="
       }
     },
     {
@@ -2804,7 +2804,7 @@
         "whenToUse": "Sorting a list by one key from the ListToolbar's Sort tool.",
         "whenNotToUse": "Several sort keys at once (SortBuilder), or a column header's own sort.",
         "version": "0.203.0",
-        "integrity": "sha256-mVd2V+xsyX3YKYQBeytzzu2yzjSInhpOcPUwzSTqvZc="
+        "integrity": "sha256-z94byUmqN6n23jYSFnii9ePSbR4BkXuTnYuRe6e57KM="
       }
     },
     {
@@ -2883,7 +2883,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.203.0",
-        "integrity": "sha256-+tOK4NvUFu7nQXn6hW/VeiAZ6eLOHZj4D8S5Cx5ZATc="
+        "integrity": "sha256-Ihy3CjChUPo/a9P6aLtvdHbuz0OMeODCeiRZsIbsJsY="
       }
     },
     {
@@ -3717,7 +3717,7 @@
       "name": "number-format",
       "type": "registry:lib",
       "title": "Number Format",
-      "description": "Numbers and amounts in a workspace's number style (intl, indian, european): formatNumber, resolveNumberStyle, and formatAmount, the one formatter for an amount of the workspace's money (a currency Intl refuses reads as the number and the code), and deltaTone, whether a change in a metric reads good, bad or neither (server-safe, so a server-rendered summary can call it).",
+      "description": "Numbers and amounts in a workspace's number style (intl, indian, european): formatNumber, resolveNumberStyle, and formatAmount, the one formatter for an amount of the workspace's money (a currency Intl refuses reads as the number and the code), readNumber, the number a person typed or pasted, refused when it can't be read for certain, and deltaTone, whether a change in a metric reads good, bad or neither (server-safe, so a server-rendered summary can call it).",
       "categories": [
         "data"
       ],
@@ -3734,7 +3734,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.183.0",
-        "integrity": "sha256-KrrUO8VOWkFL4JemCRe6RyaCNkUBmQAtxn7zCqYbQQY="
+        "integrity": "sha256-9/YE7yEPKE9VSYyWa3UVciOq3E8+Wtl5GQk9fNF7xgk="
       }
     },
     {
@@ -4073,7 +4073,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.203.0",
-        "integrity": "sha256-0z+ahGLdFHMXmwm6zTig095w6UBYyqEEmc/qQ6farJw="
+        "integrity": "sha256-gNHWSBHsNQ2Ch21b2Qo6uQV29ON+Ee3FKNfztktWNxQ="
       }
     },
     {
@@ -4093,6 +4093,7 @@
         "@vegastack/button",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/relative-time",
         "@vegastack/select",
         "@vegastack/spinner",
@@ -4112,7 +4113,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.203.0",
-        "integrity": "sha256-l4EqD4E40Td6g3k6VtBWLsPYWbqEQCMB+6UcCPweb+8="
+        "integrity": "sha256-v+FxJy89FSJpvIV5OBgivk5JD38phr8KDE5Q8981WuY="
       }
     },
     {
@@ -4135,6 +4136,7 @@
         "@vegastack/chip",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/editable-cell",
         "@vegastack/field",
         "@vegastack/file-kind",
@@ -4182,7 +4184,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.203.0",
-        "integrity": "sha256-0z99+54nzB1upFHKbXAWbs2WrP0bgWGyA90QsAqbMFI="
+        "integrity": "sha256-WEZaLX+OhzSXvbeAiPQYnyoVzxrqSVGnceUXiE65lrA="
       }
     },
     {
@@ -18723,7 +18725,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Drawer, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.203.0",
-        "integrity": "sha256-uCEemcC2x9BRow5EE2L4WzCgsjEW1nJ6vtc0eulmF1Q="
+        "integrity": "sha256-NLI/QSyhxfFUlsG6S33Be081pEsoXzDYa/MNU0metG4="
       }
     },
     {
@@ -19224,7 +19226,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.203.0",
-        "integrity": "sha256-uSL6Gt/i3dqRDhLS1AMmTD9YIMhH0z0Vrbe9SiIk9yU="
+        "integrity": "sha256-Lb9A6pjSTzZFpBpRZ/cSZZO3zGVKmnEwsU8w0LwmYPI="
       }
     },
     {
@@ -21512,7 +21514,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.203.0",
-        "integrity": "sha256-3KJvToZAf9tbee4383jwXfIQ4kHVqs5y+ipi0BsEqSw="
+        "integrity": "sha256-4Il0Y3/gjy446nl0Ry3IZHQZ3qEubyz3L5HPaLwO6Bg="
       }
     },
     {
@@ -21577,7 +21579,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.203.0",
-        "integrity": "sha256-tQ5NbT4W9JTfpYpcGT2NDQDP0Sqb1BAsnVraacgeiYw="
+        "integrity": "sha256-CNwtrrHZ8QB/1aWEmyoQJOoLcy7vdjUkNJ1EcavfFd4="
       }
     },
     {
@@ -27430,7 +27432,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.203.0",
-        "integrity": "sha256-f34poOOraZYdN6Jiqvh/MxxZa0s5G+A59Ft2WGUIu6A="
+        "integrity": "sha256-VKgbBhPTXVp26t4hHxX6K9NBMN36LJxV7loc15g/pDk="
       }
     },
     {

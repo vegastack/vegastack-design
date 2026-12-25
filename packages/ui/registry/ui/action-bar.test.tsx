@@ -1,6 +1,7 @@
+import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { expect, onTestFinished, test } from "vitest";
 import { ActionBar, ActionBarButton, ActionBarSeparator } from "./action-bar";
 
 function bar(): HTMLElement {
@@ -67,4 +68,38 @@ test("pending inerts the actions but keeps the status readable", async () => {
   // Truly inert — a bulk operation in flight is not keyboard-retriggerable.
   expect(actions.hasAttribute("inert")).toBe(true);
   expect(bar().hasAttribute("data-pending")).toBe(true);
+});
+
+test("in a list narrower than its actions the bar keeps to the list, with the count and × in reach", async () => {
+  const Narrow = () => {
+    const list = React.useRef<HTMLDivElement>(null);
+    return (
+      <div ref={list} style={{ width: 400, marginInlineStart: 200 }}>
+        list
+        <ActionBar
+          status="2 selected"
+          containerRef={list}
+          end={<ActionBarButton>Clear</ActionBarButton>}
+        >
+          {["Status", "Assignee", "Priority", "Due date", "Move to"].map(
+            (name) => (
+              <ActionBarButton key={name}>{name}</ActionBarButton>
+            ),
+          )}
+        </ActionBar>
+      </div>
+    );
+  };
+  await page.viewport(1200, 800);
+  onTestFinished(() => page.viewport(414, 896));
+  const screen = await render(<Narrow />);
+  const box = () => bar().getBoundingClientRect();
+  await expect.poll(() => Math.round(box().width)).toBeLessThanOrEqual(400);
+  await expect.poll(() => Math.round(box().left)).toBeGreaterThanOrEqual(200);
+  const clear = screen
+    .getByRole("button", { name: "Clear" })
+    .element()
+    .getBoundingClientRect();
+  expect(clear.right).toBeLessThanOrEqual(box().right);
+  expect(clear.left).toBeGreaterThan(box().left);
 });

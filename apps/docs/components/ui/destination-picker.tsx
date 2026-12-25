@@ -1,4 +1,4 @@
-// @vegastack destination-picker@0.203.0 sha256-uSL6Gt/i3dqRDhLS1AMmTD9YIMhH0z0Vrbe9SiIk9yU=
+// @vegastack destination-picker@0.203.0 sha256-Lb9A6pjSTzZFpBpRZ/cSZZO3zGVKmnEwsU8w0LwmYPI=
 
 "use client";
 
@@ -80,6 +80,12 @@ export interface DestinationPickerProps {
    */
   disabledReason?: (destination: Destination) => string | undefined;
   /**
+   * Places that start open: where the item is now, from its space (`folderId: null`) down to the
+   * folder that holds it. Read once, when the picker mounts.
+   * @default undefined
+   */
+  defaultOpen?: readonly Destination[];
+  /**
    * Recent destinations, above the tree.
    * @default undefined
    */
@@ -137,6 +143,7 @@ function destinationOf(id: string): Destination {
  *     value={target}
  *     onValueChange={setTarget}
  *     disabledReason={(d) => (d.folderId === item.parentId ? "It's already here" : undefined)}
+ *     defaultOpen={[{ spaceId: item.spaceId, folderId: null }]}
  *     recents={recentPlaces}
  *     search={(q, signal) => api.searchFolders(q, { signal })}
  *   />
@@ -148,6 +155,7 @@ export function DestinationPicker({
   value,
   onValueChange,
   disabledReason,
+  defaultOpen,
   recents,
   search,
   searchPlaceholder = "Search folders",
@@ -156,7 +164,9 @@ export function DestinationPicker({
   label = "Destinations",
   className,
 }: DestinationPickerProps) {
-  const [expanded, setExpanded] = React.useState<string[]>([]);
+  const [expanded, setExpanded] = React.useState<string[]>(
+    () => defaultOpen?.map(nodeId) ?? [],
+  );
   const [refused, setRefused] = React.useState<string | null>(null);
   const { announce, Announcer } = useAnnouncer();
   const results = useAsyncSearch<DestinationEntry>(
