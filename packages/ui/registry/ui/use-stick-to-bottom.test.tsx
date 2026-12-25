@@ -534,7 +534,12 @@ function AskingThread({ scroller }: { scroller: "viewport" | "page" }) {
           style={{ height: 600 }}
         />
         {asks ? (
-          <div data-testid="card" data-keeps-place="" className="h-20">
+          <div data-testid="card" data-keeps-place="">
+            <div
+              data-testid="words"
+              className="transition-none"
+              style={{ height: 60 }}
+            />
             <button type="button" onClick={() => setAsks(false)}>
               Allow once
             </button>
@@ -566,17 +571,20 @@ test.each(["viewport", "page"] as const)(
       at(id).style.height = `${height}px`;
       await wait(200);
     };
-    const top = () => at("card").getBoundingClientRect().top;
+    const top = () => button.element().getBoundingClientRect().top;
     const atEnd = () => isAtScrollBottom(at("scroller"), 1);
-    await expect.poll(atEnd).toBe(true);
     const button = screen.getByRole("button", { name: "Allow once" });
+    await expect.poll(atEnd).toBe(true);
     await userEvent.hover(button);
     const held = top();
     await grow("above", 700);
     expect(top()).toBeCloseTo(held, 0);
     await grow("below", 80);
     expect(top()).toBeCloseTo(held, 0);
-    await grow("box", 80);
+    await grow("words", 90);
+    expect(top()).toBeCloseTo(held, 0);
+    // Still clear of the pointer.
+    await grow("box", 46);
     expect(top()).toBeCloseTo(held, 0);
     expect(atEnd()).toBe(false);
     // The pointer leaves: the newest line again.
@@ -592,3 +600,28 @@ test.each(["viewport", "page"] as const)(
     await expect.poll(atEnd).toBe(true);
   },
 );
+
+test("a tap on a card that asks holds it until its click, which comes after the finger is up", async () => {
+  const screen = await render(<AskingThread scroller="page" />);
+  const at = (id: string) => screen.getByTestId(id).element() as HTMLElement;
+  const atEnd = () => isAtScrollBottom(at("scroller"), 1);
+  await expect.poll(atEnd).toBe(true);
+  const button = screen
+    .getByRole("button", { name: "Allow once" })
+    .element() as HTMLElement;
+  // The mouse of the test before is not on it.
+  await userEvent.unhover(button);
+  const touch = (type: string) =>
+    button.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: "touch" }),
+    );
+  const held = button.getBoundingClientRect().top;
+  touch("pointerdown");
+  touch("pointerup");
+  touch("pointerout");
+  at("above").style.height = "700px";
+  await wait(60);
+  expect(button.getBoundingClientRect().top).toBeCloseTo(held, 0);
+  at("below").style.height = "60px";
+  await expect.poll(atEnd).toBe(true);
+});

@@ -1,4 +1,4 @@
-// @vegastack question-card@0.204.0 sha256-AfWqH6NUv10u5v0Pri6ncn/9IAUikX+N3ATMzPtT7B4=
+// @vegastack question-card@0.204.0 sha256-3nKrCS8pvGd+lR5M5rTCAtJ5lpojEKaN9AGPtqrWdWU=
 
 "use client";
 
@@ -788,7 +788,7 @@ function Stepper(props: QuestionCardProps) {
   return (
     <div
       data-slot="question-card"
-      data-keeps-place={status === "sent" ? undefined : ""}
+      data-keeps-place={status === "sent" || disabled ? undefined : ""}
       data-mode={mode}
       data-state={status === "sent" ? "sent" : sending ? "sending" : "open"}
       aria-busy={sending || undefined}

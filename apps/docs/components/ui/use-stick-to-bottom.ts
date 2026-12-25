@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.201.0 sha256-GiXKnPO7hgnRz1LEVLHMPJe5N19OpjD9une5owbeChc=
+// @vegastack use-stick-to-bottom@0.201.0 sha256-LvXLfmj90qiAjG59XQxGoAtdOyH3idqiyyowGF9jt1g=
 
 "use client";
 
@@ -38,10 +38,10 @@ MECHANISM — the stick-to-bottom pattern:
   the content: Show more, an activity block) never moves the view: the growth that follows is
   theirs, so the view stays where they are reading and only lets go if it is no longer at the bottom.
 - A card that asks (`data-keeps-place`: `RequestCard`, `ThreadRequestCard`, `QuestionCard`) never
-  moves away from the pointer. While the pointer is on it, or a finger presses it, the view follows
-  the card and not its end, so the press lands on the button it was aimed at; once the pointer has
-  left, the view goes back to its end. The keyboard needs none of it: a key goes to the button that
-  has focus, wherever that has moved.
+  moves away from the pointer. Once the pointer moves onto it, or a finger presses it, the view
+  follows the card's foot and not its end, so the press lands on the button it was aimed at; when the
+  pointer has left, the view goes back to its end. The keyboard needs none of it: a key goes to the
+  button that has focus, wherever that has moved.
 - `scroller: "page"` follows the page instead of a pane: the nearest scrolling ancestor of the
   content (the app shell's content region, or the document) is the viewport, so a full-page chat
   scrolls like a document with the composer pinned under it. `atBottom` then drives the page's own
@@ -113,18 +113,8 @@ const EASE_WITHIN_PX = 160;
 /** How fast it slides: the share of the way left that remains after this long is 1/e. */
 const EASE_MS = 70;
 
-/** How long after the pointer left a card that asks the view goes back to its end: a tap's click comes after the finger is up. */
+/** How long after the pointer left a card that asks it is still held: a tap's click comes after the finger is up. */
 const LEAVE_MS = 150;
-
-/**
- * The card in `root` that asks the reader something and has the pointer on it, or a finger pressing
- * it. What scrolls a thread by itself leaves that card where it is. Touch keeps `:hover` on what was
- * tapped last, so there only the press counts.
- */
-export function askingCardUnderPointer(root: ParentNode): HTMLElement | null {
-  const on = window.matchMedia?.("(hover: hover)").matches ? "hover" : "active";
-  return root.querySelector<HTMLElement>(`[data-keeps-place]:${on}`);
-}
 
 /** The nearest ancestor of `node` that scrolls vertically, or the document's scrolling element. */
 function scrollParentOf(node: HTMLElement): HTMLElement {
@@ -295,29 +285,63 @@ export function useStickToBottom<
       };
       easing = requestAnimationFrame(step);
     };
-    // Where each card that asks stood after the last resize, in the thread and not on the screen, so
-    // a scroll in between changes nothing. One that isn't here yet has just arrived: it is shown.
-    let places = new Map<HTMLElement, number>();
-    const placeOf = (card: HTMLElement) =>
-      card.getBoundingClientRect().top + viewport.scrollTop;
-    const notePlaces = () => {
-      places = new Map(
-        Array.from(
-          content?.querySelectorAll<HTMLElement>("[data-keeps-place]") ?? [],
-          (card) => [card, placeOf(card)],
-        ),
-      );
+    // The card that asks the reader is on (`data-under-pointer`, which `ComposerDock` reads too), and
+    // where its foot stood in the thread after the last resize: its buttons are there, so a card that
+    // grows itself grows upwards.
+    let held: HTMLElement | null = null;
+    let foot = 0;
+    let leaving: number | undefined;
+    const footOf = (card: HTMLElement) =>
+      card.getBoundingClientRect().bottom + viewport.scrollTop;
+    const letGo = () => {
+      window.clearTimeout(leaving);
+      delete held?.dataset.underPointer;
+      held = null;
     };
-    /** Keeps the card under the pointer where it is on the screen; false when there is none. */
+    /** Keeps the held card where it is on the screen; false when there is none. */
     const keepCard = () => {
-      const card = content && askingCardUnderPointer(content);
-      const place = card ? places.get(card) : undefined;
-      if (!card || place === undefined) return false;
+      if (!held?.isConnected || !held.matches("[data-keeps-place]")) {
+        letGo();
+        return false;
+      }
       stopEasing();
-      viewport.scrollTop += placeOf(card) - place;
+      viewport.scrollTop += footOf(held) - foot;
+      foot = footOf(held);
       // Ours, not the reader's own move up.
       lastTop = viewport.scrollTop;
       return true;
+    };
+    // A pointer that moves, not one that rests where a card arrives: that reader isn't aiming at it.
+    const onPointerMove = (event: Event) => {
+      const card = (event.target as Element | null)?.closest?.<HTMLElement>(
+        "[data-keeps-place]",
+      );
+      if (!card || card === held) return;
+      letGo();
+      // A slide on its way ends now, before the press; under a finger it stops where it is.
+      if (easing && event.type === "pointermove")
+        viewport.scrollTop = viewport.scrollHeight;
+      stopEasing();
+      held = card;
+      held.dataset.underPointer = "";
+      foot = footOf(card);
+    };
+    // Still on it: moving between its parts leaves one and enters the next, and so does a card that
+    // grows under a pointer at rest.
+    const onPointerOver = (event: Event) => {
+      if (held?.contains(event.target as Node)) window.clearTimeout(leaving);
+    };
+    // A finger that is lifted leaves too. An open menu of the card stands outside it, and keeps it.
+    const onPointerOut = () => {
+      if (!held) return;
+      window.clearTimeout(leaving);
+      leaving = window.setTimeout(() => {
+        if (held?.querySelector('[aria-haspopup][aria-expanded="true"]'))
+          return onPointerOut();
+        letGo();
+        if (pinned.current) toBottom();
+        report();
+      }, LEAVE_MS);
     };
     const release = () => {
       // Only a pinned view has something to let go of; a reader already up stays where they are.
@@ -342,7 +366,10 @@ export function useStickToBottom<
     let unhold: number | undefined;
     const onPress = (event: Event) => {
       const target = event.target as Element | null;
-      if (!target?.closest?.("[aria-expanded],[aria-controls]")) return;
+      const opener = target?.closest?.("[aria-expanded],[aria-controls]");
+      // A held card's menu opens over the thread: nothing in it grows.
+      if (!opener || opener.matches("[data-under-pointer] [aria-haspopup]"))
+        return;
       heldUntil = performance.now() + OPEN_HOLD_MS;
       stopEasing();
       setAnchoring();
@@ -372,31 +399,13 @@ export function useStickToBottom<
       if (touchY !== null && y > touchY) release();
       touchY = y;
     };
-    let leaving: number | undefined;
-    const onPointerOut = () => {
-      window.clearTimeout(leaving);
-      leaving = window.setTimeout(() => {
-        if (!pinned.current || isAtScrollBottom(viewport, 1)) return;
-        if (content && askingCardUnderPointer(content)) return;
-        toBottom();
-        report();
-      }, LEAVE_MS);
-    };
-    // A slide on its way stops for a press on a card that asks.
-    const onPointerDown = (event: Event) => {
-      if ((event.target as Element | null)?.closest?.("[data-keeps-place]"))
-        stopEasing();
-    };
     const onResize = () => {
-      settle();
-      notePlaces();
-    };
-    const settle = () => {
       const range = rangeOf();
       const shrank = range < lastRange;
       lastRange = range;
       if (performance.now() < heldUntil) {
         pinned.current = isAtScrollBottom(viewport, threshold);
+        if (held) foot = footOf(held);
         report();
         return;
       }
@@ -417,6 +426,7 @@ export function useStickToBottom<
         lastTop = viewport.scrollTop;
       }
       if (pinned.current && !keepCard()) toBottom();
+      if (held) foot = footOf(held);
       report();
     };
     const observer =
@@ -453,11 +463,13 @@ export function useStickToBottom<
     });
     content?.addEventListener("click", onPress, { capture: true });
     content?.addEventListener("keydown", onKey, { capture: true });
+    content?.addEventListener("pointermove", onPointerMove);
+    content?.addEventListener("pointerdown", onPointerMove);
+    content?.addEventListener("pointerover", onPointerOver);
     content?.addEventListener("pointerout", onPointerOut);
-    content?.addEventListener("pointerdown", onPointerDown);
     return () => {
       window.clearTimeout(unhold);
-      window.clearTimeout(leaving);
+      letGo();
       stopEasing();
       cancelAnimationFrame(resized);
       window.removeEventListener("resize", onWindow);
@@ -470,8 +482,10 @@ export function useStickToBottom<
       events.removeEventListener("touchmove", onTouchMove as EventListener);
       content?.removeEventListener("click", onPress, { capture: true });
       content?.removeEventListener("keydown", onKey, { capture: true });
+      content?.removeEventListener("pointermove", onPointerMove);
+      content?.removeEventListener("pointerdown", onPointerMove);
+      content?.removeEventListener("pointerover", onPointerOver);
       content?.removeEventListener("pointerout", onPointerOut);
-      content?.removeEventListener("pointerdown", onPointerDown);
     };
   }, [viewport, content, threshold, scroller, reducedMotion]);
 

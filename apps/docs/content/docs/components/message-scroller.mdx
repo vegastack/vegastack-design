@@ -240,9 +240,9 @@ const { attachViewport, attachContent, scrollToBottom } = useStickToBottom({
 When the reader opens something inside the thread — Show more on a folded answer, an activity
 block — the view stays where they are reading; it never jumps to the bottom because the thread grew.
 
-A card that asks the reader something never moves away from the pointer. While the pointer is on it, or
-a finger presses it, the view follows the card instead of the end; once the pointer has left, it goes back
-to the end. `RequestCard`, `ThreadRequestCard` and `QuestionCard` are such cards; on one of your own, set
+A card that asks the reader something never moves away from the pointer. Once the pointer moves onto it,
+or a finger presses it, the view keeps the card's buttons where they are instead of following the end;
+when the pointer has left, it goes back to the end. `RequestCard`, `ThreadRequestCard` and `QuestionCard` are such cards; on one of your own, set
 `data-keeps-place` for as long as it asks.
 
 #### A Full-Page Chat
