@@ -23074,7 +23074,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.204.1",
-        "integrity": "sha256-pqETb/zz4ZpddvKRQ6dNB2IuI8UvXQLlD2kmORwHt1o="
+        "integrity": "sha256-vq8ewvFcyC6HmqyKZTt3LwS/I98SSyc2DcKRzqfHquM="
       }
     },
     {

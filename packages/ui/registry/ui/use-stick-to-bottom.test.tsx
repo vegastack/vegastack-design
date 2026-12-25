@@ -365,6 +365,63 @@ test("with useStickToBottom, Jump to latest shows away from the end, goes there,
   await expect.poll(() => jump.dataset.active).toBe("false");
 });
 
+test("a composer that gets shorter just before the thread grows leaves a pinned reader pinned", async () => {
+  function Panel() {
+    const { attachViewport, attachContent } = useStickToBottom<
+      HTMLDivElement,
+      HTMLDivElement
+    >();
+    return (
+      <div
+        ref={attachViewport}
+        data-testid="panel"
+        style={{ height: 300, width: 390, overflowY: "auto" }}
+      >
+        <div
+          ref={attachContent}
+          className="transition-none"
+          style={{ paddingBottom: "var(--composer-dock)" }}
+        >
+          <div
+            data-testid="messages"
+            className="transition-none"
+            style={{ height: 1200 }}
+          />
+        </div>
+        <ComposerDock>
+          <div
+            data-testid="box"
+            className="transition-none"
+            style={{ height: 120 }}
+          />
+        </ComposerDock>
+      </div>
+    );
+  }
+  const screen = await render(<Panel />);
+  const at = (id: string) => screen.getByTestId(id).element() as HTMLElement;
+  const panel = at("panel");
+  panel.scrollTop = panel.scrollHeight;
+  await wait(100);
+  expect(isAtScrollBottom(panel, 1)).toBe(true);
+  const before = panel.scrollTop;
+  // Heights change at once here (reduced motion makes a frame's transition of every change).
+  // A draft of several lines is sent. The browser moves the view up with the end, and the answer is
+  // there before that move is told.
+  await new Promise<void>((grown) =>
+    requestAnimationFrame(() => {
+      at("box").style.height = "40px";
+      setTimeout(() => {
+        expect(panel.scrollTop).toBeLessThan(before);
+        at("messages").style.height = "1700px";
+        grown();
+      });
+    }),
+  );
+  await wait(600);
+  expect(isAtScrollBottom(panel, 1)).toBe(true);
+});
+
 test("a slow finger dragging up through the last pixels is never pulled back while words arrive", async () => {
   const controls: { current: Controls | null } = { current: null };
   const screen = await render(<PageThread controls={controls} />);
