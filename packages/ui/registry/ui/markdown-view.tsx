@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.205.0 sha256-hvJqlEuc5pb4wU7tuI9ih/APfrIlaRu0gDX7DGRJm/A=
+// @vegastack markdown-view@0.205.0 sha256-/EhT2FAbVGmhxRw2RRaV/KlW+N26pg7Teoy9cZHDyOM=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -1948,14 +1948,16 @@ function sourceFileName({ path, domain }: UrlTarget): string {
 
 /**
  * The link's words already name its real host, so saying it again adds nothing. Only an exact match
- * counts, on plain text, with no user name in the URL: anything looser is how a link passes itself
+ * counts (its "www." may be missing, as in what would be added), on plain text, with no user name
+ * in the URL: anything looser is how a link passes itself
  * off as somewhere else ("notevil.com" over evil.com, `https://acme.com@evil.com`, a Cyrillic а).
  */
 function namesHost(node: El, target: UrlTarget): boolean {
   if (target.userinfo) return false;
   if (!node.children.every((child) => typeof child === "string")) return false;
   const written = /^(?:https?:\/\/)?([^/?#]*)/i.exec(textOf(node).trim())?.[1];
-  return written?.toLowerCase() === target.host;
+  const site = written?.toLowerCase();
+  return site === target.host || site === target.domain;
 }
 
 /**
