@@ -2773,7 +2773,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.205.0",
-        "integrity": "sha256-Oz86B3tT15VYp/3dsAdgNburYrIdFb+m+KLQi2xUS84="
+        "integrity": "sha256-lAI4CgsM5nLFeNVrSP8VO3HX3CMg6wNa+adTbG64h/U="
       }
     },
     {
@@ -18267,7 +18267,7 @@
         "whenToUse": "A MessageScroller thread whose answers stream: pass the reader's newest message id as follow, and keep the engine's autoScroll off.",
         "whenNotToUse": "A list that never grows while read, or a feed that should hold its place (a log the reader pages through).",
         "version": "0.201.0",
-        "integrity": "sha256-ZGrKOuN24ylA4npAnYjmbDwMpjk6rlDTwBw9I7TEehU="
+        "integrity": "sha256-vfk7ybTjz2b7TPKBeCcVqtO89ZuA1EYjGCpsPzsyOME="
       }
     },
     {
@@ -22686,7 +22686,7 @@
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.205.0",
-        "integrity": "sha256-9FyzbmomLDWAc2GgdoWlJ7x1drCb5eDwmbo/+KBgFBk="
+        "integrity": "sha256-A0cmHYMhsMlzLL0FXnzIA4BZN9PJ5DZVI44+5HXJM/w="
       }
     },
     {
@@ -22784,7 +22784,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.205.0",
-        "integrity": "sha256-4kYGHKOwxmPbsbr8XeURFVjCrZcCcyqzU5vhi4s6r/Y="
+        "integrity": "sha256-AvRX1h7Iwcz+NtfT0v3WWq8WPDXTELICFk0IPcpWcRs="
       }
     },
     {
@@ -22889,7 +22889,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through AnswerMenu and AnswerPair.",
         "version": "0.205.0",
-        "integrity": "sha256-T0JkDSfyDLBV5IpE0gSJF4+/hRHcvrJTnDeZMjfEMhw="
+        "integrity": "sha256-FX3ujeALdtxFixBmEl2nWX/UeXY8mFxBDFWk5TX0uw4="
       }
     },
     {
@@ -23076,7 +23076,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.205.0",
-        "integrity": "sha256-iTHewgSadoRbrL2DTpdy6HyKRYmOLcZx0vZNt7b3bcM="
+        "integrity": "sha256-g+j/9W3tcl6zhTOdTUdEBBu5DFNvX2cjMZbG1iGBmgs="
       }
     },
     {
