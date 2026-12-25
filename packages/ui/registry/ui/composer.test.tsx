@@ -1555,8 +1555,8 @@ test("More models never covers the composer on a phone", async () => {
 });
 
 test("words with nothing before them at rest stay put as the box opens, and a narrow one keeps the model's name", async () => {
-  const row = (open: boolean) => (
-    <div style={{ width: 230 }}>
+  const row = (open: boolean, width = 230) => (
+    <div style={{ width }}>
       <Composer holdOpen={open}>
         <ComposerInput placeholder="Ask anything" />
         <ComposerActions>
@@ -1610,8 +1610,20 @@ test("words with nothing before them at rest stay put as the box opens, and a na
     expect(getComputedStyle(slot("composer-parts")).paddingTop).toBe("0px"),
   );
   expect(start()).toBeCloseTo(resting, 0);
-  // The name is cut here, so nothing of the effort is left.
+  // No room for both here: the name stays whole, and nothing of the effort is left.
   const name = slot("model-effort-menu-model");
-  expect(name.offsetWidth).toBeLessThan(name.scrollWidth);
-  expect(slot("model-effort-menu-effort").offsetWidth).toBeLessThan(2);
+  expect(name.scrollWidth).toBe(name.offsetWidth);
+  const effort = slot("model-effort-menu-effort");
+  const shown = () => {
+    const line = effort.parentElement!.getBoundingClientRect();
+    const own = effort.getBoundingClientRect();
+    return own.width >= 1 && own.top < line.bottom;
+  };
+  expect(shown()).toBe(false);
+  // In a wider box it comes back whole, never cut.
+  for (let width = 235; width <= 340; width += 5) {
+    await view.rerender(row(true, width));
+    if (shown()) expect(effort.scrollWidth).toBe(effort.offsetWidth);
+  }
+  await vi.waitFor(() => expect(shown()).toBe(true));
 });

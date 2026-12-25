@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.0 sha256-REc9kUgMcYLGESc2qec1qEUvw2cDsZuRf/dTLlq1SEQ=
+// @vegastack text-edit@0.205.0 sha256-QkYi3MLaLskreLoZzsGnpKX0I04sK363dz4hs0dV7bc=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   ResizableNodeView,
   getTextBetween,
   getTextSerializersFromSchema,
+  isNodeEmpty,
   mergeAttributes,
   posToDOMRect,
   textblockTypeInputRule,
@@ -3539,6 +3540,39 @@ function progressRing(): {
   };
 }
 
+/**
+ * Marks the caret's empty line in an empty document: the one that shows the hint. Read from the
+ * state being drawn: `Placeholder` asks the editor, which still holds the text before the change,
+ * so the hint would stay away once everything typed is deleted.
+ */
+const EmptyDocument = Extension.create({
+  name: "textEditEmptyDocument",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          decorations: ({ doc, selection }) => {
+            if (!isNodeEmpty(doc)) return null;
+            const { $anchor } = selection;
+            // Select all anchors at the document itself: its first line then.
+            const line = $anchor.parent.isTextblock
+              ? $anchor.parent
+              : $anchor.nodeAfter;
+            if (!line?.isTextblock) return null;
+            const from =
+              line === $anchor.parent ? $anchor.before() : $anchor.pos;
+            return DecorationSet.create(doc, [
+              PMDecoration.node(from, from + line.nodeSize, {
+                class: "is-editor-empty",
+              }),
+            ]);
+          },
+        },
+      }),
+    ];
+  },
+});
+
 /** Upload placeholders: widgets that ride along with edits until their upload resolves. */
 const Uploads = Extension.create({
   name: "textEditUploads",
@@ -6938,6 +6972,8 @@ function buildExtensions(
         // gets no placeholder (its ref is empty) and no editing hints (the toggles' `is-empty`).
         showOnlyWhenEditable: false,
         emptyNodeClass: ({ editor }) => (editor.isEditable ? "is-empty" : ""),
+        // `EmptyDocument` sets this one.
+        emptyEditorClass: "",
         placeholder: ({ editor, node }) =>
           node.type.name === "toggleSummary"
             ? editor.isEditable
@@ -6945,6 +6981,7 @@ function buildExtensions(
               : ""
             : (placeholder.current ?? ""),
       }),
+      EmptyDocument,
       CaretFromDom,
       VegaStackMarkdown,
       Shortcuts,

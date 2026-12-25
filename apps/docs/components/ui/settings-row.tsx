@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.205.0 sha256-FWIPG9IHC0q3JyhVCwM/kVnzQJRprvRMEFTsd7r5ntk=
+// @vegastack settings-row@0.205.0 sha256-/HRe7aSjH8D5hVT6IM1URtYbxYwGEdug1fZqAWE8asc=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -587,6 +587,9 @@ export function SettingsRow({
                     "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
                     // So does a row whose control is its ⋯, or the × a sortable card gives it.
                     "has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:flex-row has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:items-center has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:justify-between has-[>[data-slot=settings-row-control]>:is([data-slot=row-actions-menu-trigger],[data-slot=sortable-list-remove])]:gap-4",
+                    // And one whose control is a single button, one that opens a dialog too, as long as the words
+                    // keep 10rem beside it. Not a menu's: it has company in the slot while it is open.
+                    "@max-sm/settings-row:has-[>[data-slot=settings-row-control]>:is([data-slot=button],[data-slot$=dialog-trigger],[data-slot=drawer-trigger]):only-child]:flex-row @max-sm/settings-row:has-[>[data-slot=settings-row-control]>:is([data-slot=button],[data-slot$=dialog-trigger],[data-slot=drawer-trigger]):only-child]:flex-wrap @max-sm/settings-row:has-[>[data-slot=settings-row-control]>:is([data-slot=button],[data-slot$=dialog-trigger],[data-slot=drawer-trigger]):only-child]:items-center @max-sm/settings-row:has-[>[data-slot=settings-row-control]>:is([data-slot=button],[data-slot$=dialog-trigger],[data-slot=drawer-trigger]):only-child]:gap-x-4 @max-sm/settings-row:has-[>[data-slot=settings-row-control]>:is([data-slot=button],[data-slot$=dialog-trigger],[data-slot=drawer-trigger]):only-child]:[&>[data-slot=settings-row-label]]:basis-40",
                     // The theme's pictures go under its words at every width.
                     "@sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:flex-col @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:items-stretch @sm/settings-row:has-[>[data-slot=settings-row-control]>[data-slot=theme-picker]]:gap-3",
                   ],
