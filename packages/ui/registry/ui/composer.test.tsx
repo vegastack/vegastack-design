@@ -718,7 +718,7 @@ test("the first message to go next can be taken back; the others wait behind it"
   );
 });
 
-test("one steer at a time: a pending one holds Send, and stopping takes none", async () => {
+test("the files of a message on its way send nothing again, and stopping takes none", async () => {
   let settle: () => void = () => {};
   const onSubmit = vi.fn(() => new Promise<void>((r) => (settle = r)));
   const screen = await mount({
@@ -744,6 +744,27 @@ test("one steer at a time: a pending one holds Send, and stopping takes none", a
   );
   await typeInto("{Enter}");
   expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+test("with queues the next message goes while the first is on its way; refused, both are back in order", async () => {
+  const refuse: (() => void)[] = [];
+  const onSubmit = vi.fn(
+    (_: string) => new Promise<void>((_, reject) => refuse.push(() => reject(new Error("no")))),
+  );
+  const screen = await mount({ onSubmit, queues: true });
+  await typeInto("One{Enter}");
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  await screen.rerender(<Full onSubmit={onSubmit} queues state="sending" />);
+  await userEvent.keyboard("two{Enter}");
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+  expect(onSubmit.mock.calls.map(([text]) => text)).toEqual(["One", "two"]);
+  await userEvent.keyboard("three");
+  refuse[0]!();
+  await vi.waitFor(() => expect(box().element().textContent).toContain("One"));
+  refuse[1]!();
+  await vi.waitFor(() =>
+    expect(box().element().textContent).toMatch(/^One\s*two\s*three$/),
+  );
 });
 
 test("a turned-off box takes nothing off and takes no steer back", async () => {
