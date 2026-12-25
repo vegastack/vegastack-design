@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { formatShortAmount, readNumber } from "./number-format";
+import { formatCurrency } from "./chart-format";
+import {
+  formatAmount,
+  formatShortAmount,
+  readNumber,
+  type NumberStyle,
+} from "./number-format";
 
 it("a typed amount is read whole or refused, never saved as another one", () => {
   const read = (mark: string, cases: [string, number | null | undefined][]) =>
@@ -54,4 +60,25 @@ it("European numbers in an English product keep English short forms", () => {
     });
   expect(short("en")).toBe("₹19,3M");
   expect(short("de")).toContain("Mio.");
+});
+
+it("an amount takes the chosen style, else rupees in lakhs, else the language's", () => {
+  const read = (
+    style: NumberStyle | null,
+    language: string,
+    currency: string,
+  ) => formatAmount(125_000, { style, language, currency }).replace(/\s/g, " ");
+  expect(read("intl", "hi", "INR")).toBe("₹125,000.00");
+  expect(read("european", "en", "INR")).toBe("125.000,00 ₹");
+  expect(read(null, "en", "INR")).toBe("₹1,25,000.00");
+  expect(read(null, "de", "INR")).toBe("₹1,25,000.00");
+  expect(read(null, "en", "USD")).toBe("$125,000.00");
+  expect(read(null, "de", "EUR")).toBe("125.000,00 €");
+  const short = (style: NumberStyle | null) =>
+    formatShortAmount(4_260_000, { style, language: "en", currency: "INR" });
+  expect([short(null), short("intl")]).toEqual(["₹42.6L", "₹4.3M"]);
+  // A chart's amounts too.
+  const chart = (style: NumberStyle | null) =>
+    formatCurrency(125_000, "INR", { amountFormat: { style, language: "en" } });
+  expect([chart(null), chart("intl")]).toEqual(["₹1,25,000", "₹125,000"]);
 });

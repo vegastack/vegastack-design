@@ -278,6 +278,11 @@ test("serializeHtmlTable writes a bare table with <br> breaks and escaped text",
   expect(texts(parseHtmlTable(html)!)).toEqual([["a<b", "line\ntwo"]]);
 });
 
+test("a copied number is pasted as that number, however its text is written", () => {
+  const cells = [[{ text: "1.125", number: 1.125 }, { text: "SR-12" }]];
+  expect(parseHtmlTable(serializeHtmlTable(cells))).toEqual(cells);
+});
+
 test("parseHtmlTable: merged cells keep the value top-left; scripts never run", () => {
   (window as unknown as { pwned?: boolean }).pwned = false;
   const matrix = parseHtmlTable(

@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.0 sha256-W/rR2fzZbnwXW3rSdzrLSFHrC1hyLBUZmRDv/B/JA68=
+// @vegastack field-cell@0.205.0 sha256-+NOKSXGTDOY/MdyXKQdojosz08O+RyjeugNeE1RNOQQ=
 
 "use client";
 
@@ -67,7 +67,11 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
-import { useDateFormat, useTimeZone } from "@/components/ui/relative-time";
+import {
+  useNumberFormat,
+  useDateFormat,
+  useTimeZone,
+} from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -106,7 +110,13 @@ import {
 } from "@/lib/date-time";
 import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
-import { decimalMark, readNumber } from "@/lib/number-format";
+import {
+  amountLocale,
+  decimalMark,
+  numberLocale,
+  readNumber,
+  type NumberFormat,
+} from "@/lib/number-format";
 import { typedFirstLineParts } from "@/lib/text-edit-grammar";
 
 /* ---
@@ -365,6 +375,8 @@ export interface FieldConfig {
   currency?: string;
   /** Decimal places a number, currency or percent shows. @default the value's own */
   decimals?: number;
+  /** Groups a plain number's digits: a total ("5,400"), never a value, which may be a year. */
+  grouping?: boolean;
   /**
    * A text field's most characters (10000 when unset), and a long text's when set (no limit
    * otherwise). Counted as `String.length`, as a server counts it. A text field stops typing at
@@ -539,22 +551,29 @@ function choiceFace(option: FieldChoiceOption) {
 }
 
 /**
- * Currencies whose grouping is their own, not the reader's: an amount in rupees groups in lakhs
- * and crores (₹5,88,000.00) wherever it is read. Any other currency formats in the reader's locale.
+ * The locale a type's numbers are written and typed in, from `TimeZoneProvider`'s `numberFormat`: the
+ * chosen number style, else rupees in lakhs and crores, else by language. With no provider,
+ * `undefined`: the reader's own (rupees still in lakhs).
  */
-const CURRENCY_LOCALE: Record<string, string> = { INR: "en-IN" };
-
-/** The locale a currency formats in: its own grouping when it has one, else the reader's. */
-function currencyLocale(currency: string): string | undefined {
-  return CURRENCY_LOCALE[currency.toUpperCase()];
+function localeOf(
+  type: FieldType,
+  config: FieldConfig,
+  numbers: NumberFormat | undefined,
+): string | undefined {
+  if (type !== "currency") return numbers && numberLocale(numbers);
+  const currency = config.currency ?? "USD";
+  if (numbers) return amountLocale(currency, numbers);
+  return currency.toUpperCase() === "INR"
+    ? amountLocale(currency, { style: null, language: null })
+    : undefined;
 }
 
-/** Number formatting per type, in the reader's locale (a currency with its own grouping, in that). */
+/** Number formatting per type, in the locale of `localeOf`. */
 function formatNumber(
   type: FieldType,
   value: number,
   config: FieldConfig,
-  plain = false,
+  numbers?: NumberFormat,
 ) {
   const digits =
     config.decimals == null
@@ -570,11 +589,11 @@ function formatNumber(
       : type === "percent"
         ? { style: "percent", maximumFractionDigits: 2, ...digits }
         : digits;
-  // Plain: only a currency groups its digits, so a year reads 2026 and not 2,026.
-  return new Intl.NumberFormat(
-    type === "currency" ? currencyLocale(currency) : undefined,
-    plain && type !== "currency" ? { ...options, useGrouping: false } : options,
-  ).format(value);
+  // Only an amount groups its digits, so a year reads 2026 and not 2,026; a total may (`grouping`).
+  return new Intl.NumberFormat(localeOf(type, config, numbers), {
+    ...options,
+    useGrouping: type === "currency" || config.grouping === true,
+  }).format(value);
 }
 
 /** A URL value as a link target, or `null` when it is not http(s). */
@@ -1119,6 +1138,7 @@ export function FieldCellDisplay({
   const resolver = useInlineChipResolver();
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
+  const numbers = useNumberFormat();
   const contact = useContactKit(CONTACT_TYPES.has(type));
   const cell = variant === "cell";
   // Inside a grid the cell is the tab stop (`TruncationFocusProvider focusable={false}`); a
@@ -1222,7 +1242,7 @@ export function FieldCellDisplay({
       }
       return root(
         <TruncatedText className="tabular-nums">
-          {formatNumber(type, value, config, cell)}
+          {formatNumber(type, value, config, numbers)}
         </TruncatedText>,
         "justify-end",
       );
@@ -1666,6 +1686,139 @@ function DateTimeEditor({
   );
 }
 
+/** A number typed into a form and not yet left: the value before it, and the one its text reads as. */
+interface NumberDraft {
+  before: number | null;
+  read: number | null;
+  /** The text isn't one clear number, so the value before it stands. */
+  unclear: boolean;
+}
+
+/**
+ * The form editor of a number, currency or percent. `NumberField` draws it and steps it, and
+ * `readNumber` reads every text, as in a cell: Base UI's own reading drops what it doesn't know, so
+ * where a point groups, "1250.50" would be 125050, and an ungrouped "1,250" would be 1. A text that
+ * isn't one clear number reads as invalid and leaves the value as it was.
+ */
+function NumberInput({
+  type,
+  config,
+  value,
+  onChange,
+  autoFocus,
+  "aria-invalid": invalid,
+  ...props
+}: {
+  type: "number" | "currency" | "percent";
+  config: FieldConfig;
+  value: number | null;
+  onChange: (value: FieldValue) => void;
+  autoFocus?: boolean;
+  id?: string;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const locale = localeOf(type, config, useNumberFormat());
+  const input = React.useRef<HTMLInputElement>(null);
+  const draft = React.useRef<NumberDraft | null>(null);
+  const [unclear, setUnclear] = React.useState(false);
+  const [round, setRound] = React.useState(0);
+  const focused = React.useRef(false);
+  const format: Intl.NumberFormatOptions =
+    type === "currency"
+      ? { style: "currency", currency: config.currency ?? "USD" }
+      : type === "percent"
+        ? { style: "percent" }
+        : { useGrouping: false };
+  const read = (text: string) => {
+    const mark = decimalMark(locale);
+    const parts = new Intl.NumberFormat(locale, format).formatToParts(1.5);
+    const symbol = parts.find((part) => part.type === "currency")?.value ?? "";
+    const typed = text
+      .replace(/[\u200e\u200f\u061c]/g, "")
+      .replace(symbol, "")
+      .replace(/%\s*$/, "");
+    const number = readNumber(typed, mark);
+    if (typeof number !== "number") return number;
+    // A digit added to a grouped "12.345 ¥" makes "12.3456", which is no yen amount.
+    const places =
+      parts.find((part) => part.type === "fraction")?.value.length ?? 0;
+    if (
+      type === "currency" &&
+      mark === "," &&
+      !typed.includes(mark) &&
+      (String(number).split(".")[1]?.length ?? 0) > places
+    )
+      return undefined;
+    return scaled(number, cellScale(type), "down");
+  };
+  const typed = (number: number | null | undefined) => {
+    const now = (draft.current ??= {
+      before: value,
+      read: value,
+      unclear: false,
+    });
+    now.unclear = number === undefined;
+    now.read = number === undefined ? now.before : number;
+    setUnclear(now.unclear);
+    onChange(now.read);
+  };
+  return (
+    <NumberField
+      key={round}
+      {...props}
+      aria-invalid={invalid || unclear || undefined}
+      locale={locale}
+      format={format}
+      value={value}
+      onValueChange={(next, { reason, event, ...details }) => {
+        if (reason === "input-clear") return typed(null);
+        if (reason.startsWith("input-"))
+          return typed(read(input.current?.value ?? ""));
+        const now = draft.current;
+        // Nothing typed: a step from the value itself.
+        if (!now) return onChange(next);
+        const direction =
+          "direction" in details ? Number(details.direction ?? 0) : 0;
+        if (!direction) {
+          // The text taken before a button's step, or the 0 an emptied field starts from.
+          now.read = now.unclear ? now.before : (now.read ?? next);
+          return onChange(now.read);
+        }
+        const { altKey, shiftKey } = event as MouseEvent;
+        const amount = (altKey ? 0.1 : shiftKey ? 10 : 1) * direction;
+        draft.current = null;
+        setUnclear(false);
+        onChange(Number(((now.read ?? 0) + amount).toPrecision(15)));
+      }}
+      onBlur={() => {
+        draft.current = null;
+        setUnclear(false);
+        // NumberField leaves a text without a digit ("-") standing: draw the value again.
+        if (/^\D+$/.test(input.current?.value ?? "")) setRound(round + 1);
+      }}
+      onPasteCapture={(event) => {
+        // Pasted text goes in as typed text does, without a currency around it.
+        event.stopPropagation();
+        const text = event.clipboardData.getData("text/plain");
+        const plain = text.replace(/\p{Sc}|\b[A-Z]{3}\b/gu, "").trim();
+        if (plain === text) return;
+        event.preventDefault();
+        document.execCommand("insertText", false, plain);
+      }}
+      inputRef={(node) => {
+        input.current = node;
+        if (!autoFocus || !node || focused.current) return;
+        focused.current = true;
+        node.focus();
+      }}
+    />
+  );
+}
+
 /**
  * `FieldInput` — a field's editor as a plain form control, for a row panel, a record's Fields
  * group or a form: text and long text (the `TextEdit` editor), numbers through `NumberField`
@@ -1830,27 +1983,14 @@ export function FieldInput({
     case "currency":
     case "percent":
       return (
-        <NumberField
+        <NumberInput
           {...a11y}
+          type={type}
+          config={config}
           className={className}
-          locale={
-            type === "currency"
-              ? currencyLocale(config.currency ?? "USD")
-              : undefined
-          }
-          format={
-            type === "currency"
-              ? { style: "currency", currency: config.currency ?? "USD" }
-              : type === "percent"
-                ? { style: "percent" }
-                : undefined
-          }
+          autoFocus={autoFocus}
           value={typeof value === "number" ? value : null}
-          onValueChange={(next) => onChange(next ?? null)}
-          inputRef={(node) => {
-            if (autoFocus && node && document.activeElement !== node)
-              node.focus();
-          }}
+          onChange={onChange}
         />
       );
     case "date":
@@ -2407,12 +2547,12 @@ function scaled(number: number, scale: number, direction: "up" | "down") {
 }
 
 /**
- * A number as its draft: the shortest text that reads back as it, in the reader's decimal mark,
- * at the editor's `scale` (a percent is its points).
+ * A number as its draft: the shortest text that reads back as it, in the decimal `mark` it is
+ * typed with, at the editor's `scale` (a percent is its points).
  */
-function numberDraft(value: FieldValue, scale = 1): string {
+function numberDraft(value: FieldValue, scale: number, mark: string): string {
   return typeof value === "number"
-    ? String(scaled(value, scale, "up")).replace(".", decimalMark())
+    ? String(scaled(value, scale, "up")).replace(".", mark)
     : "";
 }
 
@@ -2461,6 +2601,7 @@ function CellTextBox({
 function CellNumberInput({
   value,
   number,
+  mark,
   invalid,
   onChange,
   ...a11y
@@ -2468,6 +2609,8 @@ function CellNumberInput({
   value: string;
   /** `value` as read: `null` for nothing, `undefined` when it isn't one clear number. */
   number: number | null | undefined;
+  /** The decimal mark it is typed with. */
+  mark: string;
   invalid: boolean;
   onChange: (next: string) => void;
   "aria-label": string;
@@ -2506,7 +2649,7 @@ function CellNumberInput({
         if (number === undefined) return;
         const places = String(number ?? 0).split(".")[1]?.length ?? 0;
         const next = (number ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
-        onChange(next.toFixed(places).replace(".", decimalMark()));
+        onChange(next.toFixed(places).replace(".", mark));
       }}
     />
   );
@@ -2772,6 +2915,9 @@ function FieldCellEditorBody({
   const typedDate = type === "date" && Boolean(seed);
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
+  const numbers = useNumberFormat();
+  // A number is typed as it reads: with 1.250 on show, "1.250" is no 1.25.
+  const mark = decimalMark(localeOf(type, config, numbers));
   // The long-text anchor shows the draft's first line as the resting cell does: mentions as this
   // reader may see them, never a restricted one's stored label or id.
   const chipResolver = useInlineChipResolver();
@@ -2782,7 +2928,7 @@ function FieldCellEditorBody({
       : seed && (typedDate || cellText || cellNumber)
         ? seed
         : cellNumber
-          ? numberDraft(value, scale)
+          ? numberDraft(value, scale, mark)
           : value,
   );
   const done = React.useRef(false);
@@ -2917,7 +3063,10 @@ function FieldCellEditorBody({
     : undefined;
   const typedNumber =
     cellNumber && typeof draft === "string"
-      ? readNumber(type === "percent" ? draft.replace(/%\s*$/, "") : draft)
+      ? readNumber(
+          type === "percent" ? draft.replace(/%\s*$/, "") : draft,
+          mark,
+        )
       : null;
   const valid = typedDate
     ? typedText === "" || typedDay !== undefined
@@ -2937,7 +3086,7 @@ function FieldCellEditorBody({
     ? (typedDay ?? null)
     : cellNumber
       ? // An untouched draft commits the value it was opened from, never a re-read of it.
-        !seed && draft === numberDraft(value, scale)
+        !seed && draft === numberDraft(value, scale, mark)
         ? value
         : typedNumber == null
           ? null
@@ -3248,6 +3397,7 @@ function FieldCellEditorBody({
           aria-label={label}
           value={typeof draft === "string" ? draft : ""}
           number={typedNumber}
+          mark={mark}
           invalid={!valid}
           onChange={setDraft}
         />

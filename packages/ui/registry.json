@@ -3041,7 +3041,11 @@
       "description": "Chart and analytics numbers formatted once, at display, without losing precision: micro-USD money that never reads $0.00 for a charge, percentages rounded once (<0.1%, >99.9%), binary bytes, seconds, calendar-day axes in the workspace's date order, compact axis ticks, and chartChange for a delta in the values' own unit.",
       "categories": ["data"],
       "dependencies": [],
-      "registryDependencies": ["@vegastack/date-time", "@vegastack/chart-spec"],
+      "registryDependencies": [
+        "@vegastack/date-time",
+        "@vegastack/chart-spec",
+        "@vegastack/number-format"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/lib/chart-format.ts",
@@ -3067,7 +3071,8 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -16306,6 +16311,7 @@
       ],
       "registryDependencies": [
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],
@@ -17040,6 +17046,7 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time",
+        "@vegastack/relative-time",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -17071,6 +17078,7 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/chart-view",
+        "@vegastack/relative-time",
         "@vegastack/dialog",
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",

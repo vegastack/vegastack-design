@@ -267,6 +267,15 @@ formatCalendarDate("2026-11-12", { dateFormat }); // "12 Nov 2026"
   file="components/preview/relative-time.tsx"
 />
 
+### Number format
+
+`numberFormat={{ style, language }}` on the same provider says how numbers read. `style` is the number
+style the person chose, else the workspace's, and `null` when neither chose one: rupees then group in
+lakhs and crores ("₹1,25,000.00"), all else goes by `language`. Pass only what was chosen, never a
+style already derived from the language. Number, percent and currency `FieldCell`s, their editors and
+a chart's amounts follow it; client code reads it with `useNumberFormat()` for `formatNumber`,
+`formatAmount` and `formatShortAmount`.
+
 `RelativeTime` renders a semantic `<time dateTime>` element and self-updates on a
 timer while the date is recent, with the exact date and time in the hover. It uses the
 platform-native `Intl` APIs — no `date-fns` or other date dependency.

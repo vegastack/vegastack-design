@@ -2729,3 +2729,163 @@ test("in an editable grid cell and on a phone a choice's tag is never cut by the
     [],
   );
 });
+
+test("a form reads a number typed, pasted or stepped as a cell does, and never guesses", async () => {
+  const saved: Record<string, FieldValue> = {};
+  function Field({
+    name,
+    type = "number",
+  }: {
+    name: string;
+    type?: "number" | "currency" | "percent";
+  }) {
+    const [value, setValue] = React.useState<FieldValue>(7);
+    saved[name] = value;
+    return (
+      <FieldInput
+        type={type}
+        aria-label={name}
+        value={value}
+        config={{ currency: "INR" }}
+        onChange={setValue}
+      />
+    );
+  }
+  const screen = await render(
+    <>
+      <input aria-label="source" />
+      <TimeZoneProvider
+        timeZone="UTC"
+        numberFormat={{ style: "intl", language: "en" }}
+      >
+        <Field name="pasted" />
+        <Field name="lakhs" />
+        <Field name="stepped" />
+        <Field name="pressed" />
+        <Field name="unclear" />
+        <Field name="cleared" />
+        <Field name="only a sign" />
+        <Field name="unclear percent" type="percent" />
+      </TimeZoneProvider>
+      <TimeZoneProvider
+        timeZone="UTC"
+        numberFormat={{ style: "european", language: "en" }}
+      >
+        <Field name="grouped" />
+        <Field name="amount" type="currency" />
+        <Field name="amount stepped" type="currency" />
+        <Field name="negative" type="currency" />
+        <Field name="percent" type="percent" />
+      </TimeZoneProvider>
+    </>,
+  );
+  const box = (name: string) =>
+    screen.getByRole("textbox", { name, exact: true });
+  const type = async (name: string, text: string) => {
+    await userEvent.click(box(name));
+    await userEvent.keyboard(`{ControlOrMeta>}a{/ControlOrMeta}${text}`);
+  };
+  const paste = async (name: string, text: string) => {
+    await box("source").fill(text);
+    await userEvent.click(box("source"));
+    await userEvent.keyboard(
+      "{ControlOrMeta>}a{/ControlOrMeta}{ControlOrMeta>}c{/ControlOrMeta}",
+    );
+    await type(name, "{ControlOrMeta>}v{/ControlOrMeta}{Tab}");
+  };
+  await paste("pasted", "1,250");
+  await paste("lakhs", "₹1,25,000");
+  await type("stepped", "1,250{ArrowUp}{Tab}");
+  await type("pressed", "1,250");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Increase" }).nth(3),
+  );
+  await type("unclear", "99,50");
+  await expect.element(box("unclear")).toHaveAttribute("aria-invalid", "true");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(box("unclear")).toHaveValue("7");
+  await type("cleared", "{Backspace}{Tab}");
+  await type("only a sign", "-{Tab}");
+  await expect.element(box("only a sign")).toHaveValue("7");
+  await type("unclear percent", "12,5{Tab}");
+  await paste("grouped", "1.250");
+  await paste("amount", "1250.50");
+  await type("amount stepped", "1250.50{ArrowUp}{Tab}");
+  await type("negative", "-1250,50{Tab}");
+  await paste("percent", "12.5");
+  expect(saved).toEqual({
+    pasted: 1250,
+    lakhs: 125000,
+    stepped: 1251,
+    pressed: 1251,
+    unclear: 7,
+    cleared: null,
+    "only a sign": 7,
+    "unclear percent": 7,
+    grouped: 1250,
+    amount: 1250.5,
+    "amount stepped": 1251.5,
+    negative: -1250.5,
+    percent: 0.125,
+  });
+});
+
+test("a number is typed as the chosen number style writes it, in a cell and in a form", async () => {
+  const committed = vi.fn();
+  const saved: Record<string, unknown> = {};
+  function Amount({ typed }: { typed: string }) {
+    const [value, setValue] = React.useState<FieldValue>(null);
+    saved[typed] = value;
+    return (
+      <FieldInput
+        type="currency"
+        aria-label={typed}
+        value={value}
+        config={{ currency: "INR" }}
+        onChange={setValue}
+      />
+    );
+  }
+  const forms = { "1250.50": 1250.5, "1250,50": 1250.5, "1.250": 1250 };
+  const screen = await render(
+    <TimeZoneProvider
+      timeZone="UTC"
+      numberFormat={{ style: "european", language: "en" }}
+    >
+      <FieldCellDisplay
+        type="currency"
+        value={125000}
+        config={{ currency: "INR" }}
+      />
+      <FieldCellDisplay type="number" value={2026.5} variant="cell" />
+      <FieldCellDisplay type="percent" value={0.125} />
+      {Object.keys(forms).map((typed) => (
+        <Amount key={typed} typed={typed} />
+      ))}
+      <FieldCellEditor
+        type="currency"
+        label="Price"
+        value={null}
+        config={{ currency: "INR" }}
+        variant="cell"
+        onCommit={committed}
+        onCancel={() => {}}
+      />
+    </TimeZoneProvider>,
+  );
+  await expect.element(screen.getByText(/125\.000,00/)).toBeVisible();
+  // A plain number and a percentage follow it too; a grid's number stays ungrouped (a year).
+  await expect.element(screen.getByText("2026,5")).toBeVisible();
+  await expect.element(screen.getByText(/^12,5\s%$/)).toBeVisible();
+  // "1.250" on show is typed back as 1250, never as 1.25.
+  await screen.getByRole("textbox", { name: "Price" }).fill("1.250");
+  await userEvent.keyboard("{Enter}");
+  expect(committed).toHaveBeenCalledWith(1250, "down");
+  for (const typed of Object.keys(forms)) {
+    await userEvent.click(
+      screen.getByRole("textbox", { name: typed, exact: true }),
+    );
+    await userEvent.keyboard(`${typed}{Tab}`);
+  }
+  expect(saved).toEqual(forms);
+});
