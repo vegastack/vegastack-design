@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.0 sha256-oTu+ZcK49RXVcN/byqz4+w0DE1Wk/DgTg7TTEBqfdn0=
+// @vegastack list-toolbar@0.205.0 sha256-Nekgi2Ob+aJj+opeaimTVnXXv7iCGbHEMD8OGlwHwsc=
 
 "use client";
 
@@ -1412,8 +1412,13 @@ export function ListToolbar({
     searchUsed &&
     dismissedAt !== searchValue &&
     wordCount(searchValue) >= (suggestion.minWords ?? 3);
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     setSuggestionActive(-1);
+    // Set from outside the field (a saved view applied to the list), it offers nothing.
+    const field = rootRef.current?.querySelector(
+      '[data-slot="list-toolbar-search"]',
+    );
+    if (!field?.contains(document.activeElement)) setSearchUsed(false);
     // Any edit ends a dismissal, even one that comes back to the dismissed phrase.
     setDismissedAt((dismissed) =>
       dismissed === searchValue ? dismissed : null,
@@ -1693,7 +1698,10 @@ export function ListToolbar({
             role="listbox"
             aria-label={suggestion.label}
             data-slot="list-toolbar-suggestion"
-            className={cn("max-w-full", searchWithTools && "self-end")}
+            className={cn(
+              "max-w-full",
+              searchWithTools && level < 3 && "self-end",
+            )}
           >
             <div
               id={suggestionMenuOptionId(suggestionId, 0)}
@@ -1702,7 +1710,9 @@ export function ListToolbar({
               data-highlighted={suggestionActive === 0 ? "" : undefined}
               // The field keeps the focus: its keys reach this row.
               onMouseDown={(event) => event.preventDefault()}
-              onMouseEnter={() => setSuggestionActive(0)}
+              // A move, not an enter: the row can appear under a resting pointer, and Enter
+              // must still search.
+              onMouseMove={() => setSuggestionActive(0)}
               onMouseLeave={() => setSuggestionActive(-1)}
               onClick={pickSuggestion}
               className={cn(SUGGESTION_MENU_ROW, "w-fit cursor-pointer")}

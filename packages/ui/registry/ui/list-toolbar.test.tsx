@@ -486,7 +486,10 @@ test("an icon search opens into a field wide enough to read on a phone, and the 
 });
 
 /** The mouse's own events at the middle of `node`, one at a time: `userEvent` only has whole clicks. */
-async function mouse(type: "mousePressed" | "mouseReleased", at: DOMRect) {
+async function mouse(
+  type: "mouseMoved" | "mousePressed" | "mouseReleased",
+  at: DOMRect,
+) {
   const frame = window.frameElement!.getBoundingClientRect();
   const scale = frame.width / window.innerWidth;
   await (
@@ -497,8 +500,8 @@ async function mouse(type: "mousePressed" | "mouseReleased", at: DOMRect) {
     type,
     x: frame.left + (at.left + at.width / 2) * scale,
     y: frame.top + (at.top + at.height / 2) * scale,
-    button: "left",
-    clickCount: 1,
+    button: type === "mouseMoved" ? "none" : "left",
+    clickCount: type === "mouseMoved" ? 0 : 1,
   });
 }
 
@@ -585,6 +588,9 @@ function SuggestionHarness({
         }}
       />
       <output data-testid="query">{query}</output>
+      <button onClick={() => setQuery("overdue tasks of mine")}>
+        Apply view
+      </button>
     </div>
   );
 }
@@ -624,6 +630,24 @@ test("search suggestion: never lies over the list, and holds its place when a re
   await userEvent.keyboard("{Tab}");
   expect(document.activeElement?.getAttribute("role")).not.toBe("combobox");
   expect(top()).toBe(before);
+});
+
+test("search suggestion: Enter searches though the row appears under a resting pointer; a view's query offers nothing", async () => {
+  const onSelect = vi.fn();
+  const screen = await render(<SuggestionHarness onSelect={onSelect} />);
+  const field = screen.getByRole("combobox", { name: "Search tasks" });
+  const box = field.element().getBoundingClientRect();
+  await mouse("mouseMoved", new DOMRect(box.left + 20, box.bottom + 20, 2, 2));
+  (field.element() as HTMLElement).focus();
+  await field.fill("open tasks today");
+  await expect.element(screen.getByRole("option")).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Apply view" }));
+  await expect
+    .element(screen.getByTestId("query"))
+    .toHaveTextContent("overdue tasks of mine");
+  expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
 test("search suggestion: Escape hides it, a second Escape clears the field", async () => {
