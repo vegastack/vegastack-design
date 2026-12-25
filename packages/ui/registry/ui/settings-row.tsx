@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.203.0 sha256-EZ5pg32QjRdcllMBm8Jag88SUFdMxtPYQobGoX1HftE=
+// @vegastack settings-row@0.203.0 sha256-YNqEbucJ6yAsRAqm0Kcxe0MOBG+30CXrTPvHNtMJI2U=
 
 import * as React from "react";
 import { ChevronRight, ChevronsUpDown } from "lucide-react";
@@ -551,8 +551,11 @@ export function SettingsRow({
           data-slot="settings-row-lead"
           className={cn(
             "flex shrink-0 items-center [&>svg:not([class*='size-'])]:size-4.5",
-            // Beside two lines or more it starts with the label: an icon is centred on that line.
-            description != null && !inline && "mt-3.5 min-h-5 self-start",
+            // Beside two lines or more: an icon is centred on the label's line, a tile or a face on
+            // the label and the description's first line, so a third line leaves it at the top.
+            description != null &&
+              !inline &&
+              "mt-3.5 h-9.5 self-start has-[>svg]:h-5",
             tone === "destructive"
               ? "text-destructive-text"
               : "text-muted-foreground",
