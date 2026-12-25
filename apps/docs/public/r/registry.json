@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.203.0",
-        "integrity": "sha256-+xrAojMj7ip16WrFOo0svRCsobIxbHa1mVpqFLy1yU4="
+        "integrity": "sha256-mmhQ8NnaqpDuzwhCnAv9VJLpWEJ/+MkghFzJ+gdkmsQ="
       }
     },
     {
@@ -22783,8 +22783,8 @@
       "meta": {
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
-        "version": "0.203.0",
-        "integrity": "sha256-D2XEW9beZelH8zImryCvP6dLOxBOYz2SrAly4qBlUMs="
+        "version": "0.204.0",
+        "integrity": "sha256-ERX40nec38L58knoPPzMhysmCyE2ysrss3Bg3VXWGhQ="
       }
     },
     {

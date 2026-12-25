@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.204.0
+
+### Minor Changes
+
+- [#1296](https://github.com/vegastack/vegastack-design/pull/1296) [`0d9e639`](https://github.com/vegastack/vegastack-design/commit/0d9e63908f59db7557ccb6714546fd3fe1207eb6) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **QuestionCard**: with `keepAs`, the answers not sent yet and the question on screen stay in the browser tab, so a reload no longer starts the questions again.
+
 ## 0.203.0
 
 ### Minor Changes

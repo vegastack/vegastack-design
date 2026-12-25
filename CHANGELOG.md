@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.204.0] — December 25, 2026
+
+<!-- assembled from 1 changeset: 8dbce7a26949 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.203.0 → 0.204.0.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **QuestionCard**: with `keepAs`, the answers not sent yet and the question on screen stay in the browser tab, so a reload no longer starts the questions again.
+    [`0d9e639`](https://github.com/VegaStack/vegastack-design/commit/0d9e639)
+
 ## [0.203.0] — December 25, 2026
 
 <!-- assembled from 1 changeset: 945e195ee856 -->

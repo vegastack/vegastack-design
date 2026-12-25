@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.203.0 sha256-+xrAojMj7ip16WrFOo0svRCsobIxbHa1mVpqFLy1yU4=
+// @vegastack record-layout@0.203.0 sha256-mmhQ8NnaqpDuzwhCnAv9VJLpWEJ/+MkghFzJ+gdkmsQ=
 
 "use client";
 
@@ -68,7 +68,7 @@ import {
  *   < 640px window   a bottom sheet ▥ opens                             closed
  *
  * `dockAt` is the record width, in rem, from which it docks — per page type, so the main column
- * never shrinks below its measure: 69 (prose, the default), 74, 75 (a document) or 95 (a document
+ * never shrinks below its measure: 68 (prose, the default), 73, 75 (a document) or 95 (a document
  * with its comment margin). The server draws it, so nothing jumps on hydration.
  *
  * Every record type opens with it open (R2: `RECORD_PANEL_DEFAULT_OPEN`), titled "Details" first
@@ -90,11 +90,12 @@ import {
 const PHONE_QUERY = "(max-width: 639px)";
 /**
  * The record widths, in rem, from which the panel may dock (`dockAt`): the page's measure, its
- * gutters and the 320px panel side by side. 69 — a 720px reading column (task, meeting, chat);
- * 74 — a wider record (company, project, product, folder, file); 75 — a document (page, row,
- * skill); 95 — a document with its comment margin.
+ * gutters and the 320px panel side by side. 68 — a 720px reading column (task, meeting, chat);
+ * 73 — a wider record (company, project, product, folder, file); 75 — a document (page, row,
+ * skill); 95 — a document with its comment margin. 69 and 74 were the first two while the sidebar was
+ * 240px wide; they still work.
  */
-export type RecordPanelDock = 69 | 74 | 75 | 95;
+export type RecordPanelDock = 68 | 69 | 73 | 74 | 75 | 95;
 /** Whether a record's panel is open where it docks before the person has chosen (R2: every type). */
 export const RECORD_PANEL_DEFAULT_OPEN = true;
 
@@ -108,8 +109,8 @@ export function recordPanelStorageKey(type: string): string {
   return `record-panel:${type}`;
 }
 
-/** The default `dockAt`: a 720px reading column (a 1440px window with the sidebar open docks). */
-const DOCK_REM: RecordPanelDock = 69;
+/** The default `dockAt`: a 720px reading column (a 1440px window with the 264px sidebar open is 1102px of record, and docks). */
+const DOCK_REM: RecordPanelDock = 68;
 
 /**
  * Each threshold's container queries, written out whole because Tailwind reads class names, not
@@ -117,7 +118,9 @@ const DOCK_REM: RecordPanelDock = 69;
  * of each. Chosen by the panel's `data-dock`.
  */
 const DOCK_CLASSES: Record<RecordPanelDock, string> = {
+  68: "@min-[68rem]/record-layout:data-open:flex @max-[68rem]/record-layout:absolute @max-[68rem]/record-layout:inset-y-0 @max-[68rem]/record-layout:end-0 @max-[68rem]/record-layout:z-20 @max-[68rem]/record-layout:max-w-full @max-[68rem]/record-layout:shadow-xl @max-[68rem]/record-layout:data-overlay:flex @min-[68rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[68rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[68rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
   69: "@min-[69rem]/record-layout:data-open:flex @max-[69rem]/record-layout:absolute @max-[69rem]/record-layout:inset-y-0 @max-[69rem]/record-layout:end-0 @max-[69rem]/record-layout:z-20 @max-[69rem]/record-layout:max-w-full @max-[69rem]/record-layout:shadow-xl @max-[69rem]/record-layout:data-overlay:flex @min-[69rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[69rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[69rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  73: "@min-[73rem]/record-layout:data-open:flex @max-[73rem]/record-layout:absolute @max-[73rem]/record-layout:inset-y-0 @max-[73rem]/record-layout:end-0 @max-[73rem]/record-layout:z-20 @max-[73rem]/record-layout:max-w-full @max-[73rem]/record-layout:shadow-xl @max-[73rem]/record-layout:data-overlay:flex @min-[73rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[73rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[73rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
   74: "@min-[74rem]/record-layout:data-open:flex @max-[74rem]/record-layout:absolute @max-[74rem]/record-layout:inset-y-0 @max-[74rem]/record-layout:end-0 @max-[74rem]/record-layout:z-20 @max-[74rem]/record-layout:max-w-full @max-[74rem]/record-layout:shadow-xl @max-[74rem]/record-layout:data-overlay:flex @min-[74rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[74rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[74rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
   75: "@min-[75rem]/record-layout:data-open:flex @max-[75rem]/record-layout:absolute @max-[75rem]/record-layout:inset-y-0 @max-[75rem]/record-layout:end-0 @max-[75rem]/record-layout:z-20 @max-[75rem]/record-layout:max-w-full @max-[75rem]/record-layout:shadow-xl @max-[75rem]/record-layout:data-overlay:flex @min-[75rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[75rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[75rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
   95: "@min-[95rem]/record-layout:data-open:flex @max-[95rem]/record-layout:absolute @max-[95rem]/record-layout:inset-y-0 @max-[95rem]/record-layout:end-0 @max-[95rem]/record-layout:z-20 @max-[95rem]/record-layout:max-w-full @max-[95rem]/record-layout:shadow-xl @max-[95rem]/record-layout:data-overlay:flex @min-[95rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[95rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[95rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
@@ -224,7 +227,7 @@ export interface RecordPanelProviderProps {
  * may portal into the bar: context follows it).
  *
  * @example
- * <RecordPanelProvider dockAt={74} open onOpenChange={setOpen} sections={folds} onSectionOpenChange={fold}>
+ * <RecordPanelProvider dockAt={73} open onOpenChange={setOpen} sections={folds} onSectionOpenChange={fold}>
  *   <PageBarSlot><RecordPanelToggle /></PageBarSlot>
  *   <RecordLayout>…<RecordPanel>…</RecordPanel></RecordLayout>
  * </RecordPanelProvider>
@@ -591,7 +594,7 @@ export interface RecordPanelProps extends Omit<
 > {
   /**
    * Its width where it docks or floats: `default` 320px, a record's details; `wide` 420px, a panel
-   * a person works in, such as an agent's settings: with it `dockAt` is 75 or more, as 69 leaves less
+   * a person works in, such as an agent's settings: with it `dockAt` is 75 or more, as 68 leaves less
    * than the 720px reading column.
    * @default "default"
    */
@@ -602,7 +605,7 @@ export interface RecordPanelProps extends Omit<
  * `RecordPanel` — the side panel itself, after `RecordLayoutMain` inside `RecordLayout`: an
  * `aside` of stacked `RecordPanelSection`s on the page's own ground, 320px (`w-panel`) or 420px (`width="wide"`), with one
  * hairline on its inner side and none at the top bar (COL-26, R1, R2). Start it with `RecordPanelDetails`. It docks from the
- * provider's `dockAt` of record width (69rem, 1104px, by default), floats over the page below that (Escape or a click on the page closes it, and focus
+ * provider's `dockAt` of record width (68rem, 1088px, by default), floats over the page below that (Escape or a click on the page closes it, and focus
  * returns to ▥), and is a bottom sheet on a phone. Never on a list page: rows open in `Peek`.
  *
  * @example
