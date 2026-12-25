@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.203.0 sha256-t2awup7rJRRo1SP3/1TJ6HwA0cQ0C1wjEHEe31dDjHA=
+// @vegastack thread-request-card@0.203.0 sha256-f6JhH+BOER+Ncp4TqOlHKoHBErWJQDeCskVo/0fiPw8=
 
 "use client";
 
@@ -502,6 +502,7 @@ function ThreadRequestCard({
     <>
       <ThreadBlock
         data-slot="thread-request-card"
+        data-keeps-place=""
         aria-busy={busy || undefined}
         onFocusCapture={() => {
           focusInside.current = true;

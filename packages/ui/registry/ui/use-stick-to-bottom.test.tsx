@@ -7,6 +7,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -513,5 +514,81 @@ test.each(["viewport", "page"] as const)(
     await expect.poll(anchor).toBe("none");
     await screen.unmount();
     expect(anchor()).toBe("");
+  },
+);
+
+/** A thread with a card that asks, over the composer's dock: words can arrive above and below it. */
+function AskingThread({ scroller }: { scroller: "viewport" | "page" }) {
+  const [asks, setAsks] = React.useState(true);
+  const { attachViewport, attachContent } = useStickToBottom({ scroller });
+  return (
+    <div
+      ref={attachViewport}
+      data-testid="scroller"
+      className="h-64 w-72 overflow-y-auto"
+    >
+      <div ref={attachContent}>
+        <div
+          data-testid="above"
+          className="transition-none"
+          style={{ height: 600 }}
+        />
+        {asks ? (
+          <div data-testid="card" data-keeps-place="" className="h-20">
+            <button type="button" onClick={() => setAsks(false)}>
+              Allow once
+            </button>
+          </div>
+        ) : null}
+        <div
+          data-testid="below"
+          className="transition-none"
+          style={{ height: 20 }}
+        />
+      </div>
+      <ComposerDock>
+        <div
+          data-testid="box"
+          className="transition-none"
+          style={{ height: 40 }}
+        />
+      </ComposerDock>
+    </div>
+  );
+}
+
+test.each(["viewport", "page"] as const)(
+  "a card that asks stays under the pointer while the %s thread grows, and the end comes back after it",
+  async (scroller) => {
+    const screen = await render(<AskingThread scroller={scroller} />);
+    const at = (id: string) => screen.getByTestId(id).element() as HTMLElement;
+    const grow = async (id: string, height: number) => {
+      at(id).style.height = `${height}px`;
+      await wait(200);
+    };
+    const top = () => at("card").getBoundingClientRect().top;
+    const atEnd = () => isAtScrollBottom(at("scroller"), 1);
+    await expect.poll(atEnd).toBe(true);
+    const button = screen.getByRole("button", { name: "Allow once" });
+    await userEvent.hover(button);
+    const held = top();
+    await grow("above", 700);
+    expect(top()).toBeCloseTo(held, 0);
+    await grow("below", 80);
+    expect(top()).toBeCloseTo(held, 0);
+    await grow("box", 80);
+    expect(top()).toBeCloseTo(held, 0);
+    expect(atEnd()).toBe(false);
+    // The pointer leaves: the newest line again.
+    await userEvent.unhover(button);
+    await expect.poll(atEnd).toBe(true);
+    // Back on it, and answered: the card is gone and the thread follows its end.
+    await grow("below", 20);
+    await grow("box", 40);
+    await userEvent.hover(button);
+    await grow("below", 60);
+    expect(atEnd()).toBe(false);
+    await userEvent.click(button);
+    await expect.poll(atEnd).toBe(true);
   },
 );

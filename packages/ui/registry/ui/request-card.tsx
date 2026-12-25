@@ -1,4 +1,4 @@
-// @vegastack request-card@0.203.0 sha256-+2R4Bsm3dJ99aen+P9xNPOxQmkcZFM5tpVrqHQst7FI=
+// @vegastack request-card@0.203.0 sha256-+7jw6OZBZYwZqrbuqVWEcn4nRBp657fqLkA2g6HiWco=
 
 "use client";
 
@@ -315,6 +315,7 @@ function RequestCard({
       <section
         ref={ref as React.Ref<HTMLElement>}
         data-slot="request-card"
+        data-keeps-place=""
         aria-labelledby={`${id}-title`}
         aria-busy={busy || undefined}
         onFocusCapture={() => {

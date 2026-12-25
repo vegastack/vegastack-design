@@ -10733,7 +10733,8 @@
         "@vegastack/use-announcer",
         "@vegastack/field",
         "@vegastack/panel-search",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/use-stick-to-bottom"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -13546,6 +13547,10 @@
               "values": []
             },
             {
+              "name": "data-keeps-place",
+              "values": [""]
+            },
+            {
               "name": "data-result",
               "values": []
             },
@@ -14688,6 +14693,10 @@
             {
               "name": "data-icon",
               "values": ["inline-end"]
+            },
+            {
+              "name": "data-keeps-place",
+              "values": [""]
             },
             {
               "name": "data-slot",
@@ -82685,6 +82694,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "askingCardUnderPointer",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/use-stick-to-bottom.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

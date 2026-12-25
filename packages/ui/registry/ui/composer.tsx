@@ -1,4 +1,4 @@
-// @vegastack composer@0.204.1 sha256-/0xW6fQd5LDSiMCkblvGfr7MZI7fTx8oGxVCH3QtiYE=
+// @vegastack composer@0.204.1 sha256-gghebdk3krvxgSrEG7ntXGcNh0fYR9p26ssndChSbbY=
 
 "use client";
 
@@ -62,6 +62,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
+import { askingCardUnderPointer } from "@/components/ui/use-stick-to-bottom";
 import {
   Tooltip,
   TooltipContent,
@@ -1408,7 +1409,9 @@ export function ComposerDock({
         "[data-message-scroller-spacer]:not([hidden])",
       );
       stand();
-      if (atEnd && !anchored && left() > 0)
+      // A card that asks stays under the pointer that is on it.
+      const pressing = askingCardUnderPointer(room);
+      if (atEnd && !anchored && !pressing && left() > 0)
         page.scrollTo({ top: page.scrollHeight, behavior: "instant" });
       // A shorter dock moved the view up with the end. Told now, not a frame later: by then the
       // thread may have grown, and it would read as the reader's own move up.

@@ -19149,6 +19149,7 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
+        "@vegastack/use-stick-to-bottom",
         "@vegastack/inline-chip",
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
