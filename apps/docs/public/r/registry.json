@@ -2461,7 +2461,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.203.0",
-        "integrity": "sha256-FqoLV86sMCmenq3+3pnjfDP1h03+LoXSAadxlYVwOFg="
+        "integrity": "sha256-tBjZglZRtbi8H8cTMVIQbaSjF1mg4wzDErBQtzF98t8="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack data-list@0.203.0 sha256-FqoLV86sMCmenq3+3pnjfDP1h03+LoXSAadxlYVwOFg=
+// @vegastack data-list@0.203.0 sha256-tBjZglZRtbi8H8cTMVIQbaSjF1mg4wzDErBQtzF98t8=
 
 "use client";
 
@@ -1806,7 +1806,7 @@ function NoBoxCell() {
 
 /** A lead holding a face, a logo or a tile: as tall as its text, up to two lines. */
 const TALL_LEAD =
-  "has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:max-h-10 has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:self-stretch";
+  "has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:max-h-[2lh] has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:self-stretch";
 
 /**
  * A row's box in its lead's place (`selectionPlacement="lead"`): under the pointer, at a keyboard's
