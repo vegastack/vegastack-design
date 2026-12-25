@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.203.0 sha256-YFGsYs2Dou5VNcHdnWZIqzhVyGriIq+uAjkIOOf2ChE=
+// @vegastack filter-builder@0.203.0 sha256-D83315+U+SHhV2mCnZZrMmjTOM3W64GGLr/gTRP58iU=
 
 "use client";
 
@@ -1100,7 +1100,8 @@ export function FilterBuilder<V = unknown>({
                   items={vocabulary}
                   itemToKey={(f) => f.key}
                   itemToStringLabel={(f) => f.label}
-                  renderItem={(f) => <FieldName field={f} />}
+                  renderItem={(f) => fieldName(f, true)}
+                  renderValue={(f) => fieldName(f)}
                   searchLabel={labels.searchFields}
                   size="sm"
                   containerClassName="w-fit"
@@ -1134,7 +1135,7 @@ export function FilterBuilder<V = unknown>({
                   <SelectContent>
                     {vocabulary.map((f) => (
                       <SelectItem key={f.key} value={f.key}>
-                        <FieldName field={f} />
+                        {fieldName(f, true)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1825,13 +1826,24 @@ function remaining<T extends { key: string }>(
   return vocabulary.filter((f) => f.key === keep || !taken.includes(f.key));
 }
 
-/** A field's icon, when it has one, and its name. */
-function FieldName({ field }: { field: Pick<FilterField, "label" | "icon"> }) {
+/**
+ * A field's name, with its icon when it has one: on one line in a trigger, wrapping in a list
+ * (`wrap`), where two long names must stay apart.
+ */
+function fieldName(
+  field: Pick<FilterField, "key" | "label" | "icon">,
+  wrap = false,
+): React.ReactNode {
   if (!field.icon) return field.label;
   return (
-    <span className="flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted-foreground [&>svg:not([class*='size-'])]:size-4">
+    <span
+      key={field.key}
+      className="flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted-foreground [&>svg:not([class*='size-'])]:size-4"
+    >
       {field.icon}
-      <span className="truncate">{field.label}</span>
+      <span className={wrap ? "min-w-0 wrap-anywhere" : "truncate"}>
+        {field.label}
+      </span>
     </span>
   );
 }
@@ -1840,9 +1852,7 @@ function FieldName({ field }: { field: Pick<FilterField, "label" | "icon"> }) {
 function fieldNames(
   fields: readonly Pick<FilterField, "key" | "label" | "icon">[],
 ): Record<string, React.ReactNode> {
-  return Object.fromEntries(
-    fields.map((f) => [f.key, <FieldName key={f.key} field={f} />]),
-  );
+  return Object.fromEntries(fields.map((f) => [f.key, fieldName(f)]));
 }
 
 /** A field picker row control both builders share: a `Select` over the fields still free. */
@@ -1886,7 +1896,7 @@ function FieldSelect({
       <SelectContent>
         {fields.map((f) => (
           <SelectItem key={f.key} value={f.key}>
-            <FieldName field={f} />
+            {fieldName(f, true)}
           </SelectItem>
         ))}
       </SelectContent>

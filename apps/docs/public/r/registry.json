@@ -2838,7 +2838,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.203.0",
-        "integrity": "sha256-jY6hio/0/0UQZxy8FNEoCvLthps64/1mzp0vbKJGLrQ="
+        "integrity": "sha256-yewZk1IDX/RWCmT55vAoyJGhj1z+3N8+nmyjdQHRQ90="
       }
     },
     {
@@ -4414,7 +4414,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.203.0",
-        "integrity": "sha256-YFGsYs2Dou5VNcHdnWZIqzhVyGriIq+uAjkIOOf2ChE="
+        "integrity": "sha256-D83315+U+SHhV2mCnZZrMmjTOM3W64GGLr/gTRP58iU="
       }
     },
     {
@@ -18088,7 +18088,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.203.0",
-        "integrity": "sha256-cY27vOUiFva0P1evdH/ah5XyjpUYKdROELDxILXkqO0="
+        "integrity": "sha256-/MEq0TwIVqMG3bRS9LoIVhgQnm6jLFYuhIMQXvYl70E="
       }
     },
     {

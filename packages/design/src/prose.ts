@@ -190,7 +190,8 @@ export const proseDocument = {
   p: "[&_p]:my-4",
   // Lists indent 24, items 6 apart, a nested list 6 below its item's text. A long list item wraps
   // under its own text, never under its marker.
-  ul: "[&_ul]:my-4 [&_ul]:ms-6",
+  // `--prose-list-indent` tells what follows a list's edge (a marked section's bar) how far it is in.
+  ul: "[--prose-list-indent:--spacing(6)] [&_ul]:my-4 [&_ul]:ms-6",
   ol: "[&_ol]:my-4 [&_ol]:ms-6",
   li: "[&_li]:mt-1.5 [&_li_ul]:mt-1.5 [&_li_ul]:mb-0 [&_li_ol]:mt-1.5 [&_li_ol]:mb-0 [&_li_ul]:ms-5 [&_li_ol]:ms-5",
   // A quote is a rule and an indent, never italic.

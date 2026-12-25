@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.203.0 sha256-jY6hio/0/0UQZxy8FNEoCvLthps64/1mzp0vbKJGLrQ=
+// @vegastack display-menu@0.203.0 sha256-yewZk1IDX/RWCmT55vAoyJGhj1z+3N8+nmyjdQHRQ90=
 
 "use client";
 
@@ -412,8 +412,11 @@ export function DisplayMenu({
         <DisplaySectionLabel id={groupById}>
           {labels.groupBy}
         </DisplaySectionLabel>
-        {/* The choices start where every label and the layout switch start. */}
-        <div className="px-1.5 pb-1">{groupBy}</div>
+        {/* The choices start where every label and the layout switch start; the picker's own rows
+            already do. */}
+        <div className="px-1.5 pb-1 has-[>[data-slot=group-by-picker]]:p-0">
+          {groupBy}
+        </div>
       </div>,
     );
   if (columns != null)
