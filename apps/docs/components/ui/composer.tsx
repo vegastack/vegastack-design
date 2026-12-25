@@ -1,4 +1,4 @@
-// @vegastack composer@0.205.11 sha256-FF9/y9bwD/Icbf9ZMIVGz9EaK0Hw/tIetpjTSWagkOY=
+// @vegastack composer@0.205.11 sha256-6jrZsuRHfTuYipc854vAdnNiy/sr/pexjyZdhmHYE2c=
 
 "use client";
 
@@ -636,8 +636,9 @@ export function Composer({
   const mentions = React.useRef<TextEditMentions | undefined>(undefined);
   const sentAt = React.useRef(0);
   const typedAt = React.useRef(-Infinity);
-  // When the host last put words in (a saved draft, a starter prompt).
+  // When the host last put words in (a saved draft, a starter prompt), and those words until they show.
   const putAt = React.useRef(-Infinity);
+  const putWords = React.useRef<string | null>(null);
   const errorId = React.useId();
   const hintId = React.useId();
 
@@ -674,6 +675,7 @@ export function Composer({
   const replace = React.useCallback(
     (value: string, focus: boolean) => {
       latest.current = value;
+      putWords.current = value || null;
       if (value) putAt.current = performance.now();
       setBody(value);
       setFailed(false);
@@ -876,6 +878,11 @@ export function Composer({
   React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);
+  // Counted again as the words show: a page that renders slowly would use the time up before.
+  React.useLayoutEffect(() => {
+    if (body && body === putWords.current) putAt.current = performance.now();
+    putWords.current = null;
+  }, [body]);
   const reducedMotion = usePrefersReducedMotion();
   // One box that changes size. Its parts are as tall as they are at once and stand on its foot; the
   // card follows them on its one motion, clipping them at the top, so the row under the text never
@@ -914,9 +921,13 @@ export function Composer({
   // two with the card's size, but words the host puts in stand there at once: gliding, they would
   // cross the row under them. Under reduced motion the card's parts fade in where they stand.
   const textWas = React.useRef<{ x: number; y: number } | null>(null);
+  const gliding = React.useRef<Animation | undefined>(undefined);
   React.useLayoutEffect(() => {
     const from = textWas.current;
     textWas.current = null;
+    // One still on its way was to the place before this one.
+    gliding.current?.cancel();
+    gliding.current = undefined;
     const el = card.current;
     const text = el?.querySelector<HTMLElement>("[data-slot=composer-input]");
     const to = from && el ? textOffset(el) : null;
@@ -928,7 +939,7 @@ export function Composer({
       });
       return;
     }
-    text.animate(
+    gliding.current = text.animate(
       [
         { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
         { transform: "none" },
