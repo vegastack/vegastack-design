@@ -65,10 +65,10 @@ export function mediaGroupGrid(): ReactNode {
   );
 }
 
-/** A picture of any shape: its size is written on it, with a line round its edge. */
-function shape(width: number, height: number, tone: string): MediaGroupItem {
+/** A picture of any shape, with a line round its edge that shows nothing is cut. */
+function shape(width: number, height: number, tone: number): MediaGroupItem {
   const src = `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${tone}"/><rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="#fff" stroke-width="8"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill-opacity="${tone}"/><rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="white" stroke-width="8"/></svg>`,
   )}`;
   const name = `${width} by ${height}.svg`;
   return {
@@ -82,10 +82,10 @@ function shape(width: number, height: number, tone: string): MediaGroupItem {
   };
 }
 
-const banner = shape(1536, 512, "#1f2937");
-const wide = shape(2048, 512, "#374151");
-const square = shape(1024, 1024, "#4b5563");
-const tall = shape(1080, 1920, "#6b7280");
+const banner = shape(1536, 512, 0.85);
+const wide = shape(2048, 512, 0.75);
+const square = shape(1024, 1024, 0.65);
+const tall = shape(1080, 1920, 0.55);
 
 /** Pictures of different shapes: each whole, none cut. */
 export function mediaGroupShapes(): ReactNode {
