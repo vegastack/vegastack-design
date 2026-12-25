@@ -306,6 +306,16 @@ test("a list that arrives after its popover opened takes the focus into the sear
   const popup = await render(<InPopup />);
   (popup.getByRole("dialog").element() as HTMLElement).focus();
   await expect.element(popup.getByRole("combobox")).toHaveFocus();
+  await popup.unmount();
+
+  // The list arrives a moment before its popover takes the focus (a warm chunk).
+  const early = await render(<Late />);
+  (
+    early.getByRole("button", { name: "Load" }).element() as HTMLElement
+  ).focus();
+  await expect.element(early.getByRole("combobox")).toBeVisible();
+  (early.getByRole("dialog").element() as HTMLElement).focus();
+  await expect.element(early.getByRole("combobox")).toHaveFocus();
 });
 
 test("a failed search shows Try again, which retries without picking a row", async () => {
