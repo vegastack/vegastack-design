@@ -1,4 +1,4 @@
-// @vegastack peek@0.203.0 sha256-nv5WeXfvThe0tXU68wJNg8d4oRh9KQEJGPN287o8puc=
+// @vegastack peek@0.203.0 sha256-FWjj10fk1X+rKfrHhppA9S+0/dXEyIpNCOwBdSBcJ7g=
 
 "use client";
 
@@ -75,6 +75,8 @@ export interface PeekResizeHandleProps {
    * only the box's inline width moves, so nothing re-renders per pointer move.
    */
   onWidthChange: (width: number) => void;
+  /** The width a double-click on the handle goes back to. @default undefined (it does nothing) */
+  defaultWidth?: number;
   /** The narrowest width, in px. @default 420 */
   min?: number;
   /** The widest width as a share of the box's containing block. @default 0.7 */
@@ -112,6 +114,7 @@ export interface PeekResizeHandleProps {
 export function PeekResizeHandle({
   width,
   onWidthChange,
+  defaultWidth,
   min = PEEK_MIN_WIDTH,
   maxRatio = PEEK_MAX_RATIO,
   label = "panel",
@@ -210,6 +213,13 @@ export function PeekResizeHandle({
     if (next !== width) onWidthChange(next);
   };
 
+  const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (defaultWidth === undefined) return;
+    const next = clamp(defaultWidth, bounds());
+    event.currentTarget.parentElement?.style.setProperty(property, `${next}px`);
+    if (next !== width) onWidthChange(next);
+  };
+
   return (
     <div
       ref={handleRef}
@@ -223,6 +233,7 @@ export function PeekResizeHandle({
       data-slot="peek-resize-handle"
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
+      onDoubleClick={onDoubleClick}
       // The page area's width changes with the window: the range is re-read on focus.
       onFocus={() => setMax(bounds().max)}
       className={cn(
@@ -638,6 +649,7 @@ export function Peek({
           <PeekResizeHandle
             width={current}
             onWidthChange={onWidthChange}
+            defaultWidth={PEEK_DEFAULT_WIDTH}
             label="peek"
           />
         ) : null}

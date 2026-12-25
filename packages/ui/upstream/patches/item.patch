@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..839162f 100644
+index edb2ea3..35d12e2 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -287,7 +287,7 @@ index edb2ea3..839162f 100644
      ),
      render,
      state: {
-@@ -77,25 +202,34 @@ function Item({
+@@ -77,25 +202,37 @@ function Item({
        variant,
        size,
      },
@@ -302,9 +302,12 @@ index edb2ea3..839162f 100644
 +  );
  }
  
++// Beside a title and a description the mark's own height decides (LAY-27): an icon (under 22px) is
++// centred on the title's line, a tile, a picture or a face on the title and the description's first
++// line (44px, 38px at `xs`), so a third line leaves it at the top. `100%` is the mark's height.
  const itemMediaVariants = cva(
 -  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
-+  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
++  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.375rem)-50%)] group-has-data-[slot=item-description]/item:self-start group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.1875rem)-50%)] [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
    {
      variants: {
        variant: {
@@ -327,7 +330,7 @@ index edb2ea3..839162f 100644
  
  function ItemMedia({
    className,
-@@ -109,7 +243,7 @@ function ItemMedia({
+@@ -109,7 +246,7 @@ function ItemMedia({
        className={cn(itemMediaVariants({ variant, className }))}
        {...props}
      />
@@ -336,7 +339,7 @@ index edb2ea3..839162f 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -117,48 +251,336 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -117,48 +254,336 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="item-content"
        className={cn(
@@ -687,7 +690,7 @@ index edb2ea3..839162f 100644
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +589,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +592,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -701,7 +704,7 @@ index edb2ea3..839162f 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,22 +602,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +605,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",

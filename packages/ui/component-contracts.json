@@ -1040,6 +1040,10 @@
         "ActionBar": {
           "attributes": [
             {
+              "name": "data-action-bar",
+              "values": [""]
+            },
+            {
               "name": "data-active",
               "values": ["false", "true"]
             },
@@ -1052,6 +1056,7 @@
               "values": [
                 "action-bar",
                 "action-bar-actions",
+                "action-bar-end",
                 "action-bar-more",
                 "action-bar-status"
               ]
@@ -6124,6 +6129,7 @@
               "name": "data-slot",
               "values": [
                 "avatar-picker",
+                "avatar-picker-choose",
                 "avatar-picker-circle",
                 "avatar-picker-dialog",
                 "avatar-picker-drop",
@@ -9324,15 +9330,6 @@
       },
       "previewModule": "calendar",
       "dataAttributes": {
-        "Calendar": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["calendar"]
-            }
-          ],
-          "cssVariables": []
-        },
         "CalendarDayButton": {
           "attributes": [
             {
@@ -26590,6 +26587,7 @@
         "@vegastack/button",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/relative-time",
         "@vegastack/select",
         "@vegastack/spinner",
@@ -28043,6 +28041,7 @@
         "@vegastack/chip",
         "@vegastack/date-picker",
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/editable-cell",
         "@vegastack/field",
         "@vegastack/file-kind",
@@ -43156,6 +43155,7 @@
                 "nav-tree-count",
                 "nav-tree-fold",
                 "nav-tree-group",
+                "nav-tree-icon",
                 "nav-tree-label",
                 "nav-tree-mark",
                 "nav-tree-row",
@@ -69730,6 +69730,10 @@
               "values": []
             },
             {
+              "name": "data-item",
+              "values": []
+            },
+            {
               "name": "data-primary",
               "values": []
             },
@@ -71612,7 +71616,7 @@
       },
       "registryType": "registry:ui",
       "title": "Media Group",
-      "summary": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
+      "summary": "The pictures and videos one step made, laid out by count, each whole at its own shape — one alone, two or three in a row, four as two rows, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
       "status": "stable",
       "since": "0.177.0",
       "family": "chat",
@@ -71787,6 +71791,7 @@
               "values": [
                 "media-group",
                 "media-group-actions",
+                "media-group-row",
                 "media-group-saved",
                 "media-group-title"
               ]
@@ -92834,6 +92839,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "decimalMark",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readNumber",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -92880,9 +92903,13 @@
         "rationale": "No DOM of its own; consumers own layout."
       },
       "npmDependencies": [],
+      "invariants": [
+        "A typed amount is read whole or refused, never saved as another amount"
+      ],
+      "testFiles": ["packages/ui/registry/lib/number-format.test.ts"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",

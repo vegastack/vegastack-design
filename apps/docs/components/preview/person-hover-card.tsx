@@ -144,7 +144,7 @@ export function personHoverCardInactive(): ReactNode {
 
 /**
  * `lazy`: names are plain text until hovered or focused; then the card resolves. With the inactive
- * forms: a person who left (Inactive), a removed agent (Removed) and a retired one (Retired).
+ * forms: a person who left (Inactive), a removed agent (Removed) and an archived one (Archived).
  */
 export function personHoverCardLazy(): ReactNode {
   const names: { person?: Person; agent?: Agent }[] = [

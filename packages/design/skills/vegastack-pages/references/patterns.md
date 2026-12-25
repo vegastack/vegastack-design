@@ -91,7 +91,7 @@ suggestion chips.
 ## Agents
 
 A card shows the agent's face and character, a precomputed summary, and what it does, did and needs from
-you; not its last message. Retired agents fold at the bottom, seen by maintainers, admins and the owner.
+you; not its last message. Archived agents fold at the bottom, seen by maintainers, admins and the owner.
 The agent page answers the same three questions with no prior knowledge.
 
 ## Forms

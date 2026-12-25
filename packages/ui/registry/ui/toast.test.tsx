@@ -4,6 +4,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 // The real compiled CSS: where a toast stands beside a sheet is a claim about boxes.
 import "../../test/stacking.css";
 import { UNDO_MS } from "../lib/undo";
+import { ActionBar } from "./action-bar";
 import {
   Drawer,
   DrawerBody,
@@ -441,3 +442,34 @@ test.for([
     await expect.poll(rest).toBe(844 - 16);
   },
 );
+
+test("OVL-15: a bottom stack stands above the bar for selected rows, and comes down with it", async () => {
+  await page.viewport(390, 844);
+  onTestFinished(() => page.viewport(414, 896));
+  const { manager, ui } = host();
+  const bar = (open: boolean) => (
+    <>
+      {ui}
+      {/* A list names its own bar (`SelectionActionBar`'s `slot`). */}
+      <ActionBar
+        data-slot="data-list-selection-bar"
+        open={open}
+        status="2 selected"
+      >
+        <button type="button">Move to Trash</button>
+      </ActionBar>
+    </>
+  );
+  const screen = await render(bar(true));
+  manager.add({ title: "Saved", timeout: 0 });
+  await waitForToast("Saved");
+  const end = () =>
+    Math.round(toastEl("Saved")!.getBoundingClientRect().bottom);
+  const top = () =>
+    document
+      .querySelector<HTMLElement>('[data-slot="data-list-selection-bar"]')!
+      .getBoundingClientRect().top;
+  await expect.poll(() => Math.round(top() - end())).toBe(8);
+  await screen.rerender(bar(false));
+  await expect.poll(end).toBe(844 - 16);
+});

@@ -1,4 +1,4 @@
-// @vegastack file-tile@0.203.0 sha256-vLy5WUsfUFCMmNWWgrgMiWRtdEW8vGo31Mif+EBXu9M=
+// @vegastack file-tile@0.203.0 sha256-pKghlq3lI3Tm9MRhp/9p4CARicJP49+GHqD773LpJyo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -14,7 +14,8 @@ import { IconTile, type IconTileSize } from "@/components/ui/icon-tile";
 /* ---
 `FileTile` is a file's or a Library item's tile: `IconTile` in its type colour with its coloured
 glyph (a list of files reads by type: sheets green, PDFs red, video magenta), one look everywhere.
-A `thumbnail` replaces the glyph with the picture, cover-fit in the same tile. `FileLine` is the tile
+An image or a video shows its `thumbnail` in place of the glyph, cover-fit in the same tile; a document
+keeps its glyph. `FileLine` is the tile
 with the file's name and its type and size: a file in the composer and one that was sent.
 `FileGlyph` is the glyph alone, in the current text colour, for running text and menus.
 The kind comes from `kind`, else from `contentType` and `name` (`fileKindOf`).
@@ -43,7 +44,7 @@ export interface FileTileProps extends Omit<
   contentType?: string | null;
   /** The file name, read for its extension when `contentType` does not say. @default undefined */
   name?: string | null;
-  /** A picture of the file, cover-fit in the tile, in place of the glyph. @default undefined */
+  /** An image's or a video's own picture, cover-fit in the tile, in place of the glyph; other kinds keep the glyph. @default undefined */
   thumbnail?: string | null;
   /** The tile's size in px. @default 40 */
   size?: IconTileSize;
@@ -70,6 +71,8 @@ export function FileTile({
 }: FileTileProps) {
   const shown = resolveKind({ kind, contentType, name });
   const Glyph = fileGlyphOf(shown);
+  // A document's first page is an almost empty square at a tile's size: its glyph says more.
+  const pictured = thumbnail && (shown === "image" || shown === "video");
   return (
     <IconTile
       data-slot="file-tile"
@@ -78,7 +81,7 @@ export function FileTile({
       size={size}
       tone={fileTone(shown)}
       icon={
-        thumbnail ? (
+        pictured ? (
           <img
             src={thumbnail}
             alt=""

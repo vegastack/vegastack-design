@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.203.0 sha256-PChTvZpMcRy/vhSMPrgjZNYHKgfu3pr9iRV6QHhvEAo=
+// @vegastack markdown-view@0.203.0 sha256-6Xq68z34/G0rpud+02KKUxnW7yOLwpgclPDAlS/QTco=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2126,8 +2126,12 @@ export interface MarkdownSectionMark {
  * where the marker's box ends at the grip's left edge. A read view has no grip: 32px out, and 8px
  * on a phone, whose gutter is 16px.
  */
-const SECTION_BAR =
-  "relative after:pointer-events-none after:absolute after:bottom-0 after:w-0.5 after:rounded-full after:content-['']";
+const SECTION_BAR = cn(
+  "relative after:pointer-events-none after:absolute after:bottom-0 after:w-0.5 after:rounded-full after:content-['']",
+  // A list is set in (20px, 24px in a document; a checklist isn't): its bar goes back out by the
+  // same, so it stays in line with the bar of the text around it.
+  "[&:is(ul,ol):not([data-type=taskList])]:after:ms-[calc(var(--prose-list-indent,--spacing(5))*-1)]",
+);
 const SECTION_MARKER =
   "absolute top-[calc(0.5lh-12px)] z-[1] flex size-6 cursor-pointer items-center justify-center rounded-icon border-0 bg-transparent p-0 [&>span]:size-2 [&>span]:rounded-full [&>span]:ring-2 [&>span]:ring-background";
 
@@ -2916,15 +2920,19 @@ function renderNode(
       ) : (
         <ul key={key}>{children()}</ul>
       );
-    case "ol":
+    case "ol": {
+      const start = Number(attrs.start) || undefined;
+      const last = (start ?? 1) + childElements(node).length - 1;
       return (
         <ol
           key={key}
-          start={attrs.start ? Number(attrs.start) || undefined : undefined}
+          start={start}
+          data-wide={last > 999 ? "more" : last > 99 ? "" : undefined}
         >
           {children()}
         </ol>
       );
+    }
     case "li": {
       if (attrs["data-type"] !== "taskItem")
         return <li key={key}>{children()}</li>;

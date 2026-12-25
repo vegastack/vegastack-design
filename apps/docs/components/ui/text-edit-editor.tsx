@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-3KJvToZAf9tbee4383jwXfIQ4kHVqs5y+ipi0BsEqSw=
+// @vegastack text-edit@0.203.0 sha256-gxilaAjaAIcXF5FWNs/jZhBDFn93piM9YZyakaGYJyU=
 
 "use client";
 
@@ -96,6 +96,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
   CaseSensitive,
   Check,
   ChevronRight,
@@ -109,8 +111,6 @@ import {
   Search,
   WholeWord,
   X,
-  BetweenHorizontalEnd,
-  BetweenHorizontalStart,
   BetweenVerticalEnd,
   BetweenVerticalStart,
   Bold,
@@ -1772,21 +1772,123 @@ function siblingsOf(view: EditorView, pos: number) {
   return { parent, start, index: $pos.index(), siblings: out };
 }
 
-/** Move the node at `pos` to sibling slot `target` (0…count, a gap between siblings). */
-function moveNodeTo(view: EditorView, pos: number, target: number): boolean {
+/**
+ * Whether the node at `pos`, with the `count - 1` siblings after it, can stand at sibling slot
+ * `target`: somewhere else, and where their parent takes them (a toggle's title and a list item's
+ * line stay first).
+ */
+function canMoveNodeTo(
+  view: EditorView,
+  pos: number,
+  target: number,
+  count = 1,
+): boolean {
+  const { siblings, index, parent } = siblingsOf(view, pos);
+  if (target < 0 || target > siblings.length) return false;
+  if (index + count > siblings.length) return false;
+  if (target >= index && target <= index + count) return false;
+  const nodes = siblings.map((item) => item.node);
+  const moved = nodes.splice(index, count);
+  nodes.splice(target > index ? target - count : target, 0, ...moved);
+  return parent.type.validContent(Fragment.from(nodes));
+}
+
+/**
+ * Move the node at `pos`, and the `count - 1` siblings after it, to sibling slot `target`
+ * (0…count, a gap between siblings). A text selection inside them moves along.
+ */
+function moveNodeTo(
+  view: EditorView,
+  pos: number,
+  target: number,
+  count = 1,
+): boolean {
   const { siblings, index, start, parent } = siblingsOf(view, pos);
-  if (target === index || target === index + 1) return false;
-  const node = siblings[index]!.node;
+  if (!canMoveNodeTo(view, pos, target, count)) return false;
+  const nodes = siblings.slice(index, index + count).map((item) => item.node);
+  const end = pos + nodes.reduce((size, node) => size + node.nodeSize, 0);
   const gap =
     target < siblings.length
       ? siblings[target]!.pos
       : start + parent.content.size;
-  const tr = view.state.tr.delete(pos, pos + node.nodeSize);
+  const { selection } = view.state;
+  const tr = view.state.tr.delete(pos, end);
   const insertAt = tr.mapping.map(gap);
-  tr.insert(insertAt, node);
-  tr.setSelection(TextSelection.near(tr.doc.resolve(insertAt + 1)));
+  tr.insert(insertAt, nodes);
+  const by = insertAt - pos;
+  // A card or a divider holds no text: a run ending in one is selected up to the line after it.
+  const past =
+    nodes.at(-1)!.isAtom && tr.doc.resolve(end + by).nodeAfter?.isTextblock;
+  const inRun = (at: number) =>
+    at < end ? at + by : end + by + (past ? 1 : -1);
+  tr.setSelection(
+    // An end that only touches the next block's start stays with the moved blocks, so the same
+    // ones are selected for the next move.
+    selection instanceof TextSelection &&
+      selection.from > pos &&
+      selection.from < end
+      ? TextSelection.between(
+          tr.doc.resolve(inRun(selection.anchor)),
+          tr.doc.resolve(inRun(selection.head)),
+        )
+      : TextSelection.near(tr.doc.resolve(insertAt + 1)),
+  );
   view.dispatch(tr.scrollIntoView());
   return true;
+}
+
+/**
+ * An empty line right above or below the block at `pos`, with the caret in it; `null` where the
+ * parent takes no paragraph there. Beside a table, a card or a divider no key or click makes one.
+ */
+function lineBeside(
+  view: EditorView,
+  pos: number,
+  side: "above" | "below",
+): (() => void) | null {
+  const $pos = view.state.doc.resolve(pos);
+  const { paragraph } = view.state.schema.nodes;
+  const slot = $pos.index() + (side === "above" ? 0 : 1);
+  if (!$pos.parent.canReplaceWith(slot, slot, paragraph!)) return null;
+  return () => {
+    const at =
+      side === "above"
+        ? pos
+        : pos + (view.state.doc.nodeAt(pos)?.nodeSize ?? 0);
+    const tr = view.state.tr.insert(at, paragraph!.create());
+    tr.setSelection(TextSelection.create(tr.doc, at + 1));
+    view.dispatch(tr.scrollIntoView());
+    view.focus();
+  };
+}
+
+/**
+ * The blocks a text selection reaches, when it reaches more than one: siblings of the document or
+ * of one list, the first one's position and how many. Null for a caret or a selection in one block.
+ */
+function selectedBlocks(
+  state: EditorState,
+): { pos: number; count: number; last: number; end: number } | null {
+  const { selection } = state;
+  if (!(selection instanceof TextSelection) || selection.empty) return null;
+  const { $from, $to } = selection;
+  let depth = $from.sharedDepth($to.pos);
+  while (depth > 0 && !LIST_TYPES.has($from.node(depth).type.name)) depth--;
+  const first = $from.index(depth);
+  // Ending at the very start of a block (a triple click does) doesn't reach it.
+  let atStart = $to.depth > depth && $to.parentOffset === 0;
+  for (let inner = depth + 1; inner < $to.depth; inner++)
+    if ($to.index(inner) > 0) atStart = false;
+  const last = $to.index(depth) - (atStart ? 1 : 0);
+  if (last <= first) return null;
+  const parent = $from.node(depth);
+  const lastPos = $to.posAtIndex(last, depth);
+  return {
+    pos: $from.posAtIndex(first, depth),
+    count: last - first + 1,
+    last: lastPos,
+    end: lastPos + parent.child(last).nodeSize,
+  };
 }
 
 /** The block the caret is in: its innermost list item, else its top-level node. */
@@ -1797,14 +1899,16 @@ function caretBlockPos(state: EditorState): number | null {
   return $from.depth >= 1 ? $from.before(1) : null;
 }
 
-/** ⌘⇧↑ / ⌘⇧↓ — move the caret's block one slot, the keyboard twin of the drag handle. */
+/** ⌘⇧↑ / ⌘⇧↓ — move the caret's block, or the selected ones, one slot: the drag handle by keyboard. */
 function moveBlockBy(editor: Editor, step: -1 | 1): boolean {
-  const pos = caretBlockPos(editor.state);
+  const run = selectedBlocks(editor.state);
+  const pos = run?.pos ?? caretBlockPos(editor.state);
   if (pos === null) return false;
+  const count = run?.count ?? 1;
   const { index, siblings } = siblingsOf(editor.view, pos);
-  const target = step < 0 ? index - 1 : index + 2;
+  const target = step < 0 ? index - 1 : index + count + 1;
   if (target < 0 || target > siblings.length) return false;
-  return moveNodeTo(editor.view, pos, target);
+  return moveNodeTo(editor.view, pos, target, count);
 }
 
 interface TableCursor {
@@ -2460,6 +2564,9 @@ interface AnnotationPluginState {
   y: Map<string, YRefs>;
   /** The anchor each annotation was last resolved from, so an unchanged one keeps its mapped range. */
   keys: Map<string, string>;
+  /** The anchors as given, and where each lost range was: an undo that brings its words back there. */
+  anchors: Map<string, TextEditAnchor>;
+  lost: Map<string, { from: number; to: number }>;
   /** Each annotation's comment count, as the host gave it. */
   counts: Map<string, number | undefined>;
   active: string | null;
@@ -2880,6 +2987,51 @@ function resolveAnchorY(
   return placed === undefined ? resolveInDoc(state.doc, anchor) : placed;
 }
 
+/** Whether `tr` is an undo or redo of a single writer's history (its key is numbered per copy). */
+function fromHistory(tr: Transaction, state: EditorState) {
+  return state.plugins.some((plugin) => {
+    const { key } = plugin as unknown as { key: string };
+    return key.startsWith("history$") && tr.getMeta(key) !== undefined;
+  });
+}
+
+/**
+ * Where a lost highlight's place is after an undo: with all that came back touching it. Typing and
+ * deleting side by side undo as one replaced range, and a place at that range's end maps to its new
+ * end alone, past the words that are back.
+ */
+function gapAfterUndo(tr: Transaction, gap: { from: number; to: number }) {
+  let { from, to } = gap;
+  for (const map of tr.mapping.maps) {
+    let start = map.map(from, -1);
+    let end = map.map(to, 1);
+    map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+      if (oldStart > to || oldEnd < from) return;
+      start = Math.min(start, newStart);
+      end = Math.max(end, newEnd);
+    });
+    from = start;
+    to = end;
+  }
+  return { from, to };
+}
+
+/** Whether `tr` put text into `range` (a range in its new document). */
+function insertedIn(tr: Transaction, range: { from: number; to: number }) {
+  const { maps } = tr.mapping;
+  return maps.some((map, index) => {
+    const later = tr.mapping.slice(index + 1);
+    let found = false;
+    map.forEach((_from, _to, newStart, newEnd) => {
+      if (newStart === newEnd) return;
+      const from = later.map(newStart, 1);
+      const to = later.map(newEnd, -1);
+      if (from < to && from < range.to && to > range.from) found = true;
+    });
+    return found;
+  });
+}
+
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
 function resolveInDoc(doc: PMNode, anchor: TextAnchor) {
   const offsets = resolveAnchor(anchorText(doc), anchor);
@@ -2939,6 +3091,8 @@ function annotationsExtension(runtime: {
               ranges: new Map(),
               y: new Map(),
               keys: new Map(),
+              anchors: new Map(),
+              lost: new Map(),
               counts: new Map(),
               active: null,
               pulse: null,
@@ -2952,6 +3106,8 @@ function annotationsExtension(runtime: {
               let ranges = previous.ranges;
               let y = previous.y;
               let keys = previous.keys;
+              let anchors = previous.anchors;
+              let lost = previous.lost;
               let counts = previous.counts;
               let { active, pulse, options } = previous;
               if (tr.docChanged) {
@@ -2959,19 +3115,52 @@ function annotationsExtension(runtime: {
                 // A collaborator's change replaces whole blocks, so positions inside them can't
                 // be mapped: a shared highlight is read again from its relative positions.
                 const remote = isChangeOrigin(tr);
+                // A single writer's undo or redo can bring deleted words back. (A shared document's
+                // ranges are read from their Yjs positions, which follow the restored text.)
+                const undone = fromHistory(tr, newState);
+                lost = new Map();
                 for (const [id, range] of previous.ranges) {
                   const refs = y.get(id);
                   if (remote && refs) {
                     ranges.set(id, resolveY(newState, refs) ?? null);
                     continue;
                   }
-                  if (!range) {
-                    ranges.set(id, null);
+                  if (range) {
+                    const from = tr.mapping.map(range.from, 1);
+                    const to = tr.mapping.map(range.to, -1);
+                    ranges.set(id, from < to ? { from, to } : null);
+                    if (from >= to)
+                      lost.set(id, {
+                        from: tr.mapping.map(range.from, -1),
+                        to: tr.mapping.map(range.to, 1),
+                      });
                     continue;
                   }
-                  const from = tr.mapping.map(range.from, 1);
-                  const to = tr.mapping.map(range.to, -1);
-                  ranges.set(id, from < to ? { from, to } : null);
+                  const gap = previous.lost.get(id);
+                  const anchor = anchors.get(id);
+                  let back: { from: number; to: number } | null = null;
+                  if (gap) {
+                    // Both ends: the words may have been typed over, not only deleted.
+                    const { from, to } = undone
+                      ? gapAfterUndo(tr, gap)
+                      : {
+                          from: tr.mapping.map(gap.from, -1),
+                          to: tr.mapping.map(gap.to, 1),
+                        };
+                    // Only what this very undo put back at the highlight's own place: its words
+                    // may stand elsewhere too, or have been typed there since.
+                    if (undone && anchor && from < to)
+                      back = resolveInDoc(newState.doc, anchor);
+                    if (
+                      back &&
+                      (back.from >= to ||
+                        back.to <= from ||
+                        !insertedIn(tr, back))
+                    )
+                      back = null;
+                    if (!back) lost.set(id, { from, to });
+                  }
+                  ranges.set(id, back);
                 }
               }
               if (meta?.type === "set") {
@@ -2980,11 +3169,13 @@ function annotationsExtension(runtime: {
                   { from: number; to: number } | null
                 >();
                 const nextKeys = new Map<string, string>();
+                const nextAnchors = new Map<string, TextEditAnchor>();
                 const nextCounts = new Map<string, number | undefined>();
                 const nextY = new Map<string, YRefs>();
                 for (const { id, anchor, count } of meta.items) {
                   const key = annotationKey(anchor);
                   nextKeys.set(id, key);
+                  nextAnchors.set(id, anchor);
                   nextCounts.set(id, count);
                   const refs = anchor.y
                     ? ((keys.get(id) === key ? y.get(id) : undefined) ?? {
@@ -3006,11 +3197,25 @@ function annotationsExtension(runtime: {
                 ranges = nextRanges;
                 y = nextY;
                 keys = nextKeys;
+                anchors = nextAnchors;
+                lost = new Map(
+                  [...lost].filter(([id]) => nextRanges.get(id) === null),
+                );
                 counts = nextCounts;
               } else if (meta?.type === "active") active = meta.id;
               else if (meta?.type === "pulse") pulse = meta.id;
               else if (meta?.type === "options") options = meta.options;
-              const next = { ranges, y, keys, counts, active, pulse, options };
+              const next = {
+                ranges,
+                y,
+                keys,
+                anchors,
+                lost,
+                counts,
+                active,
+                pulse,
+                options,
+              };
               return {
                 ...next,
                 decorations: annotationDecorations(
@@ -4654,7 +4859,9 @@ interface EditorRuntime {
 
 /**
  * A mention chip's node view: the shared `InlineChip` (hover card from the nearest
- * `InlineChipProvider`); a click places the caret, ⌘/Ctrl-click opens its target in a new tab.
+ * `InlineChipProvider`). In a shared document (a page, saved as it is typed) a click opens its
+ * target, as in a page being read; elsewhere (a message, a note with unsaved words) a click places
+ * the caret. ⌘/Ctrl-click opens a new tab in both, and the arrow keys select the chip.
  */
 function mentionView(runtime: EditorRuntime) {
   return function MentionView({ node, editor, getPos }: ReactNodeViewProps) {
@@ -4689,6 +4896,7 @@ function mentionView(runtime: EditorRuntime) {
       : (runtime.collaborative && isRecordMentionKind(kind)
           ? own
           : display.label || own) || "…";
+    const opensOnClick = runtime.collaborative && kind !== "user";
     const hrefFor = runtime.mentionHref.current;
     const closed = runtime.mentionStatus.current?.(kind, id);
     const open = runtime.taskOpen.current;
@@ -4758,14 +4966,14 @@ function mentionView(runtime: EditorRuntime) {
           struck={closed ? closed.struck === true : undefined}
           done={closed ? closed.done === true : undefined}
           status={closed ? closed.status : undefined}
-          openOn="modifier"
+          openOn={opensOnClick ? "click" : "modifier"}
           href={hrefFor ? hrefFor(kind, id) : undefined}
           image={
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
           restricted={restricted}
           title={
-            kind === "user" || restricted
+            kind === "user" || restricted || opensOnClick
               ? undefined
               : `${label} — ⌘-click to open`
           }
@@ -5503,6 +5711,7 @@ function BookmarkView({
   node,
   selected,
   editor,
+  getPos,
   updateAttributes,
   deleteNode,
 }: ReactNodeViewProps) {
@@ -5529,7 +5738,21 @@ function BookmarkView({
       }
       // The address as the URL parser writes it, so it round-trips exactly (`bookmarkMarkdown`).
       updateAttributes({ url: new URL(href).href });
-      editor.commands.focus();
+      // The caret goes to the line below: with the card still selected, the next letter typed
+      // would replace it.
+      const at = getPos();
+      if (typeof at === "number") {
+        const { tr, schema } = editor.state;
+        const below = at + node.nodeSize;
+        // Another card, a picture or a list right below: a line of its own between them.
+        if (!tr.doc.resolve(below).nodeAfter?.isTextblock)
+          tr.insert(below, schema.nodes.paragraph!.create());
+        editor.view.dispatch(
+          tr.setSelection(TextSelection.create(tr.doc, below + 1)),
+        );
+      }
+      // At once: the editor's own command waits a frame, and letters typed in it would be lost.
+      editor.view.focus();
     };
     return (
       <NodeViewWrapper
@@ -6962,7 +7185,7 @@ function foreignPastedHTML(html: string): string {
     const items = [...list.children].filter((child) => child.tagName === "LI");
     const box = (item: Element) =>
       item.querySelector(
-        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox, :scope > img[aria-roledescription=checkbox]",
+        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox, :scope > img[aria-roledescription$=checkbox]",
       );
     if (!items.length) continue;
     if (!list.classList.contains("to-do-list") && !items.every(box)) continue;
@@ -8660,7 +8883,8 @@ function resolveCell(view: EditorView, cell: HTMLElement) {
 }
 
 /**
- * Drag the block at `pos` among its siblings (a line shows the drop slot), or `onClick` when the
+ * Drag the block at `pos` (all selected blocks when it is one of them) among its siblings (a line
+ * shows the drop slot), or `onClick` when the
  * pointer never travelled. Shared by the block handle and the table's corner grip.
  *
  * Safe while others edit: the block is held from the press (`holdPosition`), and the drop
@@ -8679,7 +8903,12 @@ function startBlockDrag(
   },
 ) {
   if (event.button !== 0) return;
+  // Pressed inside a selection of several blocks: all of them move, held by the first and the last.
+  const run = selectedBlocks(editor.state);
+  const group = run && pos >= run.pos && pos < run.end ? run : null;
+  if (group) pos = group.pos;
   const held = holdPosition(editor, pos, true);
+  const lastHeld = group ? holdPosition(editor, group.last, true) : null;
   let rects: DOMRect[] = [];
   let left = 0;
   let right = 0;
@@ -8764,19 +8993,23 @@ function startBlockDrag(
     onDrop: () => {
       if (slot < 0) return;
       const now = held.get();
-      if (now === null) {
+      const last = lastHeld ? lastHeld.get() : now;
+      if (now === null || last === null) {
         toast.add({
           title: "That block changed while you moved it. Try again.",
         });
         return;
       }
-      moveNodeTo(editor.view, now, slot);
+      const { siblings, index } = siblingsOf(editor.view, now);
+      const lastIndex = siblings.findIndex((item) => item.pos === last);
+      moveNodeTo(editor.view, now, slot, Math.max(1, lastIndex - index + 1));
     },
     onClick: handlers.onClick,
     onEnd: () => {
       cancelAnimationFrame(frame);
       editor.off("transaction", onRemote);
       held.release();
+      lastHeld?.release();
       handlers.setLine(null);
       handlers.onEnd();
     },
@@ -9279,8 +9512,32 @@ function TableControls({
       destructive: true,
     },
   ];
+  const place = siblingsOf(view, cursor.tablePos);
   const tableItems: (TableMenuItem | "separator")[] = [
     ...(!markdown ? [headerRowItem, headerColItem] : []),
+    {
+      label: "Move up",
+      icon: ArrowUp,
+      run: () => moveNodeTo(view, cursor.tablePos, place.index - 1),
+      disabled: !canMoveNodeTo(view, cursor.tablePos, place.index - 1),
+    },
+    {
+      label: "Move down",
+      icon: ArrowDown,
+      run: () => moveNodeTo(view, cursor.tablePos, place.index + 2),
+      disabled: !canMoveNodeTo(view, cursor.tablePos, place.index + 2),
+    },
+    {
+      label: "Duplicate",
+      icon: Copy,
+      run: () => duplicateBlock(editor, cursor.tablePos),
+    },
+    ...(["above", "below"] as const).flatMap((side) => {
+      const run = lineBeside(view, cursor.tablePos, side);
+      const icon =
+        side === "above" ? BetweenHorizontalStart : BetweenHorizontalEnd;
+      return run ? [{ label: `Add line ${side}`, icon, run }] : [];
+    }),
     { label: "Clear contents", icon: Eraser, run: clear("table") },
     "separator",
     {
@@ -11324,7 +11581,7 @@ function blockActions(
   runtime: BlockMenuRuntime,
 ): (BlockAction | null)[] {
   const { pos, node } = block;
-  const { index, siblings } = siblingsOf(editor.view, pos);
+  const { index } = siblingsOf(editor.view, pos);
   const link = node.type.name === "heading" ? runtime.headingLink(pos) : null;
   const makeTask = runtime.makeTask();
   const tasks =
@@ -11406,7 +11663,7 @@ function blockActions(
       label: "Move up",
       icon: ArrowUp,
       shortcut: "⌘⇧↑",
-      disabled: index === 0,
+      disabled: !canMoveNodeTo(editor.view, pos, index - 1),
       run: move(-1),
     },
     {
@@ -11414,10 +11671,21 @@ function blockActions(
       label: "Move down",
       icon: ArrowDown,
       shortcut: "⌘⇧↓",
-      disabled: index >= siblings.length - 1,
+      disabled: !canMoveNodeTo(editor.view, pos, index + 2),
       run: move(1),
     },
   );
+  // Text has Enter for this; a card, a divider, code or a table has no line to press it in.
+  if (!node.isTextblock || node.type.spec.code)
+    for (const side of ["above", "below"] as const)
+      if (lineBeside(editor.view, pos, side) && !/Item$/.test(node.type.name))
+        actions.push({
+          key: `line-${side}`,
+          label: `Add line ${side}`,
+          icon:
+            side === "above" ? BetweenHorizontalStart : BetweenHorizontalEnd,
+          run: live((now) => lineBeside(editor.view, now.pos, side)?.()),
+        });
   if (node.type.name === "toggle")
     actions.push({
       key: "open",
@@ -13302,9 +13570,10 @@ export function TextEditEditor({
           tr.insert(from, embed);
         }
         size = embed.nodeSize;
-        if (tr.doc.resolve(from + size).nodeAfter === null)
+        // The next letter goes on the line below; right above another card it gets one.
+        if (!tr.doc.resolve(from + size).nodeAfter?.isTextblock)
           tr.insert(from + size, schema.nodes.paragraph!.create());
-        tr.setSelection(TextSelection.near(tr.doc.resolve(from + size + 1)));
+        tr.setSelection(TextSelection.create(tr.doc, from + size + 1));
       } else {
         // The pasted text's own marks (bold, …) stay; a link's or a mention's are its own.
         const marks =
@@ -15872,19 +16141,21 @@ export function TextEditEditor({
           );
         set(id);
         const range = ANNOTATION_KEY.getState(ed.state)?.ranges.get(id);
+        // The commented words themselves: the block around them may be longer than the window.
+        const show = () => {
+          if (ed.isDestroyed || !range) return;
+          (
+            ed.view.dom.querySelector(
+              `[data-annotation="${CSS.escape(id)}"]`,
+            ) ??
+            // Under another comment on the same words, which alone is marked: its block.
+            ed.view.domAtPos(range.from).node.parentElement
+          )?.scrollIntoView({ block: "center", behavior: "smooth" });
+        };
         // A comment inside a closed toggle: it opens for this viewer first.
         if (range && expandAncestors(ed, toggleRuntime, range.from))
-          requestAnimationFrame(() =>
-            ed.view.domAtPos(range.from).node.parentElement?.scrollIntoView({
-              block: "center",
-              behavior: "smooth",
-            }),
-          );
-        else if (range)
-          ed.view.domAtPos(range.from).node.parentElement?.scrollIntoView({
-            block: "center",
-            behavior: "smooth",
-          });
+          requestAnimationFrame(show);
+        else if (range) show();
         clearTimeout(pulseTimerRef.current);
         pulseTimerRef.current = setTimeout(() => {
           if (!ed.isDestroyed) set(null);

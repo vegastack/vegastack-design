@@ -38,7 +38,7 @@
 - **Drafts:** Send · Don't send, both in the open. Send approves exactly what is shown.
 - **What only a person decides:** the change as the title ("Make Priya an Admin?"), Allow · Don't allow;
   settled as "Made Priya an Admin at 09:12" or "You didn't allow it".
-- **Agents leaving:** Retire, Bring back, Retired. Spaces and projects keep Archived.
+- **Agents, spaces and projects leaving:** Archive, Restore, Archived.
 
 ## Settings rows
 

@@ -37,22 +37,21 @@ be right. This skill, its evals and its negative examples quote these words on p
 
 ### Places and modules
 
-| Use this                                                                                                                                                   | Never these                              | Where                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------- |
-| **Also on this project** (people on a project who aren't in its space); each person's meta line is their own team, the space they share ("Anu · Purchase") | added from outside, From {space}, Guests | Project people (P1, decisions 86, 93) |
-| **Place** (one chip: a space, or a project inside a space)                                                                                                 | separate Space and Project pickers       | New task, every item (decision 83)    |
-| **Updates** (a project's tab: the weekly update with its health, the discussion under it)                                                                  | Comments (as a project tab)              | Projects (decision 92)                |
-| **Archived** (spaces and projects)                                                                                                                         | Retired (for spaces and projects)        | Spaces, projects (decision 46)        |
-| **Icons** (a product's icons, certifications and marks such as "Make in India" included)                                                                   | Certifications, Badges (for this step)   | Products, Settings, docs (P16)        |
+| Use this                                                                                                                                                   | Never these                              | Where                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Also on this project** (people on a project who aren't in its space); each person's meta line is their own team, the space they share ("Anu · Purchase") | added from outside, From {space}, Guests | Project people (P1, decisions 86, 93)                                              |
+| **Place** (one chip: a space, or a project inside a space)                                                                                                 | separate Space and Project pickers       | New task, every item (decision 83)                                                 |
+| **Updates** (a project's tab: the weekly update with its health, the discussion under it)                                                                  | Comments (as a project tab)              | Projects (decision 92)                                                             |
+| **Archive** (verb) · **Restore** (the way back) · **Archived** (status)                                                                                    | Retire, Bring back, Retired, Unarchive   | Agents, spaces, projects (decision 46; agents since the operator's Q7, 24-12-2026) |
+| **Icons** (a product's icons, certifications and marks such as "Make in India" included)                                                                   | Certifications, Badges (for this step)   | Products, Settings, docs (P16)                                                     |
 
 ### Threads and agents
 
-| Use this                                                                                                                         | Never these                               | Where                                         |
-| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| **Retire** (verb) · **Bring back** (the way back, for 30 days) · **Retired** (status; seen by maintainers, admins and the owner) | Archive, Unarchive, Archived (for agents) | Agents (decision 46, P9)                      |
-| **Deny** · "Denied by {name}"                                                                                                    | Decline, "Declined by …"                  | Permission answers (P39)                      |
-| No **Mute** on threads: what needs you still reaches For you                                                                     | Mute, Mute thread                         | Thread ⋯, row menu, phone swipe (decision 82) |
-| **New temporary thread** (agent ⋯)                                                                                               | a temporary toggle in the header          | Agent page (decision 19, P39)                 |
+| Use this                                                     | Never these                      | Where                                         |
+| ------------------------------------------------------------ | -------------------------------- | --------------------------------------------- |
+| **Deny** · "Denied by {name}"                                | Decline, "Declined by …"         | Permission answers (P39)                      |
+| No **Mute** on threads: what needs you still reaches For you | Mute, Mute thread                | Thread ⋯, row menu, phone swipe (decision 82) |
+| **New temporary thread** (agent ⋯)                           | a temporary toggle in the header | Agent page (decision 19, P39)                 |
 
 ### Sales
 

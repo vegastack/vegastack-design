@@ -1,4 +1,4 @@
-// @vegastack data-list@0.203.0 sha256-O6wLj8zyBObSu3DQBvPD9R2K4T46Mh79lWp99R1lZG0=
+// @vegastack data-list@0.203.0 sha256-tBjZglZRtbi8H8cTMVIQbaSjF1mg4wzDErBQtzF98t8=
 
 "use client";
 
@@ -310,7 +310,8 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
   thumbnail?: (row: T) => DataListThumbnail | null | undefined;
   /**
    * The first column's leading icon (a kind's or a place's 16px lucide icon, an avatar), before
-   * the value. It sits on the first line, and every line after it (a `DataListSecondary`, the
+   * the value. An icon sits on the first line, an avatar, a logo or a tile in the middle of the
+   * first two, and every line after it (a `DataListSecondary`, the
    * values folded in from narrow columns) starts in one text column beside it, never under it.
    * Put the icon here rather than in `render`, which cannot reach the folded lines.
    * @default undefined
@@ -1375,10 +1376,11 @@ export interface DataListSection {
   actions?: RowAction[];
   /**
    * The count shown in the header. Defaults to the rows loaded into the section; pass the
-   * server's total when more exist than are loaded.
+   * server's total when more exist than are loaded, or `null` for no count (it isn't known yet).
+   * A board lane always counts its cards.
    * @default the loaded row count
    */
-  count?: number;
+  count?: number | null;
   /**
    * Board view: this lane is loading its first batch (it shows skeleton cards).
    * @default the list's `loading`
@@ -1802,6 +1804,10 @@ function NoBoxCell() {
   );
 }
 
+/** A lead holding a face, a logo or a tile: as tall as its text, up to two lines. */
+const TALL_LEAD =
+  "has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:max-h-[2lh] has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:self-stretch";
+
 /**
  * A row's box in its lead's place (`selectionPlacement="lead"`): under the pointer, at a keyboard's
  * focus, and while the list is being selected. It is always there for a keyboard and a screen
@@ -1824,7 +1830,10 @@ function LeadBox({
   return (
     <span
       data-slot="data-list-lead"
-      className="group/lead grid shrink-0 place-items-center *:col-start-1 *:row-start-1"
+      className={cn(
+        "group/lead grid shrink-0 place-items-center *:col-start-1 *:row-start-1",
+        TALL_LEAD,
+      )}
       {...props}
     >
       <span
@@ -3274,11 +3283,13 @@ export function DataList<T>({
               className={compactLine ? "size-6" : undefined}
             />
           ) : (
-            // The first line's height, so an icon centres on that line; an icon tile makes it taller.
+            // The first line's height, so an icon centres on that line. A face, a logo or a tile gets
+            // the first two lines (LAY-27): in their middle, and at the top beside three.
             <span
               data-slot="data-list-leading"
               className={cn(
                 "flex min-h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+                TALL_LEAD,
                 // One width for every row's lead, so a box or a group's label lines up with it.
                 fixedLead && "min-w-5 justify-center",
               )}
@@ -3323,7 +3334,10 @@ export function DataList<T>({
                   ) : (
                     media
                   )}
-                  <span className="flex min-w-0 flex-1 flex-col">{text}</span>
+                  {/* One line beside a taller face stands in its middle. */}
+                  <span className="my-auto flex min-w-0 flex-1 flex-col">
+                    {text}
+                  </span>
                 </span>
               ) : (
                 text
@@ -3367,7 +3381,7 @@ export function DataList<T>({
     const out: {
       id: string;
       label: React.ReactNode | null;
-      count?: number;
+      count?: number | null;
       indexes: number[];
       /** The quiet group label that stands before a row, by the row's index. */
       labels?: ReadonlyMap<number, React.ReactNode>;
@@ -3381,7 +3395,8 @@ export function DataList<T>({
         id: section.id,
         label: section.label,
         // Every row the section holds, nested ones folded away included.
-        count: section.count ?? nestedCount(indexes),
+        count:
+          section.count === undefined ? nestedCount(indexes) : section.count,
         indexes: withNested(indexes),
         labels,
       });
@@ -4286,21 +4301,25 @@ export function DataList<T>({
             {group.label != null ? (
               <h3 className="text-sm font-medium">
                 {group.label}
-                <span
-                  aria-hidden="true"
-                  className="font-normal text-muted-foreground"
-                >
-                  {" · "}
-                  <span className="tabular-nums">
-                    {displayCount(group.count ?? group.indexes.length)}
-                  </span>
-                </span>
-                <span className="sr-only">
-                  ,{" "}
-                  {(sectionCountLabel ?? rowCount)(
-                    group.count ?? group.indexes.length,
-                  )}
-                </span>
+                {group.count === null ? null : (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="font-normal text-muted-foreground"
+                    >
+                      {" · "}
+                      <span className="tabular-nums">
+                        {displayCount(group.count ?? group.indexes.length)}
+                      </span>
+                    </span>
+                    <span className="sr-only">
+                      ,{" "}
+                      {(sectionCountLabel ?? rowCount)(
+                        group.count ?? group.indexes.length,
+                      )}
+                    </span>
+                  </>
+                )}
               </h3>
             ) : null}
             {gridCards(group.indexes)}
@@ -4326,7 +4345,7 @@ export function DataList<T>({
     items: sectionOf
       ? data.filter((row) => sectionOf(row) === section.id)
       : data,
-    count: section.count,
+    count: section.count ?? undefined,
     loading: section.loading ?? loading,
     loadMore: section.loadMore,
     empty: section.empty ?? empty,

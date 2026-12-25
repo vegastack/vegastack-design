@@ -1,4 +1,4 @@
-// @vegastack action-bar@0.203.0 sha256-HIOVm8Ru3mv2mRw0LD+1yvr3KmBcXcgfotAXu3oBfe4=
+// @vegastack action-bar@0.203.0 sha256-AgXY9Pn4Y3MXbhg+36uCg1VqdRFFSb9xIQpoxAqjF7g=
 
 "use client";
 
@@ -174,6 +174,8 @@ export function ActionBar({
 }: ActionBarProps) {
   // Measured horizontal centre of the container (viewport px, unitless).
   const [centerX, setCenterX] = React.useState<number | null>(null);
+  // Its width too: a list beside an open panel is narrower than the window.
+  const [roomX, setRoomX] = React.useState<number | null>(null);
   // Refs are not reactive — resolve the current element on every render (a
   // same-value setState is a no-op) so a container that mounts AFTER the bar
   // still gets measured.
@@ -187,11 +189,13 @@ export function ActionBar({
   React.useEffect(() => {
     if (!containerEl) {
       setCenterX(null);
+      setRoomX(null);
       return;
     }
     const update = () => {
       const rect = containerEl.getBoundingClientRect();
       setCenterX(rect.left + rect.width / 2);
+      setRoomX(rect.width);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -228,17 +232,23 @@ export function ActionBar({
       style={
         {
           ...style,
-          ...(measured ? { "--action-bar-x": String(centerX) } : null),
+          ...(measured
+            ? {
+                "--action-bar-x": String(centerX),
+                "--action-bar-room": String(roomX),
+              }
+            : null),
         } as React.CSSProperties
       }
       className={cn(
-        // Never wider than the viewport (`100vw`, not the containing block), whatever it is centred on.
+        // Never wider than the viewport (`100vw`, not the containing block), whatever it is centred on,
+        // nor (below) than the list it is centred on: its actions scroll between the count and ×.
         "fixed z-10 flex w-fit max-w-[calc(100vw-var(--spacing)*8)] items-center gap-2 rounded-capsule corner-scope border border-border bg-background py-1.5 ps-4 pe-2 max-sm:ps-3",
         // Pinned to the bottom viewport edge → add the safe-area inset, and stack over whatever
         // docks below it (`GlobalAudioPlayer` sets `--dock-inset-bottom` while it is open).
         "bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom)+var(--dock-inset-bottom,0px))]",
         measured
-          ? "start-[calc(var(--action-bar-x)*1px)] -translate-x-1/2 rtl:translate-x-1/2"
+          ? "start-[calc(var(--action-bar-x)*1px)] max-w-[min(calc(100vw-var(--spacing)*8),max(calc(var(--spacing)*72),calc(var(--action-bar-room)*1px)))] -translate-x-1/2 rtl:translate-x-1/2"
           : "inset-x-0 mx-auto",
         // A phone docks it full width (8px in from each edge) above the safe area; its actions go
         // icon-only so the count, the actions and × fit one row.
@@ -251,6 +261,8 @@ export function ActionBar({
         className,
       )}
       {...props}
+      // What a toast looks for to stand above (`toast`), whatever `data-slot` a list gives its bar.
+      data-action-bar=""
     >
       <ActionBarDockedContext.Provider value={narrow}>
         {status != null ? (
@@ -329,8 +341,20 @@ export function ActionBar({
               ))
             )
           ) : null}
-          {end}
         </Toolbar.Group>
+        {/* Outside the scrolling actions, so a narrow bar never takes it out of reach. */}
+        {end != null ? (
+          <div
+            data-slot="action-bar-end"
+            inert={pending || undefined}
+            className={cn(
+              "-ms-1 flex shrink-0 items-center gap-1",
+              pending && "opacity-50 select-none",
+            )}
+          >
+            {end}
+          </div>
+        ) : null}
         <span
           role="status"
           aria-live="polite"

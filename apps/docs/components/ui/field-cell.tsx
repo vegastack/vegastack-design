@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.203.0 sha256-0z99+54nzB1upFHKbXAWbs2WrP0bgWGyA90QsAqbMFI=
+// @vegastack field-cell@0.203.0 sha256-DZlLovlCWyyHKx9b+aKSqFbxFhImY/gRSDlrDP6xOF4=
 
 "use client";
 
@@ -106,6 +106,7 @@ import {
 } from "@/lib/date-time";
 import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
+import { decimalMark, readNumber } from "@/lib/number-format";
 import { typedFirstLineParts } from "@/lib/text-edit-grammar";
 
 /* ---
@@ -2240,6 +2241,8 @@ function PersonCellEditor({
         search={config.searchPeople}
         options={config.people?.map((person) => ({ ...person }))}
         exclude={chosen.map((person) => person.id)}
+        // The people already in the cell stand above and are left out of the list.
+        emptyText={chosen.length > 0 ? "No one else found" : undefined}
         defaultSearch={defaultSearch}
         onSelect={({ id, name, email, image }) => {
           const person = { id, name, email, image };
@@ -2357,15 +2360,6 @@ const CELL_BARE =
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
   "[&_[data-slot=input-group-addon]:has([data-slot^=number-field-])]:hidden";
 
-/** The decimal mark of the reader's locale: a number is typed as they write it. */
-function decimalMark(): string {
-  return (
-    new Intl.NumberFormat()
-      .formatToParts(1.1)
-      .find((part) => part.type === "decimal")?.value ?? "."
-  );
-}
-
 /**
  * `scale` of a number-like type in its cell editor: a percent is stored as a fraction and typed as
  * the points the cell shows (0.42 is "42"); a number and a currency are typed as they are.
@@ -2422,13 +2416,6 @@ function numberDraft(value: FieldValue, scale = 1): string {
     : "";
 }
 
-/** A number draft's value: `null` when empty, `undefined` while it is not (yet) a number ("-"). */
-function readNumberDraft(draft: string): number | null | undefined {
-  if (draft === "") return null;
-  const number = Number(draft.replace(decimalMark(), "."));
-  return Number.isFinite(number) ? number : undefined;
-}
-
 /** Puts the caret after the text, as a cell editor opened on a value or a typed key does. */
 function caretToEnd(node: HTMLInputElement | HTMLTextAreaElement | null) {
   if (!node) return;
@@ -2473,43 +2460,53 @@ function CellTextBox({
 /** A `cell` number editor: the number as typed, no grouping and no steppers. */
 function CellNumberInput({
   value,
+  number,
   invalid,
   onChange,
   ...a11y
 }: {
   value: string;
+  /** `value` as read: `null` for nothing, `undefined` when it isn't one clear number. */
+  number: number | null | undefined;
   invalid: boolean;
   onChange: (next: string) => void;
   "aria-label": string;
 }) {
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => caretToEnd(field.current), []);
-  const mark = decimalMark();
+  // Red once a save was refused, not halfway through "1,25,000".
+  const [refused, setRefused] = React.useState(false);
   return (
     <Input
       {...a11y}
       ref={field}
       inputMode="decimal"
       autoComplete="off"
-      aria-invalid={invalid || undefined}
+      aria-invalid={(invalid && refused) || undefined}
       value={value}
       // Where the figure stands at rest: a grid lines numbers up at the end.
       className="h-8 w-full px-2.5 text-end tabular-nums"
       onChange={(event) => {
-        // What may be typed on the way to a number: "-", "." and "1." are steps, not values. The
-        // other mark ("." in a comma locale) is typed as the reader's own.
-        const next = event.target.value.trim().replace(/[.,]/, mark);
-        if (/^-?\d*[.,]?\d*$/.test(next)) onChange(next);
+        // All of it stays as written, letters too: a character taken out would leave another
+        // number ("5L"). What is there is read whole when it is saved (`readNumber`).
+        setRefused(false);
+        onChange(event.target.value);
+      }}
+      onPaste={(event) => {
+        // Several cells of a sheet are not one number.
+        const text = event.clipboardData.getData("text/plain");
+        if (/[\t\r\n]/.test(text.trim())) event.preventDefault();
       }}
       onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === "Tab") setRefused(true);
         // The arrow keys step the value by one, as a number field's always have.
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         event.preventDefault();
         event.stopPropagation();
-        const places = value.split(mark)[1]?.length ?? 0;
-        const next =
-          (readNumberDraft(value) ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
-        onChange(next.toFixed(places).replace(".", mark));
+        if (number === undefined) return;
+        const places = String(number ?? 0).split(".")[1]?.length ?? 0;
+        const next = (number ?? 0) + (event.key === "ArrowUp" ? 1 : -1);
+        onChange(next.toFixed(places).replace(".", decimalMark()));
       }}
     />
   );
@@ -2919,7 +2916,9 @@ function FieldCellEditorBody({
     ? parseTypedDay(typedText, timeZone, undefined, dateFormat)
     : undefined;
   const typedNumber =
-    cellNumber && typeof draft === "string" ? readNumberDraft(draft) : null;
+    cellNumber && typeof draft === "string"
+      ? readNumber(type === "percent" ? draft.replace(/%\s*$/, "") : draft)
+      : null;
   const valid = typedDate
     ? typedText === "" || typedDay !== undefined
     : cellNumber
@@ -3248,6 +3247,7 @@ function FieldCellEditorBody({
         <CellNumberInput
           aria-label={label}
           value={typeof draft === "string" ? draft : ""}
+          number={typedNumber}
           invalid={!valid}
           onChange={setDraft}
         />

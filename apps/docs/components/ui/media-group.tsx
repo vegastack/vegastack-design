@@ -1,4 +1,4 @@
-// @vegastack media-group@0.203.0 sha256-6k/ApGvFn99LU2Dnw98wyoXYhNoHITsqwKhl6hLBTmk=
+// @vegastack media-group@0.203.0 sha256-vdwrO4OTp5nYot7aMt65D9Bpe1V+DCrWKUGdsgsJ72A=
 
 "use client";
 
@@ -37,9 +37,10 @@ import { scrimClasses, tileOverlayButtonClasses } from "@/lib/tile-overlay";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
 /* ------------------------------------------------------------------------------------------------
- * MediaGroup — the pictures (and videos) one step made, laid out by how many there are (A4): one
- * shows whole (at its own shape when the server sent its size, else 4:3), two side by side, three
- * in a row, four as a 2 × 2 grid, five or more as a carousel with a counter and arrows. Tiles wear
+ * MediaGroup — the pictures (and videos) one step made, laid out by how many there are (A4), each
+ * whole at its own shape: one alone, two or three in a row, four as two rows, five or more as a
+ * carousel with a counter and arrows. A row has one height, and each picture is as wide as its
+ * shape needs; one too wide to share the row (a banner) takes its own. Tiles wear
  * a 14px concentric corner (`corner-scope`, 20 − 6) with a hairline INSIDE the picture, never a slab. Under the set sits one action
  * row: Save to Library (or where it was saved), Use in… ▾ and Make variations. On a fine pointer a
  * tile shows Save and Open on hover. Every tile opens the viewer at itself, and pages through the
@@ -50,7 +51,10 @@ import { TruncatedText } from "@/components/ui/truncated-text";
 
 /** One picture or video in a `MediaGroup`: a `FileViewerItem` with its own size, when known. */
 export interface MediaGroupItem extends FileViewerItem {
-  /** Its pixel width, so a single picture keeps its shape before it loads. @default undefined */
+  /**
+   * Its pixel width. With `height` its box has the picture's shape before it loads; without them it
+   * shows whole inside a neutral box. @default undefined
+   */
   width?: number;
   /** Its pixel height. @default undefined */
   height?: number;
@@ -135,15 +139,39 @@ export interface MediaGroupProps extends Omit<
   onVariations?: () => void;
 }
 
+/** A picture's width by its height, when the host knows both. */
+const shapeOf = (item: MediaGroupItem) =>
+  item.width && item.height ? item.width / item.height : null;
+
 const isVideo = (item: FileViewerItem) =>
   (item.contentType ?? "").startsWith("video/");
+
+/** The shape of its box: its own, else 16:9 for a video, 4:3 for a single picture, a square. */
+const boxShapeOf = (item: MediaGroupItem, single = false) =>
+  shapeOf(item) ?? (isVideo(item) ? 16 / 9 : single ? 4 / 3 : 1);
+
+/** A row of tiles is 4.5rem to 14rem high, a carousel 13rem, a single picture 35rem at most. */
+const boxOf = (item: MediaGroupItem, fit: "single" | "tile" | "slide") => {
+  const shape = boxShapeOf(item, fit === "single");
+  return {
+    aspectRatio: shape,
+    ...(fit === "single"
+      ? { width: `min(100%, ${35 * shape}rem)` }
+      : fit === "tile"
+        ? {
+            flex: `${shape} 1 ${4.5 * shape}rem`,
+            maxWidth: `min(100%, ${14 * shape}rem)`,
+          }
+        : { width: "100%" }),
+  };
+};
 
 /** The picture a tile shows: the thumbnail, else the file itself (an image). */
 const pictureOf = (item: FileViewerItem) =>
   item.thumb?.src ?? (isVideo(item) ? null : (item.src ?? null));
 
 /**
- * `MediaGroup` — the pictures a step made: 1 whole, 2–4 a grid, 5 or more a carousel, each opening
+ * `MediaGroup` — the pictures a step made, each whole: 1 alone, 2–4 in rows, 5 or more a carousel, each opening
  * the one viewer of the nearest `AttachmentPreview`; then one action row (Save to Library · Use
  * in… ▾ · Make variations), each action shown only when the host passes it.
  *
@@ -184,7 +212,7 @@ export function MediaGroup({
       data-count={items.length}
       // The pictures keep their cap; the action row spans the column, so Make variations sits at
       // its end.
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-2", className)}
       {...props}
     >
       {layout === "single" ? (
@@ -208,20 +236,29 @@ export function MediaGroup({
       ) : layout === "grid" ? (
         <div
           className={cn(
-            "grid w-full min-w-0 gap-1.5",
-            items.length === 3
-              ? "max-w-160 grid-cols-3"
-              : "max-w-110 grid-cols-2",
+            "flex w-full min-w-0 flex-col gap-1.5",
+            items.length === 3 ? "max-w-160" : "max-w-110",
           )}
         >
-          {items.map((item) => (
-            <MediaTile
-              key={item.id}
-              item={item}
-              fit="tile"
-              labels={labels}
-              onSave={onSave}
-            />
+          {(items.length === 4
+            ? [items.slice(0, 2), items.slice(2)]
+            : [items]
+          ).map((line) => (
+            <div
+              key={line[0]!.id}
+              data-slot="media-group-row"
+              className="flex min-w-0 flex-wrap items-start gap-1.5"
+            >
+              {line.map((item) => (
+                <MediaTile
+                  key={item.id}
+                  item={item}
+                  fit="tile"
+                  labels={labels}
+                  onSave={onSave}
+                />
+              ))}
+            </div>
           ))}
         </div>
       ) : (
@@ -314,8 +351,8 @@ export interface MediaTileProps {
   /** The picture or video. */
   item: MediaGroupItem;
   /**
-   * `single` fills the width at the item's own shape (4:3 when its size is unknown); `tile` is a
-   * square grid cell; `slide` a carousel slide. @default "tile"
+   * Every fit has the item's own shape. `single` fills the width, up to 35rem high; `tile` shares a
+   * flex row's height with its neighbours; `slide` fills its carousel slide. @default "tile"
    */
   fit?: "single" | "tile" | "slide";
   /** The words shown. @default English */
@@ -342,26 +379,16 @@ export function MediaTile({
   const { ref, open } = useAttachmentPreviewItem<HTMLButtonElement>(item);
   const picture = pictureOf(item);
   const video = isVideo(item);
-  const ratio =
-    fit === "single"
-      ? {
-          aspectRatio:
-            item.width && item.height
-              ? `${item.width} / ${item.height}`
-              : "4 / 3",
-        }
-      : undefined;
+  // A box with the picture's shape cuts nothing; without its size the picture is fitted inside.
+  const fill = shapeOf(item) ? "object-cover" : "object-contain";
   return (
     <div
       data-slot="media-tile"
       data-fit={fit}
-      style={ratio}
-      className={cn(
-        // The hairline sits INSIDE the picture (an overlay over it), so a light picture keeps its
-        // edge and a dark one doesn't get a frame.
-        "group/tile relative min-w-0 overflow-hidden corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline",
-        fit === "single" ? "max-h-140 w-full" : "aspect-square w-full",
-      )}
+      style={boxOf(item, fit)}
+      // The hairline sits INSIDE the picture (an overlay over it), so a light picture keeps its edge
+      // and a dark one doesn't get a frame.
+      className="group/tile @container/tile relative min-w-0 overflow-hidden corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline"
     >
       <Button
         ref={ref}
@@ -380,7 +407,10 @@ export function MediaTile({
             loading="lazy"
             width={item.width}
             height={item.height}
-            className="block size-full object-cover transition-opacity duration-quick ease-standard group-hover/tile:opacity-90"
+            className={cn(
+              "block size-full transition-opacity duration-quick ease-standard group-hover/tile:opacity-90",
+              fill,
+            )}
           />
         ) : video && item.src ? (
           // A video with no poster: its own first frame, never played here.
@@ -391,7 +421,7 @@ export function MediaTile({
             playsInline
             aria-hidden
             tabIndex={-1}
-            className="pointer-events-none block size-full object-cover"
+            className={cn("pointer-events-none block size-full", fill)}
           />
         ) : (
           <span aria-hidden className="block size-full" />
@@ -420,7 +450,7 @@ export function MediaTile({
       </Button>
       <span
         data-slot="media-tile-actions"
-        className="absolute end-2 top-2 z-10 flex items-center gap-1 opacity-0 transition-opacity duration-quick ease-standard group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 pointer-coarse:hidden"
+        className="absolute end-2 top-2 z-10 flex items-center gap-1 @max-[5.5rem]/tile:hidden opacity-0 transition-opacity duration-quick ease-standard group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 pointer-coarse:hidden"
       >
         {onSave != null ? (
           <Button
@@ -459,10 +489,18 @@ function MediaCarousel({
   onSave?: (item: MediaGroupItem) => void;
 }) {
   const [api, setApi] = React.useState<CarouselApi>();
-  const [at, setAt] = React.useState(0);
+  // Where the row stands, by its last picture at the end; null while every picture fits.
+  const [at, setAt] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (!api) return;
-    const sync = () => setAt(api.selectedScrollSnap());
+    const sync = () =>
+      setAt(
+        api.scrollSnapList().length < 2
+          ? null
+          : api.canScrollNext()
+            ? api.selectedScrollSnap() + 1
+            : items.length,
+      );
     sync();
     api.on("select", sync);
     api.on("reInit", sync);
@@ -470,7 +508,7 @@ function MediaCarousel({
       api.off("select", sync);
       api.off("reInit", sync);
     };
-  }, [api]);
+  }, [api, items.length]);
   return (
     <Carousel
       setApi={setApi}
@@ -478,12 +516,16 @@ function MediaCarousel({
       aria-label={labels.group(items.length)}
       className="group/carousel w-full min-w-0"
     >
-      <CarouselContent className="-ms-2">
+      <CarouselContent className="-ms-2 items-center">
         {items.map((item, index) => (
           <CarouselItem
             key={item.id}
             aria-label={`${index + 1} of ${items.length}`}
-            className="basis-3/4 ps-2 sm:basis-1/3"
+            className="ps-2"
+            style={{
+              // Never the whole width: the next picture peeks in.
+              flexBasis: `min(88%, ${13 * boxShapeOf(item) + 0.5}rem)`,
+            }}
           >
             <MediaTile
               item={item}
@@ -494,16 +536,18 @@ function MediaCarousel({
           </CarouselItem>
         ))}
       </CarouselContent>
-      <span
-        aria-hidden
-        data-slot="media-group-counter"
-        className={cn(
-          scrimClasses,
-          "pointer-events-none absolute end-2 top-2 rounded-capsule px-2 py-0.5 text-xs tabular-nums backdrop-blur-sm",
-        )}
-      >
-        {at + 1} / {items.length}
-      </span>
+      {at !== null ? (
+        <span
+          aria-hidden
+          data-slot="media-group-counter"
+          className={cn(
+            scrimClasses,
+            "pointer-events-none absolute end-2 top-2 rounded-capsule px-2 py-0.5 text-xs tabular-nums backdrop-blur-sm",
+          )}
+        >
+          {at} / {items.length}
+        </span>
+      ) : null}
       <CarouselPrevious
         variant="ghost"
         aria-label={labels.previous}

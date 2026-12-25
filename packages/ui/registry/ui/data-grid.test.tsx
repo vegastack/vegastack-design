@@ -207,6 +207,26 @@ test("selection: header tri-state and per-row toggling", async () => {
     "d2",
     "d3",
   ]);
+  // Shift takes every row from the last one ticked, both ways.
+  const box = (row: number) =>
+    screen
+      .getByRole("checkbox", { name: `Select row ${row}` })
+      .element() as HTMLElement;
+  box(1).click();
+  box(3).dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true, shiftKey: true }),
+  );
+  box(3).click();
+  expect([...onSelectionChange.mock.calls.at(-1)![0]]).toEqual([]);
+  box(1).dispatchEvent(
+    new PointerEvent("pointerdown", { bubbles: true, shiftKey: true }),
+  );
+  box(1).click();
+  expect([...onSelectionChange.mock.calls.at(-1)![0]].sort()).toEqual([
+    "d1",
+    "d2",
+    "d3",
+  ]);
   cleanup();
 });
 

@@ -140,7 +140,7 @@ export function agentCardAction(): ReactNode {
         agent={price}
         name={
           <span className="inline-flex items-center gap-1.5">
-            {price.name} <Badge variant="secondary">Retired</Badge>
+            {price.name} <Badge variant="secondary">Archived</Badge>
           </span>
         }
         role="Reads supplier price lists every Monday and flags changes over 5%"

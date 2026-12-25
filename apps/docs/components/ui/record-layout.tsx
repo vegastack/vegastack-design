@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.203.0 sha256-A3ylZI3CrifH6v1ZXekkPkmlltazckOy1XNKv6AoOm8=
+// @vegastack record-layout@0.203.0 sha256-mmhQ8NnaqpDuzwhCnAv9VJLpWEJ/+MkghFzJ+gdkmsQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -54,7 +54,7 @@ export {
  *   below it         ▥ floats it over the page, edge to edge      stays where it was
  *   < 640px window   a bottom sheet from ▥ in the page bar          full width
  *
- * `RecordPanelProvider`'s `dockAt` (69rem by default; 74, 75 or 95 for wider pages) is the record
+ * `RecordPanelProvider`'s `dockAt` (68rem by default; 73, 75 or 95 for wider pages) is the record
  * width the main column's measure and the panel need side by side.
  *
  * The content keeps its own width and centres itself in the main column (`ShellSection`

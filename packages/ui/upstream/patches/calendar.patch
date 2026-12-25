@@ -32,10 +32,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/calendar.tsx b/calendar.tsx
-index ebd9871..b45b80b 100644
+index ebd9871..0223468 100644
 --- a/calendar.tsx
 +++ b/calendar.tsx
-@@ -1,16 +1,20 @@
+@@ -1,16 +1,61 @@
 -"use client"
 +"use client";
  
@@ -46,7 +46,8 @@ index ebd9871..b45b80b 100644
  import {
    DayPicker,
    getDefaultClassNames,
-   type DayButton,
+-  type DayButton,
++  type DayButton as DayButtonPart,
    type Locale,
 -} from "react-day-picker"
 +} from "react-day-picker";
@@ -59,10 +60,51 @@ index ebd9871..b45b80b 100644
 +  ChevronRightIcon,
 +  ChevronDownIcon,
 +} from "lucide-react";
++
++/**
++ * The calendar's own parts, made once. Written inline they are new components on every render, so
++ * any redraw around an open calendar rebuilt all of it and threw the focus out of the day.
++ */
++const CALENDAR_PARTS = {
++  Root: ({ className, rootRef, ...props }) => (
++    <div
++      data-slot="calendar"
++      ref={rootRef}
++      className={cn(className)}
++      {...props}
++    />
++  ),
++  Chevron: ({ className, orientation, ...props }) => {
++    const Icon =
++      orientation === "left"
++        ? ChevronLeftIcon
++        : orientation === "right"
++          ? ChevronRightIcon
++          : ChevronDownIcon;
++    return (
++      <Icon
++        className={cn(
++          (orientation === "left" || orientation === "right") &&
++            "rtl:rotate-180",
++          "size-4",
++          className,
++        )}
++        {...props}
++      />
++    );
++  },
++  WeekNumber: ({ children, ...props }) => (
++    <td {...props}>
++      <div className="flex size-(--cell-size) items-center justify-center text-center">
++        {children}
++      </div>
++    </td>
++  ),
++} satisfies React.ComponentProps<typeof DayPicker>["components"];
  
  function Calendar({
    className,
-@@ -23,18 +27,18 @@ function Calendar({
+@@ -23,18 +68,25 @@ function Calendar({
    components,
    ...props
  }: React.ComponentProps<typeof DayPicker> & {
@@ -71,6 +113,13 @@ index ebd9871..b45b80b 100644
  }) {
 -  const defaultClassNames = getDefaultClassNames()
 +  const defaultClassNames = getDefaultClassNames();
++  const DayButton = React.useMemo(
++    () =>
++      function CalendarDay(props: React.ComponentProps<typeof DayButtonPart>) {
++        return <CalendarDayButton locale={locale} {...props} />;
++      },
++    [locale],
++  );
  
    return (
      <DayPicker
@@ -85,7 +134,7 @@ index ebd9871..b45b80b 100644
        )}
        captionLayout={captionLayout}
        locale={locale}
-@@ -47,88 +51,88 @@ function Calendar({
+@@ -47,137 +99,100 @@ function Calendar({
          root: cn("w-fit", defaultClassNames.root),
          months: cn(
            "relative flex flex-col gap-4 md:flex-row",
@@ -202,50 +251,49 @@ index ebd9871..b45b80b 100644
          ),
          hidden: cn("invisible", defaultClassNames.hidden),
          ...classNames,
-@@ -142,24 +146,30 @@ function Calendar({
-               className={cn(className)}
-               {...props}
-             />
+       }}
+       components={{
+-        Root: ({ className, rootRef, ...props }) => {
+-          return (
+-            <div
+-              data-slot="calendar"
+-              ref={rootRef}
+-              className={cn(className)}
+-              {...props}
+-            />
 -          )
-+          );
-         },
-         Chevron: ({ className, orientation, ...props }) => {
-           if (orientation === "left") {
-             return (
+-        },
+-        Chevron: ({ className, orientation, ...props }) => {
+-          if (orientation === "left") {
+-            return (
 -              <ChevronLeftIcon className={cn("rtl:rotate-180 size-4", className)} {...props} />
 -            )
-+              <ChevronLeftIcon
-+                className={cn("rtl:rotate-180 size-4", className)}
-+                {...props}
-+              />
-+            );
-           }
- 
-           if (orientation === "right") {
-             return (
+-          }
+-
+-          if (orientation === "right") {
+-            return (
 -              <ChevronRightIcon className={cn("rtl:rotate-180 size-4", className)} {...props} />
 -            )
-+              <ChevronRightIcon
-+                className={cn("rtl:rotate-180 size-4", className)}
-+                {...props}
-+              />
-+            );
-           }
- 
-           return (
-             <ChevronDownIcon className={cn("size-4", className)} {...props} />
+-          }
+-
+-          return (
+-            <ChevronDownIcon className={cn("size-4", className)} {...props} />
 -          )
-+          );
-         },
-         DayButton: ({ ...props }) => (
-           <CalendarDayButton locale={locale} {...props} />
-@@ -171,13 +181,13 @@ function Calendar({
-                 {children}
-               </div>
-             </td>
+-        },
+-        DayButton: ({ ...props }) => (
+-          <CalendarDayButton locale={locale} {...props} />
+-        ),
+-        WeekNumber: ({ children, ...props }) => {
+-          return (
+-            <td {...props}>
+-              <div className="flex size-(--cell-size) items-center justify-center text-center">
+-                {children}
+-              </div>
+-            </td>
 -          )
-+          );
-         },
+-        },
++        ...CALENDAR_PARTS,
++        DayButton,
          ...components,
        }}
        {...props}
@@ -255,11 +303,13 @@ index ebd9871..b45b80b 100644
  }
  
  function CalendarDayButton({
-@@ -187,12 +197,12 @@ function CalendarDayButton({
+@@ -186,13 +201,13 @@ function CalendarDayButton({
+   modifiers,
    locale,
    ...props
- }: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
+-}: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
 -  const defaultClassNames = getDefaultClassNames()
++}: React.ComponentProps<typeof DayButtonPart> & { locale?: Partial<Locale> }) {
 +  const defaultClassNames = getDefaultClassNames();
  
 -  const ref = React.useRef<HTMLButtonElement>(null)
@@ -272,7 +322,7 @@ index ebd9871..b45b80b 100644
  
    return (
      <Button
-@@ -208,14 +218,16 @@ function CalendarDayButton({
+@@ -208,14 +223,16 @@ function CalendarDayButton({
        data-range-start={modifiers.range_start}
        data-range-end={modifiers.range_end}
        data-range-middle={modifiers.range_middle}

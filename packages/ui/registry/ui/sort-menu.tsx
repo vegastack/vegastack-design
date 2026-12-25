@@ -1,4 +1,4 @@
-// @vegastack sort-menu@0.203.0 sha256-mVd2V+xsyX3YKYQBeytzzu2yzjSInhpOcPUwzSTqvZc=
+// @vegastack sort-menu@0.203.0 sha256-z94byUmqN6n23jYSFnii9ePSbR4BkXuTnYuRe6e57KM=
 
 "use client";
 
@@ -38,6 +38,12 @@ export interface SortMenuField {
    * @default undefined (both ways)
    */
   fixedDirection?: "asc" | "desc" | "none";
+  /**
+   * The direction this field starts in when it is picked ("asc" for a due date, soonest first).
+   * The page's `defaultValue` counts first for its own field.
+   * @default "asc" for text and enum, "desc" for number and date
+   */
+  startDirection?: "asc" | "desc";
 }
 
 /** A one-key order. */
@@ -194,6 +200,16 @@ export function SortMenu({
     defaultValue == null ||
     (defaultValue.key === value.key &&
       (fixed != null || defaultValue.direction === value.direction));
+  // The way people expect the field: names A to Z, the newest and the largest first.
+  const startOf = (f: SortMenuField): "asc" | "desc" => {
+    if (f.fixedDirection === "asc" || f.fixedDirection === "desc")
+      return f.fixedDirection;
+    if (defaultValue?.key === f.key) return defaultValue.direction;
+    return (
+      f.startDirection ??
+      (f.type === "date" || f.type === "number" ? "desc" : "asc")
+    );
+  };
   const hintOf = (f: SortMenuField) =>
     f.fixedDirection === "asc" || f.fixedDirection === "desc"
       ? labels.directions[f.type ?? "text"][f.fixedDirection === "asc" ? 0 : 1]
@@ -229,11 +245,10 @@ export function SortMenu({
         value={value.key}
         onValueChange={(key) => {
           if (typeof key !== "string" || key === value.key) return;
-          const next = fields.find((f) => f.key === key)?.fixedDirection;
+          const next = fields.find((f) => f.key === key);
           onValueChange({
             key,
-            direction:
-              next === "asc" || next === "desc" ? next : value.direction,
+            direction: next ? startOf(next) : value.direction,
           });
         }}
         className="flex flex-col"

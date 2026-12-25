@@ -295,3 +295,39 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and sho
     .not.toBeVisible();
   await expect.element(back).toHaveAccessibleName("Up to Companies");
 });
+
+test("BreadcrumbDropTarget takes files from the computer with onDropFiles", async () => {
+  const onDropFiles = vi.fn();
+  await render(
+    <BreadcrumbDropTarget
+      href="#root"
+      targetId="root"
+      dragScope="library"
+      onDropInto={() => {}}
+      onDropFiles={onDropFiles}
+    >
+      Library
+    </BreadcrumbDropTarget>,
+  );
+  await dropReady();
+  const target = crumb();
+  const dt = new DataTransfer();
+  dt.items.add(new File(["logo"], "logo.svg", { type: "image/svg+xml" }));
+  const t = target.getBoundingClientRect();
+  const at = {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer: dt,
+    clientX: t.left + t.width / 2,
+    clientY: t.top + t.height / 2,
+  };
+  for (const type of ["dragenter", "dragover"] as const) {
+    target.dispatchEvent(new DragEvent(type, at));
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  target.dispatchEvent(new DragEvent("drop", at));
+  await expect.poll(() => onDropFiles.mock.calls.length).toBe(1);
+  expect(onDropFiles).toHaveBeenCalledWith("root", [
+    { file: expect.any(File), relativePath: "logo.svg" },
+  ]);
+});

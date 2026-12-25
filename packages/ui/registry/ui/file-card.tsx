@@ -1,4 +1,4 @@
-// @vegastack file-card@0.203.0 sha256-UnbAemPaueWA1nlAwS/l/myHwQqWDRdjRJ9GMfMp1JU=
+// @vegastack file-card@0.203.0 sha256-4E2TYOLt/hVYen25ucuJfrlfN25tQSpcUGWzt+4dIB4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -104,7 +104,7 @@ export interface FileCardBaseProps {
    */
   contentType?: string | null;
   /**
-   * The stored thumbnail. With it (or `preview`) the media shows the image instead of a type icon.
+   * The stored thumbnail. With it (or `preview`) the media shows the image instead of a type icon; at `size="row"` only an image or a video does.
    * @default undefined
    */
   thumb?: FileCardThumb | null;

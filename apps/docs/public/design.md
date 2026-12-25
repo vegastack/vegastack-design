@@ -3393,7 +3393,9 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   `AgentStateRing` hands its state to the face instead of ringing it. The one ring is the small mark
   beside a record's title, in a task's people and on a board card (`AgentActivity size="mark"`,
   refresh decision 36): the plain face with the bolt beside it while the agent works, a still amber ring when it needs you, and none otherwise.
-- **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line, every
+- **Micro-craft** (LAY-27, polish 15-12-2026). A row's leading icon sits on its first line; a tile, a
+  picture or a face taller than 22px sits on the first two, so it is centred beside two lines and stays
+  at the top beside three (amended 2026-12-25). Every
   line of text (title, description, meta) starts in one text column beside it, and trailing parts
   (chevron, count, actions) align to the first line too: `Item`, `DataList` (`leading`), `NavTree`.
   A list folded to one column drops its column header and row hairlines. A label is never cut short
@@ -3643,9 +3645,9 @@ right, and once answered one muted settled line with a check or a cross. Work, m
 answered asks and errors are flat lines in the column.
 
 **Files and records in a chat: shown where they were made, one viewer (chat artifacts A4, A7–A9,
-16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count: one
-whole at its own shape, two to four as square tiles, five or more as a carousel with a counter,
-never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
+16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count and
+each whole at its own shape: one alone, two to four in rows of one height, five or more as a
+carousel with a counter, never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
 rows with its sheet tabs, a document's first page, a video's poster, an audio player). The whole
 chat sits in one `AttachmentPreview`, so every picture, card and player pages through one viewer
 in reading order, and a file the reader loses access to leaves it. Office files are read inside
@@ -4016,7 +4018,7 @@ Rules that survive the reset, because they are ours and not upstream's:
 One part names each kind (`PersonName` and `AgentName`, both in `person-hover-card` with the cards
 they open, above the faces in `person-avatar`), so every
 name looks the same, opens its card on hover, keyboard focus or a tap, and reads the same states:
-"Inactive" for someone who left, "Removed" for a removed agent, "Retired" for a retired one, "Someone" for no one. "Agent, for
+"Inactive" for someone who left, "Removed" for a removed agent, "Archived" for an archived one, "Someone" for no one. "Agent, for
 person" is two names, each with its own card. Inside a link, a button or a picker option the row is
 the action, so `NoNameCards` keeps its names plain text. Where a name can't be drawn — a notice, an
 email, a toast, an accessible label — `plainName` and `plainAgentName` (`lib/person-name`) write it

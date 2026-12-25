@@ -41,3 +41,14 @@ test("Reset shows only away from the default, and restores it", async () => {
   await screen.getByRole("button", { name: "Reset" }).click();
   expect(onChange).toHaveBeenLastCalledWith({ key: "due", direction: "asc" });
 });
+
+test("a picked field starts in its natural direction, the page's default in its own", async () => {
+  const onChange = vi.fn();
+  const screen = await render(<Harness onChange={onChange} />);
+  await screen.getByRole("radio", { name: "Quantity" }).click();
+  expect(onChange).toHaveBeenLastCalledWith({ key: "qty", direction: "desc" });
+  await screen.getByRole("radio", { name: "Title" }).click();
+  expect(onChange).toHaveBeenLastCalledWith({ key: "title", direction: "asc" });
+  await screen.getByRole("radio", { name: "Due date" }).click();
+  expect(onChange).toHaveBeenLastCalledWith({ key: "due", direction: "asc" });
+});
