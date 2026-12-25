@@ -19,3 +19,4 @@
 - `HomeForYouCount` shows "99+" above 99, as the Inbox tab does.
 - `formatShortAmount`: European numbers in an English product read "₹19,3M", not "19,3 Mio. ₹".
 - `RecordPanelItem`: names start at the same place when the row is a button.
+- **RecordPanel** docks from 68rem of record width (was 69), and `dockAt` takes 73 beside 74: with the 264px sidebar a 1440px window leaves 1102px, so the panel floated over the page and its buttons. 69 and 74 still work.

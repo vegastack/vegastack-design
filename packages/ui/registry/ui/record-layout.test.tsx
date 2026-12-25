@@ -44,7 +44,7 @@ function Record({
   onSectionOpenChange,
 }: {
   width: number;
-  dockAt?: 69 | 74 | 75 | 95;
+  dockAt?: 68 | 69 | 73 | 74 | 75 | 95;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -101,8 +101,9 @@ function Record({
 test("▥ hides and shows the docked panel, reporting each choice, and ⌘. does the same", async () => {
   await page.viewport(1440, 900);
   const changes: boolean[] = [];
+  // The record a 1440px window leaves beside the rail and the 264px sidebar: the panel docks.
   const screen = await render(
-    <Record width={1300} onOpenChange={(o) => changes.push(o)} />,
+    <Record width={1102} onOpenChange={(o) => changes.push(o)} />,
   );
   await screen.getByRole("button", { name: "Hide details" }).click();
   // Docked, the change commits inside a View Transition: a frame after the old snapshot.
@@ -143,7 +144,7 @@ test("▥ hides and shows the docked panel, reporting each choice, and ⌘. does
   expect(changes).toEqual([false, true, false]);
 });
 
-test("below 69rem it starts closed even when remembered open, ▥ floats it over the page, and Escape closes it with focus back on ▥", async () => {
+test("below 68rem it starts closed even when remembered open, ▥ floats it over the page, and Escape closes it with focus back on ▥", async () => {
   await page.viewport(1440, 900);
   const changes: boolean[] = [];
   const screen = await render(
