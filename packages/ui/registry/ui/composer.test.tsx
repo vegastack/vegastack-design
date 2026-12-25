@@ -983,8 +983,11 @@ test("the line of sound fills the row from ✕ to the stop square, the same befo
   const { width } = room();
   dictation.box.current!.commitInterim("three hundred spots ".repeat(12));
   await vi.waitFor(() => expect(card).not.toHaveAttribute("data-rest"));
-  await vi.waitFor(even);
-  expect(room().width).toBeCloseTo(width, 0);
+  // Reduced motion (this lane's CSS) gives the card's padding a transition of a frame or two.
+  await vi.waitFor(() => {
+    even();
+    expect(room().width).toBeCloseTo(width, 0);
+  });
 });
 
 test("✕ while speaking takes back only what was said, late words too", async () => {
