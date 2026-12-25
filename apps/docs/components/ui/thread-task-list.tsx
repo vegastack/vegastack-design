@@ -1,4 +1,4 @@
-// @vegastack thread-task-list@0.205.0 sha256-pXd8VP23O+9rst/sCw6vqIn7cfZ3v2NK26gRppHERFA=
+// @vegastack thread-task-list@0.205.0 sha256-SBRDjya9CejPUSaXSC/5dOXiAjQ4Aj/OUfrwYdp4Dm4=
 
 "use client";
 
@@ -106,7 +106,7 @@ const LABEL: Record<TaskListItemState, string> = {
   in_progress: "In progress",
   completed: "Done",
   skipped: "Skipped",
-  failed: "Didn't finish",
+  failed: "Failed",
 };
 
 /** A task's glyph: the agent's bolt on the one it is at, a still mark on the others. */
@@ -360,7 +360,7 @@ function Reason({
   return (
     <span className="ms-auto flex min-w-0 shrink items-center gap-1 ps-2 text-xs text-muted-foreground">
       <span className="min-w-0 truncate">
-        {status === "failed" ? "Didn't finish" : "Skipped"}: {reason}
+        {status === "failed" ? "Failed" : "Skipped"}: {reason}
       </span>
       {onWhy ? (
         <Button

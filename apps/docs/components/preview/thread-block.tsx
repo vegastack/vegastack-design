@@ -206,7 +206,7 @@ const LINES: Record<string, ThreadLineProps> = {
     state: {
       kind: "failed",
       words:
-        "Didn't finish · the sheet has two header rows (rows 1–2), so it read 0 of 312 rows",
+        "Failed · the sheet has two header rows (rows 1–2), so it read 0 of 312 rows",
     },
     onRetry: noop,
   },
@@ -432,7 +432,7 @@ export function threadLineCompact(): ReactNode {
           time="Mon"
           state={{
             kind: "failed",
-            words: "Didn't finish · Couldn't reach the AI model",
+            words: "Failed · Couldn't reach the AI model",
           }}
         />
       </div>

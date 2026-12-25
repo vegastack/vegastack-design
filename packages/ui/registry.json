@@ -18265,7 +18265,7 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state: the dotted bolt while an agent works or thinks, lucide's loader while anything else loads, then needs you, suggested, done, queued, didn't finish and unread.",
+      "description": "One glyph per state: the dotted bolt while an agent works or thinks, lucide's loader while anything else loads, then needs you, suggested, done, queued, failed and unread.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18542,7 +18542,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Live or partly failed background work, Subagents running, or a count that opens a panel.",
+        "whenToUse": "Live or partly failed background work, Helpers running, or a count that opens a panel.",
         "whenNotToUse": "Settled work (a muted line), a person's own things such as a Doc or a PR (a resource pill), or a filter or tag (Chip).",
         "version": "0.205.0"
       }

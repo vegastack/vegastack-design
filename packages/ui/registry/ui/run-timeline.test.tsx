@@ -141,7 +141,7 @@ test("a step's own `verb` takes the place of its kind's, and stays quiet when th
   );
 });
 
-test("a step that didn't finish says so in words, and the hand is only for a step that waits for a person", async () => {
+test("a step that failed says so in words, and the hand is only for a step that waits for a person", async () => {
   const screen = await render(
     <RunTimeline
       steps={[
@@ -157,7 +157,7 @@ test("a step that didn't finish says so in words, and the hand is only for a ste
       '[data-slot="run-timeline-step"]',
     ),
   ];
-  expect(steps.map((step) => /Didn't finish/.test(step.innerText))).toEqual([
+  expect(steps.map((step) => /Failed/.test(step.innerText))).toEqual([
     true,
     false,
     false,
