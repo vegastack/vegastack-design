@@ -10,7 +10,8 @@ shipping `Composer`.
 /**
  * The composer card's surface: the page's white, a thin `border` edge that steps up on hover and
  * again while the text has focus (FOC-14's text-entry cue), and one soft drop. Focus adds nothing
- * else: no tone, tint or glow. Every composer wears it, a comment's included.
+ * else: no tone, tint or glow. Every composer wears it; a comment's, which stands in the page, goes
+ * without the drop (`CommentComposer`).
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
