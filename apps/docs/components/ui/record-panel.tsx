@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.202.0 sha256-SXSI2pDuo0qW62NVm/sslEVxOnbARcuQVb7R3qLoQ3Q=
+// @vegastack record-layout@0.202.0 sha256-b8UQM7vZ1h9l72Yn0h3I9X4CCDhx77zfe1v+U4yKLSE=
 
 "use client";
 
@@ -1077,7 +1077,8 @@ export function RecordPanelItem({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex min-h-7.5 min-w-0 items-center gap-2 rounded-item px-2 text-sm text-foreground no-underline outline-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+          // As wide as the list, also when it is rendered as a button.
+          "flex min-h-7.5 w-full min-w-0 items-center gap-2 rounded-item px-2 text-sm text-foreground no-underline outline-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
           render !== undefined && "state-layer cursor-pointer",
           // While the action shows, the row's end makes room for it (the detail steps aside).
           hasAction && shownAction("pe-8"),

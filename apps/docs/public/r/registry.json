@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.202.0",
-        "integrity": "sha256-CeciS1PyyRyygTHR0IChOzpRKOK1gdSWERxSSsydA+4="
+        "integrity": "sha256-WZA7SRbavPcOGObIO3Mrh/0+TUTJevauoaXaAmeLMLU="
       }
     },
     {
@@ -543,7 +543,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.202.0",
-        "integrity": "sha256-SXSI2pDuo0qW62NVm/sslEVxOnbARcuQVb7R3qLoQ3Q="
+        "integrity": "sha256-b8UQM7vZ1h9l72Yn0h3I9X4CCDhx77zfe1v+U4yKLSE="
       }
     },
     {
@@ -2461,7 +2461,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.202.0",
-        "integrity": "sha256-r8uLEPCsGW/523v/ZLz9R9CB7JyF2sggnlv8G2niQEM="
+        "integrity": "sha256-Hs2ILWuTxMxbO0gom6KHPVjFiZ88+IDEv0GaXXs5Ww0="
       }
     },
     {
@@ -4182,7 +4182,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.202.0",
-        "integrity": "sha256-yYrw/1s8Waw71Eq9LVljy5bg8hFwqwbD2YbIrKAHCu0="
+        "integrity": "sha256-JibU1IBIYN+50xZTYOoX07dT9lQhUnFZbB0CHEdA/44="
       }
     },
     {
@@ -18463,7 +18463,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.202.0",
-        "integrity": "sha256-oIPWXeHTAZgvyhbfysYVdeciXBUL7jQ1ExHkhGoB1RY="
+        "integrity": "sha256-5r2gY9F7Ga6FNzgi41OBUY2rPiEdL7Aw5ld1OiBIXSY="
       }
     },
     {
@@ -19153,7 +19153,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.202.0",
-        "integrity": "sha256-LndCVVv3sAwMCaS9pI0tOivWJF2YeMEKoTwYj/yN3ho="
+        "integrity": "sha256-lCtQSBvP9Mrjp9yVdk+Lak2mpPux3d28sDC1GsOxW04="
       }
     },
     {
@@ -20299,7 +20299,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.202.0",
-        "integrity": "sha256-/UIvPvXL+o/+5yKYk95yBnMqc9QUGKHd9gScAr3ykok="
+        "integrity": "sha256-RJessSq0CiptirfBAm5Uc9PA3mLfNZWKt+SXgG+ULEA="
       }
     },
     {
@@ -21512,7 +21512,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.202.0",
-        "integrity": "sha256-GvZk5vf7RW3JVqoKqfa12l5Dne5jXgXp+OmpMNAEYTs="
+        "integrity": "sha256-GpmjOOqT6F3MsSgei/wRwMP2/UIQwsJG+YEC8VWZDT8="
       }
     },
     {

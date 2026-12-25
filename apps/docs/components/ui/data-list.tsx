@@ -1,4 +1,4 @@
-// @vegastack data-list@0.202.0 sha256-r8uLEPCsGW/523v/ZLz9R9CB7JyF2sggnlv8G2niQEM=
+// @vegastack data-list@0.202.0 sha256-Hs2ILWuTxMxbO0gom6KHPVjFiZ88+IDEv0GaXXs5Ww0=
 
 "use client";
 
@@ -1080,7 +1080,7 @@ export interface DataListNoResults {
   title?: React.ReactNode;
   /**
    * The short description.
-   * @default "Nothing matches these filters. Try a different search or clear the filters."
+   * @default "Try a different search or clear the filters."
    */
   description?: React.ReactNode;
   /**
@@ -1109,7 +1109,7 @@ export interface DataListNoResults {
 /** The "no matches" state on the one `Empty` (`preset="no-results"`): its sketch, words and buttons. */
 function ListNoResults({
   title = "No matches",
-  description = "Nothing matches these filters. Try a different search or clear the filters.",
+  description = "Try a different search or clear the filters.",
   onClear,
   clearLabel = "Clear filters",
   onEditFilters,
@@ -3274,11 +3274,11 @@ export function DataList<T>({
               className={compactLine ? "size-6" : undefined}
             />
           ) : (
-            // A 20px box, the first line's height, so the icon centres on the first line.
+            // The first line's height, so an icon centres on that line; an icon tile makes it taller.
             <span
               data-slot="data-list-leading"
               className={cn(
-                "flex h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+                "flex min-h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
                 // One width for every row's lead, so a box or a group's label lines up with it.
                 fixedLead && "min-w-5 justify-center",
               )}

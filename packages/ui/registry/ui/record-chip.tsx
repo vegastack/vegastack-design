@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.202.0 sha256-oIPWXeHTAZgvyhbfysYVdeciXBUL7jQ1ExHkhGoB1RY=
+// @vegastack record-chip@0.202.0 sha256-5r2gY9F7Ga6FNzgi41OBUY2rPiEdL7Aw5ld1OiBIXSY=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -341,8 +341,9 @@ export function RecordChip({
       aria-busy={loading || undefined}
       className={cn(
         ghost
-          ? // No border and no fill: the chip is the value's text; the button carries the tint.
-            "gap-1 border-0 bg-transparent p-0 text-sm font-normal text-inherit data-empty:text-muted-foreground dark:bg-transparent"
+          ? // No border and no fill: the chip is the value's text; the button carries the tint. A name
+            // that wraps keeps its link on the first line, at one height in every row.
+            "items-start gap-1 border-0 bg-transparent p-0 text-sm font-normal text-inherit data-empty:text-muted-foreground dark:bg-transparent"
           : cn(FILLED_CHIP, !showLink && FILLED_CHIP_WHOLE),
         className,
       )}

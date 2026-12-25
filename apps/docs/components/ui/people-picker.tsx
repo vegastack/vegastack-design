@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.202.0 sha256-LndCVVv3sAwMCaS9pI0tOivWJF2YeMEKoTwYj/yN3ho=
+// @vegastack people-picker@0.202.0 sha256-lCtQSBvP9Mrjp9yVdk+Lak2mpPux3d28sDC1GsOxW04=
 
 "use client";
 
@@ -563,6 +563,23 @@ export function PeoplePickerContent({
   const { rows, query, onSearchChange, loading, error, loadMore, checked } =
     usePeopleList(list, pinned);
   const paging = usePaging(loadMore, error, rows.length);
+  // A host that loads this list only when its popover opens gets it after the popover took the
+  // focus. The focus then moves on to the search field, so the first words typed aren't lost.
+  // Not on touch, where it would raise the keyboard.
+  const field = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    const input = field.current;
+    const holder = document.activeElement;
+    if (
+      input &&
+      holder &&
+      holder !== document.body &&
+      holder !== input &&
+      holder.contains(input) &&
+      !window.matchMedia("(pointer: coarse)").matches
+    )
+      input.focus({ preventScroll: true });
+  }, []);
   return (
     <Command
       shouldFilter={false}
@@ -570,6 +587,7 @@ export function PeoplePickerContent({
       className={className}
     >
       <CommandInput
+        ref={field}
         placeholder={searchPlaceholder}
         aria-label={searchPlaceholder}
         value={query}

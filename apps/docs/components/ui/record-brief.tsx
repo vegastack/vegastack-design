@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.202.0 sha256-/UIvPvXL+o/+5yKYk95yBnMqc9QUGKHd9gScAr3ykok=
+// @vegastack record-brief@0.202.0 sha256-RJessSq0CiptirfBAm5Uc9PA3mLfNZWKt+SXgG+ULEA=
 
 "use client";
 
@@ -303,11 +303,13 @@ export function RecordBrief({
           ) : null}
         </p>
       ) : (
-        // Body text (R3): 14px Geist Sans, two lines' room held, in a ~75-character measure.
+        // Body text (R3): 14px Geist Sans in a ~75-character measure. Two lines' room is held only
+        // while the words arrive; a one-line brief then ends where it ends.
         <p
           data-slot="record-brief-text"
           className={cn(
-            "min-h-10 max-w-[75ch] text-sm text-pretty wrap-anywhere text-foreground",
+            "max-w-[75ch] text-sm text-pretty wrap-anywhere text-foreground",
+            state === "generating" && "min-h-10",
             state === "stale" && "text-foreground/75",
           )}
         >

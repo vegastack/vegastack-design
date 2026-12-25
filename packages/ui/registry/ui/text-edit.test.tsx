@@ -5731,6 +5731,47 @@ test("paste from Notion: its to-do list is a checklist and its callout a callout
   );
 });
 
+test("paste from Word and Google Docs: their lists are lists and their checklists checklists", async () => {
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({ onValueChange });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const word = (level: number, mark: string, text: string) =>
+    `<p class=MsoListParagraph style='mso-list:l0 level${level} lfo1'><![if !supportLists]><span style='mso-list:Ignore'>${mark}<span>&nbsp;&nbsp; </span></span><![endif]>${text}</p>`;
+  await box.click();
+  pasteData(box.element(), {
+    "text/html": `<p class=MsoNormal>Before you go:</p>${word(1, "·", "Lamps")}${word(2, "o", "Spare drivers")}${word(1, "·", "Ladder")}<p class=MsoNormal>Then:</p>${word(1, "1.", "Fit")}${word(1, "2.", "Test")}`,
+    "text/plain": "Before you go:",
+  });
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe(
+      "Before you go:\n\n- Lamps\n  - Spare drivers\n- Ladder\n\nThen:\n\n1. Fit\n2. Test",
+    ),
+  );
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  // A list goes on with its number after a note; a numbered heading and a real list stay.
+  pasteData(box.element(), {
+    "text/html": `<h2 style='mso-list:l0 level1 lfo1'>Site</h2>${word(1, "1.", "Fit")}<p>Wait.</p>${word(1, "2.", "Test")}<ul><li style='mso-list:l1 level1 lfo2'>Ladder</li></ul>`,
+    "text/plain": "Site",
+  });
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe(
+      "## Site\n\n1. Fit\n\nWait.\n\n2. Test\n\n- Ladder",
+    ),
+  );
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  const item = (done: boolean, text: string) =>
+    `<li dir="ltr" role="checkbox" aria-checked="${done}"><img src="${PIXEL}" alt="" aria-roledescription="checkbox"><p dir="ltr" role="presentation"><span>${text}</span></p></li>`;
+  pasteData(box.element(), {
+    "text/html": `<b style="font-weight:normal;" id="docs-internal-guid-1"><ul>${item(true, "Measure")}<ul>${item(false, "Ceiling")}</ul>${item(false, "Order")}</ul></b>`,
+    "text/plain": "Measure\nCeiling\nOrder",
+  });
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe(
+      "- [x] Measure\n  - [ ] Ceiling\n- [ ] Order",
+    ),
+  );
+});
+
 test("paste from Notion: a callout alone is a callout, keeps its image, and a nested checked item leaves its parent unchecked", async () => {
   const onValueChange = vi.fn();
   const screen = await markdownEditor({ onValueChange });

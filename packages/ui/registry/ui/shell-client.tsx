@@ -1,4 +1,4 @@
-// @vegastack shell@0.202.0 sha256-CeciS1PyyRyygTHR0IChOzpRKOK1gdSWERxSSsydA+4=
+// @vegastack shell@0.202.0 sha256-WZA7SRbavPcOGObIO3Mrh/0+TUTJevauoaXaAmeLMLU=
 
 "use client";
 
@@ -649,16 +649,19 @@ export function ShellColumnResize() {
     const sign = getComputedStyle(handle).direction === "rtl" ? -1 : 1;
     let frame = 0;
     let width = now;
+    let moved = false;
     document.documentElement.style.cursor = "col-resize";
     const move = (e: PointerEvent) => {
+      moved = true;
       width = Math.min(max, clampColumnWidth(now + (e.clientX - start) * sign));
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => apply(width, false));
     };
     const up = () => {
       cancelAnimationFrame(frame);
-      // A plain click, or half of a double-click, chooses no width.
-      if (width !== now) apply(width, true);
+      // A plain click, or half of a double-click, chooses no width; nor does a drag back to where
+      // it began, which only draws that width again.
+      if (moved) apply(width, width !== now);
       document.documentElement.style.cursor = "";
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
