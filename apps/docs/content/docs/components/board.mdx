@@ -50,6 +50,9 @@ board owns the lanes, sticky headers, counts, the collapse strip, empty drop zon
 paging, the add button, the lifted card and the gap it lands in. `onMove` is the single move
 command for every input path: drag, keyboard and the card menu.
 
+When a sort orders the lanes (last updated, a view's sort), pass `laneOrder="sorted"`: a card keeps its
+place in its own lane, and only a move to another lane calls `onMove`.
+
 ## Scope
 
 | Behaviour              | Where it lives                                                        |
@@ -284,7 +287,8 @@ on its own, with a `mark`, `count`, `total` and an `action` at the header's end.
 - **Every move has a keyboard path.** <kbd>Space</kbd> picks the focused card up, the arrows
   move it (<kbd>↑</kbd>/<kbd>↓</kbd> within its lane, <kbd>←</kbd>/<kbd>→</kbd> across lanes,
   RTL-aware), <kbd>Space</kbd> drops it and <kbd>Escape</kbd> puts it back. Nothing is committed
-  until the drop, and each step is announced ("In review, position 2 of 3").
+  until the drop, and each step is announced ("In review, position 2 of 3"). With
+  `laneOrder="sorted"` only <kbd>←</kbd>/<kbd>→</kbd> move it, and the lane alone is announced.
 - A card locked by `canMoveItem` (or in a read-only lane) has no "Draggable card" role
   description, and <kbd>Space</kbd> does not pick it up; it still opens and keeps its menu.
 - <kbd>M</kbd> opens the card's ⋯ menu of its own actions (it lists no Move
