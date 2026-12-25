@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.205.0 sha256-Oz86B3tT15VYp/3dsAdgNburYrIdFb+m+KLQi2xUS84=
+// @vegastack add-filter-menu@0.205.0 sha256-lAI4CgsM5nLFeNVrSP8VO3HX3CMg6wNa+adTbG64h/U=
 
 "use client";
 
@@ -123,6 +123,8 @@ export interface AddFilterMenuLabels {
   working: string;
   /** No AI, and no field matches the text. */
   noMatch: string;
+  /** Nothing typed and no field left: each one already has its chip. */
+  allInUse: string;
   /** The AI added nothing. */
   nothingAdded: string;
   /** The AI could not run. */
@@ -142,6 +144,7 @@ const DEFAULT_LABELS: AddFilterMenuLabels = {
   withAi: (text) => `Filter with AI: “${text}”`,
   working: "Working…",
   noMatch: "No field matches",
+  allInUse: "Every filter is in use",
   nothingAdded: "No filters added.",
   unavailable: "AI filters aren't available right now; pick a field instead.",
   unmatched: (terms) =>
@@ -565,7 +568,7 @@ export function AddFilterMenu({
               left (every field already a facet), the menu just offers that page. */}
           {options.length === 0 && (text !== "" || advanced == null) ? (
             <p className="px-1.5 py-1 text-sm text-muted-foreground">
-              {labels.noMatch}
+              {text === "" ? labels.allInUse : labels.noMatch}
             </p>
           ) : null}
         </div>

@@ -13543,6 +13543,10 @@
               "values": []
             },
             {
+              "name": "data-keeps-place",
+              "values": [""]
+            },
+            {
               "name": "data-result",
               "values": []
             },
@@ -14685,6 +14689,10 @@
             {
               "name": "data-icon",
               "values": ["inline-end"]
+            },
+            {
+              "name": "data-keeps-place",
+              "values": [""]
             },
             {
               "name": "data-slot",
