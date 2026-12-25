@@ -21265,7 +21265,7 @@
         "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
         "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
         "version": "0.205.0",
-        "integrity": "sha256-ariyua3L7Szs2XJIhlKEy3tWSAZf9N7mRvPAfHKWEFA="
+        "integrity": "sha256-TLzc8BEP5XUwDCYMGXROX2SCLqyeWoC1RN0CXHNd4tM="
       }
     },
     {
