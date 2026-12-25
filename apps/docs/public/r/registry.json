@@ -19155,7 +19155,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.203.0",
-        "integrity": "sha256-nVZqpSdHL1EMyqct3SbDu8MqPb5LZh92m0QAPh1Icrk="
+        "integrity": "sha256-DkxO9vTSmKDxQaaKHyhGKzFNKt+gDSyj2ZcklNZRW84="
       }
     },
     {
@@ -19780,7 +19780,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.203.0",
-        "integrity": "sha256-p8i3b1hsVI8rxkWbV3fSszsOtPnS06kYUsLdqEM7BHg="
+        "integrity": "sha256-vdwrO4OTp5nYot7aMt65D9Bpe1V+DCrWKUGdsgsJ72A="
       }
     },
     {
@@ -22784,7 +22784,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.204.0",
-        "integrity": "sha256-ERX40nec38L58knoPPzMhysmCyE2ysrss3Bg3VXWGhQ="
+        "integrity": "sha256-GCPLLlwCQ+kmalNsQSfusLsJVF6nMyePkjWkr9f1TjM="
       }
     },
     {

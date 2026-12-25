@@ -1,4 +1,4 @@
-// @vegastack media-group@0.203.0 sha256-p8i3b1hsVI8rxkWbV3fSszsOtPnS06kYUsLdqEM7BHg=
+// @vegastack media-group@0.203.0 sha256-vdwrO4OTp5nYot7aMt65D9Bpe1V+DCrWKUGdsgsJ72A=
 
 "use client";
 
@@ -212,7 +212,7 @@ export function MediaGroup({
       data-count={items.length}
       // The pictures keep their cap; the action row spans the column, so Make variations sits at
       // its end.
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-2", className)}
       {...props}
     >
       {layout === "single" ? (

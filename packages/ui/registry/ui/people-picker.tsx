@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.203.0 sha256-nVZqpSdHL1EMyqct3SbDu8MqPb5LZh92m0QAPh1Icrk=
+// @vegastack people-picker@0.203.0 sha256-DkxO9vTSmKDxQaaKHyhGKzFNKt+gDSyj2ZcklNZRW84=
 
 "use client";
 
@@ -761,6 +761,12 @@ export interface PeoplePickerProps<
   size?: "sm" | "default" | "lg";
   /** `ghost` is the inline trigger: no border at rest. @default "outline" */
   variant?: "outline" | "ghost";
+  /**
+   * Draw the up and down arrows at the trigger's end. Off, it reads as a plain field to add to:
+   * "Add people, a space or everyone" at the top of a Share dialog.
+   * @default true
+   */
+  showChevron?: boolean;
   /** The trigger's text while nothing is chosen. @default "Select a person", or "Add people…" with `multiple` */
   placeholder?: string;
   /** Disable the trigger. @default false */
@@ -847,6 +853,7 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
   onValueChange,
   size = "default",
   variant = "outline",
+  showChevron = true,
   placeholder,
   disabled = false,
   open: openProp,
@@ -975,7 +982,12 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
         >
           {face}
         </span>
-        <ChevronsUpDown aria-hidden className="ms-auto text-muted-foreground" />
+        {showChevron ? (
+          <ChevronsUpDown
+            aria-hidden
+            className="ms-auto text-muted-foreground"
+          />
+        ) : null}
       </PopoverTrigger>
       <PopoverContent
         align={align}
