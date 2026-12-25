@@ -10,6 +10,8 @@
 #     The off track is `bg-control-boundary` in light (was `bg-input`); in dark it is a bare track
 #     in a `control-boundary` outline with a `muted-foreground` thumb, so off never reads close in
 #     tone to on's light fill (Phase 8 T3, 2026-12-15; contrast-check SWITCH_STATE_STEP).
+#     In light the same edge is a border and the fill is clipped inside it (`bg-clip-padding`), so
+#     the two translucent greys never stack and the edge doesn't move on focus.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the track's `transition-all` becomes
 #     `transition-colors` and the knob slides on `instant` with `standard`.
 #   A11Y-24 (widened MK 2026-10-26, Regent product-cohesion W1-DS2): on a coarse pointer the

@@ -1554,6 +1554,36 @@ test("More models never covers the composer on a phone", async () => {
   );
 });
 
+for (const size of ["default", "sm"] as const)
+  test(`at rest the words stand in the middle of the box, and start where they do once it is open (${size})`, async () => {
+    const slot = (name: string) =>
+      document.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+    /** Where the line of words is, from the box's edges. */
+    const line = () => {
+      const card = slot("composer-box").getBoundingClientRect();
+      const text = slot("text-edit");
+      const { left, top, bottom } = text.getBoundingClientRect();
+      const style = getComputedStyle(text);
+      return {
+        start: left + parseFloat(style.paddingInlineStart) - card.left,
+        over: top + parseFloat(style.paddingTop) - card.top,
+        under: card.bottom - bottom + parseFloat(style.paddingBottom),
+      };
+    };
+    const view = await render(<Full rest size={size} placeholder="Reply…" />);
+    await vi.waitFor(() => {
+      expect(document.querySelector("[data-rest]")).not.toBeNull();
+      expect(slot("text-edit")).not.toBeNull();
+    });
+    const resting = line();
+    expect(resting.over).toBeCloseTo(resting.under, 0);
+    await view.rerender(<Full size={size} placeholder="Reply…" />);
+    await vi.waitFor(() =>
+      expect(getComputedStyle(slot("composer-parts")).paddingTop).toBe("0px"),
+    );
+    expect(line().start).toBeCloseTo(resting.start, 0);
+  });
+
 test("words with nothing before them at rest stay put as the box opens, and a narrow one keeps the model's name", async () => {
   const row = (open: boolean, width = 230) => (
     <div style={{ width }}>

@@ -1,4 +1,4 @@
-// @vegastack composer@0.205.1 sha256-ewxn6Z/yghD4aYLCOIB7jL5WsToHsJHdhUkHKynTZWk=
+// @vegastack composer@0.205.1 sha256-4QgYK0uz+YNQJWiWSWdR6Slb9QoDO6ph6uPKOw0/55w=
 
 "use client";
 
@@ -2284,7 +2284,7 @@ export function ComposerInput({
           minHeight={`var(--chat-composer-min-h, ${Math.max(1, minRows)}lh)`}
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
-            "px-4 pt-3 pb-1.5 text-sm group-data-[size=sm]/composer:px-3 group-data-[size=sm]/composer:pt-2 group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
+            "px-4 pt-3 pb-1.5 text-sm not-group-data-rest/composer:group-data-[size=sm]/composer:px-3 not-group-data-rest/composer:group-data-[size=sm]/composer:pt-2 not-group-data-rest/composer:group-data-[size=sm]/composer:pb-1 group-data-rest/composer:px-1.5 group-data-rest/composer:py-0 [&_[data-slot=text-edit-content]]:scroll-fade-y",
             // With nothing before them at rest, the words stand where they do in the open box.
             "group-data-rest/composer:group-not-data-[size=sm]/composer:group-not-has-[[data-slot=composer-actions-start]_[data-rest-keep]]/composer:ps-2.5",
             // The placeholder is one line ending in an ellipsis, laid over the empty first line, so

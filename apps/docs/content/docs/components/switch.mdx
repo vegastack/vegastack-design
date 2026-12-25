@@ -122,6 +122,8 @@ focus-visible:ring-ring/50` glow is removed, along with the `aria-invalid` halo 
   control, so both counter-rules are removed with the card ring they existed to serve.
 - **FOC-17** — the off track is `control-boundary`: filled in light, and in dark a bare track in a
   `control-boundary` outline with a `muted-foreground` thumb, so off never reads close in tone to
-  on's light fill (contrast-check holds on against off at 5:1 in both themes).
+  on's light fill (contrast-check holds on against off at 5:1 in both themes). In light the same
+  edge is a border and the fill is clipped inside it, so the two translucent greys never stack and
+  the edge doesn't move on focus.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **A11Y-24** — the invisible hit area grows to at least 44px tall on a coarse pointer. Widened by MK, 2026-10-26.
