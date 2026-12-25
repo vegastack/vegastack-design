@@ -28536,7 +28536,7 @@
         "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
         "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
         "version": "0.203.0",
-        "integrity": "sha256-vLy5WUsfUFCMmNWWgrgMiWRtdEW8vGo31Mif+EBXu9M="
+        "integrity": "sha256-pKghlq3lI3Tm9MRhp/9p4CARicJP49+GHqD773LpJyo="
       }
     },
     {

@@ -91,7 +91,8 @@ export const prose = {
   // as a second, more specific descendant rule rather than a class on the element, which would
   // lose the cascade (see the header).
   ul: "[&_ul]:my-2 [&_ul]:ms-5 [&_ul]:list-disc [&_ul.contains-task-list]:list-none",
-  ol: "[&_ol]:my-2 [&_ol]:ms-5 [&_ol]:list-decimal",
+  // Three digits need more room than two: a scroller cuts what hangs out of it, so 100. read 00.
+  ol: "[&_ol]:my-2 [&_ol]:ms-5 [&_ol:has(>li:nth-child(100))]:ms-10 [&_ol]:list-decimal",
   li: "[&_li]:mt-1 [&_li]:marker:normal-nums [&_li]:marker:text-inherit [&_li_p]:my-0",
 
   // Task lists, one shape for both producers: `MarkdownView` tags the GFM list
@@ -192,7 +193,7 @@ export const proseDocument = {
   // under its own text, never under its marker.
   // `--prose-list-indent` tells what follows a list's edge (a marked section's bar) how far it is in.
   ul: "[--prose-list-indent:--spacing(6)] [&_ul]:my-4 [&_ul]:ms-6",
-  ol: "[&_ol]:my-4 [&_ol]:ms-6",
+  ol: "[&_ol]:my-4 [&_ol]:ms-6 [&_ol:has(>li:nth-child(100))]:ms-10",
   li: "[&_li]:mt-1.5 [&_li_ul]:mt-1.5 [&_li_ul]:mb-0 [&_li_ol]:mt-1.5 [&_li_ol]:mb-0 [&_li_ul]:ms-5 [&_li_ol]:ms-5",
   // A quote is a rule and an indent, never italic.
   blockquote: "[&_blockquote]:my-4 [&_blockquote]:ps-4",
