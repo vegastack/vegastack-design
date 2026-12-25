@@ -1,4 +1,4 @@
-// @vegastack permission-menu@0.202.0 sha256-64Jghid2SojVW89/us1Bw3KLvQg5ctxBQrQQdawgvgI=
+// @vegastack permission-menu@0.203.0 sha256-W+gZzkNZALEOZvWRgfptDLZgPd6nCkdOWFiYhC9eX4U=
 
 import * as React from "react";
 import { ChevronDownIcon, LockIcon } from "lucide-react";

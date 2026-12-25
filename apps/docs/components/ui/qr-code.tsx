@@ -1,4 +1,4 @@
-// @vegastack qr-code@0.202.0 sha256-oYfztvvftHwikq2s6tkWxkPzZw6gOeviHrczhqqRnFI=
+// @vegastack qr-code@0.203.0 sha256-NAQSxX6VmueSm//k+6h2l3DmFRaS3c/AmTgxBq/EBqg=
 
 import * as React from "react";
 import { encode } from "uqr";

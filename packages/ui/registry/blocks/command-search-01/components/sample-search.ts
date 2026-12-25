@@ -1,4 +1,4 @@
-// @vegastack command-search-01@0.202.0 sha256-64vEZ9ahamCNZC4TRINe39v//WB1EEFLZW0u2AtbpFI=
+// @vegastack command-search-01@0.203.0 sha256-eHbKN5ua0lEFUqrbtgCeurFQsXHN8dfQoYq004iBzos=
 
 /**
  * A stand-in for the host's search API: an in-memory index, a short delay, and the abort signal

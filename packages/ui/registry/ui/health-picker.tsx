@@ -1,4 +1,4 @@
-// @vegastack health-picker@0.202.0 sha256-67ngh0CNEnBOMdBswYguZ+31zCbREQYNFDLzW6dfcdg=
+// @vegastack health-picker@0.203.0 sha256-M7UejEjk8XHpRe8OlA0fHV2r9YUZtN8MCqqLivxSli0=
 
 "use client";
 

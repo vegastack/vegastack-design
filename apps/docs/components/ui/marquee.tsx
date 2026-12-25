@@ -1,4 +1,4 @@
-// @vegastack marquee@0.202.0 sha256-v8gJwtDccagKpRy9xJIvsdpxcS7IBdYt2lHVYNK7NDU=
+// @vegastack marquee@0.203.0 sha256-XGNvgQmxUa3tCfPcchFSJFgxyKa7fudnr1+We6ZFlOc=
 
 "use client";
 
