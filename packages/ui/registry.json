@@ -170,7 +170,7 @@
       "meta": {
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
-        "version": "0.205.0"
+        "version": "0.205.8"
       }
     },
     {
@@ -3168,7 +3168,7 @@
         }
       ],
       "meta": {
-        "version": "0.194.0",
+        "version": "0.205.8",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView."
       }
@@ -18519,7 +18519,7 @@
       "meta": {
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.205.7"
+        "version": "0.205.8"
       }
     },
     {
@@ -18665,7 +18665,7 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.205.0"
+        "version": "0.205.8"
       }
     },
     {
@@ -22339,7 +22339,7 @@
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
-        "version": "0.205.0"
+        "version": "0.205.8"
       }
     },
     {

@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.8] — December 25, 2026
+
+<!-- assembled from 1 changeset: f36a3a254182 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Alert**: the buttons go under the words when both don't fit beside each other: two buttons under 32rem, three or more under 42rem, one under 28rem as before. The words no longer break into one a line, as in the agent edit banner beside a side panel.
+  - **Thread message**: one sent picture shows whole, in its own shape, up to 16rem high and 22rem wide, and never enlarged. Several stay a row of tiles. A file can carry `width` and `height`, so the box has the picture's shape before it loads. A picture that can't load is a card with its name.
+  - **Text edit**: a typed file name such as "lamps.md", "main.py" or "plans.zip" stays words. With a scheme, "www." or a path it is a link as before.
+  - **Work log**: when the live line changes, the old words are gone at once. They no longer stand over the new ones for a moment.
+    [`8f89983`](https://github.com/VegaStack/vegastack-design/commit/8f89983)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.8`** (was `0.55.7`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.7 → 0.205.8.
+
 ## [0.205.7] — December 25, 2026
 
 <!-- assembled from 1 changeset: 18e2b2383de9 -->
