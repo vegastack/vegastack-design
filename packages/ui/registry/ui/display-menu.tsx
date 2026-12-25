@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.203.0 sha256-Pl8jALMOdHMqk4BEGAZo7QQvhE1rGnyCsRRS5jz7OhE=
+// @vegastack display-menu@0.203.0 sha256-jY6hio/0/0UQZxy8FNEoCvLthps64/1mzp0vbKJGLrQ=
 
 "use client";
 
@@ -412,7 +412,8 @@ export function DisplayMenu({
         <DisplaySectionLabel id={groupById}>
           {labels.groupBy}
         </DisplaySectionLabel>
-        {groupBy}
+        {/* The choices start where every label and the layout switch start. */}
+        <div className="px-1.5 pb-1">{groupBy}</div>
       </div>,
     );
   if (columns != null)

@@ -1,4 +1,4 @@
-// @vegastack breadcrumb-cascade@0.203.0 sha256-BXOBJWut0KGJgfhBYCzi2u5ZWsSR2odQsI9O4OlDMgc=
+// @vegastack breadcrumb-cascade@0.203.0 sha256-5VwmKiGerYAmCyKz0F9HWzd/rwhtctNHMKQwIb0Z0SQ=
 
 "use client";
 
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { TruncatedText } from "@/components/ui/truncated-text";
+import type { DragIntoFileEntry } from "@/components/ui/use-drag-reorder";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +60,12 @@ export interface BreadcrumbDropTargetProps extends useRender.ComponentProps<"a">
    * @default undefined
    */
   canDropInto?: (move: BreadcrumbDropMove) => boolean;
+  /**
+   * Files from the computer were dropped on the segment: upload them into its folder. Without it
+   * the segment takes no files (as `DataList`'s `onDropFilesOnRow`).
+   * @default undefined
+   */
+  onDropFiles?: (targetId: string, entries: DragIntoFileEntry[]) => void;
 }
 
 // The drop target's link classes, the same on the loading link and the loaded one.
@@ -77,7 +84,7 @@ export type BreadcrumbDropState = {
 /** Props the lazily loaded wiring takes: the drop target's and the link it wires. */
 export interface BreadcrumbDropWiringProps extends Pick<
   BreadcrumbDropTargetProps,
-  "targetId" | "dragScope" | "onDropInto" | "canDropInto"
+  "targetId" | "dragScope" | "onDropInto" | "canDropInto" | "onDropFiles"
 > {
   /** The link element to make a drop target. */
   node: HTMLElement | null;
@@ -120,6 +127,7 @@ export function BreadcrumbDropTarget({
   dragScope,
   onDropInto,
   canDropInto,
+  onDropFiles,
   className,
   ref,
   ...props
@@ -144,6 +152,7 @@ export function BreadcrumbDropTarget({
           dragScope={dragScope}
           onDropInto={onDropInto}
           canDropInto={canDropInto}
+          onDropFiles={onDropFiles}
           onState={setState}
         />
       </React.Suspense>

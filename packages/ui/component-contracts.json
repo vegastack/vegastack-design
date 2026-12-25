@@ -6129,6 +6129,7 @@
               "name": "data-slot",
               "values": [
                 "avatar-picker",
+                "avatar-picker-choose",
                 "avatar-picker-circle",
                 "avatar-picker-dialog",
                 "avatar-picker-drop",

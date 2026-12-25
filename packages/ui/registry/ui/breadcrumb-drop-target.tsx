@@ -1,4 +1,4 @@
-// @vegastack breadcrumb-cascade@0.203.0 sha256-BXOBJWut0KGJgfhBYCzi2u5ZWsSR2odQsI9O4OlDMgc=
+// @vegastack breadcrumb-cascade@0.203.0 sha256-5VwmKiGerYAmCyKz0F9HWzd/rwhtctNHMKQwIb0Z0SQ=
 
 "use client";
 
@@ -29,6 +29,7 @@ export function BreadcrumbDropWiring({
   dragScope,
   onDropInto,
   canDropInto,
+  onDropFiles,
   onState,
 }: BreadcrumbDropWiringProps) {
   const into = useDragInto({
@@ -38,13 +39,19 @@ export function BreadcrumbDropWiring({
     onDrop: ({ ids, targetKey }) => {
       void onDropInto({ ids, targetId: targetKey });
     },
+    onDropFiles: onDropFiles
+      ? ({ targetKey, entries }) => onDropFiles(targetKey, entries)
+      : undefined,
   });
   const {
     ref: dropRef,
     "data-dragging": dragging,
     "data-drop-over": over,
     "data-drop-invalid": invalid,
-  } = into.getItemProps(targetId, { drop: "whole" });
+  } = into.getItemProps(targetId, {
+    drop: "whole",
+    files: onDropFiles ? "whole" : false,
+  });
   React.useLayoutEffect(() => {
     dropRef(node);
     return () => dropRef(null);

@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.203.0 sha256-SiaAuR2ZX58Ele95sEJjzh3LdrErkVT5OpWIr4suHDI=
+// @vegastack avatar-picker@0.203.0 sha256-1Il2vq39RsiaAcoFJNQ84RkhA1vz6rBMKXdLTnfpdlc=
 
 "use client";
 
@@ -437,8 +437,9 @@ export function AvatarPicker({
                 type="button"
                 variant="ghost"
                 data-slot="avatar-picker-circle"
-                aria-label={staged || hasImage ? changeLabel : uploadLabel}
-                aria-describedby={message ? `${hintId} ${messageId}` : hintId}
+                // The named button below is the control; the picture is a larger way to press it.
+                aria-hidden
+                tabIndex={-1}
                 disabled={pending !== null}
                 onClick={drop.open}
                 // While a call is pending the circle only shows the photo: no hover scrim.
@@ -459,6 +460,17 @@ export function AvatarPicker({
                   row gap under the footer. `open()` still clicks it while it is not displayed. */}
               <input {...drop.inputProps} className="hidden" />
             </div>
+            <Button
+              type="button"
+              variant="secondary"
+              data-slot="avatar-picker-choose"
+              aria-describedby={message ? `${hintId} ${messageId}` : hintId}
+              disabled={pending !== null}
+              onClick={drop.open}
+              className="mt-2"
+            >
+              {staged || hasImage ? changeLabel : uploadLabel}
+            </Button>
             <p id={hintId} className="text-xs text-muted-foreground">
               {hintText(accept, maxSize)}
             </p>

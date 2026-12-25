@@ -460,7 +460,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.203.0",
-        "integrity": "sha256-KedYK5uYqCGrhbj11u1IKFOnW+7uEj6i3/LSPNxiY1A="
+        "integrity": "sha256-7Lp+t4AMktN4ZOcBzqJj6wl63sTq2AmGAndkGp+shRM="
       }
     },
     {
@@ -1342,7 +1342,7 @@
         "whenToUse": "A profile or member settings row where someone sets their own photo.",
         "whenNotToUse": "Attaching files to a record (Dropzone / Attachment) or picking a person (PeoplePicker).",
         "version": "0.203.0",
-        "integrity": "sha256-SiaAuR2ZX58Ele95sEJjzh3LdrErkVT5OpWIr4suHDI="
+        "integrity": "sha256-1Il2vq39RsiaAcoFJNQ84RkhA1vz6rBMKXdLTnfpdlc="
       }
     },
     {
@@ -1655,7 +1655,7 @@
         "whenToUse": "A file browser's trail: drop rows onto a parent folder's crumb, or jump to a sibling folder from a segment's menu.",
         "whenNotToUse": "A plain location trail (Breadcrumb alone), or primary navigation.",
         "version": "0.203.0",
-        "integrity": "sha256-BXOBJWut0KGJgfhBYCzi2u5ZWsSR2odQsI9O4OlDMgc="
+        "integrity": "sha256-5VwmKiGerYAmCyKz0F9HWzd/rwhtctNHMKQwIb0Z0SQ="
       }
     },
     {
@@ -2838,7 +2838,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.203.0",
-        "integrity": "sha256-Pl8jALMOdHMqk4BEGAZo7QQvhE1rGnyCsRRS5jz7OhE="
+        "integrity": "sha256-jY6hio/0/0UQZxy8FNEoCvLthps64/1mzp0vbKJGLrQ="
       }
     },
     {
@@ -4414,7 +4414,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.203.0",
-        "integrity": "sha256-fW2bvlO1qfIUtWD1ZCyJOg94dkA0oAg1tvXgRHxJ7iI="
+        "integrity": "sha256-YFGsYs2Dou5VNcHdnWZIqzhVyGriIq+uAjkIOOf2ChE="
       }
     },
     {
@@ -18088,7 +18088,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.203.0",
-        "integrity": "sha256-PChTvZpMcRy/vhSMPrgjZNYHKgfu3pr9iRV6QHhvEAo="
+        "integrity": "sha256-cY27vOUiFva0P1evdH/ah5XyjpUYKdROELDxILXkqO0="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.203.0 sha256-PChTvZpMcRy/vhSMPrgjZNYHKgfu3pr9iRV6QHhvEAo=
+// @vegastack markdown-view@0.203.0 sha256-cY27vOUiFva0P1evdH/ah5XyjpUYKdROELDxILXkqO0=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -2126,8 +2126,12 @@ export interface MarkdownSectionMark {
  * where the marker's box ends at the grip's left edge. A read view has no grip: 32px out, and 8px
  * on a phone, whose gutter is 16px.
  */
-const SECTION_BAR =
-  "relative after:pointer-events-none after:absolute after:bottom-0 after:w-0.5 after:rounded-full after:content-['']";
+const SECTION_BAR = cn(
+  "relative after:pointer-events-none after:absolute after:bottom-0 after:w-0.5 after:rounded-full after:content-['']",
+  // A list is set in by 20px (`prose.ul`, a checklist isn't): its bar goes back out by the same, so
+  // it stays in line with the bar of the text around it.
+  "[&:is(ul,ol):not([data-type=taskList])]:after:-ms-5",
+);
 const SECTION_MARKER =
   "absolute top-[calc(0.5lh-12px)] z-[1] flex size-6 cursor-pointer items-center justify-center rounded-icon border-0 bg-transparent p-0 [&>span]:size-2 [&>span]:rounded-full [&>span]:ring-2 [&>span]:ring-background";
 

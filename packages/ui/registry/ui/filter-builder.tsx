@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.203.0 sha256-fW2bvlO1qfIUtWD1ZCyJOg94dkA0oAg1tvXgRHxJ7iI=
+// @vegastack filter-builder@0.203.0 sha256-YFGsYs2Dou5VNcHdnWZIqzhVyGriIq+uAjkIOOf2ChE=
 
 "use client";
 
@@ -107,6 +107,12 @@ export interface FilterField<V = unknown> {
   key: string;
   /** Visible label ("Stage", "Amount"). */
   label: string;
+  /**
+   * The field's own icon, 16px, before its name in the field picker: the one its column header
+   * shows, so a long list of fields can be scanned.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
   /**
    * Editor type for the value — keys the `editors` registry. Opaque to the
    * component: any string works as long as an editor exists for it (a built-in
@@ -1094,7 +1100,7 @@ export function FilterBuilder<V = unknown>({
                   items={vocabulary}
                   itemToKey={(f) => f.key}
                   itemToStringLabel={(f) => f.label}
-                  renderItem={(f) => f.label}
+                  renderItem={(f) => <FieldName field={f} />}
                   searchLabel={labels.searchFields}
                   size="sm"
                   containerClassName="w-fit"
@@ -1111,9 +1117,7 @@ export function FilterBuilder<V = unknown>({
                 />
               ) : (
                 <Select
-                  items={Object.fromEntries(
-                    vocabulary.map((f) => [f.key, f.label]),
-                  )}
+                  items={fieldNames(vocabulary)}
                   value={child.field}
                   onValueChange={(nextKey) => changeField(String(nextKey))}
                   disabled={disabled}
@@ -1130,7 +1134,7 @@ export function FilterBuilder<V = unknown>({
                   <SelectContent>
                     {vocabulary.map((f) => (
                       <SelectItem key={f.key} value={f.key}>
-                        {f.label}
+                        <FieldName field={f} />
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1721,7 +1725,7 @@ export interface SortBuilderEntry {
 /** Props accepted by `SortBuilder`. */
 export interface SortBuilderProps {
   /** The fields that can sort — the same vocabulary `FilterBuilder` takes. */
-  vocabulary: readonly Pick<FilterField, "key" | "label">[];
+  vocabulary: readonly Pick<FilterField, "key" | "label" | "icon">[];
   /** The sort keys, first one first. */
   value: readonly SortBuilderEntry[];
   /** Called with the next keys. */
@@ -1821,6 +1825,26 @@ function remaining<T extends { key: string }>(
   return vocabulary.filter((f) => f.key === keep || !taken.includes(f.key));
 }
 
+/** A field's icon, when it has one, and its name. */
+function FieldName({ field }: { field: Pick<FilterField, "label" | "icon"> }) {
+  if (!field.icon) return field.label;
+  return (
+    <span className="flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted-foreground [&>svg:not([class*='size-'])]:size-4">
+      {field.icon}
+      <span className="truncate">{field.label}</span>
+    </span>
+  );
+}
+
+/** What a field `Select` prints for its value, by key. */
+function fieldNames(
+  fields: readonly Pick<FilterField, "key" | "label" | "icon">[],
+): Record<string, React.ReactNode> {
+  return Object.fromEntries(
+    fields.map((f) => [f.key, <FieldName key={f.key} field={f} />]),
+  );
+}
+
 /** A field picker row control both builders share: a `Select` over the fields still free. */
 function FieldSelect({
   fields,
@@ -1830,7 +1854,7 @@ function FieldSelect({
   label,
   className,
 }: {
-  fields: readonly { key: string; label: string }[];
+  fields: readonly Pick<FilterField, "key" | "label" | "icon">[];
   value: string;
   onChange: (key: string) => void;
   disabled?: boolean;
@@ -1839,7 +1863,7 @@ function FieldSelect({
 }) {
   return (
     <Select
-      items={Object.fromEntries(fields.map((f) => [f.key, f.label]))}
+      items={fieldNames(fields)}
       value={value}
       onValueChange={(next) => {
         if (next != null) onChange(String(next));
@@ -1862,7 +1886,7 @@ function FieldSelect({
       <SelectContent>
         {fields.map((f) => (
           <SelectItem key={f.key} value={f.key}>
-            {f.label}
+            <FieldName field={f} />
           </SelectItem>
         ))}
       </SelectContent>
