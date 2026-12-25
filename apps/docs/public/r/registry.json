@@ -303,7 +303,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.205.0",
-        "integrity": "sha256-dTVboBysSghD8Kx8hJbf9OyjzJiGduawq3h6NwENFqw="
+        "integrity": "sha256-iHTmtWyqNE/w63pRKe0r+UwkJerUN1Y1l5wJCh6d+Uo="
       }
     },
     {
@@ -1934,7 +1934,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.205.0",
-        "integrity": "sha256-iB+BoPonOowXi62qut6+GMLSmWrIqYDMy8tf8Lsl+RY="
+        "integrity": "sha256-fhXAGuvp6wnxDeQyc96WKdfJCgvwS7gLbmDXlhQVvGM="
       }
     },
     {
@@ -18467,7 +18467,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.205.0",
-        "integrity": "sha256-9gOHv63QE5iy/UhOMlYEjTU4JG6Lt/sNEZ0SY54D0X0="
+        "integrity": "sha256-l1qw9VrLMPfptuvM/1QttMl1Q0MI9tWIjU2oeVVyyEs="
       }
     },
     {
@@ -19423,7 +19423,7 @@
         "whenToUse": "A theme, a density or a layout: a choice made by eye.",
         "whenNotToUse": "Options that are words (ChoiceCard, RadioGroup, Select).",
         "version": "0.205.0",
-        "integrity": "sha256-9qqJUkqztqD3F6dWFMWYFSL1ydv2Gww3AgQA/F+gZK8="
+        "integrity": "sha256-89bv4VEjk0Q2Bmrv0nYr/6QP+X9gwyIgVgWo7IKea70="
       }
     },
     {
@@ -19604,7 +19604,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.205.0",
-        "integrity": "sha256-VV+QO1bqqnrQeXX1ADH9hS/DsIYHtTaNEoFm6xO0LXA="
+        "integrity": "sha256-Onw2/DJfbw/qU6jEE60QGfAWcGf+32b98ADzbduvKkM="
       }
     },
     {
@@ -19704,7 +19704,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestLine), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.205.0",
-        "integrity": "sha256-XxvBBobUQi0b8lR17gW3fhfSutM4twIJLU1/bZgB07w="
+        "integrity": "sha256-WJr0Skw++n4PYJAdb9WsjGrpGx4zjKwaQcAOZWu+NCw="
       }
     },
     {
@@ -20624,7 +20624,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.205.0",
-        "integrity": "sha256-cS/qzVO4DQFyw8y56SJcxgv9NUfgKb0ZMQI3/6pIkcI="
+        "integrity": "sha256-DbutBt6jRgdJI0WMEverTQim+033jv3I08rXVh1LMF8="
       },
       "registryDependencies": [
         "@vegastack/number-source",
@@ -20665,7 +20665,7 @@
         "version": "0.205.0",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-0Fo34FLFeU/j608eJVuZSenky7jzkXpF3hwXR8N0GGQ="
+        "integrity": "sha256-iH4GLENUGi8VTsHBJy12Xsh3vErRlDKn4Uj+WuTJQ/M="
       }
     },
     {
@@ -23081,7 +23081,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.205.1",
-        "integrity": "sha256-ewxn6Z/yghD4aYLCOIB7jL5WsToHsJHdhUkHKynTZWk="
+        "integrity": "sha256-uQlBVGBmsMdKadg9vBEEl5qyKvG9sku8SqZKuKHqFGw="
       }
     },
     {
@@ -26420,7 +26420,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.194.0",
-        "integrity": "sha256-MXA+DVrWydKuXZaoeSiBBhTIzLInRbL8kKuUrV8wtzk="
+        "integrity": "sha256-CknHuKhJtKvLWpCaP0XEnufFzIiqUzxM4syT0zw9yhg="
       }
     },
     {
@@ -28481,7 +28481,7 @@
         "whenToUse": "A public page to get the apps, led by the visitor's platform.",
         "whenNotToUse": "An in-app settings row for one installer (SettingsRow).",
         "version": "0.205.0",
-        "integrity": "sha256-xAL86uwaAxaHepHdMVH59S5/YMFJ4BIpAV8kTu+MD9A="
+        "integrity": "sha256-LJUCzmSypYhPq8K1qEzJf8OttF+Imd/a5gbZe+PjFMw="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.205.0 sha256-cS/qzVO4DQFyw8y56SJcxgv9NUfgKb0ZMQI3/6pIkcI=
+// @vegastack kpi-card@0.205.0 sha256-DbutBt6jRgdJI0WMEverTQim+033jv3I08rXVh1LMF8=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
@@ -646,8 +646,9 @@ export function KpiCard({
               ) : (
                 <span
                   data-slot="kpi-card-notice"
-                  // A chip keeps its words: a long one wraps inside its pill, never ellipsised.
-                  className="inline-flex min-h-4.5 min-w-0 items-center rounded-chip bg-muted px-1.5 py-px font-medium text-pretty text-muted-foreground"
+                  // A chip keeps its words: a long one wraps, never ellipsised. `item` is a pill round one
+                  // line and a rounded rectangle round two, where a pill would cut into the words.
+                  className="inline-flex min-h-4.5 min-w-0 items-center rounded-item bg-muted px-1.5 py-px font-medium text-pretty text-muted-foreground"
                 >
                   {chip}
                 </span>

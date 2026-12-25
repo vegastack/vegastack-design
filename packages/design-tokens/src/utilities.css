@@ -381,6 +381,8 @@
   }
   :where([data-squeezed]) & [class~="group/badge"] {
     height: auto;
+    /* A pill round one line, a rounded rectangle round more. */
+    border-radius: var(--corner-item);
   }
   :where([data-squeezed]) & [class~="group/button"][class~="hover:underline"] {
     height: auto;
@@ -549,6 +551,8 @@
   }
   :where([data-strained]) & [class~="group/badge"] {
     height: auto;
+    /* A pill round one line, a rounded rectangle round more. */
+    border-radius: var(--corner-item);
   }
   :where([data-strained]) & [class~="group/button"][class~="hover:underline"] {
     height: auto;
@@ -3492,8 +3496,8 @@
  * ------------------------------------------------------------------------------------------- */
 
 /* Concentric corners (BRD-12, decision 70): an element with corners of its own (`--corner-outer`,
-   default a capsule) and children set `--inset` in (default 0) remaps the control, segment, icon,
-   chip and inline roles inside it to `--corner-inner`: the outer corner less the inset, never under
+   default a capsule) and children set `--inset` in (default 0) remaps the control, segment, icon
+   and inline roles inside it to `--corner-inner`: the outer corner less the inset, never under
    a mark. A 20px card with rows 6px in gives its rows 14px (`rounded-(--corner-inner)`); a capsule
    bar keeps capsule controls, as `capsule-scope` did (kept until R2). */
 @utility corner-scope {
@@ -3504,7 +3508,6 @@
   --corner-control: var(--corner-inner);
   --corner-segment: var(--corner-inner);
   --corner-icon: var(--corner-inner);
-  --corner-chip: var(--corner-inner);
   --corner-inline: var(--corner-inner);
 }
 

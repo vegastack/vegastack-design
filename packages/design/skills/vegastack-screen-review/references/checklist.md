@@ -14,8 +14,8 @@ A hit is a defect even when nothing else is wrong.
   its own radius (LAY-20).
 - **S3 Big buttons.** Actions are compact (28–32 web, 32–40 phone) with the hit area from slop
   (A11Y-24); one hero CTA per screen may be large. A thread card's answers are pills at the default size, and share the width on a phone.
-- **S4 Mismatched radii.** Nested corners are concentric (BRD-9). A chip inside a round field follows
-  the field's curve; elsewhere chips keep their small corners.
+- **S4 Mismatched radii.** Nested corners are concentric (BRD-9). A label (a badge, a tag,
+  a status, a chip) is a pill wherever it sits; the field that holds it is a 10px rounded rectangle (BRD-12).
 - **S5 Chrome that says nothing.** No agent tag over the composer: the current agent is preselected in
   the @ picker, and agent, model and scope sit in a quiet row under the field.
 - **S6 Fills behind content.** Email, draft, question and preview cards are transparent with a hairline

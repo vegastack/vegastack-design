@@ -1,4 +1,4 @@
-// @vegastack shell@0.205.0 sha256-dTVboBysSghD8Kx8hJbf9OyjzJiGduawq3h6NwENFqw=
+// @vegastack shell@0.205.0 sha256-iHTmtWyqNE/w63pRKe0r+UwkJerUN1Y1l5wJCh6d+Uo=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -239,7 +239,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
     width: 2.25rem;
     height: 0.3125rem;
     margin-block: 0.5rem 0.25rem;
-    border-radius: var(--corner-chip);
+    border-radius: var(--corner-capsule);
     background: var(--border);
   }
   ${FLOAT} [data-slot="shell-scrim"] { opacity: 1; visibility: visible; transition: opacity var(--duration-state) var(--motion-ease-standard), visibility 0s; }

@@ -1,4 +1,4 @@
-// @vegastack composer@0.205.1 sha256-ewxn6Z/yghD4aYLCOIB7jL5WsToHsJHdhUkHKynTZWk=
+// @vegastack composer@0.205.1 sha256-uQlBVGBmsMdKadg9vBEEl5qyKvG9sku8SqZKuKHqFGw=
 
 "use client";
 
@@ -2236,8 +2236,8 @@ export function ComposerInput({
       className={cn(
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty). While
-        // someone speaks from it, the sound line takes its place.
-        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:[&_.overflow-y-auto]:overflow-hidden",
+        // someone speaks from it, the sound line takes its place and its gap.
+        "group-data-rest/composer:flex-1 group-data-voice/composer:group-data-rest/composer:w-0 group-data-voice/composer:group-data-rest/composer:-ms-1.5 group-data-voice/composer:group-data-rest/composer:flex-none group-data-voice/composer:group-data-rest/composer:overflow-hidden group-data-voice/composer:group-data-rest/composer:opacity-0 group-data-rest/composer:[--chat-composer-max-h:1lh] group-data-rest/composer:[--chat-composer-min-h:1lh] group-data-rest/composer:[&_.overflow-y-auto]:overflow-hidden",
       )}
     >
       <div className="relative min-w-0">
@@ -2807,8 +2807,8 @@ function micLevel(level: number | undefined): number {
   return Number.isFinite(level) ? Math.min(1, Math.max(0, level ?? 0)) : 0;
 }
 
-/** How many marks the line keeps: enough for the widest card; a narrow one shows the latest. */
-const SOUND_MARKS = 160;
+/** How many marks the line keeps: 1,440px of them, wider than any card; a narrow one shows the latest. */
+const SOUND_MARKS = 240;
 /** How often the line takes the loudest level since the last mark, so a syllable is never missed. */
 const SOUND_MARK_MS = 90;
 /** A mark's height in silence and at full voice, as a share of the line's height. */
@@ -2818,8 +2818,9 @@ const SOUND_QUIET = 0.35;
 
 /**
  * The voice as a line of dots that rise into bars, the latest at its end, older ones moving along.
- * The room it has never depends on the voice, so nothing beside it shifts. Drawn straight to the
- * marks, not through React, eleven times a second; still under reduced motion.
+ * It fills the row from ✕ to the stop square, 8px from each, in one line and in the open card alike:
+ * its width never depends on the voice or the words, so nothing shifts. Drawn straight to the marks,
+ * not through React, eleven times a second; still under reduced motion.
  */
 function SoundLine({ level, moving }: { level: number; moving: boolean }) {
   const line = React.useRef<HTMLSpanElement>(null);
@@ -2850,7 +2851,7 @@ function SoundLine({ level, moving }: { level: number; moving: boolean }) {
       aria-hidden
       data-slot="composer-sound"
       data-rest-keep=""
-      className="me-auto flex h-6 min-w-0 flex-1 animate-in items-center justify-end gap-0.75 overflow-hidden mask-l-from-[calc(100%-2rem)] px-1 rtl:mask-l-from-100% rtl:mask-r-from-[calc(100%-2rem)] duration-state ease-enter fade-in-0 not-group-data-rest/composer:max-w-96"
+      className="flex h-6 min-w-0 flex-1 animate-in items-center justify-end gap-0.75 overflow-hidden mask-l-from-[calc(100%-0.5rem)] px-0.5 rtl:mask-l-from-100% rtl:mask-r-from-[calc(100%-0.5rem)] duration-state ease-enter fade-in-0"
     >
       {Array.from({ length: SOUND_MARKS }, (_, at) => (
         <span

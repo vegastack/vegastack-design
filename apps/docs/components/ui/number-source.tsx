@@ -1,4 +1,4 @@
-// @vegastack number-source@0.205.0 sha256-0Fo34FLFeU/j608eJVuZSenky7jzkXpF3hwXR8N0GGQ=
+// @vegastack number-source@0.205.0 sha256-iH4GLENUGi8VTsHBJy12Xsh3vErRlDKn4Uj+WuTJQ/M=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -30,7 +30,7 @@ const BASIS_CLASSES: Record<ChartBasis, string> = {
 /** The two heights: 20px on a title or a value line, 18px on a KPI tile's last line. */
 const SIZE_CLASSES = {
   default: "h-5 px-1.5",
-  sm: "h-4.5 px-1",
+  sm: "h-4.5 px-1.5",
 } as const;
 
 /** Props for `NumberSource`. */

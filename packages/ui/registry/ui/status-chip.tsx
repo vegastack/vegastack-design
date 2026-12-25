@@ -1,4 +1,4 @@
-// @vegastack status-chip@0.205.0 sha256-XxvBBobUQi0b8lR17gW3fhfSutM4twIJLU1/bZgB07w=
+// @vegastack status-chip@0.205.0 sha256-WJr0Skw++n4PYJAdb9WsjGrpGx4zjKwaQcAOZWu+NCw=
 
 "use client";
 
@@ -37,7 +37,7 @@ import {
  *
  * A status always reads as its group's glyph in the option's hue followed by its name: never a
  * filled pill, never a coloured word on its own. `StatusChip` draws it, `plain` in a sentence or a
- * cell, `chip` on a quiet tonal chip (6px, `rounded-chip`) in a panel, a row or a header. `StatusPicker` is
+ * cell, `chip` on a quiet tonal pill (`rounded-chip`) in a panel, a row or a header. `StatusPicker` is
  * that look opening the workspace's statuses: grouped under their group names in the order the
  * status-group model gives (the same groups `StatusGroupEditor` edits), searchable, keys 1–9 for
  * the first nine, a check on the current one, and a disabled row that says why. Its trigger is the
