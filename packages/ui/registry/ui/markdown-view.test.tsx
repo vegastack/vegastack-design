@@ -1373,6 +1373,11 @@ test("showLinkDomains says where a link goes, and only an exact match hides it",
   expect(await domains("[acme.com](https://evil.com)")).toBe(" (evil.com)");
   expect(await domains("[notevil.com](https://evil.com)")).toBe(" (evil.com)");
   expect(await domains("[evil.com](https://evil.com)")).toBeUndefined();
+  expect(await domains("[evil.com](https://www.evil.com/a)")).toBeUndefined();
+  expect(await domains("[www.evil.com](https://evil.com)")).toBe(" (evil.com)");
+  expect(await domains("[notevil.com](https://www.evil.com)")).toBe(
+    " (evil.com)",
+  );
   expect(await domains("[Tasks](/tasks)")).toBeUndefined();
   // No https:// to see, and each still leaves the page.
   expect(await domains("[Datasheet](//evil.com/a)")).toBe(" (evil.com)");
