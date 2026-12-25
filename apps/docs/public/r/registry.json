@@ -2739,7 +2739,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.203.0",
-        "integrity": "sha256-oCBePz6WMjh+Q+VqWbjTSigK3KL7j2GAHWJ1yU7UErA="
+        "integrity": "sha256-qGoMviJSWNw+aDrYX+SeMR07LdpqOmHaXlr0EYgzJ2U="
       }
     },
     {
@@ -19155,7 +19155,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.203.0",
-        "integrity": "sha256-DkxO9vTSmKDxQaaKHyhGKzFNKt+gDSyj2ZcklNZRW84="
+        "integrity": "sha256-1Qd7V8XuPFo2t5he5CWVuR6dqoaquNsIg3JnXq37IGY="
       }
     },
     {
@@ -21514,7 +21514,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.203.0",
-        "integrity": "sha256-F/2ZVSqYIxG11NPZNIDbAPxT30Jh5inkk0tdxPSELcM="
+        "integrity": "sha256-gxilaAjaAIcXF5FWNs/jZhBDFn93piM9YZyakaGYJyU="
       }
     },
     {
@@ -27704,7 +27704,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.203.0",
-        "integrity": "sha256-Ey+Y9S/NYEUMH4T7YhmG4jhVE4Q2EO6r6d8ZkpZ20Os="
+        "integrity": "sha256-xnWtYduGxWy71BAaR6n8JWpjGpUk3fc6t0fMUuf8KaA="
       }
     },
     {

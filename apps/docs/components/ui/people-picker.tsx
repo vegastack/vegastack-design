@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.203.0 sha256-DkxO9vTSmKDxQaaKHyhGKzFNKt+gDSyj2ZcklNZRW84=
+// @vegastack people-picker@0.203.0 sha256-1Qd7V8XuPFo2t5he5CWVuR6dqoaquNsIg3JnXq37IGY=
 
 "use client";
 
@@ -563,22 +563,29 @@ export function PeoplePickerContent({
   const { rows, query, onSearchChange, loading, error, loadMore, checked } =
     usePeopleList(list, pinned);
   const paging = usePaging(loadMore, error, rows.length);
-  // A host that loads this list only when its popover opens gets it after the popover took the
-  // focus. The focus then moves on to the search field, so the first words typed aren't lost.
-  // Not on touch, where it would raise the keyboard.
+  // A host that loads this list only when its popover opens gets it around the moment the popover
+  // takes the focus: after it, or just before it (a warm chunk), when the popover has already
+  // settled on its own frame. Either way the focus moves on to the search field, once, so the
+  // first words typed aren't lost. Not on touch, where it would raise the keyboard.
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => {
     const input = field.current;
-    const holder = document.activeElement;
-    if (
-      input &&
-      holder &&
-      holder !== document.body &&
-      holder !== input &&
-      holder.contains(input) &&
-      !window.matchMedia("(pointer: coarse)").matches
-    )
-      input.focus({ preventScroll: true });
+    if (!input || window.matchMedia("(pointer: coarse)").matches) return;
+    const stop = () => {
+      document.removeEventListener("focusin", take);
+      document.removeEventListener("pointerdown", stop, true);
+    };
+    const take = () => {
+      const holder = document.activeElement;
+      if (holder === document.body || !holder?.contains(input)) return;
+      stop();
+      if (holder !== input) input.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", take);
+    // Once the person presses something, the focus is theirs.
+    document.addEventListener("pointerdown", stop, true);
+    take();
+    return stop;
   }, []);
   return (
     <Command

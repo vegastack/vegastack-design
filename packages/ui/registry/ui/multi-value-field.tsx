@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.203.0 sha256-Ey+Y9S/NYEUMH4T7YhmG4jhVE4Q2EO6r6d8ZkpZ20Os=
+// @vegastack multi-value-field@0.203.0 sha256-xnWtYduGxWy71BAaR6n8JWpjGpUk3fc6t0fMUuf8KaA=
 
 "use client";
 
@@ -146,6 +146,14 @@ export function MultiValueField<T extends MultiValueItem>({
     const added = before && items.find((item) => !before.has(item.id));
     if (!added) return;
     known.current = null;
+    // Only while the focus is still on Add, or on nothing in particular (Safari doesn't focus a
+    // pressed button): never out of a dialog the host opened, or a field the person moved on to.
+    const at = document.activeElement;
+    if (
+      !at?.matches("[data-slot=multi-value-field-add]") &&
+      !at?.contains(root.current)
+    )
+      return;
     root.current
       ?.querySelector<HTMLElement>(
         `[data-item="${CSS.escape(added.id)}"] :is(input:not([type=hidden]), textarea)`,

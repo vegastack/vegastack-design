@@ -316,6 +316,17 @@ test("a list that arrives after its popover opened takes the focus into the sear
   await expect.element(early.getByRole("combobox")).toBeVisible();
   (early.getByRole("dialog").element() as HTMLElement).focus();
   await expect.element(early.getByRole("combobox")).toHaveFocus();
+  await early.unmount();
+
+  // Once the person has pressed something, the focus is theirs.
+  const pressed = await render(<Late />);
+  const load = pressed.getByRole("button", { name: "Load" });
+  (load.element() as HTMLElement).focus();
+  await expect.element(pressed.getByRole("combobox")).toBeVisible();
+  await load.click();
+  const frame = pressed.getByRole("dialog");
+  (frame.element() as HTMLElement).focus();
+  await expect.element(frame).toHaveFocus();
 });
 
 test("a failed search shows Try again, which retries without picking a row", async () => {

@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.203.0 sha256-oCBePz6WMjh+Q+VqWbjTSigK3KL7j2GAHWJ1yU7UErA=
+// @vegastack filter-row@0.203.0 sha256-qGoMviJSWNw+aDrYX+SeMR07LdpqOmHaXlr0EYgzJ2U=
 
 "use client";
 
@@ -68,7 +68,7 @@ const InFilterRowContext = React.createContext(false);
  * label (`pe-6.5` = 8 + 16 + 2).
  */
 const FACET_CHIP =
-  "h-7 w-auto max-w-64 justify-start gap-1 rounded-capsule border border-border bg-clip-border ps-2.5 pe-6.5 text-xs font-medium hover:border-border aria-expanded:border-border dark:border-border";
+  "h-7 w-auto max-w-64 justify-start gap-1 rounded-capsule border border-border bg-clip-border ps-2.5 pe-6.5 text-xs font-medium hover:border-border aria-expanded:border-border dark:border-border dark:hover:border-border";
 /** A facet holding a value: tinted, never reshaped. */
 const FACET_CHIP_SET =
   "bg-accent text-foreground state-layer aria-expanded:layer-selected dark:bg-accent";

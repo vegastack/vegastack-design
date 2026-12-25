@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.203.0 sha256-DkxO9vTSmKDxQaaKHyhGKzFNKt+gDSyj2ZcklNZRW84=
+// @vegastack people-picker@0.203.0 sha256-1Qd7V8XuPFo2t5he5CWVuR6dqoaquNsIg3JnXq37IGY=
 
 "use client";
 
@@ -571,7 +571,10 @@ export function PeoplePickerContent({
   React.useEffect(() => {
     const input = field.current;
     if (!input || window.matchMedia("(pointer: coarse)").matches) return;
-    const stop = () => document.removeEventListener("focusin", take);
+    const stop = () => {
+      document.removeEventListener("focusin", take);
+      document.removeEventListener("pointerdown", stop, true);
+    };
     const take = () => {
       const holder = document.activeElement;
       if (holder === document.body || !holder?.contains(input)) return;
@@ -579,6 +582,8 @@ export function PeoplePickerContent({
       if (holder !== input) input.focus({ preventScroll: true });
     };
     document.addEventListener("focusin", take);
+    // Once the person presses something, the focus is theirs.
+    document.addEventListener("pointerdown", stop, true);
     take();
     return stop;
   }, []);

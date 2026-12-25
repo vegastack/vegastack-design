@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-F/2ZVSqYIxG11NPZNIDbAPxT30Jh5inkk0tdxPSELcM=
+// @vegastack text-edit@0.203.0 sha256-gxilaAjaAIcXF5FWNs/jZhBDFn93piM9YZyakaGYJyU=
 
 "use client";
 
@@ -7185,7 +7185,7 @@ function foreignPastedHTML(html: string): string {
     const items = [...list.children].filter((child) => child.tagName === "LI");
     const box = (item: Element) =>
       item.querySelector(
-        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox, :scope > img[aria-roledescription=checkbox]",
+        ":scope > .checkbox, :scope > input[type=checkbox], :scope > div > .checkbox, :scope > img[aria-roledescription$=checkbox]",
       );
     if (!items.length) continue;
     if (!list.classList.contains("to-do-list") && !items.every(box)) continue;
