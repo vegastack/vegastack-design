@@ -142,6 +142,30 @@ test("multiple: rows toggle, the popover stays open, the trigger reads the names
   await userEvent.keyboard("{Escape}");
 });
 
+test("showChevron off: a plain field, with no icon, that still opens the list", async () => {
+  const picker = (showChevron?: boolean) => (
+    <PeoplePicker
+      multiple
+      showChevron={showChevron}
+      placeholder="Add people, a space or everyone"
+      value={[]}
+      onValueChange={() => {}}
+      options={DIRECTORY}
+    />
+  );
+  const screen = await render(picker());
+  const field = page.getByRole("button", {
+    name: "Add people, a space or everyone",
+  });
+  expect(field.element().querySelectorAll("svg")).toHaveLength(1);
+  await screen.rerender(picker(false));
+  expect(field.element().querySelectorAll("svg")).toHaveLength(0);
+  await field.click();
+  await expect
+    .element(page.getByRole("option", { name: /Dev Menon/ }))
+    .toBeVisible();
+});
+
 test("content: a host-owned popover body with a local option list", async () => {
   const onSelect = vi.fn();
   const screen = await render(
