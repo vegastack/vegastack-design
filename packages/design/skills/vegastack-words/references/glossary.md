@@ -28,7 +28,7 @@ The web app's copy guard fails on these.
 - **Working** (accent word, with a leading ring) — never: Running (on rows), a status badge — where: Lists, task rows
 - **Queued** (dashed ring: an agent's work that hasn't started; "Atlas is queued") — never: Queued for a message sent while an agent works (that's **Answering next**) — where: Agent rows, task contributors
 - **Suggested** (bulb icon, small **Start** pill) — never: Ideas, recommendations, "Suggested setup" (for threads) — where: Home, agent panel, Tasks, All threads
-- **Didn't finish** — never: Failed, Couldn't finish — where: Agent Activity, recordings
+- **Failed** (a run, a step, a recording) — never: Didn't finish, Couldn't finish — where: Agent Activity, recordings
 - **Stopped by you** (· after step 2 of 4) — never: Stopped (bare) — where: Thread status line
 - **Done** (check icon) — where: Rows
 - **Blocked** (· waiting on #152) — where: Task meta line
@@ -78,7 +78,7 @@ The web app's copy guard fails on these.
 ## Threads and agents
 
 - **thread** (a piece of work with an agent) · **New thread** — never: chat, "New chat", session (user-visible), "2 tasks" for threads — where: Agent area
-- **conversation** (your ongoing talk with one agent, the agent page) — where: Agent page
+- **chat** (where you talk with an agent) · **thread** (one saved talk) — never: conversation, session — where: Agent page
 - **run** (one go of work) · **Test run** — never: session, Playground — where: Activity, run page
 - **automation** · "Automations let Quote check work on its own, on a schedule or when something happens." — never: schedule, routine, trigger, "Works on its own" (as a label) — where: Agent sections, Settings
 - **Answering next** — never: Queued, Read at its next step, read after this step, Sends when … finishes, "will read this at its next step" — where: Messages sent while an agent works
@@ -90,7 +90,7 @@ The web app's copy guard fails on these.
 - **Console** (editors only) — never: "Catalog" as its page title — where: Agents
 - Agent page side panel tabs: **Threads · About**. About holds Does, Needs you, Did, **What it knows**, **What it remembers about you**, **Connections in use**, Automations, Library (the agent's files, as a section) and What it can do — never: Library or Context as the panel's tab name — where: Agent page
 - **Does · Did · Needs** (the three questions every agent surface answers) — where: Directory card, About
-- **Your agents** · **Built in** · **Connected apps** · **Archived** (maintainers, admins, owner only) — never: Custom — where: Directory groups
+- **Yours** · **Shared with you** · **Teammates** (the agents that come with the workspace) · **Archived** — never: Built in, Built-in — where: Directory groups
 - **Connect an AI app** (one entry, on New agent) — where: Agents
 - **Usage** (agent metrics) — never: Analytics (for agents) — where: Agent ⋯
 - **Agent permissions** (account page) · **Workspace permissions** (Admin push row) — never: Permissions (AI) as a separate page — where: Settings
@@ -102,8 +102,9 @@ The web app's copy guard fails on these.
 - **Answering next**, **Stop**, **Try again**, **Run again** — where: Thread
 - **Shared threads** — never: Shared with me (as a group on phone) — where: Phone Agents
 - Thread filters: **Mine · Suggested · Shared with me · Everyone's** — never: Automations (as a filter) — where: All threads
-- Activity tabs: **All · Didn't finish · Undone** — never: Edits, Background (now filters in ⋯) — where: Activity
-- **Deny** · "Denied by {name}" — never: Decline, "Declined by …" — where: Permission answers
+- Activity tabs: **All · Failed · Undone** — never: Edits, Background (now filters in ⋯) — where: Activity
+- **Don't allow** · "Not allowed by {name}" — never: Deny, Decline, "Declined by …" — where: Permission answers (24-12-2026)
+- **helpers** — never: subagents, children, delegates — where: Threads (24-12-2026)
 - No **Mute** on threads: what needs you still reaches For you — never: Mute, Mute thread — where: Thread ⋯, row menu, phone swipe
 - **New temporary thread** (agent ⋯) — never: a temporary toggle in the header — where: Agent page
 

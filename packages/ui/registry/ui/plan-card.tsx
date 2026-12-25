@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.205.0 sha256-vvrAu2ZmcVk6v/EYHJpqtzt4SHGmKJsILym/Y/9uo3o=
+// @vegastack plan-card@0.205.0 sha256-0BVOD+FI4P9DKGZm4w5HCdfE+EhcJHHUrIVrpwKZbhw=
 
 "use client";
 
@@ -45,7 +45,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * PlanCard — an agent's plan, put to the person before it changes anything: a title and a goal,
  * numbered steps each with what it does (an `EffectPill`) and what it touches, what it assumes,
  * what it won't do, what it will still ask about, and how risky it is. Four answers: Accept ·
- * Accept and allow these in this conversation · Request changes (overall and per step) · Reject. A revised
+ * Accept and allow these in this chat · Request changes (overall and per step) · Reject. A revised
  * plan marks what changed since the last version. Once answered, the card closes to one line in
  * the same words on every channel ("✓ Plan accepted by Priya · 6 steps").
  *
@@ -187,7 +187,7 @@ export interface PlanSpec {
 
 /**
  * Where the plan stands. `pending` shows the answers; the rest show one line. `accepted_allowed`
- * is Accept and allow these in this conversation; `replaced` a plan a newer version took over.
+ * is Accept and allow these in this chat; `replaced` a plan a newer version took over.
  */
 export type PlanCardState =
   | "pending"
@@ -260,7 +260,7 @@ const LABELS: PlanCardLabels = {
   lessPlan: "Less",
   commentOnStep: (i) => `Comment on step ${i}`,
   accept: "Accept",
-  acceptAndAllow: "Accept and allow these in this conversation",
+  acceptAndAllow: "Accept and allow these in this chat",
   requestChanges: "Request changes…",
   reject: "Reject",
   whatShouldChange: "What should change?",
@@ -275,7 +275,7 @@ const LABELS: PlanCardLabels = {
   accepted: (by, n) =>
     `Plan accepted${by} · ${n} ${n === 1 ? "step" : "steps"}`,
   acceptedAllowed: (by, n) =>
-    `Plan accepted${by} · ${n} ${n === 1 ? "step" : "steps"} · these actions are allowed in this conversation`,
+    `Plan accepted${by} · ${n} ${n === 1 ? "step" : "steps"} · these actions are allowed in this chat`,
   changesRequested: (by) =>
     by.trim() ? `${by.trim()} asked for changes` : "Changes asked for",
   rejected: (by) => `Plan rejected${by}`,
@@ -326,7 +326,7 @@ export interface PlanCardPermissionProps extends Omit<
   waitingFor?: string | null;
   /** Accept: work starts, nothing new is allowed. @default undefined */
   onAccept?: () => void;
-  /** Accept and allow the plan's declared actions in this conversation. Without it the button is not offered. @default undefined */
+  /** Accept and allow the plan's declared actions in this chat. Without it the button is not offered. @default undefined */
   onAcceptAndAllow?: () => void;
   /** Request changes, with the overall note and any step notes. @default undefined */
   onRequestChanges?: (request: PlanChangeRequest) => void;
@@ -1072,7 +1072,7 @@ function ThreadStepRow({
   const meta = [
     step.touches ?? null,
     step.subagents
-      ? `${step.subagents} Subagent${step.subagents === 1 ? "" : "s"}`
+      ? `${step.subagents} helper${step.subagents === 1 ? "" : "s"}`
       : null,
     asks ? "asks first" : null,
     change ?? null,
@@ -1550,7 +1550,7 @@ function ThreadPlanCardBody({
  *
  * `mode="permission"` (the default until R2): the goal, the steps with their effects, what it
  * assumes and won't do, what it will still ask, the risk, and Reject · Request changes (overall and
- * per step) · Accept and allow these in this conversation · Accept; a reader who can't answer
+ * per step) · Accept and allow these in this chat · Accept; a reader who can't answer
  * (`canAnswer={false}`) sees "Waiting for {waitingFor}'s answer"; answered, it closes to one line
  * that is announced.
  *

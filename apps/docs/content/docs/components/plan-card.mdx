@@ -33,7 +33,7 @@ import { PlanCard } from "@/components/ui/plan-card";
 This is `mode="permission"`, the default; the plan inside a thread is `mode="thread"` (below).
 The plan is data (`PlanSpec`), the same words the web, Slack and the phone draw. The host computes
 the risk and what the agent will still ask about, and owns the answer: it passes `busy` while the
-answer travels and the new `state` once it lands. Accept and allow these in this conversation is offered only
+answer travels and the new `state` once it lands. Accept and allow these in this chat is offered only
 when `onAcceptAndAllow` is passed. For a single action an agent asks to take, use
 [`RequestCard`](/docs/components/request-card); for the live checklist once work starts, a task list.
 
@@ -170,5 +170,5 @@ touches wraps under it, and the answers stack with Accept on top, full width.
 
 <DoDont
   do="Keep Accept the one primary answer: the card shows the whole plan, so the click is informed."
-  dont="Offer Accept and allow these in this conversation for actions a workspace rule always asks about."
+  dont="Offer Accept and allow these in this chat for actions a workspace rule always asks about."
 />

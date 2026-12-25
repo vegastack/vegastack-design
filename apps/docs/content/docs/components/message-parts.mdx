@@ -224,7 +224,7 @@ shimmer and a live timer. Open it for the person who asked and close it when the
 />
 
 A step reads as a sentence: the `verb`, what it acted on (`target`, in ink), the result (`summary`,
-muted) and its time (`ms`, from half a second) at the row's end. A step that didn't finish says why
+muted) and its time (`ms`, from half a second) at the row's end. A step that failed says why
 (`reason`) and what to do next (`action`), and the closed line keeps the problem in warning ink
 (`warning`), so it shows even while the timeline is closed. Consecutive steps of one kind fold into
 one `MessageActivityFold` row that names the first three and opens on the rest.
@@ -384,7 +384,7 @@ The task list leads; its header is a count and a time, never a second spinner.
   file="components/preview/message-parts.tsx"
 />
 
-#### Didn't finish
+#### Failed
 
 A red dot, what was and wasn't changed, and one action.
 

@@ -364,7 +364,7 @@ export function messagePartsActivityRunning(): ReactNode {
 }
 
 export function messagePartsActivityError(): ReactNode {
-  // Done with a step that didn't finish: the closed line keeps the warning; the step says why and
+  // Done with a step that failed: the closed line keeps the warning; the step says why and
   // what to do next. Consecutive reads fold into one row.
   return (
     <Wrapper className="items-start justify-start">
@@ -372,7 +372,7 @@ export function messagePartsActivityError(): ReactNode {
         defaultOpen
         icon={<Sparkles />}
         summary="Worked for 14s · 4 steps"
-        warning="1 didn't finish"
+        warning="1 failed"
         className="w-full max-w-xl"
       >
         <MessageActivityNote label="Thinking" ms={3_000}>

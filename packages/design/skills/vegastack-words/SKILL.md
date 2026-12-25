@@ -15,8 +15,8 @@ shows the templates applied, and isn't a list of strings to reuse.
 
 ## The rules
 
-1. **One word per concept**, from the glossary. An agent's work is a **thread** ("New thread"); "chat"
-   is never a noun on screen. An answer to a comment is a **reply**.
+1. **One word per concept**, from the glossary. Where you talk with an agent is your **chat**; one saved
+   talk is a **thread** ("New thread"). An answer to a comment is a **reply**.
 2. **You-voice**, present and active: "Your export is ready", never "we" or "our".
 3. **Calm:** no "!", "Oops", "Please" or "successfully". An empty state may be a little fun in one short
    line, never at the person's expense.
@@ -30,7 +30,7 @@ shows the templates applied, and isn't a list of strings to reuse.
    connection). **Sign in again** only when a sign-in failed or access was removed. No button when a
    re-run can't help.
 8. **Status is a word in the meta line:** "**Needs you** · reason", "**Working** · the live step",
-   "Blocked · waiting on #152", "Didn't finish". A message sent while an agent works reads "**Answering next**"; "Queued" stays right for an upload or a job.
+   "Blocked · waiting on #152", "Failed". A message sent while an agent works reads "**Answering next**"; "Queued" stays right for an upload or a job.
 9. **Name the object:** "Couldn't save the page", not "Couldn't save that".
 10. **No internal words:** table, enum, engine, session, metadata, p99, a vendor. A model's name appears
     only where a person picks or sees a model; elsewhere name the agent that acted.

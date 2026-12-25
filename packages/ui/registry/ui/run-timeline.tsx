@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.205.0 sha256-f8kiFQrrX7Ot2AOYdZisj0xSw2y6MkuTsTpO/uvQjcs=
+// @vegastack run-timeline@0.205.0 sha256-rr+PY4PYKsd0QD62P5LKpIXClSlCgRMrjjcVaCIcKck=
 
 "use client";
 
@@ -93,7 +93,7 @@ export interface RunTimelineProps {
 const KIND_VERB: Record<RunStepKind, string> = {
   turn: "Thought",
   tool: "Used",
-  subagent: "Subagent",
+  subagent: "Helper",
   ask: "Asked",
   approval: "Asked permission",
   wait: "Waited",
@@ -110,7 +110,7 @@ const DECISION_WORDS: Record<
 };
 
 /** Words for the statuses a row states; a done step says nothing. */
-const FAILED_WORDS = "Didn't finish";
+const FAILED_WORDS = "Failed";
 const STATUS_WORDS: Partial<Record<RunStepStatus, string>> = {
   waiting: "Waiting",
   skipped: "Skipped",

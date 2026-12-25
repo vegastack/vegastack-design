@@ -166,7 +166,7 @@ export function workLogWaiting(): ReactNode {
   );
 }
 
-/** A step didn't finish: a red dot, its reason under it, and Try again. */
+/** A step failed: a red dot, its reason under it, and Try again. */
 export function workLogFailed(): ReactNode {
   return (
     <Frame>

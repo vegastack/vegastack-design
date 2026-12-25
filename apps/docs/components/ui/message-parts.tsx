@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.205.0 sha256-jXIo4Uj/5gNkTGTNVA4RZyybGTt9mW6SJH4qVd33zig=
+// @vegastack message-parts@0.205.0 sha256-RvanPCv69WeU+pgS/vjHkL1t2ffaZwYzUkN1yKjpJLs=
 
 "use client";
 
@@ -189,7 +189,7 @@ export interface MessageStepProps extends Omit<
   error?: React.ReactNode;
   /**
    * The words a screen reader hears for each status, since the icon is what shows it.
-   * @default { running: "Working", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
+   * @default { running: "Working", done: "Done", failed: "Failed", stopped: "Stopped" }
    */
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
 }
@@ -198,7 +198,7 @@ const STEP_STATUS_LABELS: Record<MessageStepStatus, string> = {
   pending: "Not started",
   running: "Working",
   done: "Done",
-  failed: "Didn't finish",
+  failed: "Failed",
   stopped: "Stopped",
 };
 
@@ -275,7 +275,7 @@ export interface MessagePlanProps extends React.ComponentProps<"ol"> {
   items: readonly MessagePlanItem[];
   /**
    * The words a screen reader hears for each state, since the icon is what shows it.
-   * @default { todo: "To do", doing: "In progress", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
+   * @default { todo: "To do", doing: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" }
    */
   stateLabels?: Partial<Record<MessagePlanItemState, string>>;
 }
@@ -284,7 +284,7 @@ const PLAN_STATE_LABELS: Record<MessagePlanItemState, string> = {
   todo: "To do",
   doing: "In progress",
   done: "Done",
-  failed: "Didn't finish",
+  failed: "Failed",
   stopped: "Stopped",
 };
 
@@ -1498,7 +1498,7 @@ export interface MessageActivityStepProps extends Omit<
   action?: React.ReactNode;
   /**
    * The words a screen reader hears for each status, read before the step.
-   * @default { pending: "Not started", running: "Working", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
+   * @default { pending: "Not started", running: "Working", done: "Done", failed: "Failed", stopped: "Stopped" }
    */
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
   /**

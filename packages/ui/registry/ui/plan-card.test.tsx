@@ -75,7 +75,7 @@ test("busy: the pressed answer spins and the rest are disabled", async () => {
   const screen = await render(<Host />);
   await screen
     .getByRole("button", {
-      name: "Accept and allow these in this conversation",
+      name: "Accept and allow these in this chat",
     })
     .click();
   const allow = screen.container.querySelector<HTMLElement>(

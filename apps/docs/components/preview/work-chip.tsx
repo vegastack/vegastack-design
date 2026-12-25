@@ -12,7 +12,7 @@ export function workChip(): ReactNode {
     <Wrapper className="flex-col flex-nowrap items-start gap-2 bg-background">
       <WorkChip
         icon={<TextSpinner label="" />}
-        label="3 Subagents running"
+        label="3 Helpers running"
         meta="1m 20s"
         onClick={() => {}}
       />
