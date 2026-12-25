@@ -1,4 +1,4 @@
-// @vegastack model-effort-menu@0.205.0 sha256-FsrOeMYghsDr+zmjm914FYK8CDwZN/evqZqYzRcSf1A=
+// @vegastack model-effort-menu@0.205.0 sha256-zf2i9HPQxj9WSMfdW7molWDQy0MgIY2SmaLTBorgYBE=
 
 "use client";
 
@@ -196,24 +196,26 @@ export function ModelEffortMenu({
           aria-hidden
         />
       ) : null}
-      <span
-        data-slot="model-effort-menu-model"
-        className="min-w-0 truncate font-medium text-foreground"
-      >
-        {modelName}
-      </span>
-      {effortName ? (
+      {/* One line high and wrapping: an effort with no room for all of it goes, never "Me…". */}
+      <span className="flex h-lh min-w-0 flex-wrap gap-x-1.5 overflow-hidden">
         <span
-          data-slot="model-effort-menu-effort"
-          className={cn(
-            // The name is the last to give way.
-            "min-w-0 shrink-[9999] truncate",
-            effort === "max" && "font-medium text-tag-purple-text",
-          )}
+          data-slot="model-effort-menu-model"
+          className="min-w-0 truncate font-medium text-foreground"
         >
-          {effortName}
+          {modelName}
         </span>
-      ) : null}
+        {effortName ? (
+          <span
+            data-slot="model-effort-menu-effort"
+            className={cn(
+              "shrink-0",
+              effort === "max" && "font-medium text-tag-purple-text",
+            )}
+          >
+            {effortName}
+          </span>
+        ) : null}
+      </span>
     </>
   );
 
