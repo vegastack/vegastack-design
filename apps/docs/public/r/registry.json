@@ -331,7 +331,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.203.0",
-        "integrity": "sha256-Rp/8iClNBrAv8tNrbCdAsv04VgPLLNO6k455WaV6+Bs="
+        "integrity": "sha256-z/yQf+T/AFueyipbRpWOhqzOMZ4uTbRHUfHQAuxfWqs="
       }
     },
     {
@@ -21260,7 +21260,7 @@
         "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
         "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
         "version": "0.203.0",
-        "integrity": "sha256-TExEvJAp0VRugmP7YgS87Lyfr5wa0zzS/S2Og/HYIi8="
+        "integrity": "sha256-/QtKbjz+zmkvqClfQjRw+bMcrcBIXz1RW3tcHjM7mY4="
       }
     },
     {
@@ -21514,7 +21514,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.203.0",
-        "integrity": "sha256-GhCntyeisXdEzbFJiR9Ut9vL3XwTa5G3O2DkdnuOM8Q="
+        "integrity": "sha256-F/2ZVSqYIxG11NPZNIDbAPxT30Jh5inkk0tdxPSELcM="
       }
     },
     {

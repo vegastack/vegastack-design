@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.203.0 sha256-Rp/8iClNBrAv8tNrbCdAsv04VgPLLNO6k455WaV6+Bs=
+// @vegastack nav-tree@0.203.0 sha256-z/yQf+T/AFueyipbRpWOhqzOMZ4uTbRHUfHQAuxfWqs=
 
 "use client";
 
@@ -546,9 +546,9 @@ export function NavTreeItem({
       // A label is never cut short (micro-craft 16): a long one, or a column dragged narrow, wraps
       // to a second line and the row grows. The icon, the count and the row's controls keep to
       // the first line, centred in its 20px box.
-      "state-layer relative flex min-h-(--nav-tree-row) w-full min-w-0 items-start gap-2 rounded-item px-2 py-[calc((var(--nav-tree-row)_-_--spacing(5))/2)] text-start leading-5 [&>svg]:mt-0.5 text-sm group-data-[size=drawer]/nav-tree:text-base/5 text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>svg]:flex-none [&>svg:not([data-state=working],[data-icon-tone])]:text-muted-foreground data-active:[&>svg:not([data-state=working],[data-icon-tone])]:text-nav-selected-icon",
+      "state-layer relative flex min-h-(--nav-tree-row) w-full min-w-0 items-start gap-2 rounded-item px-2 py-[calc((var(--nav-tree-row)_-_--spacing(5))/2)] text-start leading-5 text-sm group-data-[size=drawer]/nav-tree:text-base/5 text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=nav-tree-icon]>svg:not([data-state=working],[data-icon-tone])]:text-muted-foreground data-active:[&>[data-slot=nav-tree-icon]>svg:not([data-state=working],[data-icon-tone])]:text-nav-selected-icon",
       quiet &&
-        "data-active:bg-state-selected data-active:text-foreground data-active:[&>svg:not([data-state=working],[data-icon-tone])]:text-muted-foreground",
+        "data-active:bg-state-selected data-active:text-foreground data-active:[&>[data-slot=nav-tree-icon]>svg:not([data-state=working],[data-icon-tone])]:text-muted-foreground",
       parent && "pe-8",
       // On touch the action always shows at the row's end: the label keeps clear of it.
       action && (parent ? "pointer-coarse:pe-14" : "pointer-coarse:pe-8"),
@@ -561,7 +561,15 @@ export function NavTreeItem({
     ),
     children: (
       <>
-        {depth === 0 ? icon : null}
+        {depth === 0 && icon ? (
+          // Any mark, wrapped or bare, sits in the middle of the label's first line.
+          <span
+            data-slot="nav-tree-icon"
+            className="flex h-5 flex-none items-center empty:hidden [&>*]:flex-none"
+          >
+            {icon}
+          </span>
+        ) : null}
         {depth > 0 && mark ? (
           <span
             data-slot="nav-tree-mark"

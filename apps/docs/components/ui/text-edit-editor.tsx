@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-GhCntyeisXdEzbFJiR9Ut9vL3XwTa5G3O2DkdnuOM8Q=
+// @vegastack text-edit@0.203.0 sha256-F/2ZVSqYIxG11NPZNIDbAPxT30Jh5inkk0tdxPSELcM=
 
 "use client";
 
@@ -2995,6 +2995,27 @@ function fromHistory(tr: Transaction, state: EditorState) {
   });
 }
 
+/**
+ * Where a lost highlight's place is after an undo: with all that came back touching it. Typing and
+ * deleting side by side undo as one replaced range, and a place at that range's end maps to its new
+ * end alone, past the words that are back.
+ */
+function gapAfterUndo(tr: Transaction, gap: { from: number; to: number }) {
+  let { from, to } = gap;
+  for (const map of tr.mapping.maps) {
+    let start = map.map(from, -1);
+    let end = map.map(to, 1);
+    map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+      if (oldStart > to || oldEnd < from) return;
+      start = Math.min(start, newStart);
+      end = Math.max(end, newEnd);
+    });
+    from = start;
+    to = end;
+  }
+  return { from, to };
+}
+
 /** Whether `tr` put text into `range` (a range in its new document). */
 function insertedIn(tr: Transaction, range: { from: number; to: number }) {
   const { maps } = tr.mapping;
@@ -3120,8 +3141,12 @@ function annotationsExtension(runtime: {
                   let back: { from: number; to: number } | null = null;
                   if (gap) {
                     // Both ends: the words may have been typed over, not only deleted.
-                    const from = tr.mapping.map(gap.from, -1);
-                    const to = tr.mapping.map(gap.to, 1);
+                    const { from, to } = undone
+                      ? gapAfterUndo(tr, gap)
+                      : {
+                          from: tr.mapping.map(gap.from, -1),
+                          to: tr.mapping.map(gap.to, 1),
+                        };
                     // Only what this very undo put back at the highlight's own place: its words
                     // may stand elsewhere too, or have been typed there since.
                     if (undone && anchor && from < to)

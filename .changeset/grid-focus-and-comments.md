@@ -13,3 +13,5 @@
 - **Calendar**: a redraw around an open calendar no longer rebuilds it, which threw the focus out of the day.
 - **DataGrid**: a column with a `headerMenu` can be dragged: its menu opens on release, no longer on press.
 - **Peek**, **PeekResizeHandle**: a double-click on the edge goes back to the default width (`defaultWidth`), as on the shell's column.
+- **Switch**: the focused switch shows the focus fill of a solid control (`primary-focus`); the tint could not be seen on its grey or black.
+- **NavTreeItem**: an icon that comes in its own wrapper (a space's mark, a project ring) sits in the middle of the row; it was 2 px too high.
