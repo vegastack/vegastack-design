@@ -1,4 +1,4 @@
-// @vegastack board@0.205.0 sha256-6PQXLjiBiOAho+/rQnOGTTnr73TFZOjft9nlJnHMkQk=
+// @vegastack board@0.205.0 sha256-4DsuTsXGBEOZhwEWIbnOtLhwNcJmY9E+A5l/wH8JP7g=
 
 "use client";
 
@@ -247,8 +247,9 @@ export interface BoardProps<T> {
    */
   onMove: (move: DragReorderMove) => void | Promise<void>;
   /**
-   * Who orders the cards in a lane. `sorted`: the host's sort does, so a card dragged or moved by
-   * keyboard within its own lane keeps its place, and only a move to another lane calls `onMove`.
+   * Who orders the cards in a lane. `sorted`: the host's sort does, so a card keeps its place in its
+   * own lane, only a move to another lane calls `onMove` (treat `to.index` as a hint), and no
+   * position is announced.
    * @default "manual"
    */
   laneOrder?: "manual" | "sorted";
@@ -941,6 +942,7 @@ export function Board<T>({
         (lists[column.id]?.length ?? 0) -
         (baseLists[column.id]?.length ?? 0),
     );
+  const sorted = laneOrder === "sorted";
   /** A lane's size as spoken with a position: its cards here plus those the host hasn't loaded. */
   const laneSize = (container: string, here: number) =>
     here +
@@ -962,7 +964,10 @@ export function Board<T>({
     return column ? laneLabel(column) : container;
   };
 
-  const commitMove = (move: DragReorderMove) => {
+  const commitMove = (asked: DragReorderMove) => {
+    // Sorted: from the lane the card is in now, which may have changed while it was held.
+    const now = sorted ? positionIn(listsRef.current, asked.id) : null;
+    const move = now ? { ...asked, from: now } : asked;
     const destination = columnsById.get(move.to.container);
     if (
       !isMovable(move.id) ||
@@ -970,6 +975,12 @@ export function Board<T>({
       !canTarget(destination, move.from.container)
     )
       return;
+    if (sorted && move.from.container === move.to.container) {
+      announce(
+        `${upperFirst(cardLabel(move.id))} stays in ${laneLabelById(move.to.container)}`,
+      );
+      return;
+    }
     if (
       move.from.container === move.to.container &&
       move.from.index === move.to.index
@@ -990,7 +1001,7 @@ export function Board<T>({
     announce(
       move.from.container === move.to.container
         ? `Moved ${label} to position ${move.to.index + 1} of ${count}`
-        : `Moved ${label} to ${laneLabelById(move.to.container)}, position ${move.to.index + 1} of ${count}`,
+        : `Moved ${label} to ${laneLabelById(move.to.container)}${sorted ? "" : `, position ${move.to.index + 1} of ${count}`}`,
     );
     movePending.current = true;
     let result: void | Promise<void>;
@@ -1112,9 +1123,9 @@ export function Board<T>({
     const ids = (listsRef.current[container] ?? []).filter(
       (id) => id !== current.id,
     );
-    // A sorted lane has one place for its own card: the one it came from.
-    if (laneOrder === "sorted" && container === current.from.container)
-      return current.from;
+    // A sorted lane has one place for its own card: the one it has.
+    const own = sorted ? positionIn(listsRef.current, current.id) : null;
+    if (own?.container === container) return own;
     const body = laneBodies.current.get(container);
     if (!body || laneNode.hasAttribute("data-board-strip"))
       return { container, index: ids.length };
@@ -1371,7 +1382,7 @@ export function Board<T>({
       listsRef.current[from.container]?.length ?? 0,
     );
     announce(
-      `Picked up ${cardLabel(id)}, position ${from.index + 1} of ${count} in ${laneLabelById(from.container)}. Use the arrow keys to move, Space to drop, Escape to cancel`,
+      `Picked up ${cardLabel(id)}, position ${from.index + 1} of ${count} in ${laneLabelById(from.container)}. Use the ${sorted ? "left and right " : ""}arrow keys to move, Space to drop, Escape to cancel`,
     );
   };
   const dropLifted = () => {
@@ -1403,7 +1414,7 @@ export function Board<T>({
     const ghost = moveInLists(listsRef.current, current.id, current.to);
     let to = current.to;
     if (key === "ArrowUp" || key === "ArrowDown") {
-      if (laneOrder === "sorted") return;
+      if (sorted) return;
       const count = ghost[to.container]?.length ?? 1;
       const index = Math.max(
         0,
@@ -1424,9 +1435,10 @@ export function Board<T>({
       const count = (ghost[next.id] ?? []).filter(
         (id) => id !== current.id,
       ).length;
+      const own = sorted ? positionIn(listsRef.current, current.id) : null;
       to =
-        laneOrder === "sorted" && next.id === current.from.container
-          ? current.from
+        own?.container === next.id
+          ? own
           : { container: next.id, index: Math.min(to.index, count) };
     }
     if (to.container === current.to.container && to.index === current.to.index)
@@ -1437,7 +1449,9 @@ export function Board<T>({
       (ghost[to.container] ?? []).filter((id) => id !== current.id).length + 1,
     );
     announce(
-      `${upperFirst(laneLabelById(to.container))}, position ${to.index + 1} of ${count}`,
+      sorted
+        ? upperFirst(laneLabelById(to.container))
+        : `${upperFirst(laneLabelById(to.container))}, position ${to.index + 1} of ${count}`,
     );
   };
 

@@ -405,6 +405,10 @@ test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard an
   try {
     pointer("pointerdown", surface("d1"), 10);
     pointer("pointermove", window, 5000);
+    // The gap follows the pointer from the next frame on.
+    await new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
     await expect
       .poll(
         () =>
@@ -419,13 +423,20 @@ test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard an
       )
       .toBeNull();
     expect(onMove).not.toHaveBeenCalled();
+    expect(announcement()).toMatch(/stays in/);
   } finally {
     hit.mockRestore();
   }
 
   surface("d1").focus();
+  await userEvent.keyboard(" {ArrowRight}{ArrowLeft} ");
+  expect(laneCards("lead")).toEqual(["d1", "d2"]);
+  expect(onMove).not.toHaveBeenCalled();
+  surface("d1").focus();
   await userEvent.keyboard(" {ArrowRight} ");
   expect(onMove).toHaveBeenCalledTimes(1);
+  // The sort places it, so no position is promised.
+  await expect.poll(announcement).toMatch(/^(?!.*position).*Moved/);
 });
 
 test("pointer drop rechecks permission after its settling animation", async () => {
