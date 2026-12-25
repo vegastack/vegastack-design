@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-idNRo/uEE/WlVBnPlvAeQEMUV2swoJR4HzsQEI8fnaU=
+// @vegastack text-edit@0.203.0 sha256-b+h62UX8dO3QI8A6BIn9T/DXvBgMOiNx1Du+uGDRVE0=
 
 "use client";
 
@@ -2987,6 +2987,22 @@ function resolveAnchorY(
   return placed === undefined ? resolveInDoc(state.doc, anchor) : placed;
 }
 
+/** Whether `tr` put text into `range` (a range in its new document). */
+function insertedIn(tr: Transaction, range: { from: number; to: number }) {
+  const { maps } = tr.mapping;
+  return maps.some((map, index) => {
+    const later = tr.mapping.slice(index + 1);
+    let found = false;
+    map.forEach((_from, _to, newStart, newEnd) => {
+      if (newStart === newEnd) return;
+      const from = later.map(newStart, 1);
+      const to = later.map(newEnd, -1);
+      if (from < to && from < range.to && to > range.from) found = true;
+    });
+    return found;
+  });
+}
+
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
 function resolveInDoc(doc: PMNode, anchor: TextAnchor) {
   const offsets = resolveAnchor(anchorText(doc), anchor);
@@ -3098,11 +3114,16 @@ function annotationsExtension(runtime: {
                     // Both ends: the words may have been typed over, not only deleted.
                     const from = tr.mapping.map(gap.from, -1);
                     const to = tr.mapping.map(gap.to, 1);
-                    // Only what came back at the highlight's own place: its words may stand
-                    // elsewhere too.
+                    // Only what this very undo put back at the highlight's own place: its words
+                    // may stand elsewhere too, or have been typed there since.
                     if (undone && anchor && from < to)
                       back = resolveInDoc(newState.doc, anchor);
-                    if (back && (back.from >= to || back.to <= from))
+                    if (
+                      back &&
+                      (back.from >= to ||
+                        back.to <= from ||
+                        !insertedIn(tr, back))
+                    )
                       back = null;
                     if (!back) lost.set(id, { from, to });
                   }
