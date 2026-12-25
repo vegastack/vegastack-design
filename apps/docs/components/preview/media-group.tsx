@@ -71,7 +71,15 @@ function shape(width: number, height: number, tone: string): MediaGroupItem {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${tone}"/><rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="#fff" stroke-width="8"/></svg>`,
   )}`;
   const name = `${width} by ${height}.svg`;
-  return { id: name, name, contentType: "image/svg+xml", src, width, height };
+  return {
+    id: name,
+    name,
+    contentType: "image/svg+xml",
+    src,
+    downloadHref: src,
+    width,
+    height,
+  };
 }
 
 const banner = shape(1536, 512, "#1f2937");
