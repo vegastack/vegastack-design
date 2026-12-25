@@ -54,13 +54,39 @@ export function mediaGroup(): ReactNode {
   );
 }
 
-/** Two to four: a grid of square tiles. */
+/** Two to four: rows of one height, each picture at its own shape. */
 export function mediaGroupGrid(): ReactNode {
   return (
     <Wrapper className="flex-col flex-nowrap items-stretch gap-6 bg-background">
       <MediaGroup items={pictures(2)} />
       <MediaGroup items={pictures(3)} />
       <MediaGroup items={pictures(4)} />
+    </Wrapper>
+  );
+}
+
+/** A picture of any shape: its size is written on it, with a line round its edge. */
+function shape(width: number, height: number, tone: string): MediaGroupItem {
+  const src = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${tone}"/><rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="#fff" stroke-width="8"/></svg>`,
+  )}`;
+  const name = `${width} by ${height}.svg`;
+  return { id: name, name, contentType: "image/svg+xml", src, width, height };
+}
+
+const banner = shape(1536, 512, "#1f2937");
+const wide = shape(2048, 512, "#374151");
+const square = shape(1024, 1024, "#4b5563");
+const tall = shape(1080, 1920, "#6b7280");
+
+/** Pictures of different shapes: each whole, none cut. */
+export function mediaGroupShapes(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-6 bg-background">
+      <MediaGroup items={[banner, square]} />
+      <MediaGroup items={[wide, square]} />
+      <MediaGroup items={[tall, banner, square]} />
+      <MediaGroup items={[tall]} />
     </Wrapper>
   );
 }

@@ -71787,6 +71787,7 @@
               "values": [
                 "media-group",
                 "media-group-actions",
+                "media-group-row",
                 "media-group-saved",
                 "media-group-title"
               ]
