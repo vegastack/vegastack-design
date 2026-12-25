@@ -1,4 +1,4 @@
-// @vegastack board@0.205.0 sha256-4DsuTsXGBEOZhwEWIbnOtLhwNcJmY9E+A5l/wH8JP7g=
+// @vegastack board@0.205.0 sha256-ckHBDmM3szeye+SvqI+HpFwr/KT0zECvZQNjdv35UUE=
 
 "use client";
 
@@ -249,7 +249,7 @@ export interface BoardProps<T> {
   /**
    * Who orders the cards in a lane. `sorted`: the host's sort does, so a card keeps its place in its
    * own lane, only a move to another lane calls `onMove` (treat `to.index` as a hint), and no
-   * position is announced.
+   * position is announced for a move.
    * @default "manual"
    */
   laneOrder?: "manual" | "sorted";
@@ -975,9 +975,15 @@ export function Board<T>({
       !canTarget(destination, move.from.container)
     )
       return;
-    if (sorted && move.from.container === move.to.container) {
+    // Sorted: put back where it was lifted, or dropped on the lane it is in now, is no move, so a
+    // change somebody made meanwhile is never undone by letting go.
+    if (
+      sorted &&
+      (move.to.container === move.from.container ||
+        move.to.container === asked.from.container)
+    ) {
       announce(
-        `${upperFirst(cardLabel(move.id))} stays in ${laneLabelById(move.to.container)}`,
+        `${upperFirst(cardLabel(move.id))} stays in ${laneLabelById(move.from.container)}`,
       );
       return;
     }
@@ -1390,6 +1396,7 @@ export function Board<T>({
     if (!current) return;
     setLifted(null);
     if (
+      !sorted &&
       current.from.container === current.to.container &&
       current.from.index === current.to.index
     ) {

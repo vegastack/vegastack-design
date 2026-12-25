@@ -381,7 +381,13 @@ test("revoking a lifted card cancels drop and pending moves serialize later lift
 test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard and by pointer, and still moves to another', async () => {
   const onMove = vi.fn();
   const screen = await render(
-    <Controlled onMove={onMove} laneOrder="sorted" />,
+    <Controlled
+      onMove={onMove}
+      laneOrder="sorted"
+      initial={makeColumns().map((column) =>
+        column.id === "won" ? { ...column, items: [] } : column,
+      )}
+    />,
   );
   surface("d1").focus();
   await userEvent.keyboard(" {ArrowDown} ");
@@ -428,8 +434,12 @@ test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard an
     hit.mockRestore();
   }
 
-  surface("d1").focus();
-  await userEvent.keyboard(" {ArrowRight}{ArrowLeft} ");
+  // There and back again: through an empty lane, the second card is the second card still.
+  surface("d2").focus();
+  await userEvent.keyboard(" {ArrowRight}{ArrowRight}{ArrowLeft}{ArrowLeft}");
+  expect(laneCards("lead")).toEqual(["d1", "d2"]);
+  await userEvent.keyboard(" ");
+  await expect.poll(announcement).toMatch(/stays in/);
   expect(laneCards("lead")).toEqual(["d1", "d2"]);
   expect(onMove).not.toHaveBeenCalled();
   surface("d1").focus();
