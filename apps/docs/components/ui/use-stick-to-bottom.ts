@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.201.0 sha256-ZGrKOuN24ylA4npAnYjmbDwMpjk6rlDTwBw9I7TEehU=
+// @vegastack use-stick-to-bottom@0.201.0 sha256-buEIvlZLlqUNz7IiEnSDTP624V1bchP3WK9s4oXwKSk=
 
 "use client";
 
@@ -348,8 +348,13 @@ export function useStickToBottom<
         pinned.current = true;
         gesture = null;
       }
-      // The end came to the reader: there is nothing below left to move down to.
-      if (shrank && isAtScrollBottom(viewport, 1)) pinned.current = true;
+      // The end came to the reader: there is nothing below left to move down to. The browser moved
+      // the view up with it and tells of that a frame later, when the thread may have grown again:
+      // noted here, it isn't taken for the reader's own move.
+      if (shrank && isAtScrollBottom(viewport, 1)) {
+        pinned.current = true;
+        lastTop = viewport.scrollTop;
+      }
       if (pinned.current) toBottom();
       report();
     };

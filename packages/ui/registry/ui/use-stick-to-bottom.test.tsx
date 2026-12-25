@@ -4,6 +4,7 @@
  */
 import "../../test/geometry.css";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { render } from "vitest-browser-react";
 import { expect, test } from "vitest";
 import {
@@ -234,10 +235,11 @@ function PageThread({ controls }: { controls: { current: Controls | null } }) {
     Array.from({ length: 8 }, (_, i) => `Message ${i} ${"word ".repeat(30)}`),
   );
   const [live, setLive] = React.useState("");
+  const [tall, setTall] = React.useState(true);
   controls.current = {
     stream: (words) => setLive((text) => text + words),
     send: () => setMessages((all) => [...all, `Sent ${all.length}`]),
-    shrink: () => undefined,
+    shrink: () => setTall(false),
   };
   const stick = useStickToBottom({ follow: messages.length, scroller: "page" });
   return (
@@ -247,6 +249,7 @@ function PageThread({ controls }: { controls: { current: Controls | null } }) {
         {messages.map((text, i) => (
           <p key={i}>{text}</p>
         ))}
+        {tall ? <div className="h-24 shrink-0" /> : null}
         <p>{live}</p>
       </div>
       <div className="sticky bottom-0 h-12 bg-background">
@@ -282,6 +285,31 @@ test("page mode: the page's own scroller follows, lets go on scroll up, and atBo
   controls.current!.send();
   await expect.poll(() => isAtScrollBottom(pageEl, 4)).toBe(true);
   await expect.poll(flag).toBe("true");
+});
+
+test("page mode: a row that gives way to a taller one a frame later leaves a pinned reader pinned", async () => {
+  const controls: { current: Controls | null } = { current: null };
+  const screen = await render(<PageThread controls={controls} />);
+  const pageEl = screen.container.querySelector<HTMLElement>(
+    '[data-testid="page"]',
+  )!;
+  await expect.poll(() => isAtScrollBottom(pageEl, 1)).toBe(true);
+  await wait(100);
+  const before = pageEl.scrollTop;
+  // "Starting" goes and the browser moves the view up with the end. The answer is there before that
+  // move is told.
+  await new Promise<void>((grown) =>
+    requestAnimationFrame(() => {
+      flushSync(() => controls.current!.shrink());
+      setTimeout(() => {
+        expect(pageEl.scrollTop).toBeLessThan(before);
+        flushSync(() => controls.current!.stream("word ".repeat(200)));
+        grown();
+      });
+    }),
+  );
+  await wait(600);
+  expect(isAtScrollBottom(pageEl, 1)).toBe(true);
 });
 
 test("with useStickToBottom, Jump to latest shows away from the end, goes there, and stands over the dock at any depth", async () => {
