@@ -177,7 +177,8 @@ showing its key count, and Fields in Display.
 words by default, `minWords`) — a page's plain-language filter ("✦ Filter with AI"; the main
 example above has one). Nothing runs while typing: Enter
 still searches, and only ↓ then Enter, or a click, picks the row, which hands the query to
-`onSelect`. Escape hides the row until the query changes. With `opensFilter`, the filter row opens
+`onSelect`. The row has its own place between the toolbar and the list and stays while the words do;
+Escape hides it until the query changes. With `opensFilter`, the filter row opens
 once `onSelect`'s promise settles (unless it resolves to `false`).
 
 ```tsx

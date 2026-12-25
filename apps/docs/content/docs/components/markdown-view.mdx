@@ -68,7 +68,8 @@ images only.
 
 `showLinkDomains` says where each external link goes, after its text: "Datasheet (acme.com)". The
 domain is left out only when the link's plain text is exactly that host, with no user name in the
-URL, so its words can't claim a host it doesn't reach. A `mailto:` shows its address the same way.
+URL, so its words can't claim a host it doesn't reach. The words may leave out the host's `www.`,
+but not add one. A `mailto:` shows its address the same way.
 
 Links follow the app's [`LinkProvider`](/docs/components/link-provider): an absolute link on its
 origin renders as its in-app path, with no new tab and no domain after it, as a relative link does,
