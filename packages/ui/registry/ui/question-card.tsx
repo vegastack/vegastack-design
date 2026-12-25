@@ -128,6 +128,11 @@ interface QuestionCardCommon extends Omit<
    * recommended answers."): shown only when the agent sent a fallback date. @default undefined
    */
   fallback?: React.ReactNode;
+  /**
+   * A name for these questions. The answers not sent yet, and the question on screen, stay in this
+   * browser tab under it, so a reload brings them back; they go once sent or skipped. @default undefined
+   */
+  keepAs?: string;
 }
 
 /** Props accepted by `QuestionCard`: one shape per `mode`. */
@@ -220,6 +225,40 @@ const emptyDraft = (): Draft => ({
   notes: "",
 });
 
+type Kept = { page: number; drafts: Record<string, Draft>; settled: string[] };
+const keptKey = (name: string) => `vs_question:${name}`;
+
+function readKept(name: string): Kept | null {
+  try {
+    const kept = JSON.parse(
+      sessionStorage.getItem(keptKey(name)) ?? "null",
+    ) as Partial<Kept> | null;
+    if (!kept?.drafts || !Array.isArray(kept.settled)) return null;
+    const drafts = Object.entries(kept.drafts).filter(([, draft]) =>
+      Array.isArray(draft?.picked),
+    );
+    return {
+      page: Math.max(0, Math.trunc(Number(kept.page)) || 0),
+      drafts: Object.fromEntries(
+        drafts.map(([key, draft]) => [key, { ...emptyDraft(), ...draft }]),
+      ),
+      settled: kept.settled,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Without storage (a private window) a reload starts the questions again. */
+function writeKept(name: string, kept: Kept | null) {
+  try {
+    if (kept) sessionStorage.setItem(keptKey(name), JSON.stringify(kept));
+    else sessionStorage.removeItem(keptKey(name));
+  } catch {
+    // nothing to keep it in
+  }
+}
+
 function isAnswered(draft: Draft | undefined): boolean {
   if (!draft) return false;
   return (
@@ -260,6 +299,7 @@ function QuestionCard(props: QuestionCardProps) {
       pending: _pending,
       error: _error,
       fallback: _fallback,
+      keepAs: _keepAs,
       className,
       ...rest
     } = props;
@@ -317,6 +357,7 @@ function Stepper(props: QuestionCardProps) {
     pending: hostPending = false,
     error: hostError,
     fallback,
+    keepAs,
     className,
     ...rest
   } = props;
@@ -355,6 +396,7 @@ function Stepper(props: QuestionCardProps) {
   const [settledKeys, setSettledKeys] = React.useState<ReadonlySet<string>>(
     new Set(),
   );
+  const [restored, setRestored] = React.useState(false);
   const [skipping, setSkipping] = React.useState(false);
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent">(
     "idle",
@@ -392,6 +434,22 @@ function Stepper(props: QuestionCardProps) {
       setStatus("idle");
     }
   }, [mode, status, hostError, hostPending]);
+
+  // Read after mount, so the server's page and the first one here agree.
+  React.useEffect(() => {
+    const kept = keepAs ? readKept(keepAs) : null;
+    if (kept) {
+      setPage(kept.page);
+      setDrafts(kept.drafts);
+      setSettledKeys(new Set(kept.settled));
+    }
+    setRestored(true);
+  }, [keepAs]);
+  React.useEffect(() => {
+    if (!keepAs || !restored || status === "sent") return;
+    if (Object.keys(drafts).length)
+      writeKept(keepAs, { page, drafts, settled: [...settledKeys] });
+  }, [keepAs, restored, status, page, drafts, settledKeys]);
 
   const index = Math.min(page, total - 1);
   const question = questions[index]!;
@@ -519,10 +577,12 @@ function Stepper(props: QuestionCardProps) {
     void Promise.resolve()
       .then(send)
       .then((result) => {
+        const refused = mode === "form" && typeof result === "string" && result;
+        if (keepAs && !refused) writeKept(keepAs, null);
         if (mode !== "form") return;
         deciding.current = false;
-        if (typeof result === "string" && result) {
-          setFailure(result);
+        if (refused) {
+          setFailure(refused);
           setStatus("idle");
         } else setStatus("sent");
       })
