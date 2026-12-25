@@ -1,4 +1,4 @@
-// @vegastack data-list@0.203.0 sha256-yBmhVo0I+oNrnPiahlnUgW7b3W4sdhnQakwVxRRaV4Q=
+// @vegastack data-list@0.203.0 sha256-FqoLV86sMCmenq3+3pnjfDP1h03+LoXSAadxlYVwOFg=
 
 "use client";
 
@@ -310,7 +310,8 @@ export interface DataListColumn<T> extends DataTableColumnLayout {
   thumbnail?: (row: T) => DataListThumbnail | null | undefined;
   /**
    * The first column's leading icon (a kind's or a place's 16px lucide icon, an avatar), before
-   * the value. It sits on the first line, and every line after it (a `DataListSecondary`, the
+   * the value. An icon sits on the first line, an avatar, a logo or a tile in the middle of the
+   * first two, and every line after it (a `DataListSecondary`, the
    * values folded in from narrow columns) starts in one text column beside it, never under it.
    * Put the icon here rather than in `render`, which cannot reach the folded lines.
    * @default undefined
@@ -1803,6 +1804,10 @@ function NoBoxCell() {
   );
 }
 
+/** A lead holding a face, a logo or a tile: as tall as its text, up to two lines. */
+const TALL_LEAD =
+  "has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:max-h-10 has-[[data-slot=avatar],[data-slot=logo],[data-slot$=-tile]]:self-stretch";
+
 /**
  * A row's box in its lead's place (`selectionPlacement="lead"`): under the pointer, at a keyboard's
  * focus, and while the list is being selected. It is always there for a keyboard and a screen
@@ -1825,7 +1830,10 @@ function LeadBox({
   return (
     <span
       data-slot="data-list-lead"
-      className="group/lead grid shrink-0 place-items-center *:col-start-1 *:row-start-1"
+      className={cn(
+        "group/lead grid shrink-0 place-items-center *:col-start-1 *:row-start-1",
+        TALL_LEAD,
+      )}
       {...props}
     >
       <span
@@ -3275,11 +3283,13 @@ export function DataList<T>({
               className={compactLine ? "size-6" : undefined}
             />
           ) : (
-            // The first line's height, so an icon centres on that line; an icon tile makes it taller.
+            // The first line's height, so an icon centres on that line. A face, a logo or a tile gets
+            // the first two lines (LAY-27): in their middle, and at the top beside three.
             <span
               data-slot="data-list-leading"
               className={cn(
                 "flex min-h-5 shrink-0 items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+                TALL_LEAD,
                 // One width for every row's lead, so a box or a group's label lines up with it.
                 fixedLead && "min-w-5 justify-center",
               )}
@@ -3324,7 +3334,10 @@ export function DataList<T>({
                   ) : (
                     media
                   )}
-                  <span className="flex min-w-0 flex-1 flex-col">{text}</span>
+                  {/* One line beside a taller face stands in its middle. */}
+                  <span className="my-auto flex min-w-0 flex-1 flex-col">
+                    {text}
+                  </span>
                 </span>
               ) : (
                 text
