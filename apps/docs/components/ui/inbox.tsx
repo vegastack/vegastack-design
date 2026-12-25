@@ -1,4 +1,4 @@
-// @vegastack inbox@0.203.0 sha256-mvoebsrrsyiZrX6HCtkeNOunORn2HGBzTy7iJ1IXNK4=
+// @vegastack inbox@0.203.0 sha256-/pJZ4hdmaLBRkPab1iW3YyheLwC9wjPt27EFe7fPivc=
 
 "use client";
 
@@ -1459,7 +1459,7 @@ export function InboxRow({
       >
         {lead ?? <InboxRowTile label={label} agent={agent} avatar={avatar} />}
       </div>
-      <div className={cn(ROW_TEXT_CLASS, "flex-1")}>
+      <div className={cn(ROW_TEXT_CLASS, "flex-1 justify-center")}>
         <div className="flex h-5 min-w-0 items-center gap-2">
           <TruncatedText
             focusable={false}
