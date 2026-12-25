@@ -612,6 +612,20 @@ test("search suggestion: shows for a phrase, Enter still searches, ↓ Enter pic
   expect(document.querySelector('[role="listbox"]')).toBeNull();
 });
 
+test("search suggestion: never lies over the list, and holds its place when a result is pressed", async () => {
+  const screen = await render(<SuggestionHarness onSelect={() => {}} />);
+  await userEvent.click(screen.getByRole("combobox", { name: "Search tasks" }));
+  await userEvent.keyboard("open tasks due today");
+  const top = () =>
+    screen.getByTestId("query").element().getBoundingClientRect().top;
+  const row = screen.getByRole("option").element().getBoundingClientRect();
+  expect(row.bottom).toBeLessThanOrEqual(top());
+  const before = top();
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement?.getAttribute("role")).not.toBe("combobox");
+  expect(top()).toBe(before);
+});
+
 test("search suggestion: Escape hides it, a second Escape clears the field", async () => {
   const onSelect = vi.fn();
   const screen = await render(<SuggestionHarness onSelect={onSelect} />);

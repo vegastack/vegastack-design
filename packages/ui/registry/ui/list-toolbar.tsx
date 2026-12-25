@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.0 sha256-KmOvIwbmN24ZrQ0lSWS/y03hNjjCVFi6pSKBBbxu2so=
+// @vegastack list-toolbar@0.205.0 sha256-oTu+ZcK49RXVcN/byqz4+w0DE1Wk/DgTg7TTEBqfdn0=
 
 "use client";
 
@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/popover";
 import { SearchInput } from "@/components/ui/search-input";
 import {
-  SuggestionMenu,
+  SUGGESTION_MENU_ROW,
   suggestionMenuOptionId,
 } from "@/components/ui/suggestion-menu";
 import {
@@ -126,7 +126,8 @@ export interface ListToolbarSearch {
   /**
    * One action offered under the field while the query reads as a phrase — a page's "Filter with
    * AI". It shows once the query has `minWords` words, never runs while typing, and Enter alone
-   * still searches; ↓ then Enter, or a click, picks it.
+   * still searches; ↓ then Enter, or a click, picks it. It has a row of its own, never over the
+   * list, and stays while the words do, so a click on a result finds it where it was.
    * @default undefined
    */
   suggestion?: ListToolbarSearchSuggestion;
@@ -1400,16 +1401,15 @@ export function ListToolbar({
   /* --- Search suggestion ------------------------------------------------------------------- */
   const suggestion = search?.suggestion;
   const suggestionId = React.useId();
-  const [searchFocused, setSearchFocused] = React.useState(false);
+  // A query the page came with (a link, a saved view) offers nothing until the field is used.
+  const [searchUsed, setSearchUsed] = React.useState(false);
   // Escape hides the row until the query changes.
   const [dismissedAt, setDismissedAt] = React.useState<string | null>(null);
   const [suggestionActive, setSuggestionActive] = React.useState(-1);
-  const [suggestionAnchor, setSuggestionAnchor] =
-    React.useState<DOMRect | null>(null);
   const searchValue = search?.value ?? "";
-  const suggesting =
+  const suggestionShown =
     suggestion != null &&
-    searchFocused &&
+    searchUsed &&
     dismissedAt !== searchValue &&
     wordCount(searchValue) >= (suggestion.minWords ?? 3);
   React.useEffect(() => {
@@ -1419,29 +1419,6 @@ export function ListToolbar({
       dismissed === searchValue ? dismissed : null,
     );
   }, [searchValue]);
-  React.useLayoutEffect(() => {
-    if (!suggesting) {
-      setSuggestionAnchor(null);
-      return;
-    }
-    const measure = () => {
-      const field = rootRef.current?.querySelector<HTMLElement>(
-        '[data-slot="list-toolbar-search"]',
-      );
-      setSuggestionAnchor(field ? field.getBoundingClientRect() : null);
-    };
-    measure();
-    // The field moves with the window, a scroll, and the toolbar's own size (a resized pane).
-    const observer = new ResizeObserver(measure);
-    if (rootRef.current) observer.observe(rootRef.current);
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
-    };
-  }, [suggesting, level]);
   const pickSuggestion = () => {
     if (suggestion == null) return;
     const value = searchValue;
@@ -1458,7 +1435,6 @@ export function ListToolbar({
       );
     else revealFilterRow();
   };
-  const suggestionShown = suggesting && suggestionAnchor != null;
 
   const searchField =
     // An icon at every width is only its stand-in until the page is live.
@@ -1483,10 +1459,9 @@ export function ListToolbar({
                 suggestionShown && suggestionActive >= 0
                   ? suggestionMenuOptionId(suggestionId, suggestionActive)
                   : undefined,
-              onFocus: () => setSearchFocused(true),
+              onFocus: () => setSearchUsed(true),
               onBlur: () => {
                 // Leaving the field forgets the reached row: Enter on return searches again.
-                setSearchFocused(false);
                 setSuggestionActive(-1);
               },
               onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -1712,25 +1687,41 @@ export function ListToolbar({
             </div>
           ) : null}
         </div>
-        {filterRowNode}
-        {suggestion != null ? (
-          <SuggestionMenu
+        {suggestion != null && suggestionShown ? (
+          <div
             id={suggestionId}
+            role="listbox"
             aria-label={suggestion.label}
-            anchor={suggestionShown ? suggestionAnchor : null}
-            options={[
-              {
-                key: "suggestion",
-                label: suggestion.label,
-                icon: suggestion.icon,
-                shortcut: suggestionActive >= 0 ? "↵" : undefined,
-              },
-            ]}
-            activeIndex={suggestionActive}
-            onActiveIndexChange={setSuggestionActive}
-            onSelect={pickSuggestion}
-          />
+            data-slot="list-toolbar-suggestion"
+            className={cn("max-w-full", searchWithTools && "self-end")}
+          >
+            <div
+              id={suggestionMenuOptionId(suggestionId, 0)}
+              role="option"
+              aria-selected={suggestionActive === 0}
+              data-highlighted={suggestionActive === 0 ? "" : undefined}
+              // The field keeps the focus: its keys reach this row.
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setSuggestionActive(0)}
+              onMouseLeave={() => setSuggestionActive(-1)}
+              onClick={pickSuggestion}
+              className={cn(SUGGESTION_MENU_ROW, "w-fit cursor-pointer")}
+            >
+              {suggestion.icon}
+              <span className="truncate">{suggestion.label}</span>
+              <span
+                aria-hidden
+                className={cn(
+                  "text-xs tracking-widest text-muted-foreground",
+                  suggestionActive !== 0 && "invisible",
+                )}
+              >
+                ↵
+              </span>
+            </div>
+          </div>
         ) : null}
+        {filterRowNode}
       </div>
       <Tooltip handle={tooltip}>
         {({ payload }) => {
