@@ -9,6 +9,25 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.202.1] — December 25, 2026
+
+<!-- assembled from 2 changesets: b41585e2848e -->
+
+### 🔧 Changed components
+
+- The aurora ground (check-in card, first-run heroes) keeps its colour in dark, has a finer grain, and drifts at one even speed where it used to stop and start. `hero.dart` carries the same path for the phone: play it with linear time between the stops, because easing there would stop at each one.
+  [`f3812f6`](https://github.com/VegaStack/vegastack-design/commit/f3812f6)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.53.1`** (was `0.53.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.202.0 → 0.202.1.
+
+### 🐛 Fixed
+
+- A drawing on a `grain-soft` ground (sign-in, set password, two-factor, a page header) takes the ground's warm colour, where it was blue. So does a drawing in a page header with `tone="warm"`.
+  [`f3812f6`](https://github.com/VegaStack/vegastack-design/commit/f3812f6)
+
 ## [0.202.0] — December 24, 2026
 
 <!-- assembled from 1 changeset: f977326ceb12 -->

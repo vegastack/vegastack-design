@@ -18881,8 +18881,8 @@
       "meta": {
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
-        "version": "0.202.0",
-        "integrity": "sha256-96A4noeLyZ9yt9FNF1DcVo6u/WT14mSRG17bFyG1oyM="
+        "version": "0.202.1",
+        "integrity": "sha256-M3D7j0rYusoCLHm3M0+7livX/+7DQbolHNPbOMusU1s="
       }
     },
     {
@@ -28299,8 +28299,8 @@
       "meta": {
         "whenToUse": "The one ground with colour of a screen: Home's check-in card, a first-run or creation hero, the download page. A main page's header takes it through PageHeader ground.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
-        "version": "0.202.0",
-        "integrity": "sha256-BJbkwRNtg8Uug1TgKuGkE1hX8xCyvkQnmQ+/jBnoGtA="
+        "version": "0.202.1",
+        "integrity": "sha256-ZD44+kCiG7ujSyVroENMurDC5ILAhXHxABXbhHpdJ7k="
       }
     },
     {

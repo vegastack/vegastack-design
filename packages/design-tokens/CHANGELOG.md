@@ -1,5 +1,11 @@
 # @vegastack/design-tokens
 
+## 0.53.1
+
+### Patch Changes
+
+- [#1293](https://github.com/vegastack/vegastack-design/pull/1293) [`f3812f6`](https://github.com/vegastack/vegastack-design/commit/f3812f6fb34e29d2ca6754369d429e78b4cf51a6) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 The aurora ground (check-in card, first-run heroes) keeps its colour in dark, has a finer grain, and drifts at one even speed where it used to stop and start. `hero.dart` carries the same path for the phone: play it with linear time between the stops, because easing there would stop at each one.
+
 ## 0.53.0
 
 ### Minor Changes
