@@ -1,4 +1,4 @@
-// @vegastack rail@0.205.10 sha256-BYT4FBPgkw1azEaht1GMfRDg5ewu6pOBc3d1bzr7O8I=
+// @vegastack rail@0.205.10 sha256-F1Qbm8tPjVQzr/ht3i8uZXpNlxaAZae0GCSbMutdjBQ=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -11,8 +11,8 @@ export { RailIcon, lazyAnimatedIcon } from "@/components/ui/rail-client";
 WHY THIS SHAPE — the module rail (Layout v2, D2).
 
 The rail holds the app's modules and nothing else: about seven items, each an 18px icon on a
-36×28 tile with a short label under it, and a bottom group (`RailBottom`) for Settings. Its two
-fixed ends (LAY-26) are the workspace's logo tile at the top (`RailTop` + `RailTile`) and the
+36×28 tile with a short label under it, and a bottom group (`RailBottom`) for Create, the app's
+one primary action, and Settings. Its two fixed ends (LAY-26) are the workspace's logo tile at the top (`RailTop` + `RailTile`) and the
 person's avatar under Settings (`RailTile shape="avatar"`). Search and Help live in the global
 bar, and there is no "More" menu: a rail that needs one
 has too many modules, which is the app's choice to fix, not the rail's. It renders on the server;
@@ -218,50 +218,26 @@ export function RailItem({
   } as ElementProps);
 }
 
-/** Props accepted by `RailTop`. */
-export interface RailTopProps extends React.ComponentProps<"div"> {
-  /**
-   * The rail's one primary action under the workspace tile: Create, a filled circle that opens
-   * the one Create menu (the app's own button).
-   * @default undefined
-   */
-  primary?: React.ReactNode;
-}
-
 /**
- * `RailTop` — the rail's head (LAY-26): the workspace's 36px logo tile above the modules, with a
- * short rule under it. The tile is the app's own workspace menu trigger; the rail itself still
- * holds modules only, with the workspace and the account as its two fixed ends.
+ * `RailTop` — the rail's head (LAY-26): the workspace's 36px logo tile above the modules. The tile
+ * is the app's own workspace menu trigger.
  *
  * @example
  * <Rail>
- *   <RailTop primary={<CreateButton />}><WorkspaceMenu trigger={<RailTile label="Workspace: Acme">A</RailTile>} /></RailTop>
+ *   <RailTop><WorkspaceMenu trigger={<RailTile label="Workspace: Acme">A</RailTile>} /></RailTop>
  *   <RailItem icon={<Home />} label="Home" href="/" active />
  * </Rail>
  */
-export function RailTop({
-  primary,
-  className,
-  children,
-  ...props
-}: RailTopProps) {
+export function RailTop({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="rail-top"
       className={cn(
-        "flex flex-none flex-col items-center gap-3 pt-0.5 pb-1.5",
+        "flex flex-none flex-col items-center pt-0.5 pb-1.5",
         className,
       )}
       {...props}
-    >
-      {children}
-      {primary ? (
-        <span data-slot="rail-primary" className="grid place-items-center">
-          {primary}
-        </span>
-      ) : null}
-      <span aria-hidden="true" className="h-px w-7 bg-border" />
-    </div>
+    />
   );
 }
 
@@ -329,21 +305,44 @@ export function RailTile({
   } as ElementProps);
 }
 
+/** Props accepted by `RailBottom`. */
+export interface RailBottomProps extends React.ComponentProps<"div"> {
+  /**
+   * The rail's one primary action, above Settings: Create, a filled 32px circle that opens the one
+   * Create menu (the app's own button). As far from Settings as Settings is from the avatar.
+   * @default undefined
+   */
+  primary?: React.ReactNode;
+}
+
 /**
- * `RailBottom` — the rail's foot group, pinned to the bottom: Settings.
+ * `RailBottom` — the rail's foot group, pinned to the bottom: Create (`primary`), Settings and the
+ * person's avatar.
  *
  * @example
- * <RailBottom><RailItem icon={<Settings />} label="Settings" href="/settings" /></RailBottom>
+ * <RailBottom primary={<CreateButton />}>
+ *   <RailItem icon={<Settings />} label="Settings" href="/settings" />
+ * </RailBottom>
  */
 export function RailBottom({
+  primary,
   className,
+  children,
   ...props
-}: React.ComponentProps<"div">) {
+}: RailBottomProps) {
   return (
     <div
       data-slot="rail-bottom"
-      className={cn("mt-auto flex flex-col gap-0.5 pt-2", className)}
+      className={cn("mt-auto flex flex-none flex-col gap-0.5 pt-2", className)}
       {...props}
-    />
+    >
+      {primary ? (
+        // 18px to Settings' tile, as from its label to the avatar (`RailTile`).
+        <span data-slot="rail-primary" className="grid place-items-center pb-3">
+          {primary}
+        </span>
+      ) : null}
+      {children}
+    </div>
   );
 }

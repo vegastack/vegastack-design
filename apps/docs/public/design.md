@@ -3294,8 +3294,9 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   that follows the voice. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
   bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line.
-- **The composer** (`Composer`, Regent operator 24-12-2026) — one white box, a thin edge and a soft drop, the
-  chat's and a comment's alike: one line at rest, then the text over one row (+, the model and effort, the
+- **The composer** (`Composer`, Regent operator 24-12-2026) — one white box with a thin edge, and a soft
+  drop where it floats over the page (the Assistant's); a comment's box stands in the page and has its edge
+  alone: one line at rest, then the text over one row (+, the model and effort, the
   mic, Send). It is one box that changes size, never two that swap: it grows from its foot on
   `duration-state` and `ease-spring`, the row stays put, the text glides and never jumps, and under reduced
   motion it fades in place. Nothing stands under it; what goes next is a strip behind its top edge.
@@ -3428,7 +3429,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   caption buttons, and edge-anchored overlays (`Sheet`, `Drawer`, the file viewer) start below it (LAY-24), and on a tablet the column slides over the page (LAY-25). From 40rem
   the frame is a rounded card (LAY-26): the global bar and the rail sit on the window's canvas, the
   column and the page share one card inset 8px from the window's end and bottom, the rail's ends
-  are the workspace's tile and the person's avatar, and the assistant docks beside the page as a
+  are the workspace's tile and the person's avatar (Create and Settings stand above the avatar, all
+  three 18px apart), and the assistant docks beside the page as a
   second card (the split view; on a phone its parts sit in a bottom sheet).
 - **Forms** (FRM-9…FRM-13, API-26) — `Field` wires its control through Base UI Field (API-26): the label, the
   description and error ids, and `aria-invalid` from the Field's `data-invalid`, on every control

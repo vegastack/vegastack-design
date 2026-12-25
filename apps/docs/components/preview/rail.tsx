@@ -11,6 +11,7 @@ import {
   RailTile,
   RailTop,
 } from "@/components/ui/rail";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MODULE_ICONS } from "@/lib/module-icons";
 
 /** The seven modules, with counts on Inbox (past 99) and Agents, and Settings at the foot. */
@@ -66,24 +67,14 @@ export function rail(): ReactNode {
   );
 }
 
-/** The refresh's rail: Create on top under the workspace tile, Inbox's blue dot, 11px labels; the
- *  current module keeps its accent while hovered (hover it). */
+/** The rail with its ends: the workspace's tile, then Create, Settings and the avatar at the foot;
+ *  Inbox's blue dot, 11px labels; the current module keeps its accent while hovered (hover it). */
 export function railCreate(): ReactNode {
   return (
     <Wrapper className="p-0">
       <div className="flex h-120 w-16 border-e border-sidebar-border bg-sidebar text-sidebar-foreground">
         <Rail>
-          <RailTop
-            primary={
-              <button
-                type="button"
-                aria-label="Create"
-                className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover"
-              >
-                <Plus className="size-4" />
-              </button>
-            }
-          >
+          <RailTop>
             <RailTile label="Workspace: Halo">H</RailTile>
           </RailTop>
           <RailItem
@@ -108,12 +99,27 @@ export function railCreate(): ReactNode {
             label="Agents"
             href="#agents"
           />
-          <RailBottom>
+          <RailBottom
+            primary={
+              <button
+                type="button"
+                aria-label="Create"
+                className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover"
+              >
+                <Plus className="size-4" />
+              </button>
+            }
+          >
             <RailItem
               icon={<MODULE_ICONS.settings />}
               label="Settings"
               href="#settings"
             />
+            <RailTile shape="avatar" label="Ada Lovelace, account">
+              <Avatar>
+                <AvatarFallback>AL</AvatarFallback>
+              </Avatar>
+            </RailTile>
           </RailBottom>
         </Rail>
       </div>

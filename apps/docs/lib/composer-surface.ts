@@ -1,4 +1,4 @@
-// @vegastack composer-surface@0.201.0 sha256-QYFXVxxw4U8szdkIid3+OjtACHdCx8T2b8vrv8u87Fc=
+// @vegastack composer-surface@0.201.0 sha256-QOOuc266pcFm2oD1x1D3e49dIEbi9J8pfvMVhUzYUoE=
 
 import { cva } from "class-variance-authority";
 
@@ -10,7 +10,8 @@ shipping `Composer`.
 /**
  * The composer card's surface: the page's white, a thin `border` edge that steps up on hover and
  * again while the text has focus (FOC-14's text-entry cue), and one soft drop. Focus adds nothing
- * else: no tone, tint or glow. Every composer wears it, a comment's included.
+ * else: no tone, tint or glow. Every composer wears it; a comment's, which stands in the page, goes
+ * without the drop (`CommentComposer`).
  *
  * @example
  * <div className={composerSurfaceVariants()}>…</div>
