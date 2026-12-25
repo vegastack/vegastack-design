@@ -2136,6 +2136,18 @@ test("annotations: a highlight stays on its words as text is typed before it, an
   );
   // Nothing about the highlight reaches the document.
   expect(box.textContent).toBe("Note: Use a 25 A breaker");
+  // Its words deleted, the highlight goes; an undo brings both back.
+  caretAt(box.querySelector("p")!, 6);
+  await userEvent.keyboard("{Shift>}{End}{/Shift}{Backspace}");
+  await vi.waitFor(() =>
+    expect(box.querySelector('[data-annotation="c1"]')).toBeNull(),
+  );
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() =>
+    expect(box.querySelector('[data-annotation="c1"]')?.textContent).toBe(
+      "25 A",
+    ),
+  );
 });
 
 test("annotations: read-only still draws highlights, and an orphan reports a null top", async () => {

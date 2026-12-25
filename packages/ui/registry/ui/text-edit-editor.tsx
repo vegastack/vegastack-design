@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-8f3bd6dVFOW4+vANx5Rt6BfAZLdnm3OrQY5AGp+jmTg=
+// @vegastack text-edit@0.203.0 sha256-ajLA7W8T/vROCD8bfRdAsswkQvrv2UNuIT0Fpf1RCkc=
 
 "use client";
 
@@ -2564,6 +2564,8 @@ interface AnnotationPluginState {
   y: Map<string, YRefs>;
   /** The anchor each annotation was last resolved from, so an unchanged one keeps its mapped range. */
   keys: Map<string, string>;
+  /** The anchors as given: an undo that brings a quote back finds it again. */
+  anchors: Map<string, TextEditAnchor>;
   /** Each annotation's comment count, as the host gave it. */
   counts: Map<string, number | undefined>;
   active: string | null;
@@ -3043,6 +3045,7 @@ function annotationsExtension(runtime: {
               ranges: new Map(),
               y: new Map(),
               keys: new Map(),
+              anchors: new Map(),
               counts: new Map(),
               active: null,
               pulse: null,
@@ -3056,6 +3059,7 @@ function annotationsExtension(runtime: {
               let ranges = previous.ranges;
               let y = previous.y;
               let keys = previous.keys;
+              let anchors = previous.anchors;
               let counts = previous.counts;
               let { active, pulse, options } = previous;
               if (tr.docChanged) {
@@ -3063,19 +3067,30 @@ function annotationsExtension(runtime: {
                 // A collaborator's change replaces whole blocks, so positions inside them can't
                 // be mapped: a shared highlight is read again from its relative positions.
                 const remote = isChangeOrigin(tr);
+                // An undo or redo can bring deleted words back: a lost highlight looks for them.
+                const undone =
+                  tr.getMeta("history$") !== undefined ||
+                  (
+                    tr.getMeta(ySyncPluginKey) as
+                      { isUndoRedoOperation?: boolean } | undefined
+                  )?.isUndoRedoOperation === true;
                 for (const [id, range] of previous.ranges) {
                   const refs = y.get(id);
                   if (remote && refs) {
                     ranges.set(id, resolveY(newState, refs) ?? null);
                     continue;
                   }
-                  if (!range) {
-                    ranges.set(id, null);
-                    continue;
-                  }
-                  const from = tr.mapping.map(range.from, 1);
-                  const to = tr.mapping.map(range.to, -1);
-                  ranges.set(id, from < to ? { from, to } : null);
+                  const from = range ? tr.mapping.map(range.from, 1) : 0;
+                  const to = range ? tr.mapping.map(range.to, -1) : 0;
+                  const anchor = undone && !refs ? anchors.get(id) : undefined;
+                  ranges.set(
+                    id,
+                    from < to
+                      ? { from, to }
+                      : anchor
+                        ? resolveInDoc(newState.doc, anchor)
+                        : null,
+                  );
                 }
               }
               if (meta?.type === "set") {
@@ -3084,11 +3099,13 @@ function annotationsExtension(runtime: {
                   { from: number; to: number } | null
                 >();
                 const nextKeys = new Map<string, string>();
+                const nextAnchors = new Map<string, TextEditAnchor>();
                 const nextCounts = new Map<string, number | undefined>();
                 const nextY = new Map<string, YRefs>();
                 for (const { id, anchor, count } of meta.items) {
                   const key = annotationKey(anchor);
                   nextKeys.set(id, key);
+                  nextAnchors.set(id, anchor);
                   nextCounts.set(id, count);
                   const refs = anchor.y
                     ? ((keys.get(id) === key ? y.get(id) : undefined) ?? {
@@ -3110,11 +3127,21 @@ function annotationsExtension(runtime: {
                 ranges = nextRanges;
                 y = nextY;
                 keys = nextKeys;
+                anchors = nextAnchors;
                 counts = nextCounts;
               } else if (meta?.type === "active") active = meta.id;
               else if (meta?.type === "pulse") pulse = meta.id;
               else if (meta?.type === "options") options = meta.options;
-              const next = { ranges, y, keys, counts, active, pulse, options };
+              const next = {
+                ranges,
+                y,
+                keys,
+                anchors,
+                counts,
+                active,
+                pulse,
+                options,
+              };
               return {
                 ...next,
                 decorations: annotationDecorations(
@@ -16036,19 +16063,17 @@ export function TextEditEditor({
           );
         set(id);
         const range = ANNOTATION_KEY.getState(ed.state)?.ranges.get(id);
+        // The commented words themselves: the block around them may be longer than the window.
+        const show = () => {
+          if (!ed.isDestroyed)
+            ed.view.dom
+              .querySelector(`[data-annotation="${CSS.escape(id)}"]`)
+              ?.scrollIntoView({ block: "center", behavior: "smooth" });
+        };
         // A comment inside a closed toggle: it opens for this viewer first.
         if (range && expandAncestors(ed, toggleRuntime, range.from))
-          requestAnimationFrame(() =>
-            ed.view.domAtPos(range.from).node.parentElement?.scrollIntoView({
-              block: "center",
-              behavior: "smooth",
-            }),
-          );
-        else if (range)
-          ed.view.domAtPos(range.from).node.parentElement?.scrollIntoView({
-            block: "center",
-            behavior: "smooth",
-          });
+          requestAnimationFrame(show);
+        else if (range) show();
         clearTimeout(pulseTimerRef.current);
         pulseTimerRef.current = setTimeout(() => {
           if (!ed.isDestroyed) set(null);

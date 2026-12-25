@@ -92904,9 +92904,13 @@
         "rationale": "No DOM of its own; consumers own layout."
       },
       "npmDependencies": [],
+      "invariants": [
+        "A typed amount is read whole or refused, never saved as another amount"
+      ],
+      "testFiles": ["packages/ui/registry/lib/number-format.test.ts"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",

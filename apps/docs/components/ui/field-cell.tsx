@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.203.0 sha256-sjy37s3yga48svwDad4girL2wrVccvh/BtPQ7lbhQ2I=
+// @vegastack field-cell@0.203.0 sha256-DZlLovlCWyyHKx9b+aKSqFbxFhImY/gRSDlrDP6xOF4=
 
 "use client";
 
@@ -2241,6 +2241,8 @@ function PersonCellEditor({
         search={config.searchPeople}
         options={config.people?.map((person) => ({ ...person }))}
         exclude={chosen.map((person) => person.id)}
+        // The people already in the cell stand above and are left out of the list.
+        emptyText={chosen.length > 0 ? "No one else found" : undefined}
         defaultSearch={defaultSearch}
         onSelect={({ id, name, email, image }) => {
           const person = { id, name, email, image };
