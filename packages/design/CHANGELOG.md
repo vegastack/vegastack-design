@@ -1,5 +1,13 @@
 # @vegastack/design
 
+## 0.55.5
+
+### Patch Changes
+
+- [#1304](https://github.com/vegastack/vegastack-design/pull/1304) [`4256926`](https://github.com/vegastack/vegastack-design/commit/4256926abb0014372d30b0bc3fe5c688827ebbb6) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Markdown view**: a link whose words are its site without the "www.", such as toureiffel.paris, no longer names the site a second time.
+
 ## 0.55.4
 
 ### Patch Changes

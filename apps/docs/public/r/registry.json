@@ -18089,8 +18089,8 @@
       "meta": {
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
-        "version": "0.205.0",
-        "integrity": "sha256-/EhT2FAbVGmhxRw2RRaV/KlW+N26pg7Teoy9cZHDyOM="
+        "version": "0.205.5",
+        "integrity": "sha256-/ddMfDRoHBoyRbjsnkYbIId5LBPHT7gcuxH/N8x4Ru8="
       }
     },
     {

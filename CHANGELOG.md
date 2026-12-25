@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.5] — December 25, 2026
+
+<!-- assembled from 1 changeset: 11935cbb8d87 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Markdown view**: a link whose words are its site without the "www.", such as toureiffel.paris, no longer names the site a second time.
+    [`4256926`](https://github.com/VegaStack/vegastack-design/commit/4256926)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.5`** (was `0.55.4`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.4 → 0.205.5.
+
 ## [0.205.4] — December 25, 2026
 
 <!-- assembled from 1 changeset: 7757a8b3262b -->
