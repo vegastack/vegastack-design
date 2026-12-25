@@ -3,6 +3,8 @@
 "@vegastack/design": minor
 ---
 
+🐛 Fixed
+
 - **DataGrid**: a pressed cell takes focus before its editor opens, so closing the editor never sends the next key to an older cell; Shift on a row's box ticks (or clears) every row from the last one; Home goes to the first data column, not the tick boxes.
 - **Comments**: editing a comment starts with the caret after its text.
 - **TextEdit**: `pulseAnnotation` scrolls to the commented words, not to the middle of a long block; undoing a deletion brings the comment's highlight back at once.
