@@ -746,10 +746,12 @@ test("the files of a message on its way send nothing again, and stopping takes n
   expect(onSubmit).toHaveBeenCalledTimes(1);
 });
 
-test("with queues the next message goes while the first is on its way; refused, both are back in order", async () => {
-  const refuse: (() => void)[] = [];
-  const onSubmit = vi.fn(
-    (_: string) => new Promise<void>((_, reject) => refuse.push(() => reject(new Error("no")))),
+test("with queues the next message goes while the first is on its way; refused, that one is back on top", async () => {
+  let refuse: () => void = () => {};
+  const onSubmit = vi.fn((text: string) =>
+    text === "One"
+      ? new Promise<void>((_, no) => (refuse = () => no(new Error("no"))))
+      : Promise.resolve(),
   );
   const screen = await mount({ onSubmit, queues: true });
   await typeInto("One{Enter}");
@@ -757,13 +759,11 @@ test("with queues the next message goes while the first is on its way; refused, 
   await screen.rerender(<Full onSubmit={onSubmit} queues state="sending" />);
   await userEvent.keyboard("two{Enter}");
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
-  expect(onSubmit.mock.calls.map(([text]) => text)).toEqual(["One", "two"]);
+  expect(onSubmit).toHaveBeenLastCalledWith("two");
   await userEvent.keyboard("three");
-  refuse[0]!();
-  await vi.waitFor(() => expect(box().element().textContent).toContain("One"));
-  refuse[1]!();
+  refuse();
   await vi.waitFor(() =>
-    expect(box().element().textContent).toMatch(/^One\s*two\s*three$/),
+    expect(box().element().textContent).toMatch(/^One\s*three$/),
   );
 });
 

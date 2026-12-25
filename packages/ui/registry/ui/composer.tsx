@@ -444,9 +444,9 @@ export interface ComposerProps extends Omit<
   state?: ComposerState;
   /**
    * The next message still sends while the one before it is on its way (`sending`, or its
-   * `onSubmit` not settled) and while `running`: a steer, or a message the host holds, in order.
-   * Enter sends it, and with text in the box Send is there for it, beside Stop while there is one.
-   * Files on their own wait for the message before them.
+   * `onSubmit` not settled) and while `running`. Enter sends it, and with text in the box Send is
+   * there for it, beside Stop while there is one. The host keeps the order: it takes the words into
+   * `steers` at once, and sends them after the one before. Files on their own wait for that one.
    * @default false
    */
   queues?: boolean;
@@ -621,8 +621,6 @@ export function Composer({
   const waits = React.useRef(false);
   // The sends on their way, from the press itself: a second press in the same moment finds the first.
   const going = React.useRef(0);
-  // Their words that came back to the box, the first sent on top.
-  const returned = React.useRef("");
   // The same facts for the host's calls, which come between renders.
   const spokenFromRest = React.useRef(false);
   const wasResting = React.useRef(false);
@@ -798,14 +796,10 @@ export function Composer({
     const putBack = () => {
       const doc = card.current?.ownerDocument;
       const active = doc?.activeElement;
-      const focus = !active || active === doc.body || holdsFocus();
-      // Behind the ones sent before it that are back already, ahead of what was typed since.
-      const back = returned.current;
-      const since = latest.current;
-      const rest = back && since.startsWith(back) ? since.slice(back.length) : null;
-      if (rest === null) prepend(value, focus);
-      else replace(`${back}\n\n${value}${rest}`, focus);
-      returned.current = rest === null ? value : `${back}\n\n${value}`;
+      // A dictated Send still waiting was for its own words, not for these too.
+      waits.current = false;
+      setSettling(false);
+      prepend(value, !active || active === doc.body || holdsFocus());
     };
     if (!working) sentAt.current = Date.now();
     // The hand-off: where the words left from, before the box empties.
@@ -823,7 +817,6 @@ export function Composer({
     } finally {
       going.current -= 1;
       setOut(going.current);
-      if (going.current === 0) returned.current = "";
     }
   };
 
