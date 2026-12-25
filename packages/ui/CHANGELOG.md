@@ -1,5 +1,16 @@
 # @vegastack/ui
 
+## 0.205.12
+
+### Patch Changes
+
+- [#1311](https://github.com/vegastack/vegastack-design/pull/1311) [`f337f08`](https://github.com/vegastack/vegastack-design/commit/f337f0877e710a28819722eb0b484b4b140a602a) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Inbox**: `InboxStepper` takes `more`, for a list that loads in parts: "8 of 50+".
+
+- Updated dependencies [[`f337f08`](https://github.com/vegastack/vegastack-design/commit/f337f0877e710a28819722eb0b484b4b140a602a)]:
+  - @vegastack/design@0.55.11
+
 ## 0.205.11
 
 ### Patch Changes

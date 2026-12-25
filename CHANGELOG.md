@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.12] — December 25, 2026
+
+<!-- assembled from 1 changeset: bf1a743686d2 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Inbox**: `InboxStepper` takes `more`, for a list that loads in parts: "8 of 50+".
+    [`f337f08`](https://github.com/VegaStack/vegastack-design/commit/f337f08)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.11`** (was `0.55.10`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.11 → 0.205.12.
+
 ## [0.205.11] — December 25, 2026
 
 <!-- assembled from 4 changesets: 7bf20521cc6a -->
