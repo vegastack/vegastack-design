@@ -48917,7 +48917,7 @@
           }
         },
         {
-          "name": "RailTopProps",
+          "name": "RailBottomProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/rail.tsx",
           "ref": {
@@ -48966,7 +48966,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["rail-primary", "rail-top"]
+              "values": ["rail-top"]
             }
           ],
           "cssVariables": []
@@ -48975,7 +48975,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["rail-bottom"]
+              "values": ["rail-bottom", "rail-primary"]
             }
           ],
           "cssVariables": []

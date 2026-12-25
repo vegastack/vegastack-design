@@ -74,6 +74,9 @@ same options for its reply row. `submitVariant="text"` puts `submitLabel`'s word
 health), `hint` a quiet line under it, and `size="sm"` the tighter box beside a page's text. <kbd>Esc</kbd>
 leaves the box and keeps the text; an empty box goes back to one line.
 
+A box that stands in the page has no shadow: a comment box is part of what it answers, so it has its
+edge alone. A box that floats over the page has one: the Assistant's `Composer`. There is no option for it.
+
 Editing a comment turns its body into a compact `Input`-like box and its header actions into a
 ghost ✕ Cancel and a primary ✓ Save (disabled while empty or unchanged), both with tooltips naming
 Esc and Cmd/Ctrl+Enter. The parts take data and callbacks and keep only transient UI state. A

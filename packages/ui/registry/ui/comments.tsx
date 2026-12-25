@@ -1,4 +1,4 @@
-// @vegastack comments@0.205.10 sha256-t94+7Pyn0F03ASwKODH2K3DLhVV1DVoQ1opjtrqAbtI=
+// @vegastack comments@0.205.10 sha256-bDyclNAmSmumLr2X3Ro6MVgly3jgrPmIub87091PpH4=
 
 "use client";
 
@@ -1820,7 +1820,15 @@ export function CommentComposer({
   const guestLine = guest && (guest.name?.trim() || guest.signInHref);
 
   return (
-    <div data-slot="comment-composer" className={cn("min-w-0", className)}>
+    <div
+      data-slot="comment-composer"
+      className={cn(
+        // It stands in the page as part of what it answers: the edge alone. Only a box that floats
+        // over the page (the Assistant's) has the drop.
+        "min-w-0 [&_[data-slot=composer-box]]:shadow-none",
+        className,
+      )}
+    >
       <Composer
         size={size}
         state={posting ? "sending" : "idle"}

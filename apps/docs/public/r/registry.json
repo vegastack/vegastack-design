@@ -402,7 +402,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.205.10",
-        "integrity": "sha256-BYT4FBPgkw1azEaht1GMfRDg5ewu6pOBc3d1bzr7O8I="
+        "integrity": "sha256-F1Qbm8tPjVQzr/ht3i8uZXpNlxaAZae0GCSbMutdjBQ="
       }
     },
     {
@@ -597,7 +597,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.205.10",
-        "integrity": "sha256-t94+7Pyn0F03ASwKODH2K3DLhVV1DVoQ1opjtrqAbtI="
+        "integrity": "sha256-bDyclNAmSmumLr2X3Ro6MVgly3jgrPmIub87091PpH4="
       }
     },
     {
@@ -3841,7 +3841,7 @@
         "whenToUse": "A field of your own that must look like Composer's card, or match its resting line.",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.201.0",
-        "integrity": "sha256-QYFXVxxw4U8szdkIid3+OjtACHdCx8T2b8vrv8u87Fc="
+        "integrity": "sha256-QOOuc266pcFm2oD1x1D3e49dIEbi9J8pfvMVhUzYUoE="
       }
     },
     {
@@ -21265,7 +21265,7 @@
         "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
         "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
         "version": "0.205.10",
-        "integrity": "sha256-nKsoPIZypm3gjU1oUkqqq9huRKe7bvmCAQI6p9hTUCQ="
+        "integrity": "sha256-2w+5YslY50FC6S2S6VhD5EBf6n60+qeyEIyFp8cPIW0="
       }
     },
     {
@@ -23081,7 +23081,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.205.10",
-        "integrity": "sha256-XjJGEh7umJTyOdROtCzpctKpZPKG0fyAAnDzICaXscc="
+        "integrity": "sha256-HeSnlGQN5cPn40vAOGdxsGf42NYwGNmx4QYqefVTkNg="
       }
     },
     {
