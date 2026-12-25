@@ -302,12 +302,19 @@
   animation: vs-record-panel-out var(--duration-panel-exit)
     var(--motion-ease-exit) both;
 }
+/* Both ends are written: `clip-path: none` can't be interpolated, so an open end would jump. */
 @keyframes vs-record-panel-in {
   from {
     clip-path: inset(0 0 0 100%);
   }
+  to {
+    clip-path: inset(0);
+  }
 }
 @keyframes vs-record-panel-out {
+  from {
+    clip-path: inset(0);
+  }
   to {
     clip-path: inset(0 0 0 100%);
   }
@@ -322,8 +329,14 @@
   from {
     clip-path: inset(0 100% 0 0);
   }
+  to {
+    clip-path: inset(0);
+  }
 }
 @keyframes vs-record-panel-out-rtl {
+  from {
+    clip-path: inset(0);
+  }
   to {
     clip-path: inset(0 100% 0 0);
   }

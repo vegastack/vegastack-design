@@ -1,4 +1,4 @@
-// @vegastack rail@0.205.11 sha256-1EAtG3WD0s45oamfNnTW2P4Fbb6l9N2kNgorsu6bTEs=
+// @vegastack rail@0.205.11 sha256-j3pT2Ma5XQrOTJJ3PgE2iweZc1bjYHwnnASJRVdGXUE=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -309,7 +309,8 @@ export function RailTile({
 export interface RailBottomProps extends React.ComponentProps<"div"> {
   /**
    * The rail's one primary action, above Settings: Create, a filled 32px circle that opens the one
-   * Create menu (the app's own button). As far from Settings as Settings is from the avatar.
+   * Create menu (the app's own button). As far from Settings' icon as its
+   * label is from the avatar, as drawn.
    * @default undefined
    */
   primary?: React.ReactNode;
@@ -337,8 +338,11 @@ export function RailBottom({
       {...props}
     >
       {primary ? (
-        // 18px to Settings' tile, as from its label to the avatar (`RailTile`).
-        <span data-slot="rail-primary" className="grid place-items-center pb-3">
+        // As far from the gear as drawn as the label is from the avatar.
+        <span
+          data-slot="rail-primary"
+          className="grid place-items-center pb-1.75"
+        >
           {primary}
         </span>
       ) : null}

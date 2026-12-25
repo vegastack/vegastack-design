@@ -1,4 +1,4 @@
-// @vegastack composer@0.205.11 sha256-c8yBRMZngmc8Rva+b4RsQb2vjh5JUGaylvoKL3Qz9O0=
+// @vegastack composer@0.205.11 sha256-6jrZsuRHfTuYipc854vAdnNiy/sr/pexjyZdhmHYE2c=
 
 "use client";
 
@@ -636,6 +636,9 @@ export function Composer({
   const mentions = React.useRef<TextEditMentions | undefined>(undefined);
   const sentAt = React.useRef(0);
   const typedAt = React.useRef(-Infinity);
+  // When the host last put words in (a saved draft, a starter prompt), and those words until they show.
+  const putAt = React.useRef(-Infinity);
+  const putWords = React.useRef<string | null>(null);
   const errorId = React.useId();
   const hintId = React.useId();
 
@@ -672,6 +675,8 @@ export function Composer({
   const replace = React.useCallback(
     (value: string, focus: boolean) => {
       latest.current = value;
+      putWords.current = value || null;
+      if (value) putAt.current = performance.now();
       setBody(value);
       setFailed(false);
       // In the editor that is there: a new one would lose the keys pressed while it opens. With none
@@ -873,10 +878,15 @@ export function Composer({
   React.useLayoutEffect(() => {
     wasResting.current = resting;
   }, [resting]);
+  // Counted again as the words show: a page that renders slowly would use the time up before.
+  React.useLayoutEffect(() => {
+    if (body && body === putWords.current) putAt.current = performance.now();
+    putWords.current = null;
+  }, [body]);
   const reducedMotion = usePrefersReducedMotion();
   // One box that changes size. Its parts are as tall as they are at once and stand on its foot; the
   // card follows them on its one motion, clipping them at the top, so the row under the text never
-  // moves. A line typed in opens at once.
+  // moves. A line typed in, and words the host puts in, open at once.
   React.useLayoutEffect(() => {
     const el = card.current;
     const inner = partsRef.current;
@@ -894,7 +904,8 @@ export function Composer({
       moving?.cancel();
       moving = undefined;
       if (!shown || reducedMotion || typeof el.animate !== "function") return;
-      if (performance.now() - typedAt.current < TYPED_MS) return;
+      const now = performance.now();
+      if (now - Math.max(typedAt.current, putAt.current) < TYPED_MS) return;
       moving = el.animate(
         [{ height: `${from}px` }, { height: `${next + edges}px` }],
         motion(el),
@@ -907,22 +918,28 @@ export function Composer({
     };
   }, [reducedMotion]);
   // At rest the text sits beside the +; in the open card it has its own line. It glides between the
-  // two with the card's size. Under reduced motion the card's parts fade in where they stand.
+  // two with the card's size, but words the host puts in stand there at once: gliding, they would
+  // cross the row under them. Under reduced motion the card's parts fade in where they stand.
   const textWas = React.useRef<{ x: number; y: number } | null>(null);
+  const gliding = React.useRef<Animation | undefined>(undefined);
   React.useLayoutEffect(() => {
     const from = textWas.current;
     textWas.current = null;
+    // One still on its way was to the place before this one.
+    gliding.current?.cancel();
+    gliding.current = undefined;
     const el = card.current;
     const text = el?.querySelector<HTMLElement>("[data-slot=composer-input]");
     const to = from && el ? textOffset(el) : null;
     if (!from || !to || !text || typeof text.animate !== "function") return;
+    if (performance.now() - putAt.current < TYPED_MS) return;
     if (reducedMotion) {
       partsRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: tokenMs(getComputedStyle(text), "--duration-quick"),
       });
       return;
     }
-    text.animate(
+    gliding.current = text.animate(
       [
         { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
         { transform: "none" },
