@@ -1,4 +1,4 @@
-// @vegastack home@0.203.0 sha256-f34poOOraZYdN6Jiqvh/MxxZa0s5G+A59Ft2WGUIu6A=
+// @vegastack home@0.205.0 sha256-r55ceONml8UPHdTX45prklbaFgxeasR9SQs3rMMMlpk=
 
 "use client";
 
@@ -709,7 +709,7 @@ export interface HomeForYouCountProps extends Omit<
   React.ComponentProps<"a">,
   "href" | "children"
 > {
-  /** How many wait in For you; `null` while it loads. */
+  /** How many wait in For you, shown up to 99 and then as "99+"; `null` while it loads. */
   count: number | null;
   /** For you's address. */
   href: string;
@@ -755,7 +755,8 @@ export function HomeForYouCount({
       ) : (
         <span>
           <span className="font-semibold text-foreground tabular-nums">
-            {count}
+            {/* The cap the Inbox and the bell use (`displayCount`): the app stops counting there. */}
+            {count > 99 ? "99+" : count}
           </span>{" "}
           in For you
         </span>

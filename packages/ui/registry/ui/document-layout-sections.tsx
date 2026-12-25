@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.203.0 sha256-KedYK5uYqCGrhbj11u1IKFOnW+7uEj6i3/LSPNxiY1A=
+// @vegastack document-layout@0.205.0 sha256-fgdiP2FIi9a7MO37SPRNbivKiC1Kbg0cKuafp+E1+mM=
 
 "use client";
 
@@ -254,7 +254,8 @@ export function DocumentLayoutPageLink({
       render={render}
       {...props}
     >
-      <ItemMedia>
+      {/* From `sm` the name and the excerpt share one line. */}
+      <ItemMedia className="sm:group-has-data-[slot=item-description]/item:translate-y-0 sm:group-has-data-[slot=item-description]/item:self-center">
         {icon ? (
           <span
             aria-hidden

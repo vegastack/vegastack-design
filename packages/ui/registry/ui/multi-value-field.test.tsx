@@ -1,3 +1,4 @@
+import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { MultiValueField, type MultiValueItem } from "./multi-value-field";
@@ -76,4 +77,32 @@ test("with no values one empty row is added; disabled shows no menu and no Add",
   expect(
     disabled.querySelector('[data-slot="multi-value-field-add"]'),
   ).toBeNull();
+});
+
+test("Add moves the cursor into the new row; the first empty row takes no focus", async () => {
+  function Emails() {
+    const [items, setItems] = React.useState<Email[]>([]);
+    return (
+      <MultiValueField
+        items={items}
+        renderValue={(item) => (
+          <input aria-label={`Email ${item.id}`} defaultValue={item.text} />
+        )}
+        onAdd={() =>
+          setItems((list) => [
+            ...list,
+            { id: `${list.length + 1}`, primary: list.length === 0, text: "" },
+          ])
+        }
+        onRemove={() => {}}
+        onMakePrimary={() => {}}
+        addLabel="Add email"
+      />
+    );
+  }
+  const screen = await render(<Emails />);
+  await expect.element(screen.getByLabelText("Email 1")).toBeVisible();
+  await expect.element(screen.getByLabelText("Email 1")).not.toHaveFocus();
+  await screen.getByRole("button", { name: "Add email" }).click();
+  await expect.element(screen.getByLabelText("Email 2")).toHaveFocus();
 });

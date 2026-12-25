@@ -10,6 +10,98 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.205.0] — December 25, 2026
+
+### 🔧 Changed components
+
+- Changed
+
+  - **People picker**: `showChevron={false}` draws the field without the up and down arrows, for one that is only there to add to, such as the first line of a Share dialog.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **AgentName**, `plainAgentName`: an archived agent reads "Archived", no longer "Retired". The word list follows: Archive, Restore and Archived for agents, spaces and projects.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **FilterBuilder**, **SortBuilder**: a field may bring its own `icon`, shown before its name in the field pickers.
+  - **BreadcrumbDropTarget**: `onDropFiles` takes files from the computer, as a folder's row does.
+  - **AvatarPicker**: the dialog has a visible button to choose a photo; only the picture itself could be pressed, and nothing said so.
+  - **DisplayMenu**: the Group by choices start in line with the menu's labels; they stood 6 px out.
+  - **MarkdownView**, **TextEdit**: the bar beside a marked section stays straight at a list.
+  - **DocumentLayoutFloatingButton**: on a phone it moves above the editor's format bar instead of under it.
+  - **Item**, **SettingsRow**: a tile, a picture or a face beside a title and a description is centred on those two lines; a third line leaves it at the top. It stood 4 to 6 px too high or too low. A bare icon stays on the first line.
+  - **InboxRow**, **InboxUpdateGroup**, **InboxUpdateLine**: the tile or face stands in the middle of the row's two lines; it stood 5 to 9 px too high.
+  - **FileTile**: a document keeps its glyph; its first page at 40 px was an almost empty square. Images and videos still show their picture.
+  - Numbered lists of 100 items or more get room for their numbers (up to four digits); a scroller cut the first one off.
+  - **DataList**: an avatar, a logo or a tile as `leading` follows the same rule: the middle of the first two lines; a single line stands in the middle of a taller face. A lead moved by hand (`translate-y-*`) drops that class.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **PeoplePicker**: the search field takes the focus also when the list arrives just before its popover does, so the first letters typed are never lost.
+  - **MultiValueField**: Add puts the cursor in the new row.
+  - **FilterRow**: an empty filter keeps its dashed outline in dark, the same for every kind of filter.
+  - **TextEdit**: a checklist pasted from Google Docs keeps its boxes also when they are labelled "checked checkbox".
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **MediaGroup**, **MediaTile**: every picture shows whole at its own shape. Two to four share a row's height instead of square tiles that cut the sides; a banner beside a square takes its own row when the square would get too small. A tall single picture gets narrower instead of losing its top and bottom. A picture without `width` and `height` is fitted inside its box. The counter ends at the last picture and hides while every picture fits.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **FieldCellEditor**, **EditableCell**: a number typed with grouping commas (`1,25,000`) is saved whole; only its first digits were kept. What was typed stays as typed and is read once, on saving: text that is not one clear number (`99,50` where the mark is a point) is marked invalid, not saved as another amount; letters stay too, so `5L` is refused instead of saved as 5. `EditableCell` reads and opens in the reader's own decimal mark, and several pasted cells are not one number. `readNumber` and `decimalMark` in `number-format`.
+  - **Toaster**: a message stands above the bar for selected rows instead of covering its buttons.
+  - **Shell**: the column's edge can be seen and dragged over its whole 8px in Chrome, Edge and Firefox; its outer half was clipped away. Safari has no `overflow-clip-margin` yet and keeps the inner half.
+  - **SortMenu**: a picked field starts in its natural direction (names A to Z, dates newest first, numbers highest first); the page's `defaultValue` counts first, and `startDirection` sets another.
+  - **Inbox**: a row no longer shows in a strip above the stuck group label.
+  - **EditableCell**: the length note has its own surface, so it reads over the line under it.
+  - **DestinationPicker**: `defaultOpen`, places that start open, so the Move window can open where the item is now.
+  - **UploadPanel**: a failed file shows its whole reason, and `canRetry: false` leaves out "Try again" where it can't work.
+  - **TextEdit**: several selected blocks move together, by the handle and with ⌘⇧↑ / ⌘⇧↓, and stay selected; after a bookmark is added the caret is on the line below, so typing no longer replaces the card; a table's own menu has Move up, Move down and Duplicate; tables, cards, code and dividers have Add line above and Add line below, the only way to a line between two of them.
+  - `ActionBar`: with a `containerRef` the bar is never wider than that list, so beside an open panel its count, actions and × stay in reach; the actions scroll between them.
+  - `DataList`: `section.count: null` shows no count, for a list that is still loading.
+  - `HomeForYouCount` shows "99+" above 99, as the Inbox tab does.
+  - `formatShortAmount`: European numbers in an English product read "₹19,3M", not "19,3 Mio. ₹".
+  - `RecordPanelItem`: names start at the same place when the row is a button.
+  - **RecordPanel** docks from 68rem of record width (was 69), and `dockAt` takes 73 beside 74: with the 264px sidebar a 1440px window leaves 1102px, so the panel floated over the page and its buttons. 69 and 74 still work.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Changed components
+
+  - **QuestionCard**: a question with no options shows its text field at once instead of one "Something else" row to press first.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.0`** (was `0.54.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.204.1 → 0.205.0.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **Board**: when a card is moved, by keyboard or pointer, its position is spoken out of the whole lane ("1 of 151"), not of the cards loaded so far.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
+- Fixed
+
+  - **DataGrid**: a pressed cell takes focus before its editor opens, so closing the editor never sends the next key to an older cell; Shift on a row's box ticks (or clears) every row from the last one; Home goes to the first data column, not the tick boxes.
+  - **Comments**: editing a comment starts with the caret after its text.
+  - **TextEdit**: `pulseAnnotation` scrolls to the commented words, not to the middle of a long block; undoing a deletion brings the comment's highlight back at once.
+  - **FieldCellEditor**: with people already in the cell, an empty search says "No one else found".
+  - **TextEdit**: in a shared document a click on a page, task or other record chip opens it, as ⌘-click does in a new tab; a message or an unsaved note still needs ⌘-click.
+  - **Calendar**: a redraw around an open calendar no longer rebuilds it, which threw the focus out of the day.
+  - **DataGrid**: a column with a `headerMenu` can be dragged: its menu opens on release, no longer on press.
+  - **Peek**, **PeekResizeHandle**: a double-click on the edge goes back to the default width (`defaultWidth`), as on the shell's column.
+  - **Switch**: the focused switch shows the focus fill of a solid control (`primary-focus`); the tint could not be seen on its grey or black.
+  - **NavTreeItem**: an icon that comes in its own wrapper (a space's mark, a project ring) sits in the middle of the row; it was 2 px too high.
+    [`26d1ae4`](https://github.com/VegaStack/vegastack-design/commit/26d1ae4)
+
 ## [0.204.1] — December 25, 2026
 
 ### 📦 npm

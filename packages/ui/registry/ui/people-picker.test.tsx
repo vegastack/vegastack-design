@@ -142,6 +142,30 @@ test("multiple: rows toggle, the popover stays open, the trigger reads the names
   await userEvent.keyboard("{Escape}");
 });
 
+test("showChevron off: a plain field, with no icon, that still opens the list", async () => {
+  const picker = (showChevron?: boolean) => (
+    <PeoplePicker
+      multiple
+      showChevron={showChevron}
+      placeholder="Add people, a space or everyone"
+      value={[]}
+      onValueChange={() => {}}
+      options={DIRECTORY}
+    />
+  );
+  const screen = await render(picker());
+  const field = page.getByRole("button", {
+    name: "Add people, a space or everyone",
+  });
+  expect(field.element().querySelectorAll("svg")).toHaveLength(1);
+  await screen.rerender(picker(false));
+  expect(field.element().querySelectorAll("svg")).toHaveLength(0);
+  await field.click();
+  await expect
+    .element(page.getByRole("option", { name: /Dev Menon/ }))
+    .toBeVisible();
+});
+
 test("content: a host-owned popover body with a local option list", async () => {
   const onSelect = vi.fn();
   const screen = await render(
@@ -282,6 +306,27 @@ test("a list that arrives after its popover opened takes the focus into the sear
   const popup = await render(<InPopup />);
   (popup.getByRole("dialog").element() as HTMLElement).focus();
   await expect.element(popup.getByRole("combobox")).toHaveFocus();
+  await popup.unmount();
+
+  // The list arrives a moment before its popover takes the focus (a warm chunk).
+  const early = await render(<Late />);
+  (
+    early.getByRole("button", { name: "Load" }).element() as HTMLElement
+  ).focus();
+  await expect.element(early.getByRole("combobox")).toBeVisible();
+  (early.getByRole("dialog").element() as HTMLElement).focus();
+  await expect.element(early.getByRole("combobox")).toHaveFocus();
+  await early.unmount();
+
+  // Once the person has pressed something, the focus is theirs.
+  const pressed = await render(<Late />);
+  const load = pressed.getByRole("button", { name: "Load" });
+  (load.element() as HTMLElement).focus();
+  await expect.element(pressed.getByRole("combobox")).toBeVisible();
+  await load.click();
+  const frame = pressed.getByRole("dialog");
+  (frame.element() as HTMLElement).focus();
+  await expect.element(frame).toHaveFocus();
 });
 
 test("a failed search shows Try again, which retries without picking a row", async () => {

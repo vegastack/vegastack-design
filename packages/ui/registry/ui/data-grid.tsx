@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.203.0 sha256-P9R3qkwKJYsKq6kPcgFp75hrst2uvR+5ouJO9z7ROi8=
+// @vegastack data-grid@0.205.0 sha256-Zt/43ZjgJcOgA9moSiWaODmb8zEAuP+jf1ASW5CPbbw=
 
 "use client";
 
@@ -1214,7 +1214,8 @@ interface GridApi {
     via: "tab" | "enter",
   ) => void;
   commit: (rowId: string, key: string, value: string) => void | Promise<void>;
-  toggleRow: (rowId: string) => void;
+  /** Tick or untick a row; `range`: every row from the last one ticked, too. */
+  toggleRow: (rowId: string, range?: boolean) => void;
   toggleGroup: (groupId: string, expanded: boolean) => void;
   /** Cells mode: a press on a cell (Shift extends the range). */
   pointerDown: (rowId: string, key: string, extend: boolean) => void;
@@ -1942,6 +1943,8 @@ const GridSelectCell = React.memo(function GridSelectCell({
     (node: HTMLElement | null) => api.register(rowId, SELECT, node),
     [api, rowId],
   );
+  // Read from the press: the box toggles through its hidden input, whose change has no modifiers.
+  const shiftHeld = React.useRef(false);
   return (
     <SelectionCell
       role="gridcell"
@@ -1957,7 +1960,21 @@ const GridSelectCell = React.memo(function GridSelectCell({
       )}
       style={stickyStyle(offset)}
       checked={selected}
-      onToggle={() => api.toggleRow(rowId)}
+      onPointerDownCapture={(event) => {
+        shiftHeld.current = event.shiftKey;
+      }}
+      onKeyDownCapture={(event) => {
+        shiftHeld.current = event.shiftKey;
+      }}
+      onMouseDown={(event) => {
+        // Shift takes rows here, not the text between them.
+        if (!event.shiftKey) return;
+        event.preventDefault();
+        event.currentTarget
+          .querySelector<HTMLElement>('[role="checkbox"]')
+          ?.focus({ preventScroll: true });
+      }}
+      onToggle={() => api.toggleRow(rowId, shiftHeld.current)}
       label={`Select ${rowLabel}`}
     />
   );
@@ -2254,7 +2271,12 @@ function GridHeadCellImpl<T>({
         open={menuOpen}
         onOpenChange={(open) => actions.setMenuOpen(key, open)}
       >
-        <DropdownMenuTrigger render={menuButton} />
+        <DropdownMenuTrigger
+          render={menuButton}
+          // On release, not on press: a press that moves drags the column.
+          onMouseDown={(event) => event.preventBaseUIHandler()}
+          onClick={() => actions.setMenuOpen(key, true)}
+        />
         <DropdownMenuContent align={align === "end" ? "end" : "start"}>
           {column.headerMenu}
         </DropdownMenuContent>
@@ -4544,6 +4566,8 @@ export function DataGrid<T>({
     navRowIndex,
     onCellCommit,
     toggleRow,
+    selected,
+    setSelected,
     groups,
     commitGroups,
     visibleIds,
@@ -4558,6 +4582,8 @@ export function DataGrid<T>({
     },
   };
   const latest = React.useRef(current);
+  /** The row ticked last: Shift on another one's box takes every row between them. */
+  const lastTicked = React.useRef<string | null>(null);
   React.useLayoutEffect(() => {
     latest.current = current;
   });
@@ -4661,6 +4687,11 @@ export function DataGrid<T>({
       },
       setEditing(rowId, key, open) {
         if (open) {
+          // The cell takes focus before its editor does: a pressed value goes with the display the
+          // editor replaces, and an inner popover would then hand focus back to an older cell.
+          nodes.current
+            .get(nodeKey(rowId, key))
+            ?.focus({ preventScroll: true });
           setEditingState({ rowId, key });
           return;
         }
@@ -4714,8 +4745,24 @@ export function DataGrid<T>({
         if (row === undefined) return;
         return latest.current.onCellCommit?.(row, key, value);
       },
-      toggleRow(rowId) {
-        latest.current.toggleRow(rowId);
+      toggleRow(rowId, range) {
+        const {
+          rowNumbers: numbers,
+          visibleIds: ids,
+          selected: ticked,
+          setSelected: select,
+          toggleRow: toggle,
+        } = latest.current;
+        const from = numbers.get(lastTicked.current ?? "");
+        const to = numbers.get(rowId);
+        lastTicked.current = rowId;
+        if (!range || !from || !to || from === to) return toggle(rowId);
+        const next = new Set(ticked);
+        const on = !next.has(rowId);
+        for (const id of ids.slice(Math.min(from, to) - 1, Math.max(from, to)))
+          if (on) next.add(id);
+          else next.delete(id);
+        select(next);
       },
       pointerDown(rowId, key, extend) {
         const { selection: model } = latest.current;
@@ -5159,9 +5206,12 @@ export function DataGrid<T>({
         if (mod) return go(rowAt, forward ? keys.length - 1 : 0);
         return go(rowAt, keyAt + (forward ? 1 : -1));
       }
-      case "Home":
-        if (mod) return go(firstItemNav || 0, 0);
-        return go(rowAt, 0);
+      case "Home": {
+        // The first column of the data; the tick boxes are one arrow further.
+        const row = mod ? navKeys : keys;
+        const first = row[0] === SELECT && row.length > 1 ? 1 : 0;
+        return go(mod ? firstItemNav || 0 : rowAt, first);
+      }
       case "End":
         if (mod) return go(lastItemNav, navKeys.length - 1);
         return go(rowAt, keys.length - 1);

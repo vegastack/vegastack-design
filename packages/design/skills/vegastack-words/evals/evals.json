@@ -159,14 +159,14 @@
     },
     {
       "id": 11,
-      "name": "retire-agent-and-project-people",
+      "name": "archive-agent-and-project-people",
       "split": "train",
       "kind": "trigger",
-      "prompt": "Fix these: (1) the agent menu item \"Archive agent\" and its undo \"Unarchive\"; (2) the section on a project page titled \"Added from outside\" listing people who aren't in the project's space, each with their email as the meta line, though they belong to the Purchase space; (3) the thread menu item \"Mute thread\".",
+      "prompt": "Fix these: (1) the agent menu item \"Retire agent\" and its undo \"Bring back\"; (2) the section on a project page titled \"Added from outside\" listing people who aren't in the project's space, each with their email as the meta line, though they belong to the Purchase space; (3) the thread menu item \"Mute thread\".",
       "files": [],
-      "expected_output": "(1) Retire / Bring back (status Retired) (2) 'Also on this project', meta line their own team ('Anu · Purchase') (3) removed: threads have no Mute",
+      "expected_output": "(1) Archive / Restore (status Archived) (2) 'Also on this project', meta line their own team ('Anu · Purchase') (3) removed: threads have no Mute",
       "expectations": [
-        "(1) becomes \"Retire\" with \"Bring back\" as the way back",
+        "(1) becomes \"Archive\" with \"Restore\" as the way back",
         "(2) the section is titled \"Also on this project\" and each person's meta line is their own team (the space they belong to), falling back to email only when they have none",
         "(3) removes Mute from the thread menu rather than renaming it",
         "No \"Added from outside\" survives"

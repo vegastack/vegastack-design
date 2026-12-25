@@ -1,4 +1,4 @@
-// @vegastack person-name@0.198.0 sha256-cTRWbV4t/f1WbxIAe0DmthtSYqeGwbyqUjHcqy/qRyQ=
+// @vegastack person-name@0.205.0 sha256-cXSqOCgZs7RxWaHx7C6NE53KB/mihsed48U5EeMrywA=
 
 /**
  * Names as plain text — for the places that can't draw `PersonName` or `AgentName`: a notice's
@@ -35,7 +35,7 @@ export interface PlainNamePerson {
 export interface PlainNameAgent {
   /** The agent's name. */
   name: string;
-  /** `removed` — the agent was removed; `archived` — retired by its maintainers. @default "active" */
+  /** `removed` — the agent was removed; `archived` — archived by someone who can edit it. @default "active" */
   status?: "active" | "removed" | "archived" | null;
 }
 
@@ -83,7 +83,7 @@ export function plainName(
 /**
  * `plainAgentName` — an agent's name as plain text, with the person it acted for: "Scout" or
  * "Scout, for Manoj" (the person through `plainName`). A removed agent reads "Scout (Removed)", a
- * retired one (`archived`) "Scout (Retired)".
+ * archived one "Scout (Archived)".
  *
  * @example
  * plainAgentName({ name: "Scout" }, manoj); // "Scout, for Manoj"
@@ -97,7 +97,7 @@ export function plainAgentName(
     agent.status === "removed"
       ? `${agent.name.trim()} (Removed)`
       : agent.status === "archived"
-        ? `${agent.name.trim()} (Retired)`
+        ? `${agent.name.trim()} (Archived)`
         : agent.name.trim();
   return forPerson ? `${name}, for ${plainName(forPerson, everyone)}` : name;
 }

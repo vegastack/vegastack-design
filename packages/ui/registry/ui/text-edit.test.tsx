@@ -275,6 +275,7 @@ test("DS-47: a disabled Base UI Field disables the editor", async () => {
 // Chromium on macOS moves to the document end with Cmd+ArrowDown; Ctrl+End does nothing there.
 const MAC = navigator.platform.startsWith("Mac");
 const END = MAC ? "{Meta>}{ArrowDown}{/Meta}" : "{Control>}{End}{/Control}";
+const LINE_START = MAC ? "{Meta>}{ArrowLeft}{/Meta}" : "{Home}";
 const MOD = MAC ? "Meta" : "Control";
 
 /** Select the last `count` characters of `block`'s text through the DOM (platform-independent). */
@@ -2135,6 +2136,18 @@ test("annotations: a highlight stays on its words as text is typed before it, an
   );
   // Nothing about the highlight reaches the document.
   expect(box.textContent).toBe("Note: Use a 25 A breaker");
+  // Its words deleted, the highlight goes; an undo brings both back.
+  caretAt(box.querySelector("p")!, 6);
+  await userEvent.keyboard("{Shift>}{End}{/Shift}{Backspace}");
+  await vi.waitFor(() =>
+    expect(box.querySelector('[data-annotation="c1"]')).toBeNull(),
+  );
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() =>
+    expect(box.querySelector('[data-annotation="c1"]')?.textContent).toBe(
+      "25 A",
+    ),
+  );
 });
 
 test("annotations: read-only still draws highlights, and an orphan reports a null top", async () => {
@@ -5760,7 +5773,7 @@ test("paste from Word and Google Docs: their lists are lists and their checklist
   );
   await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
   const item = (done: boolean, text: string) =>
-    `<li dir="ltr" role="checkbox" aria-checked="${done}"><img src="${PIXEL}" alt="" aria-roledescription="checkbox"><p dir="ltr" role="presentation"><span>${text}</span></p></li>`;
+    `<li dir="ltr" role="checkbox" aria-checked="${done}"><img src="${PIXEL}" alt="" aria-roledescription="${done ? "checked checkbox" : "checkbox"}"><p dir="ltr" role="presentation"><span>${text}</span></p></li>`;
   pasteData(box.element(), {
     "text/html": `<b style="font-weight:normal;" id="docs-internal-guid-1"><ul>${item(true, "Measure")}<ul>${item(false, "Ceiling")}</ul>${item(false, "Order")}</ul></b>`,
     "text/plain": "Measure\nCeiling\nOrder",
@@ -7963,6 +7976,51 @@ test("bookmarks: the slash menu's Bookmark asks for the address and makes the ca
     ),
   );
   expect(field.isConnected).toBe(false);
+  // The caret is on the line below: what is typed next never replaces the card.
+  await userEvent.keyboard("next");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe(
+      '[https://example.com/a](https://example.com/a "bookmark")\n\nnext',
+    ),
+  );
+});
+
+test("a selection over several blocks moves them all, and stays on them", async () => {
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: "one\n\ntwo\n\nthree\n\nfour",
+    onValueChange,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  await userEvent.click(box.querySelectorAll("p")[0]!);
+  await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}");
+  const move = `{${MOD}>}{Shift>}{ArrowDown}{/Shift}{/${MOD}}`;
+  await userEvent.keyboard(move);
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("three\n\none\n\ntwo\n\nfour"),
+  );
+  await userEvent.keyboard(move);
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("three\n\nfour\n\none\n\ntwo"),
+  );
+});
+
+test("a selection ending at the start of the next block moves only what it covers, twice", async () => {
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    defaultValue: "one\n\ntwo\n\nthree\n\nfour",
+    onValueChange,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  await userEvent.click(box.querySelectorAll("p")[0]!);
+  await userEvent.keyboard(
+    `${LINE_START}{Shift>}{ArrowDown}{ArrowDown}{/Shift}`,
+  );
+  const move = `{${MOD}>}{Shift>}{ArrowDown}{/Shift}{/${MOD}}`;
+  await userEvent.keyboard(move + move);
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe("three\n\nfour\n\none\n\ntwo"),
+  );
 });
 
 test("bookmarks: a lone link pasted on its own line offers Link · Bookmark, and Bookmark makes the card", async () => {
@@ -7993,6 +8051,31 @@ test("bookmarks: a lone link pasted on its own line offers Link · Bookmark, and
   );
   await vi.waitFor(() =>
     expect(box.querySelector('[data-slot="markdown-bookmark"]')).toBeNull(),
+  );
+});
+
+test("bookmarks: a link pasted right above another card gets a line below, so typing on keeps that card", async () => {
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    bookmarks: true,
+    defaultValue:
+      'x\n\n[https://example.com/a](https://example.com/a "bookmark")',
+    onValueChange,
+  });
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  await userEvent.click(box.querySelector("p")!);
+  await userEvent.keyboard(`${LINE_START}{Delete}`);
+  pasteData(box.querySelector("p")!, { "text/plain": "https://example.com/b" });
+  await vi.waitFor(() => expect(pasteChoice("Bookmark")).toBeTruthy());
+  await userEvent.click(pasteChoice("Bookmark")!);
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain('b "bookmark"'),
+  );
+  await userEvent.keyboard("next");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toBe(
+      '[https://example.com/b](https://example.com/b "bookmark")\n\nnext\n\n[https://example.com/a](https://example.com/a "bookmark")',
+    ),
   );
 });
 

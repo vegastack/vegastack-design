@@ -1,4 +1,4 @@
-// @vegastack thumbnail@0.203.0 sha256-cgC4IIvly/q/BC2in8xrjeEa5wKAL6174LjvdLn0DUo=
+// @vegastack thumbnail@0.205.0 sha256-9bP+vcco8tpOBvTERA8jOeWTYsXjSznr+pF6ESSr/vI=
 
 "use client";
 

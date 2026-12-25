@@ -1,4 +1,4 @@
-// @vegastack board@0.203.0 sha256-Kd/vKURXqRqyQam/c/k20OWbPufQvP8R8z+Ml6rYAIw=
+// @vegastack board@0.205.0 sha256-fkQAQiSU5a2AktNVc2Zmw0dC+FpVgWOeEGUG11jwnwo=
 
 "use client";
 
@@ -934,6 +934,14 @@ export function Board<T>({
         (lists[column.id]?.length ?? 0) -
         (baseLists[column.id]?.length ?? 0),
     );
+  /** A lane's size as spoken with a position: its cards here plus those the host hasn't loaded. */
+  const laneSize = (container: string, here: number) =>
+    here +
+    Math.max(
+      0,
+      (columnsById.get(container)?.count ?? 0) -
+        (baseLists[container]?.length ?? 0),
+    );
   const [pendingIds, setPendingIds] = React.useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -967,7 +975,10 @@ export function Board<T>({
     )
       keepLane(move.from.container);
     setOptimistic({ lists: next, base: baseSignature });
-    const count = next[move.to.container]?.length ?? 0;
+    const count = laneSize(
+      move.to.container,
+      next[move.to.container]?.length ?? 0,
+    );
     const label = cardLabel(move.id);
     announce(
       move.from.container === move.to.container
@@ -1345,7 +1356,10 @@ export function Board<T>({
     const from = positionIn(listsRef.current, id);
     if (!from) return;
     setLifted({ id, from, to: from });
-    const count = listsRef.current[from.container]?.length ?? 0;
+    const count = laneSize(
+      from.container,
+      listsRef.current[from.container]?.length ?? 0,
+    );
     announce(
       `Picked up ${cardLabel(id)}, position ${from.index + 1} of ${count} in ${laneLabelById(from.container)}. Use the arrow keys to move, Space to drop, Escape to cancel`,
     );
@@ -1404,8 +1418,10 @@ export function Board<T>({
     if (to.container === current.to.container && to.index === current.to.index)
       return;
     setLifted({ ...current, to });
-    const count =
-      (ghost[to.container] ?? []).filter((id) => id !== current.id).length + 1;
+    const count = laneSize(
+      to.container,
+      (ghost[to.container] ?? []).filter((id) => id !== current.id).length + 1,
+    );
     announce(
       `${upperFirst(laneLabelById(to.container))}, position ${to.index + 1} of ${count}`,
     );

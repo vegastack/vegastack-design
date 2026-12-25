@@ -1,4 +1,4 @@
-// @vegastack item@0.203.0 sha256-jlBRcHjOcz/mNGDX6e9paHl6RknUzPdI2e2DMmrfKDU=
+// @vegastack item@0.205.0 sha256-1xLZGf9x4YKVUnU1/saabNI/1wQ+tovAmyjB+SLGu/0=
 
 "use client";
 
@@ -214,8 +214,11 @@ function Item({
   );
 }
 
+// Beside a title and a description the mark's own height decides (LAY-27): an icon (under 22px) is
+// centred on the title's line, a tile, a picture or a face on the title and the description's first
+// line (44px, 38px at `xs`), so a third line leaves it at the top. `100%` is the mark's height.
 const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
+  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.375rem)-50%)] group-has-data-[slot=item-description]/item:self-start group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.1875rem)-50%)] [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
   {
     variants: {
       variant: {

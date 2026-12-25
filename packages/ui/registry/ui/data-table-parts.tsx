@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.203.0 sha256-+tOK4NvUFu7nQXn6hW/VeiAZ6eLOHZj4D8S5Cx5ZATc=
+// @vegastack data-table-parts@0.205.0 sha256-DuRFFnWM+mbjLiXoTuZ+wg9Q9208RaiPep5L2wBPTdg=
 
 "use client";
 
@@ -1580,10 +1580,11 @@ export interface SectionToggleProps {
   /** The section's name. */
   label: React.ReactNode;
   /**
-   * How many rows the section holds. Shown muted, in tabular numerals, after the label.
+   * How many rows the section holds. Shown muted, in tabular numerals, after the label; `null` or
+   * unset shows none.
    * @default undefined
    */
-  count?: number;
+  count?: number | null;
   /** Whether the section's rows are shown. */
   expanded: boolean;
   /** Called with the next expanded state when the toggle is activated. */

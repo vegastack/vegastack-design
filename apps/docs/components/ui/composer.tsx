@@ -1,4 +1,4 @@
-// @vegastack composer@0.204.1 sha256-5anslGarMfRM4Od1hpGCftplCgNmpyr8I2Rq+8ErywQ=
+// @vegastack composer@0.205.0 sha256-iTHewgSadoRbrL2DTpdy6HyKRYmOLcZx0vZNt7b3bcM=
 
 "use client";
 
@@ -1408,16 +1408,8 @@ export function ComposerDock({
         "[data-message-scroller-spacer]:not([hidden])",
       );
       stand();
-      // A card that asks stays under the pointer that is on it (`useStickToBottom`).
-      const pressing = room.querySelector("[data-under-pointer]");
-      if (atEnd && !anchored && !pressing && left() > 0)
+      if (atEnd && !anchored && left() > 0)
         page.scrollTo({ top: page.scrollHeight, behavior: "instant" });
-      // A shorter dock moved the view up with the end. Told now, not a frame later: by then the
-      // thread may have grown, and it would read as the reader's own move up.
-      if (grown < 0 && left() <= 1)
-        (page === document.documentElement ? window : page).dispatchEvent(
-          new Event("scroll"),
-        );
     };
     grow(0);
     const observer = new ResizeObserver(() => {

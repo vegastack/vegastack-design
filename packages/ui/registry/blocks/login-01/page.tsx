@@ -1,4 +1,4 @@
-// @vegastack login-01@0.203.0 sha256-/WaXLyNv9SRCbup/sC4uHgCw5DWT9c3GZXfZ5rGPWVk=
+// @vegastack login-01@0.205.0 sha256-TSPwYase/zjjM54QuyVITmVAfFWYIiKD5YrGUH1/OAY=
 
 import {
   SignedOutFrame,

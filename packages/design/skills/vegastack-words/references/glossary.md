@@ -72,7 +72,7 @@ The web app's copy guard fails on these.
 - **Also on this project** (people on a project who aren't in its space); each person's meta line is their own team, the space they share ("Anu · Purchase") — never: added from outside, From {space}, Guests — where: Project people
 - **Place** (one chip: a space, or a project inside a space) — never: separate Space and Project pickers — where: New task, every item
 - **Updates** (a project's tab: the weekly update with its health, the discussion under it) — never: Comments (as a project tab) — where: Projects
-- **Archived** (spaces and projects) — never: Retired (for spaces and projects) — where: Spaces, projects
+- **Archive** (verb) · **Restore** (the way back) · **Archived** (status) — never: Retire, Bring back, Retired, Unarchive — where: Agents, spaces, projects (decision 46; agents since the operator's Q7, 24-12-2026)
 - **Icons** (a product's icons, certifications and marks such as "Make in India" included) — never: Certifications, Badges (for this step) — where: Products, Settings, docs
 
 ## Threads and agents
@@ -90,7 +90,7 @@ The web app's copy guard fails on these.
 - **Console** (editors only) — never: "Catalog" as its page title — where: Agents
 - Agent page side panel tabs: **Threads · About**. About holds Does, Needs you, Did, **What it knows**, **What it remembers about you**, **Connections in use**, Automations, Library (the agent's files, as a section) and What it can do — never: Library or Context as the panel's tab name — where: Agent page
 - **Does · Did · Needs** (the three questions every agent surface answers) — where: Directory card, About
-- **Your agents** · **Built in** · **Connected apps** · **Retired** (maintainers, admins, owner only) — never: Custom — where: Directory groups
+- **Your agents** · **Built in** · **Connected apps** · **Archived** (maintainers, admins, owner only) — never: Custom — where: Directory groups
 - **Connect an AI app** (one entry, on New agent) — where: Agents
 - **Usage** (agent metrics) — never: Analytics (for agents) — where: Agent ⋯
 - **Agent permissions** (account page) · **Workspace permissions** (Admin push row) — never: Permissions (AI) as a separate page — where: Settings
@@ -103,7 +103,6 @@ The web app's copy guard fails on these.
 - **Shared threads** — never: Shared with me (as a group on phone) — where: Phone Agents
 - Thread filters: **Mine · Suggested · Shared with me · Everyone's** — never: Automations (as a filter) — where: All threads
 - Activity tabs: **All · Didn't finish · Undone** — never: Edits, Background (now filters in ⋯) — where: Activity
-- **Retire** (verb) · **Bring back** (the way back, for 30 days) · **Retired** (status; seen by maintainers, admins and the owner) — never: Archive, Unarchive, Archived (for agents) — where: Agents
 - **Deny** · "Denied by {name}" — never: Decline, "Declined by …" — where: Permission answers
 - No **Mute** on threads: what needs you still reaches For you — never: Mute, Mute thread — where: Thread ⋯, row menu, phone swipe
 - **New temporary thread** (agent ⋯) — never: a temporary toggle in the header — where: Agent page

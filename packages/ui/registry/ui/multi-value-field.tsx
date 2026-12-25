@@ -1,4 +1,4 @@
-// @vegastack multi-value-field@0.203.0 sha256-Ey+Y9S/NYEUMH4T7YhmG4jhVE4Q2EO6r6d8ZkpZ20Os=
+// @vegastack multi-value-field@0.205.0 sha256-YRn0Ah3YeJsuhQJ9e7uwVZzy5N0fBeGnjrYabI2tgss=
 
 "use client";
 
@@ -137,6 +137,29 @@ export function MultiValueField<T extends MultiValueItem>({
     // Only when the last value goes (or there were none).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [none, disabled]);
+  // Add puts the cursor in the row it made. The rows there at the press tell the new one apart,
+  // also when the host adds it later; the first empty row above takes no focus.
+  const root = React.useRef<HTMLDivElement>(null);
+  const known = React.useRef<ReadonlySet<string> | null>(null);
+  React.useEffect(() => {
+    const before = known.current;
+    const added = before && items.find((item) => !before.has(item.id));
+    if (!added) return;
+    known.current = null;
+    // Only while the focus is still on Add, or on nothing in particular (Safari doesn't focus a
+    // pressed button): never out of a dialog the host opened, or a field the person moved on to.
+    const at = document.activeElement;
+    if (
+      !at?.matches("[data-slot=multi-value-field-add]") &&
+      !at?.contains(root.current)
+    )
+      return;
+    root.current
+      ?.querySelector<HTMLElement>(
+        `[data-item="${CSS.escape(added.id)}"] :is(input:not([type=hidden]), textarea)`,
+      )
+      ?.focus();
+  }, [items]);
   const rows = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
   const several = rows.length > 1;
   // R11: the kind and the primary state live inside the input's end, in one compact control, at
@@ -208,6 +231,7 @@ export function MultiValueField<T extends MultiValueItem>({
   };
   return (
     <div
+      ref={root}
       data-slot="multi-value-field"
       data-disabled={disabled || undefined}
       className={cn(
@@ -225,6 +249,7 @@ export function MultiValueField<T extends MultiValueItem>({
         <div
           key={item.id}
           data-slot="multi-value-field-row"
+          data-item={item.id}
           data-primary={item.primary || undefined}
           // One row per value: the input (kind and Primary inside its end, R11) · ⋯.
           className="flex min-w-0 items-start gap-x-1"
@@ -281,7 +306,10 @@ export function MultiValueField<T extends MultiValueItem>({
           data-slot="multi-value-field-add"
           // Hung by its own padding, so its + lines up with the fields' edge.
           className={addRowHangClasses}
-          onClick={onAdd}
+          onClick={() => {
+            known.current = new Set(items.map((item) => item.id));
+            onAdd();
+          }}
         >
           <Plus aria-hidden />
           {addLabel}

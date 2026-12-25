@@ -1,4 +1,4 @@
-// @vegastack color-picker@0.203.0 sha256-g/fq5Nqixlv31oQ399owrtEV5OQH5pr9VaG4AUvzdAg=
+// @vegastack color-picker@0.205.0 sha256-iXM8TRYTT2fCRuwx88ytv1VX2agpKK4KIihp48eRUfE=
 
 "use client";
 

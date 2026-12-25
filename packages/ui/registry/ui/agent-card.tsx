@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.203.0 sha256-6HqC5UeOCa+UeymMceCWRa0xOWYse+yajkGubb5esNw=
+// @vegastack agent-card@0.205.0 sha256-DwglqVoXY+Ktoy56Quaq6jv4l8gR6xw+5MUdVvdB2lg=
 
 "use client";
 
@@ -108,7 +108,7 @@ export interface AgentCardProps extends Omit<
   /** The status words, to translate or reword. @default { needs: "Needs you", paused: "Paused", failed: "Failed", more: (n) => `+${n} more` } */
   labels?: Partial<AgentCardLabels>;
   /**
-   * The name as drawn, when it is more than `agent.name` (a link to its card, a Retired badge).
+   * The name as drawn, when it is more than `agent.name` (a link to its card, an Archived badge).
    * @default undefined
    */
   name?: React.ReactNode;

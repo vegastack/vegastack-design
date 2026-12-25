@@ -1,4 +1,4 @@
-// @vegastack svg-image@0.203.0 sha256-klfXU4m+Bo+GmOs9xIu9lqA2oMUjVmXnmOwYr7tbUQQ=
+// @vegastack svg-image@0.205.0 sha256-GlXP+w3PnGWhfKFTb2VypSKvmxS40NThTquvkNibxuw=
 
 "use client";
 

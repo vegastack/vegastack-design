@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.203.0 sha256-0z+ahGLdFHMXmwm6zTig095w6UBYyqEEmc/qQ6farJw=
+// @vegastack upload-panel@0.205.0 sha256-GtVh+3h16TUMDd+Dp+HIr1+ZqcY0C+2X63HNpGTHRp8=
 
 "use client";
 
@@ -99,8 +99,10 @@ export interface UploadFile {
   status: UploadItemStatus;
   /** A preview image URL (an object URL for a local image), shown instead of the icon. */
   thumbnailUrl?: string | null;
-  /** Why it failed, shown under the name. */
+  /** Why it failed, shown whole under the name. */
   error?: string | null;
+  /** `false` when trying again can't work (an empty file, a kind that isn't allowed): no retry. */
+  canRetry?: boolean;
   /** Where it lands. */
   destination?: UploadDestination | null;
 }
@@ -353,6 +355,10 @@ function UploadDestinationLink({
   );
 }
 
+/** Whether trying again can help one of `files`. */
+const retryable = (files: readonly UploadFile[]) =>
+  files.some((file) => file.status === "failed" && file.canRetry !== false);
+
 /** The secondary line: the row's state text, then its destination. */
 function UploadMeta({
   text,
@@ -371,8 +377,11 @@ function UploadMeta({
         data-slot="upload-meta"
         title={text}
         className={cn(
-          "min-w-0 truncate",
-          tone === "error" && "text-destructive-text",
+          "min-w-0",
+          // A reason is read whole; any other state is one line.
+          tone === "error"
+            ? "text-pretty wrap-anywhere text-destructive-text"
+            : "truncate",
         )}
       >
         {text}
@@ -504,7 +513,7 @@ export function UploadItem({
             aria-hidden
             className="size-4 text-destructive-text"
           />
-          {onRetry ? (
+          {onRetry && file.canRetry !== false ? (
             <Button
               variant="ghost"
               size="xs"
@@ -695,7 +704,7 @@ export function UploadGroup({
     state = (
       <>
         <CircleAlertIcon aria-hidden className="size-4 text-destructive-text" />
-        {onRetry ? (
+        {onRetry && retryable(files) ? (
           <Button
             variant="ghost"
             size="xs"
@@ -1069,10 +1078,15 @@ export function UploadPanel({
     </ul>
   );
 
+  const canRetry =
+    onRetryFailed !== undefined &&
+    items.some((entry) =>
+      retryable(entry.type === "folder" ? entry.files : [entry]),
+    );
   const footerActions =
-    (active && onCancelAll) || (summary.failed > 0 && onRetryFailed) ? (
+    (active && onCancelAll) || canRetry ? (
       <>
-        {summary.failed > 0 && onRetryFailed ? (
+        {canRetry ? (
           <Button variant="ghost" size="sm" onClick={onRetryFailed}>
             {labels.retryFailed}
           </Button>

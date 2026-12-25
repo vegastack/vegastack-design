@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.203.0 sha256-KedYK5uYqCGrhbj11u1IKFOnW+7uEj6i3/LSPNxiY1A=
+// @vegastack document-layout@0.205.0 sha256-fgdiP2FIi9a7MO37SPRNbivKiC1Kbg0cKuafp+E1+mM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -487,6 +487,8 @@ export function DocumentLayoutFloatingButton({
         // A phone's decision bar holds the window's bottom: the button floats above it, by the
         // height the bar measures and publishes (`--document-layout-dock`, unset without one).
         "max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem+var(--document-layout-dock,0px))]",
+        // Words selected on a phone: the editor's format bar (44px) takes the bottom, over any dock.
+        "max-sm:in-[body:has([data-slot=text-edit-dock])]:bottom-[calc(env(safe-area-inset-bottom)+1rem+max(2.75rem,var(--document-layout-dock,0px)))]",
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-// @vegastack comments@0.203.0 sha256-HQICIZXM0NmbSmllLtEuAYMwUNL4K0iJuJVLs6Al1j4=
+// @vegastack comments@0.205.0 sha256-Gxy7HtRA/Y3ytLGzR5gcMUB9angDlj7f5YzWIU5jLEg=
 
 "use client";
 
@@ -1219,11 +1219,18 @@ export function CommentMedia({
  * CommentBox — the editor box the reply row and in-place edit share
  * ----------------------------------------------------------------------------------------------*/
 
-/** Focus the editable surface inside `root`, retrying for a few frames while the editor mounts. */
+/**
+ * Focus the editable surface inside `root`, the caret after its text (an edited comment is added
+ * to), retrying for a few frames while the editor mounts.
+ */
 function focusEditor(root: HTMLElement | null, tries = 10) {
   const surface = root?.querySelector<HTMLElement>("[contenteditable=true]");
-  if (surface) surface.focus();
-  else if (root && tries > 0)
+  if (surface) {
+    surface.focus();
+    const selection = surface.ownerDocument.getSelection();
+    selection?.selectAllChildren(surface);
+    selection?.collapseToEnd();
+  } else if (root && tries > 0)
     requestAnimationFrame(() => focusEditor(root, tries - 1));
 }
 

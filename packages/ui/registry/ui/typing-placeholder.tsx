@@ -1,4 +1,4 @@
-// @vegastack typing-placeholder@0.203.0 sha256-vYB68IvRCJMktyeyENahWguPNUyvMBZY3I2JPLEas+M=
+// @vegastack typing-placeholder@0.205.0 sha256-uxarmyPgfeinx0ob8QfkGOmRcz1DsZ2yanKN1yCB0CA=
 
 "use client";
 

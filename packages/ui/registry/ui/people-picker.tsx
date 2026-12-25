@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.203.0 sha256-nVZqpSdHL1EMyqct3SbDu8MqPb5LZh92m0QAPh1Icrk=
+// @vegastack people-picker@0.205.0 sha256-4wezXsLI9N7aiDIezbDsAYOkZpoCkDM4gf2gTDv7kLw=
 
 "use client";
 
@@ -563,22 +563,29 @@ export function PeoplePickerContent({
   const { rows, query, onSearchChange, loading, error, loadMore, checked } =
     usePeopleList(list, pinned);
   const paging = usePaging(loadMore, error, rows.length);
-  // A host that loads this list only when its popover opens gets it after the popover took the
-  // focus. The focus then moves on to the search field, so the first words typed aren't lost.
-  // Not on touch, where it would raise the keyboard.
+  // A host that loads this list only when its popover opens gets it around the moment the popover
+  // takes the focus: after it, or just before it (a warm chunk), when the popover has already
+  // settled on its own frame. Either way the focus moves on to the search field, once, so the
+  // first words typed aren't lost. Not on touch, where it would raise the keyboard.
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => {
     const input = field.current;
-    const holder = document.activeElement;
-    if (
-      input &&
-      holder &&
-      holder !== document.body &&
-      holder !== input &&
-      holder.contains(input) &&
-      !window.matchMedia("(pointer: coarse)").matches
-    )
-      input.focus({ preventScroll: true });
+    if (!input || window.matchMedia("(pointer: coarse)").matches) return;
+    const stop = () => {
+      document.removeEventListener("focusin", take);
+      document.removeEventListener("pointerdown", stop, true);
+    };
+    const take = () => {
+      const holder = document.activeElement;
+      if (holder === document.body || !holder?.contains(input)) return;
+      stop();
+      if (holder !== input) input.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", take);
+    // Once the person presses something, the focus is theirs.
+    document.addEventListener("pointerdown", stop, true);
+    take();
+    return stop;
   }, []);
   return (
     <Command
@@ -761,6 +768,12 @@ export interface PeoplePickerProps<
   size?: "sm" | "default" | "lg";
   /** `ghost` is the inline trigger: no border at rest. @default "outline" */
   variant?: "outline" | "ghost";
+  /**
+   * Draw the up and down arrows at the trigger's end. Off, it reads as a plain field to add to:
+   * "Add people, a space or everyone" at the top of a Share dialog.
+   * @default true
+   */
+  showChevron?: boolean;
   /** The trigger's text while nothing is chosen. @default "Select a person", or "Add people…" with `multiple` */
   placeholder?: string;
   /** Disable the trigger. @default false */
@@ -847,6 +860,7 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
   onValueChange,
   size = "default",
   variant = "outline",
+  showChevron = true,
   placeholder,
   disabled = false,
   open: openProp,
@@ -975,7 +989,12 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
         >
           {face}
         </span>
-        <ChevronsUpDown aria-hidden className="ms-auto text-muted-foreground" />
+        {showChevron ? (
+          <ChevronsUpDown
+            aria-hidden
+            className="ms-auto text-muted-foreground"
+          />
+        ) : null}
       </PopoverTrigger>
       <PopoverContent
         align={align}

@@ -215,8 +215,12 @@ test("lane counts move with an optimistic move and snap back with a rejection", 
   expect(counts()).toEqual(["14", "3", "0"]);
   surface("d1").focus();
   await userEvent.keyboard(" ");
+  // A position is spoken out of the whole lane, not of the cards loaded so far.
+  expect(announcement()).toContain("position 1 of 14");
   await userEvent.keyboard("{ArrowRight}");
+  expect(announcement()).toContain("of 4");
   await userEvent.keyboard(" ");
+  expect(announcement()).toContain("of 4");
   // The counts travel with the card while the host decides, in the lane's name too.
   expect(counts()).toEqual(["13", "4", "0"]);
   await expect
