@@ -1,4 +1,4 @@
-// @vegastack switch@0.203.0 sha256-/QtKbjz+zmkvqClfQjRw+bMcrcBIXz1RW3tcHjM7mY4=
+// @vegastack switch@0.203.0 sha256-W93d2YZQ33gwrQ3dGwKwkQ30GDaAT6Jc3BSKxggfdBE=
 
 "use client";
 
@@ -21,7 +21,7 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-y-4 aria-invalid:border-destructive data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 data-checked:bg-primary data-unchecked:bg-control-boundary dark:data-unchecked:border-control-boundary dark:data-unchecked:bg-transparent focus-visible:bg-none data-checked:focus-visible:bg-primary-focus data-unchecked:focus-visible:bg-primary-focus/40 dark:data-unchecked:focus-visible:bg-primary-focus/40 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-colors duration-instant ease-standard after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-y-4 aria-invalid:border-destructive data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 data-checked:bg-primary data-unchecked:bg-control-boundary dark:data-unchecked:border-control-boundary dark:data-unchecked:bg-transparent focus-visible:bg-none data-checked:focus-visible:bg-primary-focus data-unchecked:focus-visible:bg-primary-focus/80 dark:data-unchecked:focus-visible:bg-primary-focus/40 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className,
       )}
       {...props}
