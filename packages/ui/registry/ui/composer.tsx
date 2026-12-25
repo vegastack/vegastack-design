@@ -1,4 +1,4 @@
-// @vegastack composer@0.203.0 sha256-UPrB9pJQZ/gRTU8qau2byVYBwa0m+Pe7g8NV0xd90fU=
+// @vegastack composer@0.204.1 sha256-pqETb/zz4ZpddvKRQ6dNB2IuI8UvXQLlD2kmORwHt1o=
 
 "use client";
 
@@ -235,7 +235,8 @@ interface ComposerContextValue {
   box: React.RefObject<TextEditHandle | null>;
   onEditorChange: (value: string, generation: number) => void;
   onEditorSubmit: (value: string, generation: number) => void;
-  submit: (text: string) => Promise<void>;
+  /** Send what the box holds. */
+  send: () => void;
   /** The caret into the text, without opening an empty card: it opens on the next key or press. */
   settle: () => void;
   canSend: boolean;
@@ -442,8 +443,10 @@ export interface ComposerProps extends Omit<
   /** Where the turn stands. @default "idle" */
   state?: ComposerState;
   /**
-   * The next message still sends while `running` (a steer, or a message held until the answer
-   * ends): Enter sends it, and with text in the box a small Send stands beside Stop.
+   * The next message still sends while the one before it is on its way (`sending`, or its
+   * `onSubmit` not settled) and while `running`. Enter sends it, and with text in the box Send is
+   * there for it, beside Stop while there is one. The host keeps the order: it takes the words into
+   * `steers` at once, and sends them after the one before. Files on their own wait for that one.
    * @default false
    */
   queues?: boolean;
@@ -524,8 +527,8 @@ export interface ComposerProps extends Omit<
  * Shift+Enter breaks the line, except on a phone, where return breaks the line and Send sends. Send
  * morphs in place — the bolt while the message goes (`state="sending"`), Stop while the agent works
  * (`running`), Stop held while it winds down (`stopping`). Typing carries on meanwhile; with
- * `queues`, Enter sends it to go next, which the host shows in `steers`. Files dropped or pasted on
- * the card go to `onFiles`.
+ * `queues`, Enter sends it to go next from that first moment on, which the host shows in `steers`.
+ * Files dropped or pasted on the card go to `onFiles`.
  *
  * @example
  * <Composer state={state} onSubmit={send} onStop={stop} attachments={files} onFiles={upload}>
@@ -591,7 +594,9 @@ export function Composer({
   ...props
 }: ComposerProps) {
   const [body, setBody] = React.useState(defaultValue ?? "");
-  const [pending, setPending] = React.useState(false);
+  // How many of its sends the host hasn't answered.
+  const [out, setOut] = React.useState(0);
+  const pending = out > 0;
   const [failed, setFailed] = React.useState(false);
   const [uploading, setUploading] = React.useState(0);
   // What the editor opens on. A new text goes into the living editor (`replace`); a new generation
@@ -614,8 +619,8 @@ export function Composer({
   const [thrown, setThrown] = React.useState(false);
   const [settling, setSettling] = React.useState(false);
   const waits = React.useRef(false);
-  // One send at a time, from the press itself: a second press in the same moment finds it on its way.
-  const going = React.useRef(false);
+  // The sends on their way, from the press itself: a second press in the same moment finds the first.
+  const going = React.useRef(0);
   // The same facts for the host's calls, which come between renders.
   const spokenFromRest = React.useRef(false);
   const wasResting = React.useRef(false);
@@ -649,19 +654,18 @@ export function Composer({
           `Remove ${excess} ${excess === 1 ? "character" : "characters"}`
         : null);
   const empty = !sendable(body) && !hasAttachments;
-  // One send at a time, a steer included; while it works only `running` takes one, never
-  // `stopping`, so nothing races the stop.
-  // Everything but the words: whether a send may go now.
+  // Everything but the words: whether a send may go now. One at a time, unless the host queues
+  // them; never while `stopping`, so nothing races the stop.
   const sendOpen =
     !!onSubmit &&
     !disabled &&
     !submitDisabled &&
     !over &&
     uploading === 0 &&
-    !sending &&
-    !pending &&
-    (!working || (queues && state === "running"));
-  const canSend = sendOpen && !empty;
+    (queues ? state !== "stopping" : !sending && !pending && !working);
+  // The files in the box may still be those of the message on its way: they send nothing alone.
+  const filesSend = hasAttachments && !sending && !pending;
+  const canSend = sendOpen && (!!sendable(body) || filesSend);
 
   // The words in the box, for what comes between renders.
   const latest = React.useRef(body);
@@ -782,8 +786,9 @@ export function Composer({
     }
     // The words given, not the last render's: typed before the editor loaded, they reach it with
     // the Enter that sends them, in the same moment.
-    if (going.current || !sendOpen || (!sendable(text) && !hasAttachments))
-      return;
+    const behind = going.current > 0;
+    if (!sendOpen || (behind && !queues)) return;
+    if (!sendable(text) && (behind || !filesSend)) return;
     if (box.current?.pendingUploads()) return;
     const value = sendable(text);
     // What failed goes back ahead of what came after it, and the caret with it, unless the person
@@ -791,6 +796,9 @@ export function Composer({
     const putBack = () => {
       const doc = card.current?.ownerDocument;
       const active = doc?.activeElement;
+      // A dictated Send still waiting was for its own words, not for these too.
+      waits.current = false;
+      setSettling(false);
       prepend(value, !active || active === doc.body || holdsFocus());
     };
     if (!working) sentAt.current = Date.now();
@@ -799,16 +807,16 @@ export function Composer({
       onSent({ text: value, rect: card.current.getBoundingClientRect() });
     // Sent from the resting line (its Send), the card stays at rest; otherwise the caret stays.
     replace("", keepCaret);
-    going.current = true;
-    setPending(true);
+    going.current += 1;
+    setOut(going.current);
     try {
       if ((await onSubmit?.(value)) === false) putBack();
     } catch {
       putBack();
       setFailed(true);
     } finally {
-      going.current = false;
-      setPending(false);
+      going.current -= 1;
+      setOut(going.current);
     }
   };
 
@@ -1028,7 +1036,7 @@ export function Composer({
     box,
     onEditorChange,
     onEditorSubmit,
-    submit,
+    send: () => void submit(latest.current),
     settle,
     canSend,
     sendOpen,
@@ -3072,17 +3080,18 @@ export function ComposerSubmit({ children }: ComposerSubmitProps) {
     queues,
     empty,
     voice,
+    send,
   } = composer;
   const stopLabel =
     state === "stopping"
       ? (labels?.stopping ?? "Stopping")
       : (labels?.stop ?? "Stop");
   // After ✕ a Send may wait for the mic to let go: it is on its way too.
-  const going = sending || voice.settling;
+  // With words for the next one in the box, Send is for them.
+  const going = (sending && !(queues && canSend)) || voice.settling;
   const sendLabel = going
     ? (labels?.sending ?? "Sending")
     : (labels?.send ?? "Send");
-  const send = () => void composer.submit(composer.body);
   if (children) {
     return (
       <Button
@@ -3131,12 +3140,13 @@ export function ComposerSubmit({ children }: ComposerSubmitProps) {
   }
   // While it works, a held message still needs a button on a phone: Send stands beside Stop.
   const steerSend = queues && (!empty || pending);
+  const steerGoing = (pending && !canSend) || voice.settling;
   return (
     <>
       {steerSend ? (
         <ActionButton
           slot="composer-send"
-          face={pending || voice.settling ? "sending" : "send"}
+          face={steerGoing ? "sending" : "send"}
           label={sendLabel}
           primary={canSend}
           disabled={!canSend || voice.settling}

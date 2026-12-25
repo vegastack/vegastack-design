@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.204.1] — December 25, 2026
+
+<!-- assembled from 1 changeset: 868c0f14c2ff -->
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.54.1`** (was `0.54.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.204.0 → 0.204.1.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **Composer**: with `queues`, the next message can be sent while the one before it is still on its way, not only once the agent works. Enter did nothing until then.
+    [`0743975`](https://github.com/VegaStack/vegastack-design/commit/0743975)
+
 ## [0.204.0] — December 25, 2026
 
 <!-- assembled from 1 changeset: 8dbce7a26949 -->

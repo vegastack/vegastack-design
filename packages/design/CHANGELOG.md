@@ -1,5 +1,13 @@
 # @vegastack/design
 
+## 0.54.1
+
+### Patch Changes
+
+- [#1295](https://github.com/vegastack/vegastack-design/pull/1295) [`0743975`](https://github.com/vegastack/vegastack-design/commit/074397539ba597fb413d4a281e4abbf90c332e6d) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **Composer**: with `queues`, the next message can be sent while the one before it is still on its way, not only once the agent works. Enter did nothing until then.
+
 ## 0.54.0
 
 ### Minor Changes

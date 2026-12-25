@@ -76,7 +76,10 @@ test("before the editor is in, words said go with the message, and ✕ after Sen
   // The mic is off and its Send still waits for the editor.
   press("dropped", "Discard what you said");
   expect(onToggle).toHaveBeenCalledTimes(1);
-  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  // The editor's code loads here for the first time, which alone may take a second.
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1), {
+    timeout: 10_000,
+  });
   expect(onSubmit.mock.calls[0]![0]).toBe("Hello said early");
   expect(onToggle).toHaveBeenCalledTimes(1);
 });
