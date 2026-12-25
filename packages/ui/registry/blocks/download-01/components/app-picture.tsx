@@ -1,4 +1,4 @@
-// @vegastack download-01@0.205.0 sha256-xAL86uwaAxaHepHdMVH59S5/YMFJ4BIpAV8kTu+MD9A=
+// @vegastack download-01@0.205.10 sha256-jVpJ1j7nax/TxoU3ZgGR2ryhABKCMLpl6GgvcTU0zF8=
 
 import { cn } from "@vegastack/design";
 import { Kbd } from "@/components/ui/kbd";
@@ -36,7 +36,7 @@ export function AppPicture({ os }: AppPictureProps) {
               <span
                 key={item}
                 className={cn(
-                  "size-5 rounded-chip",
+                  "size-5 rounded-tile",
                   item === 0 ? "bg-state-selected" : "bg-muted",
                 )}
               />

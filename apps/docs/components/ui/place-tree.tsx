@@ -1,4 +1,4 @@
-// @vegastack place-tree@0.205.0 sha256-3Yw1WQw3ne2ha4IQqyW+J0tFrbsepHEdEQOQEfuptUo=
+// @vegastack place-tree@0.205.10 sha256-yFmtTUxx4BWklO6d1XjH5fQjYGgpWerAidhcK8hZ24k=
 
 "use client";
 

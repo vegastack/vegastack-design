@@ -1,4 +1,4 @@
-// @vegastack update-stream@0.205.0 sha256-ZfLUaUmUXTSKjAy3M5uavlI74aGLbusjD8Y+83sNcas=
+// @vegastack update-stream@0.205.10 sha256-8cBXP8ogJ/kOdbNq17YNibCEegB5w7zLhfdQ3daqne8=
 
 "use client";
 

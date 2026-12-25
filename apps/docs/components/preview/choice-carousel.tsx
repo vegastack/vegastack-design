@@ -41,7 +41,7 @@ const LAYOUTS = [1, 2, 3, 4, 5].map((columns) => ({
   preview: (
     <span className="flex flex-1 gap-1 bg-surface p-2">
       {Array.from({ length: columns }, (_, i) => (
-        <span key={i} className="flex-1 rounded-chip bg-muted" />
+        <span key={i} className="flex-1 rounded-segment bg-muted" />
       ))}
     </span>
   ),

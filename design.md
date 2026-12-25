@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102485
-      sha256: "8445855935faa819fc5ec2728736751836017ee1f85f24db24be0f92150a54e0"
+      bytes: 102370
+      sha256: "497fe68c1760076e6dc5fa26a1ec27f6cac8cfe480e88b3e85d46d6155140e2e"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44885
@@ -248,15 +248,15 @@ themes:
     corner-capsule:
       type: "dimension"
       value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
     corner-card:
       type: "dimension"
       value: "1rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 16px: cards, chat cards, popovers, hover cards, menus, toasts, floating panels and multi-line fields. Read it as `rounded-card`."
     corner-chip:
       type: "dimension"
-      value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      value: "9999px"
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-26: “Even badges suddenly became rectangles everywhere … update it back meticulously”): a pill, wherever it sits: a badge, a tag, a status, a value or record chip, a file chip and the remove button inside one. The field that holds it (a Type select, an input) stays a rounded rectangle (`rounded-control`); a token inside running text stays `rounded-inline`. Read it as `rounded-chip`."
     corner-composer-inner:
       type: "dimension"
       value: "14px"
@@ -1731,15 +1731,15 @@ themes:
     corner-capsule:
       type: "dimension"
       value: "9999px"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes, and 2026-12-15, polish Sales feedback): a capsule, only for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18, corner shapes): a capsule, for what floats or stands alone: floating and sticky bars, hover toolbars, controls over media, and everything inside a capsule (its icon buttons are circles); counts and unread dots, reactions, the filter row's chips and quick-filter toggles; also calendar days, colour swatches and the remove button inside a capsule chip. Read it as `rounded-capsule`."
     corner-card:
       type: "dimension"
       value: "1rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 16px: cards, chat cards, popovers, hover cards, menus, toasts, floating panels and multi-line fields. Read it as `rounded-card`."
     corner-chip:
       type: "dimension"
-      value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      value: "9999px"
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-26: “Even badges suddenly became rectangles everywhere … update it back meticulously”): a pill, wherever it sits: a badge, a tag, a status, a value or record chip, a file chip and the remove button inside one. The field that holds it (a Type select, an input) stays a rounded rectangle (`rounded-control`); a token inside running text stays `rounded-inline`. Read it as `rounded-chip`."
     corner-composer-inner:
       type: "dimension"
       value: "14px"
@@ -3755,22 +3755,22 @@ followed thorhgout in all apps and components consistently". Amended 2026-11-18 
 "we have to get it right now, one last time … consistently throughout"): **the shape says what the
 thing is**, never where it sits or how tall it is. The same thirteen role names exist on web
 (`rounded-<role>`, from `--corner-<role>`), in the Flutter app (`AppRadii.<role>`) and in the Mac
-app's native windows. Amended 2026-12-15 (Regent operator, polish Sales feedback: "some fields
-are fully rounded like type, generally we use squircles which looks inconsistent in these forms …
-make them really new-age, modern, consistent"): **a tag, badge or value chip inside a form, a
-panel or a row is a 6px rounded rectangle** (`chip`), the same family as the controls beside it;
-the pill is kept for counts, what floats or stands alone, and the filter row.
+app's native windows. Amended 2026-12-26 (Regent operator: "Even badges suddenly became rectangles
+everywhere … update it back meticulously"; the 6px chip of 2026-12-15 is withdrawn): **a label is a
+pill wherever it sits** (`chip`): a badge, a tag, a status, a value, record or file chip, and the ×
+inside one. **The field that holds a value is a 10px rounded rectangle** (`control`): a Type select,
+an input, a picker. A token inside running text keeps 6px (`inline`).
 
-| Shape                  | For                                    | Examples                                                                                                                                                     |
-| ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                      |
-| pill (`capsule`)       | counts and standalone tokens           | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
-| pill (`capsule-scope`) | the app frame and anything floating    | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
-| `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
-| `segment` 8px          | a control in a control; 24px controls  | tab inside its track, Menubar item, button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                                                 |
-| `item` 10px, inset     | rows in a list without dividers        | menus, select and combobox options, sidebar, nav tree, settings nav                                                                                          |
-| square, full width     | rows between lines                     | Table, DataList, DataGrid (`row-fill`), a settings card's rows: the fill is a band, edge to edge and line to line, and no line ever hides (2026-12-25)       |
-| concentric             | anything inside anything               | inner = outer − (border + padding); errs one step round, never sharper                                                                                       |
+| Shape                  | For                                   | Examples                                                                                                                                                     |
+| ---------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| pill (`chip`)          | labels: tags, states and values       | badges, tags, a Type ("Company"), "Primary", status, record and file chips, combobox chips, a chip's remove ×                                                |
+| pill (`capsule`)       | counts and standalone tokens          | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
+| pill (`capsule-scope`) | the app frame and anything floating   | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
+| `control` 10px         | actions and inputs in page content    | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
+| `segment` 8px          | a control in a control; 24px controls | tab inside its track, Menubar item, button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                                                 |
+| `item` 10px, inset     | rows in a list without dividers       | menus, select and combobox options, sidebar, nav tree, settings nav                                                                                          |
+| square, full width     | rows between lines                    | Table, DataList, DataGrid (`row-fill`), a settings card's rows: the fill is a band, edge to edge and line to line, and no line ever hides (2026-12-25)       |
+| concentric             | anything inside anything              | inner = outer − (border + padding); errs one step round, never sharper                                                                                       |
 
 | Role      | Value | Role     | Value | Role      | Value |
 | --------- | ----- | -------- | ----- | --------- | ----- |
@@ -3778,7 +3778,7 @@ the pill is kept for counts, what floats or stands alone, and the filter row.
 | `segment` | 8px   | `mark`   | 4px   | `bubble`  | 20px  |
 | `icon`    | 10px  | `item`   | 10px  | `overlay` | 24px  |
 | `capsule` | pill  | `block`  | 12px  | `tile`    | 25%   |
-| `chip`    | 6px   |          |       |           |       |
+| `chip`    | pill  |          |       |           |       |
 
 Operator on 10px (2026-11-19): "rectangles are okay, but i think 8px is very sharp … 10px, same as
 rows". Three rules: **one shape per row** (a button added to a row takes the row's shape — the

@@ -1,4 +1,4 @@
-// @vegastack record-header@0.205.0 sha256-VV+QO1bqqnrQeXX1ADH9hS/DsIYHtTaNEoFm6xO0LXA=
+// @vegastack record-header@0.205.10 sha256-9XhW7nXgugyxmfV2AKI96dFxezbOKlFB+Z7do3reC9I=
 
 "use client";
 
@@ -334,7 +334,7 @@ export type RecordKeyProps = React.ComponentProps<typeof Badge>;
 /**
  * `RecordKey` — a record's id chip ("DEAL-MHF", "J-3", "TASK-42"), the one style every surface
  * draws it in: the record header's eyebrow, a peek's path, a list row, a picker option. A quiet
- * outline chip (`rounded-chip`, 6px) in the muted ink with tabular figures, so ids line up. It is
+ * outline pill (`rounded-chip`) in the muted ink with tabular figures, so ids line up. It is
  * a `Badge` underneath: pass `render` for a link or a copy button.
  *
  * @example

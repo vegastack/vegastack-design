@@ -1,4 +1,4 @@
-// @vegastack chip@0.205.0 sha256-iB+BoPonOowXi62qut6+GMLSmWrIqYDMy8tf8Lsl+RY=
+// @vegastack chip@0.205.10 sha256-givHRJRXfp5JJ8iBU7/14AnlHG60u6BYpH5lmMOYtRM=
 
 "use client";
 
@@ -271,8 +271,7 @@ export type ChipRemoveProps = React.ComponentProps<typeof Button> & {
 /**
  * `ChipRemove` — the trailing `×` on a {@link Chip}. A ghost, 24×24 `Button size="icon-xs"` with the chip's own corner: the real
  * border box IS the WCAG 2.5.8 target, so no invisible `::before` expansion is involved and nothing
- * can clip it. Its corner is the chip's (`rounded-chip`, BRD-12 as amended 2026-12-15); inside a capsule chip (the
- * filter row) the host makes it a circle, which would cut the box's corners out of hit testing, so
+ * can clip it. Its corner is the chip's (`rounded-chip`, a circle at this size), which would cut the box's corners out of hit testing, so
  * an `::after` at `inset-0` — inside the border box, where a `<button>` does not clip it — keeps the
  * whole square hittable while the hover stays round. (`Tag`'s old pseudo-element hit area silently failed to expand anything at all —
  * Preflight's `appearance: button` clips generated content to a nested `<button>`'s own border box,

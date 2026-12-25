@@ -1,4 +1,4 @@
-// @vegastack recurrence-picker@0.205.0 sha256-vot4qx7oD03bnEoihzhcgyyqtNSuS6gGAT/rhs8JRQY=
+// @vegastack recurrence-picker@0.205.10 sha256-LsC3v/jgcB6cq0Zpq7vSX9lrIE4KJhFImKzrN1rjV8k=
 
 "use client";
 

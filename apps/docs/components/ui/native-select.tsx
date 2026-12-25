@@ -1,4 +1,4 @@
-// @vegastack native-select@0.205.0 sha256-H2igB71PcRQ411H6tVcgAHz34oHiTkA4tEvru+gUxp0=
+// @vegastack native-select@0.205.10 sha256-yR0q/mUNl8rbiEmQj6T4U7Jf6mhjmQa5TKC1DZhF9l8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

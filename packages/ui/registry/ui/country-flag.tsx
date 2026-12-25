@@ -1,4 +1,4 @@
-// @vegastack country-flag@0.205.0 sha256-VHsx8oAC1VdFs8/MPBB1Cnl1/NmV5CBmStJNG5rqH98=
+// @vegastack country-flag@0.205.10 sha256-BnskEUSFd5CMpxwnCsZ/etPum4jGeIBJ5KD5xUdX7hI=
 
 "use client";
 

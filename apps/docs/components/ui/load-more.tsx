@@ -1,4 +1,4 @@
-// @vegastack load-more@0.205.0 sha256-zG6wmen+oo5KTrKS/XQd2w35PZ1I7uH6wKB/doMDhE0=
+// @vegastack load-more@0.205.10 sha256-f7bOsX3KFyS9f5RjrkwFK9bR1NG7T/SKz2mEuMLhIuQ=
 
 "use client";
 

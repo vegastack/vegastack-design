@@ -1,4 +1,4 @@
-// @vegastack choice-carousel@0.205.0 sha256-9qqJUkqztqD3F6dWFMWYFSL1ydv2Gww3AgQA/F+gZK8=
+// @vegastack choice-carousel@0.205.10 sha256-fIwLPyD0LnDznAaaH/sR8wxRZYTVsJCRFjm28qPDqFU=
 
 "use client";
 
@@ -129,7 +129,7 @@ function Pane({ dark }: { dark: boolean }) {
     >
       <span className="h-2 w-10 max-w-full rounded-capsule bg-current opacity-20" />
       <span className="h-1.5 w-16 max-w-full rounded-capsule bg-current opacity-10" />
-      <span className="mt-auto h-5 rounded-chip bg-current opacity-10" />
+      <span className="mt-auto h-5 rounded-segment bg-current opacity-10" />
     </span>
   );
 }

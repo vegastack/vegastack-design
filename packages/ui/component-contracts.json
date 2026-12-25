@@ -668,7 +668,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -831,7 +831,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -1019,7 +1019,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The action toolbar is one tab stop with arrow-key roving and Shift+Tab leaves it",
@@ -1171,7 +1171,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Select all offers the matching rows until every one is selected, then says so",
@@ -1435,7 +1435,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
@@ -1590,7 +1590,7 @@
       "registryDependencies": ["@vegastack/button", "@vegastack/toast"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Shows the short reference; its name and what it copies are the full one; the copy is announced",
@@ -1924,7 +1924,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Cursor paging survives resets, stale requests and regrouping without moving the reader's visible change",
@@ -2227,7 +2227,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Typing narrows the fields and Enter picks the matching one",
@@ -2427,7 +2427,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -2620,7 +2620,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "While undoing or approving, every action is disabled and a press calls nothing",
@@ -2824,7 +2824,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -3152,7 +3152,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Reply and instruction drafts are never lost: kept while sending, on collapse, and never cut at the limit",
@@ -3409,7 +3409,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The named × removes the person once; Start now fires once and a pending start marks it busy"
@@ -3660,7 +3660,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The submitted payload is one answer per question: options, trimmed Other text and notes",
@@ -3828,7 +3828,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Plain buttons come before the action and the dismiss last, on screen and by keyboard, whatever order they are passed in"
@@ -4146,7 +4146,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The action button never closes the alert dialog; Cancel and Escape close it",
@@ -4378,7 +4378,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -4654,7 +4654,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A file tile opens the viewer on click and on Enter, paging through its group; list rows too",
@@ -5034,7 +5034,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Play, pause, seek (multi-hour, waveform, skip ranges) and speed act on the real media time",
@@ -5451,7 +5451,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Play, the skips (10 s on the buttons and J/L), the rail (5 s on the arrows), pins and speed act on the real media time",
@@ -5730,7 +5730,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Typing is debounced into one onSave with the last value; a failed validate or save never reports Saved",
@@ -5922,7 +5922,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -6102,7 +6102,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Remove calls onRemove and closes; a rejection keeps the dialog open with its message",
@@ -6248,7 +6248,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -6380,7 +6380,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -6604,7 +6604,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Preview and Code switch by button, Cmd+Enter and Escape; a new block holding the starter opens in Code"
@@ -6855,7 +6855,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Keyboard moves: Space lifts, arrows move, Space drops with one onMove; Escape puts the card back",
@@ -7202,7 +7202,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": ["The round tick reports the toggled done state"],
       "testFiles": ["packages/ui/registry/ui/board-card.test.tsx"],
@@ -7422,7 +7422,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -7618,7 +7618,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -7742,7 +7742,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -7845,7 +7845,7 @@
       "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -8167,7 +8167,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -8348,7 +8348,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -8609,7 +8609,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Sibling menu opens with Enter, arrows move, and Enter reports the picked sibling",
@@ -8830,7 +8830,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -9031,7 +9031,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A loading button is aria-busy and blocks pointer and keyboard activation, also when composed"
@@ -9169,7 +9169,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -9314,7 +9314,7 @@
         "react-day-picker@^10.0.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A disabled (booked) day can't be picked though its button is only aria-disabled"
@@ -9538,7 +9538,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -9764,7 +9764,7 @@
         "embla-carousel-react@^8.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow buttons and arrow keys (from anywhere inside) move the selected slide",
@@ -9982,7 +9982,7 @@
       "npmDependencies": [
         "recharts@^3.10.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -10098,7 +10098,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -10212,7 +10212,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -10735,7 +10735,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -11081,7 +11081,7 @@
       "registryDependencies": ["@vegastack/use-media-query"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -11202,7 +11202,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -11312,7 +11312,7 @@
       "registryDependencies": ["@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -11482,7 +11482,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Number keys pick items (incl. the hidden selected one) and close; disabled shortcuts do nothing",
@@ -11904,7 +11904,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -12251,7 +12251,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -12547,7 +12547,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token",
@@ -12883,7 +12883,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -13228,7 +13228,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "While sending the actions hold; a failure is said over the buttons, and an email or a Slack message that did not go offers Copy, then Try again",
@@ -13339,7 +13339,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -13508,7 +13508,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A failed, pending or disabled answer holds then frees the buttons; one press sends once",
@@ -13734,7 +13734,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "One press creates once and holds; a refused one frees the button and says so",
@@ -13849,7 +13849,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": ["A line with no value is left out"],
       "testFiles": ["packages/ui/registry/ui/run-details.test.tsx"],
@@ -14085,7 +14085,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Thread answers go once, keyed by question id; a skipped question has no key, and Skip with nothing answered skips them all",
@@ -14254,7 +14254,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Apply waits for a pick; while applying the buttons are held",
@@ -14427,7 +14427,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -14629,7 +14629,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A failed or pending answer holds then frees the buttons",
@@ -14802,7 +14802,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -14989,7 +14989,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -15149,7 +15149,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -15554,7 +15554,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -15756,7 +15756,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicking toggles, a controlled checkbox reports the next value, and disabled blocks activation"
@@ -15961,7 +15961,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "onRemove fires exactly once when the remove control is activated"
@@ -16098,7 +16098,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Enter, comma, blur and paste commit drafts; Backspace and × remove exactly the right chip",
@@ -16235,7 +16235,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Choice cards act as radios: a click anywhere chooses, arrows move, the right value is reported"
@@ -16399,7 +16399,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "ChoiceCarousel": {
@@ -16540,7 +16540,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -16740,7 +16740,7 @@
         "hast-util-to-jsx-runtime@^2.3.6",
         "lowlight@^3.3.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -16865,7 +16865,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0",
+        "@vegastack/design-tokens@^0.55.10",
         "@vegastack/design@^0.55.0"
       ],
       "invariants": [
@@ -17057,7 +17057,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Selecting a swatch reports its colour name; None clears through onClear",
@@ -17356,7 +17356,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Typing filters (incl. itemToStringValue), choosing writes the option back, autoHighlight works",
@@ -17788,7 +17788,7 @@
         "cmdk@^1.1.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Filtering ranks and narrows; arrows, Home/End, loop and disabled-skip; Enter fires the active row",
@@ -18120,7 +18120,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Visible chips and the More menu report the picked scope and Include archived",
@@ -18348,7 +18348,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The comment popover closes on Escape and reports why it would close, honouring a cancel"
@@ -18781,7 +18781,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Drafts are never lost: Escape, posting, remounts, order toggles and collapsed threads keep text",
@@ -19130,7 +19130,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A toggle chip flips aria-pressed by click and by keyboard"
@@ -19413,7 +19413,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes; ArrowRight opens a submenu; checkbox items toggle, a radio item selects one and closes the menu",
@@ -19772,7 +19772,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -19918,7 +19918,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A press copies the exact value once and fires onCopied; onPress can cancel the write",
@@ -20028,7 +20028,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Next and Previous report requests from the keyboard; an edge or loading blocks them",
@@ -20378,7 +20378,7 @@
         "@tanstack/react-virtual@^3.14.8",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Sorting, grouping, column order, manual sort and maxRows keep rows correct and in order",
@@ -20902,7 +20902,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "At a phone's width a `line` list starts on the edge, keeps the ⋯ in view and never scrolls sideways under a long file name",
@@ -21169,7 +21169,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Next, previous and page numbers request the right page; the current or an edge page requests nothing",
@@ -21976,7 +21976,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "cycleSort runs asc, desc, cleared, appends only when additive and drops the oldest key past the cap",
@@ -22520,7 +22520,7 @@
         "react-day-picker@^10",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Picking a day or preset reports it once and closes; disabled dates can never be emitted by a preset",
@@ -22718,7 +22718,7 @@
       "registryDependencies": ["@vegastack/toggle-group"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "DayToggleGroup": {
@@ -22833,7 +22833,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A preset resolves to the workspace's days and compare toggles",
@@ -22993,7 +22993,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A chosen folder or space reports the exact destination; a refused destination cannot be picked",
@@ -23212,7 +23212,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape and a custom close render prop close the dialog",
@@ -23436,7 +23436,7 @@
       "npmDependencies": [
         "diff@^8.0.4",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -23678,7 +23678,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A column row toggles its column by pointer on the label and by Enter/Space",
@@ -24571,7 +24571,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Find bar: Enter and Shift+Enter step once each, Escape closes, no matches steps nowhere",
@@ -25366,7 +25366,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes the drawer and returns focus to the trigger",
@@ -25827,7 +25827,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes and returns focus to the trigger; ArrowRight opens a submenu",
@@ -26199,7 +26199,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Typing in a menu input never drives the menu; only Escape and Tab (and arrows if asked) pass through",
@@ -26376,7 +26376,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Enter and Space open the file browser; drops and browses accept files and announce",
@@ -26601,7 +26601,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Enter commits, Escape cancels, an unchanged value never saves",
@@ -26806,7 +26806,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -26987,7 +26987,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Search filters by name and keyword and announces the result count",
@@ -27174,7 +27174,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -27486,7 +27486,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The character counter announces only when it crosses a threshold, never per keystroke",
@@ -28079,7 +28079,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Editors commit on Enter/Tab, cancel on Escape, never commit during IME, and move as a spreadsheet does",
@@ -28306,7 +28306,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -28546,7 +28546,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A file opens the viewer or onOpen with the file; target _blank links open safely",
@@ -28659,7 +28659,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A click on the preview opens the viewer; Retry reads again after a failure",
@@ -29534,7 +29534,7 @@
         "lowlight@^3.3.0",
         "xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "parseCsv handles quotes, escapes, embedded line breaks, a named (sep=) or sniffed delimiter and stops at maxRows",
@@ -30071,7 +30071,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -30494,7 +30494,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clear hands focus to + Filter, and a chip editor returns focus to its trigger on Escape",
@@ -30716,7 +30716,7 @@
       "registryDependencies": ["@vegastack/popover"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The double-click that opens a cell editor never dismisses it; only a settled press does"
@@ -30962,7 +30962,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Tree keyboard map: arrows, Home/End, typeahead, roving tab stop; Enter opens via href or onOpen",
@@ -31127,7 +31127,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -31441,7 +31441,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -31609,7 +31609,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Keyboard walks chart points, announces each politely, and Enter selects the right row",
@@ -31840,7 +31840,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Ask AI receives the chart payload; CSV on custom content is called without a payload",
@@ -31986,7 +31986,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32122,7 +32122,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32258,7 +32258,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32380,7 +32380,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32622,7 +32622,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32744,7 +32744,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -32871,7 +32871,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -33000,7 +33000,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Heatmap roving focus: one tab stop; arrows, Home/End, Ctrl+End move focus; RTL follows visual order"
@@ -33159,7 +33159,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -33281,7 +33281,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -33412,7 +33412,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -33551,7 +33551,7 @@
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -34096,7 +34096,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "J/K walk Inbox rows and InboxRows with focus following, untracked rows skipped, also in a sheet",
@@ -34361,7 +34361,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -34550,7 +34550,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -34682,7 +34682,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes the hint and returns focus; keyboard focus opens it without stealing focus",
@@ -35008,7 +35008,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "onOpen takes a plain click and Enter but never a modifier click; keys reach the caller's onKeyDown",
@@ -35136,7 +35136,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -35311,7 +35311,7 @@
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicking an addon focuses the control; addon buttons and clicks from portalled menus do not"
@@ -35491,7 +35491,7 @@
         "input-otp@^1.5.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "OTP typing fills slots in order, patterns reject disallowed characters, controlled onChange gets value"
@@ -35773,7 +35773,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -36009,7 +36009,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -36219,7 +36219,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -36354,7 +36354,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -36839,7 +36839,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
@@ -37043,7 +37043,7 @@
       "registryDependencies": ["@vegastack/button", "@vegastack/skeleton"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Load more fires once per page while the sentinel is in view, never while loading or in flight",
@@ -37848,7 +37848,7 @@
         "marked@^17.0.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Raw HTML, scripts and javascript: links never execute; remote images and embeds load only if allowed",
@@ -38222,7 +38222,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -38393,7 +38393,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -38815,7 +38815,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Play, volume, speed and seek commit the right values; speed survives re-renders and remounts",
@@ -39142,7 +39142,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -39404,7 +39404,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -39655,7 +39655,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "In a clickable row, the members stack and its popover never open the row"
@@ -39955,7 +39955,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "ArrowRight moves between menus and opens submenus; checkbox and radio rows commit state, and a radio row closes the menu",
@@ -40310,7 +40310,7 @@
         "mermaid@12.1.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Every Mermaid render pins strict security: no script URLs, no HTML labels",
@@ -40476,7 +40476,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -41159,7 +41159,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Status and notice lines stay silent unless marked live, so a log never double-announces",
@@ -41609,7 +41609,7 @@
         "@shadcn/react@^0.3.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The transcript is one polite log announcing additions only, inside one labelled region",
@@ -41825,7 +41825,7 @@
       "registryDependencies": ["@vegastack/icon-tile"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -41952,7 +41952,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -42149,7 +42149,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Keyboard reorder reports the new neighbours; done toggles and Add report the right values",
@@ -42324,7 +42324,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Picking a model closes the menu and picking a level keeps it open",
@@ -42652,7 +42652,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
@@ -42898,7 +42898,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -43026,7 +43026,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow keys move between visible rows, skipping folded and disabled ones; Right enters, Left folds",
@@ -43341,7 +43341,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The nav row is a single Tab stop; Tab moves past the row, not through every trigger"
@@ -43504,7 +43504,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -43617,7 +43617,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Steppers and arrow keys step the value and clamp at min and max",
@@ -43817,7 +43817,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "onChange follows each keystroke while onCommit fires once on blur or Enter",
@@ -44056,7 +44056,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The back button calls onBack once; onBack outranks backRender, which outranks backHref"
@@ -44285,7 +44285,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A numbered link forwards onClick so a router can intercept navigation"
@@ -44505,7 +44505,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -44649,7 +44649,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The reveal toggle switches password/text and never submits its form"
@@ -45002,7 +45002,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes and returns focus to the row; a field inside keeps its own Escape",
@@ -45352,7 +45352,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Single and multiple picks report the right option; multiple keeps the popover open",
@@ -45538,7 +45538,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Keyboard: Enter opens on the first level, arrows move, Enter picks the level",
@@ -45780,7 +45780,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A pick reaches onChange with the row id, limited to allowedValues",
@@ -46064,7 +46064,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -46487,7 +46487,7 @@
         "@base-ui/react@^1.8.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Inside NoNameCards a name is plain text, never a button nested in a link"
@@ -46704,7 +46704,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -47046,7 +47046,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "While busy, the pressed answer spins and the others are disabled (no double answer)",
@@ -47215,7 +47215,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Escape closes the popover and returns focus to the trigger"
@@ -47413,7 +47413,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -47566,7 +47566,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -47797,7 +47797,7 @@
       "registryDependencies": ["@vegastack/copy-button"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -48111,7 +48111,7 @@
       "npmDependencies": [
         "uqr@0.1.3",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An empty or unencodable value draws the empty tile and never throws"
@@ -48389,7 +48389,7 @@
         "@shadcn/react@^0.3.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A required item blocks Next until answered; a disabled item is stepped over and not counted",
@@ -48671,7 +48671,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicking moves the selection; a disabled item cannot be activated"
@@ -48778,7 +48778,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -49179,7 +49179,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicking a pill toggles that emoji; a pending toggle ignores repeat clicks",
@@ -49360,7 +49360,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The strip is one Tab stop; arrows, Home and End rove between the cards"
@@ -49687,7 +49687,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -49993,7 +49993,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A restricted record never renders its name, link or a caller attribute that could name it (id, title, aria-*, data-*)"
@@ -50213,7 +50213,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "onRename edits the title in place and saves on Enter",
@@ -50799,7 +50799,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The panel toggle and Cmd+. hide and show the panel and report each choice",
@@ -51226,7 +51226,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "`titleLines` lets names that differ only at the end be read, the ↗ still beside them"
@@ -51492,7 +51492,7 @@
         "lucide-react@^1.47.0",
         "cmdk@^1.1.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Search, kind filter and recents pick the right record; records with a reason can't be picked",
@@ -51796,7 +51796,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Choosing a preset or editing the custom editor sends the right rule; weekly days never empty",
@@ -52060,7 +52060,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Server and client renders print the same text so hydration never mismatches",
@@ -52229,7 +52229,7 @@
       "npmDependencies": [
         "react-resizable-panels@^4",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow keys resize the panels and Home/End jump to the bounds",
@@ -52383,7 +52383,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A resource opens as a new-tab link with rel=noopener",
@@ -52659,7 +52659,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Crossing the 640px breakpoint keeps the dialog open with its typed text",
@@ -52870,7 +52870,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0",
+        "@vegastack/design-tokens@^0.55.10",
         "lucide-react@^1.47.0"
       ],
       "invariants": [
@@ -53172,7 +53172,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An error is announced only when it appears after loading, never at first paint",
@@ -53344,7 +53344,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An overflowing viewport is a tab stop; one whose content fits is not"
@@ -53491,7 +53491,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Pointer, keyboard and Escape clear report one empty value and restore focus",
@@ -53676,7 +53676,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Pointer and keyboard picks report the same value; clear reports null and returns focus",
@@ -53964,7 +53964,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Choosing an option by keyboard closes the popup and reports that value",
@@ -54171,7 +54171,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -54412,7 +54412,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -54625,7 +54625,7 @@
       "registryDependencies": ["@vegastack/settings-row"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "SettingsCapsule": {
@@ -54724,7 +54724,7 @@
       "registryDependencies": ["@vegastack/person-avatar"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {}
     },
@@ -54965,7 +54965,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "PreviewCard": {
@@ -55201,7 +55201,7 @@
       "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "MiniStages": {
@@ -55445,7 +55445,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "RecordBrief": {
@@ -55687,7 +55687,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "RecordOverview": {
@@ -55978,7 +55978,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0",
+        "@vegastack/design-tokens@^0.55.10",
         "@vegastack/design@^0.55.0"
       ],
       "invariants": [
@@ -56649,7 +56649,7 @@
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Cmd+\\ folds the column and persists it; the state script's mark wins over the server default",
@@ -57042,7 +57042,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -57203,7 +57203,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The ? trigger never fires from inputs, textareas or contenteditables, or while shouldHandle is false",
@@ -57423,7 +57423,7 @@
       "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -57576,7 +57576,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Plain-key shortcuts never fire while typing; chords do",
@@ -57682,7 +57682,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -57799,7 +57799,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A controlled slider reports its change; keyboard moves the value",
@@ -57951,7 +57951,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": ["Reset shows only away from the default and restores it"],
       "testFiles": ["packages/ui/registry/ui/sort-menu.test.tsx"],
@@ -58110,7 +58110,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Keyboard lift/step/Escape reorders; removal and row deletes keep focus in the list",
@@ -58342,7 +58342,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "[[n]] citations link to page n by title; numbers past the list stay plain text"
@@ -58561,7 +58561,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "SpacePicker picks the chosen space and refuses a disabled row"
@@ -58697,7 +58697,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -58988,7 +58988,7 @@
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -59251,7 +59251,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -59440,7 +59440,7 @@
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -59577,7 +59577,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -59770,7 +59770,7 @@
         "lucide-react@^1.47.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Only revisitable steps become buttons when navigable, and they work from the keyboard",
@@ -60011,7 +60011,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0",
+        "@vegastack/design-tokens@^0.55.10",
         "lucide-react@^1.47.0"
       ],
       "invariants": [
@@ -60161,7 +60161,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicking flips the checked state; disabled blocks activation"
@@ -60340,7 +60340,7 @@
       "registryDependencies": ["@vegastack/skeleton"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -60612,7 +60612,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Clicks call onNavigate (modified clicks left to the browser); one tab stop with arrow/Home/End/Enter",
@@ -60779,7 +60779,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow keys follow orientation and reading direction; disabled tabs cannot be activated",
@@ -60962,7 +60962,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "+N expands overflow and moves focus to the first revealed tag",
@@ -61138,7 +61138,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The title opens on Enter and the press never reaches surrounding handlers",
@@ -61439,7 +61439,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Folds open in place and focused rows keep focus or hand it to the header as the list moves",
@@ -61638,7 +61638,7 @@
         "@tiptap/starter-kit@^3",
         "@tiptap/suggestion@^3",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Tokens round-trip as {{id}}; an unchanged value is never emitted; Backspace removes a chip whole",
@@ -61806,7 +61806,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Copy puts only the command lines on the clipboard, joined by newline, unless copyValue overrides"
@@ -62636,7 +62636,7 @@
         "y-protocols@^1.0.7",
         "yjs@^13.6.33",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
@@ -62891,7 +62891,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -63041,7 +63041,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -63148,7 +63148,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Controlled value and onChange work through Field.Control",
@@ -63271,7 +63271,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -63424,7 +63424,7 @@
       "registryDependencies": ["@vegastack/icon-tile", "@vegastack/thumbnail"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "Cover": {
@@ -63543,7 +63543,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow/Page/Home/End stepping stays on the step grid within min and max",
@@ -63739,7 +63739,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Rows are one Tab stop: arrows move, Enter opens",
@@ -64067,7 +64067,7 @@
         "lucide-react@^1.47.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "close, update and promise drive the same toast through its states",
@@ -64276,7 +64276,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Pressing flips the pressed state; loading blocks activation"
@@ -64392,7 +64392,7 @@
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Single selection replaces, multiple keeps; a controlled group reports its value",
@@ -64548,7 +64548,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -64679,7 +64679,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The tooltip opens on hover and keyboard focus and closes on Escape"
@@ -64929,7 +64929,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Seek fires with the segment start; the active row and Now playing move once per segment",
@@ -65139,7 +65139,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Overflowing text is a tab stop so its tooltip is reachable; fitting text adds none",
@@ -65424,7 +65424,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Closing while active asks first; confirming cancels, and focus returns to the close button",
@@ -65596,7 +65596,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -65726,7 +65726,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Resizing flips the layout and keeps focus",
@@ -65897,7 +65897,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0",
+        "@vegastack/design-tokens@^0.55.10",
         "lucide-react@^1.47.0"
       ],
       "invariants": [
@@ -66183,7 +66183,7 @@
         "lucide-react@^1.47.0",
         "hls.js@1.7.4",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Transport, seeking, speed and quality act on the media; keyboard shortcuts work even after controls fade",
@@ -66798,7 +66798,7 @@
       "registryDependencies": ["@vegastack/stage-color"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -66946,7 +66946,7 @@
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -67088,7 +67088,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Merge stays disabled until a target is chosen, then calls onMerge with that target"
@@ -67297,7 +67297,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A group's last status cannot be deleted",
@@ -67527,7 +67527,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Arrow keys move between cards and Enter chooses",
@@ -67722,7 +67722,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -67858,7 +67858,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -68443,7 +68443,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A pending work card holds its actions and a leaving card leaves the tab order",
@@ -68948,7 +68948,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -69112,7 +69112,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A choice snoozes until its exact served time",
@@ -69217,7 +69217,7 @@
       "npmDependencies": [
         "country-flag-icons@1.6.20",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -69362,7 +69362,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A national number is parsed in the default country and formatted on blur",
@@ -69479,7 +69479,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An address that is not one is refused on blur with its message"
@@ -69586,7 +69586,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A URL is reduced to its domain in place and a free mail domain is refused"
@@ -69727,7 +69727,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Make primary and Remove report the right item id; an empty field asks onAdd once"
@@ -69877,7 +69877,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A new address commits the typed city with the default country"
@@ -70014,7 +70014,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Phone links carry the extension; Do not contact removes call and mail links",
@@ -70212,7 +70212,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "The Source mark opens its card on focus; on touch a tap opens, a second tap or Escape closes"
@@ -70374,7 +70374,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -70641,7 +70641,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -70937,7 +70937,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Confirm and Dismiss fire once and never open the row; controls inside the row keep their clicks",
@@ -71155,7 +71155,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Call links carry the extension only in tel:; WhatsApp and mailto hrefs are exact; Copy reports it",
@@ -71379,7 +71379,7 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -71584,7 +71584,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -71780,7 +71780,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -71947,7 +71947,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -72083,7 +72083,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -72225,7 +72225,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -72416,7 +72416,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "An async confirm runs once per press and stays open with the error when it fails; one that is closing runs nothing",
@@ -72546,7 +72546,7 @@
       "registryDependencies": ["@vegastack/logo", "@vegastack/vegastack-mark"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "ConnectNotice": {
@@ -72669,7 +72669,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -72776,7 +72776,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -72962,7 +72962,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -73118,7 +73118,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -73287,7 +73287,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "TemplateCard": {
@@ -73460,7 +73460,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "HeroSurface": {
@@ -73612,7 +73612,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "HeroPanel": {
@@ -73820,7 +73820,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "DeckSlideFace": {
@@ -74013,7 +74013,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "FrameStrip": {
@@ -74134,7 +74134,7 @@
       "registryDependencies": ["@vegastack/file-kind"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -74287,7 +74287,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -74446,7 +74446,7 @@
       "registryDependencies": ["@vegastack/brand-logo", "@vegastack/icon-tile"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -74671,7 +74671,7 @@
       "registryDependencies": ["@vegastack/icon-tile"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -74771,7 +74771,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -74906,7 +74906,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -75019,7 +75019,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -75151,7 +75151,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -75329,7 +75329,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A value's reason opens by hover, by keyboard focus and by touch, and a held control isn't pressed",
@@ -75462,7 +75462,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A decision's reason opens by hover, by keyboard focus and by a held touch, and holding it accepts nothing"
@@ -75570,7 +75570,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -75889,7 +75889,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76034,7 +76034,7 @@
       "registryDependencies": ["@vegastack/drawer", "@vegastack/pick"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76123,7 +76123,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76223,7 +76223,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76333,7 +76333,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76440,7 +76440,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76549,7 +76549,7 @@
       "registryDependencies": ["@vegastack/search-input"],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -76738,7 +76738,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Join answers at once, runs once per press, and a failure puts Join back",
@@ -76887,7 +76887,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": ["Pressing the picked health again keeps it"],
       "testFiles": ["packages/ui/registry/ui/health-picker.test.tsx"],
@@ -77059,7 +77059,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "A link to a reply under an earlier update opens the folds it is in",
@@ -77246,7 +77246,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Searching never changes the band's height",
@@ -77382,7 +77382,7 @@
       "registryDependencies": [],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "Marquee": {
@@ -77495,7 +77495,7 @@
         "@base-ui/react@^1.6.0",
         "input-otp@^1.5.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "OneTimeCodeInput": {
@@ -77678,7 +77678,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {
         "SignedOutFrame": {
@@ -77818,7 +77818,7 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Choice chips are radios in one tab stop: arrows and a click choose, a disabled chip is skipped, and inside a Field each chip keeps its own name"
@@ -77957,7 +77957,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Removing a tile moves focus to the next remove button, else the one before, else the host's own control",
@@ -78081,7 +78081,7 @@
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Three named radios, the group named by its Field: none is marked while the theme is null, then one, and a click or the arrows choose"
@@ -82872,7 +82872,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -82969,7 +82969,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -83072,7 +83072,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -83175,7 +83175,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -83339,7 +83339,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Changing scope re-asks with the same query; Enter on a scope chip switches scope and opens nothing",
@@ -83500,7 +83500,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -83667,7 +83667,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -83788,7 +83788,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Submitting with empty or invalid fields sends no sign-in request and focuses the first bad field"
@@ -83965,7 +83965,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Mark all read is announced once and the For you and Updates tabs split the rows",
@@ -84135,7 +84135,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "invariants": [
         "Crossing the wide/narrow boundary switches layout without remounting panels or losing their state"
@@ -84227,7 +84227,7 @@
         "@vegastack/auto-save-input",
         "@vegastack/shell"
       ],
-      "npmDependencies": ["@vegastack/design-tokens@^0.53.0"],
+      "npmDependencies": ["@vegastack/design-tokens@^0.55.10"],
       "coverage": {
         "source": "required",
         "test": "none",
@@ -84308,7 +84308,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -84474,7 +84474,7 @@
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -85119,7 +85119,7 @@
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -85320,7 +85320,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -85415,7 +85415,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "coverage": {
         "source": "required",
@@ -85585,7 +85585,7 @@
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.55.0",
-        "@vegastack/design-tokens@^0.53.0"
+        "@vegastack/design-tokens@^0.55.10"
       ],
       "dataAttributes": {}
     }
@@ -87714,7 +87714,7 @@
         "risks": [],
         "rationale": "No DOM of its own; consumers own layout."
       },
-      "npmDependencies": ["@vegastack/design-tokens@^0.53.0"],
+      "npmDependencies": ["@vegastack/design-tokens@^0.55.10"],
       "invariants": [
         "An exported chart SVG has no scripts, hrefs or unresolved CSS and stays valid XML for any input text",
         "Tooltips and the table view word each value by its own row index"
@@ -93556,7 +93556,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93572,7 +93572,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93588,7 +93588,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93604,7 +93604,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93619,7 +93619,7 @@
         "publicSymbols": ["ChartAreaInteractive", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": [
           "@vegastack/card",
@@ -93639,7 +93639,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93655,7 +93655,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93671,7 +93671,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93687,7 +93687,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93703,7 +93703,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-area",
@@ -93719,7 +93719,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93735,7 +93735,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93751,7 +93751,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93766,7 +93766,7 @@
         "publicSymbols": ["ChartBarInteractive", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93782,7 +93782,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93798,7 +93798,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93814,7 +93814,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93830,7 +93830,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93846,7 +93846,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93862,7 +93862,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-bar",
@@ -93878,7 +93878,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93894,7 +93894,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93910,7 +93910,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93926,7 +93926,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93941,7 +93941,7 @@
         "publicSymbols": ["ChartLineInteractive", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93957,7 +93957,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93973,7 +93973,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -93989,7 +93989,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -94005,7 +94005,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -94021,7 +94021,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-line",
@@ -94037,7 +94037,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94053,7 +94053,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94069,7 +94069,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94084,7 +94084,7 @@
         "publicSymbols": ["ChartPieInteractive", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": [
           "@vegastack/card",
@@ -94104,7 +94104,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94120,7 +94120,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94136,7 +94136,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94151,7 +94151,7 @@
         "publicSymbols": ["ChartPieLegend", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94167,7 +94167,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94183,7 +94183,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94199,7 +94199,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-pie",
@@ -94215,7 +94215,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94231,7 +94231,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94247,7 +94247,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94263,7 +94263,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94279,7 +94279,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94295,7 +94295,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94311,7 +94311,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94327,7 +94327,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94343,7 +94343,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94359,7 +94359,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94375,7 +94375,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94391,7 +94391,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radar",
@@ -94407,7 +94407,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94423,7 +94423,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94439,7 +94439,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94455,7 +94455,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94471,7 +94471,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94487,7 +94487,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-radial",
@@ -94502,7 +94502,7 @@
         "publicSymbols": ["ChartTooltipAdvanced", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94522,7 +94522,7 @@
         ],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94537,7 +94537,7 @@
         "publicSymbols": ["ChartTooltipFormatter", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94553,7 +94553,7 @@
         "npmDependencies": [
           "lucide-react@^1.47.0",
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94573,7 +94573,7 @@
         ],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94588,7 +94588,7 @@
         "publicSymbols": ["ChartTooltipIndicatorNone", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94603,7 +94603,7 @@
         "publicSymbols": ["ChartTooltipLabelCustom", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94618,7 +94618,7 @@
         "publicSymbols": ["ChartTooltipLabelFormatter", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
@@ -94633,7 +94633,7 @@
         "publicSymbols": ["ChartTooltipLabelNone", "description"],
         "npmDependencies": [
           "recharts@^3.10.1",
-          "@vegastack/design-tokens@^0.53.0"
+          "@vegastack/design-tokens@^0.55.10"
         ],
         "registryDependencies": ["@vegastack/card", "@vegastack/chart"],
         "docsSlug": "/docs/blocks/charts-tooltip",
