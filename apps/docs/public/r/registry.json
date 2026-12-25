@@ -20128,8 +20128,8 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
-        "version": "0.205.0",
-        "integrity": "sha256-/HRe7aSjH8D5hVT6IM1URtYbxYwGEdug1fZqAWE8asc="
+        "version": "0.205.2",
+        "integrity": "sha256-73Z4hcPkiRC09uz4Kq97l0PF0Gw1wyHnDpAx/juWABs="
       }
     },
     {
@@ -21513,8 +21513,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.205.0",
-        "integrity": "sha256-QkYi3MLaLskreLoZzsGnpKX0I04sK363dz4hs0dV7bc="
+        "version": "0.205.2",
+        "integrity": "sha256-tTN0A1MFkIaP4wVqp/4tt9GmxgHUZUB/3JmR6g+PGx8="
       }
     },
     {
@@ -23199,8 +23199,8 @@
       "meta": {
         "whenToUse": "Choosing the model and effort for a chat, in its composer's open row, after + (ComposerActionsStart).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
-        "version": "0.205.0",
-        "integrity": "sha256-zf2i9HPQxj9WSMfdW7molWDQy0MgIY2SmaLTBorgYBE="
+        "version": "0.205.2",
+        "integrity": "sha256-/NHRnKBO4Oodo16BG3m50rxQGOzC/YZG6uPj4T8b96g="
       }
     },
     {

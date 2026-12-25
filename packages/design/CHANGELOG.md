@@ -1,5 +1,15 @@
 # @vegastack/design
 
+## 0.55.2
+
+### Patch Changes
+
+- [#1301](https://github.com/vegastack/vegastack-design/pull/1301) [`27e8360`](https://github.com/vegastack/vegastack-design/commit/27e8360c4b48853b82124fcca7dcc02b57fe075d) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixed
+
+  - **TextEdit, Composer**: the placeholder shows again once everything typed is deleted.
+  - **ModelEffortMenu**: in a narrow box the effort shows whole or not at all, never cut to "M…".
+  - **SettingsRow**: on a phone a single button, one that opens a dialog too, stays beside the label while both fit.
+
 ## 0.55.1
 
 ### Patch Changes

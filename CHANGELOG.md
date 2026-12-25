@@ -9,6 +9,24 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.2] — December 25, 2026
+
+<!-- assembled from 1 changeset: 0fd0e3be835d -->
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.2`** (was `0.55.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.1 → 0.205.2.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **TextEdit, Composer**: the placeholder shows again once everything typed is deleted.
+  - **ModelEffortMenu**: in a narrow box the effort shows whole or not at all, never cut to "M…".
+  - **SettingsRow**: on a phone a single button, one that opens a dialog too, stays beside the label while both fit.
+    [`27e8360`](https://github.com/VegaStack/vegastack-design/commit/27e8360)
+
 ## [0.205.1] — December 25, 2026
 
 <!-- assembled from 3 changesets: b779ffe22b56 -->
