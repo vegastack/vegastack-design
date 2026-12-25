@@ -1,4 +1,4 @@
-// @vegastack composer@0.204.1 sha256-vq8ewvFcyC6HmqyKZTt3LwS/I98SSyc2DcKRzqfHquM=
+// @vegastack composer@0.204.1 sha256-/0xW6fQd5LDSiMCkblvGfr7MZI7fTx8oGxVCH3QtiYE=
 
 "use client";
 
@@ -1412,7 +1412,7 @@ export function ComposerDock({
         page.scrollTo({ top: page.scrollHeight, behavior: "instant" });
       // A shorter dock moved the view up with the end. Told now, not a frame later: by then the
       // thread may have grown, and it would read as the reader's own move up.
-      if (grown < 0)
+      if (grown < 0 && left() <= 1)
         (page === document.documentElement ? window : page).dispatchEvent(
           new Event("scroll"),
         );
