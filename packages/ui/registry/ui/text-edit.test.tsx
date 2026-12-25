@@ -8544,3 +8544,23 @@ test("text typed on the read view is saved when the reader moves on before the e
   await vi.waitFor(() => expect(readView(screen)).not.toBeNull());
   expect(readView(screen)!.textContent).toContain("x");
 });
+
+test("the hint comes back once everything typed is deleted again", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Message"
+      placeholder="Ask anything"
+    />,
+  );
+  const box = screen.getByRole("textbox", { name: "Message" });
+  // The class its hint is drawn by.
+  const hinted = () => box.element().querySelector("p.is-editor-empty");
+  await userEvent.click(box);
+  await userEvent.keyboard("ab");
+  await vi.waitFor(() => expect(box.element().textContent).toBe("ab"));
+  expect(hinted()).toBeNull();
+  await userEvent.keyboard("{Backspace}{Backspace}");
+  await vi.waitFor(() => expect(box.element().textContent).toBe(""));
+  expect(hinted()?.getAttribute("data-placeholder")).toBe("Ask anything");
+});
