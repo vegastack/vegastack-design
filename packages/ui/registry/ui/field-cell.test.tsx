@@ -2764,6 +2764,7 @@ test("a form reads a number typed, pasted or stepped as a cell does, and never g
         <Field name="pressed" />
         <Field name="unclear" />
         <Field name="cleared" />
+        <Field name="only a sign" />
         <Field name="unclear percent" type="percent" />
       </TimeZoneProvider>
       <TimeZoneProvider
@@ -2804,6 +2805,8 @@ test("a form reads a number typed, pasted or stepped as a cell does, and never g
   await userEvent.keyboard("{Tab}");
   await expect.element(box("unclear")).toHaveValue("7");
   await type("cleared", "{Backspace}{Tab}");
+  await type("only a sign", "-{Tab}");
+  await expect.element(box("only a sign")).toHaveValue("7");
   await type("unclear percent", "12,5{Tab}");
   await paste("grouped", "1.250");
   await paste("amount", "1250.50");
@@ -2817,6 +2820,7 @@ test("a form reads a number typed, pasted or stepped as a cell does, and never g
     pressed: 1251,
     unclear: 7,
     cleared: null,
+    "only a sign": 7,
     "unclear percent": 7,
     grouped: 1250,
     amount: 1250.5,

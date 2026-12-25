@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.0 sha256-suYJ7QFO25oiG8f4B0l6ovu02XSWJdJkbIR+4/7KBTQ=
+// @vegastack data-grid@0.205.0 sha256-XFRfnJIY1BpGrBxr2FfpYh6I1KKIUSSZy3yOo31bUcA=
 
 "use client";
 
@@ -400,10 +400,10 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
   parse?: (cell: GridClipboardCell, row: T) => unknown;
   /**
    * Cells mode: the text a copy writes for this column's value. A number is copied exactly
-   * beside it (`GridClipboardCell.number`).
+   * beside it; a column that keeps its numbers as text returns both (`GridClipboardCell`).
    * @default the value as a string
    */
-  format?: (row: T) => string;
+  format?: (row: T) => string | GridClipboardCell;
 }
 
 /** One cell write a cells-mode grid asks the host for (a paste, a clear, a cut). */
@@ -4357,14 +4357,15 @@ export function DataGrid<T>({
       return keys.map((key) => {
         const column = placed[dataKeyIndex.get(key)!]!.column;
         const value = readValue(column, row);
-        return {
-          text: column.format?.(row) ?? (value == null ? "" : String(value)),
-          // The exact number travels beside its text, so a paste never reads the text's marks.
-          number:
-            typeof value === "number" && Number.isFinite(value)
-              ? value
-              : undefined,
-        };
+        const cell =
+          column.format?.(row) ?? (value == null ? "" : String(value));
+        // The exact number travels beside its text, so a paste never reads the text's marks.
+        return typeof cell === "string"
+          ? {
+              text: cell,
+              number: typeof value === "number" ? value : undefined,
+            }
+          : cell;
       });
     });
     data.setData(

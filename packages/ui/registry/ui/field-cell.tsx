@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.0 sha256-tB+d/jY5oT8Pab9yjHrQC88x98KFCaSWcLpqn1AfKqY=
+// @vegastack field-cell@0.205.0 sha256-+NOKSXGTDOY/MdyXKQdojosz08O+RyjeugNeE1RNOQQ=
 
 "use client";
 
@@ -1725,6 +1725,8 @@ function NumberInput({
   const input = React.useRef<HTMLInputElement>(null);
   const draft = React.useRef<NumberDraft | null>(null);
   const [unclear, setUnclear] = React.useState(false);
+  const [round, setRound] = React.useState(0);
+  const focused = React.useRef(false);
   const format: Intl.NumberFormatOptions =
     type === "currency"
       ? { style: "currency", currency: config.currency ?? "USD" }
@@ -1766,6 +1768,7 @@ function NumberInput({
   };
   return (
     <NumberField
+      key={round}
       {...props}
       aria-invalid={invalid || unclear || undefined}
       locale={locale}
@@ -1794,6 +1797,8 @@ function NumberInput({
       onBlur={() => {
         draft.current = null;
         setUnclear(false);
+        // NumberField leaves a text without a digit ("-") standing: draw the value again.
+        if (/^\D+$/.test(input.current?.value ?? "")) setRound(round + 1);
       }}
       onPasteCapture={(event) => {
         // Pasted text goes in as typed text does, without a currency around it.
@@ -1806,7 +1811,9 @@ function NumberInput({
       }}
       inputRef={(node) => {
         input.current = node;
-        if (autoFocus && node && document.activeElement !== node) node.focus();
+        if (!autoFocus || !node || focused.current) return;
+        focused.current = true;
+        node.focus();
       }}
     />
   );

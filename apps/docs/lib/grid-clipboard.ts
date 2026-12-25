@@ -1,4 +1,4 @@
-// @vegastack grid-clipboard@0.26.4 sha256-zSdqzKj6nleRkOZNLBTcyVbBq0nYSrcvUVEu9nh/nek=
+// @vegastack grid-clipboard@0.26.4 sha256-Mc/uRIqzRNX8zzzAXCDSTAoevHI+gnI6beEtKLE7Sno=
 
 /* ---
 `grid-clipboard` is the spreadsheet clipboard as data: what a grid writes when it copies a range
@@ -31,8 +31,8 @@ export interface GridClipboardCell {
   /** The cell as its source displayed it ("1,234.50", "12.5%", "2019-01-11"). */
   text: string;
   /**
-   * The exact number behind the text, when the source carried one (Google Sheets' typed values,
-   * Excel's `x:num`). A date is its day serial (1899-12-30 epoch). Absent for text.
+   * The exact number behind the text, when the source carried one (a grid's own copy, Google
+   * Sheets' typed values, Excel's `x:num`). A date is its day serial (1899-12-30 epoch). Absent for text.
    */
   number?: number;
 }
@@ -182,7 +182,7 @@ function escapeHtml(value: string): string {
 /**
  * The `text/html` a grid writes beside its TSV: a bare `<table>` (no styles), line breaks as
  * `<br>`. Spreadsheets keep cells with line breaks whole from it. A cell with its `number` carries
- * it as Excel does (`x:num`), so a paste reads the exact value however the text writes it.
+ * it (`data-number`), so a paste here reads the exact value however the text writes it.
  *
  * @example
  * serializeHtmlTable([["Name"], ["line one\nline two"]]);
@@ -199,7 +199,10 @@ export function serializeHtmlTable(
               typeof cell === "string"
                 ? { text: cell, number: undefined }
                 : cell;
-            const exact = number === undefined ? "" : ` x:num="${number}"`;
+            const exact =
+              number !== undefined && Number.isFinite(number)
+                ? ` data-number="${number}"`
+                : "";
             return `<td${exact}>${escapeHtml(text).replace(/\n/g, "<br>")}</td>`;
           })
           .join("")}</tr>`,
@@ -301,11 +304,11 @@ function span(value: string | null): number {
   return Number.isFinite(n) && n >= 1 ? Math.min(n, 1000) : 1;
 }
 
-/** The exact number a source wrote on a cell: Excel's `x:num`, older Sheets' `data-sheets-value`. */
+/** The exact number a source wrote on a cell: a grid's own, Excel's `x:num`, older Sheets'. */
 function readNumberAttribute(cell: Element): number | undefined {
-  const excel = cell.getAttribute("x:num");
-  if (excel != null && excel !== "") {
-    const value = Number(excel);
+  const exact = cell.getAttribute("data-number") ?? cell.getAttribute("x:num");
+  if (exact != null && exact !== "") {
+    const value = Number(exact);
     if (Number.isFinite(value)) return value;
   }
   const sheets = cell.getAttribute("data-sheets-value");
