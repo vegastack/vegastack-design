@@ -1,4 +1,4 @@
-// @vegastack item@0.203.0 sha256-Am4SfXystBVijn92IAPNHwb4hypuaRAiMC7nTfC8kZI=
+// @vegastack item@0.203.0 sha256-ykT2XyViz5b3AKXGCn/Jc2az+7WLEx1O4hq3AA9C5Hs=
 
 "use client";
 
@@ -214,21 +214,20 @@ function Item({
   );
 }
 
-// Beside a title and a description: an icon is centred on the title's line, a tile, a picture or a
-// face on the title and the description's first line (44px, 38px at `xs`), so a third line leaves it
-// at the top.
+// Beside a title and a description the mark's own height decides (LAY-27): an icon (under 22px) is
+// centred on the title's line, a tile, a picture or a face on the title and the description's first
+// line (44px, 38px at `xs`), so a third line leaves it at the top. `100%` is the mark's height.
 const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
+  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.375rem)-50%)] group-has-data-[slot=item-description]/item:self-start group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:translate-y-[calc(clamp(0.625rem,(100%-1.375rem)*99,1.1875rem)-50%)] [&_svg]:pointer-events-none [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground",
   {
     variants: {
       variant: {
-        default:
-          "bg-transparent group-has-data-[slot=item-description]/item:not-has-[>svg]:h-11 group-has-data-[slot=item-description]/item:has-[>svg]:translate-y-0.5 group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:not-has-[>svg]:h-9.5",
-        icon: "group-has-data-[slot=item-description]/item:translate-y-0.5 [&_svg:not([class*='size-'])]:size-4",
+        default: "bg-transparent",
+        icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
-          "size-10 overflow-hidden rounded-tile group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:group-data-[size=sm]/item:translate-y-1.5 group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:translate-y-1.75 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+          "size-10 overflow-hidden rounded-tile group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
         // API-65: one of the system's marks (IconTile, FileTile, Logo, an avatar), sized from the row.
-        mark: "size-10 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:group-data-[size=sm]/item:translate-y-1.5 group-has-data-[slot=item-description]/item:group-data-[size=xs]/item:translate-y-1.25 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-7 *:size-full",
+        mark: "size-10 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-7 *:size-full",
       },
     },
     defaultVariants: {
