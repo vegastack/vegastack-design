@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.201.0 sha256-LvXLfmj90qiAjG59XQxGoAtdOyH3idqiyyowGF9jt1g=
+// @vegastack use-stick-to-bottom@0.201.0 sha256-31u7mznviydSNunaaFTcLoR9TD4iTT2MEsAcVx/k8z0=
 
 "use client";
 
@@ -319,7 +319,7 @@ export function useStickToBottom<
       if (!card || card === held) return;
       letGo();
       // A slide on its way ends now, before the press; under a finger it stops where it is.
-      if (easing && event.type === "pointermove")
+      if (easing && pinned.current && event.type === "pointermove")
         viewport.scrollTop = viewport.scrollHeight;
       stopEasing();
       held = card;
@@ -402,9 +402,12 @@ export function useStickToBottom<
     const onResize = () => {
       const range = rangeOf();
       const shrank = range < lastRange;
+      const grew = range > lastRange;
       lastRange = range;
       if (performance.now() < heldUntil) {
-        pinned.current = isAtScrollBottom(viewport, threshold);
+        // A held card is off the end already: only what opened in it lets go.
+        if (!held || grew)
+          pinned.current = isAtScrollBottom(viewport, threshold);
         if (held) foot = footOf(held);
         report();
         return;
