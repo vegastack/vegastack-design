@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.205.0 sha256-wasXzseENyT4OvtD2TECM18mgSog00fhYKGRiqjOw/w=
+// @vegastack thread-block@0.205.7 sha256-ROJ5BSbqaE6sg8DHAr4Iq3ms2eLl+Of5oVfFjnDb+qs=
 
 "use client";
 
@@ -393,7 +393,7 @@ export type ThreadState =
     }
   | {
       kind: "failed";
-      /** "Didn't finish · <reason>", "Didn't start", "Stopped by an update". */
+      /** "Failed · <reason>", "Didn't start", "Stopped by an update". */
       words: string;
     }
   | {
@@ -497,7 +497,7 @@ export const THREAD_LABELS: ThreadLabels = {
     working: "working",
     "waiting-on": "waiting on someone",
     "needs-you": "needs you",
-    failed: "didn't finish",
+    failed: "failed",
     stopped: "stopped",
     ready: "ready for review",
     idle: "done",
@@ -508,7 +508,7 @@ export const THREAD_LABELS: ThreadLabels = {
     working: "Working",
     "waiting-on": "Waiting",
     "needs-you": "Needs you",
-    failed: "Didn't finish",
+    failed: "Failed",
     stopped: "Stopped",
     ready: "Done",
     idle: "Done",
@@ -1030,7 +1030,7 @@ export interface ThreadStatusWordsProps extends Omit<
  * A thread's status word and its reason on one line (DS-2.43): "Needs you · Post the result in
  * #sales-quotes?" with the word in amber, "Reading Price list v7" alone while it works (the bolt
  * beside it says the rest),
- * "Didn't finish · …" in the destructive ink, "Done · …" in green; a suggestion says only why. The
+ * "Failed · …" in the destructive ink, "Done · …" in green; a suggestion says only why. The
  * compact `ThreadLine` and the compact `ThreadRow` draw it; in a `BreadcrumbItem` it stands 8px after
  * the thread's title.
  *

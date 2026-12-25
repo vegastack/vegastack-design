@@ -726,7 +726,7 @@ const PAGE_EARLIER: PageRow[] = [
   {
     value: "autofill",
     lead: <FileTile kind="table" size={28} aria-hidden />,
-    title: "Autofill didn't finish on Price list v7",
+    title: "Autofill failed on Price list v7",
     status: needs("42 of 310 rows left"),
     at: NOW - 7 * 24 * 60 * MIN,
     unread: false,

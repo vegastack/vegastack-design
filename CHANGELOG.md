@@ -9,6 +9,23 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.7] — December 25, 2026
+
+<!-- assembled from 1 changeset: 18e2b2383de9 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - Agent parts say one word for each thing: **Failed** (was "Didn't finish"; in a `TaskList` a person stopped, **Stopped**), **Helper** (was "Subagent"), **Can edit** (was "Maintainers") and "in this chat" on `PlanCard`. A host that reads or tests the old default words changes them with this version.
+  - The words skill's glossary says the same: chat and thread, Failed, Don't allow, helpers, Teammates.
+    [`27f7886`](https://github.com/VegaStack/vegastack-design/commit/27f7886)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.7`** (was `0.55.6`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.6 → 0.205.7.
+
 ## [0.205.6] — December 25, 2026
 
 <!-- assembled from 1 changeset: 4644335a29d9 -->

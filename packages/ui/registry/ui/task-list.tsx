@@ -1,4 +1,4 @@
-// @vegastack task-list@0.205.0 sha256-WS0Ylt7VGo6/4a9+vyFNPxk6iVrC4kdNTeOM59OW+fM=
+// @vegastack task-list@0.205.7 sha256-MlPGahMjSGa2S2d9ta0Pns/tteRd6ACZ/6TnyUzWp04=
 
 "use client";
 
@@ -31,7 +31,7 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * fold into one "✓ N done" row, the live item and up to eleven to do come next, and the rest fold
  * into "+N more". Each fold opens in place on its own. A grouped item (one finished item standing
  * for several) shows its members nested under it. Five or fewer rows never fold, and a row that
- * didn't finish or waits on a person never folds, so a problem is never hidden.
+ * failed or waits on a person never folds, so a problem is never hidden.
  *
  * Every string is the caller's to override through `labels`; the English defaults describe steps,
  * never what the agent is called.
@@ -105,13 +105,13 @@ export interface TaskListLabels {
   doneFold: (done: number, skipped: number) => string;
   /** The fold of later items: @default (n) => `+${n} more` */
   moreFold: (count: number) => string;
-  /** After a live item when the list stopped. @default "didn't finish" */
+  /** After a live item when the list stopped. @default "stopped" */
   didntFinish: string;
   /** Read (not shown) after a pending item when the list stopped. @default "not done" */
   notDone: string;
   /** Read before each item, since the icon is what shows its state. @default { pending: "To do", in_progress: "In progress", completed: "Done", skipped: "Skipped" } */
   status: Record<TaskListItemStatus, string>;
-  /** Read before an item that didn't finish. @default "Didn't finish" */
+  /** Read before an item that didn't get done. @default "Stopped" */
   unfinished: string;
   /** The polite announcement when the live item changes: @default (step, total, text) => `Step ${step} of ${total}: ${text}` */
   announce: (step: number, total: number, text: string) => string;
@@ -131,7 +131,7 @@ const DEFAULT_LABELS: TaskListLabels = {
       .filter(Boolean)
       .join(" · "),
   moreFold: (count) => `+${count} more`,
-  didntFinish: "didn't finish",
+  didntFinish: "stopped",
   notDone: "not done",
   status: {
     pending: "To do",
@@ -139,7 +139,7 @@ const DEFAULT_LABELS: TaskListLabels = {
     completed: "Done",
     skipped: "Skipped",
   },
-  unfinished: "Didn't finish",
+  unfinished: "Stopped",
   announce: (step, total, text) => `Step ${step} of ${total}: ${text}`,
 };
 
@@ -150,7 +150,7 @@ export interface TaskListProps extends Omit<
 > {
   /** The whole list, in order; pass the latest version each time. */
   items: readonly TaskListItem[];
-  /** Where the list stands. `stopped` keeps it open and marks the unfinished row "didn't finish". @default "working" */
+  /** Where the list stands. `stopped` keeps it open and marks the unfinished row "stopped". @default "working" */
   state?: TaskListState;
   /** Why it stopped, after the stopped header: "ran out of steps". @default undefined */
   reason?: React.ReactNode;
@@ -441,7 +441,7 @@ function RowIcon({ tone, ticked }: { tone: RowTone; ticked: boolean }) {
  * header names the live item and the count ("Creating the PDF… · 2 of 4 · 18s"), and whose rows
  * tick as the work moves. A long list keeps the live item on top: "✓ 6 done", the live item, the
  * next two, "+4 more". A finished list closes to "Done · 4 of 4 steps"; a stopped one stays open,
- * its unfinished row marked with a still, neutral stop and the words "didn't finish".
+ * its unfinished row marked with a still, neutral stop and the word "stopped".
  *
  * Uncontrolled, it is open while working and closes once, a second after it finishes; once the
  * reader closes it, it stays closed. Control it with `open` and `onOpenChange`.

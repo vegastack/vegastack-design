@@ -1,4 +1,4 @@
-// @vegastack helpers@0.205.0 sha256-cX+X0DWhhrMF54KgAj+4PSC6AERWddRKtQI7LXRNfFs=
+// @vegastack helpers@0.205.7 sha256-DOb4T9ewKVt8rbalwsQZe1OWiAaXBiBn5u770lznUns=
 
 "use client";
 
@@ -138,8 +138,8 @@ function standing(view: SubagentView): {
   if (view.status === "failed" || view.outcome === "couldnt")
     return {
       mark: "failed",
-      name: "Didn't finish",
-      words: view.reason ?? view.outcomeReason ?? "Didn't finish",
+      name: "Failed",
+      words: view.reason ?? view.outcomeReason ?? "Failed",
     };
   if (view.outcome === "done")
     return { mark: "done", name: "Done", words: view.result };

@@ -5300,6 +5300,20 @@ test("paste: plain-text paste (⌘⇧V), a link to another target and rich conte
   expect(pastePopover()).toBeNull();
 });
 
+test("a typed file name stays words; a site, www. or a path becomes a link", async () => {
+  const screen = await markdownEditor({});
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  await box.click();
+  await userEvent.keyboard(
+    "lamps.md main.py:42 plans.zip vegastack.ai www.notes.md bun.sh/docs ",
+  );
+  await vi.waitFor(() =>
+    expect(
+      [...box.element().querySelectorAll("a")].map((a) => a.textContent),
+    ).toEqual(["vegastack.ai", "www.notes.md", "bun.sh/docs"]),
+  );
+});
+
 test("paste: typing on while the answer is on its way keeps the conversion (a space may autolink the URL to itself)", async () => {
   const APP = "https://app.test/tasks/t1";
   let answer!: (option: MentionOption | null) => void;

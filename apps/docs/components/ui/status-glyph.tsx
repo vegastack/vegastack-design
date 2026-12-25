@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.205.0 sha256-P1boA8WjqUzI9rEnExOiWl4QYGJbt1r1ZtNzD3fl8U0=
+// @vegastack status-glyph@0.205.7 sha256-dfQ9GyZJ5hOuW1WyE+0iKb6TG1IekZTNYFk5rT5s1Fk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -78,7 +78,7 @@ const LABEL: Record<ChatStatus, string> = {
   running: "Working",
   done: "Done",
   skipped: "Skipped",
-  failed: "Didn't finish",
+  failed: "Failed",
   "needs-you": "Needs you",
 };
 
@@ -108,7 +108,7 @@ const STATE_LABEL: Record<StatusGlyphState, string> = {
   suggested: "Suggested",
   done: "Done",
   queued: "Queued",
-  failed: "Didn't finish",
+  failed: "Failed",
   unread: "Unread",
 };
 
@@ -253,7 +253,7 @@ function StateGlyph({
       />
     );
   // COL-25 (register #1229): the design's solid disc with a white "!", drawn as a glyph in the
-  // inline glyph box (ICO-10), never a bg-* box; the words "Didn't finish" name it.
+  // inline glyph box (ICO-10), never a bg-* box; the words "Failed" name it.
   if (state === "failed")
     return (
       <CircleAlert

@@ -1,4 +1,4 @@
-// @vegastack work-log@0.205.0 sha256-sFvgrBAWM+nnUDVuG/kZnGJd2NWyspuFkApFYShbuYU=
+// @vegastack work-log@0.205.7 sha256-XVc3ZJT67rz+DA3C7Y2pDTk0XDDZNLYrJDWZWcluxeI=
 
 "use client";
 
@@ -43,7 +43,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
  * the kind icon before it starts), the verb (foreground while live,
  * muted and past tense once done), the record it touched as a plain `InlineChip`, and the result as
  * plain muted text. Colour means state only, and working isn't one: amber for needs you, red for a step
- * that didn't finish (why, and its Try again, stand under it). No `font-pixel`, no
+ * that failed (why, and its Try again, stand under it). No `font-pixel`, no
  * working word (decision 65: the working line is the live step itself).
  *
  * The data stays the AI SDK's `UIMessage` parts, typed structurally so the registry needs no `ai`
@@ -287,8 +287,9 @@ function WorkTimer({
 
 /**
  * A label that swaps as the work moves on: the new words come in with `motion-swap` (blur to
- * sharp) while the old ones fade, and the box's width follows the new words. Live words carry the
- * `text-working` sweep. Nothing animates on mount.
+ * sharp) and the old ones are gone at once, so two lines never stand over each other. The box's
+ * width follows the new words. Live words carry the `text-working` sweep. Nothing animates on
+ * mount.
  */
 function LabelSwap({
   value,
@@ -301,26 +302,11 @@ function LabelSwap({
 }) {
   const key = typeof value === "string" ? value : null;
   const [seen, setSeen] = React.useState(key);
-  const [swaps, setSwaps] = React.useState<{
-    n: number;
-    prev: React.ReactNode;
-  }>({ n: 0, prev: null });
-  const last = React.useRef(value);
+  const [swaps, setSwaps] = React.useState(0);
   if (seen !== key) {
     setSeen(key);
-    setSwaps((s) => ({ n: s.n + 1, prev: last.current }));
+    setSwaps(swaps + 1);
   }
-  React.useEffect(() => {
-    last.current = value;
-  });
-  React.useEffect(() => {
-    if (swaps.prev == null) return;
-    const id = window.setTimeout(
-      () => setSwaps((s) => ({ ...s, prev: null })),
-      180,
-    );
-    return () => window.clearTimeout(id);
-  }, [swaps.prev]);
   const measure = React.useRef<HTMLSpanElement>(null);
   const [width, setWidth] = React.useState<number>();
   React.useLayoutEffect(() => {
@@ -350,23 +336,11 @@ function LabelSwap({
       >
         {value}
       </span>
-      {swaps.prev != null ? (
-        <span
-          key={`out-${swaps.n}`}
-          aria-hidden="true"
-          className={cn(
-            "absolute start-0 max-w-full animate-out overflow-hidden duration-quick fade-out-0 fill-mode-forwards motion-reduce:hidden",
-            words,
-          )}
-        >
-          {swaps.prev}
-        </span>
-      ) : null}
       <span
-        key={`in-${swaps.n}`}
+        key={swaps}
         className={cn(
           "absolute start-0 max-w-full truncate",
-          swaps.n > 0 && "motion-swap",
+          swaps > 0 && "motion-swap",
           words,
         )}
       >
@@ -429,7 +403,7 @@ export interface StepRowProps {
 /**
  * One step: its kind icon while it waits its turn, the dotted bolt while it runs, the amber ring while it waits on the person, a small check once it is done, joined to the next by a thin connector, the verb (live in the foreground,
  * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
- * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
+ * plain result and, with a `detail`, a chevron that unfolds it. A step that failed shows a red
  * dot in place of its icon, and its `detail` (why, and Try again) under it with nothing to press.
  *
  * @example
@@ -480,7 +454,7 @@ function StepRow({
         {failed ? (
           <Circle
             role="img"
-            aria-label="Didn't finish"
+            aria-label="Failed"
             data-slot="step-row-failed"
             className="mt-0.5 size-2.5 fill-current text-destructive"
           />
@@ -605,7 +579,7 @@ export interface StepErrorProps {
 }
 
 /**
- * Why a step didn't finish: one muted sentence, then Try again when the host offers one.
+ * Why a step failed: one muted sentence, then Try again when the host offers one.
  *
  * @example
  * <StepError onRetry={retry}>Q-212 is open in Priya's edit, so it's locked.</StepError>
@@ -720,7 +694,7 @@ function taskSteps(data: TaskListData): DerivedStep[] {
                 : undefined,
         detail:
           item.status === "failed" ? (
-            <StepError>{item.reason ?? "This task didn't finish."}</StepError>
+            <StepError>{item.reason ?? "This task failed."}</StepError>
           ) : (
             members
           ),
@@ -768,7 +742,7 @@ function toolStep(
   if (part.state === "output-error")
     detail = (
       <StepError onRetry={onRetryStep ? () => onRetryStep(part) : undefined}>
-        {part.errorText ?? words.meta ?? "This step didn't finish."}
+        {part.errorText ?? words.meta ?? "This step failed."}
       </StepError>
     );
   else if (part.state === "output-denied")
@@ -955,7 +929,7 @@ export interface WorkLogProps {
 /**
  * One turn's work: a header (the live bolt, the live step's words swapping as it moves on, a timer
  * from 5 s and a chevron; once settled, the past-tense summary) over its steps (`StepRow`), closed
- * until the line is pressed. The steps come from the parts; one that didn't finish says why.
+ * until the line is pressed. The steps come from the parts; one that failed says why.
  *
  * @example
  * <WorkLog parts={message.parts} live={running} startedAt={turn.startedAt}

@@ -186,7 +186,7 @@ export function threadRowConversation(): ReactNode {
           summaryLines={2}
           state={{
             kind: "failed",
-            words: "Didn't finish · the sheet has two header rows",
+            words: "Failed · the sheet has two header rows",
           }}
           onRetry={noop}
           onResolve={noop}
@@ -401,7 +401,7 @@ export function threadRowAgent(): ReactNode {
           href="#"
           state={{
             kind: "failed",
-            words: "Didn't finish · Couldn't reach the AI model",
+            words: "Failed · Couldn't reach the AI model",
           }}
           onRetry={noop}
           actions={ACTIONS}

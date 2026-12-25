@@ -83,7 +83,7 @@ const CALLS: RunUsageCall[] = [
   {
     id: "3",
     model: "Claude Sonnet 5.5",
-    purpose: "Subagent",
+    purpose: "Helper",
     subagent: "Research",
     tokens: { new: 9000, cacheWrite1h: 12000, output: 700 },
     cache: "miss",

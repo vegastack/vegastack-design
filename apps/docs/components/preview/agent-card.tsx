@@ -151,7 +151,7 @@ export function agentCardAction(): ReactNode {
   );
 }
 
-/** Its last run didn't finish: why, in place of its week, and the one button that helps. */
+/** Its last run failed: why, in place of its week, and the one button that helps. */
 export function agentCardFailed(): ReactNode {
   return (
     <Wrapper className="items-stretch">

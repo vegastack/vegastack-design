@@ -75,7 +75,7 @@ shows them nested under it when the fold is open.
 ### States
 
 `done` closes the list a second after it finishes, to "Done · 4 of 4 steps". `stopped` keeps it open
-and marks the item that didn't finish with a still, neutral stop and the words "didn't finish"; the
+and marks the item left open with a still, neutral stop and the word "stopped"; the
 items not reached keep their empty circle, and a screen reader hears "not done" after each. Stopping is not a warning, so nothing turns amber. A `waiting`
 item is the person's turn: a still hand in the body ink, its action ("Answer") beside it, and the
 header says "Waiting for you · Post the summary". Skipped items are struck
@@ -138,7 +138,7 @@ Below 24rem the time column goes and rows wrap; the header truncates.
   once every 3 seconds, and the end once. Nothing is announced when the list first appears.
 - A tick pops and a row entering the window rises only on a live change; with reduced motion both
   are instant.
-- Colour is never the only cue: the stopped row says "didn't finish", the waiting row is read as
+- Colour is never the only cue: the stopped row says "stopped", the waiting row is read as
   "Waiting for you", and no row is ever tinted.
 
 | Key              | Action                                 |

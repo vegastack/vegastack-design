@@ -49,7 +49,8 @@ be right. This skill, its evals and its negative examples quote these words on p
 
 | Use this                                                     | Never these                      | Where                                         |
 | ------------------------------------------------------------ | -------------------------------- | --------------------------------------------- |
-| **Deny** · "Denied by {name}"                                | Decline, "Declined by …"         | Permission answers (P39)                      |
+| **Don't allow** · "Not allowed by {name}"                    | Deny, Decline, "Declined by …"   | Permission answers (24-12-2026)               |
+| **helpers**                                                  | subagents, children, delegates   | Threads (24-12-2026)                          |
 | No **Mute** on threads: what needs you still reaches For you | Mute, Mute thread                | Thread ⋯, row menu, phone swipe (decision 82) |
 | **New temporary thread** (agent ⋯)                           | a temporary toggle in the header | Agent page (decision 19, P39)                 |
 

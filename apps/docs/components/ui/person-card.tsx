@@ -1,4 +1,4 @@
-// @vegastack person-hover-card@0.205.0 sha256-lRwZPDfgwn3eozYfGG3EtsfkUDwY1fHHGIes2iS4GZE=
+// @vegastack person-hover-card@0.205.7 sha256-gFTGJWHLaAAzeHp1POdr0VZezX5amAVQ3V9ruiHmYzA=
 
 "use client";
 
@@ -257,7 +257,7 @@ export interface AgentCardLabels {
 
 const DEFAULT_AGENT_CARD_LABELS: AgentCardLabels = {
   open: "Open agent",
-  maintainers: "Maintainers",
+  maintainers: "Can edit",
   removed: "This agent was removed.",
   removedBadge: "Removed",
 };
@@ -302,7 +302,7 @@ export interface AgentCardProps extends AgentLanyardProps {
 
 /**
  * `AgentCard` — an agent's card, in this order: its face at 40px with its name beside it; what it
- * does, on one line (the rest in a tooltip); "Maintainers" and their names; then Open agent, only
+ * does, on one line (the rest in a tooltip); "Can edit" and their names; then Open agent, only
  * when the viewer may open it (`canOpen`). While `canOpen` is `undefined` its facts are loading:
  * a two-line placeholder under the name. A removed agent's card says "This agent was removed."
  *

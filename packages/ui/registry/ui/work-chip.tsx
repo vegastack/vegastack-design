@@ -1,4 +1,4 @@
-// @vegastack work-chip@0.205.0 sha256-4LJENOy5rxfTc1vQA8SWrWKmggNDWFlCU7dZbe+Lx0M=
+// @vegastack work-chip@0.205.7 sha256-xiTNT1Sq5OMbSs7Ihts6FlyfGlmKBQnBX/OoUvPdH+I=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -37,7 +37,7 @@ const CHIP =
  * chat card surface. Live or partly failed work is a chip; settled work becomes a muted line.
  *
  * @example
- * <WorkChip icon={<TextSpinner label="" />} label="3 Subagents running" onClick={openPanel} />
+ * <WorkChip icon={<TextSpinner label="" />} label="3 Helpers running" onClick={openPanel} />
  *
  * @example
  * <WorkChip tone="attention" label="11 commands done, 1 failed" href="#work" />

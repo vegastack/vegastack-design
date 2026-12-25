@@ -1,4 +1,4 @@
-// @vegastack run-usage@0.205.0 sha256-Qz5ByvNithlkx8TdQjtQAefiCHoZLTW3jra1NnL33to=
+// @vegastack run-usage@0.205.7 sha256-7Ks4SQjc2rJXZy0pQJV6DlF0iDqdEy9lgxfCQh4x0HM=
 
 "use client";
 
@@ -110,7 +110,7 @@ export interface RunUsageCall {
   id: string;
   /** The model's display name. */
   model: string;
-  /** Why it was called, in words: "Step", "Subagent", "Summary", "Title". */
+  /** Why it was called, in words: "Step", "Helper", "Summary", "Title". */
   purpose: React.ReactNode;
   /** The Subagent that made the call, when one did. @default undefined */
   subagent?: React.ReactNode;

@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.205.0 sha256-RiIctNCcVucmLN/Xfz9AF8LsboFCX7DeICNVHckEz4U=
+// @vegastack agent-activity@0.205.7 sha256-Eq/EC1htsxYqCuW2JXu74S3XI3iUuDk20X5HNseV2Ww=
 
 "use client";
 
@@ -56,7 +56,7 @@ export const AGENT_ACTIVITY_LABELS: Record<AgentActivityState, string> = {
   working: "Working",
   "needs-you": "Needs you",
   done: "Done",
-  failed: "Didn't finish",
+  failed: "Failed",
 };
 
 /** What the face shows for each state (`FaceState`): plain while it thinks or works. */
