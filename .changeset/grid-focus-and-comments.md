@@ -7,3 +7,4 @@
 - **Comments**: editing a comment starts with the caret after its text.
 - **TextEdit**: `pulseAnnotation` scrolls to the commented words, not to the middle of a long block; undoing a deletion brings the comment's highlight back at once.
 - **FieldCellEditor**: with people already in the cell, an empty search says "No one else found".
+- **TextEdit**: in a shared document a click on a page, task or other record chip opens it, as ⌘-click does in a new tab; a message or an unsaved note still needs ⌘-click.

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-ajLA7W8T/vROCD8bfRdAsswkQvrv2UNuIT0Fpf1RCkc=
+// @vegastack text-edit@0.203.0 sha256-lfZaPQTONWn5kJKWSiP1s38+8G/VmB7XXjMdFr8oo0I=
 
 "use client";
 
@@ -2986,6 +2986,25 @@ function resolveAnchorY(
   return placed === undefined ? resolveInDoc(state.doc, anchor) : placed;
 }
 
+/**
+ * `range`, when it stands in what `tr` changed; else null. An undo that brings back something else
+ * must not hand a lost highlight to another occurrence of its words.
+ */
+function broughtBack(
+  tr: Transaction,
+  range: { from: number; to: number } | null,
+) {
+  const start = tr.before.content.findDiffStart(tr.doc.content);
+  const end = tr.before.content.findDiffEnd(tr.doc.content);
+  return range &&
+    start !== null &&
+    end &&
+    range.from < end.b &&
+    range.to > start
+    ? range
+    : null;
+}
+
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
 function resolveInDoc(doc: PMNode, anchor: TextAnchor) {
   const offsets = resolveAnchor(anchorText(doc), anchor);
@@ -3088,7 +3107,7 @@ function annotationsExtension(runtime: {
                     from < to
                       ? { from, to }
                       : anchor
-                        ? resolveInDoc(newState.doc, anchor)
+                        ? broughtBack(tr, resolveInDoc(newState.doc, anchor))
                         : null,
                   );
                 }
@@ -4785,7 +4804,9 @@ interface EditorRuntime {
 
 /**
  * A mention chip's node view: the shared `InlineChip` (hover card from the nearest
- * `InlineChipProvider`); a click places the caret, ⌘/Ctrl-click opens its target in a new tab.
+ * `InlineChipProvider`). In a shared document (a page, saved as it is typed) a click opens its
+ * target, as in a page being read; elsewhere (a message, a note with unsaved words) a click places
+ * the caret. ⌘/Ctrl-click opens a new tab in both, and the arrow keys select the chip.
  */
 function mentionView(runtime: EditorRuntime) {
   return function MentionView({ node, editor, getPos }: ReactNodeViewProps) {
@@ -4820,6 +4841,7 @@ function mentionView(runtime: EditorRuntime) {
       : (runtime.collaborative && isRecordMentionKind(kind)
           ? own
           : display.label || own) || "…";
+    const opensOnClick = runtime.collaborative && kind !== "user";
     const hrefFor = runtime.mentionHref.current;
     const closed = runtime.mentionStatus.current?.(kind, id);
     const open = runtime.taskOpen.current;
@@ -4889,14 +4911,14 @@ function mentionView(runtime: EditorRuntime) {
           struck={closed ? closed.struck === true : undefined}
           done={closed ? closed.done === true : undefined}
           status={closed ? closed.status : undefined}
-          openOn="modifier"
+          openOn={opensOnClick ? "click" : "modifier"}
           href={hrefFor ? hrefFor(kind, id) : undefined}
           image={
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
           restricted={restricted}
           title={
-            kind === "user" || restricted
+            kind === "user" || restricted || opensOnClick
               ? undefined
               : `${label} — ⌘-click to open`
           }
@@ -16065,10 +16087,14 @@ export function TextEditEditor({
         const range = ANNOTATION_KEY.getState(ed.state)?.ranges.get(id);
         // The commented words themselves: the block around them may be longer than the window.
         const show = () => {
-          if (!ed.isDestroyed)
-            ed.view.dom
-              .querySelector(`[data-annotation="${CSS.escape(id)}"]`)
-              ?.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (ed.isDestroyed || !range) return;
+          (
+            ed.view.dom.querySelector(
+              `[data-annotation="${CSS.escape(id)}"]`,
+            ) ??
+            // Under another comment on the same words, which alone is marked: its block.
+            ed.view.domAtPos(range.from).node.parentElement
+          )?.scrollIntoView({ block: "center", behavior: "smooth" });
         };
         // A comment inside a closed toggle: it opens for this viewer first.
         if (range && expandAncestors(ed, toggleRuntime, range.from))

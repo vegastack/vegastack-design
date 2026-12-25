@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.203.0 sha256-VS1KayRB8AB4uG5SYJSJrTye+LbPd7bEdZv5tO19Rwc=
+// @vegastack data-grid@0.203.0 sha256-hPFKct52IjasFd7vEfWTkPhoyo5z6J2/9SUY6gsALGE=
 
 "use client";
 
@@ -1965,6 +1965,14 @@ const GridSelectCell = React.memo(function GridSelectCell({
       }}
       onKeyDownCapture={(event) => {
         shiftHeld.current = event.shiftKey;
+      }}
+      onMouseDown={(event) => {
+        // Shift takes rows here, not the text between them.
+        if (!event.shiftKey) return;
+        event.preventDefault();
+        event.currentTarget
+          .querySelector<HTMLElement>('[role="checkbox"]')
+          ?.focus({ preventScroll: true });
       }}
       onToggle={() => api.toggleRow(rowId, shiftHeld.current)}
       label={`Select ${rowLabel}`}
