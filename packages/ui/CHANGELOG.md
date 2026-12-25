@@ -1,5 +1,16 @@
 # @vegastack/ui
 
+## 0.205.6
+
+### Patch Changes
+
+- [#1305](https://github.com/vegastack/vegastack-design/pull/1305) [`788101d`](https://github.com/vegastack/vegastack-design/commit/788101d9283a4af6124af5e3c225b5fdd1ec0a26) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **List toolbar**: the search's suggestion ("Use as filters") has a row of its own under the field. It no longer lies over the first result, and the list holds still when you press one.
+
+- Updated dependencies [[`788101d`](https://github.com/vegastack/vegastack-design/commit/788101d9283a4af6124af5e3c225b5fdd1ec0a26)]:
+  - @vegastack/design@0.55.6
+
 ## 0.205.5
 
 ### Patch Changes

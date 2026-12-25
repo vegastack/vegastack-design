@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.6] — December 25, 2026
+
+<!-- assembled from 1 changeset: 4644335a29d9 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **List toolbar**: the search's suggestion ("Use as filters") has a row of its own under the field. It no longer lies over the first result, and the list holds still when you press one.
+    [`788101d`](https://github.com/VegaStack/vegastack-design/commit/788101d)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.6`** (was `0.55.5`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.5 → 0.205.6.
+
 ## [0.205.5] — December 25, 2026
 
 <!-- assembled from 1 changeset: 11935cbb8d87 -->
