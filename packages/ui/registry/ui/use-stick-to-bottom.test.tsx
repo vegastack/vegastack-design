@@ -520,7 +520,11 @@ test.each(["viewport", "page"] as const)(
 /** A thread with a card that asks, over the composer's dock: words can arrive above and below it. */
 function AskingThread({ scroller }: { scroller: "viewport" | "page" }) {
   const [asks, setAsks] = React.useState(true);
-  const { attachViewport, attachContent } = useStickToBottom({ scroller });
+  const [sent, setSent] = React.useState(0);
+  const { attachViewport, attachContent } = useStickToBottom({
+    scroller,
+    follow: sent,
+  });
   return (
     <div
       ref={attachViewport}
@@ -554,6 +558,8 @@ function AskingThread({ scroller }: { scroller: "viewport" | "page" }) {
       <ComposerDock>
         <div
           data-testid="box"
+          tabIndex={0}
+          onKeyDown={() => setSent((n) => n + 1)}
           className="transition-none"
           style={{ height: 40 }}
         />
@@ -589,6 +595,12 @@ test.each(["viewport", "page"] as const)(
     expect(atEnd()).toBe(false);
     // The pointer leaves: the newest line again.
     await userEvent.unhover(button);
+    await expect.poll(atEnd).toBe(true);
+    // A send with the pointer at rest on the card: the answer is followed all the same.
+    await userEvent.hover(button);
+    at("box").focus();
+    await userEvent.keyboard("{Enter}");
+    await grow("below", 110);
     await expect.poll(atEnd).toBe(true);
     // Back on it, and answered: the card is gone and the thread follows its end.
     await grow("below", 20);

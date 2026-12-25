@@ -1,4 +1,4 @@
-// @vegastack use-stick-to-bottom@0.201.0 sha256-31u7mznviydSNunaaFTcLoR9TD4iTT2MEsAcVx/k8z0=
+// @vegastack use-stick-to-bottom@0.201.0 sha256-vfk7ybTjz2b7TPKBeCcVqtO89ZuA1EYjGCpsPzsyOME=
 
 "use client";
 
@@ -213,6 +213,8 @@ export function useStickToBottom<
   const viewport: HTMLElement | null =
     scroller === "page" ? pageScroller : ownViewport;
   const pinned = React.useRef(true);
+  // A send and Jump to latest go to the end, whatever card the pointer rests on.
+  const letGoOfCard = React.useRef<(() => void) | null>(null);
   const [atBottom, setAtBottom] = React.useState(true);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -298,6 +300,7 @@ export function useStickToBottom<
       delete held?.dataset.underPointer;
       held = null;
     };
+    letGoOfCard.current = letGo;
     /** Keeps the held card where it is on the screen; false when there is none. */
     const keepCard = () => {
       if (!held?.isConnected || !held.matches("[data-keeps-place]")) {
@@ -495,6 +498,7 @@ export function useStickToBottom<
   // The reader acted (sent): their newest line shows, wherever they had scrolled.
   React.useLayoutEffect(() => {
     if (!viewport) return;
+    letGoOfCard.current?.();
     pinned.current = true;
     viewport.scrollTop = viewport.scrollHeight;
     setAtBottom(true);
@@ -503,6 +507,7 @@ export function useStickToBottom<
   const scrollToBottom = React.useCallback(
     ({ behavior = "auto" }: { behavior?: ScrollBehavior } = {}) => {
       if (!viewport) return;
+      letGoOfCard.current?.();
       pinned.current = true;
       viewport.scrollTo({
         top: viewport.scrollHeight,
