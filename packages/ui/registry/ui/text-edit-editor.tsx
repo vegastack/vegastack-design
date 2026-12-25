@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-lfZaPQTONWn5kJKWSiP1s38+8G/VmB7XXjMdFr8oo0I=
+// @vegastack text-edit@0.203.0 sha256-LrrWqMU19wEfxva46gYAQmjKfNGBvicSwrVZ2GayxMQ=
 
 "use client";
 
@@ -2564,8 +2564,9 @@ interface AnnotationPluginState {
   y: Map<string, YRefs>;
   /** The anchor each annotation was last resolved from, so an unchanged one keeps its mapped range. */
   keys: Map<string, string>;
-  /** The anchors as given: an undo that brings a quote back finds it again. */
+  /** The anchors as given, and where each lost range was: an undo that brings its words back there. */
   anchors: Map<string, TextEditAnchor>;
+  lost: Map<string, number>;
   /** Each annotation's comment count, as the host gave it. */
   counts: Map<string, number | undefined>;
   active: string | null;
@@ -2986,25 +2987,6 @@ function resolveAnchorY(
   return placed === undefined ? resolveInDoc(state.doc, anchor) : placed;
 }
 
-/**
- * `range`, when it stands in what `tr` changed; else null. An undo that brings back something else
- * must not hand a lost highlight to another occurrence of its words.
- */
-function broughtBack(
-  tr: Transaction,
-  range: { from: number; to: number } | null,
-) {
-  const start = tr.before.content.findDiffStart(tr.doc.content);
-  const end = tr.before.content.findDiffEnd(tr.doc.content);
-  return range &&
-    start !== null &&
-    end &&
-    range.from < end.b &&
-    range.to > start
-    ? range
-    : null;
-}
-
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
 function resolveInDoc(doc: PMNode, anchor: TextAnchor) {
   const offsets = resolveAnchor(anchorText(doc), anchor);
@@ -3065,6 +3047,7 @@ function annotationsExtension(runtime: {
               y: new Map(),
               keys: new Map(),
               anchors: new Map(),
+              lost: new Map(),
               counts: new Map(),
               active: null,
               pulse: null,
@@ -3079,6 +3062,7 @@ function annotationsExtension(runtime: {
               let y = previous.y;
               let keys = previous.keys;
               let anchors = previous.anchors;
+              let lost = previous.lost;
               let counts = previous.counts;
               let { active, pulse, options } = previous;
               if (tr.docChanged) {
@@ -3086,30 +3070,39 @@ function annotationsExtension(runtime: {
                 // A collaborator's change replaces whole blocks, so positions inside them can't
                 // be mapped: a shared highlight is read again from its relative positions.
                 const remote = isChangeOrigin(tr);
-                // An undo or redo can bring deleted words back: a lost highlight looks for them.
-                const undone =
-                  tr.getMeta("history$") !== undefined ||
-                  (
-                    tr.getMeta(ySyncPluginKey) as
-                      { isUndoRedoOperation?: boolean } | undefined
-                  )?.isUndoRedoOperation === true;
+                // A single writer's undo or redo can bring deleted words back. (A shared document's
+                // ranges are read from their Yjs positions, which follow the restored text.)
+                const undone = tr.getMeta("history$") !== undefined;
+                lost = new Map();
                 for (const [id, range] of previous.ranges) {
                   const refs = y.get(id);
                   if (remote && refs) {
                     ranges.set(id, resolveY(newState, refs) ?? null);
                     continue;
                   }
-                  const from = range ? tr.mapping.map(range.from, 1) : 0;
-                  const to = range ? tr.mapping.map(range.to, -1) : 0;
-                  const anchor = undone && !refs ? anchors.get(id) : undefined;
-                  ranges.set(
-                    id,
-                    from < to
-                      ? { from, to }
-                      : anchor
-                        ? broughtBack(tr, resolveInDoc(newState.doc, anchor))
-                        : null,
-                  );
+                  if (range) {
+                    const from = tr.mapping.map(range.from, 1);
+                    const to = tr.mapping.map(range.to, -1);
+                    ranges.set(id, from < to ? { from, to } : null);
+                    if (from >= to)
+                      lost.set(id, tr.mapping.map(range.from, -1));
+                    continue;
+                  }
+                  const point = previous.lost.get(id);
+                  const anchor = anchors.get(id);
+                  let back: { from: number; to: number } | null = null;
+                  if (point !== undefined) {
+                    const at = tr.mapping.map(point, -1);
+                    const end = tr.mapping.map(point, 1);
+                    // Only what came back at the highlight's own place: its words may stand
+                    // elsewhere too.
+                    if (undone && anchor && at < end)
+                      back = resolveInDoc(newState.doc, anchor);
+                    if (back && (back.from >= end || back.to <= at))
+                      back = null;
+                    if (!back) lost.set(id, at);
+                  }
+                  ranges.set(id, back);
                 }
               }
               if (meta?.type === "set") {
@@ -3147,6 +3140,9 @@ function annotationsExtension(runtime: {
                 y = nextY;
                 keys = nextKeys;
                 anchors = nextAnchors;
+                lost = new Map(
+                  [...lost].filter(([id]) => nextRanges.get(id) === null),
+                );
                 counts = nextCounts;
               } else if (meta?.type === "active") active = meta.id;
               else if (meta?.type === "pulse") pulse = meta.id;
@@ -3156,6 +3152,7 @@ function annotationsExtension(runtime: {
                 y,
                 keys,
                 anchors,
+                lost,
                 counts,
                 active,
                 pulse,
