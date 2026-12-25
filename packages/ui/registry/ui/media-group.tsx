@@ -1,4 +1,4 @@
-// @vegastack media-group@0.203.0 sha256-zD/RwTyYdajwi4y3mgLG29dptGTTYNnJdiVLNDqgZHU=
+// @vegastack media-group@0.203.0 sha256-p8i3b1hsVI8rxkWbV3fSszsOtPnS06kYUsLdqEM7BHg=
 
 "use client";
 
@@ -143,25 +143,28 @@ export interface MediaGroupProps extends Omit<
 const shapeOf = (item: MediaGroupItem) =>
   item.width && item.height ? item.width / item.height : null;
 
-/** A row of tiles is 6rem to 14rem high, a carousel 13rem, a single picture 35rem at most. */
+const isVideo = (item: FileViewerItem) =>
+  (item.contentType ?? "").startsWith("video/");
+
+/** The shape of its box: its own, else 16:9 for a video, 4:3 for a single picture, a square. */
+const boxShapeOf = (item: MediaGroupItem, single = false) =>
+  shapeOf(item) ?? (isVideo(item) ? 16 / 9 : single ? 4 / 3 : 1);
+
+/** A row of tiles is 4.5rem to 14rem high, a carousel 13rem, a single picture 35rem at most. */
 const boxOf = (item: MediaGroupItem, fit: "single" | "tile" | "slide") => {
-  const shape =
-    shapeOf(item) ?? (isVideo(item) ? 16 / 9 : fit === "single" ? 4 / 3 : 1);
+  const shape = boxShapeOf(item, fit === "single");
   return {
     aspectRatio: shape,
     ...(fit === "single"
       ? { width: `min(100%, ${35 * shape}rem)` }
       : fit === "tile"
         ? {
-            flex: `${shape} 1 ${6 * shape}rem`,
+            flex: `${shape} 1 ${4.5 * shape}rem`,
             maxWidth: `min(100%, ${14 * shape}rem)`,
           }
         : { width: "100%" }),
   };
 };
-
-const isVideo = (item: FileViewerItem) =>
-  (item.contentType ?? "").startsWith("video/");
 
 /** The picture a tile shows: the thumbnail, else the file itself (an image). */
 const pictureOf = (item: FileViewerItem) =>
@@ -385,7 +388,7 @@ export function MediaTile({
       style={boxOf(item, fit)}
       // The hairline sits INSIDE the picture (an overlay over it), so a light picture keeps its edge
       // and a dark one doesn't get a frame.
-      className="group/tile relative min-w-0 overflow-hidden corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline"
+      className="group/tile @container/tile relative min-w-0 overflow-hidden corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline"
     >
       <Button
         ref={ref}
@@ -447,7 +450,7 @@ export function MediaTile({
       </Button>
       <span
         data-slot="media-tile-actions"
-        className="absolute end-2 top-2 z-10 flex items-center gap-1 opacity-0 transition-opacity duration-quick ease-standard group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 pointer-coarse:hidden"
+        className="absolute end-2 top-2 z-10 flex items-center gap-1 @max-[5.5rem]/tile:hidden opacity-0 transition-opacity duration-quick ease-standard group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 pointer-coarse:hidden"
       >
         {onSave != null ? (
           <Button
@@ -486,10 +489,18 @@ function MediaCarousel({
   onSave?: (item: MediaGroupItem) => void;
 }) {
   const [api, setApi] = React.useState<CarouselApi>();
-  const [at, setAt] = React.useState(0);
+  // Where the row stands, by its last picture at the end; null while every picture fits.
+  const [at, setAt] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (!api) return;
-    const sync = () => setAt(api.selectedScrollSnap());
+    const sync = () =>
+      setAt(
+        api.scrollSnapList().length < 2
+          ? null
+          : api.canScrollNext()
+            ? api.selectedScrollSnap() + 1
+            : items.length,
+      );
     sync();
     api.on("select", sync);
     api.on("reInit", sync);
@@ -497,7 +508,7 @@ function MediaCarousel({
       api.off("select", sync);
       api.off("reInit", sync);
     };
-  }, [api]);
+  }, [api, items.length]);
   return (
     <Carousel
       setApi={setApi}
@@ -513,7 +524,7 @@ function MediaCarousel({
             className="ps-2"
             style={{
               // Never the whole width: the next picture peeks in.
-              flexBasis: `min(88%, ${13 * (shapeOf(item) ?? 1) + 0.5}rem)`,
+              flexBasis: `min(88%, ${13 * boxShapeOf(item) + 0.5}rem)`,
             }}
           >
             <MediaTile
@@ -525,16 +536,18 @@ function MediaCarousel({
           </CarouselItem>
         ))}
       </CarouselContent>
-      <span
-        aria-hidden
-        data-slot="media-group-counter"
-        className={cn(
-          scrimClasses,
-          "pointer-events-none absolute end-2 top-2 rounded-capsule px-2 py-0.5 text-xs tabular-nums backdrop-blur-sm",
-        )}
-      >
-        {at + 1} / {items.length}
-      </span>
+      {at !== null ? (
+        <span
+          aria-hidden
+          data-slot="media-group-counter"
+          className={cn(
+            scrimClasses,
+            "pointer-events-none absolute end-2 top-2 rounded-capsule px-2 py-0.5 text-xs tabular-nums backdrop-blur-sm",
+          )}
+        >
+          {at} / {items.length}
+        </span>
+      ) : null}
       <CarouselPrevious
         variant="ghost"
         aria-label={labels.previous}

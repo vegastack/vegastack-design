@@ -19751,7 +19751,7 @@
       "name": "media-group",
       "type": "registry:ui",
       "title": "Media Group",
-      "description": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
+      "description": "The pictures and videos one step made, laid out by count, each whole at its own shape — one alone, two or three in a row, four as two rows, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
       "categories": [
         "communication"
       ],
@@ -19780,7 +19780,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.203.0",
-        "integrity": "sha256-zD/RwTyYdajwi4y3mgLG29dptGTTYNnJdiVLNDqgZHU="
+        "integrity": "sha256-p8i3b1hsVI8rxkWbV3fSszsOtPnS06kYUsLdqEM7BHg="
       }
     },
     {

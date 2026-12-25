@@ -85,8 +85,8 @@ wears the block corner with a hairline drawn inside the picture, never a frame a
 
 ### Two to four: rows
 
-Two or four tiles sit two to a row; three sit in one row of three. A row has one height, and each
-tile is as wide as its picture's shape needs. When a banner leaves its neighbour less than 96px of
+Two or four tiles sit two to a row; three sit in one row when they fit. A row has one height, and each
+tile is as wide as its picture's shape needs. When a banner leaves its neighbour less than 72px of
 height, it takes a row of its own. Tiles sit 6px apart.
 
 <ComponentPreview
@@ -106,7 +106,8 @@ A banner, a square and a tall picture together: none is cut.
 ### Five or more: a carousel
 
 One row that snaps tile by tile, every picture up to 208px high and as wide as its shape needs, but
-never the whole width, so the next one peeks in. The counter reads "1 / 7". The arrows show on hover or focus, never
+never the whole width, so the next one peeks in. The counter reads "1 / 7" and ends at "7 / 7"; it is
+hidden while every picture fits. The arrows show on hover or focus, never
 on a touch screen, where the row swipes; <kbd>←</kbd> and <kbd>→</kbd> move it. It never moves on
 its own.
 

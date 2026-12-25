@@ -3645,9 +3645,9 @@ right, and once answered one muted settled line with a check or a cross. Work, m
 answered asks and errors are flat lines in the column.
 
 **Files and records in a chat: shown where they were made, one viewer (chat artifacts A4, A7–A9,
-16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count: one
-whole at its own shape, two to four as square tiles, five or more as a carousel with a counter,
-never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
+16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count and
+each whole at its own shape: one alone, two to four in rows of one height, five or more as a
+carousel with a counter, never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
 rows with its sheet tabs, a document's first page, a video's poster, an audio player). The whole
 chat sits in one `AttachmentPreview`, so every picture, card and player pages through one viewer
 in reading order, and a file the reader loses access to leaves it. Office files are read inside
