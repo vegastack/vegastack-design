@@ -1,4 +1,4 @@
-// @vegastack chart-format@0.185.0 sha256-nAgRndiNc/bPYUGZoeX3GLP9q2YqhvRvHB67pKJmhus=
+// @vegastack chart-format@0.185.0 sha256-CBxHThXeMu7sTB+R8UkuQ4g/bdMWqORN070y34vmq/A=
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -6,6 +6,11 @@ import {
   type DateFormat,
 } from "@/lib/date-time";
 import type { ChartBasis, ChartFormat } from "@/lib/chart-spec";
+import {
+  amountLocale,
+  formatShortAmount,
+  type NumberFormat,
+} from "@/lib/number-format";
 
 /**
  * Chart and analytics numbers, formatted once, at display, without losing precision (web app
@@ -31,7 +36,14 @@ export interface ChartFormatOptions {
   compact?: boolean;
   /** @default "en-US" */
   locale?: string;
+  /**
+   * How a currency's amounts read when no `locale` pins one: the number style that was chosen.
+   * Omitted, rupees group in lakhs and crores and any other currency reads in English.
+   */
+  amountFormat?: NumberFormat;
 }
+
+const NO_CHOICE: NumberFormat = { style: null, language: null };
 
 const MICRO = 1_000_000;
 
@@ -176,18 +188,21 @@ export function formatCurrency(
   options: ChartFormatOptions = {},
 ): string {
   if (!Number.isFinite(value)) return "";
+  const amounts = options.amountFormat ?? NO_CHOICE;
   const format = (digits?: Intl.NumberFormatOptions) =>
-    new Intl.NumberFormat(options.locale ?? "en-US", {
+    new Intl.NumberFormat(options.locale ?? amountLocale(currency, amounts), {
       style: "currency",
       currency,
       ...digits,
     });
   try {
-    if (options.compact && Math.abs(value) >= 10_000)
-      return format({ notation: "compact", maximumFractionDigits: 1 }).format(
-        value,
-      );
     const own = format();
+    if (options.compact && Math.abs(value) >= 10_000)
+      return options.locale
+        ? format({ notation: "compact", maximumFractionDigits: 1 }).format(
+            value,
+          )
+        : formatShortAmount(value, { currency, ...amounts });
     // As it will read: 1000.001 dollars is a whole amount, and −0.001 is zero.
     const digits = own.resolvedOptions().maximumFractionDigits ?? 2;
     const shown = Number(value.toFixed(digits)) || 0;
@@ -356,6 +371,7 @@ export function chartChange(
   previous: number | null | undefined,
   format: ChartFormat | undefined,
   better: "up" | "down" = "up",
+  options: ChartFormatOptions = {},
 ): ChartChange {
   if (
     current == null ||
@@ -378,11 +394,12 @@ export function chartChange(
   const amount =
     format === "percent"
       ? `${formatNumber(pointsBetween(current, previous))} pts`
-      : formatChartValue(Math.abs(diff), format);
+      : formatChartValue(Math.abs(diff), format, options);
   // Below the display precision is no change: the two figures read the same, or the amount reads
   // as a bound ("< $0.01") or as zero ("0", "0 B", "0 pts"). Never an arrow and a tone for it.
   if (
-    formatChartValue(current, format) === formatChartValue(previous, format) ||
+    formatChartValue(current, format, options) ===
+      formatChartValue(previous, format, options) ||
     /^(?:[<>]|0(?![.,\d]))/.test(amount)
   )
     return none;

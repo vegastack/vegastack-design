@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.205.0 sha256-iia5l7wgN5ejEt/zq10L0kEm2czT8UvumAOCxTmlaWM=
+// @vegastack chart-card@0.205.0 sha256-1zwbti+3mq2sFqyoHHHPf+yTzS/0gt5Y+56QRLCCjvg=
 
 "use client";
 
@@ -28,6 +28,7 @@ import { chartCsv, chartCsvFilename } from "@/lib/chart-csv";
 import { chartTable, type ChartValueText } from "@/lib/chart-scene";
 import { NumberSource } from "@/components/ui/number-source";
 import { Button } from "@/components/ui/button";
+import { useNumberFormat } from "@/components/ui/relative-time";
 import { Card } from "@/components/ui/card";
 import { Chart, ChartTableView } from "@/components/ui/chart-view";
 import {
@@ -521,6 +522,7 @@ export function ChartFullScreen({
   onDownloadCsv,
   valueText,
 }: ChartFullScreenProps) {
+  const amountFormat = useNumberFormat();
   const [allRows, setAllRows] = React.useState(false);
   const checked = React.useMemo(
     () => (input === undefined ? null : checkChartPayload(input)),
@@ -546,7 +548,7 @@ export function ChartFullScreen({
   // The numbers newest first, as people read a period: a date axis is stored oldest first.
   const table = React.useMemo(() => {
     if (!payload || payload.spec.kind === "table") return null;
-    const model = chartTable(payload, dateFormat, valueText);
+    const model = chartTable(payload, dateFormat, valueText, amountFormat);
     const spec = payload.spec;
     if (
       !("x" in spec) ||
@@ -564,7 +566,7 @@ export function ChartFullScreen({
       .map((_, i) => i)
       .sort((a, b) => at(b) - at(a) || a - b);
     return { ...model, rows: order.map((i) => model.rows[i]!) };
-  }, [payload, dateFormat, valueText]);
+  }, [payload, dateFormat, valueText, amountFormat]);
   const body = !ready ? (
     <StateBody
       state={state}

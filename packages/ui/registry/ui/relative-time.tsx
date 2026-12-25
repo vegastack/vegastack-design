@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.205.0 sha256-Jy3qviU8RtrDZHlFS8J5+WF3Hfu1qwx67bnUzHZ+WUI=
+// @vegastack relative-time@0.205.0 sha256-kXNSMxJSgHPLFAZ6aTN1rciG29dv7Ivh989lMN94GBo=
 
 "use client";
 
@@ -30,12 +30,18 @@ import {
   type FormatDateTimeOptions,
   type FormatRelativeOptions,
 } from "@/lib/date-time";
+import type { NumberFormat } from "@/lib/number-format";
 
 /** The viewer's IANA zone, provided once at the root. */
 const TimeZoneContext = React.createContext<string | undefined>(undefined);
 
 /** The workspace's date order and clock, provided once at the root. */
 const DateFormatContext = React.createContext<DateFormat | undefined>(
+  undefined,
+);
+
+/** The number style that was chosen, provided once at the root. */
+const NumberFormatContext = React.createContext<NumberFormat | undefined>(
   undefined,
 );
 
@@ -159,7 +165,7 @@ export function useDateTimeNow(): number | undefined {
 
 /**
  * `TimeZoneProvider` — hand every date component (and `useTimeZone`, `useDateFormat`) the viewer's
- * zone and the workspace's date format. On the server, read the zone with
+ * zone and the workspace's date format, and every number (`useNumberFormat`) its style. On the server, read the zone with
  * `getTimeZone(cookies().get("tz")?.value, config.orgTimeZone)`.
  *
  * @example
@@ -170,6 +176,7 @@ export function useDateTimeNow(): number | undefined {
 export function TimeZoneProvider({
   timeZone,
   dateFormat,
+  numberFormat,
   referenceNow,
   children,
 }: {
@@ -180,6 +187,14 @@ export function TimeZoneProvider({
    * @default undefined
    */
   dateFormat?: DateFormat;
+  /**
+   * How a `FieldCell` and its editors write and read numbers, percentages and amounts: the number
+   * style the person or the workspace chose (null when neither did) and the person's language. With
+   * none chosen, rupees group in lakhs and all else goes by language. Omit it and the browser's
+   * locale decides, rupees still in lakhs.
+   * @default undefined
+   */
+  numberFormat?: NumberFormat;
   /** Request timestamp serialized with the page, for stable relative SSR and hydration. */
   referenceNow?: number;
   children: React.ReactNode;
@@ -192,12 +207,21 @@ export function TimeZoneProvider({
     () => (dateStyle && hourCycle ? { dateStyle, hourCycle } : undefined),
     [dateStyle, hourCycle],
   );
+  const given = !!numberFormat;
+  const style = numberFormat?.style ?? null;
+  const language = numberFormat?.language ?? null;
+  const numbers = React.useMemo(
+    () => (given ? { style, language } : undefined),
+    [given, style, language],
+  );
   return (
     <TimeZoneContext.Provider value={timeZone}>
       <DateFormatContext.Provider value={format}>
-        <ReferenceClockContext.Provider value={referenceNow}>
-          {children}
-        </ReferenceClockContext.Provider>
+        <NumberFormatContext.Provider value={numbers}>
+          <ReferenceClockContext.Provider value={referenceNow}>
+            {children}
+          </ReferenceClockContext.Provider>
+        </NumberFormatContext.Provider>
       </DateFormatContext.Provider>
     </TimeZoneContext.Provider>
   );
@@ -224,6 +248,18 @@ export function useTimeZone(): string | undefined {
  */
 export function useDateFormat(): DateFormat | undefined {
   return React.useContext(DateFormatContext);
+}
+
+/**
+ * The number format from the nearest `TimeZoneProvider`, or `undefined`. Pass it to `formatNumber`,
+ * and with a currency to `formatAmount` and `formatShortAmount`.
+ *
+ * @example
+ * const format = useNumberFormat() ?? { style: null, language: null };
+ * formatAmount(125000, { currency: "INR", ...format }); // "₹1,25,000.00"
+ */
+export function useNumberFormat(): NumberFormat | undefined {
+  return React.useContext(NumberFormatContext);
 }
 
 /** Parse a `Date | string | number` input into a `Date`. */

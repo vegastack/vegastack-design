@@ -1,7 +1,8 @@
-// @vegastack chart-scene@0.202.0 sha256-ZaiUSudnI98ERUh5r4cz9VqD0wArh2IqG3QI8IfYAHo=
+// @vegastack chart-scene@0.202.0 sha256-rdtmvFt5+cTgo4wUXvB3imfLiiOhZVqfRGYmR3fCIWE=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
+import type { NumberFormat } from "@/lib/number-format";
 import {
   checkChartPayload,
   effectiveFormats,
@@ -213,6 +214,8 @@ export interface ChartSceneOptions {
   hidden?: ReadonlySet<string>;
   /** The workspace's date order. */
   dateFormat?: DateFormat;
+  /** The number style chosen for amounts. */
+  amountFormat?: NumberFormat;
   /**
    * Exact words for a value in tooltips and the table view (a cost known to the cent, "At least
    * $3.10"); `undefined` keeps the format's own text. Axis ticks and in-plot labels stay numeric.
@@ -443,6 +446,7 @@ interface Ctx {
   width: number;
   hidden: ReadonlySet<string>;
   dateFormat?: DateFormat;
+  amountFormat?: NumberFormat;
   text?: ChartValueText;
 }
 
@@ -477,6 +481,7 @@ function xText(
     });
   return formatChartValue(value, col?.format, {
     dateFormat: ctx.dateFormat,
+    amountFormat: ctx.amountFormat,
     long,
   });
 }
@@ -493,6 +498,7 @@ const valueText = (
     {
       compact,
       dateFormat: ctx.dateFormat,
+      amountFormat: ctx.amountFormat,
     },
   );
 
@@ -540,6 +546,7 @@ export function chartTable(
   payload: ChartPayload,
   dateFormat?: DateFormat,
   text?: ChartValueText,
+  amountFormat?: NumberFormat,
 ): ChartTableModel {
   const spec = payload.spec;
   const columns = new Map(payload.columns.map((c) => [c.field, c]));
@@ -551,6 +558,7 @@ export function chartTable(
     width: CHART_WIDTHS.page,
     hidden: new Set(),
     dateFormat,
+    amountFormat,
     text,
   };
   let fields: string[];
@@ -592,6 +600,7 @@ export function chartTable(
             unit ?? ctx.formats.get(f) ?? col.format,
             {
               dateFormat,
+              amountFormat,
             },
           );
         }
@@ -707,7 +716,10 @@ function buildCartesian(ctx: Ctx): Partial<ChartScene> {
   for (let v = scale.lo; v <= scale.hi + scale.step / 2; v += scale.step)
     ticks.push(v);
   const tickLabels = ticks.map((v) =>
-    formatChartValue(v, format, { compact: true }),
+    formatChartValue(v, format, {
+      compact: true,
+      amountFormat: ctx.amountFormat,
+    }),
   );
   const axisW = Math.max(
     28,
@@ -1563,6 +1575,7 @@ function buildHeatmap(ctx: Ctx): Partial<ChartScene> {
 export function statCards(
   payload: ChartPayload,
   dateFormat?: DateFormat,
+  amountFormat?: NumberFormat,
 ): ChartStatCard[] {
   const spec = payload.spec;
   if (spec.kind !== "stats") return [];
@@ -1576,13 +1589,18 @@ export function statCards(
     const better = spec.better ? row[spec.better] : undefined;
     const change =
       spec.compare && isNum(value) && isNum(prev)
-        ? chartChange(value, prev, format, better === "down" ? "down" : "up")
+        ? chartChange(value, prev, format, better === "down" ? "down" : "up", {
+            amountFormat,
+          })
         : undefined;
     const basis = (spec.basis ? row[spec.basis] : undefined) as
       ChartBasis | undefined;
     return {
       label: String(row[spec.x] ?? ""),
-      value: formatChartValue(value ?? null, format, { dateFormat }),
+      value: formatChartValue(value ?? null, format, {
+        dateFormat,
+        amountFormat,
+      }),
       change: change?.text ? change : undefined,
       // The chart's own basis stands by its title: a card says its own only when it differs.
       basis: basis === payload.meta.basis ? undefined : basis,
@@ -1591,7 +1609,7 @@ export function statCards(
 }
 
 function buildStats(ctx: Ctx): Partial<ChartScene> {
-  const cards = statCards(ctx.payload, ctx.dateFormat);
+  const cards = statCards(ctx.payload, ctx.dateFormat, ctx.amountFormat);
   const gap = 12;
   // As many columns as the widest value fits; one a row when even that is tight.
   const widestValue = Math.max(0, ...cards.map((c) => textWidth(c.value, 24)));
@@ -1770,9 +1788,15 @@ export function buildChartScene(
     width,
     hidden: options.hidden ?? new Set(),
     dateFormat: options.dateFormat,
+    amountFormat: options.amountFormat,
     text: options.valueText,
   };
-  const table = chartTable(payload, options.dateFormat, options.valueText);
+  const table = chartTable(
+    payload,
+    options.dateFormat,
+    options.valueText,
+    options.amountFormat,
+  );
   let drawn: ChartKind = payload.spec.kind;
   let part: Partial<ChartScene>;
   switch (payload.spec.kind) {
@@ -2018,6 +2042,8 @@ export interface RenderChartSvgOptions {
   frame?: boolean;
   /** The workspace's date order. */
   dateFormat?: DateFormat;
+  /** The number style chosen for amounts. */
+  amountFormat?: NumberFormat;
 }
 
 /**
@@ -2047,6 +2073,7 @@ export function renderChartSvg(
   const scene = buildChartScene(payload, {
     width,
     dateFormat: options.dateFormat,
+    amountFormat: options.amountFormat,
   });
   const parts: string[] = [];
   let y = 0;

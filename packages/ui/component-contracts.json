@@ -31609,7 +31609,8 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/relative-time"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
@@ -31838,7 +31839,8 @@
         "@vegastack/chart-format",
         "@vegastack/chart-csv",
         "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/relative-time"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -51992,6 +51994,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "useNumberFormat",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -52044,7 +52055,8 @@
       "registryDependencies": [
         "@vegastack/date-time",
         "@vegastack/tooltip",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/number-format"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.55.0",
@@ -87375,7 +87387,11 @@
         }
       },
       "engines": [],
-      "registryDependencies": ["@vegastack/date-time", "@vegastack/chart-spec"],
+      "registryDependencies": [
+        "@vegastack/date-time",
+        "@vegastack/chart-spec",
+        "@vegastack/number-format"
+      ],
       "docsSlug": "/docs/guides/components",
       "states": {
         "behavior": {
@@ -87672,7 +87688,8 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/number-format"
       ],
       "docsSlug": "/docs/guides/components",
       "states": {
@@ -92859,6 +92876,42 @@
         },
         {
           "name": "readNumber",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "amountLocale",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "amountStyle",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NumberFormat",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "numberLocale",
           "kind": "function",
           "source": "packages/ui/registry/lib/number-format.ts",
           "ref": {

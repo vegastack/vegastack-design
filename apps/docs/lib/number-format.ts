@@ -1,4 +1,4 @@
-// @vegastack number-format@0.205.0 sha256-+d0oBS8ra7MdQUDmZf3Kx9/JWEB6T3N+krQUI9k1fGM=
+// @vegastack number-format@0.205.0 sha256-UnpMS7Cg453K7+MerfaplQiq9GnvITvvYwGEJkelOpA=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -50,9 +50,45 @@ export function resolveNumberStyle(
   return numberStyleOfLanguage(language);
 }
 
+/** What decides how numbers read: the chosen number style, else (an amount) the currency and the language. */
+export interface NumberFormat {
+  /** The style the person chose, else the workspace; null when neither chose one. */
+  style: NumberStyle | null;
+  /** The person's language, for a null `style`. */
+  language: string | null;
+}
+
+/**
+ * The number style of an amount: the chosen one, else rupees in lakhs and crores ("₹1,25,000"),
+ * else the language's. Pass what was chosen, never a style already derived from the language: that
+ * would count as a choice.
+ */
+export function amountStyle(
+  currency: string | null | undefined,
+  { style, language }: NumberFormat,
+): NumberStyle {
+  if (style) return style;
+  return currency?.toUpperCase() === "INR"
+    ? "indian"
+    : numberStyleOfLanguage(language);
+}
+
+/** The locale tag a plain number is written and typed in: the chosen style's, else the language's. */
+export function numberLocale({ style, language }: NumberFormat): string {
+  return LOCALE_OF[style ?? numberStyleOfLanguage(language)];
+}
+
+/** The locale tag an amount is written and typed in, for an `Intl` formatter or a number field. */
+export function amountLocale(
+  currency: string | null | undefined,
+  format: NumberFormat,
+): string {
+  return LOCALE_OF[amountStyle(currency, format)];
+}
+
 /**
  * A number in a style; a null style derives from `language`. With `currency` (ISO 4217) it is an
- * amount in that currency.
+ * amount in that currency, and a null style is `amountStyle`'s.
  */
 export function formatNumber(
   value: number,
@@ -62,17 +98,16 @@ export function formatNumber(
     currency,
   }: { style: NumberStyle | null; language: string | null; currency?: string },
 ): string {
-  const resolved = style ?? numberStyleOfLanguage(language);
   return new Intl.NumberFormat(
-    LOCALE_OF[resolved],
+    amountLocale(currency, { style, language }),
     currency ? { style: "currency", currency } : undefined,
   ).format(value);
 }
 
-/** The decimal mark of the reader's own locale: what they type between a number and its decimals. */
-export function decimalMark(): string {
+/** The decimal mark of `locale`, or of the reader's own: what they type between a number and its decimals. */
+export function decimalMark(locale?: string): string {
   return (
-    new Intl.NumberFormat()
+    new Intl.NumberFormat(locale)
       .formatToParts(1.1)
       .find((part) => part.type === "decimal")?.value ?? "."
   );
@@ -131,13 +166,9 @@ export function readNumber(
 }
 
 /** Options for `formatAmount`: the workspace's currency and number style. */
-export interface FormatAmountOptions {
+export interface FormatAmountOptions extends NumberFormat {
   /** The currency's ISO 4217 code ("INR"); absent, the number alone with two decimals. */
   currency?: string | null;
-  /** The number style; null derives it from `language`. */
-  style: NumberStyle | null;
-  /** The person's language, for a null `style`. */
-  language: string | null;
 }
 
 /**
@@ -155,7 +186,7 @@ export function formatAmount(
 ): string {
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return String(value);
-  const resolved = style ?? numberStyleOfLanguage(language);
+  const resolved = amountStyle(currency, { style, language });
   const plain = () =>
     new Intl.NumberFormat(LOCALE_OF[resolved], {
       minimumFractionDigits: 2,
@@ -179,7 +210,7 @@ export function formatShortAmount(
 ): string {
   const amount = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(amount)) return String(value);
-  const resolved = style ?? numberStyleOfLanguage(language);
+  const resolved = amountStyle(currency, { style, language });
   try {
     // European numbers in an English product keep English short forms ("₹19,3M", not "19,3 Mio. ₹").
     const comma =

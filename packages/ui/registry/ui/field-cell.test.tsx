@@ -809,7 +809,7 @@ test("FieldCellEditor: a typed seed replaces a text or number value and opens a 
 test("FieldCellEditor: a date-time opens its popup; Tab moves inside it, and a time entered with Enter commits and moves down", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
-  await render(
+  const screen = await render(
     <TimeZoneProvider timeZone="UTC">
       <FieldCellEditor
         type="datetime"
@@ -842,7 +842,7 @@ test("FieldCellEditor: a date-time opens its popup; Tab moves inside it, and a t
 test("FieldCellEditor: a date-time's popup closed with nothing picked is a dismissal", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
-  await render(
+  const screen = await render(
     <FieldCellEditor
       type="datetime"
       label="Due"
@@ -913,7 +913,7 @@ test("FieldCellEditor: a picker chosen with Enter moves down; IME never chooses;
 
 test("in a grid: a typed key opens a picker searching for it, and one Escape leaves the cell", async () => {
   const rows = [{ id: "r1", status: "req" as string | null }];
-  await render(
+  const screen = await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -997,7 +997,7 @@ test("in a grid: Enter and F2 open every picker with its list, and long text wit
       ),
     },
   });
-  await render(
+  const screen = await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -1081,7 +1081,7 @@ test("in a grid: typing on a cell of any type opens its editor holding every typ
       ),
     },
   });
-  await render(
+  const screen = await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -1323,7 +1323,7 @@ test("in a grid: @ in a long-text cell opens the mention menu, and choosing a pe
       search: async () => [{ kind: "user", id: "u1", label: "Asha Rao" }],
     },
   };
-  await render(
+  const screen = await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -2689,7 +2689,7 @@ test("in an editable grid cell and on a phone a choice's tag is never cut by the
       />
     </div>
   );
-  await render(
+  const screen = await render(
     <>
       {grid(700, "rows")}
       {grid(358, "rows")}
@@ -2728,4 +2728,64 @@ test("in an editable grid cell and on a phone a choice's tag is never cut by the
   expect(cut.map((tag) => tag.parentElement!.outerHTML.slice(0, 120))).toEqual(
     [],
   );
+});
+
+test("a number is typed as the chosen number style writes it, in a cell and in a form", async () => {
+  const committed = vi.fn();
+  const saved: Record<string, unknown> = {};
+  function Amount({ typed }: { typed: string }) {
+    const [value, setValue] = React.useState<FieldValue>(null);
+    saved[typed] = value;
+    return (
+      <FieldInput
+        type="currency"
+        aria-label={typed}
+        value={value}
+        config={{ currency: "INR" }}
+        onChange={setValue}
+      />
+    );
+  }
+  const forms = { "1250.50": 1250.5, "1250,50": 1250.5, "1.250": 1250 };
+  const screen = await render(
+    <TimeZoneProvider
+      timeZone="UTC"
+      numberFormat={{ style: "european", language: "en" }}
+    >
+      <FieldCellDisplay
+        type="currency"
+        value={125000}
+        config={{ currency: "INR" }}
+      />
+      <FieldCellDisplay type="number" value={2026.5} variant="cell" />
+      <FieldCellDisplay type="percent" value={0.125} />
+      {Object.keys(forms).map((typed) => (
+        <Amount key={typed} typed={typed} />
+      ))}
+      <FieldCellEditor
+        type="currency"
+        label="Price"
+        value={null}
+        config={{ currency: "INR" }}
+        variant="cell"
+        onCommit={committed}
+        onCancel={() => {}}
+      />
+    </TimeZoneProvider>,
+  );
+  await expect.element(screen.getByText(/125\.000,00/)).toBeVisible();
+  // A plain number and a percentage follow it too; a grid's number stays ungrouped (a year).
+  await expect.element(screen.getByText("2026,5")).toBeVisible();
+  await expect.element(screen.getByText(/^12,5\s%$/)).toBeVisible();
+  // "1.250" on show is typed back as 1250, never as 1.25.
+  await screen.getByRole("textbox", { name: "Price" }).fill("1.250");
+  await userEvent.keyboard("{Enter}");
+  expect(committed).toHaveBeenCalledWith(1250, "down");
+  for (const typed of Object.keys(forms)) {
+    await userEvent.click(
+      screen.getByRole("textbox", { name: typed, exact: true }),
+    );
+    await userEvent.keyboard(`${typed}{Tab}`);
+  }
+  expect(saved).toEqual(forms);
 });

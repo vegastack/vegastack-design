@@ -1,4 +1,4 @@
-// @vegastack chart-view@0.205.0 sha256-0PmkYAbo8wZpR6e3yHS9NfJnhNBYR8uHeehxopubl08=
+// @vegastack chart-view@0.205.0 sha256-RwfcpuwkLsZxJa/XZsJzu79jt/GvpGtTTdfh/1SBij0=
 
 "use client";
 
@@ -23,6 +23,7 @@ import {
 } from "@/lib/chart-scene";
 import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 import { Button } from "@/components/ui/button";
+import { useNumberFormat } from "@/components/ui/relative-time";
 import { useOverflow } from "@/components/ui/use-overflow";
 import {
   Table,
@@ -538,13 +539,21 @@ function Plot({
   summaryId: string;
   valueText?: ChartValueText;
 }) {
+  const amountFormat = useNumberFormat();
   const [ref, width, measured] = useWidth(CHART_WIDTHS[layout]);
   const [hidden, setHidden] = React.useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = React.useState<number | null>(null);
   const hatch = `chart-hatch-${React.useId().replace(/:/g, "")}`;
   const scene: ChartScene = React.useMemo(
-    () => buildChartScene(payload, { width, hidden, dateFormat, valueText }),
-    [payload, width, hidden, dateFormat, valueText],
+    () =>
+      buildChartScene(payload, {
+        width,
+        hidden,
+        dateFormat,
+        amountFormat,
+        valueText,
+      }),
+    [payload, width, hidden, dateFormat, amountFormat, valueText],
   );
   const hit = active === null ? null : (scene.hits[active] ?? null);
   const cartesian = ["bar", "stacked-bar", "line", "area"].includes(
@@ -897,6 +906,7 @@ export function Chart({
   ...props
 }: ChartProps) {
   const summaryId = React.useId();
+  const amountFormat = useNumberFormat();
   const checked = React.useMemo(() => checkChartPayload(input), [input]);
   if (!checked.ok) {
     const summary = safeChartSummary(input);
@@ -930,7 +940,7 @@ export function Chart({
       </p>
       {kind === "stats" && view === "chart" ? (
         <KpiGrid density="compact" aria-describedby={summaryId}>
-          {statCards(payload, dateFormat).map((c, i) => (
+          {statCards(payload, dateFormat, amountFormat).map((c, i) => (
             <KpiCard
               key={i}
               label={c.label}
@@ -949,7 +959,9 @@ export function Chart({
           ))}
         </KpiGrid>
       ) : kind === "table" || view === "table" ? (
-        <ChartTableView table={chartTable(payload, dateFormat, valueText)} />
+        <ChartTableView
+          table={chartTable(payload, dateFormat, valueText, amountFormat)}
+        />
       ) : (
         <Plot
           payload={payload}

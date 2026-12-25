@@ -3432,7 +3432,8 @@
       "dependencies": [],
       "registryDependencies": [
         "@vegastack/date-time",
-        "@vegastack/chart-spec"
+        "@vegastack/chart-spec",
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -3445,7 +3446,7 @@
         "version": "0.185.0",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-nAgRndiNc/bPYUGZoeX3GLP9q2YqhvRvHB67pKJmhus="
+        "integrity": "sha256-CBxHThXeMu7sTB+R8UkuQ4g/bdMWqORN070y34vmq/A="
       }
     },
     {
@@ -3464,7 +3465,8 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-tones",
         "@vegastack/chart-format",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -3477,7 +3479,7 @@
         "version": "0.202.0",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-ZaiUSudnI98ERUh5r4cz9VqD0wArh2IqG3QI8IfYAHo="
+        "integrity": "sha256-rdtmvFt5+cTgo4wUXvB3imfLiiOhZVqfRGYmR3fCIWE="
       }
     },
     {
@@ -3734,7 +3736,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.205.0",
-        "integrity": "sha256-+d0oBS8ra7MdQUDmZf3Kx9/JWEB6T3N+krQUI9k1fGM="
+        "integrity": "sha256-UnpMS7Cg453K7+MerfaplQiq9GnvITvvYwGEJkelOpA="
       }
     },
     {
@@ -4184,7 +4186,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.0",
-        "integrity": "sha256-W/rR2fzZbnwXW3rSdzrLSFHrC1hyLBUZmRDv/B/JA68="
+        "integrity": "sha256-BIxdIsYfQpNU1sEQbHaDNoXBTOD6jhDtlgg8lnBS18o="
       }
     },
     {
@@ -19862,6 +19864,7 @@
       ],
       "registryDependencies": [
         "@vegastack/date-time",
+        "@vegastack/number-format",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],
@@ -19876,7 +19879,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.205.0",
-        "integrity": "sha256-Jy3qviU8RtrDZHlFS8J5+WF3Hfu1qwx67bnUzHZ+WUI="
+        "integrity": "sha256-kXNSMxJSgHPLFAZ6aTN1rciG29dv7Ivh989lMN94GBo="
       }
     },
     {
@@ -20685,6 +20688,7 @@
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
         "@vegastack/date-time",
+        "@vegastack/relative-time",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -20698,7 +20702,7 @@
         "version": "0.205.0",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-0PmkYAbo8wZpR6e3yHS9NfJnhNBYR8uHeehxopubl08="
+        "integrity": "sha256-RwfcpuwkLsZxJa/XZsJzu79jt/GvpGtTTdfh/1SBij0="
       }
     },
     {
@@ -20719,6 +20723,7 @@
         "@vegastack/button",
         "@vegastack/card",
         "@vegastack/chart-view",
+        "@vegastack/relative-time",
         "@vegastack/dialog",
         "@vegastack/dropdown-menu",
         "@vegastack/info-hint",
@@ -20741,7 +20746,7 @@
         "version": "0.205.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataList).",
-        "integrity": "sha256-iia5l7wgN5ejEt/zq10L0kEm2czT8UvumAOCxTmlaWM="
+        "integrity": "sha256-1zwbti+3mq2sFqyoHHHPf+yTzS/0gt5Y+56QRLCCjvg="
       }
     },
     {

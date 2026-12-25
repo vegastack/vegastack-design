@@ -43,7 +43,7 @@ test("a currency reads in its own units, compact from 10,000 as a number is; a c
   expect(read(182_400, "USD")).toBe("$182,400");
   expect(read(182_400, "USD", true)).toBe("$182.4K");
   expect(read(9_999, "USD", true)).toBe("$9,999");
-  expect(read(1_250_000, "INR", true)).toBe("₹1.3M");
+  expect(read(1_250_000, "INR", true)).toBe("₹12.5L");
   expect(read(1234.5, "JPY")).toBe("¥1,235");
   expect(read(-1.5, "EUR")).toBe("-€1.50");
   expect(read(1000.001, "USD")).toBe("$1,000");
