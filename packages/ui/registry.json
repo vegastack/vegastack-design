@@ -2029,7 +2029,7 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.205.0"
+        "version": "0.205.4"
       }
     },
     {
@@ -2818,7 +2818,7 @@
       "meta": {
         "whenToUse": "Copy and paste between a grid and spreadsheets (Excel, Google Sheets, Numbers, Airtable) — DataGrid's cells mode, or a host's own paste preview or import.",
         "whenNotToUse": "CSV files (a CSV parser), or rich text paste into an editor.",
-        "version": "0.26.4"
+        "version": "0.205.4"
       }
     },
     {
@@ -3054,7 +3054,7 @@
         }
       ],
       "meta": {
-        "version": "0.185.0",
+        "version": "0.205.4",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent."
       }
@@ -3082,7 +3082,7 @@
         }
       ],
       "meta": {
-        "version": "0.202.0",
+        "version": "0.205.4",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module."
       }
@@ -3305,7 +3305,7 @@
       "meta": {
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
-        "version": "0.205.0"
+        "version": "0.205.4"
       }
     },
     {
@@ -3707,7 +3707,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.205.0"
+        "version": "0.205.4"
       }
     },
     {
@@ -16325,7 +16325,7 @@
       "meta": {
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
-        "version": "0.205.0"
+        "version": "0.205.4"
       }
     },
     {
@@ -17057,7 +17057,7 @@
         }
       ],
       "meta": {
-        "version": "0.205.0",
+        "version": "0.205.4",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard)."
       }
@@ -17098,7 +17098,7 @@
         }
       ],
       "meta": {
-        "version": "0.205.0",
+        "version": "0.205.4",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataList)."
       }

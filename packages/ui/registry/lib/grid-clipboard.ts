@@ -1,4 +1,4 @@
-// @vegastack grid-clipboard@0.26.4 sha256-Mc/uRIqzRNX8zzzAXCDSTAoevHI+gnI6beEtKLE7Sno=
+// @vegastack grid-clipboard@0.205.4 sha256-4XHV8gGzlJ5ILfYDaFI8Y/vHynrOfKTFSAiVIk1grBM=
 
 /* ---
 `grid-clipboard` is the spreadsheet clipboard as data: what a grid writes when it copies a range

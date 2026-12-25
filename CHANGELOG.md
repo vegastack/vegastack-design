@@ -9,6 +9,27 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.4] — December 25, 2026
+
+<!-- assembled from 1 changeset: 7757a8b3262b -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Field cell**: numbers, percentages and amounts follow the number style that was chosen, through `numberFormat` on `TimeZoneProvider`, when they are shown and when they are typed. Without a choice, rupees still group in lakhs and crores.
+  - **Field cell**: a number no longer groups its digits outside a grid either, so a year reads 2026 on a card and in a form. `config.grouping` turns grouping on for a total.
+  - **Field cell**: a form's number field reads what is typed, pasted or stepped as a cell does, and keeps the value before it when the text isn't one clear number.
+  - **Data grid**: a copied number carries its exact value, so pasting it back never depends on how it was written.
+  - **Number format**: `formatAmount`, `formatShortAmount` and `formatNumber` with a currency write rupees in lakhs and crores when `style` is null. New: `amountStyle`, `amountLocale`, `numberLocale` and the hook `useNumberFormat`.
+  - **Chart**: amounts in a currency follow the same rule, in the plot, the table and the full-screen view.
+    [`fd9a5fb`](https://github.com/VegaStack/vegastack-design/commit/fd9a5fb)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.4`** (was `0.55.3`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.3 → 0.205.4.
+
 ## [0.205.3] — December 25, 2026
 
 <!-- assembled from 1 changeset: 8986b828527f -->
