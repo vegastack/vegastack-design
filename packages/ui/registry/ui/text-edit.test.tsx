@@ -5762,7 +5762,7 @@ test("paste from Word and Google Docs: their lists are lists and their checklist
   const item = (done: boolean, text: string) =>
     `<li dir="ltr" role="checkbox" aria-checked="${done}"><img src="${PIXEL}" alt="" aria-roledescription="checkbox"><p dir="ltr" role="presentation"><span>${text}</span></p></li>`;
   pasteData(box.element(), {
-    "text/html": `<b id="docs-internal-guid-1"><ul>${item(true, "Measure")}<ul>${item(false, "Ceiling")}</ul>${item(false, "Order")}</ul></b>`,
+    "text/html": `<b style="font-weight:normal;" id="docs-internal-guid-1"><ul>${item(true, "Measure")}<ul>${item(false, "Ceiling")}</ul>${item(false, "Order")}</ul></b>`,
     "text/plain": "Measure\nCeiling\nOrder",
   });
   await vi.waitFor(() =>

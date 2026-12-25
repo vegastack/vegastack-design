@@ -20469,7 +20469,7 @@
       "copy": {
         "nothingHere": "Nothing here",
         "noMatches": "No matches",
-        "nothingMatchesTheseFiltersTry": "Nothing matches these filters. Try a different search or clear the filters.",
+        "tryADifferentSearchOr": "Try a different search or clear the filters.",
         "clearLabel": "Clear filters",
         "editFiltersLabel": "Edit filters",
         "headerLabel": "Actions",
