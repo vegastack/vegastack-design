@@ -1,4 +1,4 @@
-// @vegastack grid-clipboard@0.26.4 sha256-zaJvMtFziA4VZYQZpoY65MzZoNcV4rguYJJpGnC8LwE=
+// @vegastack grid-clipboard@0.26.4 sha256-zSdqzKj6nleRkOZNLBTcyVbBq0nYSrcvUVEu9nh/nek=
 
 /* ---
 `grid-clipboard` is the spreadsheet clipboard as data: what a grid writes when it copies a range
@@ -181,21 +181,27 @@ function escapeHtml(value: string): string {
 
 /**
  * The `text/html` a grid writes beside its TSV: a bare `<table>` (no styles), line breaks as
- * `<br>`. Spreadsheets keep cells with line breaks whole from it.
+ * `<br>`. Spreadsheets keep cells with line breaks whole from it. A cell with its `number` carries
+ * it as Excel does (`x:num`), so a paste reads the exact value however the text writes it.
  *
  * @example
  * serializeHtmlTable([["Name"], ["line one\nline two"]]);
  */
 export function serializeHtmlTable(
-  rows: readonly (readonly string[])[],
+  rows: readonly (readonly (string | GridClipboardCell)[])[],
 ): string {
   const body = rows
     .map(
       (row) =>
         `<tr>${row
-          .map(
-            (value) => `<td>${escapeHtml(value).replace(/\n/g, "<br>")}</td>`,
-          )
+          .map((cell) => {
+            const { text, number } =
+              typeof cell === "string"
+                ? { text: cell, number: undefined }
+                : cell;
+            const exact = number === undefined ? "" : ` x:num="${number}"`;
+            return `<td${exact}>${escapeHtml(text).replace(/\n/g, "<br>")}</td>`;
+          })
           .join("")}</tr>`,
     )
     .join("");

@@ -809,7 +809,7 @@ test("FieldCellEditor: a typed seed replaces a text or number value and opens a 
 test("FieldCellEditor: a date-time opens its popup; Tab moves inside it, and a time entered with Enter commits and moves down", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
-  const screen = await render(
+  await render(
     <TimeZoneProvider timeZone="UTC">
       <FieldCellEditor
         type="datetime"
@@ -842,7 +842,7 @@ test("FieldCellEditor: a date-time opens its popup; Tab moves inside it, and a t
 test("FieldCellEditor: a date-time's popup closed with nothing picked is a dismissal", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
-  const screen = await render(
+  await render(
     <FieldCellEditor
       type="datetime"
       label="Due"
@@ -913,7 +913,7 @@ test("FieldCellEditor: a picker chosen with Enter moves down; IME never chooses;
 
 test("in a grid: a typed key opens a picker searching for it, and one Escape leaves the cell", async () => {
   const rows = [{ id: "r1", status: "req" as string | null }];
-  const screen = await render(
+  await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -997,7 +997,7 @@ test("in a grid: Enter and F2 open every picker with its list, and long text wit
       ),
     },
   });
-  const screen = await render(
+  await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -1081,7 +1081,7 @@ test("in a grid: typing on a cell of any type opens its editor holding every typ
       ),
     },
   });
-  const screen = await render(
+  await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -1323,7 +1323,7 @@ test("in a grid: @ in a long-text cell opens the mention menu, and choosing a pe
       search: async () => [{ kind: "user", id: "u1", label: "Asha Rao" }],
     },
   };
-  const screen = await render(
+  await render(
     <DataGrid
       aria-label="Requests"
       columns={[
@@ -2689,7 +2689,7 @@ test("in an editable grid cell and on a phone a choice's tag is never cut by the
       />
     </div>
   );
-  const screen = await render(
+  await render(
     <>
       {grid(700, "rows")}
       {grid(358, "rows")}
@@ -2728,6 +2728,102 @@ test("in an editable grid cell and on a phone a choice's tag is never cut by the
   expect(cut.map((tag) => tag.parentElement!.outerHTML.slice(0, 120))).toEqual(
     [],
   );
+});
+
+test("a form reads a number typed, pasted or stepped as a cell does, and never guesses", async () => {
+  const saved: Record<string, FieldValue> = {};
+  function Field({
+    name,
+    type = "number",
+  }: {
+    name: string;
+    type?: "number" | "currency" | "percent";
+  }) {
+    const [value, setValue] = React.useState<FieldValue>(7);
+    saved[name] = value;
+    return (
+      <FieldInput
+        type={type}
+        aria-label={name}
+        value={value}
+        config={{ currency: "INR" }}
+        onChange={setValue}
+      />
+    );
+  }
+  const screen = await render(
+    <>
+      <input aria-label="source" />
+      <TimeZoneProvider
+        timeZone="UTC"
+        numberFormat={{ style: "intl", language: "en" }}
+      >
+        <Field name="pasted" />
+        <Field name="lakhs" />
+        <Field name="stepped" />
+        <Field name="pressed" />
+        <Field name="unclear" />
+        <Field name="cleared" />
+        <Field name="unclear percent" type="percent" />
+      </TimeZoneProvider>
+      <TimeZoneProvider
+        timeZone="UTC"
+        numberFormat={{ style: "european", language: "en" }}
+      >
+        <Field name="grouped" />
+        <Field name="amount" type="currency" />
+        <Field name="amount stepped" type="currency" />
+        <Field name="negative" type="currency" />
+        <Field name="percent" type="percent" />
+      </TimeZoneProvider>
+    </>,
+  );
+  const box = (name: string) =>
+    screen.getByRole("textbox", { name, exact: true });
+  const type = async (name: string, text: string) => {
+    await userEvent.click(box(name));
+    await userEvent.keyboard(`{ControlOrMeta>}a{/ControlOrMeta}${text}`);
+  };
+  const paste = async (name: string, text: string) => {
+    await box("source").fill(text);
+    await userEvent.click(box("source"));
+    await userEvent.keyboard(
+      "{ControlOrMeta>}a{/ControlOrMeta}{ControlOrMeta>}c{/ControlOrMeta}",
+    );
+    await type(name, "{ControlOrMeta>}v{/ControlOrMeta}{Tab}");
+  };
+  await paste("pasted", "1,250");
+  await paste("lakhs", "₹1,25,000");
+  await type("stepped", "1,250{ArrowUp}{Tab}");
+  await type("pressed", "1,250");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Increase" }).nth(3),
+  );
+  await type("unclear", "99,50");
+  await expect.element(box("unclear")).toHaveAttribute("aria-invalid", "true");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(box("unclear")).toHaveValue("7");
+  await type("cleared", "{Backspace}{Tab}");
+  await type("unclear percent", "12,5{Tab}");
+  await paste("grouped", "1.250");
+  await paste("amount", "1250.50");
+  await type("amount stepped", "1250.50{ArrowUp}{Tab}");
+  await type("negative", "-1250,50{Tab}");
+  await paste("percent", "12.5");
+  expect(saved).toEqual({
+    pasted: 1250,
+    lakhs: 125000,
+    stepped: 1251,
+    pressed: 1251,
+    unclear: 7,
+    cleared: null,
+    "unclear percent": 7,
+    grouped: 1250,
+    amount: 1250.5,
+    "amount stepped": 1251.5,
+    negative: -1250.5,
+    percent: 0.125,
+  });
 });
 
 test("a number is typed as the chosen number style writes it, in a cell and in a form", async () => {

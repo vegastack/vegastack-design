@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.0 sha256-Zt/43ZjgJcOgA9moSiWaODmb8zEAuP+jf1ASW5CPbbw=
+// @vegastack data-grid@0.205.0 sha256-suYJ7QFO25oiG8f4B0l6ovu02XSWJdJkbIR+4/7KBTQ=
 
 "use client";
 
@@ -399,7 +399,8 @@ export interface DataGridColumn<T> extends DataTableColumnLayout {
    */
   parse?: (cell: GridClipboardCell, row: T) => unknown;
   /**
-   * Cells mode: the text a copy writes for this column's value.
+   * Cells mode: the text a copy writes for this column's value. A number is copied exactly
+   * beside it (`GridClipboardCell.number`).
    * @default the value as a string
    */
   format?: (row: T) => string;
@@ -4355,12 +4356,21 @@ export function DataGrid<T>({
       const row = rowsById.get(rowId)!;
       return keys.map((key) => {
         const column = placed[dataKeyIndex.get(key)!]!.column;
-        if (column.format) return column.format(row);
         const value = readValue(column, row);
-        return value == null ? "" : String(value);
+        return {
+          text: column.format?.(row) ?? (value == null ? "" : String(value)),
+          // The exact number travels beside its text, so a paste never reads the text's marks.
+          number:
+            typeof value === "number" && Number.isFinite(value)
+              ? value
+              : undefined,
+        };
       });
     });
-    data.setData("text/plain", serializeTsv(matrix));
+    data.setData(
+      "text/plain",
+      serializeTsv(matrix.map((cells) => cells.map((cell) => cell.text))),
+    );
     data.setData("text/html", serializeHtmlTable(matrix));
     return rowIds.length * keys.length;
   };

@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.0",
-        "integrity": "sha256-Zt/43ZjgJcOgA9moSiWaODmb8zEAuP+jf1ASW5CPbbw="
+        "integrity": "sha256-suYJ7QFO25oiG8f4B0l6ovu02XSWJdJkbIR+4/7KBTQ="
       }
     },
     {
@@ -3162,7 +3162,7 @@
         "whenToUse": "Copy and paste between a grid and spreadsheets (Excel, Google Sheets, Numbers, Airtable) — DataGrid's cells mode, or a host's own paste preview or import.",
         "whenNotToUse": "CSV files (a CSV parser), or rich text paste into an editor.",
         "version": "0.26.4",
-        "integrity": "sha256-zaJvMtFziA4VZYQZpoY65MzZoNcV4rguYJJpGnC8LwE="
+        "integrity": "sha256-zSdqzKj6nleRkOZNLBTcyVbBq0nYSrcvUVEu9nh/nek="
       }
     },
     {
@@ -4186,7 +4186,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.0",
-        "integrity": "sha256-BIxdIsYfQpNU1sEQbHaDNoXBTOD6jhDtlgg8lnBS18o="
+        "integrity": "sha256-tB+d/jY5oT8Pab9yjHrQC88x98KFCaSWcLpqn1AfKqY="
       }
     },
     {

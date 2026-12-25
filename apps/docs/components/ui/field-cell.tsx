@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.0 sha256-BIxdIsYfQpNU1sEQbHaDNoXBTOD6jhDtlgg8lnBS18o=
+// @vegastack field-cell@0.205.0 sha256-tB+d/jY5oT8Pab9yjHrQC88x98KFCaSWcLpqn1AfKqY=
 
 "use client";
 
@@ -1686,6 +1686,132 @@ function DateTimeEditor({
   );
 }
 
+/** A number typed into a form and not yet left: the value before it, and the one its text reads as. */
+interface NumberDraft {
+  before: number | null;
+  read: number | null;
+  /** The text isn't one clear number, so the value before it stands. */
+  unclear: boolean;
+}
+
+/**
+ * The form editor of a number, currency or percent. `NumberField` draws it and steps it, and
+ * `readNumber` reads every text, as in a cell: Base UI's own reading drops what it doesn't know, so
+ * where a point groups, "1250.50" would be 125050, and an ungrouped "1,250" would be 1. A text that
+ * isn't one clear number reads as invalid and leaves the value as it was.
+ */
+function NumberInput({
+  type,
+  config,
+  value,
+  onChange,
+  autoFocus,
+  "aria-invalid": invalid,
+  ...props
+}: {
+  type: "number" | "currency" | "percent";
+  config: FieldConfig;
+  value: number | null;
+  onChange: (value: FieldValue) => void;
+  autoFocus?: boolean;
+  id?: string;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const locale = localeOf(type, config, useNumberFormat());
+  const input = React.useRef<HTMLInputElement>(null);
+  const draft = React.useRef<NumberDraft | null>(null);
+  const [unclear, setUnclear] = React.useState(false);
+  const format: Intl.NumberFormatOptions =
+    type === "currency"
+      ? { style: "currency", currency: config.currency ?? "USD" }
+      : type === "percent"
+        ? { style: "percent" }
+        : { useGrouping: false };
+  const read = (text: string) => {
+    const mark = decimalMark(locale);
+    const parts = new Intl.NumberFormat(locale, format).formatToParts(1.5);
+    const symbol = parts.find((part) => part.type === "currency")?.value ?? "";
+    const typed = text
+      .replace(/[\u200e\u200f\u061c]/g, "")
+      .replace(symbol, "")
+      .replace(/%\s*$/, "");
+    const number = readNumber(typed, mark);
+    if (typeof number !== "number") return number;
+    // A digit added to a grouped "12.345 ¥" makes "12.3456", which is no yen amount.
+    const places =
+      parts.find((part) => part.type === "fraction")?.value.length ?? 0;
+    if (
+      type === "currency" &&
+      mark === "," &&
+      !typed.includes(mark) &&
+      (String(number).split(".")[1]?.length ?? 0) > places
+    )
+      return undefined;
+    return scaled(number, cellScale(type), "down");
+  };
+  const typed = (number: number | null | undefined) => {
+    const now = (draft.current ??= {
+      before: value,
+      read: value,
+      unclear: false,
+    });
+    now.unclear = number === undefined;
+    now.read = number === undefined ? now.before : number;
+    setUnclear(now.unclear);
+    onChange(now.read);
+  };
+  return (
+    <NumberField
+      {...props}
+      aria-invalid={invalid || unclear || undefined}
+      locale={locale}
+      format={format}
+      value={value}
+      onValueChange={(next, { reason, event, ...details }) => {
+        if (reason === "input-clear") return typed(null);
+        if (reason.startsWith("input-"))
+          return typed(read(input.current?.value ?? ""));
+        const now = draft.current;
+        // Nothing typed: a step from the value itself.
+        if (!now) return onChange(next);
+        const direction =
+          "direction" in details ? Number(details.direction ?? 0) : 0;
+        if (!direction) {
+          // The text taken before a button's step, or the 0 an emptied field starts from.
+          now.read = now.unclear ? now.before : (now.read ?? next);
+          return onChange(now.read);
+        }
+        const { altKey, shiftKey } = event as MouseEvent;
+        const amount = (altKey ? 0.1 : shiftKey ? 10 : 1) * direction;
+        draft.current = null;
+        setUnclear(false);
+        onChange(Number(((now.read ?? 0) + amount).toPrecision(15)));
+      }}
+      onBlur={() => {
+        draft.current = null;
+        setUnclear(false);
+      }}
+      onPasteCapture={(event) => {
+        // Pasted text goes in as typed text does, without a currency around it.
+        event.stopPropagation();
+        const text = event.clipboardData.getData("text/plain");
+        const plain = text.replace(/\p{Sc}|\b[A-Z]{3}\b/gu, "").trim();
+        if (plain === text) return;
+        event.preventDefault();
+        document.execCommand("insertText", false, plain);
+      }}
+      inputRef={(node) => {
+        input.current = node;
+        if (autoFocus && node && document.activeElement !== node) node.focus();
+      }}
+    />
+  );
+}
+
 /**
  * `FieldInput` — a field's editor as a plain form control, for a row panel, a record's Fields
  * group or a form: text and long text (the `TextEdit` editor), numbers through `NumberField`
@@ -1713,8 +1839,6 @@ export function FieldInput({
   variant = "default",
 }: FieldInputProps) {
   const limitId = React.useId();
-  const numbers = useNumberFormat();
-  const numberInput = React.useRef<HTMLInputElement>(null);
   const contact = useContactKit(CONTACT_TYPES.has(type));
   const a11y = {
     id,
@@ -1850,45 +1974,18 @@ export function FieldInput({
     }
     case "number":
     case "currency":
-    case "percent": {
-      const locale = localeOf(type, config, numbers);
+    case "percent":
       return (
-        <NumberField
+        <NumberInput
           {...a11y}
+          type={type}
+          config={config}
           className={className}
-          locale={locale}
-          format={
-            type === "currency"
-              ? { style: "currency", currency: config.currency ?? "USD" }
-              : type === "percent"
-                ? { style: "percent" }
-                : { useGrouping: false }
-          }
+          autoFocus={autoFocus}
           value={typeof value === "number" ? value : null}
-          onValueChange={(next, { reason }) => {
-            // The text is read as a cell reads it: where a point groups, a lone "1250.50" is
-            // still 1250.5, never 125050.
-            const typed =
-              reason === "input-change" || reason === "input-blur"
-                ? readNumber(
-                    (numberInput.current?.value ?? "").replace(/%\s*$/, ""),
-                    decimalMark(locale),
-                  )
-                : undefined;
-            onChange(
-              typeof typed === "number"
-                ? scaled(typed, cellScale(type), "down")
-                : (next ?? null),
-            );
-          }}
-          inputRef={(node) => {
-            numberInput.current = node;
-            if (autoFocus && node && document.activeElement !== node)
-              node.focus();
-          }}
+          onChange={onChange}
         />
       );
-    }
     case "date":
       return (
         <DatePicker
