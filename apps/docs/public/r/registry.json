@@ -20129,7 +20129,7 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.205.0",
-        "integrity": "sha256-doC62l/Mw/ukFX/3dHalbZvfSFO1qBdAnEGTeAgNVFg="
+        "integrity": "sha256-/HRe7aSjH8D5hVT6IM1URtYbxYwGEdug1fZqAWE8asc="
       }
     },
     {
