@@ -1,4 +1,4 @@
-// @vegastack alert@0.205.0 sha256-QPY84cHpE5YDmXXmPAgshqznQHeGhdIghxxMxSfOb6c=
+// @vegastack alert@0.205.0 sha256-Axvle/vq9WW57P0kwlfS/uELGr+NOUC09ySwJnsULg0=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -138,6 +138,26 @@ const flat = (children: React.ReactNode): React.ReactNode[] =>
   );
 
 /**
+ * From which width of the alert its buttons stand beside the text, by how many there are: one from
+ * 28rem inside its padding, two from 32rem, three or more from 42rem. Under it they'd leave the words a few letters a
+ * line, so they stand below.
+ */
+const BESIDE = {
+  1: [
+    "@max-md/alert:has-[>:is([data-variant=default],[data-variant=outline],[data-variant=secondary],[data-variant=destructive],[data-variant=inline]):first-child]:ms-0",
+    "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:mt-0 @md/alert:ms-4 @md/alert:h-5 @md/alert:flex-nowrap",
+  ],
+  2: [
+    "@max-lg/alert:has-[>:is([data-variant=default],[data-variant=outline],[data-variant=secondary],[data-variant=destructive],[data-variant=inline]):first-child]:ms-0",
+    "@lg/alert:col-start-4 @lg/alert:col-end-5 @lg/alert:row-span-2 @lg/alert:row-start-1 @lg/alert:mt-0 @lg/alert:ms-4 @lg/alert:h-5 @lg/alert:flex-nowrap",
+  ],
+  3: [
+    "@max-2xl/alert:has-[>:is([data-variant=default],[data-variant=outline],[data-variant=secondary],[data-variant=destructive],[data-variant=inline]):first-child]:ms-0",
+    "@2xl/alert:col-start-4 @2xl/alert:col-end-5 @2xl/alert:row-span-2 @2xl/alert:row-start-1 @2xl/alert:mt-0 @2xl/alert:ms-4 @2xl/alert:h-5 @2xl/alert:flex-nowrap",
+  ],
+};
+
+/**
  * The alert's buttons, plain ones first and the action last, whatever order they are passed in:
  * the same order for the eye and for the keyboard.
  */
@@ -149,7 +169,7 @@ function AlertAction({
 }: React.ComponentProps<"div"> & {
   /**
    * Where the actions stand. `auto` puts them under the text in a narrow alert and at the end of
-   * the first line once it has room. `end` keeps them on the first line at every width: one short
+   * the first line once it has room: 28rem for one button, 32rem for two, 42rem for more. `end` keeps them on the first line at every width: one short
    * action in a small window.
    * @default "auto"
    */
@@ -177,9 +197,8 @@ function AlertAction({
           : [
               // Narrow: a row under the text. A ghost first button hangs by its padding, so its label
               // starts on the text's edge; one with a box of its own puts that box there.
-              "col-start-2 col-end-4 mt-2 -ms-2.5 flex-wrap @max-md/alert:has-[>:is([data-variant=default],[data-variant=outline],[data-variant=secondary],[data-variant=destructive],[data-variant=inline]):first-child]:ms-0",
-              // Wide: the same place as `end`.
-              "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:mt-0 @md/alert:ms-4 @md/alert:h-5 @md/alert:flex-nowrap",
+              "col-start-2 col-end-4 mt-2 -ms-2.5 flex-wrap",
+              BESIDE[Math.min(buttons.length, 3) as 1 | 2 | 3] ?? BESIDE[1],
             ],
         className,
       )}

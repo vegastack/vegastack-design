@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.194.0 sha256-eunf64RsJPxEC6Z3/YnM6wDBHGZmPxHrW8gNeEOkKTo=
+// @vegastack text-edit-schema@0.194.0 sha256-EbrD/KjBecPSaVXeCpZs8Haeu1NaBPizpl5pZAlkgTM=
 
 import {
   Extension,
@@ -568,8 +568,24 @@ const withoutLinks = (tokens: MarkdownToken[]): MarkdownToken[] =>
     return token.type === "link" ? inner : [{ ...token, tokens: inner }];
   });
 
+/**
+ * A typed file name whose ending is also a country's or a new top-level domain: "lamps.md",
+ * "main.py:42", "plans.zip". Endings that are far more often a site (.ai, .app, .pl, .io) aren't here.
+ */
+const FILE_NAME = /^[^\s/@:?#]+\.(?:md|mov|py|rs|sh|zip)(?::\d+)?$/i;
+
 /** Links: `&amp;` in a destination is `&`, and a destination with a space is written `<…>`. */
 const LinkMd = Link.extend({
+  addOptions() {
+    const options = this.parent!();
+    return {
+      ...options,
+      // A bare file name stays words; with a scheme, "www." or a path it is a link as before.
+      shouldAutoLink: (url) =>
+        (!FILE_NAME.test(url) || /^www\./i.test(url)) &&
+        options.shouldAutoLink(url),
+    };
+  },
   parseMarkdown: (token, helpers) => {
     const attrs = {
       href: decodeHtmlEntities(String(token.href ?? "")),

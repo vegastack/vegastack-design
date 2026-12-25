@@ -31,7 +31,7 @@ import { StreamText, WorkLog } from "@/components/ui/work-log";
 
 The line above an answer is a dotted bolt in the text's colour, the live step in present tense with the `text-working`
 sweep and a quiet timer: nothing under 5 seconds, then "12s", then "1m 04s" (`formatElapsed`). As the work moves on
-the label swaps with `motion-swap`, and its width follows the new words. When the turn settles the
+the label swaps with `motion-swap`: the old words are gone at once, and its width follows the new ones. When the turn settles the
 bolt goes and the line is the server's past-tense summary with how long it took. Closed, a long line is
 cut; opened, it wraps and shows whole. The whole line is pressed to open the
 steps, with no fill under the pointer; the log is closed until then, while it works and after.

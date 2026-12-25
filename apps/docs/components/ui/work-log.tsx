@@ -1,4 +1,4 @@
-// @vegastack work-log@0.205.7 sha256-6JesEFjX2yggIqSJ/nP14yXkJx1suanabTUo8gQYUog=
+// @vegastack work-log@0.205.7 sha256-XVc3ZJT67rz+DA3C7Y2pDTk0XDDZNLYrJDWZWcluxeI=
 
 "use client";
 
@@ -287,8 +287,9 @@ function WorkTimer({
 
 /**
  * A label that swaps as the work moves on: the new words come in with `motion-swap` (blur to
- * sharp) while the old ones fade, and the box's width follows the new words. Live words carry the
- * `text-working` sweep. Nothing animates on mount.
+ * sharp) and the old ones are gone at once, so two lines never stand over each other. The box's
+ * width follows the new words. Live words carry the `text-working` sweep. Nothing animates on
+ * mount.
  */
 function LabelSwap({
   value,
@@ -301,26 +302,11 @@ function LabelSwap({
 }) {
   const key = typeof value === "string" ? value : null;
   const [seen, setSeen] = React.useState(key);
-  const [swaps, setSwaps] = React.useState<{
-    n: number;
-    prev: React.ReactNode;
-  }>({ n: 0, prev: null });
-  const last = React.useRef(value);
+  const [swaps, setSwaps] = React.useState(0);
   if (seen !== key) {
     setSeen(key);
-    setSwaps((s) => ({ n: s.n + 1, prev: last.current }));
+    setSwaps(swaps + 1);
   }
-  React.useEffect(() => {
-    last.current = value;
-  });
-  React.useEffect(() => {
-    if (swaps.prev == null) return;
-    const id = window.setTimeout(
-      () => setSwaps((s) => ({ ...s, prev: null })),
-      180,
-    );
-    return () => window.clearTimeout(id);
-  }, [swaps.prev]);
   const measure = React.useRef<HTMLSpanElement>(null);
   const [width, setWidth] = React.useState<number>();
   React.useLayoutEffect(() => {
@@ -350,23 +336,11 @@ function LabelSwap({
       >
         {value}
       </span>
-      {swaps.prev != null ? (
-        <span
-          key={`out-${swaps.n}`}
-          aria-hidden="true"
-          className={cn(
-            "absolute start-0 max-w-full animate-out overflow-hidden duration-quick fade-out-0 fill-mode-forwards motion-reduce:hidden",
-            words,
-          )}
-        >
-          {swaps.prev}
-        </span>
-      ) : null}
       <span
-        key={`in-${swaps.n}`}
+        key={swaps}
         className={cn(
           "absolute start-0 max-w-full truncate",
-          swaps.n > 0 && "motion-swap",
+          swaps > 0 && "motion-swap",
           words,
         )}
       >

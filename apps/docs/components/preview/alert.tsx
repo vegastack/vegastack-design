@@ -285,6 +285,16 @@ export function alertActionWidth(): ReactNode {
           </AlertAction>
           <AlertDismiss />
         </Alert>
+        <Alert variant="agent">
+          <InfoIcon />
+          <AlertTitle>Three buttons need more room than one</AlertTitle>
+          <AlertAction>
+            <Button variant="ghost">View changes</Button>
+            <Button variant="ghost">Approve</Button>
+            <Button variant="ghost">Undo this agent&apos;s changes</Button>
+          </AlertAction>
+          <AlertDismiss />
+        </Alert>
       </div>
     </Wrapper>
   );

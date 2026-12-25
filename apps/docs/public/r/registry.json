@@ -196,7 +196,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.205.0",
-        "integrity": "sha256-QPY84cHpE5YDmXXmPAgshqznQHeGhdIghxxMxSfOb6c="
+        "integrity": "sha256-Axvle/vq9WW57P0kwlfS/uELGr+NOUC09ySwJnsULg0="
       }
     },
     {
@@ -3574,7 +3574,7 @@
         "version": "0.194.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-eunf64RsJPxEC6Z3/YnM6wDBHGZmPxHrW8gNeEOkKTo="
+        "integrity": "sha256-EbrD/KjBecPSaVXeCpZs8Haeu1NaBPizpl5pZAlkgTM="
       }
     },
     {
@@ -22354,7 +22354,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.205.7",
-        "integrity": "sha256-6JesEFjX2yggIqSJ/nP14yXkJx1suanabTUo8gQYUog="
+        "integrity": "sha256-XVc3ZJT67rz+DA3C7Y2pDTk0XDDZNLYrJDWZWcluxeI="
       }
     },
     {
@@ -22514,7 +22514,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.205.0",
-        "integrity": "sha256-a3jiDIxD2wiQ/mDegWl2lheJZSZtlEuSQcDS5SMgXcU="
+        "integrity": "sha256-zmIvLo0MW7+r2ikE05rbhWDvndNvpzSNj8p4/ibF30g="
       }
     },
     {
@@ -26947,7 +26947,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.205.0",
-        "integrity": "sha256-VWLLbruFhcdpHT/t1VWt7k3cnjELkKlt2BX18dW7/+s="
+        "integrity": "sha256-fu5i1HDau4BVk1M/YrIgbYkrDxKDPoR77+jHkYX7Jm4="
       }
     },
     {

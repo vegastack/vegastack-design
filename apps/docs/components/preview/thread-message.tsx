@@ -320,6 +320,31 @@ const DRAWINGS = [
   "Facade",
 ];
 
+/** One picture is whole, in its own shape; several are a row of tiles. */
+export function threadMessagePicture(): ReactNode {
+  const picture = (name: string) => ({
+    url: `/preview/render-${name}.svg`,
+    mediaType: "image/svg+xml",
+    filename: `${name}.svg`,
+  });
+  return (
+    <Wrapper className="items-start bg-background">
+      <div className="flex w-full max-w-170 flex-col gap-8">
+        <ThreadMessage
+          text="Use this lobby for the cover."
+          files={[picture("lobby")]}
+          onOpenFile={() => {}}
+        />
+        <ThreadMessage
+          text="And these for the pages after it."
+          files={["aisle", "corridor", "office"].map(picture)}
+          onOpenFile={() => {}}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
 /** More files than fit as tiles are one line; a press lists them. */
 export function threadMessagePile(): ReactNode {
   return (
