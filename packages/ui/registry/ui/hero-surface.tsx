@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.202.0 sha256-o4WPUOL+tzKx6kgINR2KeE4M+CyQb7N7JuFvIYYtdbo=
+// @vegastack hero-surface@0.202.0 sha256-BJbkwRNtg8Uug1TgKuGkE1hX8xCyvkQnmQ+/jBnoGtA=
 
 "use client";
 
@@ -95,8 +95,14 @@ const TONE: Record<HeroSurfaceTone, string | undefined> = {
     "[--color-hero-a:var(--tag-purple)] [--color-hero-b:var(--tag-purple)] [--color-hero-c:var(--tag-purple)]",
 };
 
-/** The grounds whose colours are their own, whatever the tone. */
-const OWN_COLOURS: readonly HeroSurfaceVariant[] = ["conic", "grain-soft"];
+/**
+ * The grounds whose colours are their own, whatever the tone. `grain-soft` is always warm, and says so,
+ * so a drawing on it takes the ground's colour and never the accent's blue.
+ */
+const OWN_TONE: Partial<Record<HeroSurfaceVariant, string>> = {
+  conic: "",
+  "grain-soft": TONE.warm,
+};
 
 /**
  * `HeroSurface` — a screen's one ground with colour: two that move slowly and pause off screen, and
@@ -175,7 +181,7 @@ export function HeroSurface({
         className: cn(
           "relative isolate overflow-hidden text-hero-ink",
           // On the host, so what sits on the ground can read its colour too.
-          !OWN_COLOURS.includes(variant) && TONE[tone],
+          OWN_TONE[variant] ?? TONE[tone],
           className,
         ),
       },

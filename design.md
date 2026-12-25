@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102488
-      sha256: "e9cfa73b3c41e9fe48646bd42fff76b342468bda858afd0b2e82c1bc1e6ad1e1"
+      bytes: 102485
+      sha256: "8445855935faa819fc5ec2728736751836017ee1f85f24db24be0f92150a54e0"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44885
@@ -811,15 +811,15 @@ themes:
     hero-a:
       type: "color"
       value: "oklch(0.6 0.16 256)"
-      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 42% (34% in dark), and it tints the base."
+      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 46% (34% in dark), and it tints the base."
     hero-b:
       type: "color"
       value: "oklch(0.6 0.16 295)"
-      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 16% (14% in dark), a hint of lilac."
+      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 26% (20% in dark), a soft lilac."
     hero-c:
       type: "color"
       value: "oklch(0.6 0.11 226)"
-      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 26% (24% in dark)."
+      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 32% (28% in dark)."
     hero-conic-period:
       type: "duration"
       value: "14000ms"

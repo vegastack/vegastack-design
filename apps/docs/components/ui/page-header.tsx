@@ -1,4 +1,4 @@
-// @vegastack page-header@0.202.0 sha256-JpxSqn72X4fvtr02eLA41drVedRgvYJ7LQFxBIVOSKA=
+// @vegastack page-header@0.202.0 sha256-96A4noeLyZ9yt9FNF1DcVo6u/WT14mSRG17bFyG1oyM=
 
 "use client";
 
@@ -262,14 +262,14 @@ export function PageHeader({
     },
   });
 
-  // The ground wears one tag hue (`conic` and `grain-soft` keep their own colours).
+  // The ground wears one colour a drawing can take: a tag hue or warm. `grain-soft` is always warm;
+  // `conic` keeps its own colours.
   const tinted =
-    ground !== "conic" &&
-    ground !== "grain-soft" &&
-    tone !== undefined &&
-    tone !== "accent" &&
-    tone !== "lilac" &&
-    tone !== "warm";
+    ground === "grain-soft" ||
+    (ground !== "conic" &&
+      tone !== undefined &&
+      tone !== "accent" &&
+      tone !== "lilac");
   const muted = ground ? "text-hero-ink-muted" : "text-muted-foreground";
   const words = (
     <>
