@@ -954,6 +954,39 @@ let dictation: {
   setState: (state: ComposerMicProps["state"]) => void;
 };
 
+test("the line of sound fills the row from ✕ to the stop square, the same before and after the words wrap", async () => {
+  await page.viewport(1440, 900);
+  const screen = await render(
+    <div className="w-210">
+      <Speaking onSubmit={() => {}} />
+    </div>,
+  );
+  await screen.getByRole("button", { name: "Speak" }).click();
+  const at = (slot: string) =>
+    document.querySelector(`[data-slot=${slot}]`)!.getBoundingClientRect();
+  const room = () => {
+    const line = at("composer-sound");
+    return {
+      before: line.left - at("composer-mic-cancel").right,
+      after: at("composer-mic").left - line.right,
+      width: line.width,
+    };
+  };
+  const card = document.querySelector("[data-rest]")!;
+  // The ✕ turns in, so its box settles first.
+  const even = () => {
+    const { before, after } = room();
+    expect(before).toBeCloseTo(6, 0);
+    expect(after).toBeCloseTo(6, 0);
+  };
+  await vi.waitFor(even);
+  const { width } = room();
+  dictation.box.current!.commitInterim("three hundred spots ".repeat(12));
+  await vi.waitFor(() => expect(card).not.toHaveAttribute("data-rest"));
+  await vi.waitFor(even);
+  expect(room().width).toBeCloseTo(width, 0);
+});
+
 test("✕ while speaking takes back only what was said, late words too", async () => {
   const onSubmit = vi.fn();
   const screen = await render(<Speaking onSubmit={onSubmit} />);

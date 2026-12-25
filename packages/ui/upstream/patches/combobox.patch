@@ -30,8 +30,8 @@
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#     Amended 2026-12-15 (polish Sales feedback): a chip is a 6px rounded rectangle (`rounded-chip`), and
-#     its remove × takes the chip's corner, not a circle. The chips field is a combobox field, so it
+#     Amended 2026-12-26 (Regent operator): a chip is a pill (`rounded-chip`), and its remove × a
+#     circle; the 6px corner of 2026-12-15 is withdrawn. The chips field is a combobox field, so it
 #     takes `control` like the single-line input beside it (Round 5: `card` read as a capsule at 32px).
 #   API-38 (MK 2026-10-26, Regent product-cohesion W1-DS2): `ComboboxContent` takes `loading`, `error`,
 #     `onRetry` and their labels: a `combobox-status` row (`role="status"`) after the list — a spinner

@@ -235,7 +235,7 @@ function PanelText({
 
 /**
  * `variant="panel"` in a 320px side panel: keys as wide as the longest (wrapping past 128px),
- * values that wrap — never truncate — with a copy affordance on identifiers, a 6px Type chip,
+ * values that wrap — never truncate — with a copy affordance on identifiers, a Type pill,
  * and one ghost affordance for every empty value.
  */
 export function propertyListPanel(): ReactNode {

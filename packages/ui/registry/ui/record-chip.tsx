@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.205.0 sha256-9gOHv63QE5iy/UhOMlYEjTU4JG6Lt/sNEZ0SY54D0X0=
+// @vegastack record-chip@0.205.0 sha256-l1qw9VrLMPfptuvM/1QttMl1Q0MI9tWIjU2oeVVyyEs=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -129,7 +129,7 @@ export type SplitChipProps = React.ComponentProps<"span">;
 
 /**
  * `SplitChip` — the chip shell for a "main action + icon action" (RecordChip lays its own fill over
- * it): a bordered `rounded-chip` (6px) container with one
+ * it): a bordered pill (`rounded-chip`) with one
  * shared `p-0.5` inset and a surface-aware fill (none in light, the outline Button's translucent
  * `input/30` in dark), so it sits one step above a page, card, dialog, sheet or popover alike, and every segment inside it (a `SplitChipButton` main action, a
  * `SplitChipSeparator`, an icon link or button with `splitChipIconActionClassName`) shows its hover and open background with the
@@ -158,19 +158,18 @@ export function SplitChip({ className, ...props }: SplitChipProps) {
 }
 
 /**
- * Classes of a SplitChip's main (text) segment: 24px tall, concentric inside the chip (6 − 3 = 3,
- * erring round to `rounded-mark`), muted when open. It drops the Button's transparent 1px border, so its hover and open background fills the
+ * Classes of a SplitChip's main (text) segment: 24px tall, a pill inside the pill, muted when open. It drops the Button's transparent 1px border, so its hover and open background fills the
  * whole 24px box and sits the same 2px from the chip's border as the icon segment does — at both ends,
  * top and bottom, and on either side of the separator. Before a separator its end padding drops to
  * 5px, so the chevron sits as far from the divider as the icon segment's glyph does on the other
  * side (2px margin + 5px of the 24px segment's inset). It never nudges on press.
  */
 const splitChipButtonClassName =
-  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-mark px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
+  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-chip px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
 
-/** Classes of a SplitChip's icon segment: a 24px square, concentric with the chip (the 24px hit area). */
+/** Classes of a SplitChip's icon segment: a 24px circle (the 24px hit area). */
 export const splitChipIconActionClassName =
-  "inline-flex size-6 shrink-0 items-center justify-center rounded-mark text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-3.5";
+  "inline-flex size-6 shrink-0 items-center justify-center rounded-chip text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-3.5";
 
 /**
  * A SplitChip's main segment — a ghost `Button` sized to the shared inset.
@@ -225,7 +224,7 @@ const FILLED_CHIP_WHOLE =
 const FILLED_TRIGGER_WHOLE = "hover:not-active:bg-none";
 /** With one, both keep SplitChip's 2px inset and each lays its own hover on the chip's fill. */
 const FILLED_TRIGGER =
-  "h-full rounded-chip px-2.5 text-small font-normal aria-expanded:bg-transparent [&:has(+[data-slot=split-chip-separator])]:rounded-mark [&:has(+[data-slot=split-chip-separator])]:ps-2 [&:has(+[data-slot=split-chip-separator])]:pe-1.5";
+  "h-full rounded-chip px-2.5 text-small font-normal aria-expanded:bg-transparent [&:has(+[data-slot=split-chip-separator])]:ps-2 [&:has(+[data-slot=split-chip-separator])]:pe-1.5";
 
 /** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
 const GLYPH_SOLID: React.CSSProperties = {

@@ -107,9 +107,9 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   time … consistently throughout"; on 10px: "rectangles are okay, but i think 8px is very sharp …
   10px, same as rows"; table rows: "Square, full width"). Round 1's "where it sits decides" is
   replaced: tokens and states are pills (`-capsule`: counts, reactions, filter chips and the
-  filter row's + Filter and Clear, quick-filter toggles, switches), and since 2026-12-15 (polish
-  Sales feedback: "generally we use squircles") a tag, badge or value chip inside a form, panel or
-  row is a 6px rounded rectangle (`-chip`); the app frame and anything
+  filter row's + Filter and Clear, quick-filter toggles, switches), and so is every label (`-chip`:
+  a badge, tag, status, value, record or file chip), wherever it sits (operator 2026-12-26: "Even
+  badges suddenly became rectangles everywhere"; the 6px chip of 2026-12-15 is withdrawn); the app frame and anything
   floating are capsules (`-capsule` + `capsule-scope`: the top bar, floating bars and their circle
   buttons, controls over media); actions and inputs in page content are `rounded-control` (10px);
   `-segment` (8px) is a control in a control and every 24px compact control; `-icon` (10px); list

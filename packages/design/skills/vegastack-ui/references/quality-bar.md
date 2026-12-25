@@ -23,7 +23,8 @@ A screen that shows one of these is not done.
 2. **Hover fills touching an edge.** Every row wears `row-surface`: the same inset on both sides.
 3. **Big buttons.** 28–32 px on web, 32–40 on phone, with `hit-slop` for touch. One hero CTA per screen
    may be large.
-4. **Mismatched radii.** A sharp chip in a round field; use `corner-scope`.
+4. **Mismatched radii.** A sharp button in a round field: use `corner-scope`. A badge or chip that
+   isn't a pill.
 5. **Chrome that says nothing.** An "Assistant" tag above the composer. The agent is preselected in the
    @ picker and named in the placeholder ("Reply to Assistant").
 6. **A fill behind content.** Email, draft, preview and question cards are `Card surface="plain"` or

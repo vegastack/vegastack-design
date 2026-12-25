@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.194.0 sha256-MXA+DVrWydKuXZaoeSiBBhTIzLInRbL8kKuUrV8wtzk=
+// @vegastack email-kit@0.194.0 sha256-CknHuKhJtKvLWpCaP0XEnufFzIiqUzxM4syT0zw9yhg=
 
 import type { ReactNode } from "react";
 import {

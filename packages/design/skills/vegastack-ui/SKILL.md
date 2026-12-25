@@ -125,7 +125,8 @@ z-index, alpha, weight and transitions.
 - **Accents:** name the role (`text-link`, `text-primary-text`, `bg-unread`, `bg-mark`), not
   `text-primary`. Status, charts, tags and mentions never take the accent.
 - **Focus** is a global background tint: no rings, glows or focus border colours (FOC-14).
-- **Shape** comes from the part's `shape` prop. Chips inside a round field follow its curve through
+- **Shape** comes from the part's `shape` prop. A label (badge, tag, status, chip) is a pill
+  wherever it sits, `rounded-chip` (BRD-12). Controls inside a round field follow its curve through
   `corner-scope` (BRD-9).
 - **Type:** no arbitrary size, `tracking-*` or `uppercase` (TYP-6, TYP-7). Numbers are `tabular-nums`;
   `font-mono` is for code and identifiers.
