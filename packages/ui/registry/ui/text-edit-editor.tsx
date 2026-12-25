@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.203.0 sha256-LrrWqMU19wEfxva46gYAQmjKfNGBvicSwrVZ2GayxMQ=
+// @vegastack text-edit@0.203.0 sha256-idNRo/uEE/WlVBnPlvAeQEMUV2swoJR4HzsQEI8fnaU=
 
 "use client";
 
@@ -2566,7 +2566,7 @@ interface AnnotationPluginState {
   keys: Map<string, string>;
   /** The anchors as given, and where each lost range was: an undo that brings its words back there. */
   anchors: Map<string, TextEditAnchor>;
-  lost: Map<string, number>;
+  lost: Map<string, { from: number; to: number }>;
   /** Each annotation's comment count, as the host gave it. */
   counts: Map<string, number | undefined>;
   active: string | null;
@@ -3085,22 +3085,26 @@ function annotationsExtension(runtime: {
                     const to = tr.mapping.map(range.to, -1);
                     ranges.set(id, from < to ? { from, to } : null);
                     if (from >= to)
-                      lost.set(id, tr.mapping.map(range.from, -1));
+                      lost.set(id, {
+                        from: tr.mapping.map(range.from, -1),
+                        to: tr.mapping.map(range.to, 1),
+                      });
                     continue;
                   }
-                  const point = previous.lost.get(id);
+                  const gap = previous.lost.get(id);
                   const anchor = anchors.get(id);
                   let back: { from: number; to: number } | null = null;
-                  if (point !== undefined) {
-                    const at = tr.mapping.map(point, -1);
-                    const end = tr.mapping.map(point, 1);
+                  if (gap) {
+                    // Both ends: the words may have been typed over, not only deleted.
+                    const from = tr.mapping.map(gap.from, -1);
+                    const to = tr.mapping.map(gap.to, 1);
                     // Only what came back at the highlight's own place: its words may stand
                     // elsewhere too.
-                    if (undone && anchor && at < end)
+                    if (undone && anchor && from < to)
                       back = resolveInDoc(newState.doc, anchor);
-                    if (back && (back.from >= end || back.to <= at))
+                    if (back && (back.from >= to || back.to <= from))
                       back = null;
-                    if (!back) lost.set(id, at);
+                    if (!back) lost.set(id, { from, to });
                   }
                   ranges.set(id, back);
                 }

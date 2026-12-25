@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.203.0 sha256-VmEC83DYqbq9dlv3VLxk48xeKV0pFuEp3eU8ci3JCjs=
+// @vegastack people-picker@0.203.0 sha256-nVZqpSdHL1EMyqct3SbDu8MqPb5LZh92m0QAPh1Icrk=
 
 "use client";
 
@@ -675,20 +675,6 @@ export function PeoplePickerMenu({
   const { rows, query, onSearchChange, loading, error, loadMore, checked } =
     usePeopleList(list);
   const paging = usePaging(loadMore, error, rows.length);
-  // Opened with the keyboard, the menu focuses its first entry: with the people still loading that
-  // is an action under them ("Unassign"), one Enter away. The focus starts in the search field.
-  const field = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const popup = field.current?.closest('[role="menu"]');
-      if (
-        popup?.contains(document.activeElement) &&
-        !window.matchMedia("(pointer: coarse)").matches
-      )
-        field.current?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
   const item = (option: PeoplePickerOption) => (
     <DropdownMenuItem
       key={option.id}
@@ -708,7 +694,6 @@ export function PeoplePickerMenu({
     <>
       <PanelSearch>
         <PanelSearchField
-          ref={field}
           aria-label={searchPlaceholder}
           placeholder={searchPlaceholder}
           value={query}
