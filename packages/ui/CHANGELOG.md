@@ -1,5 +1,25 @@
 # @vegastack/ui
 
+## 0.205.11
+
+### Patch Changes
+
+- [#1310](https://github.com/vegastack/vegastack-design/pull/1310) [`3478b60`](https://github.com/vegastack/vegastack-design/commit/3478b603d24b571b673ef2e8f5541406b7217f77) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - `CommentComposer`: no shadow. A comment box stands in the page, so it has its edge alone; `Composer` floats over the page and keeps its shadow.
+
+- [#1310](https://github.com/vegastack/vegastack-design/pull/1310) [`3478b60`](https://github.com/vegastack/vegastack-design/commit/3478b603d24b571b673ef2e8f5541406b7217f77) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - `Rail`: Create stands at the foot, right above Settings: `RailBottom` takes `primary`. Create, Settings and the avatar are 18px apart. ⚠ `RailTop` has no `primary` and no line under the workspace's tile any more: pass your Create button to `RailBottom`.
+
+- [#1310](https://github.com/vegastack/vegastack-design/pull/1310) [`3478b60`](https://github.com/vegastack/vegastack-design/commit/3478b603d24b571b673ef2e8f5541406b7217f77) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - `Composer` and `CommentComposer`, `size="sm"`: at rest the words stand in the middle of the box, level with Send, and, with no + before them, don't move sideways when it opens. They stood 2px too low and 6px too far in. The resting box is 42px high instead of 46px.
+
+- [#1310](https://github.com/vegastack/vegastack-design/pull/1310) [`3478b60`](https://github.com/vegastack/vegastack-design/commit/3478b603d24b571b673ef2e8f5541406b7217f77) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - `Switch`: an off switch with the keyboard's focus no longer turns blue as if it were on. It shows the same pale focus tint as every other control, inside its grey edge.
+
 ## 0.205.10
 
 ### Patch Changes

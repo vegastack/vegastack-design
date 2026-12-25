@@ -9,6 +9,36 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.11] — December 25, 2026
+
+<!-- assembled from 4 changesets: 7bf20521cc6a -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - `CommentComposer`: no shadow. A comment box stands in the page, so it has its edge alone; `Composer` floats over the page and keeps its shadow.
+    [`3478b60`](https://github.com/VegaStack/vegastack-design/commit/3478b60)
+
+- Changed components
+
+  - `Rail`: Create stands at the foot, right above Settings: `RailBottom` takes `primary`. Create, Settings and the avatar are 18px apart. ⚠ `RailTop` has no `primary` and no line under the workspace's tile any more: pass your Create button to `RailBottom`.
+    [`3478b60`](https://github.com/VegaStack/vegastack-design/commit/3478b60)
+
+- Changed components
+
+  - `Composer` and `CommentComposer`, `size="sm"`: at rest the words stand in the middle of the box, level with Send, and, with no + before them, don't move sideways when it opens. They stood 2px too low and 6px too far in. The resting box is 42px high instead of 46px.
+    [`3478b60`](https://github.com/VegaStack/vegastack-design/commit/3478b60)
+
+- Changed components
+
+  - `Switch`: an off switch with the keyboard's focus no longer turns blue as if it were on. It shows the same pale focus tint as every other control, inside its grey edge.
+    [`3478b60`](https://github.com/VegaStack/vegastack-design/commit/3478b60)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.205.10 → 0.205.11.
+
 ## [0.205.10] — December 25, 2026
 
 <!-- assembled from 1 changeset: 52d6c5313179 -->
