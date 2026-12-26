@@ -1,6 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 // The fold measures the row against its room, which needs real layout.
 import geometryCss from "../../test/geometry.css?inline";
 import { DropdownMenuItem } from "./dropdown-menu";
@@ -136,6 +137,31 @@ test("no audience lost: without onCreate or actions, no + and no ⋯ are drawn",
       '[data-slot="scope-tabs-create"], [data-slot="scope-tabs-actions"]',
     ),
   ).toBeNull();
+});
+
+test("actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view", async () => {
+  const screen = await render(
+    <Views
+      actionsIn="tab"
+      onCreate={() => {}}
+      getItemActions={() => <DropdownMenuItem>Rename</DropdownMenuItem>}
+    />,
+  );
+  const rename = screen.getByRole("menuitem", { name: "Rename" });
+  await screen.getByRole("tab", { name: /My follow-ups/ }).click();
+  await expect
+    .element(screen.getByRole("tab", { name: /My follow-ups/ }))
+    .toHaveAttribute("aria-selected", "true");
+  expect(rename.query()).toBeNull();
+  await screen.getByRole("tab", { name: /My follow-ups/ }).click();
+  await expect.element(rename).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(rename).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("tab", { name: /My follow-ups/ }))
+    .toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(rename).toBeVisible();
 });
 
 test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯", async () => {

@@ -20429,6 +20429,10 @@
               "values": ["cards", "grid"]
             },
             {
+              "name": "data-page",
+              "values": [""]
+            },
+            {
               "name": "data-prose",
               "values": ["off"]
             },
@@ -20453,6 +20457,7 @@
                 "data-grid-more",
                 "data-grid-sort-hint",
                 "data-grid-summary",
+                "data-grid-summary-select",
                 "data-grid-toolbar",
                 "data-grid-viewport-frame",
                 "table",
@@ -22122,6 +22127,7 @@
               "name": "data-slot",
               "values": [
                 "grid-summary-cell",
+                "grid-summary-leading",
                 "grid-summary-loading",
                 "grid-summary-placeholder",
                 "grid-summary-result",
@@ -72226,7 +72232,8 @@
         "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
         "@vegastack/tooltip",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/dropdown-menu-form"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -72305,7 +72312,8 @@
         "Links mode: a clicked tab is current at once and pending until currentHref moves",
         "Saved views read their marks aloud, label their section, and + reports only the chosen kind",
         "No audience lost: without onCreate or item actions, no + and no ⋯ are drawn",
-        "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯"
+        "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
+        "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },

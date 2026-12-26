@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-NOHvu+ySVhEd8HmVu2UvbthmwsqvUGpno24/M6w6dpc=
+// @vegastack scope-tabs@0.205.14 sha256-Q42BYE5eXw6oTofH1KAeMjCMWKkoSihY+lopGA3rVpY=
 
 "use client";
 
@@ -17,6 +17,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenuAtPoint,
+  type DropdownMenuPoint,
+} from "@/components/ui/dropdown-menu-form";
 import { AppLink } from "@/components/ui/link-provider";
 import {
   Tabs,
@@ -48,6 +52,11 @@ children.
 The current tab sits on a soft filled tile (no track); the others are plain muted text; counts are
 muted tabular figures. When the row does not fit the room it is given (measured, never clipped and
 never scrolled) it folds into one menu: the current tab and ▾. `overflow="none"` never folds.
+
+`actionsIn="tab"` keeps the row to its tabs: the open tab holds its own menu. Pressing it again (or
+↓, or a right click) opens it, and its icon turns into ▾ under the pointer. A `+` that would make
+the tabs fold goes into that menu first; folded, the views, the open one's actions and the kinds
+are one menu.
 
 Saved views: `locked` draws a lock, `changed` a dot (both read to screen readers); `section` starts
 a labelled group after a divider ("Mine"); `onCreate` adds a `+` (a menu when `createKinds` has more
@@ -211,6 +220,12 @@ export interface ScopeTabsProps<K extends string = string> {
    */
   getItemActions?: (item: ScopeTabsItem) => React.ReactNode;
   /**
+   * Where the current tab's actions open from (state mode). `button`: a ⋯ after the tabs. `tab`: the
+   * current tab itself, pressed again.
+   * @default "button"
+   */
+  actionsIn?: "button" | "tab";
+  /**
    * The control's words.
    * @default English
    */
@@ -281,6 +296,7 @@ function ScopeTabsLabel({
   labels,
   nameRef,
   wrap = false,
+  menu = false,
 }: {
   item: ScopeTabsItem;
   formatCount: (count: number) => string;
@@ -288,10 +304,27 @@ function ScopeTabsLabel({
   nameRef?: React.Ref<HTMLSpanElement>;
   /** Wrap a long name instead of cutting it (the folded menu). */
   wrap?: boolean;
+  /** This tab opens a menu when pressed: ▾ takes its icon's place under the pointer. */
+  menu?: boolean;
 }) {
   return (
     <>
-      {item.icon}
+      {menu && item.icon ? (
+        <span
+          data-slot="scope-tabs-menu-icon"
+          className="relative flex size-4 items-center justify-center"
+        >
+          <span className="flex transition-opacity duration-instant group-hover/view-tab:opacity-0 group-focus-visible/view-tab:opacity-0 group-aria-expanded/view-tab:opacity-0">
+            {item.icon}
+          </span>
+          <ChevronDown
+            aria-hidden
+            className="absolute opacity-0 transition-opacity duration-instant group-hover/view-tab:opacity-100 group-focus-visible/view-tab:opacity-100 group-aria-expanded/view-tab:opacity-100"
+          />
+        </span>
+      ) : (
+        item.icon
+      )}
       <span
         ref={nameRef}
         data-slot="scope-tabs-name"
@@ -463,11 +496,13 @@ function CutTab({
   render,
   formatCount,
   labels,
+  menu,
 }: {
   item: ScopeTabsItem;
   render: React.ReactElement;
   formatCount: (count: number) => string;
   labels: ScopeTabsLabels;
+  menu?: boolean;
 }) {
   const { cut, nameRef } = useCutName(item.label);
   return (
@@ -478,6 +513,7 @@ function CutTab({
           formatCount={formatCount}
           labels={labels}
           nameRef={nameRef}
+          menu={menu}
         />
       </TooltipTrigger>
       <TooltipContent className="max-w-xs break-words">
@@ -618,6 +654,7 @@ export function ScopeTabs<K extends string = string>({
   onCreate,
   createKinds,
   getItemActions,
+  actionsIn = "button",
   labels: labelOverrides,
   children,
   variant = "default",
@@ -652,6 +689,7 @@ export function ScopeTabs<K extends string = string>({
   const actions =
     currentItem && getItemActions ? getItemActions(currentItem) : null;
   const hasActions = actions != null && actions !== false;
+  const inTab = actionsIn === "tab" && !links;
 
   const layoutKey = items
     .map((item) => `${item.value}:${item.label}:${item.count ?? ""}`)
@@ -674,11 +712,25 @@ export function ScopeTabs<K extends string = string>({
     deps: [layoutKey, onCreate != null, hasActions],
   });
   const folded = fold.folded;
+  // `actionsIn="tab"`: the `+` stands beside the tabs only where all of them keep their place.
+  const beside = useOverflow<HTMLElement, HTMLDivElement>({
+    fold: true,
+    disabled: !inTab || !onCreate,
+    hysteresis: 0,
+    // The icon button and the gap before it.
+    reserve: 32,
+    deps: [layoutKey],
+  });
+  const createInTab = inTab && onCreate != null && (folded || beside.folded);
 
   const strip = React.useRef<HTMLDivElement>(null);
   const stripRef = React.useMemo(
-    () => mergeRefs<HTMLDivElement>(strip, fold.contentRef),
-    [fold.contentRef],
+    () => mergeRefs<HTMLDivElement>(strip, fold.contentRef, beside.contentRef),
+    [fold.contentRef, beside.contentRef],
+  );
+  const rowRef = React.useMemo(
+    () => mergeRefs<HTMLElement>(fold.rootRef, beside.rootRef),
+    [fold.rootRef, beside.rootRef],
   );
   useFoldFocus(strip, folded);
   const indicatorBox = useCurrentLinkBox(
@@ -699,11 +751,11 @@ export function ScopeTabs<K extends string = string>({
       ))
     : null;
   // Folded, the `+` and the ⋯ become one ⋯ (the item's actions, then the kinds).
-  const merged = folded && createItems != null && hasActions;
+  const merged = !inTab && folded && createItems != null && hasActions;
   const single = kinds.length === 1 ? kinds[0] : undefined;
 
   const createControl =
-    onCreate && !merged ? (
+    onCreate && !merged && !createInTab ? (
       single ? (
         <Button
           variant="ghost"
@@ -736,7 +788,7 @@ export function ScopeTabs<K extends string = string>({
     ) : null;
 
   const actionsMenu =
-    hasActions && currentItem ? (
+    hasActions && currentItem && !inTab ? (
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -763,6 +815,70 @@ export function ScopeTabs<K extends string = string>({
         </DropdownMenuContent>
       </DropdownMenu>
     ) : null;
+
+  // The open tab's own menu (`actionsIn="tab"`).
+  const tabMenu =
+    inTab && currentItem && (hasActions || createInTab) ? (
+      <>
+        {hasActions ? actions : null}
+        {hasActions && createInTab ? <DropdownMenuSeparator /> : null}
+        {createInTab ? createItems : null}
+      </>
+    ) : null;
+  const [menuAt, setMenuAt] = React.useState<DropdownMenuPoint | null>(null);
+  const openTab = () =>
+    strip.current?.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]',
+    ) ?? null;
+  const openTabMenu = () => {
+    const box = openTab()?.getBoundingClientRect();
+    if (box) setMenuAt({ x: box.left, y: box.bottom });
+  };
+  const closeTabMenu = () => {
+    setMenuAt(null);
+    // Back to the tab, unless what was chosen took the focus (a dialog).
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const now = document.activeElement;
+        if (
+          !now ||
+          now === document.body ||
+          now.matches("[data-slot=dropdown-menu-point]")
+        )
+          openTab()?.focus({ preventScroll: true });
+      }),
+    );
+  };
+  // A press counts only on a tab that was open before it: the press that opens a view shows it.
+  const pressed = React.useRef<string | undefined>(undefined);
+  const tabMenuProps = (item: ScopeTabsItem, current: boolean) =>
+    !inTab
+      ? undefined
+      : {
+          onPointerDown: () => {
+            pressed.current = stateValue;
+          },
+          onClick: (event: React.MouseEvent) => {
+            // `detail` 0: Enter or Space, which has no press before it.
+            const was = event.detail === 0 ? stateValue : pressed.current;
+            if (current && tabMenu && was === item.value) openTabMenu();
+          },
+          onKeyDown: (event: React.KeyboardEvent) => {
+            if (event.key !== "ArrowDown" || !current || !tabMenu) return;
+            event.preventDefault();
+            openTabMenu();
+          },
+          onContextMenu: (event: React.MouseEvent) => {
+            if (!current || !tabMenu) return;
+            event.preventDefault();
+            openTabMenu();
+          },
+          ...(current &&
+            tabMenu && {
+              "aria-haspopup": "menu" as const,
+              "aria-expanded": menuAt !== null,
+            }),
+        };
 
   /** The folded menu's rows, grouped by section like the row. */
   const foldRows = (row: (item: ScopeTabsItem) => React.ReactNode) => {
@@ -876,6 +992,12 @@ export function ScopeTabs<K extends string = string>({
             ))}
           </DropdownMenuRadioGroup>
         )}
+        {tabMenu ? (
+          <>
+            <DropdownMenuSeparator />
+            {tabMenu}
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : null;
@@ -894,7 +1016,7 @@ export function ScopeTabs<K extends string = string>({
   if (links) {
     return (
       <nav
-        ref={fold.rootRef}
+        ref={rowRef}
         aria-label={label}
         aria-busy={link.pending ? true : undefined}
         data-slot="scope-tabs"
@@ -974,7 +1096,7 @@ export function ScopeTabs<K extends string = string>({
       className={cn("w-full min-w-0", className)}
     >
       <div
-        ref={fold.rootRef}
+        ref={rowRef}
         data-slot="scope-tabs"
         data-folded={folded ? "" : undefined}
         className={rowClass}
@@ -998,15 +1120,17 @@ export function ScopeTabs<K extends string = string>({
                 item={item}
                 formatCount={formatCount}
                 labels={labels}
+                menu={item.value === stateValue && tabMenu != null}
                 render={
                   <TabsTrigger
+                    {...tabMenuProps(item, item.value === stateValue)}
                     value={item.value}
                     disabled={item.disabled}
                     aria-label={
                       item["aria-label"] ?? (item.icon ? item.label : undefined)
                     }
                     data-slot="scope-tabs-tab"
-                    className="flex-none"
+                    className={cn("flex-none", inTab && "group/view-tab")}
                   />
                 }
               />
@@ -1016,6 +1140,14 @@ export function ScopeTabs<K extends string = string>({
         {foldMenu}
         {createControl}
         {actionsMenu}
+        {inTab && !folded ? (
+          <DropdownMenuAtPoint
+            point={tabMenu ? menuAt : null}
+            onClose={closeTabMenu}
+          >
+            {tabMenu}
+          </DropdownMenuAtPoint>
+        ) : null}
       </div>
       {children}
     </Tabs>

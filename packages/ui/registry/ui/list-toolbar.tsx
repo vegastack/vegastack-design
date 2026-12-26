@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.14 sha256-3Oof+VONKILyhfOnAcN/u9aicYqbOBjoI5noiqxryiQ=
+// @vegastack list-toolbar@0.205.14 sha256-JDvegCyjUwFAkoYyiH2VFa0hglow10BxpuSZd1B/S8o=
 
 "use client";
 
@@ -75,7 +75,7 @@ page wants as an icon at every width (`search.variant="icon"`) stands with the t
 that step; open, it takes a field's room, and the primary takes the next line if both don't fit.
 `tabsPlacement="inline"` puts the tabs at the start of the row itself, before an icon search: they
 take the row's free room and fold into their own menu, and Layout and Sort move into Display before
-the tabs get less than that menu needs. An open search stands beside them where both fit and covers
+the tabs get less than that menu needs, and always under 40rem, where the room is the tabs'. An open search stands beside them where both fit and covers
 them where they don't, until it is left; opening or closing it never moves a tool.
 Until the page is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
 phone's first paint is already the phone's row. On a phone every tool's popover is a bottom
@@ -364,6 +364,13 @@ export interface ListToolbarProps extends Omit<
    * @default undefined
    */
   primary?: React.ReactNode;
+  /**
+   * Where the primary stands on a phone. `row`: in the row, as everywhere. `float`: large and round
+   * at the window's bottom end, in the thumb's reach and above the shell's bottom bar, so the row is
+   * the tabs' and the tools'.
+   * @default "row"
+   */
+  phonePrimary?: "row" | "float";
   /**
    * `compact` is the toolbar of a short list inside a record tab: 28px tools, no shortcuts.
    * @default "default"
@@ -786,8 +793,28 @@ interface ToolbarParts {
   hasMore: boolean;
 }
 
+/**
+ * `phonePrimary="float"`: the look and place of a page's floating button
+ * (`DocumentLayoutFloatingButton`), above the shell's bottom bar where one stands. In CSS, so the
+ * server's HTML has it in place.
+ */
+const FLOATING_PRIMARY_CLASS =
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+
+/** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
+const INLINE_TOOLS_ROOM = 640;
+
 /** The width those parts need at a collapse level. */
 function neededWidth(level: number, parts: ToolbarParts): number {
+  const own = partsWidth(level, parts);
+  const outside =
+    (level < 1 && parts.hasLayout) || (level < 2 && parts.sort > 0);
+  return parts.tabs > 0 && parts.hasDisplay && outside
+    ? Math.max(own, INLINE_TOOLS_ROOM)
+    : own;
+}
+
+function partsWidth(level: number, parts: ToolbarParts): number {
   const { tool, filter, sort, state, editCount, hasDisplay } = parts;
   const tools: number[] = [];
   if (filter > 0) tools.push(filter);
@@ -1036,6 +1063,7 @@ export function ListToolbar({
   stateWidth = STATE_WIDTH,
   edit,
   primary,
+  phonePrimary = "row",
   size = "default",
   shortcuts,
   className,
@@ -1140,7 +1168,9 @@ export function ListToolbar({
   const hasSort = sort != null;
   const hasState = state != null;
   const hasMore = more != null;
-  const hasPrimary = primary != null;
+  const floats = primary != null && phonePrimary === "float";
+  // Floating, it takes no room in the row.
+  const hasPrimary = primary != null && !(floats && phone);
   /** An open or filled search: the freeze below, as a primitive the measuring effect follows. */
   const searchHeld = search != null && (searchOpen || search.value !== "");
   /** The tabs stand on this row, not above it. */
@@ -1594,6 +1624,55 @@ export function ListToolbar({
       </Button>
     ) : null;
 
+  const suggestionRow =
+    suggestion != null && suggestionShown ? (
+      <div
+        id={suggestionId}
+        role="listbox"
+        aria-label={suggestion.label}
+        data-slot="list-toolbar-suggestion"
+        className={cn(
+          "max-w-full",
+          // Beside inline tabs it floats under the field, so the rows below never move.
+          inline &&
+            "absolute end-0 top-full z-20 mt-1 w-80 rounded-card border border-popover-border bg-popover p-1.25 text-popover-foreground shadow-md surface-popup",
+          // Under the field: at the row's end, unless the field starts the row.
+          !inline && searchWithTools && level < 3 && "self-end",
+        )}
+      >
+        <div
+          id={suggestionMenuOptionId(suggestionId, 0)}
+          role="option"
+          aria-selected={suggestionActive === 0}
+          data-highlighted={suggestionActive === 0 ? "" : undefined}
+          // The field keeps the focus: its keys reach this row.
+          onMouseDown={(event) => event.preventDefault()}
+          // A move, not an enter: the row can appear under a resting pointer, and Enter
+          // must still search.
+          onMouseMove={() => setSuggestionActive(0)}
+          onMouseLeave={() => setSuggestionActive(-1)}
+          onClick={pickSuggestion}
+          className={cn(
+            SUGGESTION_MENU_ROW,
+            "cursor-pointer",
+            !inline && "w-fit",
+          )}
+        >
+          {suggestion.icon}
+          <span className="truncate">{suggestion.label}</span>
+          <span
+            aria-hidden
+            className={cn(
+              "text-xs tracking-widest text-muted-foreground",
+              suggestionActive !== 0 && "invisible",
+            )}
+          >
+            ↵
+          </span>
+        </div>
+      </div>
+    ) : null;
+
   const editTools =
     editCount > 0 && !foldEdit ? (
       <div
@@ -1744,6 +1823,7 @@ export function ListToolbar({
                 </div>
                 {searchField}
                 {searchStandIn}
+                {suggestionRow}
               </div>
             ) : (
               <>
@@ -1800,55 +1880,14 @@ export function ListToolbar({
                 "flex shrink-0 items-center",
                 compact ? "*:h-7" : "*:h-8",
                 (wrapped || !live) && "ms-auto max-w-full",
+                floats && FLOATING_PRIMARY_CLASS,
               )}
             >
               {primary}
             </div>
           ) : null}
         </div>
-        {suggestion != null && suggestionShown ? (
-          <div
-            id={suggestionId}
-            role="listbox"
-            aria-label={suggestion.label}
-            data-slot="list-toolbar-suggestion"
-            className={cn(
-              "max-w-full",
-              // Under the field: at the row's end, unless the field starts the row.
-              searchWithTools &&
-                level < 3 &&
-                !(inline && startNarrow) &&
-                "self-end",
-            )}
-          >
-            <div
-              id={suggestionMenuOptionId(suggestionId, 0)}
-              role="option"
-              aria-selected={suggestionActive === 0}
-              data-highlighted={suggestionActive === 0 ? "" : undefined}
-              // The field keeps the focus: its keys reach this row.
-              onMouseDown={(event) => event.preventDefault()}
-              // A move, not an enter: the row can appear under a resting pointer, and Enter
-              // must still search.
-              onMouseMove={() => setSuggestionActive(0)}
-              onMouseLeave={() => setSuggestionActive(-1)}
-              onClick={pickSuggestion}
-              className={cn(SUGGESTION_MENU_ROW, "w-fit cursor-pointer")}
-            >
-              {suggestion.icon}
-              <span className="truncate">{suggestion.label}</span>
-              <span
-                aria-hidden
-                className={cn(
-                  "text-xs tracking-widest text-muted-foreground",
-                  suggestionActive !== 0 && "invisible",
-                )}
-              >
-                ↵
-              </span>
-            </div>
-          </div>
-        ) : null}
+        {inline ? null : suggestionRow}
         {filterRowNode}
       </div>
       <Tooltip handle={tooltip}>
