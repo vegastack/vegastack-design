@@ -267,7 +267,11 @@ test("one picture shows whole in its own shape, several are tiles", async () => 
     mediaType: "image/svg+xml",
     filename: "lamp.svg",
   });
-  const boxes = async (files: ReturnType<typeof drawn>[], room = 700) => {
+  const shows = async (
+    files: ReturnType<typeof drawn>[],
+    sizes: [number, number][],
+    room = 700,
+  ) => {
     const screen = await render(
       <div style={{ width: room }}>
         <ThreadMessage text="Put this lamp in a hotel lobby" files={files} />
@@ -280,32 +284,27 @@ test("one picture shows whole in its own shape, several are tiles", async () => 
         const { width, height } = node.getBoundingClientRect();
         return [Math.round(width), Math.round(height)];
       });
-    await expect
-      .poll(() =>
-        [...screen.container.querySelectorAll("img")].every(
-          (img) => img.complete && img.naturalWidth > 0,
-        ),
-      )
-      .toBe(true);
-    await new Promise((done) => requestAnimationFrame(done));
-    const now = all();
+    // Polled: a loaded picture's box takes its shape a render after the browser has it.
+    await expect.poll(all).toEqual(sizes);
     await screen.unmount();
-    return now;
   };
   // Tall, wide, and wide on a phone: the picture's own shape each time.
-  expect(await boxes([drawn(600, 1200)])).toEqual([[128, 256]]);
-  expect(await boxes([drawn(1600, 800)])).toEqual([[352, 176]]);
-  expect(await boxes([drawn(1600, 800)], 300)).toEqual([[246, 123]]);
+  await shows([drawn(600, 1200)], [[128, 256]]);
+  await shows([drawn(1600, 800)], [[352, 176]]);
+  await shows([drawn(1600, 800)], [[246, 123]], 300);
   // A small one is not enlarged past its own size, or a tile's.
-  expect(await boxes([drawn(120, 90)])).toEqual([[120, 90]]);
-  expect(await boxes([drawn(24, 24)])).toEqual([[56, 56]]);
-  expect(await boxes([drawn(12, 60)])).toEqual([[56, 60]]);
+  await shows([drawn(120, 90)], [[120, 90]]);
+  await shows([drawn(24, 24)], [[56, 56]]);
+  await shows([drawn(12, 60)], [[56, 60]]);
   // A strip keeps a tile's height.
-  expect(await boxes([drawn(2000, 200)], 300)).toEqual([[246, 56]]);
-  expect(await boxes([drawn(600, 1200, "a"), drawn(1600, 800, "b")])).toEqual([
-    [56, 56],
-    [56, 56],
-  ]);
+  await shows([drawn(2000, 200)], [[246, 56]], 300);
+  await shows(
+    [drawn(600, 1200, "a"), drawn(1600, 800, "b")],
+    [
+      [56, 56],
+      [56, 56],
+    ],
+  );
 });
 
 test("a picture is lazy, and its box has the shape the thread knows before it loads", async () => {
