@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.206.0",
-        "integrity": "sha256-y2p/nk8inqdeQ15T1F1j+ig/vAhELHtxH3Oa4PniXRc="
+        "integrity": "sha256-o5F2DfIGleXf1upz5Ypu20keRMEv9/1Wfg/zaQ83Vu8="
       }
     },
     {
@@ -2336,7 +2336,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.206.0",
-        "integrity": "sha256-mgAnzrs+lPTl6dLgpk4EkhIniGkh1MrCJBzNwX4miNA="
+        "integrity": "sha256-rHbUfnQFTKmTDt4TKWKiPn1wPHBeKHCLy/bkCS3kSJI="
       }
     },
     {
@@ -4117,7 +4117,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.206.0",
-        "integrity": "sha256-HJoGGPMuuPMvB/rGWb059/QYpiLpJPCpF3BROw+1Ses="
+        "integrity": "sha256-3NesvftRw//13qpUKrwKsKVpd1ah9ZOSVZ9zYXGapF0="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.206.0 sha256-y2p/nk8inqdeQ15T1F1j+ig/vAhELHtxH3Oa4PniXRc=
+// @vegastack data-grid@0.206.0 sha256-o5F2DfIGleXf1upz5Ypu20keRMEv9/1Wfg/zaQ83Vu8=
 
 "use client";
 
@@ -5115,6 +5115,33 @@ export function DataGrid<T>({
   React.useLayoutEffect(() => {
     scheduleRestore();
   }, [items, scheduleRestore]);
+
+  // A column that leaves from its own menu (Hide) takes the menu's trigger with it, and the focus
+  // would fall to the page: the header now in its place gets it. Only right after the menu closed: a
+  // column that leaves later leaves for another reason.
+  const menuColumn = React.useRef<{ key: string; index: number } | null>(null);
+  React.useEffect(() => {
+    if (headerMenuKey != null) {
+      const index = navKeys.indexOf(headerMenuKey);
+      if (index >= 0) menuColumn.current = { key: headerMenuKey, index };
+    }
+    const from = menuColumn.current;
+    if (!from) return;
+    if (navKeys.includes(from.key)) {
+      if (headerMenuKey != null) return;
+      const timer = window.setTimeout(() => {
+        menuColumn.current = null;
+      }, 1000);
+      return () => window.clearTimeout(timer);
+    }
+    menuColumn.current = null;
+    const next = navKeys[Math.min(from.index, navKeys.length - 1)];
+    // After the menu has handed its focus back to a trigger that is gone.
+    requestAnimationFrame(() => {
+      if (next && (document.activeElement ?? document.body) === document.body)
+        latest.current.focusAt(HEADER, next);
+    });
+  }, [headerMenuKey, navKeys]);
 
   // Someone is working in the cells (cells mode: they pressed one, or just left its editor): Tab
   // steps from cell to cell. Escape, or coming in by the keyboard, makes the grid one tab stop.

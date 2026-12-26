@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.206.0 sha256-mgAnzrs+lPTl6dLgpk4EkhIniGkh1MrCJBzNwX4miNA=
+// @vegastack dropdown-menu-form@0.206.0 sha256-rHbUfnQFTKmTDt4TKWKiPn1wPHBeKHCLy/bkCS3kSJI=
 
 "use client";
 
@@ -108,6 +108,57 @@ function useFieldKeepsFocus(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/** What a browser sends to the element under a pointer; at rest it sends them too, moved by zero. */
+const HOVER_EVENTS = [
+  "pointerover",
+  "pointerenter",
+  "pointermove",
+  "mouseover",
+  "mouseenter",
+  "mousemove",
+  // React reads an element entered from the `mouseout` of the one left.
+  "mouseout",
+] as const;
+
+/**
+ * A menu opened by a press opens under the pointer that pressed: the row it lands on would take the
+ * focus from the menu's field, or open its sub-menu, with nobody pointing at it. Until the pointer
+ * really moves, the menu hears nothing of it.
+ */
+function useRowsWaitForPointer(ref: React.RefObject<HTMLElement | null>) {
+  React.useLayoutEffect(() => {
+    const popup = ref.current?.closest<HTMLElement>(
+      '[data-slot="dropdown-menu-scroller"]',
+    )?.parentElement;
+    if (!popup) return;
+    const stop = () => {
+      for (const type of HOVER_EVENTS)
+        window.removeEventListener(type, onHover, true);
+      window.removeEventListener("pointerdown", onPress, true);
+    };
+    // On the window, before any other listener.
+    const onHover = (event: MouseEvent) => {
+      const moved = event.movementX !== 0 || event.movementY !== 0;
+      const entered =
+        event.type === "mouseout" ? event.relatedTarget : event.target;
+      if (moved) stop();
+      else if (popup.contains(entered as Node | null))
+        event.stopImmediatePropagation();
+    };
+    // Pressed where it rests: that is pointing at it. A row with a sub-menu opens on hover alone.
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (event.pointerType === "touch" || !popup.contains(target)) return;
+      stop();
+      target?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    };
+    for (const type of HOVER_EVENTS)
+      window.addEventListener(type, onHover, true);
+    window.addEventListener("pointerdown", onPress, true);
+    return stop;
+  }, [ref]);
+}
+
 /** Props accepted by `DropdownMenuInput`. */
 export interface DropdownMenuInputProps extends React.ComponentProps<
   typeof Input
@@ -147,6 +198,7 @@ export function DropdownMenuInput({
   const fieldRef = React.useRef<HTMLInputElement | null>(null);
   const inputRef = React.useMemo(() => mergeRefs(fieldRef, ref), [ref]);
   useFieldKeepsFocus(fieldRef);
+  useRowsWaitForPointer(fieldRef);
   const errorId = React.useId();
   const hasError = error != null && error !== false && error !== "";
   const describedBy =
@@ -269,6 +321,11 @@ interface DropdownMenuAtPointBaseProps {
    */
   "aria-label"?: string;
   /**
+   * What gets the focus when the menu closes: the point it opened at can't hold it.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof DropdownMenuContent>["finalFocus"];
+  /**
    * The content's extra classes.
    * @default undefined
    */
@@ -314,6 +371,7 @@ export function DropdownMenuAtPoint({
   align = "start",
   role = "menu",
   "aria-label": ariaLabel,
+  finalFocus,
   className,
 }: DropdownMenuAtPointProps) {
   // The last point stays while the menu animates out, so it does not slide to the corner.
@@ -349,6 +407,7 @@ export function DropdownMenuAtPoint({
       <DropdownMenuContent
         align={align}
         className={className}
+        finalFocus={finalFocus}
         role={role}
         // Base UI names a menu by its trigger, which is an empty point here.
         {...(ariaLabel !== undefined && {
