@@ -292,6 +292,8 @@ test("a multiple choice toggles with its list open and commits on Tab; Escape ke
   // A click away commits what is ticked.
   await screen.rerender(editor("c"));
   await screen.getByRole("option", { name: "Closed" }).click();
+  // Past the moment in which a second press belongs to the double click that opened it.
+  await new Promise((done) => setTimeout(done, 400));
   await userEvent.click(document.body, { position: { x: 1, y: 1 } });
   await expect
     .poll(() => onCommit.mock.calls.at(-1))

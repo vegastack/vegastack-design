@@ -7,6 +7,7 @@ import {
   ListChecks,
   SquareKanban,
   Table2,
+  TextCursorInput,
   Users,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -153,8 +154,15 @@ export function scopeTabsViews(): ReactNode {
         ]}
         onCreate={() => {}}
         createKinds={[
-          { value: "grid", label: "Grid view", icon: <Table2 aria-hidden /> },
-          { value: "board", label: "Board view", icon: <Kanban aria-hidden /> },
+          { value: "grid", label: "Grid", icon: <Table2 aria-hidden /> },
+          { value: "board", label: "Board", icon: <Kanban aria-hidden /> },
+          {
+            value: "form",
+            label: "Form",
+            icon: <TextCursorInput aria-hidden />,
+            description: "Others fill it in, each answer is a row",
+            apart: true,
+          },
         ]}
         getItemActions={(item) =>
           item.locked ? null : (

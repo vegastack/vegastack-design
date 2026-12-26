@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-FtO/NYd0hbclO636Pc5v8J5rlldEgEBLyqDxXlt1WZ0=
+// @vegastack board@0.205.10 sha256-otTlowaXqhtjQGll/SYwuG5hLxfgDMyvX3wvxZKbeg8=
 
 "use client";
 
@@ -43,6 +43,7 @@ import { TruncationFocusProvider } from "@/components/ui/truncated-text";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   useMediaQuery,
+  motionToken,
   usePrefersReducedMotion,
 } from "@/components/ui/use-media-query";
 import {
@@ -277,6 +278,11 @@ export interface BoardProps<T> {
    * @default (n) => n === 1 ? "1 card" : `${n} cards`
    */
   countLabel?: (n: number) => string;
+  /**
+   * A lane's count as its header shows it.
+   * @default the number, `"99+"` past 99
+   */
+  formatCount?: (n: number) => string;
   /**
    * Make a card a real link. A card with an href renders as an `<a>` (or
    * `itemLinkRender`): a click, Enter, and every modifier click are the
@@ -714,24 +720,6 @@ export function BoardLane({
 }
 
 /**
- * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
- * `--motion-ease-*`), so a scripted slide moves on the same cadence as the CSS ones and reads
- * 0ms wherever base.css zeroes the durations.
- */
-function motionToken(
-  node: HTMLElement,
-  duration: string,
-  easing: string,
-): KeyframeAnimationOptions {
-  const style = getComputedStyle(node);
-  const ms = parseFloat(style.getPropertyValue(duration)) || 0;
-  return {
-    duration: ms,
-    easing: style.getPropertyValue(easing).trim() || "ease",
-  };
-}
-
-/**
  * `Board` — kanban lanes: full-height lanes whose cards scroll inside them, sticky lane headers
  * with a collapse menu, "+ Add" after each lane's last card, empty lanes as a plain "Nothing here" box and a "Drop here" zone while dragging,
  * per-lane skeletons and load-on-scroll paging. Cards drag live (a mouse drag, or a 250ms touch
@@ -761,6 +749,7 @@ export function Board<T>({
   getItemActions,
   actionsLabel = defaultActionsLabel,
   countLabel = cardCount,
+  formatCount = displayCount,
   getItemHref,
   itemLinkRender,
   onCardActivate: onCardActivateProp,
@@ -1361,6 +1350,18 @@ export function Board<T>({
       const top = node.offsetTop;
       next.set(id, { lane, top });
       const before = lastTops.current.get(id);
+      // A card that joins a board already on screen fades in where it lands.
+      if (
+        !reducedMotion &&
+        !before &&
+        lastTops.current.size > 0 &&
+        top < window.innerHeight &&
+        typeof node.animate === "function"
+      )
+        node.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          motionToken(node, "--duration-quick", "--motion-ease-enter"),
+        );
       if (
         !reducedMotion &&
         before &&
@@ -1937,7 +1938,7 @@ export function Board<T>({
                     data-slot="board-column-count"
                     className="text-xs text-muted-foreground tabular-nums"
                   >
-                    {displayCount(count)}
+                    {formatCount(count)}
                   </span>
                 )}
                 <span
@@ -2090,7 +2091,7 @@ export function Board<T>({
               data-slot="board-column-count"
               className="text-muted-foreground tabular-nums"
             >
-              {displayCount(count)}
+              {formatCount(count)}
             </span>
           )}
           <div className="ms-auto flex shrink-0 items-center gap-0.5">
@@ -2379,7 +2380,7 @@ export function Board<T>({
                         aria-hidden="true"
                         className="ms-auto text-muted-foreground tabular-nums"
                       >
-                        {displayCount(hidden.count)}
+                        {formatCount(hidden.count)}
                       </span>
                       <span className="sr-only">
                         , {countLabel(hidden.count)}

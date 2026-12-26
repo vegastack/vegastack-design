@@ -347,6 +347,25 @@ test("a failed search shows Try again, which retries without picking a row", asy
   expect(onChange).not.toHaveBeenCalled();
 });
 
+test("Enter typed right after a name picks who it finds, never a row of the list before it", async () => {
+  const onChange = vi.fn();
+  const slow: PeoplePickerSearch = async (query, context) => {
+    await new Promise((done) => setTimeout(done, 50));
+    return search(query, context);
+  };
+  const screen = await render(<Single searchFn={slow} onChange={onChange} />);
+  await screen.getByRole("button", { name: "Owner" }).click();
+  await expect
+    .element(screen.getByRole("option", { name: /Dev Menon/ }))
+    .toBeVisible();
+  await screen.getByRole("combobox", { name: "Search people" }).click();
+  await userEvent.keyboard("asha{Enter}");
+  expect(onChange).not.toHaveBeenCalled();
+  await expect
+    .poll(() => onChange.mock.calls)
+    .toEqual([[DIRECTORY.find((person) => person.name === "Asha Rao")]]);
+});
+
 test("defaultSearch opens the picker searching for it once; a reopen, controlled or not, starts empty", async () => {
   function Controlled() {
     const [open, setOpen] = React.useState(true);

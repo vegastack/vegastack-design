@@ -1531,6 +1531,7 @@ test("type-to-edit replaces the value; Enter commits and moves down, Tab commits
       data={DEALS}
       getRowId={(d) => d.id}
       sortMode="manual"
+      selectionMode="cells"
       onCellCommit={onCellCommit}
     />,
   );
@@ -1552,6 +1553,15 @@ test("type-to-edit replaces the value; Enter commits and moves down, Tab commits
   await userEvent.keyboard("{F2}{Tab}");
   await expect.poll(() => activeCell()?.dataset.gridKey).toBe("stage");
   expect(activeCell()?.dataset.gridRow).toBe("d2");
+  // Working in the cells: the next Tab steps over a cell left as it is, on to the next row.
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(() => activeCell()?.dataset.gridRow).toBe("d3");
+  expect(activeCell()?.dataset.gridKey).toBe("name");
+  // Escape gives Tab back: the grid is one tab stop again.
+  await userEvent.keyboard("{Escape}{Tab}");
+  expect(
+    screen.container.querySelector("table")!.contains(document.activeElement),
+  ).toBe(false);
 });
 
 test("IME: a composing keystroke never moves, commits or opens an editor", async () => {

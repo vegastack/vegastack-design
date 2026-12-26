@@ -107,8 +107,8 @@ test("saved views: marks read aloud, a section label, and the + reports only the
     <Views
       onCreate={onCreate}
       createKinds={[
-        { value: "grid", label: "Grid view" },
-        { value: "board", label: "Board view" },
+        { value: "grid", label: "Grid" },
+        { value: "board", label: "Board" },
       ]}
     />,
   );
@@ -123,7 +123,7 @@ test("saved views: marks read aloud, a section label, and the + reports only the
       ?.textContent,
   ).toBe("Mine");
   await screen.getByRole("button", { name: "New view" }).click();
-  await screen.getByRole("menuitem", { name: "Board view" }).click();
+  await screen.getByRole("menuitem", { name: "Board" }).click();
   expect(onCreate).toHaveBeenCalledWith("board");
 });
 

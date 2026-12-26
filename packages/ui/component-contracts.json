@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 952,
-    "components": 339,
+    "totalRegistryItems": 953,
+    "components": 340,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 98,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 62,
+    "AI/chat": 63,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -339,6 +339,7 @@
       "check-in-mic",
       "cited-list",
       "composer",
+      "composer-pill",
       "composer-chip",
       "context-usage",
       "contributor-row",
@@ -10979,6 +10980,123 @@
       ]
     },
     {
+      "name": "composer-pill",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Composer Pill",
+      "summary": "A composer folded to one pill at the foot of a page that is read: a press opens the box in its place with the caret in it, an empty box folds back, and the pill steps aside as the page is read down.",
+      "status": "stable",
+      "since": "0.206.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/composer-pill.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ComposerPill",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer-pill.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The root holds its own ref to follow the scroller; it takes no caller ref."
+          }
+        },
+        {
+          "name": "ComposerPillProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer-pill.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look: a solid pill over whatever is read behind it."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size, a large button in a pill."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open", "stepped-aside"],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "expanded-button",
+            "focus-into-the-box",
+            "focus-back-on-escape",
+            "closed-box-inert"
+          ],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["floating"],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The pill is as wide as its label; the box fills the width it is given, down to 320px."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The box grows from the pill and the pill moves 12px as it steps aside; under reduced motion both only appear and go."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/composer-pill",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": ["@vegastack/design@^0.55.0"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "composer-pill",
+      "dataAttributes": {
+        "ComposerPill": {
+          "attributes": [
+            {
+              "name": "data-away",
+              "values": [""]
+            },
+            {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "composer-pill",
+                "composer-pill-box",
+                "composer-pill-face"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "Words typed in the opened box stay in view; an empty box folds back to the pill, and Escape gives it the focus"
+      ],
+      "testFiles": ["packages/ui/registry/ui/composer-pill.test.tsx"]
+    },
+    {
       "name": "typing-placeholder",
       "phone": "AppTypingPlaceholder",
       "registryType": "registry:ui",
@@ -20371,7 +20489,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@tanstack/react-table@^9.2.4",
@@ -72236,7 +72355,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-overflow",
         "@vegastack/dropdown-menu-form",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/item"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -82024,6 +82144,24 @@
         {
           "name": "MediaQueryTier",
           "kind": "type",
+          "source": "packages/ui/registry/ui/use-media-query.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "motionToken",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/use-media-query.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tokenMs",
+          "kind": "function",
           "source": "packages/ui/registry/ui/use-media-query.ts",
           "ref": {
             "status": "not-applicable",

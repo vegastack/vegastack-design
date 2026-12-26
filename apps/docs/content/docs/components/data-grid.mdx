@@ -345,6 +345,8 @@ key (`use-grid-selection`), so it survives a refetch and windowing; it covers lo
 - **Someone else's change**: `remoteChanges` (keyed by `gridCellKey(rowId, key)`) pulses the cell
   with the system's highlight-on-change ring (`motion-flash`, gone under reduced motion) and shows
   the author in its corner for 1.5s; only the focused cell's `announcement` is spoken.
+- **Rows that come and go**: when a filter, a search or a folded group changes the rows, those that
+  stay glide to their place and the others fade in. Nothing moves under an open editor.
 
 <ComponentPreview
   name="dataGridCells"
@@ -387,10 +389,10 @@ unchanged: Enter, F2 and typing still edit. It applies to `text`, `number` and `
 ### Floating editors
 
 `editing="floating"` opens a `custom` editor over its cell instead of inside it: the cell keeps
-drawing its resting face, and the editor — anchored at the cell, reaching 2px past it, at least as
+drawing its resting face, and the editor — in the cell's place with its selection line, at least as
 tall as the cell — floats on a [`FloatingCellEditor`](/docs/components/floating-cell-editor) with
 the page locked behind it. The column's `editable.floating` sets the editor's `size` (text-like
-types `text`, dates `wide`, pickers `picker`) and `dismissOnPress`, for an editor that saves when
+types `text`, people `people`, a date-time `wide`, pickers `picker`) and `dismissOnPress`, for an editor that saves when
 something is chosen and so needs a press outside to close it. The built-in text, number, date and
 select editors stay inline.
 
@@ -563,11 +565,12 @@ regular font. `icon` puts the field's type glyph before the header label.
   person chip, a checkbox): <kbd>Alt</kbd>+<kbd>Enter</kbd> on any cell (and
   <kbd>Enter</kbd> on a read-only one) moves into its first one, <kbd>←</kbd>/
   <kbd>→</kbd> step through them and <kbd>Escape</kbd>
-  returns to the cell, so <kbd>Tab</kbd> leaves the grid from any cell. Arrows
-  move the active cell (RTL-aware); a windowed-out target scrolls in and takes
-  focus as it mounts. <kbd>Tab</kbd> back into the grid returns to the cell that
-  was active, scrolled back in when its row or column was windowed out
-  meanwhile.
+  returns to the cell, so <kbd>Tab</kbd> leaves the grid from any cell. In cells
+  mode, once a cell was pressed or edited, <kbd>Tab</kbd> steps from cell to
+  cell as a spreadsheet does, and <kbd>Escape</kbd> gives it back. Arrows move
+  the active cell (RTL-aware); a windowed-out target scrolls in and takes focus
+  as it mounts. <kbd>Tab</kbd> back into the grid returns to the cell that was
+  active, scrolled back in when its row or column was windowed out meanwhile.
 - The grid's viewport frame is its own stacking context: its sticky header,
   summary row and frozen columns never paint over the page's floating parts (an
   `ActionBar`) — the grid's own selection bar included, which sits outside the
@@ -591,31 +594,31 @@ regular font. `icon` puts the field's type glyph before the header label.
 - The scroll viewport is keyboard-reachable exactly when it scrolls, and the
   roving cell's focus outline is pulled inside so the viewport cannot clip it.
 
-| Key                                                                                                                           | Action                                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>                                                                              | Move the active cell; <kbd>↑</kbd> from the first row reaches the header row.       |
-| <kbd>Home</kbd> / <kbd>End</kbd>                                                                                              | First / last cell in the row.                                                       |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Home</kbd>/<kbd>End</kbd>                                                                   | First / last cell of the grid.                                                      |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+arrow                                                                                            | The data edge in that direction.                                                    |
-| <kbd>PageUp</kbd> / <kbd>PageDown</kbd>                                                                                       | One screen of rows.                                                                 |
-| <kbd>Enter</kbd> / <kbd>F2</kbd>                                                                                              | Edit the focused cell, keeping the value (suspends grid nav).                       |
-| <kbd>Space</kbd> on a cell · <kbd>Enter</kbd> on the primary cell (with `onRowOpen`)                                          | Open the row's record; <kbd>F2</kbd> still edits the primary cell.                  |
-| A character                                                                                                                   | Edit, replacing the value (every editor that takes text).                           |
-| <kbd>Alt</kbd>+<kbd>Enter</kbd> (or <kbd>Enter</kbd> on a read-only cell) with links or chips                                 | Move into its first one; <kbd>←</kbd>/<kbd>→</kbd> step, <kbd>Escape</kbd> returns. |
-| <kbd>Enter</kbd> / <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> while editing                                             | Commit and move down / right / left.                                                |
-| <kbd>Escape</kbd>                                                                                                             | Close the editor, restore grid focus.                                               |
-| <kbd>Enter</kbd> on a header                                                                                                  | Open its menu (`headerMenu`, which holds the sort), else sort (shift adds a key).   |
-| <kbd>Shift</kbd>+<kbd>F10</kbd> / the menu key                                                                                | The focused cell's menu (`cellMenu`) or the header's menu.                          |
-| <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> on a header                                                                          | Resize by 8px (<kbd>Shift</kbd>: 32px).                                             |
-| <kbd>Space</kbd> on a checkbox or group row                                                                                   | Toggle it.                                                                          |
-| <kbd>Shift</kbd>+arrows, <kbd>Shift</kbd>+click (cells mode)                                                                  | Extend the range.                                                                   |
-| <kbd>Shift</kbd>+<kbd>Space</kbd> · <kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd> (cells mode) | Select the row · the column · everything.                                           |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> (cells mode)                                            | Copy, cut, paste.                                                                   |
-| <kbd>Delete</kbd> / <kbd>Backspace</kbd> (cells mode)                                                                         | Clear the range.                                                                    |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>D</kbd> (cells mode)                                                                        | Fill down.                                                                          |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>⇧⌘Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> (cells mode)                         | Undo, redo (the host's).                                                            |
-| <kbd>↓</kbd> on the last row                                                                                                  | Load the next page (when `loadMore.hasMore`).                                       |
-| <kbd>Tab</kbd> (not editing)                                                                                                  | Leave the grid — it is one tab stop.                                                |
+| Key                                                                                                                           | Action                                                                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>                                                                              | Move the active cell; <kbd>↑</kbd> from the first row reaches the header row.                                                                    |
+| <kbd>Home</kbd> / <kbd>End</kbd>                                                                                              | First / last cell in the row.                                                                                                                    |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Home</kbd>/<kbd>End</kbd>                                                                   | First / last cell of the grid.                                                                                                                   |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+arrow                                                                                            | The data edge in that direction.                                                                                                                 |
+| <kbd>PageUp</kbd> / <kbd>PageDown</kbd>                                                                                       | One screen of rows.                                                                                                                              |
+| <kbd>Enter</kbd> / <kbd>F2</kbd>                                                                                              | Edit the focused cell, keeping the value (suspends grid nav).                                                                                    |
+| <kbd>Space</kbd> on a cell · <kbd>Enter</kbd> on the primary cell (with `onRowOpen`)                                          | Open the row's record; <kbd>F2</kbd> still edits the primary cell.                                                                               |
+| A character                                                                                                                   | Edit, replacing the value (every editor that takes text).                                                                                        |
+| <kbd>Alt</kbd>+<kbd>Enter</kbd> (or <kbd>Enter</kbd> on a read-only cell) with links or chips                                 | Move into its first one; <kbd>←</kbd>/<kbd>→</kbd> step, <kbd>Escape</kbd> returns.                                                              |
+| <kbd>Enter</kbd> / <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> while editing                                             | Commit and move down / right / left.                                                                                                             |
+| <kbd>Escape</kbd>                                                                                                             | Close the editor, restore grid focus.                                                                                                            |
+| <kbd>Enter</kbd> on a header                                                                                                  | Open its menu (`headerMenu`, which holds the sort), else sort (shift adds a key).                                                                |
+| <kbd>Shift</kbd>+<kbd>F10</kbd> / the menu key                                                                                | The focused cell's menu (`cellMenu`) or the header's menu.                                                                                       |
+| <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> on a header                                                                          | Resize by 8px (<kbd>Shift</kbd>: 32px).                                                                                                          |
+| <kbd>Space</kbd> on a checkbox or group row                                                                                   | Toggle it.                                                                                                                                       |
+| <kbd>Shift</kbd>+arrows, <kbd>Shift</kbd>+click (cells mode)                                                                  | Extend the range.                                                                                                                                |
+| <kbd>Shift</kbd>+<kbd>Space</kbd> · <kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd> (cells mode) | Select the row · the column · everything.                                                                                                        |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> (cells mode)                                            | Copy, cut, paste.                                                                                                                                |
+| <kbd>Delete</kbd> / <kbd>Backspace</kbd> (cells mode)                                                                         | Clear the range.                                                                                                                                 |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>D</kbd> (cells mode)                                                                        | Fill down.                                                                                                                                       |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>⇧⌘Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> (cells mode)                         | Undo, redo (the host's).                                                                                                                         |
+| <kbd>↓</kbd> on the last row                                                                                                  | Load the next page (when `loadMore.hasMore`).                                                                                                    |
+| <kbd>Tab</kbd> (not editing)                                                                                                  | Leave the grid — it is one tab stop. After a press on a cell or an edit (cells mode): the next cell, then the next row, until <kbd>Escape</kbd>. |
 
 The states the verification lanes exercise for this item (generated from `component-contracts.json`):
 

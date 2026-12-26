@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.17 sha256-u6zT0r/2fcrprfrNcUU8OVGBQ2sWn/IW/b9E+pb/zUs=
+// @vegastack scope-tabs@0.205.17 sha256-n0bCE8jvH5F1EoIXbv/ZwX0F74JPdAiYRbi8tG2TXTA=
 
 "use client";
 
@@ -21,6 +21,7 @@ import {
   DropdownMenuAtPoint,
   type DropdownMenuPoint,
 } from "@/components/ui/dropdown-menu-form";
+import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { AppLink } from "@/components/ui/link-provider";
 import {
   Tabs,
@@ -123,7 +124,7 @@ export interface ScopeTabsItem {
   section?: string;
 }
 
-/** A kind the `+` menu offers ("Grid view", "Board view"). */
+/** A kind the `+` menu offers ("Grid", "Board"), under `labels.create` ("New view"). */
 export interface ScopeTabsCreateKind<K extends string = string> {
   /** What `onCreate` receives. */
   value: K;
@@ -134,6 +135,16 @@ export interface ScopeTabsCreateKind<K extends string = string> {
    * @default undefined
    */
   icon?: React.ReactNode;
+  /**
+   * A quiet line under the text: what this kind is for, when its name can't say it.
+   * @default undefined
+   */
+  description?: string;
+  /**
+   * A divider before it: a kind apart from the ones above.
+   * @default false
+   */
+  apart?: boolean;
 }
 
 /** The words `ScopeTabs` shows besides the tabs. */
@@ -332,12 +343,12 @@ function ScopeTabsLabel({
           data-slot="scope-tabs-menu-icon"
           className="relative flex size-4 items-center justify-center"
         >
-          <span className="flex transition-opacity duration-instant group-hover/view-tab:opacity-0 group-focus-visible/view-tab:opacity-0 group-aria-expanded/view-tab:opacity-0">
+          <span className="flex transition-opacity duration-instant ease-standard group-hover/view-tab:opacity-0 group-focus-visible/view-tab:opacity-0 group-aria-expanded/view-tab:opacity-0">
             {item.icon}
           </span>
           <ChevronDown
             aria-hidden
-            className="absolute opacity-0 transition-opacity duration-instant group-hover/view-tab:opacity-100 group-focus-visible/view-tab:opacity-100 group-aria-expanded/view-tab:opacity-100"
+            className="absolute opacity-0 transition-opacity duration-instant ease-standard group-hover/view-tab:opacity-100 group-focus-visible/view-tab:opacity-100 group-aria-expanded/view-tab:opacity-100"
           />
         </span>
       ) : (
@@ -775,7 +786,7 @@ function useFoldFocus(
  *   onValueChange={setView}
  *   items={views.map((v) => ({ value: v.id, label: v.name, locked: v.locked, changed: v.dirty, section: v.mine ? "Mine" : undefined }))}
  *   onCreate={canCreate ? newView : undefined}
- *   createKinds={[{ value: "grid", label: "Grid view" }, { value: "board", label: "Board view" }]}
+ *   createKinds={[{ value: "grid", label: "Grid" }, { value: "board", label: "Board" }]}
  *   getItemActions={(item) => (canManage ? <DropdownMenuItem>Rename</DropdownMenuItem> : null)}
  * />
  */
@@ -895,12 +906,31 @@ export function ScopeTabs<K extends string = string>({
       : [{ value: "new" as K, label: labels.create }];
   const createItems = onCreate
     ? kinds.map((kind) => (
-        <DropdownMenuItem key={kind.value} onClick={() => onCreate(kind.value)}>
-          {kind.icon}
-          {kind.label}
-        </DropdownMenuItem>
+        <React.Fragment key={kind.value}>
+          {kind.apart ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuItem onClick={() => onCreate(kind.value)}>
+            {kind.icon}
+            {kind.description ? (
+              <ItemContent>
+                <ItemTitle>{kind.label}</ItemTitle>
+                <ItemDescription>{kind.description}</ItemDescription>
+              </ItemContent>
+            ) : (
+              kind.label
+            )}
+          </DropdownMenuItem>
+        </React.Fragment>
       ))
     : null;
+  // Under the name of what they make, so a kind is one word: "Grid", "Board".
+  const createGroup = createItems ? (
+    <DropdownMenuGroup>
+      {kinds.length > 1 ? (
+        <DropdownMenuLabel>{labels.create}</DropdownMenuLabel>
+      ) : null}
+      {createItems}
+    </DropdownMenuGroup>
+  ) : null;
   // Folded, the `+` and the ⋯ become one ⋯ (the item's actions, then the kinds).
   const merged = !inTab && folded && createItems != null && hasActions;
   const single = kinds.length === 1 ? kinds[0] : undefined;
@@ -933,7 +963,7 @@ export function ScopeTabs<K extends string = string>({
               </Button>
             }
           />
-          <DropdownMenuContent align="start">{createItems}</DropdownMenuContent>
+          <DropdownMenuContent align="start">{createGroup}</DropdownMenuContent>
         </DropdownMenu>
       )
     ) : null;
@@ -960,7 +990,7 @@ export function ScopeTabs<K extends string = string>({
           {merged ? (
             <>
               <DropdownMenuSeparator />
-              {createItems}
+              {createGroup}
             </>
           ) : null}
         </DropdownMenuContent>
@@ -973,7 +1003,7 @@ export function ScopeTabs<K extends string = string>({
       <>
         {hasActions ? actions : null}
         {hasActions && createInTab ? <DropdownMenuSeparator /> : null}
-        {createInTab ? createItems : null}
+        {createInTab ? createGroup : null}
       </>
     ) : null;
   const [menuAt, setMenuAt] = React.useState<DropdownMenuPoint | null>(null);

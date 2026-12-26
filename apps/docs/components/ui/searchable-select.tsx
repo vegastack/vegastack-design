@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.16 sha256-7W4tGXYkAtYJz2NtH+k4+C8IFqhkg8ZcQujdK0SYj/M=
+// @vegastack searchable-select@0.205.16 sha256-qhio4xEP/lJXZ1ObNF+ecQh0+IAva8dNhTcSELGtaHo=
 
 "use client";
 
@@ -797,6 +797,47 @@ export function SearchableSelect<
     !allItems.some((item) => (filter ? filter(item, query) : true));
   const [asked, setAsked] = React.useState(false);
   const unasked = onlyCreate && !asked;
+  // Enter typed right after the words waits for what they find: the rows still shown answer the
+  // words before them. It is pressed again, by us, once the new rows are in.
+  const heldEnter = React.useRef<HTMLInputElement | null>(null);
+  const searching = remote && loading && !loadMore?.loading && created !== "";
+  React.useEffect(() => {
+    const input = heldEnter.current;
+    if (!input || searching) return;
+    // Base UI highlights the first new row on the frame after it lands.
+    const frame = requestAnimationFrame(() => {
+      heldEnter.current = null;
+      if (allItems.length === 0 || document.activeElement !== input) return;
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [searching, allItems]);
+  const holdEnter = (
+    event: React.KeyboardEvent<HTMLInputElement> & {
+      preventBaseUIHandler?: () => void;
+    },
+  ) => {
+    heldEnter.current = null;
+    if (
+      !searching ||
+      allItems.length === 0 ||
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229
+    )
+      return false;
+    event.preventDefault();
+    event.stopPropagation();
+    event.preventBaseUIHandler?.();
+    heldEnter.current = event.currentTarget;
+    return true;
+  };
   const askToCreate = (
     event: React.KeyboardEvent<HTMLInputElement> & {
       preventBaseUIHandler?: () => void;
@@ -1212,7 +1253,9 @@ export function SearchableSelect<
                 // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
                 aria-labelledby={undefined}
                 placeholder={searchPlaceholder}
-                onKeyDown={askToCreate}
+                onKeyDown={(event) => {
+                  if (!holdEnter(event)) askToCreate(event);
+                }}
                 {...(unasked && { "aria-activedescendant": undefined })}
               />
             </div>

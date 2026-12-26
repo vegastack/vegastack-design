@@ -1,4 +1,4 @@
-// @vegastack use-async-search@0.205.0 sha256-dz8t3GEDqVIyauJbq+ADzXgkD/JdcTQtwrcoBC1ycjY=
+// @vegastack use-async-search@0.205.0 sha256-5nVW63CuqrklUX3jFgf/vrvctbEygthjHsoDHe4TTx8=
 
 "use client";
 
@@ -92,6 +92,11 @@ export interface UseAsyncSearchResult<T> {
   onSearchChange: (query: string) => void;
   /** A request is in flight. Items already loaded stay. */
   loading: boolean;
+  /**
+   * The items answer the query typed so far. `false` while its request waits out the debounce or
+   * is in flight: what is listed then answers the words before it.
+   */
+  settled: boolean;
   /** The last request failed; `undefined` otherwise. */
   error: React.ReactNode | undefined;
   /**
@@ -146,6 +151,8 @@ export function useAsyncSearch<T>(
   const [items, setItems] = React.useState<T[]>([]);
   const [nextCursor, setNextCursor] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+  // The query the last landed (or failed) request asked for.
+  const [answered, setAnswered] = React.useState<string | null>(null);
   // The request in flight is a next page (a cursor), not a first page for a query.
   const [pageLoading, setPageLoading] = React.useState(false);
   const [error, setError] = React.useState<React.ReactNode | undefined>();
@@ -198,6 +205,7 @@ export function useAsyncSearch<T>(
           request.cursor == null ? page.items : [...previous, ...page.items],
         );
         setNextCursor(page.nextCursor ?? null);
+        setAnswered(request.query);
         setLoading(false);
         setPageLoading(false);
       },
@@ -205,6 +213,7 @@ export function useAsyncSearch<T>(
         if (!isCurrent()) return;
         failedRef.current = request;
         setError(errorMessageRef.current(thrown));
+        setAnswered(request.query);
         setLoading(false);
         setPageLoading(false);
       },
@@ -289,6 +298,7 @@ export function useAsyncSearch<T>(
     query,
     onSearchChange,
     loading,
+    settled: answered === query,
     error,
     loadMore,
     reload,

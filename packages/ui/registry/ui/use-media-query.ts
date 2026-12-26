@@ -1,4 +1,4 @@
-// @vegastack use-media-query@0.183.0 sha256-BsI73DeP799W+OWeYmnnP7JDu8NrrzSefj1pWTiRSHM=
+// @vegastack use-media-query@0.183.0 sha256-lzh02ACgOLtPsjvZha2z9VQwwLHer6M5S4wVSY+DzvM=
 
 "use client";
 
@@ -182,4 +182,27 @@ export function useMediaQuery(
  */
 export function usePrefersReducedMotion(): boolean {
   return useMediaQuery("(prefers-reduced-motion: reduce)");
+}
+
+/** A motion token's time in milliseconds; a minified stylesheet may write 220ms as .22s. */
+export function tokenMs(style: CSSStyleDeclaration, name: string): number {
+  const time = style.getPropertyValue(name).trim();
+  return (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1);
+}
+
+/**
+ * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
+ * `--motion-ease-*`), so a scripted slide moves on the same cadence as the CSS ones and reads
+ * 0ms wherever base.css zeroes the durations.
+ */
+export function motionToken(
+  node: HTMLElement,
+  duration: string,
+  easing: string,
+): KeyframeAnimationOptions {
+  const style = getComputedStyle(node);
+  return {
+    duration: tokenMs(style, duration),
+    easing: style.getPropertyValue(easing).trim() || "ease",
+  };
 }

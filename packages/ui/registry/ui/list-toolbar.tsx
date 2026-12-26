@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.17 sha256-1nkOQ7fl+LWfKtY8tt1KVzgGHYIl5HmmlsX61RPn1FI=
+// @vegastack list-toolbar@0.205.17 sha256-wzuY/8LQ4O7ypyyul596rY+6lMIVpIhBCNj+49Rb8rc=
 
 "use client";
 
@@ -1720,9 +1720,16 @@ export function ListToolbar({
         id={filterRowId}
         data-slot="list-toolbar-filter-row"
         // Mounted while hidden, so its facets keep reporting whether they are set.
-        hidden={!filterOpen}
+        inert={!filterOpen}
+        // It opens in place and what stands under it moves along; closed, it takes no room and no gap.
+        // Never `invisible`: a control still invisible in the opening frame refuses the focus.
+        className={cn(
+          "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,margin,opacity] duration-quick ease-enter",
+          !filterOpen &&
+            "-mt-2 grid-rows-[0fr] opacity-0 duration-quick-exit ease-exit",
+        )}
       >
-        {filterRow}
+        <div className="min-h-0 min-w-0 overflow-y-clip">{filterRow}</div>
       </div>
     ) : null;
 

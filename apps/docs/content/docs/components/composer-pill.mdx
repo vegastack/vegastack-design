@@ -1,0 +1,75 @@
+---
+title: Composer Pill
+description: A composer folded to one pill over a page that is read, which opens the box in its place.
+audience: public
+registry: composer-pill
+status: stable
+since: 0.206.0
+a11y: button with aria-expanded; focus moves into the box, and back on Escape
+preview: composerPill
+---
+
+## Install
+
+<InstallSteps name="composer-pill" />
+
+## Usage
+
+```tsx
+import { ComposerPill } from "@/components/ui/composer-pill";
+
+<ComposerPill label="Ask Donna" icon={<WandSparkles aria-hidden />}>
+  <Composer onSubmit={ask}>…</Composer>
+</ComposerPill>;
+```
+
+Use it on a page people read or work in, where a box that is always in view takes room from it. In a
+chat the box stays: that is [`Composer`](/docs/components/composer) in a `ComposerDock`. The label is
+a verb and whom it goes to. Place it yourself, at the foot of what scrolls, as wide as the open box.
+
+A press opens the box out of the pill, from the same foot, with the caret in it. The box says itself
+whether it can fold: with words, a file, a menu open or a recording it stays, and left empty it folds
+back. Words put in it from elsewhere open it, and leave the caret where it is. The box is mounted the
+whole time, so a draft is never lost.
+
+<ComponentPreview
+  name="composerPill"
+  file="components/preview/composer-pill.tsx"
+/>
+
+## Examples
+
+### Stepping aside
+
+The pill goes after 24px read down and is back after 12px up, at the top, and at the end of the page
+it stands in. It listens to the page it is in and to a tall scroller beside it, such as a grid that
+fills the page. While it is open, nothing hides it.
+
+### While the box loads
+
+Leave `children` out while the composer's code comes in: the pill is there at once. When it is
+pressed meanwhile, pass `defaultOpen` to the one that replaces it.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer-pill.tsx"
+  name="ComposerPillProps"
+/>
+
+## Accessibility
+
+- The pill is a button with `aria-expanded`. Pressing it moves focus into the box; Escape in an empty
+  box folds it and moves focus back.
+- Stepped aside, the pill stays in the Tab order: focus brings it back.
+- The closed box is `inert`.
+- Under reduced motion nothing travels: the box and the pill only appear and go.
+
+<StatesTested name="composer-pill" />
+
+## Do / Don't
+
+<DoDont
+  do="Name the action and whom it goes to: Ask Donna."
+  dont="Fold the box of a chat, where writing is what the page is for."
+/>

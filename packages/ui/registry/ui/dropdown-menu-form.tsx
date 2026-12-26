@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.205.16 sha256-r8/D/nwPp4t/H75taOULzqU708/2wVTsPTOcw6ZND50=
+// @vegastack dropdown-menu-form@0.205.16 sha256-6WP0tHlnLIRbr+Do2Uzp9gMNLyEV8C8snB41AQDq5/w=
 
 "use client";
 
@@ -320,6 +320,9 @@ export function DropdownMenuAtPoint({
   const last = React.useRef<DropdownMenuPoint>({ x: 0, y: 0 });
   if (point) last.current = point;
   const { x, y } = last.current;
+  // Its items stay with it too: a host that drops them with the point would close an empty box.
+  const shown = React.useRef(children);
+  if (point) shown.current = children;
   return (
     <DropdownMenu
       open={point !== null}
@@ -353,7 +356,7 @@ export function DropdownMenuAtPoint({
           "aria-labelledby": undefined,
         })}
       >
-        {children}
+        {point ? children : shown.current}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -1,0 +1,20 @@
+---
+"@vegastack/ui": patch
+"@vegastack/design": patch
+---
+
+🔧 Changed components
+
+- **Data grid**, cells mode: once a cell was pressed or edited, Tab steps from cell to cell and on to the next row; Escape makes the grid one tab stop again.
+- **Field cell editor** `onRefuse`: told what was typed when it isn't a value of the field's type. In a grid cell the text stands exactly where the resting cell has it.
+- **Floating cell editor**: is the cell being typed in: its rectangle, its selection line and square corners, with no shadow, and no fade that shows the value twice. Text wraps in its own column; `size="people"` gives names and their list room.
+- **Data grid**: the active cell is outlined only, with no focus tint over its value.
+- **Record header** `defaultRenaming`: a record made just now opens with its title being renamed.
+- **Dropdown menu at a point**: its items stay while it closes.
+- **Contact value** `cell`: in a grid cell an address reads on one line, and Copy is the only action, so nothing covers the value.
+- **List toolbar**: the filter row opens and closes in place instead of jumping.
+- **Data grid**: when a filter, a search or a folded group changes the rows, the ones that stay glide to their place and the ones that come fade in. Nothing moves under an open editor or under reduced motion.
+- **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
+- **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it; the first one found is highlighted.
+- **Use async search** `settled`: whether the items answer the words typed so far.
+- **Searchable select** `remote`: Enter typed right after the words waits for what they find, as in the people picker. A linked record's list uses it.

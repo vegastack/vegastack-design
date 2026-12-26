@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.17 sha256-D/H00wR+U9Y3BtSNN/lieG79xwDbhjcvz1Ad2f29zzU=
+// @vegastack data-table-parts@0.205.17 sha256-riknuQSGEvz/Jw3VezcGk0APhM6qZI25bkPWhE8mxeI=
 
 "use client";
 
@@ -1613,6 +1613,12 @@ export interface SectionToggleProps {
    */
   look?: "band" | "plain" | "grid";
   /**
+   * With `look="grid"`, the kind of cell its words line up with: an edited cell sets its text
+   * further in than a read one.
+   * @default "read"
+   */
+  over?: "read" | "edited";
+  /**
    * The count as shown, in place of the number capped at 99 ("1,204").
    * @default undefined
    */
@@ -1650,6 +1656,7 @@ export function SectionToggle({
   tabIndex,
   ref,
   look = "band",
+  over = "read",
   countText,
 }: SectionToggleProps) {
   const plain = look === "plain";
@@ -1682,9 +1689,10 @@ export function SectionToggle({
             "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
           : inGrid
             ? // The chevron's 16px on the checkboxes, then the gap to the names' text.
-              "gap-(--group-gap,0.5rem) text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+              "text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
             : // design.md "Headings": a table section row is a group label.
               "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
+        inGrid && (over === "edited" ? "gap-7" : "gap-4.5"),
       )}
     >
       {plain ? null : chevron}
@@ -1697,7 +1705,8 @@ export function SectionToggle({
             className={cn(
               "text-muted-foreground tabular-nums",
               (plain || inGrid) && "font-normal",
-              inGrid && "ms-[calc(0.5rem-var(--group-gap,0.5rem))]",
+              // 8px after the words, whatever stands before them.
+              inGrid && (over === "edited" ? "-ms-5" : "-ms-2.5"),
             )}
           >
             {plain ? "· " : null}

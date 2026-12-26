@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.205.10 sha256-HI3Fk6kWBvqrPVAn7twv9z25bjsM7jNMV1SHTWVHP7w=
+// @vegastack people-picker@0.205.10 sha256-86NLtYspE8dfE2mdJa+AqSMTC7/69YNObULrbQqLJt0=
 
 "use client";
 
@@ -321,6 +321,8 @@ function usePeopleList(
       Boolean(search) &&
       (remote.loading || (!started && !remote.error)) &&
       rows.length === 0,
+    // The rows answer what is typed.
+    settled: !search || remote.settled,
     error: search ? remote.error : undefined,
     loadMore: remote.loadMore,
     checked: new Set(selected),
@@ -518,6 +520,9 @@ function PeoplePickerTail({
   return paging.loading && rows > 0 ? <PeoplePickerSkeleton rows={2} /> : null;
 }
 
+/** What a footer action's `cmdk` value starts with: no person's id does. */
+const ACTION_VALUE = "__people-picker-action";
+
 /** Props for `PeoplePickerContent`. */
 export interface PeoplePickerContentProps extends PeoplePickerListProps {
   /** Called with the picked person or group. */
@@ -560,8 +565,31 @@ export function PeoplePickerContent({
   heading,
   ...list
 }: PeoplePickerContentProps) {
-  const { rows, query, onSearchChange, loading, error, loadMore, checked } =
-    usePeopleList(list, pinned);
+  const {
+    rows,
+    query,
+    onSearchChange,
+    loading,
+    settled,
+    error,
+    loadMore,
+    checked,
+  } = usePeopleList(list, pinned);
+  // The cursor stands on the first person found whenever the rows change under it.
+  const [cursor, setCursor] = React.useState("");
+  const first = rows.find((row) => !row.disabledReason);
+  const lost =
+    !cursor.startsWith(ACTION_VALUE) && !rows.some((row) => row.id === cursor);
+  if (lost && settled && cursor !== (first?.id ?? ""))
+    setCursor(first?.id ?? "");
+  // Enter typed right after a name waits for the people it finds: the rows still listed answer
+  // the words before it.
+  const awaiting = React.useRef(false);
+  React.useEffect(() => {
+    if (!settled || !awaiting.current) return;
+    awaiting.current = false;
+    if (first) onSelect(first);
+  });
   const paging = usePaging(loadMore, error, rows.length);
   // A host that loads this list only when its popover opens gets it around the moment the popover
   // takes the focus: after it, or just before it (a warm chunk), when the popover has already
@@ -590,6 +618,21 @@ export function PeoplePickerContent({
   return (
     <Command
       shouldFilter={false}
+      value={cursor}
+      onValueChange={setCursor}
+      onKeyDownCapture={(event) => {
+        awaiting.current = false;
+        if (
+          settled ||
+          event.key !== "Enter" ||
+          event.nativeEvent.isComposing ||
+          event.target !== field.current
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        awaiting.current = query.trim() !== "";
+      }}
       data-slot="people-picker-content"
       className={className}
     >
@@ -640,7 +683,7 @@ export function PeoplePickerContent({
             {actions.map((action) => (
               <CommandItem
                 key={action.label}
-                value={`__people-picker-action ${action.label}`}
+                value={`${ACTION_VALUE} ${action.label}`}
                 disabled={action.disabled}
                 onSelect={action.onSelect}
               >

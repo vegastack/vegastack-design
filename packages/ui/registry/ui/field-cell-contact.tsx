@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-8wv5e3F/4YXEm7FLfMhEXkwB3QkO0WACU8+LJ14Dj1c=
+// @vegastack field-cell@0.205.16 sha256-MMiBVJxsUX90vBY8QNJmc+SDv7Ld8+tfzx2QRmiwfuQ=
 
 "use client";
 
@@ -88,6 +88,8 @@ export interface FieldContactDisplayProps {
   defaultCountry?: CountryCode;
   /** The link's tab stop (`-1` inside a grid, where the cell is the stop). @default undefined */
   tabIndex?: number;
+  /** In a grid's cell: one line, and only Copy beside it. @default false */
+  cell?: boolean;
 }
 
 /**
@@ -102,14 +104,16 @@ export function FieldContactDisplay({
   value,
   defaultCountry,
   tabIndex,
+  cell,
 }: FieldContactDisplayProps) {
+  const place = { tabIndex, cell };
   if (typeof value !== "string")
-    return <ContactValue kind="address" value={value} tabIndex={tabIndex} />;
+    return <ContactValue kind="address" value={value} {...place} />;
   if (type === "url")
-    return <ContactValue kind="url" value={value} tabIndex={tabIndex} />;
+    return <ContactValue kind="url" value={value} {...place} />;
   if (type === "email")
     return normaliseEmail(value).ok ? (
-      <ContactValue kind="email" value={value.trim()} tabIndex={tabIndex} />
+      <ContactValue kind="email" value={value.trim()} {...place} />
     ) : (
       <TruncatedText>{value}</TruncatedText>
     );
@@ -120,7 +124,7 @@ export function FieldContactDisplay({
       value={phone ?? { e164: value }}
       homeCountry={defaultCountry}
       needsRepair={phone ? undefined : { text: value }}
-      tabIndex={tabIndex}
+      {...place}
     />
   );
 }

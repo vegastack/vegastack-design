@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-8wv5e3F/4YXEm7FLfMhEXkwB3QkO0WACU8+LJ14Dj1c=
+// @vegastack field-cell@0.205.16 sha256-MMiBVJxsUX90vBY8QNJmc+SDv7Ld8+tfzx2QRmiwfuQ=
 
 "use client";
 
@@ -1484,6 +1484,7 @@ export function FieldCellDisplay({
           value={value}
           defaultCountry={config.defaultCountry}
           tabIndex={tabIndex}
+          cell={cell}
         />,
       );
     }
@@ -1495,6 +1496,7 @@ export function FieldCellDisplay({
             type="address"
             value={value}
             tabIndex={tabIndex}
+            cell={cell}
           />
         ) : (
           <Skeleton className="h-3.5 w-[16ch] max-w-full" />
@@ -1628,7 +1630,8 @@ function RecordLinkEditor({
       defaultSearch={defaultSearch}
       items={search.items}
       onSearchChange={search.onSearchChange}
-      loading={search.loading}
+      // From the first letter on, so Enter never takes a record of the list before it.
+      loading={search.loading || !search.settled}
       error={search.error}
       loadMore={search.loadMore}
       value={[...value]}
@@ -2245,7 +2248,7 @@ function ChoiceCellEditor({
         variant="ghost"
         data-slot="field-cell-choice-trigger"
         // No wash: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-9 w-full min-w-0 shrink justify-start gap-1 px-2.5 py-1.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
+        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-3.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
         {chosen.slice(0, CHOICES_SHOWN).map((option) => (
           <FieldChoiceBadge key={option.id} hue={option.hue}>
@@ -2356,7 +2359,7 @@ function PersonCellEditor({
         <span
           role="list"
           aria-label={`${label}, chosen`}
-          className="flex flex-wrap gap-1 border-b p-1.5"
+          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none"
         >
           {chosen.map((person) => (
             <Chip
@@ -2428,6 +2431,13 @@ export interface FieldCellEditorProps {
   onCommit: (value: FieldValue, move?: EditableCellMove) => void;
   /** Close without committing. */
   onCancel: () => void;
+  /**
+   * What was typed isn't a value of this type: on <kbd>Enter</kbd> or <kbd>Tab</kbd> the editor stays
+   * open with it, when focus leaves it closes without it (`onCancel` follows). Say what the field
+   * holds, so nothing typed goes without a word.
+   * @default undefined
+   */
+  onRefuse?: (typed: string) => void;
   /** The field's name, for the editor's accessible name. */
   label: string;
   /**
@@ -2495,11 +2505,16 @@ const SEARCHED_TYPES: ReadonlySet<FieldType> = new Set([
   "link",
 ]);
 
-/** How long after a date editor opens its trigger ignores a press (a double-click's second). */
-const DATE_SETTLE_MS = 350;
+/** How long after an editor with a popup opens its trigger ignores a press (a double-click's second). */
+const SETTLE_MS = 350;
 
-/** Strips the box the DS draws around an input and a number field: the cell editor's host is it. */
+/**
+ * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
+ * text stands exactly where the resting cell has it (its padding and the display's, less the host's
+ * line), so opening the editor moves nothing.
+ */
 const CELL_BARE =
+  "[&_[data-slot=input]]:px-4 [&_[data-slot$=picker-trigger]]:ps-3.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
   "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
   "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
@@ -2596,7 +2611,7 @@ function CellTextBox({
       placeholder={placeholder}
       aria-invalid={invalid || undefined}
       value={value}
-      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-2.5 py-1.5 leading-5"
+      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-4 py-1.5 leading-5"
       onChange={(event) => onChange(event.target.value.replace(/\r?\n/g, " "))}
     />
   );
@@ -2633,7 +2648,7 @@ function CellNumberInput({
       aria-invalid={(invalid && refused) || undefined}
       value={value}
       // Where the figure stands at rest: a grid lines numbers up at the end.
-      className="h-8 w-full px-2.5 text-end tabular-nums"
+      className="h-8 w-full text-end tabular-nums"
       onChange={(event) => {
         // All of it stays as written, letters too: a character taken out would leave another
         // number ("5L"). What is there is read whole when it is saved (`readNumber`).
@@ -2906,6 +2921,7 @@ function FieldCellEditorBody({
   config = {},
   onCommit,
   onCancel,
+  onRefuse,
   label,
   seed,
   variant = "default",
@@ -3116,6 +3132,23 @@ function FieldCellEditorBody({
         ? draft || null
         : draft;
 
+  const settle = (event: React.MouseEvent) => {
+    if (
+      performance.now() - openedAt.current < SETTLE_MS &&
+      (event.target as Element).closest?.(
+        '[data-slot="date-picker-trigger"], [data-slot="date-time-picker-trigger"], [data-slot="field-cell-choice-trigger"]',
+      )
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  const refuse = () => {
+    const typed = typeof draft === "string" ? draft.trim() : "";
+    if (typed) onRefuse?.(typed);
+  };
+
   if (cellLong)
     return (
       <span
@@ -3136,7 +3169,7 @@ function FieldCellEditorBody({
           seed={seed}
           config={config}
           maxHeight="15rem"
-          className="px-2.5 py-1.5"
+          className="px-4 py-1.5"
           onCommit={(next) => commit(next)}
           onCancel={cancel}
         />
@@ -3158,6 +3191,15 @@ function FieldCellEditorBody({
         onOpenChange={(open, details) => {
           if (open) return;
           if (details?.reason === "escape-key") return cancel();
+          // The second press of the double-click that opened it is not a press outside.
+          const at = (details?.event as Event | undefined)?.target;
+          if (
+            performance.now() - openedAt.current < SETTLE_MS &&
+            at instanceof Element &&
+            (at.closest('[data-slot="floating-cell-editor-lock"]') ||
+              root.current?.closest("td")?.contains(at))
+          )
+            return;
           finishAddress();
         }}
       >
@@ -3334,18 +3376,9 @@ function FieldCellEditorBody({
       onPointerDownCapture={() => {
         pickMove.current = undefined;
       }}
-      onClickCapture={(event) => {
-        if (
-          (type === "date" || type === "datetime") &&
-          performance.now() - openedAt.current < DATE_SETTLE_MS &&
-          (event.target as Element).closest?.(
-            '[data-slot="date-picker-trigger"], [data-slot="date-time-picker-trigger"]',
-          )
-        ) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-      }}
+      // The second press of the double-click that opened the editor would close its popup again.
+      onMouseDownCapture={settle}
+      onClickCapture={settle}
       onKeyDown={(event) => {
         // A key the control inside already handled is its own.
         if (event.defaultPrevented) return;
@@ -3353,6 +3386,7 @@ function FieldCellEditorBody({
           event.preventDefault();
           event.stopPropagation();
           if (valid) commit(out, event.shiftKey ? "up" : "down");
+          else refuse();
         } else if (event.key === "Tab") {
           // Tab commits and moves across. Inside a date-time's popup it steps between the calendar
           // and the time instead (the popup is portaled: outside the editor's own DOM).
@@ -3369,6 +3403,7 @@ function FieldCellEditorBody({
             pickMove.current = move;
             afterAdding(() => commit(latest.current, move));
           } else if (valid) commit(out, move);
+          else refuse();
         }
       }}
       onBlur={(event) => {
@@ -3380,8 +3415,9 @@ function FieldCellEditorBody({
           inOwnPopup(event.currentTarget, next)
         )
           return;
-        if (valid) commit(out);
-        else cancel();
+        if (valid) return commit(out);
+        refuse();
+        cancel();
       }}
     >
       {choice ? (
