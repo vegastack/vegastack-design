@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.15",
-        "integrity": "sha256-Qd6LRyCHbCpUSHXodaRO2WafZ4q35feOnen51IcA4lE="
+        "integrity": "sha256-02MEoLMxfvoQ1i/B0K0ofsOnPtNqqwUGWg5ex4Sw/pg="
       }
     },
     {
@@ -2698,7 +2698,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.205.14",
-        "integrity": "sha256-JDvegCyjUwFAkoYyiH2VFa0hglow10BxpuSZd1B/S8o="
+        "integrity": "sha256-kVoOuJ+5r0JReaX0Xn2E/INhWnssS2Ej2kVwaP8N9ok="
       }
     },
     {
@@ -4116,7 +4116,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.205.10",
-        "integrity": "sha256-N1CqZMa55t+iLuztTYGtS8fF0Y5x/CPBB1670qatDw0="
+        "integrity": "sha256-q77yrr7/oyQDPBEnFIExldU+TUFAoJCz25Cfl5R1VzE="
       }
     },
     {
@@ -27988,7 +27988,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.14",
-        "integrity": "sha256-yzw41bzoR3bMm86c55SgqMRgpv/pd+LsBHe8Dl3o40M="
+        "integrity": "sha256-COpcp8lJ4i0C7S4hYS320HEbctPNl2O4GzT90ykCOgU="
       }
     },
     {

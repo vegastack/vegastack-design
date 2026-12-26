@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-yzw41bzoR3bMm86c55SgqMRgpv/pd+LsBHe8Dl3o40M=
+// @vegastack scope-tabs@0.205.14 sha256-COpcp8lJ4i0C7S4hYS320HEbctPNl2O4GzT90ykCOgU=
 
 "use client";
 
@@ -810,6 +810,8 @@ export function ScopeTabs<K extends string = string>({
     disabled: overflow === "none",
     hysteresis: onCreate || hasActions ? 0 : undefined,
     reserve: (root) => {
+      // `actionsIn="tab"`: the `+` gives way before the tabs do.
+      if (inTab && currentItem) return 0;
       let trailing = 0;
       for (const button of root.querySelectorAll<HTMLElement>(
         ":scope > [data-fold-reserve]",
@@ -828,11 +830,19 @@ export function ScopeTabs<K extends string = string>({
     fold: true,
     disabled: !inTab || !onCreate,
     hysteresis: 0,
-    // The icon button and the gap before it.
-    reserve: 32,
+    // The icon button (28px at the browser's own text size) and the gap before it.
+    reserve: (root) =>
+      Number.parseFloat(
+        getComputedStyle(root.ownerDocument.documentElement).fontSize,
+      ) * 2,
     deps: [layoutKey],
   });
-  const createInTab = inTab && onCreate != null && (folded || beside.folded);
+  // With no tab current there is no menu to hold it: the `+` stays where it is.
+  const createInTab =
+    inTab &&
+    onCreate != null &&
+    currentItem != null &&
+    (folded || beside.folded);
 
   const strip = React.useRef<HTMLDivElement>(null);
   const stripRef = React.useMemo(
@@ -943,8 +953,13 @@ export function ScopeTabs<K extends string = string>({
     ) ?? null;
   const openTabMenu = () => {
     const box = openTab()?.getBoundingClientRect();
-    if (box) setMenuAt({ x: box.left, y: box.bottom });
+    if (!box) return;
+    const rtl = getComputedStyle(strip.current!).direction === "rtl";
+    setMenuAt({ x: rtl ? box.right : box.left, y: box.bottom });
   };
+  // The row folded, or the menu's content went: a menu closed that way stays closed.
+  const menuGone = folded || tabMenu == null;
+  if (menuGone && menuAt) setMenuAt(null);
   const closeTabMenu = () => {
     setMenuAt(null);
     // Back to the tab, unless what was chosen took the focus (a dialog).

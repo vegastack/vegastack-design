@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-Qd6LRyCHbCpUSHXodaRO2WafZ4q35feOnen51IcA4lE=
+// @vegastack data-grid@0.205.15 sha256-02MEoLMxfvoQ1i/B0K0ofsOnPtNqqwUGWg5ex4Sw/pg=
 
 "use client";
 
@@ -1380,7 +1380,7 @@ const HEAD_BASE_CLASS =
 const PAGE_SELECT_CLASS = "group-data-page/grid:ps-3.5";
 /** `page`: the foot's row count starts under the checkboxes, over their column's empty foot. */
 const PAGE_COUNT_CLASS =
-  "group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=grid-summary-leading]]:-ms-11";
+  "group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=grid-summary-leading]]:-ms-9 group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=data-grid-summary-label]]:-ms-8.5";
 
 /**
  * Sticky frozen cells are opaque, so scrolled cells never show through. The row's state washes
@@ -2555,7 +2555,9 @@ function GridFooterCellImpl<T>({
       tabIndex={tabStop ? 0 : -1}
       className={cn(common.className, "py-1 text-xs text-muted-foreground")}
     >
-      {p.primary ? summaryRow?.label : null}
+      {p.primary && summaryRow?.label != null ? (
+        <span data-slot="data-grid-summary-label">{summaryRow.label}</span>
+      ) : null}
     </TableCell>
   );
 }

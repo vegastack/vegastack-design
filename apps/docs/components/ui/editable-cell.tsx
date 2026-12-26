@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.205.10 sha256-N1CqZMa55t+iLuztTYGtS8fF0Y5x/CPBB1670qatDw0=
+// @vegastack editable-cell@0.205.10 sha256-q77yrr7/oyQDPBEnFIExldU+TUFAoJCz25Cfl5R1VzE=
 
 "use client";
 
@@ -819,8 +819,8 @@ function InlineTextBody({
       event.currentTarget.contains(widget)
     )
       return;
-    // A click with Shift, ⌘ or Ctrl selects (a grid's range): it goes on to the grid.
-    if (selects(event)) return;
+    // In a grid (`measureOnContact`), a click with Shift, ⌘ or Ctrl selects: it goes on to the grid.
+    if (measureOnContact && selects(event)) return;
     event.stopPropagation();
     // The click's point puts the caret where it landed in the text.
     if (open) edit.start(event);
