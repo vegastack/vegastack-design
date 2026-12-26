@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-JRLDjhnymXKVyscz1l3JKk+NhcqY8LKAbNOA6If+VtY=
+// @vegastack text-edit@0.205.10 sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ=
 
 "use client";
 
@@ -202,6 +202,12 @@ import {
   textEditGaps,
 } from "@/components/ui/text-edit-gap";
 import {
+  dropPlaces,
+  moveBlocks,
+  placeAt,
+  type TextEditDrop,
+} from "@/components/ui/text-edit-drop";
+import {
   startWriting,
   stopWriting,
   textEditWriting,
@@ -370,6 +376,8 @@ import type {
   TextEditMenuItem,
   TextEditProps,
   TextEditSlashAction,
+  TextEditSlashActionContext,
+  TextEditSlashWish,
   TextEditSlashCommand,
   TextEditStats,
   TextEditToggleState,
@@ -421,7 +429,7 @@ type MediaKind = "image" | "video" | "audio" | "file";
 
 interface SlashSpec {
   /** A built-in command, or a host item's `host:<id>`. */
-  id: TextEditSlashCommand | `host:${string}`;
+  id: TextEditSlashCommand | `host:${string}` | "wish";
   label: string;
   /** Extra words the filter matches. */
   keywords: string;
@@ -875,25 +883,31 @@ function hostSlashSpec(action: TextEditSlashAction): SlashSpec {
       : action.description,
     disabled: action.disabled,
     run: (ed, range) => {
-      if (action.disabled) return;
-      ed.chain().focus().deleteRange(range).run();
-      action.onSelect({
-        insertMention: (mention) => {
-          if (ed.isDestroyed) return;
-          ed.chain()
-            .focus()
-            .insertContent(mentionChip(yBinding(ed.state) !== null, mention))
-            .run();
-        },
-        insertContent: (content) => {
-          if (ed.isDestroyed) return;
-          ed.chain()
-            .focus()
-            .insertContent(content as JSONContent | JSONContent[])
-            .run();
-        },
-      });
+      if (!action.disabled) hostSlashRun(action.onSelect)(ed, range);
     },
+  };
+}
+
+/** The typed query goes, then the host does its part at the caret. */
+function hostSlashRun(select: (ctx: TextEditSlashActionContext) => void) {
+  return (ed: Editor, range: Range) => {
+    ed.chain().focus().deleteRange(range).run();
+    select({
+      insertMention: (mention) => {
+        if (ed.isDestroyed) return;
+        ed.chain()
+          .focus()
+          .insertContent(mentionChip(yBinding(ed.state) !== null, mention))
+          .run();
+      },
+      insertContent: (content) => {
+        if (ed.isDestroyed) return;
+        ed.chain()
+          .focus()
+          .insertContent(content as JSONContent | JSONContent[])
+          .run();
+      },
+    });
   };
 }
 
@@ -1026,6 +1040,110 @@ function phraseMatch({
       text: before.slice(at),
     };
   };
+}
+
+/** From how many words on a `/` query is a wish, and how long after the last key it is asked. */
+const WISH_WORDS = 3;
+const WISH_PAUSE_MS = 400;
+
+/**
+ * What is typed after `/` in one's own words: the host's row for it (`slashWish`), asked once the
+ * typing pauses. The row before stays while the next one is on its way, so the menu doesn't jump.
+ */
+function useSlashWish(
+  wish: TextEditProps["slashWish"],
+  state: React.RefObject<SlashState | null>,
+  setState: (next: SlashState | null) => void,
+  nothing: (query: string) => void,
+): SlashRuntime["wish"] {
+  const live = React.useRef({ wish, nothing });
+  live.current = { wish, nothing };
+  const [runtime] = React.useState(() => {
+    let query = "";
+    let spec: SlashSpec | null = null;
+    let waiting = false;
+    let refused = "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let request: AbortController | undefined;
+    const show = () => {
+      const now = state.current;
+      if (!now) return;
+      const items = now.items.filter((each) => each.id !== "wish");
+      if (spec) items.push(spec);
+      setState({
+        ...now,
+        items,
+        index: Math.min(now.index, Math.max(items.length - 1, 0)),
+      });
+    };
+    const cancel = () => {
+      clearTimeout(timer);
+      request?.abort();
+      waiting = false;
+    };
+    const answered = (asked: string, answer: TextEditSlashWish | null) => {
+      if (asked !== query) return;
+      waiting = false;
+      spec = answer && {
+        id: "wish",
+        label: answer.label,
+        keywords: "",
+        icon: Plus,
+        glyph: answer.icon,
+        description: answer.description,
+        // What stands there now: the last words may have been typed since it was asked.
+        run: (ed, range) => {
+          const typed = ed.state.doc.textBetween(range.from, range.to);
+          hostSlashRun((ctx) => answer.onSelect(ctx, typed.slice(1).trim()))(
+            ed,
+            range,
+          );
+        },
+      };
+      if (!answer) refused = asked;
+      show();
+      if (!answer && state.current?.items.length === 0)
+        live.current.nothing(asked);
+    };
+    return {
+      wanted: () => Boolean(live.current.wish),
+      waiting: () => waiting,
+      drop: () => {
+        cancel();
+        query = refused = "";
+        spec = null;
+      },
+      ask: (typed: string) => {
+        const next = typed.trim();
+        const isWish =
+          Boolean(live.current.wish) &&
+          next.split(/\s+/).filter(Boolean).length >= WISH_WORDS;
+        if (!isWish) {
+          cancel();
+          query = "";
+          spec = null;
+          // Two words that match nothing may be the start of one.
+          return { spec, open: Boolean(live.current.wish) };
+        }
+        if (next !== query) {
+          cancel();
+          query = next;
+          waiting = true;
+          timer = setTimeout(() => {
+            request = new AbortController();
+            const { signal } = request;
+            void Promise.resolve(live.current.wish!(next, { signal })).then(
+              (answer) => !signal.aborted && answered(next, answer ?? null),
+              () => !signal.aborted && answered(next, null),
+            );
+          }, WISH_PAUSE_MS);
+        }
+        return { spec, open: waiting || spec !== null || refused !== next };
+      },
+    };
+  });
+  React.useEffect(() => () => runtime.drop(), [runtime]);
+  return runtime;
 }
 
 interface SlashState {
@@ -1761,14 +1879,24 @@ interface Block {
 /** The innermost block under `target`: a list item when it sits in one, else the top-level node. */
 function blockAt(view: EditorView, target: Node): Block | null {
   let found: Block | null = null;
-  const visit = (parent: PMNode, start: number, itemsOnly: boolean) => {
-    parent.forEach((child, offset) => {
+  const visit = (
+    parent: PMNode,
+    start: number,
+    itemsOnly: boolean,
+    skipFirst = false,
+  ) => {
+    parent.forEach((child, offset, index) => {
       if (itemsOnly && !ITEM_TYPES.has(child.type.name)) return;
+      if (skipFirst && index === 0) return;
       const pos = start + offset;
       const dom = view.nodeDOM(pos);
       if (!(dom instanceof HTMLElement) || !dom.contains(target)) return;
       found = { pos, node: child, dom };
       if (LIST_TYPES.has(child.type.name)) visit(child, pos + 1, true);
+      // A toggle's title and a callout's first line stand for the whole block; what is under them
+      // can be taken out by itself.
+      else if (["toggle", "callout"].includes(child.type.name))
+        visit(child, pos + 1, false, true);
       else if (ITEM_TYPES.has(child.type.name))
         child.forEach((inner, innerOffset) => {
           if (!LIST_TYPES.has(inner.type.name)) return;
@@ -2198,6 +2326,15 @@ interface SlashRuntime {
   actions: React.RefObject<readonly TextEditSlashAction[]>;
   /** A `menuSize="lg"` menu: the full list in its own group order. */
   lg: React.RefObject<boolean>;
+  /** What is typed after `/` in one's own words (`slashWish`). */
+  wish: {
+    /** Whether the host takes one. */
+    wanted: () => boolean;
+    /** Ask for `query` when it is one: its row so far, and whether the menu stays for it. */
+    ask: (query: string) => { spec: SlashSpec | null; open: boolean };
+    waiting: () => boolean;
+    drop: () => void;
+  };
   get: () => SlashState | null;
   set: (next: SlashState | null) => void;
   open: (panel: Panel) => void;
@@ -2216,20 +2353,35 @@ function slashExtension(runtime: SlashRuntime) {
           // "/heading 2": spaces and digits stay in the query (B1); a collaborator's typing never
           // opens this viewer's menu.
           allowSpaces: true,
-          findSuggestionMatch: phraseMatch({ maxWords: 3, maxChars: 24 }),
+          findSuggestionMatch: (trigger) =>
+            phraseMatch(
+              runtime.wish.wanted()
+                ? { maxWords: 24, maxChars: 160 }
+                : { maxWords: 3, maxChars: 24 },
+            )(trigger),
           shouldShow: localQuery(SLASH_KEY),
           allow: () =>
             (runtime.allowed.current.length > 0 ||
               runtime.actions.current.length > 0) &&
             !editor.isActive("codeBlock"),
-          items: ({ query, editor: ed }) =>
-            filterSlash(
-              runtime.allowed.current,
-              query,
-              inTableCell(ed.state),
-              runtime.actions.current,
-              runtime.lg.current,
-            ),
+          items: ({ query, editor: ed }) => {
+            const find = (words: string) =>
+              filterSlash(
+                runtime.allowed.current,
+                words,
+                inTableCell(ed.state),
+                runtime.actions.current,
+                runtime.lg.current,
+              );
+            const found = find(query);
+            // "table of", on its way to a wish: still what its first word names.
+            const words = query.trim().split(/\s+/);
+            return found.length === 0 &&
+              runtime.wish.wanted() &&
+              words.length === WISH_WORDS - 1
+              ? find(words[0]!)
+              : found;
+          },
           command: ({ editor: ed, range, props }) =>
             props.run(ed, range, runtime.open),
           render: () => {
@@ -2237,7 +2389,9 @@ function slashExtension(runtime: SlashRuntime) {
               // A phrase that matches nothing and goes on past a space is a sentence, not a
               // command: the menu closes (Notion's behaviour).
               // (Counted here: the plugin's first update of a query arrives before its items.)
+              const wish = runtime.wish.ask(props.query);
               if (
+                !wish.open &&
                 /\s$/.test(props.query) &&
                 filterSlash(
                   runtime.allowed.current,
@@ -2250,12 +2404,15 @@ function slashExtension(runtime: SlashRuntime) {
                 return;
               }
               const previous = runtime.get();
+              const items = wish.spec
+                ? [...props.items, wish.spec]
+                : props.items;
               runtime.set({
-                items: props.items,
+                items,
                 query: props.query.trim(),
                 index:
-                  previous && previous.items.length === props.items.length
-                    ? Math.min(previous.index, props.items.length - 1)
+                  previous && previous.items.length === items.length
+                    ? Math.max(0, Math.min(previous.index, items.length - 1))
                     : 0,
                 rect: props.clientRect?.() ?? null,
                 command: props.command,
@@ -2264,7 +2421,10 @@ function slashExtension(runtime: SlashRuntime) {
             return {
               onStart: show,
               onUpdate: show,
-              onExit: () => runtime.set(null),
+              onExit: () => {
+                runtime.wish.drop();
+                runtime.set(null);
+              },
               onKeyDown: ({ event }) => {
                 const state = runtime.get();
                 if (!state) return false;
@@ -2279,6 +2439,8 @@ function slashExtension(runtime: SlashRuntime) {
                     if (!spec.disabled) state.command(spec);
                   },
                   onClose: () => exitSuggestion(editor.view, SLASH_KEY),
+                  // Enter waits for the answer to a typed wish, and never breaks the line.
+                  holdWhenEmpty: runtime.wish.waiting(),
                 });
               },
             };
@@ -2302,6 +2464,51 @@ const Shortcuts = Extension.create({
     };
   },
 });
+
+/** Before the editor's own keys: <kbd>Backspace</kbd> under a table goes into its last cell. */
+const TableEdge = Extension.create({
+  name: "textEditTableEdge",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    return {
+      Backspace: () => {
+        const { state, view } = this.editor;
+        const { selection } = state;
+        const { $from } = selection;
+        if (
+          !(selection instanceof TextSelection) ||
+          !selection.empty ||
+          $from.parentOffset > 0 ||
+          $from.depth === 0
+        )
+          return false;
+        const before = $from.before();
+        if (state.doc.resolve(before).nodeBefore?.type.name !== "table")
+          return false;
+        view.dispatch(
+          state.tr
+            .setSelection(Selection.near(state.doc.resolve(before - 1), -1))
+            .scrollIntoView(),
+        );
+        return true;
+      },
+    };
+  },
+});
+
+/** After every other key: a <kbd>Tab</kbd> nothing answered stays in the text (`tabKey="stay"`). */
+function keepTab(stays: React.RefObject<boolean>) {
+  return Extension.create({
+    name: "textEditKeepTab",
+    priority: 1,
+    addKeyboardShortcuts() {
+      return {
+        Tab: () => stays.current,
+        "Shift-Tab": () => stays.current,
+      };
+    },
+  });
+}
 
 /**
  * Where a block (an image, a video, an audio clip) lands for a caret at `pos`: in place of an empty
@@ -5961,6 +6168,7 @@ function TaskQueryView({
   selected,
   editor,
   extension,
+  getPos,
   updateAttributes,
 }: ReactNodeViewProps) {
   const snapshot = String(node.attrs.snapshot ?? "");
@@ -5988,6 +6196,21 @@ function TaskQueryView({
               ]),
           ),
         });
+      },
+      remove: () => {
+        const at = getPos();
+        if (!editor.isEditable || typeof at !== "number") return;
+        const { tr, schema } = editor.state;
+        const current = tr.doc.nodeAt(at);
+        if (current?.type.name !== "taskQuery") return;
+        tr.replaceWith(
+          at,
+          at + current.nodeSize,
+          schema.nodes.paragraph!.create(),
+        );
+        tr.setSelection(TextSelection.create(tr.doc, at + 1));
+        editor.view.dispatch(tr);
+        editor.view.focus();
       },
     }),
   });
@@ -6541,6 +6764,16 @@ function urlFileName(url: string): string {
   }
 }
 
+/** What a link stands in with for a picture that couldn't come along: its own words, or its site. */
+function imageLinkText({ src, alt }: ExternalImage): string {
+  if (alt?.trim()) return alt.trim();
+  try {
+    return `Picture from ${new URL(src).hostname.replace(/^www\./, "")}`;
+  } catch {
+    return src;
+  }
+}
+
 /** Whether an image `src` is another site's (not this origin's, not a `blob:` or relative URL). */
 function isExternalImage(src: string): boolean {
   if (typeof window === "undefined" || /^blob:/i.test(src)) return false;
@@ -6689,7 +6922,7 @@ function pastedImagesExtension(runtime: {
                   pos + node.nodeSize,
                   state.schema.nodes.paragraph!.create(
                     null,
-                    state.schema.text(image.src, [
+                    state.schema.text(imageLinkText(image), [
                       state.schema.marks.link!.create({ href: image.src }),
                     ]),
                   ),
@@ -9001,8 +9234,8 @@ function resolveCell(view: EditorView, cell: HTMLElement) {
 }
 
 /**
- * Drag the block at `pos` (all selected blocks when it is one of them) among its siblings (a line
- * shows the drop slot), or `onClick` when the
+ * Drag the block at `pos` (all selected blocks when it is one of them) to another place, in or out
+ * of a toggle, a callout or a list too (a line shows where: `dropPlaces`), or `onClick` when the
  * pointer never travelled. Shared by the block handle and the table's corner grip.
  *
  * Safe while others edit: the block is held from the press (`holdPosition`), and the drop
@@ -9027,35 +9260,45 @@ function startBlockDrag(
   if (group) pos = group.pos;
   const held = holdPosition(editor, pos, true);
   const lastHeld = group ? holdPosition(editor, group.last, true) : null;
-  let rects: DOMRect[] = [];
-  let left = 0;
-  let right = 0;
+  const lines = ITEM_TYPES.has(editor.state.doc.nodeAt(pos)?.type.name ?? "");
+  let places: TextEditDrop[] = [];
+  /** The blocks being dragged as they are now; null once one of them is gone. */
+  const runNow = () => {
+    const from = held.get();
+    const last = lastHeld ? lastHeld.get() : from;
+    if (from === null || last === null) return null;
+    const { siblings, index } = siblingsOf(editor.view, from);
+    const lastIndex = siblings.findIndex((item) => item.pos === last);
+    return { pos: from, count: Math.max(1, lastIndex - index + 1) };
+  };
   const measure = () => {
-    const { siblings } = siblingsOf(editor.view, held.get() ?? pos);
-    rects = siblings.map(
-      (sibling) => sibling.dom?.getBoundingClientRect() ?? new DOMRect(),
-    );
-    // The line is inset from the blocks' own edges, and kept inside the frame, so it never touches
-    // a section's or card's edge.
-    const frame = handleFrame(editor)?.getBoundingClientRect();
-    left = Math.max(
-      Math.min(...rects.map((rect) => rect.left)) + 4,
-      frame ? frame.left + FRAME_INSET : -Infinity,
-    );
-    right = Math.min(
-      Math.max(...rects.map((rect) => rect.right)) - 4,
-      frame ? frame.right - FRAME_INSET : Infinity,
-    );
+    const run = runNow();
+    places = run ? dropPlaces(editor.view, run.pos, run.count) : [];
   };
   measure();
-  let slot = -1;
-  let pointerY = event.clientY;
+  let target: TextEditDrop | null = null;
+  let pointer = { x: event.clientX, y: event.clientY };
   let frame = 0;
   const place = () => {
-    if (slot < 0) return;
-    const edge =
-      slot >= rects.length ? rects[rects.length - 1]!.bottom : rects[slot]!.top;
-    handlers.setLine({ left, top: edge - 1, width: right - left, height: 2 });
+    target = placeAt(places, pointer.x, pointer.y, lines);
+    if (!target) return handlers.setLine(null);
+    // The line is inset from the blocks' own edges, and kept inside the frame, so it never touches
+    // a section's or card's edge.
+    const box = handleFrame(editor)?.getBoundingClientRect();
+    const left = Math.max(
+      target.left + 4,
+      box ? box.left + FRAME_INSET : -Infinity,
+    );
+    const right = Math.min(
+      target.right - 4,
+      box ? box.right - FRAME_INSET : Infinity,
+    );
+    handlers.setLine({
+      left,
+      top: target.line - 1,
+      width: right - left,
+      height: 2,
+    });
   };
   // What scrolls the text: the nearest scrolling ancestor (a page column), else the window.
   let scroller: HTMLElement | null = editor.view.dom.parentElement;
@@ -9074,9 +9317,9 @@ function startBlockDrag(
     if (!dom.isConnected) return;
     const band = 48;
     const view = scroller?.getBoundingClientRect();
-    const top = pointerY - Math.max(0, view?.top ?? 0) - band;
+    const top = pointer.y - Math.max(0, view?.top ?? 0) - band;
     const bottom =
-      Math.min(window.innerHeight, view?.bottom ?? Infinity) - band - pointerY;
+      Math.min(window.innerHeight, view?.bottom ?? Infinity) - band - pointer.y;
     const step =
       top < 0
         ? Math.max(-16, top / 3)
@@ -9086,41 +9329,33 @@ function startBlockDrag(
     if (step === 0) return;
     (scroller ?? window).scrollBy(0, step);
     measure();
-    slot = slotAt(rects, pointerY, "y");
     place();
     frame = requestAnimationFrame(scrollTick);
   };
   const onRemote = ({ transaction }: { transaction: Transaction }) => {
     if (!transaction.docChanged || !isChangeOrigin(transaction)) return;
     measure();
-    if (slot >= 0) {
-      slot = slotAt(rects, pointerY, "y");
-      place();
-    }
+    if (target) place();
   };
   editor.on("transaction", onRemote);
   // Synchronous (tiptap's `focus()` waits a frame): the edit session opens before the move.
   editor.view.focus();
   startDrag(event, dom, {
     onMove: (next) => {
-      pointerY = next.clientY;
-      slot = slotAt(rects, next.clientY, "y");
+      pointer = { x: next.clientX, y: next.clientY };
       place();
       if (!frame) frame = requestAnimationFrame(scrollTick);
     },
     onDrop: () => {
-      if (slot < 0) return;
-      const now = held.get();
-      const last = lastHeld ? lastHeld.get() : now;
-      if (now === null || last === null) {
+      if (!target) return;
+      const run = runNow();
+      if (!run) {
         toast.add({
           title: "That block changed while you moved it. Try again.",
         });
         return;
       }
-      const { siblings, index } = siblingsOf(editor.view, now);
-      const lastIndex = siblings.findIndex((item) => item.pos === last);
-      moveNodeTo(editor.view, now, slot, Math.max(1, lastIndex - index + 1));
+      moveBlocks(editor.view, run.pos, run.count, target);
     },
     onClick: handlers.onClick,
     onEnd: () => {
@@ -12248,7 +12483,7 @@ function BlockAdd({
   /** Where the grip starts, and the middle of the block's first line. */
   left: number;
   top: number;
-  onKeep: () => void;
+  onKeep: (event: React.MouseEvent) => void;
   onLeave: (event: React.MouseEvent) => void;
   onDone: () => void;
 }) {
@@ -13396,6 +13631,7 @@ export function TextEditEditor({
   placeholder,
   slashCommands = [],
   dragHandles = true,
+  tabKey = "leave",
   blockAdd = false,
   inset = "auto",
   onCommit,
@@ -13472,6 +13708,7 @@ export function TextEditEditor({
   onOpenFile,
   imageDownloadHref,
   slashActions = NO_SLASH_ACTIONS,
+  slashWish,
   headingLinkHref,
   toggleState,
   onStatsChange,
@@ -13738,6 +13975,13 @@ export function TextEditEditor({
   }, []);
 
   const editorRef = React.useRef<Editor | null>(null);
+  const tabStaysRef = React.useRef(tabKey === "stay");
+  tabStaysRef.current = tabKey === "stay";
+  const wish = useSlashWish(slashWish, slashStateRef, setSlash, (query) => {
+    const ed = editorRef.current;
+    if (ed && !ed.isDestroyed && slashStateRef.current?.query === query)
+      exitSuggestion(ed.view, SLASH_KEY);
+  });
   // The slash menu's rows: the plugin's for the typed `/query`, or — in a sheet, whose search
   // field takes the typing — filtered by that field.
   const slashFiltered = menuSheet ? sheetQuery.trim() !== "" : !!slash?.query;
@@ -13756,6 +14000,11 @@ export function TextEditEditor({
           : slash.items,
     [slash, menuSheet, sheetQuery, allowedSlash, slashActions, menuLg],
   );
+  const wishAlone =
+    slash !== null &&
+    (slash.items.length === 0
+      ? wish.waiting()
+      : slash.items.every((spec) => spec.id === "wish"));
   // A sheet's search starts empty each time a menu opens.
   const menuOpen = slash !== null || mentionMenu !== null;
   React.useEffect(() => {
@@ -14314,6 +14563,7 @@ export function TextEditEditor({
         allowed: slashRef,
         actions: slashActionsRef,
         lg: menuLgRef,
+        wish,
         get: () => slashStateRef.current,
         set: setSlash,
         open: openPanel,
@@ -14367,6 +14617,8 @@ export function TextEditEditor({
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
         textEditWriting(WRITING_RUNTIME),
+        TableEdge,
+        keepTab(tabStaysRef),
         textEditGaps({
           open: () => {
             if (!gapOfferRef.current) return false;
@@ -15079,7 +15331,7 @@ export function TextEditEditor({
                   content: [
                     {
                       type: "text",
-                      text: image.src,
+                      text: imageLinkText(image),
                       marks: [{ type: "link", attrs: { href: image.src } }],
                     },
                   ],
@@ -16810,13 +17062,22 @@ export function TextEditEditor({
           />
         </SelectionDock>
       ) : null}
-      {slash && editable ? (
+      {slash &&
+      editable &&
+      // Words that match nothing yet, on their way to a wish: no menu to say so.
+      !(
+        slashWish &&
+        !menuSheet &&
+        slash.items.length === 0 &&
+        !wish.waiting()
+      ) ? (
         <SuggestionMenu
           id={slashListId}
           aria-label="Insert block"
           data-menu="text-edit-slash"
-          className={menuLg ? undefined : "w-60"}
-          size={menuSize}
+          // A wish's row says what it will make, on two lines.
+          className={menuLg || wishAlone ? undefined : "w-60"}
+          size={wishAlone ? "lg" : menuSize}
           presentation={menuPresentation}
           query={sheetQuery}
           onQueryChange={(query) => {
@@ -16828,6 +17089,7 @@ export function TextEditEditor({
             const ed = editorRef.current;
             if (ed && !ed.isDestroyed) exitSuggestion(ed.view, SLASH_KEY);
           }}
+          loading={slash.items.length === 0 && wish.waiting()}
           searchPlaceholder="Search blocks"
           anchor={slash.rect}
           floatingSafeArea={floatingSafeArea}
@@ -16838,17 +17100,18 @@ export function TextEditEditor({
               label: spec.label,
               // Headings only on the full menu: a filtered list is short enough to scan.
               group: slashFiltered ? undefined : slashGroup(spec, menuLg),
-              icon: menuLg ? (
-                <span
-                  aria-hidden
-                  data-slot="text-edit-slash-icon"
-                  className="flex size-7 items-center justify-center rounded-tile border border-border bg-background"
-                >
-                  {spec.glyph ?? <Icon />}
-                </span>
-              ) : (
-                (spec.glyph ?? <Icon />)
-              ),
+              icon:
+                menuLg || wishAlone ? (
+                  <span
+                    aria-hidden
+                    data-slot="text-edit-slash-icon"
+                    className="flex size-7 items-center justify-center rounded-tile border border-border bg-background"
+                  >
+                    {spec.glyph ?? <Icon />}
+                  </span>
+                ) : (
+                  (spec.glyph ?? <Icon />)
+                ),
               shortcut: spec.hint,
               description:
                 spec.description ?? (menuLg ? spec.blurb : undefined),

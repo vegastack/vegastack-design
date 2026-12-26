@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.205.10 sha256-9CD30wTIUiVRWosnkUWe1xLEZA4Py48md7NqpnwwHDw=
+// @vegastack markdown-view@0.205.10 sha256-0Y/jQX1v6LhTZtkCbl4weDwLALQqDg6uzuV3c947wU0=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -337,6 +337,12 @@ export interface TaskQueryRenderProps {
    * @default undefined
    */
   setQuery?: (query: Record<string, string>) => void;
+  /**
+   * Take the block away (an editable editor only): an empty line is left in its place, with the
+   * caret in it. For a new block whose setup was cancelled.
+   * @default undefined
+   */
+  remove?: () => void;
 }
 
 /** What a host's `renderLiveBlock` draws a live block from: the same props as a task list's. */

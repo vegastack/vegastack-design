@@ -378,11 +378,14 @@ mid-drag, the drop is skipped with a toast instead of moving the wrong block.
 the keyboard. A table's handle is its corner grip (see Tables).
 `dragHandles=false` turns the handle and all the table's hover controls off.
 
-`blockAdd` puts a + beside the handle: a press adds a line under the block and puts the caret in it,
+`blockAdd` puts a + beside the handle: a press adds a line under the block and puts the caret in it.
+Hold <kbd>⌥</kbd> and it goes above. Beside a list line it is a list line, and an empty line that is
+already there is used. It needs 24px more room than the handle, so it stays away where the margin is
+narrower, and on touch.
 
-<kbd>⌥</kbd> and a press adds it above. Beside a list line it is a list line,
-and an empty line that is already there is used. It needs 24px more room than
-the handle, so it stays away where the margin is narrower, and on touch.
+A drag also goes in and out: a block into a toggle (a closed one takes it at its end) or a callout, a
+list line into another list of its kind, or out between two paragraphs as a list of its own. Under a
+toggle's title and a callout's first line each block has its own handle, so it comes out the same way.
 
 <ComponentPreview
   name="textEditBlockAdd"
@@ -434,6 +437,10 @@ and a table keeps its own grips.
 - **Word count** (`onStatsChange`, `handleRef.getStats()`): words (runs of non-space characters),
   characters, reading minutes at 230 words a minute, and the selection's words. The counts are
   reported when idle after a change, never per keystroke.
+- **A typed wish** (`slashWish`): what is typed after `/` in one's own words, from three words on. Once
+  the typing pauses your function gets the phrase and answers with the row the menu shows ("Table: Floor,
+  Fittings, Watts each"), or null, and then the menu closes. Its `onSelect` gets the same `ctx` as a host
+  item's, and the phrase as it stands. The phrase is only asked for where you set `slashWish`.
 - **Host slash items** (`slashActions`): your own `/` menu rows after the built-in ones, matched by
   label and `keywords`. `onSelect` gets `insertMention`, the same chip the `@` menu inserts, and `insertContent(json)` for a block. A
   `disabled` item shows its `disabledReason` and cannot be chosen.
@@ -991,9 +998,9 @@ goes back to the preview and moves the caret on past the block; the caret arrivi
 previewed block (arrow keys) opens its source; a double-click on the diagram does too. The mode is
 the viewer's own, never saved in the document — the document keeps an ordinary fenced code block,
 so exports, search and agents read the source. The slash menu and Turn into offer **Diagram**
-(only while `blockViews.mermaid` is set): a new block opens in Code with the view's starter — for
-`mermaidBlockView`, one `%%` comment saying what to type, which draws "Nothing to draw yet" until a
-diagram is typed. <kbd>Mod</kbd> <kbd>Enter</kbd>, or <kbd>↓</kbd> on the source's last line, leaves
+(only while `blockViews.mermaid` is set): a new block opens in Code with the view's starter. A
+diagram has none: it opens empty, with an example in the line under it, and draws "Nothing to draw yet"
+until one is typed. <kbd>Mod</kbd> <kbd>Enter</kbd>, or <kbd>↓</kbd> on the source's last line, leaves
 the diagram for the line below (a new one when none follows), as in a code block.
 
 <ComponentPreview
@@ -1142,7 +1149,9 @@ which replaces the list's filter as one local edit (undoable, carried to collabo
 get none. Without it, or where it returns `null`, the snapshot shows
 as `MarkdownLiveBlock`'s quiet card. Insert a list from your own slash item with
 `{ type: "taskQuery", attrs: { query, snapshot } }` (add `kind` for another block). A
-collaborative editor gives it a `blockId`.
+collaborative editor gives it a `blockId`. It gets `remove()` too:
+it takes the block away and leaves an empty line with the caret in it, for a new block whose setup was
+cancelled.
 
 ```tsx
 <TextEdit
@@ -1472,7 +1481,7 @@ the composer's own card.
 | <kbd>Esc</kbd>                                        | With `"blur"` (the default for a `document`, with `autosave` and always in `collaboration`): commit and blur. With `escapeBehavior="revert"` (the `boxed` and `composer` default): revert to the value focus found, blur, fire `onRevert`. |
 | <kbd>Cmd/Ctrl</kbd> + <kbd>K</kbd>                    | Open the inline link input (add, edit or remove the link); the key stops here, so a page's own ⌘K palette does not open too.                                                                                                               |
 | <kbd>@</kbd>                                          | Open the mention menu (with `mentions`).                                                                                                                                                                                                   |
-| <kbd>Tab</kbd>                                        | Indent a list item, or move to the next table cell (the last cell adds a row); elsewhere, move focus out of the editor.                                                                                                                    |
+| <kbd>Tab</kbd>                                        | Indent a list item, or move to the next table cell (the last cell adds a row); elsewhere, move focus out of the editor, or with `tabKey="stay"` keep the caret (<kbd>Esc</kbd> leaves).                                                    |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd>                     | Outdent a list item, or move to the previous table cell.                                                                                                                                                                                   |
 | <kbd>Shift</kbd> + <kbd>F10</kbd>                     | In a table, open the row, column or table menu for the selection.                                                                                                                                                                          |
 | <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>                    | Open the block menu for the caret's block (as <kbd>Shift</kbd> + <kbd>F10</kbd> does outside a table); **Copy link** and **Copy as Markdown** there confirm with a toast.                                                                  |

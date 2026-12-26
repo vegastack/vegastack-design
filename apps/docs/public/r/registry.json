@@ -832,7 +832,7 @@
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
         "version": "0.205.10",
-        "integrity": "sha256-Amd+cFLV5tVVBxyANRh7lu0ZXdrc9Cd1P8PZk3CR1H0="
+        "integrity": "sha256-2VcHpz71QFW8gkdWqusXJOlcMjjUar9Wi1TW34lY1Uw="
       }
     },
     {
@@ -18092,7 +18092,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.205.10",
-        "integrity": "sha256-9CD30wTIUiVRWosnkUWe1xLEZA4Py48md7NqpnwwHDw="
+        "integrity": "sha256-0Y/jQX1v6LhTZtkCbl4weDwLALQqDg6uzuV3c947wU0="
       }
     },
     {
@@ -21527,6 +21527,11 @@
           "target": "@ui/text-edit-writing.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-drop.ts",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-drop.ts"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"
@@ -21536,7 +21541,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.205.10",
-        "integrity": "sha256-JRLDjhnymXKVyscz1l3JKk+NhcqY8LKAbNOA6If+VtY="
+        "integrity": "sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-JRLDjhnymXKVyscz1l3JKk+NhcqY8LKAbNOA6If+VtY=
+// @vegastack text-edit@0.205.10 sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ=
 
 "use client";
 
@@ -387,6 +387,18 @@ export interface TextEditSlashAction {
   group?: string;
   /** Chosen: the typed `/query` is already gone. */
   onSelect: (ctx: TextEditSlashActionContext) => void;
+}
+
+/** The row the `/` menu shows for what was typed in one's own words (`slashWish`). */
+export interface TextEditSlashWish {
+  /** What it will make ("Table: Floor, Fittings, Watts each"). */
+  label: string;
+  /** A muted line under it ("4 floors, filled in from this page"). @default undefined */
+  description?: string;
+  /** The row's glyph (a lucide icon). */
+  icon: React.ReactNode;
+  /** Chosen: the typed words are already gone. `query` is what stood there at that moment. */
+  onSelect: (ctx: TextEditSlashActionContext, query: string) => void;
 }
 
 /** A list line, as `lineAside` and `lineMenu` see it. */
@@ -1813,6 +1825,17 @@ export interface TextEditProps {
    */
   slashActions?: readonly TextEditSlashAction[];
   /**
+   * An answer to what is typed after `/` in one's own words ("table of floors with fittings"): from
+   * three words on, once the typing pauses, it is asked for the row the menu shows last. Null for
+   * nothing to offer; the menu closes when nothing else matches either. With it a `/` phrase can be
+   * 24 words long, without it three.
+   * @default undefined
+   */
+  slashWish?: (
+    query: string,
+    options: { signal: AbortSignal },
+  ) => Promise<TextEditSlashWish | null> | TextEditSlashWish | null;
+  /**
    * The host's own selection actions ("Ask agent…"), after the formatting and before Comment, in the
    * bubble (and the dock). Called with the selection's text each time the bubble draws; return
    * `Button`s (`variant="ghost" size="sm"`). With `onMakeTask`, a selection reaching unlinked
@@ -1868,6 +1891,13 @@ export interface TextEditProps {
    * @default false
    */
   blockAdd?: boolean;
+  /**
+   * What <kbd>Tab</kbd> does where it has nothing to do (plain text, a list's first line). `leave`
+   * goes on to the next control, as in any form. `stay` keeps the caret in the text: for a page,
+   * where the next words typed would be lost. <kbd>Esc</kbd> leaves the text then.
+   * @default "leave"
+   */
+  tabKey?: "leave" | "stay";
   /**
    * The text's inline start. `auto`: inside a Dialog, Sheet, Drawer, Popover or Card whose padding
    * is narrower than the block grip needs, the content takes just enough start padding for the ⋮⋮
@@ -2221,7 +2251,7 @@ export interface TextEditProps {
    * Import an image pasted or dropped from another site: resolve with where your storage keeps a
    * copy (`src`). Each such image (one whose `src` is not this origin's or a `blob:`) is taken out
    * of the paste, shows an upload placeholder in its place, and lands as the stored image — or, when
-   * the promise rejects, as a link to the original with the toast "Couldn't import that image. A
+   * the promise rejects, as a link to the original (its words, or its site) with the toast "Couldn't import that image. A
    * link was added instead." A pasted `data:` image uploads as a file through `onImageUpload`.
    * Up to 20 images a paste (the rest land as links), 3 at a time. Without it, pasted images are
    * kept as they are.

@@ -17786,6 +17786,11 @@
           "target": "@ui/text-edit-writing.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-drop.ts",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-drop.ts"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"

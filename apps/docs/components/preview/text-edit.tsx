@@ -17,6 +17,7 @@ import {
   Pencil,
   Sparkles,
   Trash2,
+  Table2,
 } from "lucide-react";
 import { gapsIn } from "@/lib/text-edit-grammar";
 import { Button } from "@/components/ui/button";
@@ -1958,7 +1959,11 @@ export function textEditWriting(): ReactNode {
   );
 }
 
-/** A + beside the grip: a line below the block, above it with ⌥. */
+/**
+ * Moving blocks: a block goes into a toggle or a callout, a list line out of its list or into
+ * another, and what is inside comes out again. With the + beside the grip (`blockAdd`), Tab that
+ * stays in the text, and a `/` menu that answers a typed wish.
+ */
 export function textEditBlockAdd(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch px-20">
@@ -1966,9 +1971,25 @@ export function textEditBlockAdd(): ReactNode {
         format="markdown"
         typeScale="document"
         blockAdd
+        tabKey="stay"
+        slashWish={async (query) => {
+          await new Promise((next) => setTimeout(next, 600));
+          return /table/i.test(query)
+            ? {
+                label: "Table: Floor, Fittings, Watts each",
+                description: "2 floors, filled in from this page",
+                icon: <Table2 aria-hidden />,
+                onSelect: ({ insertContent }) =>
+                  insertContent({
+                    type: "paragraph",
+                    content: [{ type: "text", text: `Made from: ${query}` }],
+                  }),
+              }
+            : null;
+        }}
         aria-label="Lighting plan"
         defaultValue={
-          "## Scope\n\nThe clinic has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Consulting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
+          "## Scope\n\nThe clinic has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Consulting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nAsha Rao and Ben Ito.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
         }
       />
     </Wrapper>

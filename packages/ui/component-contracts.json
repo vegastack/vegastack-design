@@ -62104,12 +62104,13 @@
       "family": "rich-text",
       "wave": "Forms/editing",
       "sourceFiles": [
-        "packages/ui/registry/ui/text-edit.tsx",
+        "packages/ui/registry/ui/mention-mark.tsx",
+        "packages/ui/registry/ui/text-edit-drop.ts",
         "packages/ui/registry/ui/text-edit-editor.tsx",
-        "packages/ui/registry/ui/text-edit-suggestions.tsx",
         "packages/ui/registry/ui/text-edit-gap.tsx",
+        "packages/ui/registry/ui/text-edit-suggestions.tsx",
         "packages/ui/registry/ui/text-edit-writing.tsx",
-        "packages/ui/registry/ui/mention-mark.tsx"
+        "packages/ui/registry/ui/text-edit.tsx"
       ],
       "publicSymbols": [
         {
@@ -62119,6 +62120,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditDrop",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "dropPlaces",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -62285,12 +62304,30 @@
           }
         },
         {
+          "name": "moveBlocks",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
           "name": "orderedKinds",
           "kind": "function",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "placeAt",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -62736,6 +62773,15 @@
           }
         },
         {
+          "name": "TextEditSlashWish",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "TextEditStats",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -63086,7 +63132,9 @@
         "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was",
         "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none",
         "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came",
-        "blockAdd: the + makes the line below, or above with Alt, in the kind of its block, and never a second empty one"
+        "blockAdd: the + makes the line below, or above with Alt, in the kind of its block, and never a second empty one",
+        "A dragged block goes into a toggle or a callout and out again whole, in one undo step; a list that is left empty goes, and what held the block never ends without a line",
+        "Backspace on an empty line under a table goes into its last cell; the table goes only when it is itself selected"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",
@@ -63102,11 +63150,11 @@
       },
       "previewModule": "text-edit",
       "dataAttributes": {
-        "ImageViewerScope": {
+        "MentionMark": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["image-viewer-scope"]
+              "values": ["text-edit-mention-icon"]
             }
           ],
           "cssVariables": []
@@ -63150,11 +63198,11 @@
           ],
           "cssVariables": []
         },
-        "MentionMark": {
+        "ImageViewerScope": {
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["text-edit-mention-icon"]
+              "values": ["image-viewer-scope"]
             }
           ],
           "cssVariables": []

@@ -5592,7 +5592,7 @@ test("external images: another site's image imports through onExternalImage; a f
   expect(box.element().querySelector('img[src^="https://cdn"]')).toBeNull();
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toContain(
-      "[https://cdn.example.com/dog.png](https://cdn.example.com/dog.png)",
+      "[Dog](https://cdn.example.com/dog.png)",
     ),
   );
   expect(add).toHaveBeenCalledWith({
@@ -8978,5 +8978,98 @@ test("blockAdd: + adds a line below, above with ⌥, a list line in a list, and 
   editor.view.dispatch(editor.state.tr.insertText("After the table"));
   expect(editor.getMarkdown().trim()).toMatch(
     /^Above\n\nOne\n\nBelow\n\n- Two\n- Between\n- Three\n\n\|[^]*\|\n\nAfter the table$/,
+  );
+});
+
+/* --- small repairs ----------------------------------------------------------------------------- */
+
+test("Backspace under a table only goes into its last cell; tabKey keeps the caret in the text", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      tabKey="stay"
+      defaultValue={"| A | B |\n| - | - |\n| 1 | 2 |\n\nUnder"}
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const before = editor.getMarkdown();
+  const under = editor.state.doc.content.size - 1 - "Under".length;
+  editor.chain().focus().setTextSelection(under).run();
+  await vi.waitFor(() => expect(document.activeElement).toBe(root));
+  await userEvent.keyboard("{Backspace}");
+  expect(editor.getMarkdown()).toBe(before);
+  expect(editor.state.selection.empty).toBe(true);
+  await userEvent.keyboard("3");
+  expect(editor.getMarkdown()).toContain("| 23 ");
+  editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+  await userEvent.keyboard("{Tab}!");
+  expect(editor.getMarkdown().trim()).toMatch(/Under!$/);
+});
+
+test("a dragged block goes into a toggle and out again, a list line out of its list, and each reads back", async () => {
+  const screen = await render(
+    <div style={{ padding: "0 80px" }}>
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        defaultValue={
+          "Alone\n\n<details open><summary>Title</summary>\n\nInside\n\n</details>\n\n- Two\n- Three\n\nLast"
+        }
+      />
+    </div>,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const line = (words: string) =>
+    [...root.querySelectorAll("p")].find((each) => each.textContent === words)!;
+  const drag = async (words: string, to: string, part: number) => {
+    line(words).dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    const grip = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-handle"]',
+      );
+      expect(found).not.toBeNull();
+      const { top } = found!.getBoundingClientRect();
+      expect(
+        Math.abs(top - line(words).getBoundingClientRect().top),
+      ).toBeLessThan(16);
+      return found!;
+    });
+    const from = grip.getBoundingClientRect();
+    const box = line(to).getBoundingClientRect();
+    const send = (type: string, target: EventTarget, x: number, y: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    send("pointerdown", grip, from.left + 4, from.top + 4);
+    send("pointermove", window, from.left + 14, from.top + 14);
+    const at = [box.left + 40, box.top + box.height * part] as const;
+    send("pointermove", window, ...at);
+    send("pointerup", window, ...at);
+    // What is written is read back the same.
+    const written = editor.getMarkdown();
+    const read = editor.markdown!.parse(written);
+    expect(editor.markdown!.serialize(read)).toBe(written);
+    return written.trim();
+  };
+  expect(await drag("Alone", "Inside", 0.9)).toMatch(
+    /^<details open><summary>Title<\/summary>\n\nInside\n\nAlone\n\n<\/details>/,
+  );
+  expect(await drag("Two", "Last", 0.9)).toMatch(/- Three\n\nLast\n\n- Two$/);
+  expect(await drag("Inside", "Last", 0.1)).toMatch(
+    /<\/summary>\n\nAlone\n\n<\/details>\n\n- Three\n\nInside\n\nLast\n\n- Two$/,
   );
 });
