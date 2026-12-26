@@ -1167,6 +1167,13 @@ collaborative editor gives it a `blockId`. It gets `remove()` too:
 it takes the block away and leaves an empty line with the caret in it, for a new block whose setup was
 cancelled.
 
+`liveBlockText({ kind, id, query })` is what a copied live block says elsewhere: `{ title, date, rows }`
+with each row's `text`, full `href` and `checked`, from what this reader already has on screen. A mail
+or a document gets "Task list, 27 December 2026" and the rows as links. Pasted back in the same tab,
+the block is live again. The filter and the stored rows never leave with a copy; `live: true` in the
+answer lets the filter go along, so the block is live in another tab too. Without an answer the copy
+says only the kind's `label`.
+
 ```tsx
 <TextEdit
   format="markdown"

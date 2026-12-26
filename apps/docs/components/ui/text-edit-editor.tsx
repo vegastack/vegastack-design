@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-FL572GizuXUTVbW0USuwAYPQrkyvvR7qZbMfvZ0EGrY=
+// @vegastack text-edit@0.205.10 sha256-36b4mbWki2fkXMh09XofxPoVU+wUhrwBk+BcCL8NlO0=
 
 "use client";
 
@@ -380,6 +380,7 @@ import type {
   TextEditCollaborationUser,
   TextEditHandle,
   TextEditLine,
+  TextEditLiveBlockText,
   TextEditMenuItem,
   TextEditProps,
   TextEditSlashAction,
@@ -2657,8 +2658,128 @@ function displayFragment(
   return Fragment.from(out);
 }
 
+/**
+ * What the host says a live block holds for this reader (`liveBlockText`), under its kind's own
+ * label: the label alone without an answer — never the stored rows, which nobody may have checked.
+ */
+function copiedLiveBlock(
+  node: PMNode,
+  kinds: readonly LiveBlockKind[],
+  answer: TextEditLiveBlockText | undefined,
+) {
+  const kind = String(node.attrs.kind ?? "tasks");
+  const found = answer?.({
+    kind,
+    id: String(node.attrs.blockId ?? ""),
+    query: { ...(node.attrs.query as Record<string, string>) },
+  });
+  if (found)
+    return {
+      heading: [found.title, found.date].filter(Boolean).join(", "),
+      rows: found.rows,
+      live: found.live ?? false,
+    };
+  return {
+    heading: kinds.find((each) => each.name === kind)?.label ?? "List",
+    rows: [],
+    live: false,
+  };
+}
+
+/**
+ * The live blocks this tab has copied, by the key their HTML carries: pasted back here a block is
+ * live again, and its filter never leaves. The last few, so an old copy costs nothing.
+ */
+const COPIED_LIVE = new Map<string, [string, string][]>();
+const COPIED_LIVE_KEPT = 32;
+const COPIED_KEY = "data-copied";
+
+/** A copied live block's element, as another app reads it: its heading and its rows. */
+function liveBlockElement(
+  element: HTMLElement,
+  { heading, rows, live }: ReturnType<typeof copiedLiveBlock>,
+) {
+  const { ownerDocument: doc } = element;
+  const key = newBlockId();
+  const attributes = [...element.attributes].map(
+    ({ name, value }): [string, string] => [name, value],
+  );
+  COPIED_LIVE.set(key, attributes);
+  for (const old of COPIED_LIVE.keys()) {
+    if (COPIED_LIVE.size <= COPIED_LIVE_KEPT) break;
+    COPIED_LIVE.delete(old);
+  }
+  element.removeAttribute("data-snapshot");
+  if (!live) {
+    element.removeAttribute("data-query");
+    element.setAttribute(COPIED_KEY, key);
+  }
+  const title = doc.createElement("b");
+  title.textContent = heading;
+  const line = doc.createElement("p");
+  line.append(title);
+  element.replaceChildren(line);
+  if (!rows.length) return;
+  // Rows that are done or not come back here as a checklist; elsewhere they are a plain list.
+  const checks = rows.every((row) => row.checked !== undefined);
+  const list = doc.createElement("ul");
+  if (checks) list.dataset.type = "taskList";
+  for (const row of rows) {
+    const item = doc.createElement("li");
+    if (checks) {
+      item.dataset.type = "taskItem";
+      item.dataset.checked = String(Boolean(row.checked));
+    }
+    if (row.href) {
+      const link = doc.createElement("a");
+      link.href = row.href;
+      link.textContent = row.text;
+      item.append(link);
+    } else item.textContent = row.text;
+    list.append(item);
+  }
+  element.append(list);
+}
+
+/** A copied live block as plain text. */
+const liveBlockLines = ({
+  heading,
+  rows,
+}: ReturnType<typeof copiedLiveBlock>) =>
+  [
+    heading,
+    ...(rows.length ? [""] : []),
+    ...rows.map(({ text, href, checked }) => {
+      const words = href ? `[${text}](${markdownDestination(href)})` : text;
+      return `- ${checked === undefined ? "" : checked ? "[x] " : "[ ] "}${words}`;
+    }),
+  ].join("\n");
+
+/**
+ * Pasted HTML with the live blocks this tab copied live again (`COPIED_LIVE`); one from elsewhere is
+ * the words it came with, never a live block whose filter nobody knows.
+ */
+function liveBlocksBack(html: string): string {
+  if (!html.includes(COPIED_KEY)) return html;
+  const page = new DOMParser().parseFromString(html, "text/html");
+  for (const element of page.querySelectorAll(`div[${COPIED_KEY}]`)) {
+    const attributes = COPIED_LIVE.get(element.getAttribute(COPIED_KEY) ?? "");
+    if (!attributes) {
+      element.replaceWith(...element.childNodes);
+      continue;
+    }
+    element.replaceChildren();
+    element.removeAttribute(COPIED_KEY);
+    for (const [name, value] of attributes) element.setAttribute(name, value);
+  }
+  return page.body.innerHTML;
+}
+
 /** Copied HTML: the schema's own serializer over `displayFragment`. */
-function clipboardHtml(resolver: () => InlineChipResolver | null) {
+function clipboardHtml(
+  resolver: () => InlineChipResolver | null,
+  liveBlock: (node: PMNode) => ReturnType<typeof copiedLiveBlock>,
+) {
   return {
     serializeFragment: (
       fragment: Fragment,
@@ -2670,11 +2791,24 @@ function clipboardHtml(resolver: () => InlineChipResolver | null) {
         return (
           target ?? (options?.document ?? document).createDocumentFragment()
         );
+      const shown = displayFragment(fragment, resolver());
       const out = DOMSerializer.fromSchema(schema).serializeFragment(
-        displayFragment(fragment, resolver()),
+        shown,
         options,
         target,
       );
+      // A live block shows its rows; its filter and its stored rows stay here.
+      const live: PMNode[] = [];
+      shown.descendants((node) => {
+        if (node.type.name === "taskQuery") live.push(node);
+      });
+      if (live.length)
+        out
+          .querySelectorAll<HTMLElement>("div[data-type=task-query]")
+          .forEach((element, index) => {
+            const node = live[index];
+            if (node) liveBlockElement(element, liveBlock(node));
+          });
       // A value reads elsewhere as what it holds, and pasted back here is still the value.
       for (const chip of out.querySelectorAll<HTMLElement>(
         "span[data-type=mention]",
@@ -2799,6 +2933,7 @@ function copiedWords(
 function clipboardText(
   { selection }: EditorState,
   resolver: InlineChipResolver | null,
+  liveBlock: (node: PMNode) => ReturnType<typeof copiedLiveBlock>,
   serializer?: Editor["markdown"],
 ): string {
   const { $from, $to } = selection;
@@ -2809,8 +2944,20 @@ function clipboardText(
   )
     return copiedWords(selection, resolver);
   const shown = displayFragment(copiedBlocks(selection), resolver, true);
+  const json = (node: PMNode): JSONContent => {
+    if (node.type.name === "taskQuery")
+      return {
+        type: "paragraph",
+        content: [{ type: "text", text: liveBlockLines(liveBlock(node)) }],
+      };
+    if (node.isLeaf || node.isTextblock) return node.toJSON() as JSONContent;
+    return {
+      ...(node.toJSON() as JSONContent),
+      content: node.content.content.map(json),
+    };
+  };
   return docToPlainMarkdown(
-    { type: "doc", content: (shown.toJSON() ?? []) as JSONContent[] },
+    { type: "doc", content: shown.content.map(json) },
     serializer,
   );
 }
@@ -13914,6 +14061,7 @@ export function TextEditEditor({
   renderTaskQuery,
   renderLiveBlock,
   liveBlockKinds,
+  liveBlockText,
   onOutlineChange,
   annotations,
   activeAnnotationId = null,
@@ -16086,11 +16234,13 @@ export function TextEditEditor({
       pastedFilesRef.current.clear();
       const { onExternalImage: importing, onImageUpload: uploading } =
         callbacks.current;
-      return sanitizePastedHTML(
-        foreignPastedHTML(
-          importing && uploading
-            ? dataImagesToBlobs(html, pastedFilesRef.current)
-            : html,
+      return liveBlocksBack(
+        sanitizePastedHTML(
+          foreignPastedHTML(
+            importing && uploading
+              ? dataImagesToBlobs(html, pastedFilesRef.current)
+              : html,
+          ),
         ),
       );
     },
@@ -16230,6 +16380,14 @@ export function TextEditEditor({
   // through a ref by a stable function, so they never re-prop the editor either.
   const attributesRef = React.useRef(editorAttributes);
   attributesRef.current = editorAttributes;
+  const liveBlockTextRef = React.useRef(liveBlockText);
+  liveBlockTextRef.current = liveBlockText;
+  const copiedLive = (node: PMNode) =>
+    copiedLiveBlock(
+      node,
+      liveBlockKinds ?? DEFAULT_LIVE_BLOCK_KINDS,
+      liveBlockTextRef.current,
+    );
   const [editorProps] = React.useState<EditorProps>(() => ({
     attributes: () => attributesRef.current,
     ...stableHandlers,
@@ -16240,9 +16398,13 @@ export function TextEditEditor({
       clipboardText(
         view.state,
         chipResolverRef.current,
+        copiedLive,
         editorRef.current?.markdown,
       ),
-    clipboardSerializer: clipboardHtml(() => chipResolverRef.current),
+    clipboardSerializer: clipboardHtml(
+      () => chipResolverRef.current,
+      copiedLive,
+    ),
   }));
 
   const [ruleNames] = React.useState(() =>

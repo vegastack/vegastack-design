@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-FL572GizuXUTVbW0USuwAYPQrkyvvR7qZbMfvZ0EGrY=
+// @vegastack text-edit@0.205.10 sha256-36b4mbWki2fkXMh09XofxPoVU+wUhrwBk+BcCL8NlO0=
 
 "use client";
 
@@ -547,6 +547,36 @@ export interface TextEditGapOffer {
     onSelect: (fill: (markdown: string) => void) => void;
   }[];
 }
+
+/** One row of a copied live block (`TextEditLiveBlockText`). */
+export interface TextEditLiveBlockRow {
+  /** The row's words, as this reader has them on screen. */
+  text: string;
+  /** Its full address, so the link works outside the app. */
+  href?: string;
+  /** Done or not, for a row with a checkbox. */
+  checked?: boolean;
+}
+
+/** What a live block says when it is copied (`liveBlockText`); `null` when there is nothing to say yet. */
+export type TextEditLiveBlockText = (block: {
+  /** The block's kind (`tasks`, or a name in `liveBlockKinds`). */
+  kind: string;
+  /** Its `blockId`; empty for one without. */
+  id: string;
+  query: Readonly<Record<string, string>>;
+}) => {
+  title: string;
+  /** The day it was true, in the reader's words ("27 December 2026"). */
+  date: string;
+  rows: readonly TextEditLiveBlockRow[];
+  /**
+   * Whether the copied HTML carries the block's filter too, so it is also live again in another tab.
+   * Every app it is pasted into can then read the filter.
+   * @default false
+   */
+  live?: boolean;
+} | null;
 
 /** Where `onMakeTask` was asked from: the first line's element, to point a popover at. */
 export interface TextEditMakeTaskContext {
@@ -2284,6 +2314,15 @@ export interface TextEditProps {
    * @default DEFAULT_LIVE_BLOCK_KINDS — the live task list (`tasks`) alone
    */
   liveBlockKinds?: readonly LiveBlockKind[];
+  /**
+   * What a live block says when it is copied: its title, its date in the reader's words and the rows
+   * this reader has on screen. Asked while the copy is made, so answer from what is already loaded.
+   * Another app gets those rows as a list with links; pasted back in the same tab the block is live
+   * again. The filter and the stored rows never leave with a copy, unless the answer says `live`.
+   * Without it, or for `null`, the copy says only the kind's `label`.
+   * @default undefined
+   */
+  liveBlockText?: TextEditLiveBlockText;
   /**
    * Import an image pasted or dropped from another site: resolve with where your storage keeps a
    * copy (`src`). Each such image (one whose `src` is not this origin's or a `blob:`) is taken out

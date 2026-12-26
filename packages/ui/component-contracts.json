@@ -62685,6 +62685,24 @@
           }
         },
         {
+          "name": "TextEditLiveBlockRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditLiveBlockText",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "TextEditMakeTaskContext",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",

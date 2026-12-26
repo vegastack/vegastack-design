@@ -20,6 +20,7 @@ import {
   type MentionOption,
   type TextEditAnchor,
   type TextEditHandle,
+  type TextEditLiveBlockText,
 } from "./text-edit";
 import { anchorFromRange } from "../lib/text-anchor";
 import { markdownToDoc } from "../lib/text-edit-markdown";
@@ -9247,4 +9248,79 @@ test("a copy as plain text keeps the signs and the link addresses, and part of a
   );
   expect(await text(["link", "link"])).toBe("link");
   expect(await text(["a ==", "b"])).toBe("a == b");
+});
+
+test("a copied live block says the rows this reader has, never its filter or an internal address, and is live again here", async () => {
+  const id = "0190aaaa-0000-7000-8000-000000000001";
+  const page = `Before\n\n:::tasks{id="lb_1" status="open" assignee="u_secret"}\n- [ ] [@Task](mention://task/${id}) — To do\n:::\n\nAfter`;
+  const answer = vi.fn<TextEditLiveBlockText>(() => ({
+    title: "Task list",
+    date: "27 December 2026",
+    rows: [
+      {
+        text: "Order glass",
+        href: "https://app.example/tasks/7",
+        checked: false,
+      },
+      { text: "Measure", checked: true },
+    ],
+  }));
+  const onValueChange = vi.fn<(value: string) => void>();
+  const editor = (liveBlockText?: TextEditLiveBlockText) => (
+    <TextEdit
+      format="markdown"
+      aria-label="Notes"
+      defaultValue={page}
+      liveBlockText={liveBlockText}
+      onValueChange={onValueChange}
+    />
+  );
+  const screen = await render(editor(answer));
+  await screen.getByRole("textbox").click();
+  const LEAK = /u_secret|0190aaaa|mention:|data-query|data-snapshot/;
+  const { text, dom } = await copied(screen);
+  expect(text).toBe(
+    "Before\n\nTask list, 27 December 2026\n\n- [ ] [Order glass](https://app.example/tasks/7)\n- [x] Measure\n\nAfter",
+  );
+  expect(answer).toHaveBeenLastCalledWith({
+    kind: "tasks",
+    id: "lb_1",
+    query: { status: "open", assignee: "u_secret" },
+  });
+  expect(dom.innerHTML).not.toMatch(LEAK);
+  expect(dom.querySelector("b")?.textContent).toBe(
+    "Task list, 27 December 2026",
+  );
+  expect(dom.querySelector("li a")?.getAttribute("href")).toBe(
+    "https://app.example/tasks/7",
+  );
+  // From elsewhere it is the words it came with; pasted here it is the live block again.
+  const root = screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  pasteData(root, {
+    "text/html": dom.innerHTML.replace(
+      /data-copied="[^"]*"/,
+      'data-copied="x"',
+    ),
+  });
+  await vi.waitFor(() =>
+    expect(onValueChange.mock.lastCall?.[0]).toBe(
+      "Before\n\n**Task list, 27 December 2026**\n\n- [ ] [Order glass](https://app.example/tasks/7)\n- [x] Measure\n\nAfter",
+    ),
+  );
+  await copied(screen);
+  pasteData(root, { "text/html": dom.innerHTML });
+  await vi.waitFor(() =>
+    expect(onValueChange.mock.lastCall?.[0]).toMatch(
+      /:::tasks\{[^}]*status="open"[^}]*assignee="u_secret"/,
+    ),
+  );
+  await screen.unmount();
+
+  // Without an answer: the kind's label alone.
+  const silent = await render(editor());
+  await silent.getByRole("textbox").click();
+  const only = await copied(silent);
+  expect(only.text).toBe("Before\n\nTask list\n\nAfter");
+  expect(only.dom.innerHTML).not.toMatch(LEAK);
+  expect(only.dom.textContent).toBe("BeforeTask listAfter");
 });

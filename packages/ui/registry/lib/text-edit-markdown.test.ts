@@ -463,8 +463,8 @@ test("for a plain text box a document keeps its signs and link addresses, and no
   );
   expect(plain("\\# not a title")).toBe("# not a title");
   expect(
-    plain("Ask [@Asha Rao](mention://user/u1) at <https://a.example/b>"),
-  ).toBe("Ask @Asha Rao at https://a.example/b");
+    plain("Ask [@Page owner](mention://user/u1) at <https://a.example/b>"),
+  ).toBe("Ask @Page owner at https://a.example/b");
   // The text a page is stored as is not touched by it.
   expect(normalizeMarkdown("\\# a ==b=={green}")).toBe("\\# a ==b=={green}");
 });
