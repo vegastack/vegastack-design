@@ -193,6 +193,8 @@ stay, announcing "Searching…" through the panel's status region, `error` shows
 _Try again_ button (`onRetry`, or `loadMore.onLoadMore`), and `loadMore` pages on scroll: a
 sentinel after the last option loads the next page as the reader scrolls or arrows toward it,
 with skeleton options while it loads — no button. `useAsyncSearch` returns exactly these props — spread its result.
+`settled` says whether the rows answer the words typed so far: until they do, Enter waits for them and
+never takes a row shown before. When the search fails, Enter picks nothing.
 `leadingItems` are listed first and never filtered out ("Me", "Unassigned"). A `value` that is not
 in the current page still shows its label.
 
@@ -234,8 +236,10 @@ Without `multiple` it is ignored, with a development warning.
 
 `onCreateOption(query)` lets the reader add what they typed. While the search text matches no
 option's label exactly (ignoring case and the spaces around it), the list ends with an
-"Add “text”" row (`createLabel`), reached with the arrows and Enter like any option, and the empty
-message gives way to it. Choosing it calls `onCreateOption` with the trimmed text; the option the
+"Add “text”" row (`createLabel`), and the empty message gives way to it. Typing never highlights the
+row, so a slip adds nothing: with no option left, Enter highlights it and a second Enter adds; a click,
+or the arrows and Enter, add too. With a remote search set `loading` as the reader types, not when
+the request starts: while it is on, the keys leave the row alone. Choosing it calls `onCreateOption` with the trimmed text; the option the
 promise resolves with becomes the selection, or joins it with `multiple`. A rejected promise
 selects nothing, so report the failure from your handler.
 

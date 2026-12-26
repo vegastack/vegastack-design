@@ -1,4 +1,4 @@
-// @vegastack record-header@0.205.10 sha256-9XhW7nXgugyxmfV2AKI96dFxezbOKlFB+Z7do3reC9I=
+// @vegastack record-header@0.206.0 sha256-gl0npZwOyaZWu2GreNwqdxvrOH2gGS+99ur7Fx6hXJI=
 
 "use client";
 
@@ -46,6 +46,11 @@ export interface RecordHeaderProps extends Omit<
    * @default undefined
    */
   onRename?: (next: string) => void | Promise<void>;
+  /**
+   * Open with the title being renamed, the caret in it: a record made just now.
+   * @default false
+   */
+  defaultRenaming?: boolean;
   /**
    * The most characters the title may hold while renamed (`String.length`, as a server counts it).
    * Nothing typed or pasted is cut: a quiet `n/max` count shows under the title from 90% of it,
@@ -155,6 +160,7 @@ export interface RecordHeaderProps extends Omit<
 export function RecordHeader({
   title,
   onRename,
+  defaultRenaming = false,
   titleMaxLength,
   titleMaxLengthMessage,
   titleLabel = "Title",
@@ -176,6 +182,7 @@ export function RecordHeader({
 }: RecordHeaderProps) {
   const Heading = level === 1 ? "h1" : "h2";
   const reading = variant === "reading";
+  const [renaming, setRenaming] = React.useState(defaultRenaming);
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
   const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
   const minLine = reading ? "min-h-10.5" : level === 1 ? "min-h-8" : "min-h-7";
@@ -257,6 +264,8 @@ export function RecordHeader({
                 maxLengthMessage: titleMaxLengthMessage,
               }}
               value={title}
+              editing={renaming}
+              onEditingChange={setRenaming}
               onSave={onRename}
             />
           ) : (

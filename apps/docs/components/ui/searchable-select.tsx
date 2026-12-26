@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.10 sha256-w+roawdma5wxmuZkmcHWRi7r6nQ1lybbH+Olvy7d4W0=
+// @vegastack searchable-select@0.206.0 sha256-qdDPCbijEFqKu2Z2HKGZbsP6jlQbHaoRKju9qHdAlt8=
 
 "use client";
 
@@ -146,7 +146,8 @@ export interface SearchableSelectProps<
    */
   remote?: boolean;
   /**
-   * Called with the search text as it is typed.
+   * Called with the search text as it is typed. For a remote search set `loading` in this call, not
+   * when the request starts: until then the list counts as complete (`onCreateOption`).
    * @default undefined
    */
   onSearchChange?: (query: string) => void;
@@ -157,10 +158,17 @@ export interface SearchableSelectProps<
    */
   defaultSearch?: string;
   /**
-   * A search is in flight: "Searching…" is announced, and the rows already shown stay.
+   * A search is in flight: "Searching…" is announced, and the rows already shown stay. Turn it off
+   * once they answer the words typed: until then Enter waits for them.
    * @default false
    */
   loading?: boolean;
+  /**
+   * A remote search: whether `items` answer the words typed so far (`useAsyncSearch` says so). While
+   * `false`, Enter waits for what they find instead of taking a row shown before them.
+   * @default !loading
+   */
+  settled?: boolean;
   /**
    * The last search failed: the message shows in the panel with a "Try again" button.
    * @default undefined
@@ -278,8 +286,9 @@ export interface SearchableSelectProps<
   emptyMessage?: string;
   /**
    * Lets the reader add what they typed: while the search text matches no option's label exactly
-   * (ignoring case and surrounding spaces), the list ends with an "Add “text”" row, reached like
-   * any option (arrows, Enter). Choosing it calls this with the trimmed text; the option it
+   * (ignoring case and surrounding spaces), the list ends with an "Add “text”" row. Typing never
+   * highlights it, so a slip adds nothing: with no option left, Enter highlights it and a second
+   * Enter adds; a click or the arrows and Enter add too. Choosing it calls this with the trimmed text; the option it
    * resolves with is then selected (added to the selection with `multiple`). A rejection selects
    * nothing — report the failure from here.
    * @default undefined — no add row
@@ -545,6 +554,7 @@ export function SearchableSelect<
   remote = false,
   onSearchChange,
   loading = false,
+  settled,
   error,
   onRetry,
   loadMore,
@@ -788,6 +798,127 @@ export function SearchableSelect<
     itemToStringLabel,
     itemToSecondaryLabel,
   ]);
+  // Only the add row is left. Base UI highlights the first row as one types, before the new list is
+  // known, so the row is taken as highlighted only once asked for: by Enter, an arrow or the pointer.
+  const onlyCreate =
+    createRow !== null &&
+    !allItems.some((item) => (filter ? filter(item, query) : true));
+  const [asked, setAsked] = React.useState(false);
+  const unasked = onlyCreate && !asked;
+  // Enter typed right after the words waits for what they find: the rows still shown answer the
+  // words before them. It is pressed again, by us, once the new rows are in.
+  // Anything else the reader does, or a search that fails, lets it go.
+  const heldEnter = React.useRef(false);
+  // A row the reader moved to by an arrow is theirs, whatever the search finds later.
+  const movedTo = React.useRef(false);
+  const searching =
+    remote && created !== "" && !(settled ?? !(loading && !loadMore?.loading));
+  const failed = error != null;
+  const input = React.useRef<HTMLInputElement>(null);
+  const waited = React.useRef(false);
+  React.useEffect(() => {
+    const drop = () => (heldEnter.current = false);
+    document.addEventListener("pointerdown", drop, true);
+    return () => document.removeEventListener("pointerdown", drop, true);
+  }, []);
+  React.useEffect(() => {
+    if (searching) waited.current = true;
+    if (failed) heldEnter.current = false;
+    if (searching || failed || !waited.current) return;
+    const press = (key: "ArrowDown" | "Enter") =>
+      input.current?.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+    // Base UI highlights the first new row on the frame after it lands, unless nothing was listed
+    // as the words were typed: then it is highlighted here, and a held Enter follows a frame later.
+    let frame = requestAnimationFrame(() => {
+      waited.current = false;
+      const held = heldEnter.current;
+      heldEnter.current = false;
+      if (
+        allItems.length === 0 ||
+        !input.current ||
+        document.activeElement !== input.current
+      )
+        return;
+      if (highlightedRef.current === undefined && !movedTo.current) {
+        press("ArrowDown");
+        movedTo.current = false;
+      }
+      if (!held) return;
+      heldEnter.current = true;
+      frame = requestAnimationFrame(() => {
+        if (!heldEnter.current) return;
+        heldEnter.current = false;
+        // A leading option ("Me") is listed whatever is typed: it isn't what the words found.
+        const row = highlightedRef.current as Item | ActionRow | undefined;
+        if (
+          row !== undefined &&
+          !isActionRow(row) &&
+          (!leadingKeys.has(itemToKey(row)) ||
+            match.contains(row, created, itemToStringLabel))
+        )
+          press("Enter");
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching, failed, allItems]);
+  const holdEnter = (
+    event: React.KeyboardEvent<HTMLInputElement> & {
+      preventBaseUIHandler?: () => void;
+    },
+  ) => {
+    heldEnter.current = false;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp")
+      movedTo.current = true;
+    if (
+      !searching ||
+      movedTo.current ||
+      // The add row alone has its own rule (`askToCreate`).
+      onlyCreate ||
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229
+    )
+      return false;
+    event.preventDefault();
+    event.stopPropagation();
+    event.preventBaseUIHandler?.();
+    heldEnter.current = !failed;
+    return true;
+  };
+  const askToCreate = (
+    event: React.KeyboardEvent<HTMLInputElement> & {
+      preventBaseUIHandler?: () => void;
+    },
+  ) => {
+    if (
+      !unasked ||
+      event.nativeEvent.isComposing ||
+      // Safari's Enter that ends a composition.
+      event.keyCode === 229 ||
+      !["Enter", "ArrowDown", "ArrowUp"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Options may still arrive in the row's place: nothing is asked for until they have.
+    if (loading) return event.preventBaseUIHandler?.();
+    setAsked(true);
+    // Base UI holds the row already, unless a pointer took it and left: then its own arrow does.
+    if (highlightedRef.current !== undefined) event.preventBaseUIHandler?.();
+    else if (event.key === "Enter") {
+      event.preventBaseUIHandler?.();
+      event.currentTarget.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "ArrowDown",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+  };
   // Match by key, so a fresh object from a new fetch still reads as selected.
   const isEqual = React.useCallback(
     (a: Item | ActionRow, b: Item | ActionRow) =>
@@ -826,6 +957,9 @@ export function SearchableSelect<
       value={row}
       data-slot={`${slot}-create`}
       className="wrap-anywhere"
+      onPointerMove={() => setAsked(true)}
+      onPointerLeave={() => setAsked(false)}
+      {...(unasked && { "data-highlighted": undefined })}
     >
       {createLabel(row[CREATE_ROW])}
     </ComboboxItem>
@@ -1004,7 +1138,10 @@ export function SearchableSelect<
         onInputValueChange={
           onSearchChange || onCreateOption || selectAll
             ? (text: string) => {
+                heldEnter.current = false;
+                movedTo.current = false;
                 setQuery(text);
+                setAsked(false);
                 onSearchChange?.(text);
               }
             : undefined
@@ -1159,6 +1296,7 @@ export function SearchableSelect<
             <div data-slot={`${slot}-search`} className={PICKER_SEARCH}>
               <SearchIcon aria-hidden />
               <BaseCombobox.Input
+                ref={input}
                 data-slot="combobox-input"
                 className={PICKER_SEARCH_INPUT}
                 aria-label={searchLabel}
@@ -1168,6 +1306,10 @@ export function SearchableSelect<
                 // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
                 aria-labelledby={undefined}
                 placeholder={searchPlaceholder}
+                onKeyDown={(event) => {
+                  if (!holdEnter(event)) askToCreate(event);
+                }}
+                {...(unasked && { "aria-activedescendant": undefined })}
               />
             </div>
           ) : null}

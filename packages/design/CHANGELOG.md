@@ -1,5 +1,67 @@
 # @vegastack/design
 
+## 0.55.17
+
+### Patch Changes
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Data grid**, cells mode: once a cell was pressed or edited, Tab steps from cell to cell and on to the next row; Escape makes the grid one tab stop again.
+  - **Field cell editor** `onRefuse`: told what was typed when it isn't a value of the field's type. In a grid cell the text stands exactly where the resting cell has it.
+  - **Floating cell editor**: is the cell being typed in: its rectangle, its selection line and square corners, with no shadow, and no fade that shows the value twice. Text wraps in its own column; `size="people"` gives names and their list room.
+  - **Data grid**: the active cell is outlined only, with no focus tint over its value.
+  - **Record header** `defaultRenaming`: a record made just now opens with its title being renamed.
+  - **Dropdown menu at a point**: its items stay while it closes.
+  - **Contact value** `cell`: in a grid cell an address reads on one line, and Copy is the only action, so nothing covers the value.
+  - **List toolbar**: the filter row opens and closes in place instead of jumping.
+  - **Data grid**: when a filter, a search or a folded group changes the rows, the ones that stay glide to their place and the ones that come fade in. Nothing moves under an open editor or under reduced motion.
+  - **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
+  - **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it. The first one found is highlighted; a search that fails or finds nobody picks nobody.
+  - **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.
+  - **Field cell**: a double click opens an address's form and leaves it open; its second press closed it again.
+  - **Contact value** `cell`: under the pointer the value makes room for Copy and shortens with "…", instead of being cut under it.
+  - **Board**: a card dropped with the keyboard keeps the focus in its new lane, and `endRoom` keeps a lane's last card clear of what floats over the board.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 New components
+
+  - **Composer pill**: a composer folded to one pill over a page that is read. A press opens the box in its place; the pill steps aside as the page is read down.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Data grid**: a host group takes `totals`, each under its column on the group's line (after the name where no column is frozen), and `onAddRow` for its own New row.
+  - **Scope tabs**: `onReorder` moves a tab by dragging it, or with Alt, Shift and an arrow key; `canReorder` keeps some in place, and no tab moves past those.
+  - **Data grid** `page`: a group's chevron and New row stand under the checkboxes, their words on the names' line; `countText` shows a group's full count.
+  - **Activity feed** `ActivityEvent` `action`: one quiet action on an event, after its time; `ActivityEventGroup` `action` is the one for a line of several changes.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Scope tabs** `createKinds`: the + menu stands under `labels.create`; a kind takes a `description` and stands `apart` after a divider.
+  - **Board** `formatCount` and **Data list** `formatSectionCount`: a lane's or a section's count in the host's own form ("1,204" in place of "99+").
+  - **Sortable list** and **Board**: leaving move mode from the keyboard no longer sets state while rendering.
+
+## 0.55.16
+
+### Patch Changes
+
+- [#1316](https://github.com/vegastack/vegastack-design/pull/1316) [`9f49162`](https://github.com/vegastack/vegastack-design/commit/9f491626e3b9995b95a8ac1e8ed8d1ca852249a9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Data grid**: `page` for a grid that is its whole page: a quieter header, medium-weight names, the checkbox clear of the edge and the row count under it. A phone's row with two values at its end shows them at 14px. A header with a menu is now one button that fills its cell, its name on the same line as the values below it.
+  - **Scope tabs**: `actionsIn="tab"` puts the open tab's actions on the tab itself (press it again, ↓ or right-click), with no ⋯ after the tabs. A `+` that would make the tabs fold moves into that menu.
+  - **List toolbar**: `phonePrimary="float"` floats the main button at the bottom of a phone's window. It makes way for the bar of picked rows. Beside inline tabs, Layout and Sort stay in Display with under 40rem of room, and the search suggestion opens under the field without moving the rows.
+  - **Editable cell**: in a grid, a click with Shift, ⌘ or Ctrl selects and no longer opens the cell's editor.
+
+## 0.55.15
+
+### Patch Changes
+
+- [#1315](https://github.com/vegastack/vegastack-design/pull/1315) [`e31ef34`](https://github.com/vegastack/vegastack-design/commit/e31ef34b6a80ee91c51bda3dbe5f6ec03040740e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Dropdown menu form**: `DropdownMenuAtPoint` takes `role="dialog"` and `aria-label`, for a menu that holds a field. A screen reader then hears a named dialog with the field and its rows, where a field straight in a menu is not allowed.
+  - **Dropdown menu form**: when the pointer passes over a menu's rows and leaves them, `DropdownMenuInput` gives the focus back to the field that had it, so typing goes on.
+  - **Dropdown menu**: `preferred` also shows in a menu whose popup has a slot name of its own.
+  - **Select**: with `onCreateOption`, typing no longer highlights the "Add “…”" row, so a slip and Enter add nothing. Enter highlights it, a second Enter adds; a click still adds at once.
+  - **Field cell**: Escape keeps what was picked in a multiple choice, several people or a date with a time. Typed text still goes back.
+
 ## 0.55.14
 
 ### Patch Changes

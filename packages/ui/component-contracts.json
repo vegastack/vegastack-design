@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 952,
-    "components": 339,
+    "totalRegistryItems": 953,
+    "components": 340,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 98,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 62,
+    "AI/chat": 63,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -339,6 +339,7 @@
       "check-in-mic",
       "cited-list",
       "composer",
+      "composer-pill",
       "composer-chip",
       "context-usage",
       "contributor-row",
@@ -7010,6 +7011,7 @@
             "--board-column-max-height",
             "--board-column-min",
             "--board-column-width",
+            "--board-end-room",
             "--board-gap-height",
             "--board-height",
             "--drag-w",
@@ -10977,6 +10979,123 @@
         "packages/ui/registry/ui/composer.test.tsx",
         "packages/ui/registry/ui/composer-loading.test.tsx"
       ]
+    },
+    {
+      "name": "composer-pill",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Composer Pill",
+      "summary": "A composer folded to one pill at the foot of a page that is read: a press opens the box in its place with the caret in it, an empty box folds back, and the pill steps aside as the page is read down.",
+      "status": "stable",
+      "since": "0.206.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/composer-pill.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ComposerPill",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer-pill.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "The root holds its own ref to follow the scroller; it takes no caller ref."
+          }
+        },
+        {
+          "name": "ComposerPillProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer-pill.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look: a solid pill over whatever is read behind it."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size, a large button in a pill."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open", "stepped-aside"],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "expanded-button",
+            "focus-into-the-box",
+            "focus-back-on-escape",
+            "closed-box-inert"
+          ],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["floating"],
+          "evidence": "packages/ui/registry/ui/composer-pill.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The pill is as wide as its label; the box fills the width it is given, down to 320px."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The box grows from the pill and the pill moves 12px as it steps aside; under reduced motion both only appear and go."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/composer-pill",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": ["@vegastack/design@^0.55.0"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "composer-pill",
+      "dataAttributes": {
+        "ComposerPill": {
+          "attributes": [
+            {
+              "name": "data-away",
+              "values": [""]
+            },
+            {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "composer-pill",
+                "composer-pill-box",
+                "composer-pill-face"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "Words typed in the opened box stay in view; an empty box folds back to the pill, and Escape gives it the focus"
+      ],
+      "testFiles": ["packages/ui/registry/ui/composer-pill.test.tsx"]
     },
     {
       "name": "typing-placeholder",
@@ -20371,7 +20490,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@tanstack/react-table@^9.2.4",
@@ -20385,6 +20505,7 @@
         "Edits commit the typed value; paste, fill, delete and copy hit the right range as one batch",
         "Roving cells and headers; focus kept by row id across refetches; IME never moves or commits",
         "Load-more fires once per page; a failed load keeps rows; readOnly never edits",
+        "A group's totals stand under their columns, its long name is cut before them, and it adds rows only where the grid is edited",
         "Phone rows: a long press selects without opening, a tap toggles while selecting and opens otherwise"
       ],
       "testFiles": ["packages/ui/registry/ui/data-grid.test.tsx"],
@@ -20429,6 +20550,10 @@
               "values": ["cards", "grid"]
             },
             {
+              "name": "data-page",
+              "values": [""]
+            },
+            {
               "name": "data-prose",
               "values": ["off"]
             },
@@ -20453,6 +20578,7 @@
                 "data-grid-more",
                 "data-grid-sort-hint",
                 "data-grid-summary",
+                "data-grid-summary-select",
                 "data-grid-toolbar",
                 "data-grid-viewport-frame",
                 "table",
@@ -22122,6 +22248,7 @@
               "name": "data-slot",
               "values": [
                 "grid-summary-cell",
+                "grid-summary-leading",
                 "grid-summary-loading",
                 "grid-summary-placeholder",
                 "grid-summary-result",
@@ -36852,7 +36979,8 @@
         "/ focuses the search and F opens the filter row",
         "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
-        "Tabbing through tools shows one tooltip at a time and leaving closes it"
+        "Tabbing through tools shows one tooltip at a time and leaving closes it",
+        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows"
       ],
       "testFiles": ["packages/ui/registry/ui/list-toolbar.test.tsx"],
       "coverage": {
@@ -72226,7 +72354,10 @@
         "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
         "@vegastack/tooltip",
-        "@vegastack/use-overflow"
+        "@vegastack/use-overflow",
+        "@vegastack/dropdown-menu-form",
+        "@vegastack/use-announcer",
+        "@vegastack/item"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -72245,6 +72376,10 @@
       "dataAttributes": {
         "ScopeTabs": {
           "attributes": [
+            {
+              "name": "data-dragging",
+              "values": [""]
+            },
             {
               "name": "data-fold-content",
               "values": [""]
@@ -72287,6 +72422,7 @@
                 "scope-tabs",
                 "scope-tabs-actions",
                 "scope-tabs-create",
+                "scope-tabs-drop-line",
                 "scope-tabs-fold-trigger",
                 "scope-tabs-tab",
                 "tabs-indicator",
@@ -72305,7 +72441,10 @@
         "Links mode: a clicked tab is current at once and pending until currentHref moves",
         "Saved views read their marks aloud, label their section, and + reports only the chosen kind",
         "No audience lost: without onCreate or item actions, no + and no ⋯ are drawn",
-        "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯"
+        "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
+        "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view",
+        "actionsIn tab: the + goes into the open tab's menu before the tabs fold",
+        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },
@@ -82006,6 +82145,24 @@
         {
           "name": "MediaQueryTier",
           "kind": "type",
+          "source": "packages/ui/registry/ui/use-media-query.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "motionToken",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/use-media-query.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "tokenMs",
+          "kind": "function",
           "source": "packages/ui/registry/ui/use-media-query.ts",
           "ref": {
             "status": "not-applicable",

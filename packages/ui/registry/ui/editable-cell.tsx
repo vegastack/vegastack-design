@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.205.10 sha256-jFWWYdYX5J0BzEFqvefx3foxR9VPRAxN5efl+2KFkEY=
+// @vegastack editable-cell@0.206.1 sha256-TjIbt9G9snPXGXXLcouMc4lGAfIi78OVxO9yh9fdSDQ=
 
 "use client";
 
@@ -819,6 +819,8 @@ function InlineTextBody({
       event.currentTarget.contains(widget)
     )
       return;
+    // In a grid (`measureOnContact`), a click with Shift, ⌘ or Ctrl selects: it goes on to the grid.
+    if (measureOnContact && selects(event)) return;
     event.stopPropagation();
     // The click's point puts the caret where it landed in the text.
     if (open) edit.start(event);
@@ -909,7 +911,9 @@ function InlineTextBody({
         "max-w-full min-w-0 items-center",
         isEditing && "relative",
         box,
-        fill ? "flex w-full" : "inline-flex align-top",
+        fill
+          ? "flex w-full"
+          : "inline-flex align-top has-data-[slot=contact-value]:w-full",
         align === "end" && "justify-end",
         // `flush`: the box starts one padding-width before its slot, so the text starts on it
         // (`end`: ends one padding-width past it, so the text ends on it).
@@ -935,7 +939,7 @@ function InlineTextBody({
         data-slot="editable-cell-text"
         aria-hidden={isEditing ? true : undefined}
         className={cn(
-          "min-w-0",
+          "min-w-0 has-data-[slot=contact-value]:flex-1",
           wrapping
             ? "wrap-break-word whitespace-pre-wrap"
             : isEditing
@@ -1013,6 +1017,10 @@ function InlineTextBody({
     </span>
   );
 }
+
+/** A click that selects cells rather than one that opens this one. */
+const selects = (event: React.MouseEvent) =>
+  event.shiftKey || event.metaKey || event.ctrlKey;
 
 /**
  * Whether a `readOnlyHint` display's click opens the editor: a press with no pointer (`detail` 0,
@@ -1468,6 +1476,8 @@ export function EditableCell({
       className={cn(
         "max-w-full min-w-0 items-center gap-1.5",
         variant === "inline" ? "inline-flex" : "flex w-full",
+        // In a grid, an email or a phone keeps its cell's width once edited, as at rest.
+        focusMode === "managed" && "has-data-[slot=contact-value]:w-full",
         // A number compared down a column: at the end, in tabular figures (the field laid over it
         // inherits both, so the caret starts where the text ends).
         align === "end" && "justify-end text-end tabular-nums",
@@ -1528,10 +1538,12 @@ const REST_CLASS = cn(
   "max-w-full min-w-0 items-center",
   boxClasses,
   "inline-flex align-top",
+  // An email or a phone is as wide as its cell: its Copy stands at the cell's end, off the value.
+  "has-data-[slot=contact-value]:w-full",
   "cursor-text",
 );
 const REST_TEXT_CLASS = cn(
-  "min-w-0",
+  "min-w-0 has-data-[slot=contact-value]:flex-1",
   "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");
@@ -1610,6 +1622,7 @@ export function EditableCellRest({
       event.currentTarget.contains(widget)
     )
       return;
+    if (selects(event)) return;
     event.stopPropagation();
     if (open) onStartEditing();
   };

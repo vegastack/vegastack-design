@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.205.10 sha256-61X9lJhvW3pb3UGVBYkoPYmD6iAbEOxLjXtwURjaSws=
+// @vegastack contact-value@0.206.0 sha256-fXsjqtmmb88ZfrjFI9wS7K6kC0Y1hstR7NU0MrWLo9g=
 
 "use client";
 
@@ -69,6 +69,12 @@ export type ContactValueProps = ContactValueKind & {
   locale?: string;
   /** The tab index of the link and the actions (a grid's cell takes -1). @default undefined */
   tabIndex?: number;
+  /**
+   * In a grid's cell: an address on one line, and Copy the only action, since the value itself calls,
+   * emails or opens. More would cover it.
+   * @default false
+   */
+  cell?: boolean;
   /** Extra classes for the root. @default undefined */
   className?: string;
 };
@@ -150,6 +156,7 @@ export function ContactValue(props: ContactValueProps) {
     actions: handlers,
     locale = "en",
     tabIndex,
+    cell = false,
     className,
   } = props;
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -258,7 +265,10 @@ export function ContactValue(props: ContactValueProps) {
     case "address": {
       const lines = formatAddress(props.value, locale);
       copy = lines.join("\n");
-      text = (
+      flag = cell ? props.value.country : undefined;
+      text = cell ? (
+        lines.join(", ")
+      ) : (
         <span className="flex min-w-0 flex-col">
           {lines.map((line, index) => (
             <span key={index} className="flex min-w-0 items-center gap-1.5">
@@ -287,6 +297,8 @@ export function ContactValue(props: ContactValueProps) {
       className={cn(
         // The flag sits on the value's first line, not between it and its meta (C1).
         "group/contact-value relative flex min-w-0 items-start gap-1.5",
+        // As wide as its cell, so Copy stands at the cell's end.
+        cell && "w-full",
         className,
       )}
       onContextMenu={(event) => {
@@ -315,7 +327,16 @@ export function ContactValue(props: ContactValueProps) {
           <CountryFlag country={flag} />
         </span>
       ) : null}
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={cn(
+          "flex min-w-0 flex-col gap-0.5",
+          // In a cell the value makes room for Copy: shortened with "…", never cut under it.
+          cell &&
+            (flag
+              ? "group-focus-within/contact-value:max-w-[calc(100%-3.25rem)] group-hover/contact-value:max-w-[calc(100%-3.25rem)]"
+              : "group-focus-within/contact-value:max-w-[calc(100%-1.75rem)] group-hover/contact-value:max-w-[calc(100%-1.75rem)]"),
+        )}
+      >
         {href ? (
           <a
             href={href}
@@ -352,7 +373,7 @@ export function ContactValue(props: ContactValueProps) {
         data-slot="contact-value-actions"
         className="pointer-events-none absolute end-0 top-0 flex h-6 items-center gap-0.5 rounded-item bg-raised px-0.5 opacity-0 shadow-sm transition-opacity duration-state ease-standard group-focus-within/contact-value:pointer-events-auto group-focus-within/contact-value:opacity-100 group-hover/contact-value:pointer-events-auto group-hover/contact-value:opacity-100"
       >
-        {list.map((action) =>
+        {(cell ? [] : list).map((action) =>
           action.handler ? (
             <Button
               key={action.key}

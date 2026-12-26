@@ -501,6 +501,60 @@ export function dataGridServerGroups(): ReactNode {
   );
 }
 
+/** Totals and a New row per group: a total sits under its column, on the group's own line. */
+export function dataGridGroupTotals(): ReactNode {
+  const [rows, setRows] = useState(DEALS);
+  return (
+    <Wrapper className="block p-0">
+      <DataGrid<Deal>
+        page
+        aria-label="Deals by stage, with totals"
+        columns={[
+          { key: "name", header: "Name", width: 240, frozen: true },
+          { key: "owner", header: "Owner", width: 140 },
+          {
+            key: "amount",
+            header: "Amount",
+            width: 140,
+            align: "end",
+            numeric: true,
+            render: (deal) => money(deal.amount),
+          },
+        ]}
+        data={rows}
+        getRowId={(deal) => deal.id}
+        sortMode="manual"
+        columnPicker={false}
+        sections={GROUP_STAGES.map((stage) => {
+          const inStage = rows.filter((row) => row.stage === stage);
+          return {
+            id: stage,
+            label: <StageLabel stage={stage} />,
+            count: inStage.length,
+            rowIds: inStage.map((row) => row.id),
+            totals: {
+              amount: money(
+                inStage.reduce((sum, deal) => sum + deal.amount, 0),
+              ),
+            },
+            onAddRow: () =>
+              setRows((all) => [
+                ...all,
+                {
+                  id: `new-${all.length}`,
+                  name: "New deal",
+                  stage,
+                  owner: "Priya",
+                  amount: 0,
+                },
+              ]),
+          };
+        })}
+      />
+    </Wrapper>
+  );
+}
+
 /* ── Paged mode: Previous / Next instead of scrolling (a screen-reader setting) ── */
 
 export function dataGridPaged(): ReactNode {
@@ -1094,6 +1148,43 @@ export function dataGridBare(): ReactNode {
         data={BLOCK_ROWS.slice(0, 4)}
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.name}
+      />
+    </Wrapper>
+  );
+}
+
+/** `page`: a grid that is its whole page, edge to edge under the page's title. */
+export function dataGridPage(): ReactNode {
+  const [selected, setSelected] = useState(() => new Set<string>());
+  return (
+    <Wrapper className="block p-0">
+      <DataGrid<BlockRow>
+        page
+        columnPicker={false}
+        rowHeight="short"
+        aria-label="Sample requests, a whole page"
+        columns={[
+          { key: "name", header: "Name", icon: <Type />, width: 240 },
+          {
+            key: "status",
+            header: "Status",
+            icon: <CircleDot />,
+            render: (row) => <SampleStatus value={row.status} />,
+          },
+          { key: "qty", header: "Qty", icon: <Hash />, numeric: true },
+          { key: "owner", header: "Owner" },
+        ]}
+        data={BLOCK_ROWS}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+        selectable
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        summaryRow={{
+          label: `${BLOCK_ROWS.length} rows`,
+          value: {},
+          onValueChange: () => {},
+        }}
       />
     </Wrapper>
   );

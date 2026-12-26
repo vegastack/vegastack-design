@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.15 sha256-7c/ZPB6rQP3RPYBTquUfKmIUKxDDSqQIZ6kBalHbmMc=
+// @vegastack field-cell@0.206.0 sha256-8PJGQUvrQbS1gJVMYM19zezc7mbkm0is627IZoT90Fo=
 
 "use client";
 
@@ -1484,6 +1484,7 @@ export function FieldCellDisplay({
           value={value}
           defaultCountry={config.defaultCountry}
           tabIndex={tabIndex}
+          cell={cell}
         />,
       );
     }
@@ -1495,6 +1496,7 @@ export function FieldCellDisplay({
             type="address"
             value={value}
             tabIndex={tabIndex}
+            cell={cell}
           />
         ) : (
           <Skeleton className="h-3.5 w-[16ch] max-w-full" />
@@ -1629,6 +1631,7 @@ function RecordLinkEditor({
       items={search.items}
       onSearchChange={search.onSearchChange}
       loading={search.loading}
+      settled={search.settled}
       error={search.error}
       loadMore={search.loadMore}
       value={[...value]}
@@ -2245,7 +2248,7 @@ function ChoiceCellEditor({
         variant="ghost"
         data-slot="field-cell-choice-trigger"
         // No wash: the cell is what is being edited, not a button on it.
-        className="h-auto min-h-9 w-full min-w-0 shrink justify-start gap-1 px-2.5 py-1.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
+        className="h-auto min-h-8 w-full min-w-0 shrink justify-start gap-1 px-3.75 py-0.5 text-start font-normal hover:not-focus-visible:bg-none aria-expanded:bg-transparent"
       >
         {chosen.slice(0, CHOICES_SHOWN).map((option) => (
           <FieldChoiceBadge key={option.id} hue={option.hue}>
@@ -2356,7 +2359,7 @@ function PersonCellEditor({
         <span
           role="list"
           aria-label={`${label}, chosen`}
-          className="flex flex-wrap gap-1 border-b p-1.5"
+          className="flex flex-wrap gap-1 border-b px-1.75 py-1 select-none"
         >
           {chosen.map((person) => (
             <Chip
@@ -2428,13 +2431,21 @@ export interface FieldCellEditorProps {
   onCommit: (value: FieldValue, move?: EditableCellMove) => void;
   /** Close without committing. */
   onCancel: () => void;
+  /**
+   * What was typed isn't a value of this type: on <kbd>Enter</kbd> or <kbd>Tab</kbd> the editor stays
+   * open with it, when focus leaves it closes without it (`onCancel` follows). Say what the field
+   * holds, so nothing typed goes without a word.
+   * @default undefined
+   */
+  onRefuse?: (typed: string) => void;
   /** The field's name, for the editor's accessible name. */
   label: string;
   /**
    * The character that opened the editor (the slot's `seed`): a text, URL, email, phone, number or
    * long-text field starts from it in place of the value, a date opens as a field that takes a
    * typed date ("12/3", "Mar 12", "today") starting from it, and a picker (choice, person, link)
-   * opens searching for it. A date-time opens as it is.
+   * opens searching for it. An address's first line starts from it, the rest stays. A date-time
+   * opens as it is.
    * @default undefined
    */
   seed?: string;
@@ -2495,11 +2506,16 @@ const SEARCHED_TYPES: ReadonlySet<FieldType> = new Set([
   "link",
 ]);
 
-/** How long after a date editor opens its trigger ignores a press (a double-click's second). */
-const DATE_SETTLE_MS = 350;
+/** How long after an editor with a popup opens its trigger ignores a press (a double-click's second). */
+const SETTLE_MS = 350;
 
-/** Strips the box the DS draws around an input and a number field: the cell editor's host is it. */
+/**
+ * Strips the box the DS draws around an input and a number field: the cell editor's host is it. The
+ * text stands exactly where the resting cell has it (its padding and the display's, less the host's
+ * line), so opening the editor moves nothing.
+ */
 const CELL_BARE =
+  "[&_[data-slot=input]]:px-4 [&_[data-slot$=picker-trigger]]:ps-3.75 [&_[data-slot$=picker-trigger]>svg]:hidden " +
   "[&_[data-slot=input]]:border-0 [&_[data-slot=input]]:bg-transparent [&_[data-slot=input]]:shadow-none dark:[&_[data-slot=input]]:bg-transparent " +
   "[&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-transparent [&_[data-slot=input-group]]:shadow-none dark:[&_[data-slot=input-group]]:bg-transparent " +
   "[&_[data-slot=input]]:aria-invalid:text-destructive [&_[data-slot=input-group-control]]:aria-invalid:text-destructive " +
@@ -2561,6 +2577,24 @@ function numberDraft(value: FieldValue, scale: number, mark: string): string {
     : "";
 }
 
+/** A key that types its character, no shortcut and no IME. */
+const isTypedKey = (event: KeyboardEvent) =>
+  event.key.length === 1 &&
+  !event.ctrlKey &&
+  !event.metaKey &&
+  !event.altKey &&
+  !event.isComposing;
+
+/** An address opened by typing: the key starts its first line, the rest of it stays. */
+const seededAddress = (
+  value: FieldValue,
+  seed: string,
+  country: CountryCode = "IN",
+): AddressValue => {
+  const from = isAddress(value) ? value : { lines: [], country };
+  return { ...from, lines: [seed, ...from.lines.slice(1)] };
+};
+
 /** Puts the caret after the text, as a cell editor opened on a value or a typed key does. */
 function caretToEnd(node: HTMLInputElement | HTMLTextAreaElement | null) {
   if (!node) return;
@@ -2596,7 +2630,7 @@ function CellTextBox({
       placeholder={placeholder}
       aria-invalid={invalid || undefined}
       value={value}
-      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-2.5 py-1.5 leading-5"
+      className="relative block max-h-60 min-h-8 w-full overflow-y-auto px-4 py-1.5 leading-5"
       onChange={(event) => onChange(event.target.value.replace(/\r?\n/g, " "))}
     />
   );
@@ -2633,7 +2667,7 @@ function CellNumberInput({
       aria-invalid={(invalid && refused) || undefined}
       value={value}
       // Where the figure stands at rest: a grid lines numbers up at the end.
-      className="h-8 w-full px-2.5 text-end tabular-nums"
+      className="h-8 w-full text-end tabular-nums"
       onChange={(event) => {
         // All of it stays as written, letters too: a character taken out would leave another
         // number ("5L"). What is there is read whole when it is saved (`readNumber`).
@@ -2787,6 +2821,13 @@ function inOwnPopup(root: Element, node: Element | null) {
   return false;
 }
 
+/** The same moment, however it is written ("…:00Z", "…:00.000Z"). */
+const sameInstant = (a: FieldValue, b: FieldValue) =>
+  a === b ||
+  (typeof a === "string" &&
+    typeof b === "string" &&
+    Date.parse(a) === Date.parse(b));
+
 /**
  * `FieldCellEditor` — the editor a grid cell opens, inside `EditableCell`'s `custom` slot. It
  * commits a TYPED value, so the host saves it and closes the slot itself:
@@ -2796,8 +2837,9 @@ function inOwnPopup(root: Element, node: Element | null) {
  * link) commit on choosing; a multiple choice toggles with its list open and commits on
  * <kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted, or when the list closes; long
  * text opens the `TextEdit` editor in a popover
- * (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or closing it saves); <kbd>Escape</kbd> cancels
- * the edit, an open picker or calendar with it.
+ * (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or closing it saves); <kbd>Escape</kbd> ends the
+ * edit, an open picker or calendar with it: typed text goes back, what was picked (options, people,
+ * a day with its time) is committed.
  * The editor takes focus as it opens. A read-only type cancels at once.
  *
  * @example
@@ -2808,15 +2850,18 @@ function inOwnPopup(root: Element, node: Element | null) {
 export function FieldCellEditor(props: FieldCellEditorProps) {
   const contactType = CONTACT_TYPES.has(props.type);
   const contact = useContactKit(contactType);
-  // The text typed while the contact part loads; it becomes the loaded editor's seed.
+  // The text typed while the contact part loads, or on an open calendar: the editor's new seed.
   const [typed, setTyped] = React.useState<string | undefined>(undefined);
   if (contactType && !contact)
     return <ContactEditorLoading {...props} onTyped={setTyped} />;
   return (
     <FieldCellEditorBody
+      // A date typed on its open calendar starts again as the typed field.
+      key={props.type === "date" && typed ? "typed" : "opened"}
       {...props}
       seed={typed ?? props.seed}
       contact={contact}
+      onTyped={setTyped}
     />
   );
 }
@@ -2825,7 +2870,7 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
  * A contact editor while its part loads (rare and short: a grid has drawn the value first, which
  * started the load). It holds focus and takes what is typed, so no key is lost; Escape cancels,
  * and focus leaving cancels too, so the loaded editor never takes focus back. An address opens a
- * popover, so it only holds focus.
+ * popover, so it holds focus and keeps the keys for its first line.
  */
 function ContactEditorLoading({
   type,
@@ -2851,7 +2896,14 @@ function ContactEditorLoading({
       if (node.isConnected) onCancel();
     });
   };
+  const typed = React.useRef(seed ?? "");
   const keyDown = (event: React.KeyboardEvent) => {
+    if (type === "address" && seed && isTypedKey(event.nativeEvent)) {
+      event.preventDefault();
+      typed.current += event.key;
+      onTyped(typed.current);
+      return;
+    }
     if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
@@ -2898,11 +2950,16 @@ function FieldCellEditorBody({
   config = {},
   onCommit,
   onCancel,
+  onRefuse,
   label,
   seed,
   variant = "default",
   contact,
-}: FieldCellEditorProps & { contact: ContactKit | null }) {
+  onTyped,
+}: FieldCellEditorProps & {
+  contact: ContactKit | null;
+  onTyped: (text: string) => void;
+}) {
   const cell = variant === "cell";
   // A cell's text and number are edited as text: a number's draft is what was typed.
   const cellText = cell && type === "text";
@@ -2930,17 +2987,27 @@ function FieldCellEditorBody({
   const [draft, setDraft] = React.useState<FieldValue>(() =>
     seed && type === "long_text"
       ? markdownLiteral(seed)
-      : seed && (typedDate || cellText || cellNumber)
-        ? seed
-        : cellNumber
-          ? numberDraft(value, scale, mark)
-          : value,
+      : seed && type === "address"
+        ? seededAddress(value, seed, config.defaultCountry)
+        : seed && (typedDate || cellText || cellNumber)
+          ? seed
+          : cellNumber
+            ? numberDraft(value, scale, mark)
+            : value,
   );
   const done = React.useRef(false);
   // The draft as of the last change, for a commit scheduled outside a render (a list closing).
   const latest = React.useRef<FieldValue>(draft);
   // A choice option `onCreateOption` is still making.
   const creating = React.useRef<Promise<unknown> | null>(null);
+  const escaped = React.useRef(false);
+  // An option still being made is waited for, so it is chosen before the edit ends.
+  const afterAdding = (end: () => void) => {
+    const pending = creating.current;
+    if (!pending) return end();
+    const later = () => setTimeout(end, 0);
+    pending.then(later, later);
+  };
   const choice = type === "single_choice" || type === "multi_choice";
   const multiChoice = type === "multi_choice";
   // A date's calendar is open from the first render, like a choice's list: no trigger press, whose
@@ -2955,6 +3022,9 @@ function FieldCellEditorBody({
   }, []);
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
+  const addressForm = React.useRef<HTMLDivElement | null>(null);
+  // A date being typed on its calendar: the typed field takes the focus, the closing calendar not.
+  const typing = React.useRef(false);
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -2978,8 +3048,21 @@ function FieldCellEditorBody({
     // A choice's list is open from the first render, its search field focused: no trigger press,
     // whose click the just-opened list could take for a press outside it and close.
     if (type === "single_choice" || type === "multi_choice") return;
-    // A date's calendar is open from the first render and focuses its own day.
-    if (type === "date" && !typedDate) return;
+    // A date's calendar is open from the first render and focuses its own day. A date typed on it
+    // is typed, as on a closed cell: its space or Enter must never pick the day in focus.
+    if (type === "date" && !typedDate) {
+      const onKey = (event: KeyboardEvent) => {
+        if (!isTypedKey(event) || !/[\p{L}\p{N}]/u.test(event.key)) return;
+        if ((event.target as Element).closest("input, select, textarea"))
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        typing.current = true;
+        onTyped(event.key);
+      };
+      document.addEventListener("keydown", onKey, true);
+      return () => document.removeEventListener("keydown", onKey, true);
+    }
     // A cell's long text and people edit in place and focus themselves.
     if (cellLong || cellPerson) return;
     // Long text edits in a popover outside the cell: its editor takes the caret, however the
@@ -2991,14 +3074,7 @@ function FieldCellEditorBody({
       // it opens with. From then on its read view holds focus and replays every input (typing,
       // Enter, a paste) into the editor in order once it loads.
       const keep = (event: KeyboardEvent) => {
-        if (
-          event.key.length !== 1 ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.altKey ||
-          event.isComposing
-        )
-          return;
+        if (!isTypedKey(event)) return;
         event.preventDefault();
         setDraft(
           (text) =>
@@ -3024,6 +3100,27 @@ function FieldCellEditorBody({
         cancelAnimationFrame(frame);
         stopKeeping();
       };
+    }
+    // An address's form opens a frame or two after the key that opened it: the keys typed meanwhile
+    // join its first line.
+    if (type === "address") {
+      if (!seed) return;
+      const keep = (event: KeyboardEvent) => {
+        if (addressForm.current?.contains(document.activeElement))
+          return stopKeeping();
+        if (!isTypedKey(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setDraft((from) => {
+          if (!isAddress(from)) return from;
+          const [first = "", ...rest] = from.lines;
+          return { ...from, lines: [first + event.key, ...rest] };
+        });
+      };
+      const stopKeeping = () =>
+        document.removeEventListener("keydown", keep, true);
+      document.addEventListener("keydown", keep, true);
+      return stopKeeping;
     }
     // A cell's text and number focus themselves, caret after the text (the seed is their draft).
     if (cellText || cellNumber) return;
@@ -3100,6 +3197,24 @@ function FieldCellEditorBody({
         ? draft || null
         : draft;
 
+  const settle = (event: React.MouseEvent) => {
+    if (
+      performance.now() - openedAt.current < SETTLE_MS &&
+      (event.target as Element).closest?.(
+        '[data-slot="date-picker-trigger"], [data-slot="date-time-picker-trigger"], [data-slot="field-cell-choice-trigger"]',
+      )
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
+  const refuse = () => {
+    if (done.current) return;
+    const typed = typeof draft === "string" ? draft.trim() : "";
+    if (typed) onRefuse?.(typed);
+  };
+
   if (cellLong)
     return (
       <span
@@ -3120,7 +3235,7 @@ function FieldCellEditorBody({
           seed={seed}
           config={config}
           maxHeight="15rem"
-          className="px-2.5 py-1.5"
+          className="px-4 py-1.5"
           onCommit={(next) => commit(next)}
           onCancel={cancel}
         />
@@ -3142,6 +3257,16 @@ function FieldCellEditorBody({
         onOpenChange={(open, details) => {
           if (open) return;
           if (details?.reason === "escape-key") return cancel();
+          // The second press of the double-click that opened it is not a press outside.
+          const at = (details?.event as Event | undefined)?.target;
+          if (
+            performance.now() - openedAt.current < SETTLE_MS &&
+            at instanceof Element &&
+            (at.closest('[data-slot="floating-cell-editor-lock"]') ||
+              root.current?.contains(at) ||
+              root.current?.closest("td")?.contains(at))
+          )
+            return;
           finishAddress();
         }}
       >
@@ -3149,6 +3274,8 @@ function FieldCellEditorBody({
           ref={root}
           data-slot="field-cell-editor"
           data-type={type}
+          // Nor does it take the focus from the form it opened.
+          onMouseDown={(event) => event.preventDefault()}
           className="relative flex min-w-0 flex-1 items-center"
         >
           <PopoverAnchor />
@@ -3157,6 +3284,7 @@ function FieldCellEditorBody({
           </span>
         </span>
         <PopoverContent
+          ref={addressForm}
           align="start"
           className="w-96"
           onKeyDown={(event) => {
@@ -3270,43 +3398,57 @@ function FieldCellEditorBody({
           event.stopPropagation();
           return;
         }
-        // Escape cancels the edit, whatever inside has focus: an open picker or calendar goes
-        // with it, so one Escape always leaves the cell.
+        // Escape ends the edit, whatever inside has focus: an open picker or calendar goes with
+        // it, so one Escape always leaves the cell. Typed text goes back; what was picked (a day
+        // or a time, options, people) is kept, as closing the picker any other way keeps it.
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
-          cancel();
+          const end = () => {
+            const picked = multiChoice
+              ? !sameChoices(latest.current, value)
+              : cellPerson && config.multiple
+                ? !samePeople(latest.current, value)
+                : type === "datetime" && !sameInstant(latest.current, value);
+            if (picked) commit(latest.current);
+            else cancel();
+          };
+          // Only a multiple choice waits for an option still being made, and a second Escape
+          // doesn't wait: a slow one never holds the cell.
+          if (escaped.current || !multiChoice) end();
+          else afterAdding(end);
+          escaped.current = true;
           return;
         }
         pickMove.current =
           event.key === "Enter" ? (event.shiftKey ? "up" : "down") : undefined;
         // A multiple choice toggles on Enter while an option is highlighted; with none, Enter
-        // ends the edit and commits what is ticked.
+        // ends the edit and commits what is ticked, unless only "Add “…”" is left: that asks first.
+        const target = event.target as Element;
+        const list = document.getElementById(
+          target.getAttribute?.("aria-controls") ?? "",
+        );
         if (
           multiChoice &&
           event.key === "Enter" &&
-          !(event.target as Element).getAttribute?.("aria-activedescendant")
+          !target.getAttribute?.("aria-activedescendant") &&
+          !(
+            list?.querySelector('[data-slot$="-create"]') &&
+            !list.querySelector('[role="option"]:not([data-slot$="-create"])')
+          )
         ) {
           event.preventDefault();
           event.stopPropagation();
-          commit(latest.current, event.shiftKey ? "up" : "down");
+          const move = event.shiftKey ? "up" : "down";
+          afterAdding(() => commit(latest.current, move));
         }
       }}
       onPointerDownCapture={() => {
         pickMove.current = undefined;
       }}
-      onClickCapture={(event) => {
-        if (
-          (type === "date" || type === "datetime") &&
-          performance.now() - openedAt.current < DATE_SETTLE_MS &&
-          (event.target as Element).closest?.(
-            '[data-slot="date-picker-trigger"], [data-slot="date-time-picker-trigger"]',
-          )
-        ) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-      }}
+      // The second press of the double-click that opened the editor would close its popup again.
+      onMouseDownCapture={settle}
+      onClickCapture={settle}
       onKeyDown={(event) => {
         // A key the control inside already handled is its own.
         if (event.defaultPrevented) return;
@@ -3314,6 +3456,7 @@ function FieldCellEditorBody({
           event.preventDefault();
           event.stopPropagation();
           if (valid) commit(out, event.shiftKey ? "up" : "down");
+          else refuse();
         } else if (event.key === "Tab") {
           // Tab commits and moves across. Inside a date-time's popup it steps between the calendar
           // and the time instead (the popup is portaled: outside the editor's own DOM).
@@ -3324,7 +3467,13 @@ function FieldCellEditorBody({
             return;
           event.preventDefault();
           event.stopPropagation();
-          if (valid) commit(out, event.shiftKey ? "left" : "right");
+          const move = event.shiftKey ? "left" : "right";
+          if (choice) {
+            // A single choice's new option commits itself when it lands: with this move.
+            pickMove.current = move;
+            afterAdding(() => commit(latest.current, move));
+          } else if (valid) commit(out, move);
+          else refuse();
         }
       }}
       onBlur={(event) => {
@@ -3336,8 +3485,9 @@ function FieldCellEditorBody({
           inOwnPopup(event.currentTarget, next)
         )
           return;
-        if (valid) commit(out);
-        else cancel();
+        if (valid) return commit(out);
+        refuse();
+        cancel();
       }}
     >
       {choice ? (
@@ -3362,12 +3512,7 @@ function FieldCellEditorBody({
             };
             // After the event that closed the list: a pick in the same event commits first. An
             // option still being made ("Add “…”" closed the list) is waited for, then chosen.
-            setTimeout(() => {
-              const pending = creating.current;
-              if (!pending) return settle();
-              const later = () => setTimeout(settle, 0);
-              pending.then(later, later);
-            }, 0);
+            setTimeout(() => afterAdding(settle), 0);
           }}
         />
       ) : cellPerson ? (
@@ -3434,6 +3579,7 @@ function FieldCellEditorBody({
           calendarProps={{ required: true }}
           className="w-full"
           open={calendarOpen}
+          finalFocus={() => !typing.current}
           value={
             typeof draft === "string" ? parseCalendarDay(draft) : undefined
           }
@@ -3485,7 +3631,7 @@ function FieldCellEditorBody({
           onOpenChange={(open) => {
             setCalendarOpen(open);
             if (open) return;
-            if (latest.current !== value)
+            if (!sameInstant(latest.current, value))
               commit(latest.current, pickMove.current);
             else cancel();
           }}

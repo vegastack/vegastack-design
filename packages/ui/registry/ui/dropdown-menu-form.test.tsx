@@ -1,8 +1,16 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { DropdownMenu, DropdownMenuContent } from "./dropdown-menu";
+import { expectNoA11yViolations } from "../../test/a11y";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "./dropdown-menu";
 import {
   DropdownMenuAtPoint,
   DropdownMenuInput,
@@ -137,4 +145,152 @@ test("DropdownMenuInput error: shown under the field, which turns invalid and is
     '[data-slot="dropdown-menu-input-error"]',
   )!;
   await expect.element(field).toHaveAttribute("aria-describedby", error.id);
+});
+
+test("a menu with fields between its rows: a named dialog with menus in it, one run for the arrow keys", async () => {
+  await render(
+    <DropdownMenuAtPoint
+      role="dialog"
+      aria-label="Edit field"
+      point={{ x: 20, y: 20 }}
+      onClose={() => {}}
+    >
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <div role="menu" aria-label="Kind">
+        <DropdownMenuItem>Type</DropdownMenuItem>
+      </div>
+      <textarea aria-label="Description" />
+      <div role="menu" aria-label="Rules">
+        <DropdownMenuSwitchItem label="Required" checked={false} />
+        <DropdownMenuItem>Delete</DropdownMenuItem>
+      </div>
+    </DropdownMenuAtPoint>,
+  );
+  const dialog = page.getByRole("dialog", { name: "Edit field" });
+  await expect.element(dialog).toBeVisible();
+  // No compiled colours here (see the helper).
+  await expectNoA11yViolations(dialog.element(), ["color-contrast"]);
+  await userEvent.click(page.getByRole("textbox", { name: "Name" }));
+  const rows: (string | null)[] = [];
+  for (let press = 0; press < 3; press += 1) {
+    await userEvent.keyboard("{ArrowDown}");
+    rows.push(document.activeElement!.textContent);
+  }
+  expect(rows).toEqual(["Type", "Required", "Delete"]);
+});
+
+test("DropdownMenuInput: a pointer that passes over a row gives the focus back; rows reached by key keep it", async () => {
+  await render(
+    <DropdownMenuAtPoint point={{ x: 20, y: 20 }} onClose={() => {}}>
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <DropdownMenuItem>Type</DropdownMenuItem>
+      <p>Not a row</p>
+    </DropdownMenuAtPoint>,
+  );
+  const field = page.getByRole("textbox", { name: "Name" });
+  const row = page.getByRole("menuitem", { name: "Type" });
+  await userEvent.click(field);
+  await userEvent.keyboard("Deli");
+  await userEvent.hover(row);
+  await expect.element(row).toHaveFocus();
+  await userEvent.hover(page.getByText("Not a row"));
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("very");
+  await expect.element(field).toHaveValue("Delivery");
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(row).toHaveFocus();
+  await userEvent.hover(row);
+  await userEvent.hover(page.getByText("Not a row"));
+  await new Promise((done) => setTimeout(done, 60));
+  await expect.element(field).not.toHaveFocus();
+});
+
+test("DropdownMenuInput: the focus comes back after a sub-menu opened on the way", async () => {
+  await render(
+    <DropdownMenuAtPoint point={{ x: 20, y: 20 }} onClose={() => {}}>
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Colour</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem>Blue</DropdownMenuItem>
+          <DropdownMenuItem>Green</DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <p>Not a row</p>
+    </DropdownMenuAtPoint>,
+  );
+  const field = page.getByRole("textbox", { name: "Name" });
+  await userEvent.click(field);
+  await userEvent.keyboard("ab");
+  await userEvent.hover(page.getByRole("menuitem", { name: "Colour" }));
+  await expect
+    .element(page.getByRole("menuitem", { name: "Blue" }))
+    .toBeVisible();
+  await new Promise((done) => setTimeout(done, 150));
+  // Below the row, beside the taller sub-menu: Base UI closes that a moment later, after the popup
+  // has taken the focus. It also holds the pointer off the rows; a mouse moves on regardless.
+  await userEvent.hover(page.getByText("Not a row"), { force: true });
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("c");
+  await expect.element(field).toHaveValue("abc");
+});
+
+test("a box that opens under a resting pointer keeps the focus in its field, and gives it to finalFocus as it closes", async () => {
+  function Name() {
+    const ref = React.useRef<HTMLInputElement>(null);
+    React.useEffect(() => {
+      const frame = requestAnimationFrame(() => ref.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }, []);
+    return <DropdownMenuInput ref={ref} aria-label="Name" />;
+  }
+  function Host() {
+    const [point, setPoint] = React.useState<{ x: number; y: number } | null>(
+      null,
+    );
+    const back = React.useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <button ref={back}>Header</button>
+        <button
+          style={{ position: "fixed", left: 40, top: 80, width: 160 }}
+          onClick={() => setPoint({ x: 30, y: 20 })}
+        >
+          Insert
+        </button>
+        <DropdownMenuAtPoint
+          point={point}
+          onClose={() => setPoint(null)}
+          finalFocus={back}
+        >
+          <Name />
+          {["Text", "Number", "Date", "File", "Person"].map((name) => (
+            <DropdownMenuSub key={name}>
+              <DropdownMenuSubTrigger>{name}</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>{name} kind</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ))}
+        </DropdownMenuAtPoint>
+      </>
+    );
+  }
+  await render(<Host />);
+  await userEvent.click(page.getByRole("button", { name: "Insert" }));
+  const field = page.getByRole("textbox", { name: "Name" });
+  await expect.element(field).toHaveFocus();
+  // Longer than the menu takes to open and a browser to say what is under the pointer now.
+  await new Promise((r) => setTimeout(r, 400));
+  await userEvent.keyboard("Delivery");
+  await expect.element(field).toHaveValue("Delivery");
+  await userEvent.hover(page.getByRole("menuitem", { name: "Person" }));
+  await expect
+    .element(page.getByRole("menuitem", { name: "Person kind" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(page.getByRole("button", { name: "Header" }))
+    .toHaveFocus();
 });

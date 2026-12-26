@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.205.10 sha256-U3JBxjE6aojyTGRRfL70OnO3ZGvQfSRBeGM0tIJHmtY=
+// @vegastack floating-cell-editor@0.206.0 sha256-/dR2ErnlPG8bAqeYH8v4tvFPZqaxAkTcMCGU/KDd4YE=
 
 "use client";
 
@@ -26,30 +26,31 @@ Deliberately NOT done here:
 --- */
 
 /**
- * How wide the floating editor is at least. `cell` is the cell's own width; `text` suits text,
- * links, e-mail and people (280px); `wide` long text, a date-time or a file list (340px); `picker` a picker's trigger
- * that shows a name or a date (184px). Never wider than `maxWidth`.
+ * How wide the floating editor is at least. `cell` is the cell's own width; `text` and `picker` keep
+ * to the cell unless its column is too narrow to type or read in (184px): text wraps and grows down;
+ * `people` holds names and their list (280px); `wide` a long text, a date-time or a file list
+ * (340px). Never wider than 480px.
  */
-export type FloatingCellEditorSize = "cell" | "text" | "wide" | "picker";
+export type FloatingCellEditorSize =
+  "cell" | "text" | "people" | "wide" | "picker";
 
 const MIN_WIDTH: Record<FloatingCellEditorSize, number> = {
   cell: 0,
-  text: 280,
+  text: 184,
+  people: 280,
   wide: 340,
   picker: 184,
 };
 
 /** The widest a floating editor grows. */
 const MAX_WIDTH = 480;
-/** How far the editor reaches past the cell on every side, so the cell's own fill never shows. */
-const BLEED = 2;
 /** How long after it opens a press on the lock is taken for the end of a double-click. */
 const SETTLE_MS = 350;
 
 /**
- * The size a `FieldType` ("text", "datetime", "person"…) edits at: text-like types and people
- * grow, long text, a date-time and files are wide, pickers keep to their trigger, anything else is
- * the cell's width.
+ * The size a `FieldType` ("text", "datetime", "person"…) edits at: text-like types and
+ * pickers keep to the cell, people get room for their list, long text, a date-time and files are
+ * wide, anything else is the cell's width.
  */
 export function floatingCellEditorSize(type: string): FloatingCellEditorSize {
   switch (type) {
@@ -57,8 +58,9 @@ export function floatingCellEditorSize(type: string): FloatingCellEditorSize {
     case "url":
     case "email":
     case "phone":
-    case "person":
       return "text";
+    case "person":
+      return "people";
     case "long_text":
     case "datetime":
     case "file":
@@ -74,7 +76,14 @@ export function floatingCellEditorSize(type: string): FloatingCellEditorSize {
   }
 }
 
-type Anchor = { left: number; top: number; width: number; height: number };
+type Anchor = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** The cell's own weight (a page's names are medium): typed text keeps it. */
+  weight: string;
+};
 
 /**
  * The full-window layer behind an open editor (or a grid header's menu): it takes the click that
@@ -164,9 +173,9 @@ export interface FloatingCellEditorProps {
 }
 
 /**
- * `FloatingCellEditor` — a grid cell's editor floating over the cell: anchored at the cell's
- * rectangle, reaching 2px past it on every side, at least as tall as the cell and as wide as
- * `size` says (never over 480px), with the page locked behind it. Place it inside the cell: the
+ * `FloatingCellEditor` — a grid cell's editor floating over the cell: it takes the cell's
+ * rectangle and its selection line, at least as tall as the cell and as wide as `size` says (never
+ * over 480px), with the page locked behind it. Place it inside the cell: the
  * cell it anchors to is the nearest `data-slot="data-grid-cell"`, `td` or `role="gridcell"`
  * around it. A `DataGrid` with `editing="floating"` does this for its `custom` editors.
  *
@@ -191,13 +200,17 @@ export function FloatingCellEditor({
         '[data-slot="data-grid-cell"], td, [role="gridcell"]',
       ) ?? node?.parentElement;
     if (!cell) return;
+    // A row still gliding to its place is put there: the editor is measured where the cell stays.
+    for (const motion of cell.closest("tr")?.getAnimations?.() ?? [])
+      motion.finish();
     const place = () => {
       const r = cell.getBoundingClientRect();
       setAnchor({
-        left: r.left - BLEED,
-        top: r.top - BLEED,
-        width: r.width + BLEED * 2,
-        height: r.height + BLEED * 2,
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        weight: getComputedStyle(cell).fontWeight,
       });
     };
     place();
@@ -244,13 +257,19 @@ export function FloatingCellEditor({
               initialFocus={false}
               finalFocus={false}
               className={cn(
-                "z-50 min-h-(--editor-min-height) w-(--editor-width) gap-0 bg-popover p-0 shadow-lg",
+                // The cell itself, being typed in: its selection line, its place, its square corners.
+                // At once: faded in or out, the value would show twice.
+                "z-50 min-h-(--editor-min-height) w-(--editor-width) gap-0 rounded-none border-2 border-info bg-popover bg-none p-0 shadow-none data-open:animate-none data-closed:animate-none",
                 className,
               )}
               style={
                 {
                   "--editor-width": `${width}px`,
                   "--editor-min-height": `${anchor.height}px`,
+                  fontWeight:
+                    size === "cell" || size === "text"
+                      ? anchor.weight
+                      : undefined,
                 } as React.CSSProperties
               }
             >

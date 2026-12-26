@@ -732,7 +732,7 @@ function statusStep(
 
 /**
  * Runs: one actor's changes close together, found by `groupActivityRuns`. One field's changes read
- * as a chain; with `summarizeAt` a longer run of different changes folds into "made 3 changes".
+ * as a chain with one action for the whole run; with `summarizeAt` a longer run of different changes folds into "made 3 changes".
  */
 export function activityFeedRuns(): ReactNode {
   const raw = [
@@ -749,7 +749,11 @@ export function activityFeedRuns(): ReactNode {
       <ActivityFeedList className="gap-4">
         {runs.map((run) => (
           <ActivityFeedItem key={run[0]!.id}>
-            <ActivityEventGroup events={run} summarizeAt={3} />
+            <ActivityEventGroup
+              events={run}
+              summarizeAt={3}
+              action={<Button variant="inline">Put back</Button>}
+            />
           </ActivityFeedItem>
         ))}
       </ActivityFeedList>

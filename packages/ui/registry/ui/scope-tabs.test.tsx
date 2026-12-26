@@ -1,6 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 // The fold measures the row against its room, which needs real layout.
 import geometryCss from "../../test/geometry.css?inline";
 import { DropdownMenuItem } from "./dropdown-menu";
@@ -106,8 +107,8 @@ test("saved views: marks read aloud, a section label, and the + reports only the
     <Views
       onCreate={onCreate}
       createKinds={[
-        { value: "grid", label: "Grid view" },
-        { value: "board", label: "Board view" },
+        { value: "grid", label: "Grid" },
+        { value: "board", label: "Board" },
       ]}
     />,
   );
@@ -122,7 +123,7 @@ test("saved views: marks read aloud, a section label, and the + reports only the
       ?.textContent,
   ).toBe("Mine");
   await screen.getByRole("button", { name: "New view" }).click();
-  await screen.getByRole("menuitem", { name: "Board view" }).click();
+  await screen.getByRole("menuitem", { name: "Board" }).click();
   expect(onCreate).toHaveBeenCalledWith("board");
 });
 
@@ -136,6 +137,56 @@ test("no audience lost: without onCreate or actions, no + and no ⋯ are drawn",
       '[data-slot="scope-tabs-create"], [data-slot="scope-tabs-actions"]',
     ),
   ).toBeNull();
+});
+
+test("actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view", async () => {
+  const screen = await render(
+    <Views
+      actionsIn="tab"
+      onCreate={() => {}}
+      getItemActions={() => <DropdownMenuItem>Rename</DropdownMenuItem>}
+    />,
+  );
+  const rename = screen.getByRole("menuitem", { name: "Rename" });
+  await screen.getByRole("tab", { name: /My follow-ups/ }).click();
+  await expect
+    .element(screen.getByRole("tab", { name: /My follow-ups/ }))
+    .toHaveAttribute("aria-selected", "true");
+  expect(rename.query()).toBeNull();
+  await screen.getByRole("tab", { name: /My follow-ups/ }).click();
+  await expect.element(rename).toBeVisible();
+  await expect
+    .element(screen.getByRole("menu", { name: "My follow-ups options" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(rename).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("tab", { name: /My follow-ups/ }))
+    .toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(rename).toBeVisible();
+});
+
+test("actionsIn tab: the + goes into the open tab's menu before the tabs fold", async () => {
+  const views = (width: number) => (
+    <Views
+      width={width}
+      actionsIn="tab"
+      onCreate={() => {}}
+      getItemActions={() => <DropdownMenuItem>Rename</DropdownMenuItem>}
+    />
+  );
+  const screen = await render(views(900));
+  const strip = screen.container.querySelector<HTMLElement>(
+    "[data-fold-content]",
+  )!;
+  const need = Math.ceil(strip.scrollWidth);
+  await screen.rerender(views(need + 16));
+  const row = screen.container.querySelector("[data-slot=scope-tabs]")!;
+  await expect
+    .poll(() => row.querySelector("[data-slot=scope-tabs-create]"))
+    .toBeNull();
+  expect(row.hasAttribute("data-folded")).toBe(false);
 });
 
 test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯", async () => {
@@ -180,4 +231,21 @@ test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become 
   await expect
     .element(screen.getByRole("menuitem", { name: "New view" }))
     .toBeVisible();
+});
+
+test("onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it", async () => {
+  const onReorder = vi.fn();
+  const screen = await render(<Views onReorder={onReorder} />);
+  await screen.getByRole("tab", { name: "All requests" }).click();
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
+  expect(onReorder).toHaveBeenCalledExactlyOnceWith("all", 1);
+  onReorder.mockClear();
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowLeft}{/Shift}{/Alt}");
+  expect(onReorder).not.toHaveBeenCalled();
+  // Nor past a tab that keeps its place.
+  await screen.rerender(
+    <Views onReorder={onReorder} canReorder={(item) => item.value === "all"} />,
+  );
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
+  expect(onReorder).not.toHaveBeenCalled();
 });

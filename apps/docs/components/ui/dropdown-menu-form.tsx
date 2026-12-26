@@ -1,9 +1,9 @@
-// @vegastack dropdown-menu-form@0.205.10 sha256-vvk4D9kmRt3rvxhAX8Jkz9o9VNemXfPjATBBsk7t/uQ=
+// @vegastack dropdown-menu-form@0.206.1 sha256-lpsPHe2L0gxRmhhjJGmjXCq7QAB2Je3S3RPdQg+aJrM=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -50,6 +50,115 @@ export function stopMenuTyping(
   event.stopPropagation();
 }
 
+/**
+ * A pointer over a row takes the focus from the menu's field, and leaving the row gives it to the
+ * popup, where typing goes nowhere: the field that had it (any text field of this popup) gets it
+ * back. Rows reached with the keyboard keep the menu's own way.
+ */
+function useFieldKeepsFocus(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    const popup = ref.current?.closest<HTMLElement>(
+      '[data-slot="dropdown-menu-scroller"]',
+    )?.parentElement;
+    if (!popup) return;
+    const isField = (el: Element | null): el is HTMLElement =>
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLElement && el.isContentEditable);
+    let field: HTMLElement | null = null;
+    let byKey = false;
+    let frame = 0;
+    if (
+      popup.contains(document.activeElement) &&
+      isField(document.activeElement)
+    )
+      field = document.activeElement;
+    const onKey = () => {
+      byKey = true;
+    };
+    const onPointer = () => {
+      byKey = false;
+    };
+    const onFocus = (event: FocusEvent) => {
+      const to = event.target as Element;
+      if (isField(to)) field = to;
+      else if (to !== popup) field = byKey ? null : field;
+      else if (field) {
+        // A frame later: the pointer may only be on its way to the next row. While a sub-menu is
+        // open it waits for that to close, as long as the popup keeps the focus.
+        const giveBack = () => {
+          if (document.activeElement !== popup) return;
+          if (popup.querySelector("[data-popup-open]"))
+            frame = requestAnimationFrame(giveBack);
+          else if (field?.isConnected) field.focus({ preventScroll: true });
+        };
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(giveBack);
+      }
+    };
+    popup.addEventListener("keydown", onKey, true);
+    popup.addEventListener("pointermove", onPointer, true);
+    popup.addEventListener("focusin", onFocus);
+    return () => {
+      cancelAnimationFrame(frame);
+      popup.removeEventListener("keydown", onKey, true);
+      popup.removeEventListener("pointermove", onPointer, true);
+      popup.removeEventListener("focusin", onFocus);
+    };
+  }, [ref]);
+}
+
+/** What a browser sends to the element under a pointer; at rest it sends them too, moved by zero. */
+const HOVER_EVENTS = [
+  "pointerover",
+  "pointerenter",
+  "pointermove",
+  "mouseover",
+  "mouseenter",
+  "mousemove",
+  // React reads an element entered from the `mouseout` of the one left.
+  "mouseout",
+] as const;
+
+/**
+ * A menu opened by a press opens under the pointer that pressed: the row it lands on would take the
+ * focus from the menu's field, or open its sub-menu, with nobody pointing at it. Until the pointer
+ * really moves, the menu hears nothing of it.
+ */
+function useRowsWaitForPointer(ref: React.RefObject<HTMLElement | null>) {
+  React.useLayoutEffect(() => {
+    const popup = ref.current?.closest<HTMLElement>(
+      '[data-slot="dropdown-menu-scroller"]',
+    )?.parentElement;
+    if (!popup) return;
+    const stop = () => {
+      for (const type of HOVER_EVENTS)
+        window.removeEventListener(type, onHover, true);
+      window.removeEventListener("pointerdown", onPress, true);
+    };
+    // On the window, before any other listener.
+    const onHover = (event: MouseEvent) => {
+      const moved = event.movementX !== 0 || event.movementY !== 0;
+      const entered =
+        event.type === "mouseout" ? event.relatedTarget : event.target;
+      if (moved) stop();
+      else if (popup.contains(entered as Node | null))
+        event.stopImmediatePropagation();
+    };
+    // Pressed where it rests: that is pointing at it. A row with a sub-menu opens on hover alone.
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (event.pointerType === "touch" || !popup.contains(target)) return;
+      stop();
+      target?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    };
+    for (const type of HOVER_EVENTS)
+      window.addEventListener(type, onHover, true);
+    window.addEventListener("pointerdown", onPress, true);
+    return stop;
+  }, [ref]);
+}
+
 /** Props accepted by `DropdownMenuInput`. */
 export interface DropdownMenuInputProps extends React.ComponentProps<
   typeof Input
@@ -70,9 +179,11 @@ export interface DropdownMenuInputProps extends React.ComponentProps<
 }
 
 /**
- * `DropdownMenuInput` — an `Input` for use inside a menu: its keys stay its own (typing,
+ * `DropdownMenuInput` — an `Input` for use inside a menu (whose popup is then a `role="dialog"`,
+ * with the rows in a `role="menu"` of their own): its keys stay its own (typing,
  * arrows, Home and End), apart from Escape and Tab, and with `passArrows` the vertical arrows.
- * An `error` shows under it.
+ * An `error` shows under it. When a pointer passes over the rows and leaves them, the field that
+ * had the focus gets it back.
  *
  * @example
  * <DropdownMenuInput passArrows aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} error={nameError} />
@@ -81,8 +192,13 @@ export function DropdownMenuInput({
   passArrows = false,
   onKeyDown,
   error,
+  ref,
   ...props
 }: DropdownMenuInputProps) {
+  const fieldRef = React.useRef<HTMLInputElement | null>(null);
+  const inputRef = React.useMemo(() => mergeRefs(fieldRef, ref), [ref]);
+  useFieldKeepsFocus(fieldRef);
+  useRowsWaitForPointer(fieldRef);
   const errorId = React.useId();
   const hasError = error != null && error !== false && error !== "";
   const describedBy =
@@ -93,6 +209,7 @@ export function DropdownMenuInput({
   return (
     <>
       <Input
+        ref={inputRef}
         data-slot="dropdown-menu-input"
         onKeyDown={(event) => {
           stopMenuTyping(event, passArrows);
@@ -173,8 +290,14 @@ export function DropdownMenuSwitchItem({
   );
 }
 
-/** Props accepted by `DropdownMenuAtPoint`. */
-export interface DropdownMenuAtPointProps {
+/** Props accepted by `DropdownMenuAtPoint`: a `role="dialog"` needs its `aria-label`. */
+export type DropdownMenuAtPointProps = DropdownMenuAtPointBaseProps &
+  (
+    | { role?: "menu"; "aria-label"?: string }
+    | { role: "dialog"; "aria-label": string }
+  );
+
+interface DropdownMenuAtPointBaseProps {
   /** Where the menu opens, or `null` while it is closed. */
   point: DropdownMenuPoint | null;
   /** The menu asked to close (Escape, a press outside, a choice). */
@@ -186,6 +309,22 @@ export interface DropdownMenuAtPointProps {
    * @default "start"
    */
   align?: "start" | "center" | "end";
+  /**
+   * `"dialog"` for a menu that holds a field: a `menu` may hold rows alone, so its rows then stand
+   * in elements of their own with `role="menu"` and a name. Name the dialog with `aria-label`.
+   * @default "menu"
+   */
+  role?: "menu" | "dialog";
+  /**
+   * The popup's name. The point it opens at has none to give.
+   * @default undefined
+   */
+  "aria-label"?: string;
+  /**
+   * What gets the focus when the menu closes: the point it opened at can't hold it.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof DropdownMenuContent>["finalFocus"];
   /**
    * The content's extra classes.
    * @default undefined
@@ -230,12 +369,18 @@ export function DropdownMenuAtPoint({
   onClose,
   children,
   align = "start",
+  role = "menu",
+  "aria-label": ariaLabel,
+  finalFocus,
   className,
 }: DropdownMenuAtPointProps) {
   // The last point stays while the menu animates out, so it does not slide to the corner.
   const last = React.useRef<DropdownMenuPoint>({ x: 0, y: 0 });
   if (point) last.current = point;
   const { x, y } = last.current;
+  // Its items stay with it too: a host that drops them with the point would close an empty box.
+  const shown = React.useRef(children);
+  if (point) shown.current = children;
   return (
     <DropdownMenu
       open={point !== null}
@@ -259,8 +404,18 @@ export function DropdownMenuAtPoint({
           } as React.CSSProperties
         }
       />
-      <DropdownMenuContent align={align} className={className}>
-        {children}
+      <DropdownMenuContent
+        align={align}
+        className={className}
+        finalFocus={finalFocus}
+        role={role}
+        // Base UI names a menu by its trigger, which is an empty point here.
+        {...(ariaLabel !== undefined && {
+          "aria-label": ariaLabel,
+          "aria-labelledby": undefined,
+        })}
+      >
+        {point ? children : shown.current}
       </DropdownMenuContent>
     </DropdownMenu>
   );

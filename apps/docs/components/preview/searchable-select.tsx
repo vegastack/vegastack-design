@@ -281,6 +281,7 @@ export function searchableSelectServerSearch(): ReactNode {
           items={search.items}
           onSearchChange={search.onSearchChange}
           loading={search.loading}
+          settled={search.settled}
           error={search.error}
           loadMore={search.loadMore}
           leadingItems={[{ id: "me", name: "Me" }]}

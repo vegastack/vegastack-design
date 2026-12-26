@@ -22,19 +22,26 @@ import {
   DropdownMenuSwitchItem,
 } from "@/components/ui/dropdown-menu-form";
 
-<DropdownMenuAtPoint point={point} onClose={() => setPoint(null)}>
+<DropdownMenuAtPoint
+  role="dialog"
+  aria-label="Field settings"
+  point={point}
+  onClose={() => setPoint(null)}
+>
   <DropdownMenuInput
     passArrows
     aria-label="Name"
     value={name}
     onChange={(event) => setName(event.target.value)}
   />
-  <DropdownMenuSwitchItem
-    label="Required"
-    hint="A row can't be saved without it."
-    checked={required}
-    onCheckedChange={setRequired}
-  />
+  <div role="menu" aria-label="Rules">
+    <DropdownMenuSwitchItem
+      label="Required"
+      hint="A row can't be saved without it."
+      checked={required}
+      onCheckedChange={setRequired}
+    />
+  </div>
 </DropdownMenuAtPoint>;
 ```
 
@@ -44,11 +51,20 @@ import {
   reach the menu's arrow-key and type-ahead handling. Escape and Tab still do. With `passArrows`,
   ArrowUp and ArrowDown also pass, so a name field at the top of a menu can hand the keyboard to the
   rows below it.
+  A pointer over a row takes the focus from the field, as in any menu; when it leaves the rows, the
+  field that had the focus gets it back, so typing goes on.
 - `DropdownMenuSwitchItem` is a checkbox item drawn as a switch row: a click anywhere on the row
   toggles, it keeps a menu item's focus and keys, and an optional `hint` sits under the label.
 - `DropdownMenuAtPoint` opens a menu beside a point in the viewport, for a request that has no trigger
   to hang from (a "+" at the end of a header, a context click). The point is the viewport's, also when the
   menu is rendered inside a drawer or a dialog.
+- Give `finalFocus` when the menu was opened for something on the page (a column's header, a row): the
+  point itself can't hold the focus once the menu closes.
+- A menu may hold rows alone. One that holds a field takes `role="dialog"` (on `DropdownMenuContent`
+  or `DropdownMenuAtPoint`) and a name, and its rows stand in elements with `role="menu"` and a name
+  each: one, or several with fields between them. The arrow keys go through all the rows in order, past the fields. They
+  go on from the last row used, not from the field, so give `passArrows` to a field above the rows
+  and leave it off one that stands between them.
 - `stopMenuTyping(event)` is the same guard for a field that is not an `Input` (a textarea, a number
   field).
 - `DropdownMenuIdentity` heads a menu about one person or thing (an account menu): `media`, the

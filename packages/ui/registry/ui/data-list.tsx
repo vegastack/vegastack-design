@@ -1,4 +1,4 @@
-// @vegastack data-list@0.205.10 sha256-F8piYo/3eW8ltXMnX0pt9dLg/58d6z4Lqb4sfsCt+ak=
+// @vegastack data-list@0.206.0 sha256-1qZhh+ro+KjoS9ecAsaIFM5jdQGXnU3lf3B8t0RjmvQ=
 
 "use client";
 
@@ -742,6 +742,11 @@ export interface DataListProps<T> extends Omit<
    * @default (n) => `${n} rows`
    */
   sectionCountLabel?: (count: number) => string;
+  /**
+   * A section's or a lane's count as its header shows it.
+   * @default the number, `"99+"` past 99
+   */
+  formatSectionCount?: (count: number) => string;
   /**
    * List view: nest a row under another — a sub-task under its task, one level deep. A row whose
    * parent is in `data` shows right after it (after its earlier siblings, in `data` order),
@@ -2140,6 +2145,7 @@ export function DataList<T>({
   defaultGroupState,
   onGroupStateChange,
   sectionCountLabel,
+  formatSectionCount = displayCount,
   getRowParentId,
   collapsedParents: collapsedParentsProp,
   onCollapsedParentsChange,
@@ -3981,6 +3987,11 @@ export function DataList<T>({
                       id={group.id}
                       label={group.label}
                       count={group.count}
+                      countText={
+                        group.count == null
+                          ? undefined
+                          : formatSectionCount(group.count)
+                      }
                       colSpan={colSpan}
                       expanded={expanded}
                       onExpandedChange={(next) =>
@@ -4309,7 +4320,9 @@ export function DataList<T>({
                     >
                       {" · "}
                       <span className="tabular-nums">
-                        {displayCount(group.count ?? group.indexes.length)}
+                        {formatSectionCount(
+                          group.count ?? group.indexes.length,
+                        )}
                       </span>
                     </span>
                     <span className="sr-only">
@@ -4370,6 +4383,7 @@ export function DataList<T>({
         getItemActions={rowActions}
         actionsLabel={rowActionsLabel}
         countLabel={sectionCountLabel}
+        formatCount={formatSectionCount}
         // `onRowOpen` opens every card in place, a link card's plain click included; the legacy
         // `onRowClick` still activates only the cards without an href (their links navigate).
         onCardOpen={
