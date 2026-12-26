@@ -193,7 +193,8 @@ never for more than one row in a group.
 A menu with a field of its own keeps the focus in the field, so no row is highlighted. `preferred`
 gives the row that Enter takes a quiet wash while the field has the focus, and only then: a pointer
 over a row takes the focus from the field. It is a look only: take the row in the field's
-`onKeyDown`, and say so with a shortcut.
+`onKeyDown`, and say so with a shortcut. A `menu` may hold rows alone, so give the popup
+`role="dialog"` and put the rows in an element with `role="menu"` and a name.
 
 <ComponentPreview
   name="dropdownMenuField"

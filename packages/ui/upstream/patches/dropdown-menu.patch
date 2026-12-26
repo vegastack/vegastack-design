@@ -84,7 +84,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..37f6a1d 100644
+index 13d14a6..1bef711 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,90 @@
@@ -322,7 +322,7 @@ index 13d14a6..37f6a1d 100644
 +          // Only while the menu's field has the focus: a hovered row takes it, and leaving that row
 +          // gives it to the popup, where Enter does nothing. An open sub-menu has a wash of its own.
 +          preferred &&
-+            "[[role=menu]:has(:is(input,textarea,[contenteditable]):focus):not(:has([data-popup-open]))_&]:bg-state-hover",
++            "[:is([data-slot=dropdown-menu-content],[data-slot=dropdown-menu-sub-content]):has(:is(input,textarea,[contenteditable]):focus):not(:has([data-popup-open]))_&]:bg-state-hover",
 +          className,
 +        )}
 +        {...props}

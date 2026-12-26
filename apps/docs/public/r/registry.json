@@ -4007,7 +4007,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.205.10",
-        "integrity": "sha256-YoPwjmj9cYrZcVeHOCtT4g5/CY4K6DUcSGQ1aZ2SxvM="
+        "integrity": "sha256-gqf3KVok6o5F9ijq12qXIKX9u8Ms44VrICvRwRC32dY="
       }
     },
     {

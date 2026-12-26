@@ -42,7 +42,7 @@ import { ContextRow, Wrapper } from "./wrapper";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DirectionProvider } from "@/components/ui/direction";
-import { Input } from "@/components/ui/input";
+import { DropdownMenuInput } from "@/components/ui/dropdown-menu-form";
 // Copied INTO apps/docs via `shadcn add @vegastack/dropdown-menu` (dogfoods the registry).
 import {
   DropdownMenu,
@@ -940,37 +940,39 @@ export function dropdownMenuField(): ReactNode {
   return (
     <Wrapper>
       <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger render={<Button variant="outline" />}>
+        <DropdownMenuTrigger
+          aria-haspopup="dialog"
+          render={<Button variant="outline" />}
+        >
           Add field
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-64">
-          <Input
+        {/* A `menu` may hold rows alone: the popup is a dialog with the field, the rows its menu. */}
+        <DropdownMenuContent role="dialog" className="w-64">
+          <DropdownMenuInput
+            passArrows
             aria-label="Field name"
             className="mb-1"
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") add(guess);
-              // The menu keeps its own keys; letters stay in the field.
-              if (
-                !["Escape", "Tab", "ArrowDown", "ArrowUp"].includes(event.key)
-              )
-                event.stopPropagation();
             }}
           />
-          {kinds.map(({ label, icon }) => (
-            <DropdownMenuItem
-              key={label}
-              preferred={label === guess}
-              onClick={() => add(label)}
-            >
-              {icon}
-              {label}
-              {label === guess ? (
-                <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
-              ) : null}
-            </DropdownMenuItem>
-          ))}
+          <div role="menu" aria-label="Kind">
+            {kinds.map(({ label, icon }) => (
+              <DropdownMenuItem
+                key={label}
+                preferred={label === guess}
+                onClick={() => add(label)}
+              >
+                {icon}
+                {label}
+                {label === guess ? (
+                  <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
+                ) : null}
+              </DropdownMenuItem>
+            ))}
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
       <p className="text-sm text-muted-foreground" aria-live="polite">
