@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.205.10 sha256-9AebgR2ca0cU9mbilENvvirb0CmeEJPcvPC/Lf7RzWI=
+// @vegastack activity-feed@0.205.10 sha256-jSjsrCbBghyMdq8EDT8D3lZyIT+8ARb6bOr7etWklH4=
 
 "use client";
 
@@ -740,6 +740,13 @@ export interface ActivityEventProps {
    * a day divider that already names its day, so the day isn't said twice. @default "relative"
    */
   time?: "relative" | "clock";
+  /**
+   * One quiet action on this event ("Put back", a `Button variant="inline"`), after the time. It
+   * shows while the line is hovered or holds focus, and always on touch. A run of one field's
+   * changes shows its first event's, which stands for the whole run; an unfolded run shows each.
+   * @default undefined
+   */
+  action?: React.ReactNode;
   /** Classes for the row. @default undefined */
   className?: string;
 }
@@ -762,6 +769,7 @@ export function ActivityEvent({
   date,
   now,
   time = "relative",
+  action,
   className,
 }: ActivityEventProps) {
   // An agent is its actor's `kind`.
@@ -775,7 +783,7 @@ export function ActivityEvent({
       data-agent={agent ? "" : undefined}
       // 16px in, like a comment card's rows, so the icon sits in the avatars' column.
       className={cn(
-        "flex min-h-8 min-w-0 items-start gap-2 break-words px-4",
+        "group/activity-event flex min-h-8 min-w-0 items-start gap-2 break-words px-4",
         className,
       )}
     >
@@ -828,8 +836,25 @@ export function ActivityEvent({
             />
           )}
         </span>
+        <EventAction>{action}</EventAction>
       </p>
     </div>
+  );
+}
+
+/** An event's action: there on hover and focus, always on touch. */
+function EventAction({ children }: { children: React.ReactNode }) {
+  if (children == null || children === false) return null;
+  return (
+    <>
+      {" "}
+      <span
+        data-slot="activity-event-action"
+        className="whitespace-nowrap opacity-0 transition-opacity duration-instant *:text-xs group-hover/activity-event:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+      >
+        {children}
+      </span>
+    </>
   );
 }
 
@@ -844,7 +869,7 @@ export function ActivityValue({
       className={cn(
         // A field's own display (a status chip, a right-aligned number) is a block for a cell:
         // here it reads inline, in the sentence, at its own width.
-        "font-medium text-foreground *:data-[slot=field-cell-display]:inline-flex *:data-[slot=field-cell-display]:max-w-full *:data-[slot=field-cell-display]:align-bottom",
+        "font-medium text-foreground *:data-[slot=field-cell-display]:inline-flex *:data-[slot=field-cell-display]:max-w-full *:data-[slot=field-cell-display]:align-baseline",
         className,
       )}
       {...props}
@@ -1017,7 +1042,7 @@ export function ActivityEventGroup({
                 key={event.id ?? index}
                 data-slot="activity-change"
                 data-activity-id={open ? event.id : undefined}
-                className="flex min-w-0 items-start gap-1.5 text-xs/6 text-muted-foreground"
+                className="group/activity-event flex min-w-0 items-start gap-1.5 text-xs/6 text-muted-foreground"
               >
                 <span
                   aria-hidden
@@ -1029,7 +1054,10 @@ export function ActivityEventGroup({
                     <span className="size-1 rounded-full bg-muted-foreground/50" />
                   )}
                 </span>
-                <span className="min-w-0 break-words">{event.children}</span>
+                <span className="min-w-0 break-words">
+                  {event.children}
+                  <EventAction>{event.action}</EventAction>
+                </span>
               </li>
             ))}
           </ul>
@@ -1044,6 +1072,7 @@ export function ActivityEventGroup({
       >
         <ActivityEvent
           {...shared}
+          action={chain || combined.length === 1 ? first.action : undefined}
           icon={
             chain ? (
               last.icon
@@ -1068,6 +1097,9 @@ export function ActivityEventGroup({
                 {index > 0 ? "; " : null}
                 <span data-slot="activity-change" data-activity-id={event.id}>
                   {event.children}
+                  {combined.length > 1 ? (
+                    <EventAction>{event.action}</EventAction>
+                  ) : null}
                 </span>
               </React.Fragment>
             ))

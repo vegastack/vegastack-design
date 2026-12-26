@@ -721,6 +721,7 @@ function statusStep(
     date: NOW - minutesAgo * MIN,
     now: NOW,
     change: { field: "status", verb: "moved it", from, to },
+    action: <Button variant="inline">Put back</Button>,
     children: (
       <>
         changed status from <ActivityValue>{from}</ActivityValue> to{" "}
@@ -732,7 +733,7 @@ function statusStep(
 
 /**
  * Runs: one actor's changes close together, found by `groupActivityRuns`. One field's changes read
- * as a chain; with `summarizeAt` a longer run of different changes folds into "made 3 changes".
+ * as a chain with one action for the whole run; with `summarizeAt` a longer run of different changes folds into "made 3 changes".
  */
 export function activityFeedRuns(): ReactNode {
   const raw = [
