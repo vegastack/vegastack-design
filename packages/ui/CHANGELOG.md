@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.206.1
+
+### Patch Changes
+
+- [#1318](https://github.com/vegastack/vegastack-design/pull/1318) [`9aae10c`](https://github.com/vegastack/vegastack-design/commit/9aae10c4e45aeeda533da26a7792b3d6e799da0f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Editable cell**: in a grid, an email or a phone that was just edited keeps its cell's width, so Copy still stands beside it.
+
+- [#1318](https://github.com/vegastack/vegastack-design/pull/1318) [`9aae10c`](https://github.com/vegastack/vegastack-design/commit/9aae10c4e45aeeda533da26a7792b3d6e799da0f) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Dropdown menu form**, **Data grid**: a box with a field that opens under a resting pointer keeps the focus in its field until the pointer moves. `DropdownMenuAtPoint` takes `finalFocus`, for what gets the focus as it closes, and a column hidden from its own menu gives it to the header that takes its place.
+
 ## 0.206.0
 
 ### Minor Changes
