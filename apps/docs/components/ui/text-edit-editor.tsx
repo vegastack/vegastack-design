@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY=
+// @vegastack text-edit@0.205.10 sha256-JRLDjhnymXKVyscz1l3JKk+NhcqY8LKAbNOA6If+VtY=
 
 "use client";
 
@@ -12197,6 +12197,106 @@ function caretBlock(editor: Editor): BlockTarget | null {
   return { pos, node, dom, range: { from, to } };
 }
 
+/** The + beside the grip, and the room between them. */
+const ADD_WIDTH = 24;
+const ADD_GAP = 4;
+
+/**
+ * An empty line under the block at `pos`, or above it, with the caret in it: a list line beside a
+ * list line. An empty line that is there already is used, never a second one.
+ */
+function addLineBeside(editor: Editor, pos: number, above: boolean) {
+  const { state, view } = editor;
+  const node = state.doc.nodeAt(pos);
+  const { paragraph } = state.schema.nodes;
+  if (!node || !paragraph) return;
+  const { tr } = state;
+  let at = above ? pos : pos + node.nodeSize;
+  const inside = (each: PMNode) => {
+    if (ITEM_TYPES.has(each.type.name))
+      return each.childCount === 1 && each.firstChild!.content.size === 0;
+    return each.type === paragraph && each.content.size === 0;
+  };
+  const $at = state.doc.resolve(at);
+  const beside = above ? $at.nodeBefore : $at.nodeAfter;
+  if (inside(node)) at = pos;
+  else if (beside && inside(beside)) at = above ? at - beside.nodeSize : at;
+  else
+    tr.insert(
+      at,
+      ITEM_TYPES.has(node.type.name)
+        ? node.type.create(null, paragraph.create())
+        : paragraph.create(),
+    );
+  tr.setSelection(Selection.near(tr.doc.resolve(at + 1), 1));
+  dispatchOwnStep(view, tr.scrollIntoView());
+  view.focus();
+}
+
+/** The + beside a block's grip (`blockAdd`): a line under the block, above it with ⌥. */
+function BlockAdd({
+  editor,
+  block,
+  left,
+  top,
+  onKeep,
+  onLeave,
+  onDone,
+}: {
+  editor: Editor;
+  block: BlockTarget;
+  /** Where the grip starts, and the middle of the block's first line. */
+  left: number;
+  top: number;
+  onKeep: () => void;
+  onLeave: (event: React.MouseEvent) => void;
+  onDone: () => void;
+}) {
+  const { os } = usePlatform();
+  const at = left - ADD_GAP - ADD_WIDTH;
+  const frame = handleFrame(editor)?.getBoundingClientRect().left ?? 0;
+  // No room beside the grip: a line is a menu or an Enter away.
+  if (at < frame) return null;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            data-slot="text-edit-block-add"
+            aria-label="Add a line below"
+            tabIndex={-1}
+            onMouseEnter={onKeep}
+            onMouseLeave={onLeave}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              const now = blockNow(editor, block);
+              if (now) addLineBeside(editor, now.pos, event.altKey);
+              onDone();
+            }}
+            style={{ left: at, top: top - 12, width: ADD_WIDTH, height: 24 }}
+            className={cn(
+              GRIP,
+              "min-w-0 cursor-pointer active:cursor-pointer after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']",
+            )}
+          >
+            <Plus aria-hidden className="size-4" />
+          </Button>
+        }
+      />
+      <TooltipContent side="bottom" align="start">
+        <span className="flex flex-col gap-0.5">
+          <span>Click to add below</span>
+          <span className="opacity-70">
+            {os === "mac" ? "⌥ click" : "Alt + click"} to add above
+          </span>
+        </span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
  * The block handle: a ⋮⋮ grip beside the hovered block (on touch, the caret's block). Drag it to
  * move the block; click or tap it — or press <kbd>⇧F10</kbd> / the context-menu key — for the block
@@ -12207,6 +12307,7 @@ function BlockHandle({
   runtime,
   longPress = false,
   gripHidden = false,
+  add = false,
 }: {
   editor: Editor;
   runtime: BlockMenuRuntime;
@@ -12218,6 +12319,8 @@ function BlockHandle({
    * context-menu key) and a touch long-press still open.
    */
   gripHidden?: boolean;
+  /** A + beside the grip (`blockAdd`), where there is a pointer that hovers. */
+  add?: boolean;
 }) {
   const { value, show, hideSoon, keep, pinnedRef } = useHover<BlockTarget>(
     (a, b) => a.dom === b.dom && a.pos === b.pos,
@@ -12265,7 +12368,8 @@ function BlockHandle({
         return;
       if (event.target === dom) return;
       const block = blockAt(editor.view, event.target);
-      if (block) show(block.node.type.name === "table" ? null : block);
+      // A table has its own grips, and only takes the +.
+      if (block) show(block.node.type.name === "table" && !add ? null : block);
     };
     const onKey = (event: KeyboardEvent) => {
       const menuKey =
@@ -12303,7 +12407,7 @@ function BlockHandle({
       editor.off("selectionUpdate", onSelection);
       editor.off("focus", onSelection);
     };
-  }, [editor, show, hideSoon, pinnedRef, coarse, openMenu, longPress]);
+  }, [editor, show, hideSoon, pinnedRef, coarse, openMenu, longPress, add]);
 
   // `touchBlockMenu="longPress"`: half a second held still on a block opens its menu as a sheet.
   React.useEffect(() => {
@@ -12407,6 +12511,16 @@ function BlockHandle({
   const lineHeight = box ? Math.min(box.height, 24) : 0;
   // Touch: a 24px grip (44px hit area); otherwise the 16px grip.
   const size = coarse ? 24 : HANDLE_WIDTH;
+  const gripLeft = box
+    ? handleLeft(editor, box.left - marker) - (size - HANDLE_WIDTH)
+    : 0;
+  const isTable = block?.node.type.name === "table";
+  // Beside the +, a callout's grip stands at its first line, not at the edge of its ground.
+  const firstLine =
+    add && block?.node.type.name === "callout"
+      ? block.dom.querySelector("p")?.getBoundingClientRect()
+      : undefined;
+  const lineTop = firstLine?.top ?? box?.top ?? 0;
 
   const onPointerDown = (event: React.PointerEvent) => {
     // The hovered block where it is now: a collaborator's edit since the hover moved it.
@@ -12445,7 +12559,18 @@ function BlockHandle({
   return (
     <>
       <FloatingLayer>
-        {block && box && !(coarse && longPress) ? (
+        {add && block && box && !coarse && !gripHidden && menu === null ? (
+          <BlockAdd
+            editor={editor}
+            block={block}
+            left={gripLeft}
+            top={lineTop + lineHeight / 2}
+            onKeep={keep}
+            onLeave={hideSoon}
+            onDone={() => show(null)}
+          />
+        ) : null}
+        {block && box && !isTable && !(coarse && longPress) ? (
           <DropdownMenu
             open={menu !== null && !coarse}
             onOpenChange={(open) => {
@@ -12474,9 +12599,8 @@ function BlockHandle({
               }}
               onPointerDown={onPointerDown}
               style={{
-                left:
-                  handleLeft(editor, box.left - marker) - (size - HANDLE_WIDTH),
-                top: box.top + lineHeight / 2 - (coarse ? 12 : 10),
+                left: gripLeft,
+                top: lineTop + lineHeight / 2 - (coarse ? 12 : 10),
                 width: size,
                 height: coarse ? 24 : 20,
               }}
@@ -13272,6 +13396,7 @@ export function TextEditEditor({
   placeholder,
   slashCommands = [],
   dragHandles = true,
+  blockAdd = false,
   inset = "auto",
   onCommit,
   onRevert,
@@ -16872,6 +16997,7 @@ export function TextEditEditor({
             // touch through a long-press, whatever `touchBlockMenu` says, since there is no grip.
             longPress={touchBlockMenu === "longPress" || inset === "none"}
             gripHidden={inset === "none"}
+            add={blockAdd}
           />
           <TableControls editor={editor} markdown={markdown} />
         </>

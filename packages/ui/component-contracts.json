@@ -63085,7 +63085,8 @@
         "A failed save reaches reportError once",
         "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was",
         "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none",
-        "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came"
+        "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came",
+        "blockAdd: the + makes the line below, or above with Alt, in the kind of its block, and never a second empty one"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",

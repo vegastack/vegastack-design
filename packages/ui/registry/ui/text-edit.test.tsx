@@ -8930,3 +8930,53 @@ test("arriving text: Esc keeps the words that came, ⌘Z takes them all back, an
   editor.commands.undo();
   expect(editor.getMarkdown().trim()).toBe("Start.");
 });
+
+test("blockAdd: + adds a line below, above with ⌥, a list line in a list, and never a second empty one", async () => {
+  const screen = await render(
+    <div style={{ padding: "0 80px" }}>
+      <TextEdit
+        format="markdown"
+        aria-label="Doc"
+        blockAdd
+        defaultValue={
+          "One\n\n- Two\n- Three\n\n| A | B |\n| - | - |\n| 1 | 2 |"
+        }
+      />
+    </div>,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() =>
+    screen.container.querySelector<HTMLElement>(".ProseMirror")!,
+  );
+  const editor = suggestionEditor(root);
+  const add = async (words: string, init?: MouseEventInit) => {
+    [...root.querySelectorAll("p")]
+      .find((each) => each.textContent === words)!
+      .dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    const button = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        '[data-slot="text-edit-block-add"]',
+      );
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, ...init }));
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-slot="text-edit-block-add"]'),
+      ).toBeNull(),
+    );
+  };
+  await add("One");
+  await add("One");
+  editor.view.dispatch(editor.state.tr.insertText("Below"));
+  await add("One", { altKey: true });
+  editor.view.dispatch(editor.state.tr.insertText("Above"));
+  await add("Two");
+  editor.view.dispatch(editor.state.tr.insertText("Between"));
+  await add("1");
+  editor.view.dispatch(editor.state.tr.insertText("After the table"));
+  expect(editor.getMarkdown().trim()).toMatch(
+    /^Above\n\nOne\n\nBelow\n\n- Two\n- Between\n- Three\n\n\|[^]*\|\n\nAfter the table$/,
+  );
+});

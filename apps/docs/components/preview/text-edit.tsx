@@ -1957,3 +1957,20 @@ export function textEditWriting(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A + beside the grip: a line below the block, above it with ⌥. */
+export function textEditBlockAdd(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch px-20">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        blockAdd
+        aria-label="Lighting plan"
+        defaultValue={
+          "## Scope\n\nThe clinic has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Consulting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
+        }
+      />
+    </Wrapper>
+  );
+}

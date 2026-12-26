@@ -174,6 +174,9 @@ Inside, it composes these pieces:
   is scrolled out of view.
 - **Block handle** (`data-slot="text-edit-block-handle"`) — a pointer drag handle; the keyboard has
   the same moves.
+- **Add a line** (`data-slot="text-edit-block-add"`, with `blockAdd`) — the + beside the handle. It
+  follows the pointer and is off the tab order: from the keyboard, <kbd>Enter</kbd> at the end of a
+  block does the same.
 - **Table controls** — for the hovered table only: row, column and corner grips
   (`data-slot="text-edit-table-grip"`, `data-axis="row" | "col" | "table"`), each a labelled button
   that opens a `DropdownMenu` and drags to reorder (the corner moves the whole table, where every
@@ -374,6 +377,17 @@ mid-drag, the drop is skipped with a toast instead of moving the wrong block.
 <kbd>Mod</kbd> <kbd>Shift</kbd> <kbd>↑</kbd> / <kbd>↓</kbd> does the same from
 the keyboard. A table's handle is its corner grip (see Tables).
 `dragHandles=false` turns the handle and all the table's hover controls off.
+
+`blockAdd` puts a + beside the handle: a press adds a line under the block and puts the caret in it,
+
+<kbd>⌥</kbd> and a press adds it above. Beside a list line it is a list line,
+and an empty line that is already there is used. It needs 24px more room than
+the handle, so it stays away where the margin is narrower, and on touch.
+
+<ComponentPreview
+  name="textEditBlockAdd"
+  file="components/preview/text-edit.tsx"
+/>
 
 The handle is a 16px grip 4px before the text, never closer than 6px to the edge of its frame (a
 Dialog, Drawer, Popover or Card). Where the frame's padding is too narrow for that — a Dialog's 16px —

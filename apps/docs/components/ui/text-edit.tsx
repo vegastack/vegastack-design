@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY=
+// @vegastack text-edit@0.205.10 sha256-JRLDjhnymXKVyscz1l3JKk+NhcqY8LKAbNOA6If+VtY=
 
 "use client";
 
@@ -1861,6 +1861,13 @@ export interface TextEditProps {
    * @default true
    */
   dragHandles?: boolean;
+  /**
+   * A + beside the ⋮⋮ grip: a press adds a line under the block, ⌥ and a press one above it. It
+   * needs 24px more room in the margin than the grip, and stays away where there is none, and on
+   * touch.
+   * @default false
+   */
+  blockAdd?: boolean;
   /**
    * The text's inline start. `auto`: inside a Dialog, Sheet, Drawer, Popover or Card whose padding
    * is narrower than the block grip needs, the content takes just enough start padding for the ⋮⋮
