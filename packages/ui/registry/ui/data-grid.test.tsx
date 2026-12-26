@@ -3151,3 +3151,45 @@ for (const phoneLayout of ["rows", "cards"] as const)
         ),
       ).toEqual(['"—"', "none", "none"]);
   });
+
+test("a column hidden from its own menu gives the focus to the header that takes its place", async () => {
+  function Host() {
+    const [hidden, setHidden] = React.useState(false);
+    const cols: DataGridColumn<HeadRow>[] = [
+      { key: "name", header: "Name", width: 200 },
+      ...(hidden
+        ? []
+        : [
+            {
+              key: "text" as const,
+              header: "Text",
+              width: 160,
+              headerMenu: (
+                <DropdownMenuItem onClick={() => setHidden(true)}>
+                  Hide
+                </DropdownMenuItem>
+              ),
+            },
+          ]),
+    ];
+    return (
+      <DataGrid
+        aria-label="T"
+        columns={cols}
+        data={HEAD_ROWS}
+        getRowId={(r) => r.id}
+        maxHeight="200px"
+      />
+    );
+  }
+  const screen = await render(<Host />);
+  screen.container
+    .querySelector<HTMLElement>('[data-slot="data-grid-head-menu"]')!
+    .click();
+  const hide = screen.getByRole("menuitem", { name: "Hide" });
+  await expect.element(hide).toBeInTheDocument();
+  (hide.element() as HTMLElement).click();
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-grid-key"))
+    .toBe("name");
+});

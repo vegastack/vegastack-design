@@ -234,3 +234,57 @@ test("DropdownMenuInput: the focus comes back after a sub-menu opened on the way
   await userEvent.keyboard("c");
   await expect.element(field).toHaveValue("abc");
 });
+
+test("a box that opens under a resting pointer keeps the focus in its field, and gives it to finalFocus as it closes", async () => {
+  function Name() {
+    const ref = React.useRef<HTMLInputElement>(null);
+    React.useEffect(() => {
+      const frame = requestAnimationFrame(() => ref.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }, []);
+    return <DropdownMenuInput ref={ref} aria-label="Name" />;
+  }
+  function Host() {
+    const [point, setPoint] = React.useState<{ x: number; y: number } | null>(
+      null,
+    );
+    const back = React.useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <button ref={back}>Header</button>
+        <button
+          style={{ position: "fixed", left: 40, top: 80, width: 160 }}
+          onClick={() => setPoint({ x: 30, y: 20 })}
+        >
+          Insert
+        </button>
+        <DropdownMenuAtPoint
+          point={point}
+          onClose={() => setPoint(null)}
+          finalFocus={back}
+        >
+          <Name />
+          {["Text", "Number", "Date", "File", "Person"].map((name) => (
+            <DropdownMenuItem key={name}>{name}</DropdownMenuItem>
+          ))}
+        </DropdownMenuAtPoint>
+      </>
+    );
+  }
+  await render(<Host />);
+  await userEvent.click(page.getByRole("button", { name: "Insert" }));
+  const field = page.getByRole("textbox", { name: "Name" });
+  await expect.element(field).toHaveFocus();
+  // Longer than the menu takes to open and a browser to say what is under the pointer now.
+  await new Promise((r) => setTimeout(r, 400));
+  await userEvent.keyboard("Delivery");
+  await expect.element(field).toHaveValue("Delivery");
+  await userEvent.hover(page.getByRole("menuitem", { name: "Person" }));
+  await expect
+    .element(page.getByRole("menuitem", { name: "Person" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(page.getByRole("button", { name: "Header" }))
+    .toHaveFocus();
+});
