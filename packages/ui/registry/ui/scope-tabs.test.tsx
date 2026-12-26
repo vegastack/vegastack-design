@@ -155,6 +155,9 @@ test("actionsIn tab: a second press or ↓ opens the open tab's menu, the first 
   expect(rename.query()).toBeNull();
   await screen.getByRole("tab", { name: /My follow-ups/ }).click();
   await expect.element(rename).toBeVisible();
+  await expect
+    .element(screen.getByRole("menu", { name: "My follow-ups options" }))
+    .toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.element(rename).not.toBeInTheDocument();
   await expect
