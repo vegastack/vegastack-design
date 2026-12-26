@@ -17,3 +17,5 @@
 - **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
 - **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it. The first one found is highlighted; a search that fails or finds nobody picks nobody.
 - **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.
+- **Field cell**: a double click opens an address's form and leaves it open; its second press closed it again.
+- **Contact value** `cell`: under the pointer the value makes room for Copy and shortens with "…", instead of being cut under it.

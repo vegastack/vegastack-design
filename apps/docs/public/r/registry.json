@@ -4188,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-jicccsAI/08Pi9TVTgwJ5o79V67BR1aY9CNtG5sMtu0="
+        "integrity": "sha256-Wa0fwOCIBRnvrItdgSCBQ2N5Zj0yZjRQXmtYGpwwl5c="
       }
     },
     {
@@ -27808,7 +27808,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.205.10",
-        "integrity": "sha256-DsirtTP5v6ZXcJ1tUjt7ZHTgAawzh6fSAPCTNlBd5jY="
+        "integrity": "sha256-2yv9AieODVF7yzUYnn6uw4jwYpR3ktN/ZqD9O/1FLTU="
       }
     },
     {

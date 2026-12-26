@@ -2771,6 +2771,28 @@ function injectCompiledCss() {
   onTestFinished(() => sheet.remove());
 }
 
+test("the second press of the double-click that opened an address leaves its form open", async () => {
+  const onCancel = vi.fn();
+  const screen = await render(
+    <FieldCellEditor
+      type="address"
+      label="Address"
+      value={{ lines: [], country: "IN" }}
+      onCommit={() => {}}
+      onCancel={onCancel}
+    />,
+  );
+  const face = document.querySelector<HTMLElement>(
+    '[data-slot="field-cell-editor"]',
+  )!;
+  for (const type of ["pointerdown", "mousedown", "pointerup", "click"])
+    face.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true }),
+    );
+  await expect.element(screen.getByLabelText("City")).toBeVisible();
+  expect(onCancel).not.toHaveBeenCalled();
+});
+
 test("an address in a popover commits on Enter, and when a press outside closes it", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();

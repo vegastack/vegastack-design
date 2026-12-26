@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.205.10 sha256-DsirtTP5v6ZXcJ1tUjt7ZHTgAawzh6fSAPCTNlBd5jY=
+// @vegastack contact-value@0.205.10 sha256-2yv9AieODVF7yzUYnn6uw4jwYpR3ktN/ZqD9O/1FLTU=
 
 "use client";
 
@@ -325,7 +325,14 @@ export function ContactValue(props: ContactValueProps) {
           <CountryFlag country={flag} />
         </span>
       ) : null}
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={cn(
+          "flex min-w-0 flex-col gap-0.5",
+          // In a cell the value makes room for Copy: shortened with "…", never cut under it.
+          cell &&
+            "group-focus-within/contact-value:pe-7 group-hover/contact-value:pe-7",
+        )}
+      >
         {href ? (
           <a
             href={href}

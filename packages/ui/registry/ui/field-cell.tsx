@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-jicccsAI/08Pi9TVTgwJ5o79V67BR1aY9CNtG5sMtu0=
+// @vegastack field-cell@0.205.16 sha256-Wa0fwOCIBRnvrItdgSCBQ2N5Zj0yZjRQXmtYGpwwl5c=
 
 "use client";
 
@@ -3198,6 +3198,7 @@ function FieldCellEditorBody({
             performance.now() - openedAt.current < SETTLE_MS &&
             at instanceof Element &&
             (at.closest('[data-slot="floating-cell-editor-lock"]') ||
+              root.current?.contains(at) ||
               root.current?.closest("td")?.contains(at))
           )
             return;
@@ -3208,6 +3209,8 @@ function FieldCellEditorBody({
           ref={root}
           data-slot="field-cell-editor"
           data-type={type}
+          // Nor does it take the focus from the form it opened.
+          onMouseDown={(event) => event.preventDefault()}
           className="relative flex min-w-0 flex-1 items-center"
         >
           <PopoverAnchor />
