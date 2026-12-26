@@ -13,6 +13,8 @@ a `lib/ds` widget, so a screen composes them rather than redrawing them.
   grouped in one capsule on the right — then a large left-aligned title (`AppRootHeader`).
 - **Pushed page**: a back circle, a centred title, and actions grouped in one capsule; a sheet has
   an X instead of back (`AppPushHeader`).
+- **A page being changed**: undo and redo stand in one capsule at the start and a solid Done at the
+  end, with "Editing" under the title (`AppPushHeader` `editing`). Going back is Done.
 - **Scroll edge**: content fades and blurs under the floating header, never a hard cut.
 
 ## Drawer
@@ -31,18 +33,48 @@ tall with no dividers, a trailing unread dot, spinner or type glyph, muted secti
 - **Settings** are grouped cards with inset dividers; a one-row group is a capsule card. A muted
   label sits above each group and a footnote below where needed (`AppSettingsSection`).
 
+## Boards
+
+One lane at a time, with the next one showing at the edge (`AppBoardLanes`).
+
+- **Tasks and deals**: a mark, a name and a count head the lane, a dot stands for each lane under them,
+  and a card reads place, title, one quiet line, then the figure, the date and the face
+  (`AppBoardCard` `work`).
+- **A table's rows**: the choice's own coloured chip and its count head the lane, with no dots. The card
+  has a hairline edge, its photo on top when it has one, and a foot that reads person, date, then the
+  number at the end (`AppBoardCard` `record`).
+
+## Changing a value
+
+A page opens to read. While it is being changed, a tap on a value opens a panel at the page's foot
+(`AppEditPanel`). The panel says which value it is, moves to the one before or after without closing,
+and ends with a check. Nothing dims, and the value stays in view above the panel with a blue ring.
+
+- **What it holds** suits the value: a field over the keyboard, a list of choices, people or records
+  with a check on the chosen one (`AppEditOption`), a month, or a camera first and then photos, a scan
+  and files (`AppActionTile`).
+- **Several rows**: a hold ticks a row, and a glass bar in the bottom bar's place says how many are
+  ticked and what can be changed for all of them (`AppSelectionBar`).
+
 ## Sheets
 
 A sheet opens with a hand-drawn [illustration](/docs/foundations/illustrations), a serif title
 (`text-sheet-title`), a muted body, a full-width inverted primary pill and a grey secondary pill. It rises on
 `spring-sheet` and snaps with a light haptic (`AppSheet`).
 
+A sheet's close or back is a round button on a soft fill, 12pt in from its side
+(`AppIconButton.soft`). The same button, 34pt, calls, messages, emails, finds the way or opens a link
+beside a value.
+
 ## Menus and search
 
 - **Menus** are glass pull-downs with a check on the selected item, icons, and a divider before
-  the secondary action (`AppDropdownMenu`). Under Reduce Transparency the glass turns opaque.
+  the secondary action (`AppDropdownMenu`). In a list of views the open one ends with a check, and one
+  that only you have ends with a lock. Under Reduce Transparency the glass turns opaque.
+- A **popover** is a small card that shows a cut name whole, with one quiet line on what it is
+  (`AppPopover`). It dims nothing, and a tap closes it.
 - **Search** is a floating field at the bottom, in reach of the thumb, with filter and close
-  circles beside it (`AppSearchInput`). The composer is a capsule that expands into a card with
+  circles beside it (`AppSearchInput`). Inside a panel it can end with a mic. The composer is a capsule that expands into a card with
   chips when focused.
 - The **tab bar** shows icons with labels (decision 29), on glass (`AppTabBar`).
 
