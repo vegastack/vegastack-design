@@ -6,6 +6,7 @@ import {
   VegaStackMarkdown,
   createMarkdownManager,
   docToMarkdown,
+  docToPlainMarkdown,
   docToText,
   markdownToDoc,
   normalizeMarkdown,
@@ -448,4 +449,22 @@ test("a merged cell keeps its place: what stands beside or under it stays in its
     expect(docToMarkdown(doc)).toBe(written);
     expect(normalizeMarkdown(written)).toBe(written);
   }
+});
+
+test("for a plain text box a document keeps its signs and link addresses, and nothing is escaped", () => {
+  const plain = (markdown: string) =>
+    docToPlainMarkdown(markdownToDoc(markdown));
+  const lists =
+    "- one\n  - inner\n- [link words](https://example.com/a)\n\n3. three\n\n- [x] done\n- [ ] open";
+  expect(plain(lists)).toBe(lists);
+  // Typed signs as typed, a highlight as its words, a line break as one, an address once.
+  expect(plain("2 \\* 3 \\*, ==now=={green}\\\nand \\`x\\`")).toBe(
+    "2 * 3 *, now\nand `x`",
+  );
+  expect(plain("\\# not a title")).toBe("# not a title");
+  expect(
+    plain("Ask [@Asha Rao](mention://user/u1) at <https://a.example/b>"),
+  ).toBe("Ask @Asha Rao at https://a.example/b");
+  // The text a page is stored as is not touched by it.
+  expect(normalizeMarkdown("\\# a ==b=={green}")).toBe("\\# a ==b=={green}");
 });

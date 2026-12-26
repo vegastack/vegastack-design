@@ -9188,3 +9188,63 @@ test("a value leaves as what this reader reads: no @, and a restricted one never
   expect(dom.innerHTML).not.toMatch(/12%|deal\.d1\.margin/);
   expect(visibleText(root)).toBe("Offer ₹18.9 lakh at Restricted");
 });
+
+/** What a copy of `from`…`to` (a text and its end) puts on the clipboard. */
+async function copied(
+  screen: { container: HTMLElement },
+  select?: [string, string],
+) {
+  const root = screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  const { view } = suggestionEditor(root);
+  const { AllSelection, TextSelection } = await import("@tiptap/pm/state");
+  const at = (words: string, end: boolean) => {
+    let found = -1;
+    view.state.doc.descendants((node, pos) => {
+      const index = node.isText ? node.text!.indexOf(words) : -1;
+      if (found < 0 && index >= 0)
+        found = pos + index + (end ? words.length : 0);
+    });
+    expect(found).toBeGreaterThanOrEqual(0);
+    return found;
+  };
+  view.dispatch(
+    view.state.tr.setSelection(
+      select
+        ? TextSelection.create(
+            view.state.doc,
+            at(select[0], false),
+            at(select[1], true),
+          )
+        : new AllSelection(view.state.doc),
+    ),
+  );
+  return view.serializeForClipboard(view.state.selection.content());
+}
+
+test("a copy as plain text keeps the signs and the link addresses, and part of a line is its words", async () => {
+  const lists =
+    "- one\n  - inner\n- [link words](https://example.com/a)\n\n3. three\n4. four\n\n- [x] done\n- [ ] open";
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Notes"
+      defaultValue={`${lists}\n\nSome ==kept==\\\nlines\n\n\`\`\`js\na == b\n\`\`\``}
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const text = async (select?: [string, string]) =>
+    (await copied(screen, select)).text;
+  expect(await text()).toBe(
+    `${lists}\n\nSome kept\nlines\n\n\`\`\`js\na == b\n\`\`\``,
+  );
+  // The first item only half selected keeps its sign; a numbered list goes on from its number.
+  expect(await text(["ne", "inner"])).toBe("- ne\n  - inner");
+  expect(await text(["our", "done"])).toBe("4. our\n\n- [x] done");
+  // Inside one line: words, and an address only with the whole link.
+  expect(await text(["Some", "lines"])).toBe("Some kept\nlines");
+  expect(await text(["link words", "link words"])).toBe(
+    "[link words](https://example.com/a)",
+  );
+  expect(await text(["link", "link"])).toBe("link");
+  expect(await text(["a ==", "b"])).toBe("a == b");
+});

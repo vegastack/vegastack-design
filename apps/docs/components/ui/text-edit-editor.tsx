@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
+// @vegastack text-edit@0.205.10 sha256-FL572GizuXUTVbW0USuwAYPQrkyvvR7qZbMfvZ0EGrY=
 
 "use client";
 
@@ -24,8 +24,6 @@ import {
   ReactNodeViewRenderer,
   ReactWidgetRenderer,
   ResizableNodeView,
-  getTextBetween,
-  getTextSerializersFromSchema,
   isNodeEmpty,
   mergeAttributes,
   posToDOMRect,
@@ -323,6 +321,7 @@ import {
   headingSlugText,
   isRecordMentionKind,
   mapMentionLinks,
+  markdownDestination,
   mentionToken,
   type MentionToken,
   type CalloutTone,
@@ -334,6 +333,7 @@ import {
   blockId as newBlockId,
   EMBED_CONTAINERS,
   hasDisallowedBlocks,
+  isOwnAddress,
   textEditBlockKind,
   textEditExtensions,
   toAllowedBlocks,
@@ -348,7 +348,10 @@ import {
   type EmbedNodeProvider,
   type EmbedProviders,
 } from "@/lib/embed-providers";
-import { VegaStackMarkdown } from "@/lib/text-edit-markdown";
+import {
+  docToPlainMarkdown,
+  VegaStackMarkdown,
+} from "@/lib/text-edit-markdown";
 import { useFileDrop } from "@/components/ui/use-file-drop";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { usePlatform } from "@/components/ui/use-platform";
@@ -2688,28 +2691,128 @@ function clipboardHtml(resolver: () => InlineChipResolver | null) {
   } as unknown as DOMSerializer;
 }
 
-/** Copied text: Tiptap's own text serializer, with each mention read through `mentionDisplay`. */
-function clipboardText(
-  state: EditorState,
+/** Blocks whose content stands on its own: a selection inside one is copied without its sign. */
+const COPIED_WITHOUT = new Set(["blockquote", "callout"]);
+
+/**
+ * The blocks a selection covers, as a document's own. One that starts inside a list, a table or a
+ * toggle comes with it, so its first line keeps its sign even when only half of it is selected.
+ */
+function copiedBlocks(selection: Selection): Fragment {
+  const { $from, $to } = selection;
+  if (selection.ranges.length > 1) {
+    // Table cells: the rows they stand in.
+    const { content } = selection.content();
+    const first = content.firstChild;
+    return first?.type.name === "tableRow"
+      ? Fragment.from(first.type.schema.nodes.table!.create(null, content))
+      : content;
+  }
+  let depth = $from.sharedDepth($to.pos);
+  if (selection instanceof NodeSelection) depth = $from.depth;
+  while (
+    depth > 0 &&
+    !COPIED_WITHOUT.has($from.node(depth).type.name) &&
+    !$from.node(depth).type.spec.tableRole?.endsWith("cell")
+  )
+    depth--;
+  const cut = (node: PMNode, at: number): PMNode => {
+    // The way down the selection's start: a numbered list goes on from the line it starts at.
+    const first = node.firstChild;
+    const inner =
+      first && at < $from.depth && !first.isLeaf
+        ? node.content.replaceChild(0, cut(first, at + 1))
+        : node.content;
+    return node.type.name === "orderedList"
+      ? node.type.create(
+          {
+            ...node.attrs,
+            start: Number(node.attrs.start ?? 1) + $from.index(at),
+          },
+          inner,
+          node.marks,
+        )
+      : node.copy(inner);
+  };
+  const parent = $from.node(depth);
+  const start = $from.start(depth);
+  return cut(parent.cut(selection.from - start, selection.to - start), depth)
+    .content;
+}
+
+/** A selection inside one line: its words, and the address of a link that is selected whole. */
+function copiedWords(
+  selection: Selection,
   resolver: InlineChipResolver | null,
 ): string {
-  const { doc, selection, schema } = state;
-  const textSerializers = getTextSerializersFromSchema(schema);
-  return [...selection.ranges]
-    .sort((a, b) => a.$from.pos - b.$from.pos)
-    .map(({ $from, $to }) => {
-      // The range's content as it may leave (`displayFragment`), read by Tiptap's own serializer.
-      const shown = doc.type.create(
-        null,
-        displayFragment(doc.slice($from.pos, $to.pos).content, resolver, true),
-      );
-      return getTextBetween(
-        shown,
-        { from: 0, to: shown.content.size },
-        { textSerializers },
-      );
-    })
-    .join("\n\n");
+  const { $from, $to } = selection;
+  const parent = $from.parent;
+  const from = $from.parentOffset;
+  const to = $to.parentOffset;
+  const words = (start: number, end: number) => {
+    const shown = displayFragment(
+      parent.cut(start, end).content,
+      resolver,
+      true,
+    );
+    let out = "";
+    shown.forEach((node) => {
+      out += node.isText
+        ? node.text!
+        : node.type.name === "hardBreak"
+          ? "\n"
+          : (node.type.spec.leafText?.(node) ?? "");
+    });
+    return out;
+  };
+  let out = "";
+  // Runs of the same link (or of none), as they stand in the line.
+  let run: { start: number; end: number; href: string | null } | null = null;
+  const flush = () => {
+    if (!run) return;
+    const { start, end, href } = run;
+    run = null;
+    if (end <= from || start >= to) return;
+    const text = words(Math.max(start, from), Math.min(end, to));
+    out +=
+      href !== null && start >= from && end <= to && !isOwnAddress(text, href)
+        ? `[${text}](${markdownDestination(href)})`
+        : text;
+  };
+  parent.forEach((node, offset) => {
+    const link = node.marks.find((mark) => mark.type.name === "link");
+    const href = link ? String(link.attrs.href ?? "") : null;
+    if (run && run.href === href) run.end = offset + node.nodeSize;
+    else {
+      flush();
+      run = { start: offset, end: offset + node.nodeSize, href };
+    }
+  });
+  flush();
+  return out;
+}
+
+/**
+ * Copied text, for a plain text box: a piece of one line is its words; more than that is written with
+ * its signs (`docToPlainMarkdown`). Each mention reads as this reader may see it (`displayFragment`).
+ */
+function clipboardText(
+  { selection }: EditorState,
+  resolver: InlineChipResolver | null,
+  serializer?: Editor["markdown"],
+): string {
+  const { $from, $to } = selection;
+  if (
+    selection.ranges.length === 1 &&
+    $from.sameParent($to) &&
+    $from.parent.isTextblock
+  )
+    return copiedWords(selection, resolver);
+  const shown = displayFragment(copiedBlocks(selection), resolver, true);
+  return docToPlainMarkdown(
+    { type: "doc", content: (shown.toJSON() ?? []) as JSONContent[] },
+    serializer,
+  );
 }
 
 /* --- heading ids and the outline ----------------------------------------------------------------*/
@@ -16134,7 +16237,11 @@ export function TextEditEditor({
     // goes out as this reader may see it (`mentionDisplay`, the provider's restriction applied).
     // Saving and moving text in the document never pass through here.
     clipboardTextSerializer: (_slice, view) =>
-      clipboardText(view.state, chipResolverRef.current),
+      clipboardText(
+        view.state,
+        chipResolverRef.current,
+        editorRef.current?.markdown,
+      ),
     clipboardSerializer: clipboardHtml(() => chipResolverRef.current),
   }));
 

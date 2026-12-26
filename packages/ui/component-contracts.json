@@ -92432,12 +92432,39 @@
           }
         },
         {
-          "name": "MarkdownToDocOptions",
+          "name": "docToMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "DocToMarkdownOptions",
           "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "docToPlainMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "docToText",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
           }
         },
         {
@@ -92450,25 +92477,16 @@
           }
         },
         {
-          "name": "docToMarkdown",
-          "kind": "function",
+          "name": "MarkdownToDocOptions",
+          "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
           "name": "normalizeMarkdown",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "docToText",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
@@ -92483,15 +92501,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "DocToMarkdownOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -92591,24 +92600,6 @@
       "sourceFiles": ["packages/ui/registry/lib/text-edit-schema.ts"],
       "publicSymbols": [
         {
-          "name": "TextEditNodeView",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditSchemaOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "BLOCK_ID_TYPES",
           "kind": "constant",
           "source": "packages/ui/registry/lib/text-edit-schema.ts",
@@ -92627,84 +92618,12 @@
           }
         },
         {
-          "name": "textEditExtensions",
+          "name": "bookmarkOfParagraph",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-schema.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "textEditSchema",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "trimInline",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "TASK_MARKER",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A string constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "resetParseCaches",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "TextEditChange",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditDiff",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "textEditDiffSchema",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "ychangeType",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
+            "rationale": "This exported helper is not a rendered component root."
           }
         },
         {
@@ -92726,21 +92645,39 @@
           }
         },
         {
-          "name": "bookmarkOfParagraph",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-schema.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
           "name": "hasDisallowedBlocks",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-schema.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "isOwnAddress",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "resetParseCaches",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "TASK_MARKER",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A string constant; it renders nothing and takes no ref."
           }
         },
         {
@@ -92771,12 +92708,111 @@
           }
         },
         {
+          "name": "TextEditChange",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditDiff",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "textEditDiffSchema",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "textEditExtensions",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "TextEditNodeView",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "textEditSchema",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "TextEditSchemaOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "toAllowedBlocks",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-schema.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "trimInline",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "writePlain",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "writesPlain",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "ychangeType",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-schema.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
           }
         }
       ],

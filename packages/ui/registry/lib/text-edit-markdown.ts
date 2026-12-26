@@ -1,4 +1,4 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-8DcEQOfdH3g4SY/LXDgvvf0bIgnY3MRivmm1jiabydk=
+// @vegastack text-edit-markdown@0.142.0 sha256-gv3UG6dUZWnVFJIL4bvpiandjduy1/FrbbPvBA20MAs=
 
 import { Mark, type AnyExtension, type JSONContent } from "@tiptap/core";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
@@ -33,6 +33,9 @@ import {
   resetParseCaches,
   textEditSchema,
   trimInline,
+  isOwnAddress,
+  writePlain,
+  writesPlain,
 } from "@/lib/text-edit-schema";
 
 /**
@@ -438,7 +441,7 @@ function encodeText(
   const marks = (node.marks ?? []).map((mark) =>
     typeof mark === "string" ? mark : mark.type,
   );
-  if (parent?.type === "codeBlock") return text;
+  if (parent?.type === "codeBlock" || writesPlain()) return text;
   if (marks.includes("code")) return codeSpanText(text);
   const siblings = parent?.content ?? [];
   const index = indexIn(siblings, node);
@@ -518,7 +521,9 @@ const HIGHLIGHT_WRITERS = HIGHLIGHT_COLORS.filter(
     // Outermost, as the highlight mark itself (`text-edit-schema`).
     priority: 1001,
     renderMarkdown: (node, h) =>
-      highlightMarkdown(h.renderChildren(node), color),
+      writesPlain()
+        ? h.renderChildren(node)
+        : highlightMarkdown(h.renderChildren(node), color),
   }),
 );
 
@@ -1182,6 +1187,41 @@ export function normalizeMarkdown(
   options: Pick<MarkdownToDocOptions, "liveBlockKinds" | "appEmbedHosts"> = {},
 ): string {
   return docToMarkdown(markdownToDoc(markdown, options));
+}
+
+/** `node` with each link whose words are its address as those words alone. */
+function addressesOnce(node: JSONContent): JSONContent {
+  if (node.content)
+    return { ...node, content: node.content.map(addressesOnce) };
+  const { text, marks } = node;
+  if (!text || !marks) return node;
+  return {
+    ...node,
+    marks: marks.filter(
+      (mark) =>
+        mark.type !== "link" ||
+        !isOwnAddress(text, String(mark.attrs?.href ?? "")),
+    ),
+  };
+}
+
+/**
+ * A document for a plain text box (what `TextEdit` copies as plain text): lists, headings,
+ * quotes and tables keep their signs, a link its address, and nothing is escaped (`writePlain`). To
+ * store a document use `docToMarkdown`. `serializer`: an editor's own, for a host's own nodes.
+ *
+ * @example
+ * docToPlainMarkdown(markdownToDoc("- ==one==\n- 2 \\* 3")); // "- one\n- 2 * 3"
+ */
+export function docToPlainMarkdown(
+  doc: PMNode | JSONContent,
+  serializer: MarkdownManager = manager(),
+): string {
+  const json =
+    "toJSON" in doc && typeof doc.toJSON === "function"
+      ? (doc as PMNode).toJSON()
+      : (doc as JSONContent);
+  return writePlain(() => serialize(serializer, addressesOnce(json)));
 }
 
 /**

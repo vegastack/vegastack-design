@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-wfuyMEa+L5IQscdlKqLruPxdhzpkm+cVWJkKPaTPj7o=
+// @vegastack text-edit-schema@0.205.8 sha256-Lckrg4DbQzo+FJCuuc7/6su5jvH65WDL4RsUxKq20EI=
 
 import {
   Extension,
@@ -335,6 +335,34 @@ function longestRun(text: string, char: string): number {
  */
 let singleLineDepth = 0;
 
+/** Whether the write running now is for a plain text box (`writePlain`). */
+let plain = false;
+
+/**
+ * Run `write` for a plain text box (a mail, a chat, a terminal): the structure keeps its signs, and
+ * nothing is escaped, since nobody there reads the escapes. A line break is a line break, a highlight
+ * its words, a mention `@Name`, an embed its address. Such text is not VegaStack Markdown to store.
+ */
+export function writePlain<T>(write: () => T): T {
+  const outer = plain;
+  plain = true;
+  try {
+    return write();
+  } finally {
+    plain = outer;
+  }
+}
+
+/** Whether a `writePlain` runs: its text is written as it is. */
+export const writesPlain = () => plain;
+
+/** Whether a link's words are its address (`example.com`): a plain text box needs them once. */
+export function isOwnAddress(words: string, href: string): boolean {
+  const bare = (address: string) =>
+    address.replace(/^(?:https?:\/\/|mailto:|tel:)/i, "").replace(/\/$/, "");
+  return bare(words) === bare(href);
+}
+
 /** Plain inline text of a JSON node: what a cell keeps of a block a cell line cannot hold. */
 function inlineOf(node: JSONContent, h: MarkdownRendererHelpers): string {
   return node.content ? h.renderChildren(node.content) : "";
@@ -581,7 +609,11 @@ const LINK_ATTRIBUTES = {
 /** A hard break: `\` + newline, or `<br>` where a line cannot end (a heading, a table cell). */
 const HardBreakMd = HardBreak.extend({
   renderMarkdown: (_node, _h, ctx) =>
-    singleLineDepth > 0 || ctx.parentType === "heading" ? "<br>" : "\\\n",
+    singleLineDepth > 0 || ctx.parentType === "heading"
+      ? "<br>"
+      : plain
+        ? "\n"
+        : "\\\n",
 });
 
 /** The mention a link not written as one points at (`mentionFromLink`). */
@@ -733,12 +765,14 @@ const HighlightMd = Mark.create({
         : DEFAULT_HIGHLIGHT_COLOR,
     }),
   renderMarkdown: (node, h) =>
-    highlightMarkdown(
-      h.renderChildren(node),
-      isHighlightColor(node.attrs?.color)
-        ? node.attrs.color
-        : DEFAULT_HIGHLIGHT_COLOR,
-    ),
+    plain
+      ? h.renderChildren(node)
+      : highlightMarkdown(
+          h.renderChildren(node),
+          isHighlightColor(node.attrs?.color)
+            ? node.attrs.color
+            : DEFAULT_HIGHLIGHT_COLOR,
+        ),
   addCommands() {
     return {
       setHighlight:
@@ -932,7 +966,7 @@ const ParagraphMd = Paragraph.extend({
     if (content.length === 0) return "";
     // A hard break that ends the paragraph has no line to break to.
     const text = h.renderChildren(content).replace(/(?:\\\n)+$/, "");
-    if (singleLineDepth > 0) return text;
+    if (singleLineDepth > 0 || plain) return text;
     return text.split("\n").map(escapeLineStart).join("\n");
   },
 });
@@ -1194,7 +1228,9 @@ function gapNode(view: (() => NodeViewRenderer) | undefined) {
     parseMarkdown: (token, helpers) =>
       helpers.createNode("gap", { words: token.words, key: token.key }),
     renderMarkdown: (node) =>
-      gapMarkdown(String(node.attrs?.words ?? ""), node.attrs?.key),
+      plain
+        ? String(node.attrs?.words ?? "")
+        : gapMarkdown(String(node.attrs?.words ?? ""), node.attrs?.key),
     ...(view ? { addNodeView: view } : {}),
   });
 }
@@ -1296,12 +1332,12 @@ function mentionNode(view: (() => NodeViewRenderer) | undefined) {
         id: token.id,
         label: token.label,
       }),
-    renderMarkdown: (node) =>
-      mentionMarkdown(
-        node.attrs?.kind ?? "user",
-        node.attrs?.id ?? "",
-        node.attrs?.label ?? "",
-      ),
+    renderMarkdown: (node) => {
+      const { kind = "user", id = "", label = "" } = node.attrs ?? {};
+      return plain
+        ? `@${mentionToken(String(kind), String(id), String(label)).label}`
+        : mentionMarkdown(kind, id, label);
+    },
     ...(view ? { addNodeView: view } : {}),
   });
 }
@@ -1753,7 +1789,10 @@ function embedNode(
       ];
     },
     renderText: ({ node }) => String(node.attrs.url ?? ""),
-    renderMarkdown: (node) => autolinkMarkdown(String(node.attrs?.url ?? "")),
+    renderMarkdown: (node) => {
+      const url = String(node.attrs?.url ?? "");
+      return plain ? url : autolinkMarkdown(url);
+    },
     ...(view ? { addNodeView: view } : {}),
   });
 }
@@ -1818,8 +1857,10 @@ function bookmarkNode(view: (() => NodeViewRenderer) | undefined) {
       ];
     },
     renderText: ({ node }) => String(node.attrs.url ?? ""),
-    renderMarkdown: (node) =>
-      node.attrs?.url ? bookmarkMarkdown(String(node.attrs.url)) : "",
+    renderMarkdown: (node) => {
+      const url = String(node.attrs?.url ?? "");
+      return plain || !url ? url : bookmarkMarkdown(url);
+    },
     ...(view ? { addNodeView: view } : {}),
   });
 }
