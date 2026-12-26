@@ -4116,7 +4116,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.205.10",
-        "integrity": "sha256-jFWWYdYX5J0BzEFqvefx3foxR9VPRAxN5efl+2KFkEY="
+        "integrity": "sha256-N1CqZMa55t+iLuztTYGtS8fF0Y5x/CPBB1670qatDw0="
       }
     },
     {
