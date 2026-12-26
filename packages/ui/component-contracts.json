@@ -91923,6 +91923,24 @@
           }
         },
         {
+          "name": "keptAt",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "keptTokenizer",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value, not a component."
+          }
+        },
+        {
           "name": "kindEntry",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",

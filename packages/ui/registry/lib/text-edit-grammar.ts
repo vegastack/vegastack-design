@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-USvYi2io1bRe6R6KZ7ugcnEtc8NJNsp9eNkbd0YTtF4=
+// @vegastack text-edit-grammar@0.194.0 sha256-kyBBtxLEs0R7RdRgDuQmon3VoHQlpwWOyYsJDqBwfxg=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -802,6 +802,37 @@ export function highlightText(text: string): string {
 let inHighlight = 0;
 
 /**
+ * Where `sign` next stands in `src`, or -1. A paragraph's places are found once and kept with its frame:
+ * marked asks after every piece of text, and looking anew each time is quadratic.
+ */
+function nextOf(context: unknown, src: string, sign: string): number {
+  const frame = lexFrame(context, src);
+  if (!frame) return src.indexOf(sign);
+  const key = `next:${sign}`;
+  let at = frame.memo[key] as number[] | undefined;
+  if (!at) {
+    at = [];
+    const { source } = frame;
+    for (
+      let i = source.indexOf(sign);
+      i !== -1;
+      i = source.indexOf(sign, i + 1)
+    )
+      at.push(i);
+    frame.memo[key] = at;
+  }
+  const offset = frame.source.length - src.length;
+  let low = 0;
+  let high = at.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (at[mid]! < offset) low = mid + 1;
+    else high = mid;
+  }
+  return low < at.length ? at[low]! - offset : -1;
+}
+
+/**
  * The highlight reader both VegaStack Markdown readers lex with — `MarkdownView` and the editor's
  * parse (`@/lib/text-edit-markdown`): a marked inline extension making `highlight` tokens
  * (`color`, and the inline `tokens` of its text). Make the instance's lexers tracked
@@ -811,30 +842,7 @@ export const highlightTokenizer = {
   name: "highlight",
   level: "inline" as const,
   start(this: unknown, src: string): number {
-    if (inHighlight > 0) return -1;
-    const frame = lexFrame(this, src);
-    if (!frame) return src.indexOf("==");
-    let at = frame.memo.highlights as number[] | undefined;
-    if (!at) {
-      at = [];
-      const source = frame.source;
-      for (
-        let i = source.indexOf("==");
-        i !== -1;
-        i = source.indexOf("==", i + 1)
-      )
-        at.push(i);
-      frame.memo.highlights = at;
-    }
-    const offset = frame.source.length - src.length;
-    let low = 0;
-    let high = at.length;
-    while (low < high) {
-      const mid = (low + high) >> 1;
-      if (at[mid]! < offset) low = mid + 1;
-      else high = mid;
-    }
-    return low < at.length ? at[low]! - offset : -1;
+    return inHighlight > 0 ? -1 : nextOf(this, src, "==");
   },
   tokenizer(
     this: { lexer: { inlineTokens(src: string): unknown[] } },
@@ -856,6 +864,81 @@ export const highlightTokenizer = {
     } finally {
       inHighlight--;
     }
+  },
+};
+
+/* --- footnotes and formulas: kept as written ----------------------------------------------------*/
+
+/** Where a kept piece may begin; only `$` is a sign marked's own text runs past. */
+const KEPT_SIGNS = /[$[\\]/;
+/** A line inside `$$…$$` that Markdown would read as a block of its own, or its writer escape. */
+const KEPT_LINE_BREAKS =
+  /\n(?:[ \t]|\\?(?:#|>|<|=+[ \t]*$|[-+*|~`]|:::)|\d{1,9}\\?[.)]|&|$|\n)/m;
+/** An entity is read as its character, so a piece that holds one can't stay as written. */
+const KEPT_ENTITY =
+  /&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[a-zA-Z][a-zA-Z\d]{1,31});/;
+/** `[^label]`, a note's mark or the start of its line; not a link's words (`[^1](…)`, `[^1][…]`). */
+const KEPT_NOTE = /\[\^[^\]\s\\^[]{1,100}\](?!\(|\[(?!\^))/y;
+const KEPT_DISPLAY = /\$\$(?!\$)[^$]{1,4000}?\$\$(?!\$)/y;
+const KEPT_FORMULA =
+  /\$(?![\s$])(?:\\[^\n]|[^\\$\n]){1,2000}?(?<!\s)\$(?![\p{L}\p{N}_$])/uy;
+const KEPT_ROUND = /\\\([^\n]{1,2000}?\\\)/y;
+/** `\[…\]` alone on its lines: inside a sentence it is a bracket another writer escaped. */
+const KEPT_SQUARE = /\\\[[^$]{1,4000}?\\\](?=[ \t]*(?:\n|$))/y;
+
+/**
+ * How long the footnote mark or the formula is that begins at `at` in a paragraph's `source`; 0 when
+ * none does. VegaStack Markdown has neither, so both are words: `[^1]`, `$x_1$`, `$$…$$`, `\(…\)` and
+ * `\[…\]` are read and written exactly as they stand, their `_` and `*` included. "$5 and $6" is money: a
+ * formula has no space inside its signs and no letter or digit against them. The reader and the
+ * writer both ask here, so what one leaves unescaped the other reads as words.
+ *
+ * @example
+ * keptAt("so $x_1$ holds", 3); // 5
+ */
+export function keptAt(source: string, at: number): number {
+  const sign = source[at];
+  if (sign === undefined || !KEPT_SIGNS.test(sign)) return 0;
+  const before = source.slice(Math.max(0, at - 1), at);
+  let forms: RegExp[];
+  if (sign === "[") forms = before === "!" ? [] : [KEPT_NOTE];
+  else if (sign === "$")
+    forms = /[\\$\p{L}\p{N}_]/u.test(before)
+      ? []
+      : [KEPT_DISPLAY, KEPT_FORMULA];
+  else {
+    forms = before === "\\" ? [] : [KEPT_ROUND];
+    let start = at;
+    while (source[start - 1] === " " || source[start - 1] === "\t") start--;
+    if (start === 0 || source[start - 1] === "\n") forms.push(KEPT_SQUARE);
+  }
+  for (const form of forms) {
+    form.lastIndex = at;
+    const found = form.exec(source)?.[0];
+    if (found && !KEPT_LINE_BREAKS.test(found) && !KEPT_ENTITY.test(found))
+      return found.length;
+  }
+  return 0;
+}
+
+/**
+ * The reader for `keptAt`, for both VegaStack Markdown readers (as `highlightTokenizer`): the piece is
+ * plain text, exactly as written.
+ */
+export const keptTokenizer = {
+  name: "kept",
+  level: "inline" as const,
+  // marked stops its text at `[` and `\\` by itself; `$` is the one sign it has to be told of.
+  start(this: unknown, src: string): number {
+    return nextOf(this, src, "$");
+  },
+  tokenizer(this: unknown, src: string) {
+    const frame = lexFrame(this, src);
+    const source = frame?.source ?? src;
+    const length = keptAt(source, source.length - src.length);
+    if (!length) return undefined;
+    const raw = src.slice(0, length);
+    return { type: "text", raw, text: raw };
   },
 };
 
@@ -1789,6 +1872,7 @@ export interface BoundedBase {
   del(src: string, maskedSrc: string, prevChar?: string): unknown;
   link(src: string): unknown;
   list(src: string): unknown;
+  def(src: string): unknown;
 }
 
 /**
@@ -1799,7 +1883,8 @@ export interface BoundedBase {
  *   for only when a closer exists, within a window far longer than any real span;
  * - a link or image is read only when a `)` follows, and within a window;
  * - an empty task item (`- [ ]`, `- [x]`: nothing after the box) is still a task — GFM wants text
- *   after the box, but an editor writes empty ones and a person types them.
+ *   after the box, but an editor writes empty ones and a person types them;
+ * - a footnote's line (`[^1]: Source`) is words, not the address of a link called `^1`.
  *
  * Pass marked's `Tokenizer.prototype` (this file depends on nothing), and make the instance's lexers
  * tracked (`trackedLexing`) so each source is indexed once — an untracked lexer still reads
@@ -1825,6 +1910,9 @@ export function boundedTokenizers<T extends BoundedBase>(
       )
         return undefined;
       return base.link.call(this, src.slice(0, LINK_WINDOW));
+    },
+    def(src) {
+      return /^ {0,3}\[\^/.test(src) ? undefined : base.def.call(this, src);
     },
     list(src) {
       const list = base.list.call(this, src) as ListLike | undefined;

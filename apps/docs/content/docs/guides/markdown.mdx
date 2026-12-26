@@ -282,6 +282,10 @@ The rules a writer can rely on:
   (`[text][ref]` and its `[ref]: url "Title"` definition) is written as an inline link, its title
   kept; a definition nothing uses is dropped. Inline code can sit inside a link, bold, italic or
   strikethrough (``[`code`](/x)``).
+- **Footnotes and formulas** are words, kept exactly as they stand: `[^1]` and its line `[^1]: Source`,
+  `$x_1$`, `$$…$$`, `\(…\)`, and `\[…\]` on lines of its own. Nothing inside them is read as italics or a
+  link, or escaped. "$5 and $6" is money. `keptAt` in `text-edit-grammar` is the one rule both readers and
+  the writer use.
 - **Highlights.** `==text==` is a highlight in the default colour (yellow); `==text=={green}` —
   the colour in braces right after the closing `==` — is one of `HIGHLIGHT_COLORS` (yellow, green,
   blue, purple, pink, red). The opening `==` is followed by neither a space nor `=`, the closing one

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-r5abHZa6aRFeYWO9E68qhrJUHlzDkVbWbSRonorynig=
+// @vegastack text-edit@0.205.10 sha256-mk+y9Nn3ug5eW2IRerLjDGrRiBe4vLlzN36AvYVPQg4=
 
 "use client";
 
@@ -316,6 +316,7 @@ import {
 } from "@/components/ui/markdown-view";
 import {
   CALLOUT_TONES,
+  DEFAULT_HIGHLIGHT_COLOR,
   DEFAULT_LIVE_BLOCK_KINDS,
   headingIds,
   headingSlugText,
@@ -326,6 +327,7 @@ import {
   type MentionToken,
   type CalloutTone,
   type HeadingPart,
+  type HighlightColor,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";

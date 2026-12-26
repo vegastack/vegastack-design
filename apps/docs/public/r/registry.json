@@ -3289,7 +3289,7 @@
         "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-USvYi2io1bRe6R6KZ7ugcnEtc8NJNsp9eNkbd0YTtF4="
+        "integrity": "sha256-kyBBtxLEs0R7RdRgDuQmon3VoHQlpwWOyYsJDqBwfxg="
       }
     },
     {
@@ -3609,7 +3609,7 @@
         "version": "0.142.0",
         "whenToUse": "Converting between Markdown and a TextEdit document on a server — import, export, search text, a collaboration server’s read copy.",
         "whenNotToUse": "Rendering Markdown to read — use MarkdownView.",
-        "integrity": "sha256-gv3UG6dUZWnVFJIL4bvpiandjduy1/FrbbPvBA20MAs="
+        "integrity": "sha256-NLzPPWzO9sJ+KT5YPhGHpCDC/ai7tSc+jOpp7DaYASs="
       }
     },
     {
@@ -18092,7 +18092,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.205.10",
-        "integrity": "sha256-5o1a6YXrytPAxYdE4xd+JKJE2N++xEL+yu5jDpd+yUU="
+        "integrity": "sha256-v8yAUDrT1oTxoW/6TcMW33kmGlOe3eGWcb/ayvJyo8Y="
       }
     },
     {
@@ -21542,7 +21542,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.205.10",
-        "integrity": "sha256-r5abHZa6aRFeYWO9E68qhrJUHlzDkVbWbSRonorynig="
+        "integrity": "sha256-mk+y9Nn3ug5eW2IRerLjDGrRiBe4vLlzN36AvYVPQg4="
       }
     },
     {

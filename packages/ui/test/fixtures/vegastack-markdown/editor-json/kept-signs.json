@@ -1,0 +1,6 @@
+{"type":"doc","content":[
+{"type":"paragraph","content":[{"type":"text","text":"a $x "},{"type":"text","marks":[{"type":"bold"}],"text":"y"},{"type":"text","text":" z$ b"}]},
+{"type":"paragraph","content":[{"type":"text","marks":[{"type":"italic"}],"text":"so $a*b$ and [^n_1]"}]},
+{"type":"paragraph","content":[{"type":"text","text":"$$a"},{"type":"hardBreak"},{"type":"text","text":"b$$"}]},
+{"type":"paragraph","content":[{"type":"text","text":"$a &amp; b$ and [^1](not a link) \\[ in a line \\]"}]}
+]}

@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.205.10 sha256-5o1a6YXrytPAxYdE4xd+JKJE2N++xEL+yu5jDpd+yUU=
+// @vegastack markdown-view@0.205.10 sha256-v8yAUDrT1oTxoW/6TcMW33kmGlOe3eGWcb/ayvJyo8Y=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -43,6 +43,7 @@ import {
   headingPartsText,
   headingSlugText,
   highlightTokenizer,
+  keptTokenizer,
   isHighlightColor,
   lexFrame,
   parseCodeFenceInfo,
@@ -805,6 +806,7 @@ function readerFor(liveBlockKinds: readonly LiveBlockKind[]): Marked {
       gfm: true,
       tokenizer: boundedTokenizers(Tokenizer.prototype),
       extensions: [
+        keptTokenizer as never,
         highlightTokenizer as never,
         ...(names.length
           ? [

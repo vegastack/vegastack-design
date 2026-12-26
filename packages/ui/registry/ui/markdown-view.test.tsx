@@ -1510,3 +1510,14 @@ test("a mailto says its address when the words don't", async () => {
       ?.textContent,
   ).toBe(" (x@evil.example)");
 });
+
+test("a footnote and a formula read as they stand: no link, no italics, no sign lost", async () => {
+  const text =
+    "So $x_1 _y_ z$ and \\(a_b\\) hold[^1].\n\n[^1]: Source, *page* 4";
+  const screen = await render(<MarkdownView>{text}</MarkdownView>);
+  const [first, note] = screen.container.querySelectorAll("p");
+  expect(first!.textContent).toBe("So $x_1 _y_ z$ and \\(a_b\\) hold[^1].");
+  expect(note!.textContent).toBe("[^1]: Source, page 4");
+  expect(screen.container.querySelector("a")).toBeNull();
+  expect(screen.container.querySelectorAll("em")).toHaveLength(1);
+});

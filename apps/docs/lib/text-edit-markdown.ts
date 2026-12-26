@@ -1,4 +1,4 @@
-// @vegastack text-edit-markdown@0.142.0 sha256-gv3UG6dUZWnVFJIL4bvpiandjduy1/FrbbPvBA20MAs=
+// @vegastack text-edit-markdown@0.142.0 sha256-NLzPPWzO9sJ+KT5YPhGHpCDC/ai7tSc+jOpp7DaYASs=
 
 import { Mark, type AnyExtension, type JSONContent } from "@tiptap/core";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
@@ -17,6 +17,8 @@ import {
   boundedTokenizers,
   highlightMarkdown,
   highlightTokenizer,
+  keptAt,
+  keptTokenizer,
   isHighlightColor,
   trackedLexing,
   type LiveBlockKind,
@@ -100,7 +102,10 @@ function createMarked(): typeof marked {
       src,
       (options ?? instance.defaults) as never,
     )) as typeof instance.lexer;
-  instance.use({ tokenizer, extensions: [highlightTokenizer as never] });
+  instance.use({
+    tokenizer,
+    extensions: [keptTokenizer as never, highlightTokenizer as never],
+  });
   // `MarkdownManager` types its option as the global `marked` namespace; an instance has the same
   // `Lexer`, `defaults` and `use` it calls.
   return instance as unknown as typeof marked;
@@ -124,6 +129,8 @@ interface BlockContext {
   lineStart(i: number): boolean;
   /** Whether the block holds a `](`, `][` or `]:` anywhere. */
   linkish: boolean;
+  /** How long the footnote mark or formula is that a reader finds at the node's `i`th character. */
+  kept(i: number): number;
 }
 
 /**
@@ -149,6 +156,24 @@ function escapeText(
   let out = "";
   for (let i = 0; i < text.length; i++) {
     const ch = text[i]!;
+    // A footnote mark or a formula stays as written. One that a mark or another node stands in, or
+    // that a mark around it could end in, is no longer one: its first sign is escaped.
+    const kept = block?.kept(i) ?? 0;
+    if (kept) {
+      const words = text.slice(i, i + kept);
+      if (
+        kept <= text.length - i &&
+        (!edges.marked || !/[*_~=`[\]]/.test(words))
+      ) {
+        out += words;
+        i += kept - 1;
+        continue;
+      }
+      if (ch === "$") {
+        out += "\\$";
+        continue;
+      }
+    }
     const prev = i > 0 ? text[i - 1]! : "";
     const next = i + 1 < text.length ? text[i + 1]! : "";
     switch (ch) {
@@ -298,6 +323,7 @@ interface Block {
   /** 1 where a position is at most spaces past its line's start. */
   lead: Uint8Array;
   linkish: boolean;
+  source: string;
 }
 
 /** Each parent's block, built once per parent in one pass (escaping stays linear). */
@@ -348,7 +374,13 @@ function blockOf(siblings: JSONContent[]): Block {
     if (EVERY_DELIMITER.includes(ch)) counts.set(ch, (counts.get(ch) ?? 0) + 1);
   }
   lead[source.length] = inLead ? 1 : 0;
-  block = { starts, counts, lead, linkish: /\][([:]/.test(source + written) };
+  block = {
+    starts,
+    counts,
+    lead,
+    linkish: /\][([:]/.test(source + written),
+    source,
+  };
   BLOCKS.set(siblings, block);
   return block;
 }
@@ -365,6 +397,7 @@ function blockContext(
     count: (ch) => block.counts.get(ch) ?? 0,
     lineStart: (i) => block.lead[start + i] === 1,
     linkish: block.linkish,
+    kept: (i) => keptAt(block.source, start + i),
   };
 }
 
