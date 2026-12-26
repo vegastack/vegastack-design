@@ -1093,7 +1093,7 @@
     },
     {
       "name": "selection-bar",
-      "phone": "n/a",
+      "phone": "AppSelectionBar",
       "copy": {
         "closeLabel": "Clear selection",
         "selectAllMatching": "Select all matching",
@@ -26731,7 +26731,7 @@
     },
     {
       "name": "editable-cell",
-      "phone": "n/a",
+      "phone": "AppEditPanel",
       "copy": {
         "emptyText": "Edit value"
       },
@@ -47382,7 +47382,7 @@
     },
     {
       "name": "popover",
-      "phone": "n/a",
+      "phone": "AppPopover",
       "registryType": "registry:ui",
       "title": "Popover",
       "summary": "An anchored, dismissible surface for secondary content, with a header, title and description.",
