@@ -3152,9 +3152,10 @@ for (const phoneLayout of ["rows", "cards"] as const)
       ).toEqual(['"—"', "none", "none"]);
   });
 
-test("a column hidden from its own menu gives the focus to the header that takes its place", async () => {
-  function Host() {
-    const [hidden, setHidden] = React.useState(false);
+test("a column hidden from its own menu gives the focus to the header that takes its place; one that leaves later doesn't", async () => {
+  function Host({ gone = false }: { gone?: boolean }) {
+    const [hide, setHidden] = React.useState(false);
+    const hidden = hide || gone;
     const cols: DataGridColumn<HeadRow>[] = [
       { key: "name", header: "Name", width: 200 },
       ...(hidden
@@ -3192,4 +3193,19 @@ test("a column hidden from its own menu gives the focus to the header that takes
   await expect
     .poll(() => document.activeElement?.getAttribute("data-grid-key"))
     .toBe("name");
+  await screen.unmount();
+
+  const later = await render(<Host />);
+  later.container
+    .querySelector<HTMLElement>('[data-slot="data-grid-head-menu"]')!
+    .click();
+  await expect
+    .element(later.getByRole("menuitem", { name: "Hide" }))
+    .toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await new Promise((r) => setTimeout(r, 1200));
+  (document.activeElement as HTMLElement).blur();
+  await later.rerender(<Host gone />);
+  await new Promise((r) => setTimeout(r, 100));
+  expect(document.activeElement).toBe(document.body);
 });

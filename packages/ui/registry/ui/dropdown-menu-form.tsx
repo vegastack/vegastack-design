@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.206.0 sha256-bN2/AsJnEJpVXdzlNj09Zg+fLUbHeCsSBvjmq+ow0MY=
+// @vegastack dropdown-menu-form@0.206.0 sha256-rHbUfnQFTKmTDt4TKWKiPn1wPHBeKHCLy/bkCS3kSJI=
 
 "use client";
 
@@ -116,6 +116,8 @@ const HOVER_EVENTS = [
   "mouseover",
   "mouseenter",
   "mousemove",
+  // React reads an element entered from the `mouseout` of the one left.
+  "mouseout",
 ] as const;
 
 /**
@@ -132,16 +134,27 @@ function useRowsWaitForPointer(ref: React.RefObject<HTMLElement | null>) {
     const stop = () => {
       for (const type of HOVER_EVENTS)
         window.removeEventListener(type, onHover, true);
+      window.removeEventListener("pointerdown", onPress, true);
     };
     // On the window, before any other listener.
     const onHover = (event: MouseEvent) => {
       const moved = event.movementX !== 0 || event.movementY !== 0;
+      const entered =
+        event.type === "mouseout" ? event.relatedTarget : event.target;
       if (moved) stop();
-      else if (popup.contains(event.target as Node | null))
+      else if (popup.contains(entered as Node | null))
         event.stopImmediatePropagation();
+    };
+    // Pressed where it rests: that is pointing at it. A row with a sub-menu opens on hover alone.
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (event.pointerType === "touch" || !popup.contains(target)) return;
+      stop();
+      target?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
     };
     for (const type of HOVER_EVENTS)
       window.addEventListener(type, onHover, true);
+    window.addEventListener("pointerdown", onPress, true);
     return stop;
   }, [ref]);
 }

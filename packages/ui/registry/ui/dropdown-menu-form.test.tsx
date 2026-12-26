@@ -265,7 +265,12 @@ test("a box that opens under a resting pointer keeps the focus in its field, and
         >
           <Name />
           {["Text", "Number", "Date", "File", "Person"].map((name) => (
-            <DropdownMenuItem key={name}>{name}</DropdownMenuItem>
+            <DropdownMenuSub key={name}>
+              <DropdownMenuSubTrigger>{name}</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>{name} kind</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
           ))}
         </DropdownMenuAtPoint>
       </>
@@ -281,8 +286,9 @@ test("a box that opens under a resting pointer keeps the focus in its field, and
   await expect.element(field).toHaveValue("Delivery");
   await userEvent.hover(page.getByRole("menuitem", { name: "Person" }));
   await expect
-    .element(page.getByRole("menuitem", { name: "Person" }))
-    .toHaveFocus();
+    .element(page.getByRole("menuitem", { name: "Person kind" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
   await userEvent.keyboard("{Escape}");
   await expect
     .element(page.getByRole("button", { name: "Header" }))
