@@ -23257,6 +23257,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/dropdown-menu-form",
         "@vegastack/link-provider",
         "@vegastack/tabs",
         "@vegastack/tooltip",

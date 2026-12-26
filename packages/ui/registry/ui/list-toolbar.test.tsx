@@ -2,16 +2,17 @@ import * as React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
   ListToolbarMenu,
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
+import { DataGrid } from "./data-grid";
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
@@ -863,4 +864,51 @@ test("B-90: Tab through the tools shows one tooltip at a time, and leaving close
   await userEvent.tab({ shift: true });
   await userEvent.tab({ shift: true });
   await vi.waitFor(() => expect(tips()).toEqual([]));
+});
+
+test("phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows", async () => {
+  await page.viewport(390, 700);
+  onTestFinished(() => page.viewport(414, 896));
+  const rows = [{ id: "a", name: "Sample request 1" }];
+  function Page() {
+    const [selected, setSelected] = React.useState(() => new Set<string>());
+    return (
+      <>
+        <ListToolbar
+          tabs={
+            <ScopeTabs label="Views" items={[{ value: "all", label: "All" }]} />
+          }
+          tabsPlacement="inline"
+          phonePrimary="float"
+          primary={<Button>New row</Button>}
+        />
+        <DataGrid
+          page
+          aria-label="Rows"
+          columnPicker={false}
+          columns={[{ key: "name", header: "Name", width: 200 }]}
+          data={rows}
+          getRowId={(row) => row.id}
+          getRowLabel={(row) => row.name}
+          selectable
+          selectedIds={selected}
+          onSelectionChange={setSelected}
+          selectionActions={() => <Button>Archive</Button>}
+        />
+        <button type="button" onClick={() => setSelected(new Set(["a"]))}>
+          Pick
+        </button>
+        <button type="button" onClick={() => setSelected(new Set())}>
+          Unpick
+        </button>
+      </>
+    );
+  }
+  const screen = await render(<Page />);
+  const add = screen.getByText("New row");
+  await expect.element(add).toBeVisible();
+  await screen.getByText("Pick", { exact: true }).click();
+  await expect.element(add).not.toBeVisible();
+  await screen.getByText("Unpick", { exact: true }).click();
+  await expect.element(add).toBeVisible();
 });

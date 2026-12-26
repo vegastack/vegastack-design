@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { FileText, Kanban, ListChecks, Table2, Users } from "lucide-react";
+import {
+  FileText,
+  Kanban,
+  ListChecks,
+  SquareKanban,
+  Table2,
+  Users,
+} from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { TabsContent } from "@/components/ui/tabs";
@@ -158,6 +165,37 @@ export function scopeTabsViews(): ReactNode {
             </>
           )
         }
+      />
+    </Wrapper>
+  );
+}
+
+/** `actionsIn="tab"`: the open tab, pressed again, holds its actions; there is no ⋯. */
+export function scopeTabsMenu(): ReactNode {
+  const [view, setView] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Views"
+        actionsIn="tab"
+        value={view}
+        onValueChange={setView}
+        items={[
+          { value: "all", label: "All items", icon: <Table2 aria-hidden /> },
+          {
+            value: "status",
+            label: "By status",
+            icon: <SquareKanban aria-hidden />,
+          },
+        ]}
+        onCreate={() => {}}
+        getItemActions={() => (
+          <>
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuItem>Duplicate</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+          </>
+        )}
       />
     </Wrapper>
   );

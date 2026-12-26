@@ -1098,3 +1098,40 @@ export function dataGridBare(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `page`: a grid that is its whole page, edge to edge under the page's title. */
+export function dataGridPage(): ReactNode {
+  const [selected, setSelected] = useState(() => new Set<string>());
+  return (
+    <Wrapper className="block p-0">
+      <DataGrid<BlockRow>
+        page
+        columnPicker={false}
+        rowHeight="short"
+        aria-label="Sample requests, a whole page"
+        columns={[
+          { key: "name", header: "Name", icon: <Type />, width: 240 },
+          {
+            key: "status",
+            header: "Status",
+            icon: <CircleDot />,
+            render: (row) => <SampleStatus value={row.status} />,
+          },
+          { key: "qty", header: "Qty", icon: <Hash />, numeric: true },
+          { key: "owner", header: "Owner" },
+        ]}
+        data={BLOCK_ROWS}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+        selectable
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        summaryRow={{
+          label: `${BLOCK_ROWS.length} rows`,
+          value: {},
+          onValueChange: () => {},
+        }}
+      />
+    </Wrapper>
+  );
+}

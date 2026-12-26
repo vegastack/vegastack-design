@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.205.10 sha256-jFWWYdYX5J0BzEFqvefx3foxR9VPRAxN5efl+2KFkEY=
+// @vegastack editable-cell@0.205.10 sha256-q77yrr7/oyQDPBEnFIExldU+TUFAoJCz25Cfl5R1VzE=
 
 "use client";
 
@@ -819,6 +819,8 @@ function InlineTextBody({
       event.currentTarget.contains(widget)
     )
       return;
+    // In a grid (`measureOnContact`), a click with Shift, ⌘ or Ctrl selects: it goes on to the grid.
+    if (measureOnContact && selects(event)) return;
     event.stopPropagation();
     // The click's point puts the caret where it landed in the text.
     if (open) edit.start(event);
@@ -1013,6 +1015,10 @@ function InlineTextBody({
     </span>
   );
 }
+
+/** A click that selects cells rather than one that opens this one. */
+const selects = (event: React.MouseEvent) =>
+  event.shiftKey || event.metaKey || event.ctrlKey;
 
 /**
  * Whether a `readOnlyHint` display's click opens the editor: a press with no pointer (`detail` 0,
@@ -1610,6 +1616,7 @@ export function EditableCellRest({
       event.currentTarget.contains(widget)
     )
       return;
+    if (selects(event)) return;
     event.stopPropagation();
     if (open) onStartEditing();
   };

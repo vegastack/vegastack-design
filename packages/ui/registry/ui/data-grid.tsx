@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-4UGz2XrHCaCfXO9M+o+WZ+z+Kizh9xQqlSvR0X3qDQc=
+// @vegastack data-grid@0.205.15 sha256-p5k4q3llL9A431KGqsqnvthxSnj5O5PeQ93ZDmYKK6M=
 
 "use client";
 
@@ -1025,6 +1025,13 @@ export interface DataGridProps<T> {
    */
   bare?: boolean;
   /**
+   * This grid IS its page (a Library table): it runs to the page's edges under the page's own title.
+   * The header is quieter (13px names in 36px), the row's name is medium weight, and the checkbox
+   * stands 14px clear of the edge.
+   * @default false
+   */
+  page?: boolean;
+  /**
    * The most rows the grid shows, the first ones in display order — an `embedded` block's cap.
    * Tell the reader how many there are with `footer`'s `shown` and `total`.
    * @default 25 when `embedded`, otherwise no cap
@@ -1125,6 +1132,14 @@ const TALL_CONTENT_CLASS =
   "max-h-16 min-w-0 line-clamp-3 whitespace-normal wrap-anywhere";
 /** `TableHead`'s `h-10`. */
 const HEADER_PX = 40;
+/** `page`: a quieter header (`h-9`). */
+const PAGE_HEADER_PX = 36;
+/**
+ * `page`: every cell draws its own line (the header and the foot already do). In a collapsed table a line is shared by two rows, and
+ * Chromium can leave the first row's unpainted under the frozen cells when a view opens again.
+ */
+const PAGE_LINES_CLASS =
+  "data-page:border-separate data-page:border-spacing-0 data-page:[&_tr]:border-0 data-page:[&>tbody>tr:not(:last-child,[data-slot=data-grid-virtual-pad])>*]:border-b";
 const DEFAULT_WIDTH = 160;
 const PRIMARY_WIDTH = 240;
 const FIXED_MIN_WIDTH = 64;
@@ -1330,7 +1345,15 @@ const HEAD_ROW_CLASS = "*:inset-shadow-[0_-1px_0_var(--border)]";
 const SUMMARY_ROW_CLASS = "border-0 *:shadow-[inset_0_1px_0_var(--border)]";
 
 const HEAD_BASE_CLASS =
-  "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground";
+  "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground group-data-page/grid:h-9";
+/**
+ * `page`: the checkbox stands 14px clear of the page's edge, where the grid's own 8px reads as
+ * touching it. The column keeps its width.
+ */
+const PAGE_SELECT_CLASS = "group-data-page/grid:ps-3.5";
+/** `page`: the foot's row count starts under the checkboxes, over their column's empty foot. */
+const PAGE_COUNT_CLASS =
+  "group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=grid-summary-leading]]:-ms-9 group-data-page/grid:[&>[data-slot=data-grid-summary-select]+td_[data-slot=data-grid-summary-label]]:-ms-8.5";
 
 /**
  * Sticky frozen cells are opaque, so scrolled cells never show through. The row's state washes
@@ -1986,6 +2009,7 @@ const GridSelectCell = React.memo(function GridSelectCell({
       className={cn(
         offset != null && FROZEN_CELL_CLASS,
         rowHeight && CELL_PAD_CLASS[rowHeight],
+        PAGE_SELECT_CLASS,
       )}
       style={stickyStyle(offset)}
       checked={selected}
@@ -2273,10 +2297,14 @@ function GridHeadCellImpl<T>({
       tabIndex={-1}
       data-slot="data-grid-head-menu"
       className={cn(
-        "group/head-menu h-7 max-w-full min-w-0 gap-1 px-1.25 text-sm font-medium select-none",
-        // `flex-1`, not `w-full`: a full-width label beside anything else would push past the cell
-        // into the next column (where a frozen header paints over the cells it overlaps).
-        fixed && "flex-1",
+        "group/head-menu h-7 max-w-full min-w-0 gap-1.5 px-1.25 text-sm font-medium select-none group-data-page/grid:text-small",
+        // Fixed, the button is the header: it fills the cell inside its 2px, so the wash covers the
+        // whole name, and its own padding puts the label on the values' line (an editable value
+        // stands 10px further in). `flex-1`, not `w-full`: a full-width label beside anything else
+        // would push past the cell into the next column (where a frozen header paints over it).
+        fixed && "h-full flex-1 rounded-item",
+        fixed && column.editable && align === "start" && "ps-3.75",
+        fixed && column.editable && align === "end" && "pe-3.75",
         align === "end"
           ? "justify-end"
           : align === "center"
@@ -2387,7 +2415,8 @@ function GridHeadCellImpl<T>({
           ? cn(
               alignClass(align),
               "relative",
-              (sortable || column.headerMenu) && "group/sort-head px-0.5",
+              sortable && "group/sort-head px-0.5",
+              column.headerMenu && "group/sort-head p-0.5",
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",
               p.edge && FROZEN_EDGE_CLASS,
             )
@@ -2408,9 +2437,13 @@ function GridHeadCellImpl<T>({
           align === "center" && "justify-center",
           // An editable column's values sit inside the editor's 10px inset: its name takes the
           // same inset, so it lines up with them and an end-aligned name keeps clear of the
-          // next column's.
-          column.editable && align === "end" && "pe-2.5",
-          column.editable && align === "start" && "ps-2.5",
+          // next column's. A header that is one button has it inside the button.
+          fixed && column.headerMenu
+            ? "h-full"
+            : cn(
+                column.editable && align === "end" && "pe-2.5",
+                column.editable && align === "start" && "ps-2.5",
+              ),
         )}
       >
         {label}
@@ -2495,7 +2528,9 @@ function GridFooterCellImpl<T>({
       tabIndex={tabStop ? 0 : -1}
       className={cn(common.className, "py-1 text-xs text-muted-foreground")}
     >
-      {p.primary ? summaryRow?.label : null}
+      {p.primary && summaryRow?.label != null ? (
+        <span data-slot="data-grid-summary-label">{summaryRow.label}</span>
+      ) : null}
     </TableCell>
   );
 }
@@ -2671,6 +2706,7 @@ function FixedSkeletonRows<T>({
                 CELL_BASE_CLASS,
                 "w-0",
                 w.selectOffset != null && FROZEN_CELL_CLASS,
+                PAGE_SELECT_CLASS,
               )}
               style={stickyStyle(w.selectOffset)}
             >
@@ -3083,8 +3119,9 @@ function PhoneRow<T>({
         <div
           className={cn(
             CARD_CONTENT,
-            stacked ? "max-w-1/2" : "max-w-2/5",
-            "min-w-0 shrink-0 text-chat text-muted-foreground tabular-nums",
+            // Two are a quiet pair beside the name; one alone reads at the name's size.
+            stacked ? "max-w-1/2 text-sm" : "max-w-2/5 text-chat",
+            "min-w-0 shrink-0 text-muted-foreground tabular-nums",
           )}
         >
           {end.map((column) => (
@@ -3618,6 +3655,7 @@ export function DataGrid<T>({
   phoneFields,
   cardFields = 3,
   embedded = false,
+  page = false,
   bare = false,
   maxRows = embedded ? 25 : undefined,
   readOnly = false,
@@ -3829,6 +3867,8 @@ export function DataGrid<T>({
               column.mono && "font-mono text-sm tabular-nums",
               column.numeric && "tabular-nums",
               frozen && FROZEN_CELL_CLASS,
+              // The row's name reads first on a page that is one table.
+              primary && "group-data-page/grid:font-medium",
               "focus-visible:-outline-offset-2",
               columnLines && (frozen ? FROZEN_DIVIDER_CLASS : DIVIDER_CLASS),
               editingTint && EDITING_TINT_CLASS,
@@ -5035,11 +5075,12 @@ export function DataGrid<T>({
     );
   };
 
+  const headerHeight = page ? PAGE_HEADER_PX : HEADER_PX;
   /** Rows a PageUp/PageDown moves by: the viewport's height in rows. */
   const pageSize = () => {
     const height = viewport?.clientHeight ?? 0;
     const row = rowHeight ? ROW_PX[rowHeight] : 40;
-    return Math.max(1, Math.floor((height - HEADER_PX) / row) - 1);
+    return Math.max(1, Math.floor((height - headerHeight) / row) - 1);
   };
 
   // Tab back into the grid returns to the cell that was active, even when its row or column has
@@ -5546,6 +5587,8 @@ export function DataGrid<T>({
           }
           onFocus={() => api.focused(HEADER, SELECT)}
           className={cn(
+            PAGE_SELECT_CLASS,
+            "group-data-page/grid:h-9",
             selectOffset != null && "sticky z-30 bg-(--data-grid-bg)",
           )}
           style={stickyStyle(selectOffset)}
@@ -5562,7 +5605,7 @@ export function DataGrid<T>({
       {headerTrailing ? (
         <th
           data-slot="data-grid-head-trailing"
-          className="h-10 px-1 align-middle"
+          className="h-10 px-1 align-middle group-data-page/grid:h-9"
         >
           {headerTrailing({
             tabIndex: resolved.rowId === HEADER && tabKey === TRAILING ? 0 : -1,
@@ -5599,11 +5642,12 @@ export function DataGrid<T>({
       <TableRow
         aria-rowindex={footerRowIndex}
         data-row-static=""
-        className={SUMMARY_ROW_CLASS}
+        className={cn(SUMMARY_ROW_CLASS, PAGE_COUNT_CLASS)}
       >
         {selectable ? (
           <TableCell
             aria-colindex={1}
+            data-slot="data-grid-summary-select"
             data-grid-row={FOOTER}
             data-grid-key={SELECT}
             ref={(node: HTMLElement | null) =>
@@ -5669,6 +5713,7 @@ export function DataGrid<T>({
           aria-busy={loading || undefined}
           data-grid-id={gridId}
           data-layout={fixed ? "fixed" : "auto"}
+          data-page={page ? "" : undefined}
           onKeyDown={handleGridKeyDown}
           onKeyDownCapture={handleGridKeyDownCapture}
           onFocusCapture={handleGridFocus}
@@ -5677,6 +5722,7 @@ export function DataGrid<T>({
           onPaste={handlePaste}
           className={cn(
             "group/grid caption-bottom text-sm",
+            PAGE_LINES_CLASS,
             // A drag or Shift+click extends the cell range, never a text selection; the cell
             // being edited keeps its own.
             cellsMode && "select-none [&_[data-editing]]:select-text",
@@ -5745,7 +5791,7 @@ export function DataGrid<T>({
               items={items}
               w={w}
               virtualize={rowVirtual}
-              headerPx={HEADER_PX}
+              headerPx={headerHeight}
               footerPx={summaryRow ? HEADER_PX : 0}
               tabStop={bodyTabStop}
               editing={editing}
@@ -5862,7 +5908,7 @@ export function DataGrid<T>({
     // Native focus scrolling keeps the focused cell clear of the sticky header, the summary row
     // and the frozen columns.
     style: {
-      scrollPaddingTop: HEADER_PX,
+      scrollPaddingTop: headerHeight,
       scrollPaddingBottom: summaryRow ? HEADER_PX : undefined,
       scrollPaddingInlineStart: frozenWidth || undefined,
     } as React.CSSProperties,
