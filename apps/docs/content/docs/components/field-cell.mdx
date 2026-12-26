@@ -5,7 +5,7 @@ audience: public
 registry: field-cell
 status: stable
 since: 0.25.72
-a11y: named editors; Escape cancels, Enter commits text
+a11y: named editors; Escape drops typed text, Enter commits
 preview: fieldCell
 ---
 
@@ -120,9 +120,9 @@ check on the chosen ones, and "Add “…”" at the end when `config.onCreateOp
 choice commits on the pick. A multiple choice toggles with the list open and commits on
 
 <kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted, or when the list
-closes (a click away); <kbd>Escape</kbd> cancels. As a form control
-(`FieldInput`, a record's property row) a choice is a `SearchableSelect` field
-with the same badges in its list.
+closes (a click away, <kbd>Escape</kbd>). As a form control (`FieldInput`, a
+record's property row) a choice is a `SearchableSelect` field with the same
+badges in its list.
 
 ### Editors as form controls
 
@@ -140,8 +140,9 @@ leaves the editor; a date-time commits when its popup closes on a time; an addre
 <kbd>Enter</kbd> (unless the country list is open) or when the popover closes;
 long text opens in a popover, with the `@` mention menu when `config.mentions`
 is given (with `mentionHref` and `mentionImage`, as `TextEdit` takes them; the
-row panel's `FieldInput` too); <kbd>Escape</kbd>
-cancels. The editor takes focus as it opens — a picker's list or calendar opens
+row panel's `FieldInput` too). <kbd>Escape</kbd>
+takes typed text back and keeps what was picked: options, people, a day with its
+time. The editor takes focus as it opens — a picker's list or calendar opens
 with it, and long text's editor takes the caret. In a grid it follows the
 spreadsheet keys:
 
@@ -380,7 +381,7 @@ share one line at every width; on a phone only long text being written takes the
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                | Commit and move up.                                            |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Commit and move right / left (past the editor's own controls). |
 | <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd>    | Commit long text.                                              |
-| <kbd>Escape</kbd>                                | Cancel the edit.                                               |
+| <kbd>Escape</kbd>                                | Close the editor: typed text goes back, what was picked stays. |
 | <kbd>Alt</kbd>+<kbd>Enter</kbd> in a grid cell   | Move into the cell's links, then its mark.                     |
 
 <StatesTested name="field-cell" />

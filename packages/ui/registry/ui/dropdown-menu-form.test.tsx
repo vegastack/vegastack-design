@@ -7,6 +7,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "./dropdown-menu";
 import {
   DropdownMenuAtPoint,
@@ -174,4 +177,61 @@ test("a menu with fields between its rows: a named dialog with menus in it, one 
     rows.push(document.activeElement!.textContent);
   }
   expect(rows).toEqual(["Type", "Required", "Delete"]);
+});
+
+test("DropdownMenuInput: a pointer that passes over a row gives the focus back; rows reached by key keep it", async () => {
+  await render(
+    <DropdownMenuAtPoint point={{ x: 20, y: 20 }} onClose={() => {}}>
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <DropdownMenuItem>Type</DropdownMenuItem>
+      <p>Not a row</p>
+    </DropdownMenuAtPoint>,
+  );
+  const field = page.getByRole("textbox", { name: "Name" });
+  const row = page.getByRole("menuitem", { name: "Type" });
+  await userEvent.click(field);
+  await userEvent.keyboard("Deli");
+  await userEvent.hover(row);
+  await expect.element(row).toHaveFocus();
+  await userEvent.hover(page.getByText("Not a row"));
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("very");
+  await expect.element(field).toHaveValue("Delivery");
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(row).toHaveFocus();
+  await userEvent.hover(row);
+  await userEvent.hover(page.getByText("Not a row"));
+  await new Promise((done) => setTimeout(done, 60));
+  await expect.element(field).not.toHaveFocus();
+});
+
+test("DropdownMenuInput: the focus comes back after a sub-menu opened on the way", async () => {
+  await render(
+    <DropdownMenuAtPoint point={{ x: 20, y: 20 }} onClose={() => {}}>
+      <p>Not a row</p>
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Colour</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem>Blue</DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+    </DropdownMenuAtPoint>,
+  );
+  const field = page.getByRole("textbox", { name: "Name" });
+  await userEvent.click(field);
+  await userEvent.keyboard("ab");
+  await userEvent.hover(page.getByRole("menuitem", { name: "Colour" }));
+  await expect
+    .element(page.getByRole("menuitem", { name: "Blue" }))
+    .toBeVisible();
+  // The open sub-menu holds the pointer off the rows for a moment; a mouse moves on regardless.
+  for (const x of [4, 8, 12])
+    await userEvent.hover(page.getByText("Not a row"), {
+      force: true,
+      position: { x, y: 4 },
+    });
+  await expect.element(field).toHaveFocus();
+  await userEvent.keyboard("c");
+  await expect.element(field).toHaveValue("abc");
 });

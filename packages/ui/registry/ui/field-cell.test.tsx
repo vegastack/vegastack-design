@@ -226,7 +226,7 @@ test("FieldCellEditor: an invalid URL never commits; a read-only type cancels at
   await expect.poll(() => cancelled.mock.calls.length).toBe(1);
 });
 
-test("a multiple choice toggles with its list open and commits on Tab; Escape cancels", async () => {
+test("a multiple choice toggles with its list open and commits on Tab; Escape keeps what was picked", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();
   const editor = (key: string) => (
@@ -252,8 +252,14 @@ test("a multiple choice toggles with its list open and commits on Tab; Escape ca
   await screen.rerender(editor("b"));
   await screen.getByRole("option", { name: "Closed" }).click();
   await userEvent.keyboard("{Escape}");
+  expect(onCommit).toHaveBeenCalledTimes(2);
+  expect(onCommit).toHaveBeenLastCalledWith(["req", "closed"], undefined);
+  // Nothing picked, text typed: Escape is a cancel.
+  await screen.rerender(editor("nothing"));
+  await screen.getByLabelText("Search options").fill("clo");
+  await userEvent.keyboard("{Escape}");
   expect(onCancel).toHaveBeenCalledTimes(1);
-  expect(onCommit).toHaveBeenCalledTimes(1);
+  expect(onCommit).toHaveBeenCalledTimes(2);
 
   // An added option stays chosen while the host's options catch up.
   await screen.rerender(
@@ -290,6 +296,55 @@ test("a multiple choice toggles with its list open and commits on Tab; Escape ca
   await expect
     .poll(() => onCommit.mock.calls.at(-1))
     .toEqual([["req", "closed"], undefined]);
+});
+
+test("a multiple choice: Escape and Tab wait for an option still being added; Enter beside other options still ends the edit", async () => {
+  let resolve: (option: { id: string; label: string }) => void = () => {};
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  const editor = (key: string, seed?: string) => (
+    <FieldCellEditor
+      key={key}
+      type="multi_choice"
+      label="Stages"
+      value={["req"]}
+      seed={seed}
+      config={{
+        options: OPTIONS,
+        onCreateOption: () => new Promise((done) => (resolve = done)),
+      }}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />
+  );
+  const screen = await render(editor("start"));
+  for (const [key, move] of [
+    ["{Escape}", undefined],
+    ["{Tab}", "right"],
+  ] as const) {
+    onCommit.mockClear();
+    await screen.rerender(editor(key));
+    await screen.getByLabelText("Search options").fill("Lost");
+    await screen.getByRole("option", { name: "Add “Lost”" }).click();
+    await userEvent.keyboard(key);
+    await new Promise((done) => setTimeout(done, 50));
+    expect(onCommit).not.toHaveBeenCalled();
+    resolve({ id: "lost", label: "Lost" });
+    await expect
+      .poll(() => onCommit.mock.calls)
+      .toEqual([[["req", "lost"], move]]);
+  }
+  onCommit.mockClear();
+  await screen.rerender(editor("seeded", "s"));
+  await expect
+    .element(screen.getByRole("option", { name: "Sent" }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("option", { name: "Add “s”" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onCommit.mock.calls).toEqual([[["req"], "down"]]);
+  expect(onCancel).not.toHaveBeenCalled();
 });
 
 test("a single-choice cell waits for an option still being added, then commits it", async () => {
@@ -336,7 +391,7 @@ test("a choice editor adds the typed option through onCreateOption", async () =>
   await expect
     .element(screen.getByRole("option", { name: "Add “Lost”" }))
     .toBeVisible();
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Enter}{Enter}");
   await expect.poll(() => onChange.mock.calls.at(-1)?.[0]).toBe("new");
 });
 
@@ -857,6 +912,33 @@ test("FieldCellEditor: a date-time's popup closed with nothing picked is a dismi
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
   expect(onCommit).not.toHaveBeenCalled();
+});
+
+test("FieldCellEditor: Escape in a date-time keeps the day that was picked", async () => {
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  await render(
+    <TimeZoneProvider timeZone="UTC">
+      <FieldCellEditor
+        type="datetime"
+        label="Due"
+        value="2026-10-24T09:30:00.000Z"
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />
+    </TimeZoneProvider>,
+  );
+  await vi.waitFor(() =>
+    expect(document.activeElement?.hasAttribute("data-day")).toBe(true),
+  );
+  await userEvent.keyboard("{ArrowLeft}{Enter}{Escape}");
+  await vi.waitFor(() =>
+    expect(onCommit).toHaveBeenCalledWith(
+      "2026-10-23T09:30:00.000Z",
+      undefined,
+    ),
+  );
+  expect(onCancel).not.toHaveBeenCalled();
 });
 
 test("FieldCellEditor: a picker chosen with Enter moves down; IME never chooses; a number's Tab moves right", async () => {
@@ -2334,6 +2416,38 @@ test("FieldCellEditor variant=cell: people are chips over a list that leaves the
     (onCommit.mock.calls[0]![0] as FieldPerson[]).map((person) => person.id),
   ).toEqual(["p1", "p2"]);
   expect(onCancel).not.toHaveBeenCalled();
+});
+
+test("FieldCellEditor variant=cell: Escape keeps the people picked; with only text typed it cancels", async () => {
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  const editor = (key: string) => (
+    <FieldCellEditor
+      key={key}
+      variant="cell"
+      type="person"
+      label="Owners"
+      value={[PEOPLE[0]!]}
+      config={{ multiple: true, people: PEOPLE }}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />
+  );
+  const screen = await render(editor("picked"));
+  await screen.getByRole("option", { name: /Ananya Rao/ }).click();
+  await userEvent.keyboard("{Escape}");
+  expect(onCommit).toHaveBeenCalledTimes(1);
+  expect(
+    (onCommit.mock.calls[0]![0] as FieldPerson[]).map((person) => person.id),
+  ).toEqual(["p1", "p2"]);
+
+  await screen.rerender(editor("typed"));
+  await expect
+    .element(screen.getByRole("option", { name: /Farhan Qureshi/ }))
+    .toBeVisible();
+  await userEvent.keyboard("far{Escape}");
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(onCommit).toHaveBeenCalledTimes(1);
 });
 
 test("FieldCellEditor variant=cell: a single person's pick commits at once; a date takes the inline picker", async () => {

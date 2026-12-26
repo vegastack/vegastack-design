@@ -2335,7 +2335,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.205.10",
-        "integrity": "sha256-nGYIpepjd4pzNeyuvCcavRAJ74e0FbhyroihkCD2emg="
+        "integrity": "sha256-tqdRz9e/Lp8LezXeKisbvsYr4gIs02HhTNj0oEWJ83o="
       }
     },
     {
@@ -4187,7 +4187,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.15",
-        "integrity": "sha256-7c/ZPB6rQP3RPYBTquUfKmIUKxDDSqQIZ6kBalHbmMc="
+        "integrity": "sha256-QA814fps035PRVpF+tECER5RTDOqlWqsiIWkpxJN2fQ="
       }
     },
     {
@@ -19975,7 +19975,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.205.10",
-        "integrity": "sha256-w+roawdma5wxmuZkmcHWRi7r6nQ1lybbH+Olvy7d4W0="
+        "integrity": "sha256-J8erNdThsm0gaT5DLMI5wTvj36Hi+YLxGBNgbem7G04="
       }
     },
     {

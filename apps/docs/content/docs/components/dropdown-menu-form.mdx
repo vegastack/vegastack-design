@@ -51,6 +51,8 @@ import {
   reach the menu's arrow-key and type-ahead handling. Escape and Tab still do. With `passArrows`,
   ArrowUp and ArrowDown also pass, so a name field at the top of a menu can hand the keyboard to the
   rows below it.
+  A pointer over a row takes the focus from the field, as in any menu; when it leaves the rows, the
+  field that had the focus gets it back, so typing goes on.
 - `DropdownMenuSwitchItem` is a checkbox item drawn as a switch row: a click anywhere on the row
   toggles, it keeps a menu item's focus and keys, and an optional `hint` sits under the label.
 - `DropdownMenuAtPoint` opens a menu beside a point in the viewport, for a request that has no trigger
