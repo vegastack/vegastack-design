@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-Wa0fwOCIBRnvrItdgSCBQ2N5Zj0yZjRQXmtYGpwwl5c=
+// @vegastack field-cell@0.205.16 sha256-jKfW6u+Ets8UgjC3S6RZY0435gvts4zN48QVRi0pDpU=
 
 "use client";
 
@@ -2444,7 +2444,8 @@ export interface FieldCellEditorProps {
    * The character that opened the editor (the slot's `seed`): a text, URL, email, phone, number or
    * long-text field starts from it in place of the value, a date opens as a field that takes a
    * typed date ("12/3", "Mar 12", "today") starting from it, and a picker (choice, person, link)
-   * opens searching for it. A date-time opens as it is.
+   * opens searching for it. An address's first line starts from it, the rest stays. A date-time
+   * opens as it is.
    * @default undefined
    */
   seed?: string;
@@ -2575,6 +2576,16 @@ function numberDraft(value: FieldValue, scale: number, mark: string): string {
     ? String(scaled(value, scale, "up")).replace(".", mark)
     : "";
 }
+
+/** An address opened by typing: the key starts its first line, the rest of it stays. */
+const seededAddress = (
+  value: FieldValue,
+  seed: string,
+  country = "IN",
+): AddressValue => {
+  const from = isAddress(value) ? value : { lines: [], country };
+  return { ...from, lines: [seed, ...from.lines.slice(1)] };
+};
 
 /** Puts the caret after the text, as a cell editor opened on a value or a typed key does. */
 function caretToEnd(node: HTMLInputElement | HTMLTextAreaElement | null) {
@@ -2954,11 +2965,13 @@ function FieldCellEditorBody({
   const [draft, setDraft] = React.useState<FieldValue>(() =>
     seed && type === "long_text"
       ? markdownLiteral(seed)
-      : seed && (typedDate || cellText || cellNumber)
-        ? seed
-        : cellNumber
-          ? numberDraft(value, scale, mark)
-          : value,
+      : seed && type === "address"
+        ? seededAddress(value, seed, config.defaultCountry)
+        : seed && (typedDate || cellText || cellNumber)
+          ? seed
+          : cellNumber
+            ? numberDraft(value, scale, mark)
+            : value,
   );
   const done = React.useRef(false);
   // The draft as of the last change, for a commit scheduled outside a render (a list closing).

@@ -2793,6 +2793,30 @@ test("the second press of the double-click that opened an address leaves its for
   expect(onCancel).not.toHaveBeenCalled();
 });
 
+test("typing on an address starts its first line from the first key and keeps the rest", async () => {
+  const onCommit = vi.fn();
+  const screen = await render(
+    <FieldCellEditor
+      type="address"
+      label="Address"
+      seed="1"
+      value={{ lines: ["Old Mill", "Block B"], city: "Pune", country: "IN" }}
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(screen.getByLabelText("Address line 1").element());
+  await userEvent.keyboard("2 Hill{Enter}");
+  await expect.poll(() => onCommit.mock.calls.length).toBe(1);
+  expect(onCommit.mock.calls[0]![0]).toEqual({
+    lines: ["12 Hill", "Block B"],
+    city: "Pune",
+    country: "IN",
+  });
+});
+
 test("an address in a popover commits on Enter, and when a press outside closes it", async () => {
   const onCommit = vi.fn();
   const onCancel = vi.fn();

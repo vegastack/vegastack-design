@@ -2182,7 +2182,7 @@ export function Board<T>({
             // scroller; overscroll containment is vertical only for the same reason.
             // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
             // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
-            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-(--board-end-room)",
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-(--board-end-room) scroll-pb-(--board-end-room)",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
