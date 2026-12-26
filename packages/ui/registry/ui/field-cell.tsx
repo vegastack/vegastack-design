@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-23WPATPYkRampIBJ2DxvZyQ+vDgjVvFmYMHvpGBHQHA=
+// @vegastack field-cell@0.205.16 sha256-kATCYCsFjKPfgPZmEFtV9AjiS8nm5JSr/7N2xlwRveE=
 
 "use client";
 
@@ -2850,15 +2850,18 @@ const sameInstant = (a: FieldValue, b: FieldValue) =>
 export function FieldCellEditor(props: FieldCellEditorProps) {
   const contactType = CONTACT_TYPES.has(props.type);
   const contact = useContactKit(contactType);
-  // The text typed while the contact part loads; it becomes the loaded editor's seed.
+  // The text typed while the contact part loads, or on an open calendar: the editor's new seed.
   const [typed, setTyped] = React.useState<string | undefined>(undefined);
   if (contactType && !contact)
     return <ContactEditorLoading {...props} onTyped={setTyped} />;
   return (
     <FieldCellEditorBody
+      // A date typed on its open calendar starts again as the typed field.
+      key={props.type === "date" && typed ? "typed" : "opened"}
       {...props}
       seed={typed ?? props.seed}
       contact={contact}
+      onTyped={setTyped}
     />
   );
 }
@@ -2952,7 +2955,11 @@ function FieldCellEditorBody({
   seed,
   variant = "default",
   contact,
-}: FieldCellEditorProps & { contact: ContactKit | null }) {
+  onTyped,
+}: FieldCellEditorProps & {
+  contact: ContactKit | null;
+  onTyped: (text: string) => void;
+}) {
   const cell = variant === "cell";
   // A cell's text and number are edited as text: a number's draft is what was typed.
   const cellText = cell && type === "text";
@@ -3016,6 +3023,8 @@ function FieldCellEditorBody({
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
   const addressForm = React.useRef<HTMLDivElement | null>(null);
+  // A date being typed on its calendar: the typed field takes the focus, the closing calendar not.
+  const typing = React.useRef(false);
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -3039,8 +3048,21 @@ function FieldCellEditorBody({
     // A choice's list is open from the first render, its search field focused: no trigger press,
     // whose click the just-opened list could take for a press outside it and close.
     if (type === "single_choice" || type === "multi_choice") return;
-    // A date's calendar is open from the first render and focuses its own day.
-    if (type === "date" && !typedDate) return;
+    // A date's calendar is open from the first render and focuses its own day. A date typed on it
+    // is typed, as on a closed cell: its space or Enter must never pick the day in focus.
+    if (type === "date" && !typedDate) {
+      const onKey = (event: KeyboardEvent) => {
+        if (!isTypedKey(event) || !/[\p{L}\p{N}]/u.test(event.key)) return;
+        if ((event.target as Element).closest("input, select, textarea"))
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        typing.current = true;
+        onTyped(event.key);
+      };
+      document.addEventListener("keydown", onKey, true);
+      return () => document.removeEventListener("keydown", onKey, true);
+    }
     // A cell's long text and people edit in place and focus themselves.
     if (cellLong || cellPerson) return;
     // Long text edits in a popover outside the cell: its editor takes the caret, however the
@@ -3557,6 +3579,7 @@ function FieldCellEditorBody({
           calendarProps={{ required: true }}
           className="w-full"
           open={calendarOpen}
+          finalFocus={() => !typing.current}
           value={
             typeof draft === "string" ? parseCalendarDay(draft) : undefined
           }

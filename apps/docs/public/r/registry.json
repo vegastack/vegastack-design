@@ -2928,7 +2928,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.205.10",
-        "integrity": "sha256-t1l/CdHS7ccA1HjWH3Rv6XToiWMrU45wPGFwoCU0aiE="
+        "integrity": "sha256-RZn8HxMWhNrDsSFmdNHrQBRxGOVntXEOAaPLh3iQDsQ="
       }
     },
     {
@@ -4117,7 +4117,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.205.17",
-        "integrity": "sha256-HdKaCrM4mubFGSB8KRrBBnni6fsnIHkQuBxAJeiICeQ="
+        "integrity": "sha256-7wFRozjXUYnI6t6QRAO8boNi0i6YtSunkK974yjVkHU="
       }
     },
     {
@@ -4188,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-23WPATPYkRampIBJ2DxvZyQ+vDgjVvFmYMHvpGBHQHA="
+        "integrity": "sha256-kATCYCsFjKPfgPZmEFtV9AjiS8nm5JSr/7N2xlwRveE="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.205.10 sha256-t1l/CdHS7ccA1HjWH3Rv6XToiWMrU45wPGFwoCU0aiE=
+// @vegastack date-picker@0.205.10 sha256-RZn8HxMWhNrDsSFmdNHrQBRxGOVntXEOAaPLh3iQDsQ=
 
 "use client";
 
@@ -449,6 +449,12 @@ export interface DatePickerProps {
    * @default "start"
    */
   align?: React.ComponentProps<typeof PopoverContent>["align"];
+  /**
+   * Where focus goes when the calendar closes: `false` leaves it where it is, for a host that puts a
+   * field in the picker's place. The trigger takes it otherwise.
+   * @default undefined
+   */
+  finalFocus?: React.ComponentProps<typeof PopoverContent>["finalFocus"];
   /** Extra classes for the trigger button.
    * @default undefined
    */
@@ -606,6 +612,7 @@ export function DatePicker({
   disabled,
   side = "bottom",
   align = "start",
+  finalFocus,
   className,
   "aria-label": ariaLabel,
   id,
@@ -726,6 +733,7 @@ export function DatePicker({
       />
       <PopoverContent
         data-slot="date-picker-content"
+        finalFocus={finalFocus}
         side={side}
         align={align}
         className={cn(POPUP_CLASSES, presets && "flex-row max-sm:flex-col")}
