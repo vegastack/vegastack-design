@@ -53,7 +53,8 @@ is the way to answer; among other tools it stays soft.
 ### In use
 
 With `finish="send"` the listening mic shows an arrow: a press sends what was said. `MicWave` beside it
-draws the last levels as bars; it takes the same `tone`.
+draws the last levels as bars and takes the same `tone`. It fills the width it is given, the newest at the
+end: keep as many levels as your widest row holds (320 for 1600px). `bars` sets a number instead.
 
 <ComponentPreview
   name="micButtonInUse"

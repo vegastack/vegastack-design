@@ -23295,7 +23295,7 @@
         "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone.",
         "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
         "version": "0.205.10",
-        "integrity": "sha256-t1FUKMr75icWLhOZWFL9d92Vc2+1ob49471Nfcz1CKc="
+        "integrity": "sha256-AyPgKG2/qjPQKAazfqAB68QfYnwAs3X7yx/+/oqEiNc="
       }
     },
     {

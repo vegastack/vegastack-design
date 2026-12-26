@@ -94,7 +94,7 @@ export function micButtonInUse(): ReactNode {
       const timer = setInterval(
         () =>
           setLevels((before) => [
-            ...before.slice(-60),
+            ...before.slice(-399),
             0.15 + 0.7 * Math.abs(Math.sin(before.length * 1.7)),
           ]),
         90,

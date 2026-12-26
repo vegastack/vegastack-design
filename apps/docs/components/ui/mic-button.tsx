@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-t1FUKMr75icWLhOZWFL9d92Vc2+1ob49471Nfcz1CKc=
+// @vegastack mic-button@0.205.10 sha256-AyPgKG2/qjPQKAazfqAB68QfYnwAs3X7yx/+/oqEiNc=
 
 // @vegastack mic-button
 
@@ -6,7 +6,7 @@
 
 import * as React from "react";
 import { ArrowUp, Mic, MicOff, Square } from "lucide-react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -215,39 +215,84 @@ export interface MicWaveProps extends Omit<
 > {
   /** The sound levels heard, 0..1, the newest last: one bar each. */
   levels: readonly number[];
-  /** How many bars fit; older ones fall off at the start. @default 36 */
+  /**
+   * How many bars; older ones fall off at the start. Without it the wave fills the width it is given
+   * with as many as fit, and follows that width: 320px takes 64, 1600px takes 320.
+   * @default undefined
+   */
   bars?: number;
   /** The mic's own tone. @default "neutral" */
   tone?: MicButtonProps["tone"];
 }
 
+/** Each bar and the gap after it, in rem (`w-0.5`, `gap-0.75`). */
+const BAR = 0.125;
+const BAR_GAP = 0.1875;
+/** Fewer bars than this read as a speck: none are drawn. */
+const FEWEST_BARS = 8;
+/** Before the width is known: on a server, or while the row is hidden. */
+const BARS_UNMEASURED = 36;
+
+/** How many bars the element's own width holds, read when its size changes and not on each level. */
+function useBarsThatFit(node: HTMLElement | null) {
+  const [fit, setFit] = React.useState(BARS_UNMEASURED);
+  React.useLayoutEffect(() => {
+    if (!node) return;
+    const measure = () => {
+      const width = node.getBoundingClientRect().width;
+      // Hidden: it keeps what it had.
+      if (width === 0) return;
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
+      const count = Math.floor(
+        (width / rem + BAR_GAP) / (BAR + BAR_GAP) + 0.01,
+      );
+      setFit(count < FEWEST_BARS ? 0 : count);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return fit;
+}
+
 /**
  * `MicWave` — what the mic heard, as a row of small bars beside a listening `MicButton`. Silence
- * is a row of dots. Decorative: the button says that it listens.
+ * is a row of dots. It fills the width it is given, the newest bar at the end. Decorative: the button says that it listens.
  *
  * @example
  * <MicWave tone="ai" levels={mic.levels} />
  */
 export function MicWave({
   levels,
-  bars = 36,
+  bars,
   tone = "neutral",
   className,
+  ref,
   ...props
 }: MicWaveProps) {
-  const heard = levels.slice(-bars);
+  const fills = bars === undefined;
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  const setRef = React.useMemo(() => mergeRefs(setNode, ref), [ref]);
+  const fit = useBarsThatFit(fills ? node : null);
+  const count = bars ?? fit;
+  const heard = count > 0 ? levels.slice(-count) : [];
   const row = [
-    ...Array.from({ length: Math.max(0, bars - heard.length) }, () => 0),
+    ...Array.from({ length: Math.max(0, count - heard.length) }, () => 0),
     ...heard,
   ];
   return (
     <span
+      ref={setRef}
       aria-hidden
       data-slot="mic-wave"
       data-tone={tone}
       className={cn(
         // The newest stands at the end, so a box too narrow for them all cuts the oldest.
         "flex h-6 min-w-0 items-center justify-end gap-0.75 overflow-hidden",
+        fills && "w-full",
         tone === "ai" ? "text-tag-purple-text" : "text-foreground",
         className,
       )}
@@ -255,7 +300,8 @@ export function MicWave({
     >
       {row.map((level, index) => (
         <span
-          key={index}
+          // Counted from the end: a wider row gets bars at its start, the others stay.
+          key={row.length - index}
           className="w-0.5 shrink-0 rounded-full bg-current"
           style={{ height: `${(3 + soundLevel(level) * 21) / 16}rem` }}
         />

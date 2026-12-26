@@ -11462,7 +11462,7 @@
       "responsive": {
         "status": "not-applicable",
         "risks": [],
-        "rationale": "One round button; its hit area is Button's."
+        "rationale": "One round button; its hit area is Button's. MicWave fills its row and draws as many bars as fit."
       },
       "motion": {
         "status": "modeled",
@@ -11527,7 +11527,8 @@
         }
       },
       "invariants": [
-        "A mic that comes in already listening or working is announced, in the host's words; one that comes in blocked is not"
+        "A mic that comes in already listening or working is announced, in the host's words; one that comes in blocked is not",
+        "Without bars a MicWave holds as many as its width takes, the newest at the end, and follows that width"
       ],
       "testFiles": ["packages/ui/registry/ui/mic-button.test.tsx"]
     },
