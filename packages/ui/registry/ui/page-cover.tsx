@@ -1,4 +1,4 @@
-// @vegastack page-cover@0.205.10 sha256-81aPF8M61VyUIc9WcNzmZPAShpPIKVPDbVVhFRZXpuM=
+// @vegastack page-cover@0.205.10 sha256-tA/C54Mv2BMnB3hqrKuTewzpSRAhzWcnmxlZGSadwAY=
 
 "use client";
 
@@ -43,7 +43,8 @@ export interface PageCoverProps extends Omit<
   alt?: string;
   /**
    * The own picture's tone, from `coverToneOf`; a drawing knows its own. It is on the band as
-   * `data-tone`. A picture that can't be loaded has none: its ground is the page's own neutral.
+   * `data-tone` once it shows; until then what shows still says its own. A picture that can't be loaded
+   * has none: its ground is the page's own neutral.
    * @default "light"
    */
   tone?: CoverTone;
@@ -68,8 +69,9 @@ export interface PageCoverProps extends Omit<
   /** The name of the group of actions. @default "Cover" */
   actionsLabel?: string;
   /**
-   * Where the focus goes when the cover is taken away from its own actions, once it has closed: often
-   * the button that adds one. By default the element after the cover, the page's title.
+   * Where the focus goes when the cover is taken away by keyboard from its own actions, once it has
+   * closed: often the button that adds one. By default the element after the cover, the page's title. A
+   * press with the mouse moves no focus.
    * @default undefined
    */
   finalFocus?:
@@ -86,6 +88,7 @@ interface Picture {
   srcSet?: string;
   sizes?: string;
   alt: string;
+  tone: CoverTone;
 }
 
 /**
@@ -107,6 +110,12 @@ function Layer({
   );
   const drawn = useCoverPicture(picture.drawing, () => setState("failed"));
   const src = picture.src ?? drawn;
+  // A drawing that could not be fetched has come after all: another cover asked for it again.
+  const [had, setHad] = React.useState(drawn);
+  if (had !== drawn) {
+    setHad(drawn);
+    if (drawn) setState("loading");
+  }
   const report = React.useEffectEvent((failed: boolean) => onReady?.(failed));
   const top = onReady !== undefined;
   React.useEffect(() => {
@@ -207,7 +216,15 @@ export function PageCover({
   const info = src ? undefined : coverDrawing(drawing);
   const id = src ? `src:${src}` : info ? `drawing:${info.name}` : null;
   const wanted: Picture | null = id
-    ? { id, drawing: info?.name, src: src ?? undefined, srcSet, sizes, alt }
+    ? {
+        id,
+        drawing: info?.name,
+        src: src ?? undefined,
+        srcSet,
+        sizes,
+        alt,
+        tone: info?.tone ?? tone ?? "light",
+      }
     : null;
 
   // The pictures in the band, the lowest first: the one that shows and, over it, the one that comes.
@@ -269,9 +286,12 @@ export function PageCover({
   const held = React.useRef(false);
   React.useLayoutEffect(() => {
     if (phase !== "closing") return;
+    const now = document.activeElement;
+    // By keyboard alone: after a press with the mouse a caret in the title would be a surprise.
     held.current = Boolean(
-      group.current?.contains(document.activeElement) ||
-      group.current?.querySelector("[data-popup-open]"),
+      now?.matches(":focus-visible") &&
+      (group.current?.contains(now) ||
+        group.current?.querySelector("[data-popup-open]")),
     );
   }, [phase]);
   const release = () => {
@@ -292,13 +312,22 @@ export function PageCover({
   };
 
   if (!top) return null;
-  const failed = ready !== null && ready.id === top.id && ready.failed;
+  // The tone of what there is to see: the picture under one that is still loading, a drawing's ground from
+  // the start, and an own picture once it shows. The page's own neutral has none.
+  const seen = ready?.id === top.id || layers.length === 1 ? top : layers[0]!;
+  const settled = ready?.id === seen.id;
+  const shownTone =
+    settled && ready.failed && !seen.drawing
+      ? undefined
+      : settled || seen.drawing
+        ? (seen.id === wanted?.id ? wanted : seen).tone
+        : undefined;
   return (
     <div
       data-slot="page-cover"
       data-shape={shape}
       data-phase={phase}
-      data-tone={src ? (failed ? undefined : (tone ?? "light")) : info?.tone}
+      data-tone={shownTone}
       {...props}
       className={cn("w-full", className)}
     >

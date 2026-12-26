@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { COVER_DRAWINGS, coverArtSvg } from "@/components/ui/cover-art";
@@ -70,7 +70,8 @@ test("taken away by keyboard, its actions stay out of reach until it has closed,
     const screen = await render(page(A, host));
     const box = screen.container;
     const group = box.querySelector<HTMLElement>('[role="group"]')!;
-    group.querySelector("button")!.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(group.contains(document.activeElement)).toBe(true);
     await screen.rerender(page(null, host));
     expect(group.isConnected).toBe(true);
     expect(group.inert).toBe(true);
@@ -88,6 +89,55 @@ test("taken away by keyboard, its actions stay out of reach until it has closed,
     }
     await screen.unmount();
   }
+});
+
+test("taken away with the mouse, the focus stays out of the title", async () => {
+  const page = (src: string | null) => (
+    <main>
+      <PageCover
+        src={src}
+        actions={<PageCoverAction>Remove</PageCoverAction>}
+      />
+      <h1 contentEditable suppressContentEditableWarning>
+        Plan
+      </h1>
+    </main>
+  );
+  const screen = await render(page(A));
+  const box = screen.container;
+  await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+  await screen.rerender(page(null));
+  ends(box.querySelector('[data-slot="page-cover"] > div')!);
+  await vi.waitFor(() =>
+    expect(box.querySelector('[data-slot="page-cover"]')).toBeNull(),
+  );
+  await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("an own picture has its tone only once it shows, and until then what shows keeps its own", async () => {
+  // An address that never answers.
+  const slow = await render(
+    <PageCover src="http://192.0.2.1/a.png" tone="dark" />,
+  );
+  expect(
+    slow.container
+      .querySelector('[data-slot="page-cover"]')!
+      .hasAttribute("data-tone"),
+  ).toBe(false);
+  await slow.unmount();
+  const screen = await render(<PageCover src={A} tone="light" />);
+  const box = screen.container;
+  const cover = box.querySelector('[data-slot="page-cover"]')!;
+  const tone = () => cover.getAttribute("data-tone");
+  await vi.waitFor(() => expect(tone()).toBe("light"));
+  const seen: unknown[] = [];
+  const observer = new MutationObserver(() => seen.push([tone(), fading(box)]));
+  observer.observe(cover, { attributeFilter: ["data-tone"] });
+  onTestFinished(() => observer.disconnect());
+  await screen.rerender(<PageCover src={B} tone="dark" />);
+  await vi.waitFor(() => expect(tone()).toBe("dark"));
+  await vi.waitFor(() => expect(seen).toEqual([["dark", true]]));
 });
 
 test("every drawing names what stands inside it after itself, and a name that is none of ours draws nothing", async () => {

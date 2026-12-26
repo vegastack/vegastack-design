@@ -11527,7 +11527,7 @@
         }
       },
       "invariants": [
-        "A mic that comes in already listening or working is announced, in the host's words"
+        "A mic that comes in already listening or working is announced, in the host's words; one that comes in blocked is not"
       ],
       "testFiles": ["packages/ui/registry/ui/mic-button.test.tsx"]
     },
@@ -64732,7 +64732,7 @@
             },
             {
               "name": "data-tone",
-              "values": ["light"]
+              "values": []
             }
           ],
           "cssVariables": []
@@ -64751,6 +64751,8 @@
         "A picture that can't be loaded takes the old one's place on a neutral ground, without a tone",
         "Changed again while the last picture fades in, the next one fades over that one",
         "Taken away by keyboard, its actions stay inert until it has closed and the focus goes on to the title or where the host says",
+        "Taken away with the mouse, the focus stays out of the title",
+        "An own picture has its tone only once it shows",
         "Every drawing's inner ids carry its name, and an unknown name draws nothing"
       ],
       "testFiles": ["packages/ui/registry/ui/page-cover.test.tsx"]

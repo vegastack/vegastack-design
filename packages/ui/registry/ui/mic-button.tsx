@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-vUjdwz1e5d2WqafEE43kUGc2IrePF+HdkUNmVWsgFE0=
+// @vegastack mic-button@0.205.10 sha256-t1FUKMr75icWLhOZWFL9d92Vc2+1ob49471Nfcz1CKc=
 
 // @vegastack mic-button
 
@@ -80,7 +80,7 @@ const SIZE = {
 } as const;
 
 const AI_SOLID =
-  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background active:not-data-disabled:bg-tag-purple-text/90";
+  "bg-tag-purple-text text-background hover:bg-tag-purple-text/90 hover:text-background focus-visible:bg-tag-purple-text active:not-data-disabled:bg-tag-purple-text/90";
 const AI_SOFT =
   "bg-tag-purple-subtle text-tag-purple-text hover:bg-tag-purple/20 hover:text-tag-purple-text active:not-data-disabled:bg-tag-purple/20";
 
@@ -124,8 +124,11 @@ export function MicButton({
   const { announce, Announcer } = useAnnouncer();
   const started = labels?.started ?? "Listening";
   // From rest, so a button that comes in already listening or working (its box took the place of the
-  // toolbar's) says so too.
-  const before = React.useRef<MicButtonState>("idle");
+  // toolbar's) says so too: a microphone that is on is never silent. One that comes in blocked waits to be
+  // asked, or every page that has it would open with a warning.
+  const before = React.useRef<MicButtonState>(
+    state === "refused" ? "refused" : "idle",
+  );
   React.useEffect(() => {
     if (before.current === state) return;
     before.current = state;
@@ -173,7 +176,7 @@ export function MicButton({
                 "shadow-[0_0_0_calc(var(--mic-level)*0.25rem)_color-mix(in_oklab,var(--mic-ring)_28%,transparent),0_0_0_calc(var(--mic-level)*0.5rem)_color-mix(in_oklab,var(--mic-ring)_12%,transparent)] transition-[box-shadow,background-color,color] duration-quick ease-standard",
                 live &&
                   !ai &&
-                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground active:not-data-disabled:bg-destructive/90",
+                  "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground focus-visible:bg-destructive active:not-data-disabled:bg-destructive/90",
                 ai && state !== "refused" && (solid ? AI_SOLID : AI_SOFT),
                 state === "refused" && "text-muted-foreground",
                 className,
@@ -243,7 +246,8 @@ export function MicWave({
       data-slot="mic-wave"
       data-tone={tone}
       className={cn(
-        "flex h-6 min-w-0 items-center gap-0.75 overflow-hidden",
+        // The newest stands at the end, so a box too narrow for them all cuts the oldest.
+        "flex h-6 min-w-0 items-center justify-end gap-0.75 overflow-hidden",
         tone === "ai" ? "text-tag-purple-text" : "text-foreground",
         className,
       )}

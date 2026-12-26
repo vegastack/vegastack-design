@@ -89,7 +89,8 @@ draws the last levels as bars; it takes the same `tone`.
 - `labels.started` is what a screen reader hears as it starts to listen ("Listening").
 - When a press puts another box in the place of the bar the mic stood in, give the focus to the mic in
   that box, and back to the one in the bar when it closes: a focus that is lost starts the page over.
-- That it listens, works or is blocked is announced once.
+- That it listens, works or is blocked is announced once. One that is already on when the page opens says
+  so too; one that is already blocked waits for a press.
 - While it works a press does nothing, and it stays in the tab order, so focus is never lost.
 - State is never colour alone: each one has its own glyph.
 - With reduced motion the rings change without a transition and still show the level.

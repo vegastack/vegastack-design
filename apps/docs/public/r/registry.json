@@ -2744,7 +2744,7 @@
         "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
         "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-81aPF8M61VyUIc9WcNzmZPAShpPIKVPDbVVhFRZXpuM="
+        "integrity": "sha256-tA/C54Mv2BMnB3hqrKuTewzpSRAhzWcnmxlZGSadwAY="
       }
     },
     {
@@ -23295,7 +23295,7 @@
         "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone.",
         "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
         "version": "0.205.10",
-        "integrity": "sha256-vUjdwz1e5d2WqafEE43kUGc2IrePF+HdkUNmVWsgFE0="
+        "integrity": "sha256-t1FUKMr75icWLhOZWFL9d92Vc2+1ob49471Nfcz1CKc="
       }
     },
     {

@@ -19,3 +19,13 @@ test("a mic that comes in already listening or working says so, in the host's wo
   );
   await expect.element(own.getByRole("status")).toHaveTextContent("Moment");
 });
+
+test("a mic that comes in blocked says nothing, and one that becomes blocked does", async () => {
+  const screen = await render(<MicButton state="refused" />);
+  // The announcer writes a moment after the effect.
+  await new Promise((done) => setTimeout(done, 300));
+  expect(screen.getByRole("status").element().textContent).toBe("");
+  await screen.rerender(<MicButton state="idle" />);
+  await screen.rerender(<MicButton state="refused" />);
+  await expect.element(screen.getByRole("status")).toHaveTextContent("blocked");
+});
