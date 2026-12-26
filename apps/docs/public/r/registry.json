@@ -2335,7 +2335,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.205.10",
-        "integrity": "sha256-vvk4D9kmRt3rvxhAX8Jkz9o9VNemXfPjATBBsk7t/uQ="
+        "integrity": "sha256-Xd/hzQbTCDIQtbDGc+/3dTIqs7CL0TH0gqmHCGhg9O0="
       }
     },
     {

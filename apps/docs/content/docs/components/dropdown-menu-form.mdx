@@ -22,19 +22,26 @@ import {
   DropdownMenuSwitchItem,
 } from "@/components/ui/dropdown-menu-form";
 
-<DropdownMenuAtPoint point={point} onClose={() => setPoint(null)}>
+<DropdownMenuAtPoint
+  role="dialog"
+  aria-label="Field settings"
+  point={point}
+  onClose={() => setPoint(null)}
+>
   <DropdownMenuInput
     passArrows
     aria-label="Name"
     value={name}
     onChange={(event) => setName(event.target.value)}
   />
-  <DropdownMenuSwitchItem
-    label="Required"
-    hint="A row can't be saved without it."
-    checked={required}
-    onCheckedChange={setRequired}
-  />
+  <div role="menu" aria-label="Rules">
+    <DropdownMenuSwitchItem
+      label="Required"
+      hint="A row can't be saved without it."
+      checked={required}
+      onCheckedChange={setRequired}
+    />
+  </div>
 </DropdownMenuAtPoint>;
 ```
 
@@ -49,6 +56,9 @@ import {
 - `DropdownMenuAtPoint` opens a menu beside a point in the viewport, for a request that has no trigger
   to hang from (a "+" at the end of a header, a context click). The point is the viewport's, also when the
   menu is rendered inside a drawer or a dialog.
+- A menu may hold rows alone. One that holds a field takes `role="dialog"` (on `DropdownMenuContent`
+  or `DropdownMenuAtPoint`) and a name, and its rows stand in elements with `role="menu"` and a name
+  each: one, or several with fields between them. The arrow keys go through all the rows in order.
 - `stopMenuTyping(event)` is the same guard for a field that is not an `Input` (a textarea, a number
   field).
 - `DropdownMenuIdentity` heads a menu about one person or thing (an account menu): `media`, the

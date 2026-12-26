@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.205.10 sha256-vvk4D9kmRt3rvxhAX8Jkz9o9VNemXfPjATBBsk7t/uQ=
+// @vegastack dropdown-menu-form@0.205.10 sha256-Xd/hzQbTCDIQtbDGc+/3dTIqs7CL0TH0gqmHCGhg9O0=
 
 "use client";
 
@@ -70,7 +70,8 @@ export interface DropdownMenuInputProps extends React.ComponentProps<
 }
 
 /**
- * `DropdownMenuInput` — an `Input` for use inside a menu: its keys stay its own (typing,
+ * `DropdownMenuInput` — an `Input` for use inside a menu (whose popup is then a `role="dialog"`,
+ * with the rows in a `role="menu"` of their own): its keys stay its own (typing,
  * arrows, Home and End), apart from Escape and Tab, and with `passArrows` the vertical arrows.
  * An `error` shows under it.
  *
@@ -187,6 +188,17 @@ export interface DropdownMenuAtPointProps {
    */
   align?: "start" | "center" | "end";
   /**
+   * `"dialog"` for a menu that holds a field: a `menu` may hold rows alone, so its rows then stand
+   * in elements of their own with `role="menu"` and a name. Name the dialog with `aria-label`.
+   * @default "menu"
+   */
+  role?: "menu" | "dialog";
+  /**
+   * The popup's name. The point it opens at has none to give.
+   * @default undefined
+   */
+  "aria-label"?: string;
+  /**
    * The content's extra classes.
    * @default undefined
    */
@@ -230,6 +242,8 @@ export function DropdownMenuAtPoint({
   onClose,
   children,
   align = "start",
+  role = "menu",
+  "aria-label": ariaLabel,
   className,
 }: DropdownMenuAtPointProps) {
   // The last point stays while the menu animates out, so it does not slide to the corner.
@@ -259,7 +273,16 @@ export function DropdownMenuAtPoint({
           } as React.CSSProperties
         }
       />
-      <DropdownMenuContent align={align} className={className}>
+      <DropdownMenuContent
+        align={align}
+        className={className}
+        role={role}
+        // Base UI names a menu by its trigger, which is an empty point here.
+        {...(ariaLabel !== undefined && {
+          "aria-label": ariaLabel,
+          "aria-labelledby": undefined,
+        })}
+      >
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
