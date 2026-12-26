@@ -3289,7 +3289,7 @@
         "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-hkSfjC35q0o9SlvE/D/iNjWg0xIR8FE+MLscFNcakfQ="
+        "integrity": "sha256-cyF112hqutDSXi/e24MsjhRfnkFJ5Ujj2cNnCU2qX8c="
       }
     },
     {
@@ -21522,6 +21522,11 @@
           "target": "@ui/text-edit-gap.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-writing.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"
@@ -21531,7 +21536,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.205.10",
-        "integrity": "sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ="
+        "integrity": "sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY="
       }
     },
     {

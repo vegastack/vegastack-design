@@ -41,6 +41,7 @@ import type {
   TextEditSectionMark,
   TextEditStats,
   TextEditSuggestion,
+  TextEditWriting,
 } from "@/components/ui/text-edit";
 import { Wrapper } from "./wrapper";
 import { EMBED_PROVIDERS } from "@/lib/embed-providers";
@@ -1864,7 +1865,7 @@ export function textEditSuggestionMarks(): ReactNode {
 }
 
 const TEMPLATE =
-  "# Visit report, [customer](gap://company.name)\n\n## What is installed\n\n[Number of rooms](gap://rooms) rooms on [floors](gap://floors).\n\n## Next\n\n- [ ] [Who](gap://) sends the notes by [when?](gap://)";
+  "# Visit report, [company](gap://company.name)\n\n## What is installed\n\n[Number of rooms](gap://rooms) rooms on [floors](gap://floors).\n\n## Next\n\n- [ ] [Who](gap://) sends the notes by [when?](gap://)";
 
 /** Gaps in a template: press one and type over it; Tab goes on to the next. */
 export function textEditGaps(): ReactNode {
@@ -1895,7 +1896,7 @@ export function textEditGaps(): ReactNode {
                     label: "Ask",
                     icon: <Sparkles aria-hidden />,
                     onSelect: (fill) =>
-                      fill(words === "customer" ? "Orchid Clinic" : "four"),
+                      fill(words === "company" ? "Orchid Clinic" : "four"),
                   },
                 ],
               }
@@ -1904,6 +1905,55 @@ export function textEditGaps(): ReactNode {
       <p className="text-sm text-muted-foreground">
         {left === 0 ? "Nothing left to fill in" : `${left} to fill in`}
       </p>
+    </Wrapper>
+  );
+}
+
+const REPORT =
+  "## What is installed\n\n38 of **38 rooms** on four floors, tested on 24 December. Every light has its own number on the plan.\n\n## What is left\n\n- [ ] Two rooms on floor 2, waiting for the ceiling\n- [ ] Emergency lights in stair B, by 5 January\n\n## Who to call\n\nAsha Rao, for everything until the opening on 14 January.";
+
+/** Text that arrives word by word, here in the pieces a model sends. Stop keeps what came. */
+export function textEditWriting(): ReactNode {
+  const handle = useRef<TextEditHandle>(null);
+  const [writing, setWriting] = useState<TextEditWriting | null>(null);
+  const start = () => {
+    const next = handle.current?.write({ at: "end" }) ?? null;
+    if (!next) return;
+    setWriting(next);
+    let at = 0;
+    const send = setInterval(() => {
+      next.add(REPORT.slice(at, (at += 14)));
+      if (at >= REPORT.length) {
+        clearInterval(send);
+        next.end();
+      }
+    }, 60);
+    void next.done.then(() => {
+      clearInterval(send);
+      setWriting(null);
+    });
+  };
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <div>
+        {writing ? (
+          <Button variant="outline" size="sm" onClick={() => writing.stop()}>
+            Stop
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={start}>
+            Write the report
+          </Button>
+        )}
+      </div>
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Handover note"
+        placeholder="Write something"
+        defaultValue=""
+        handleRef={handle}
+      />
     </Wrapper>
   );
 }

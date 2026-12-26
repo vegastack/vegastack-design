@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-hkSfjC35q0o9SlvE/D/iNjWg0xIR8FE+MLscFNcakfQ=
+// @vegastack text-edit-grammar@0.194.0 sha256-cyF112hqutDSXi/e24MsjhRfnkFJ5Ujj2cNnCU2qX8c=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -365,8 +365,8 @@ const GAP_LINK = new RegExp(`^${GAP_LINK_SOURCE}`);
  * Read a gap at the start of `source`, or null when it does not start with one.
  *
  * @example
- * parseGapLink("[customer](gap://company.name), hello");
- * // { raw: "[customer](gap://company.name)", words: "customer", key: "company.name" }
+ * parseGapLink("[company](gap://company.name), hello");
+ * // { raw: "[company](gap://company.name)", words: "company", key: "company.name" }
  */
 export function parseGapLink(source: string): (Gap & { raw: string }) | null {
   const match = GAP_LINK.exec(source);
@@ -382,7 +382,7 @@ export function parseGapLink(source: string): (Gap & { raw: string }) | null {
  * A gap's Markdown.
  *
  * @example
- * gapMarkdown("customer", "company.name"); // "[customer](gap://company.name)"
+ * gapMarkdown("company", "company.name"); // "[company](gap://company.name)"
  */
 export function gapMarkdown(words: string, key?: string | null): string {
   return `[${escapeMentionLabel(words.replace(/\s+/g, " ").trim())}](gap://${key ?? ""})`;
@@ -399,8 +399,8 @@ const GAP_SCAN = new RegExp(
  * one, in code or behind a `\`, is none.
  *
  * @example
- * gapsIn("Hello [customer](gap://company.name)");
- * // [{ words: "customer", key: "company.name", from: 6, to: 36 }]
+ * gapsIn("Hello [company](gap://company.name)");
+ * // [{ words: "company", key: "company.name", from: 6, to: 35 }]
  */
 export function gapsIn(
   markdown: string,

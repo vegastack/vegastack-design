@@ -8782,11 +8782,11 @@ test("suggestions: Alt+Enter in the words moves onto Keep, answering goes on to 
 
 test("a gap round-trips, and what is only written like one stays text", async () => {
   const markdown =
-    "Hello **[customer](gap://company.name)**, on [when \\[date\\]?](gap://).\n\n`[code](gap://a)` and \\[escaped](gap://b)\n\n| [Rooms](gap://rooms) | Floors |\n| -------------------- | ------ |\n| [how many?](gap://)  | 4      |\n\n```\n[fence](gap://c)\n```";
+    "Hello **[company](gap://company.name)**, on [when \\[date\\]?](gap://).\n\n`[code](gap://a)` and \\[escaped](gap://b)\n\n| [Rooms](gap://rooms) | Floors |\n| -------------------- | ------ |\n| [how many?](gap://)  | 4      |\n\n```\n[fence](gap://c)\n```";
   const stored = normalizeMarkdown(markdown);
   expect(normalizeMarkdown(stored)).toBe(stored);
   expect(gapsIn(markdown).map(({ words, key }) => [words, key])).toEqual([
-    ["customer", "company.name"],
+    ["company", "company.name"],
     ["when [date]?", null],
     ["Rooms", "rooms"],
     ["how many?", null],
@@ -8797,7 +8797,7 @@ test("a gap round-trips, and what is only written like one stays text", async ()
     [...screen.container.querySelectorAll("[data-slot=markdown-gap]")].map(
       (gap) => gap.textContent,
     ),
-  ).toEqual(["customer", "when [date]?", "Rooms", "how many?"]);
+  ).toEqual(["company", "when [date]?", "Rooms", "how many?"]);
 });
 
 test("a gap is selected whole by a press or an arrow, typing replaces it as plain text, and Tab goes to the next", async () => {
@@ -8805,7 +8805,7 @@ test("a gap is selected whole by a press or an arrow, typing replaces it as plai
     <TextEdit
       format="markdown"
       aria-label="Doc"
-      defaultValue="- Hello [customer](gap://c), on [when?](gap://)"
+      defaultValue="- Hello [company](gap://c), on [when?](gap://)"
       gapOffer={({ words, key }) =>
         key
           ? { answers: [{ value: "Orchid *Clinic*", label: `The ${words}` }] }
@@ -8832,14 +8832,101 @@ test("a gap is selected whole by a press or an arrow, typing replaces it as plai
     .element(screen.getByRole("toolbar"))
     .toHaveAccessibleName("On which day?");
   await userEvent.keyboard("Friday");
-  expect(markdown()).toBe("- Hello [customer](gap://c), on Friday");
+  expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
   editor.commands.setTextSelection(9);
   await userEvent.keyboard("{ArrowRight}{Alt>}{Enter}{/Alt}");
-  const ask = screen.getByRole("button", { name: "The customer" });
+  const ask = screen.getByRole("button", { name: "The company" });
   await vi.waitFor(() => expect(document.activeElement).toBe(ask.element()));
   await userEvent.keyboard("{Enter}");
   expect(markdown()).toBe("- Hello Orchid *Clinic*, on Friday");
   expect(document.activeElement).toBe(root);
   editor.commands.undo();
-  expect(markdown()).toBe("- Hello [customer](gap://c), on Friday");
+  expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
+});
+
+/* --- text that arrives ------------------------------------------------------------------------- */
+
+const ARRIVING =
+  "## What is installed\n\n38 of **38 rooms** on [four floors](https://a.test), tested.\n\n- [ ] Two rooms on floor 2\n- [x] Stair B\n\n| Room | Lights |\n| ---- | ------ |\n| 27   | 4      |\n| 28   | 6      |\n\n1. Asha Rao\n   - until 14 January";
+
+test("arriving text: cut anywhere, it is never half a mark, ends as its Markdown and is one undo step", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const { screen, shared } = await twoEditors("Before.\n\nAfter.", {
+    a: { handleRef },
+  });
+  const root = screen.getByRole("textbox", { name: "A" }).element();
+  const editor = suggestionEditor(root);
+  const other = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() => expect(visibleText(root)).toContain("After."));
+  editor.commands.insertContentAt(editor.state.doc.content.size, " Mine");
+  const before = editor.getMarkdown();
+  editor.commands.setTextSelection(3);
+  const seen = new Set<string>();
+  editor.on("update", () => seen.add(editor.getText()));
+  const writing = handleRef.current!.write()!;
+  for (let at = 0; at < ARRIVING.length; at += 7) {
+    writing.add(ARRIVING.slice(at, at + 7));
+    await new Promise((next) => setTimeout(next, 10));
+  }
+  // Longer than an undo step waits for the next change.
+  await new Promise((next) => setTimeout(next, 700));
+  // A colleague types above it meanwhile.
+  other.view.dispatch(other.state.tr.insertText("Well before. ", 1));
+  writing.end();
+  expect(await writing.done).toBe("done");
+  const [first, ...rest] = before.split("\n\n");
+  expect(editor.getMarkdown().trim()).toBe(
+    [`Well before. ${first}`, ARRIVING, ...rest].join("\n\n").trim(),
+  );
+  expect(seen.size).toBeGreaterThan(10);
+  for (const text of seen) expect(text).not.toMatch(/\*\*|\]\(|\[ |^#|\| ?-/m);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe(`Well before. ${before}`.trim());
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(sharedText(shared.a)),
+  );
+});
+
+test("arriving text: Esc keeps the words that came, ⌘Z takes them all back, and typing meanwhile is a step of its own", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Start."
+      handleRef={handleRef}
+    />,
+  );
+  const words = Array.from({ length: 60 }, (_, at) => `w${at}`).join(" ");
+  // Asked for before the editor is in.
+  const first = handleRef.current!.write({ at: "end", text: words })!;
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.textContent).toContain("w3");
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  editor.view.focus();
+  await userEvent.keyboard("{Escape}");
+  expect(await first.done).toBe("stopped");
+  const kept = editor.getMarkdown().trim();
+  expect(kept).toMatch(/^Start\.\n\nw0 w1 w2 w3/);
+  expect(kept).not.toContain("w59");
+  await new Promise((next) => setTimeout(next, 120));
+  expect(editor.getMarkdown().trim()).toBe(kept);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe("Start.");
+
+  const second = handleRef.current!.write({ at: "end", text: words })!;
+  await vi.waitFor(() => expect(root.textContent).toContain("w2"));
+  editor.view.dispatch(editor.state.tr.insertText("My ", 1));
+  await vi.waitFor(() => expect(root.textContent).toContain("w6"));
+  editor.commands.undo();
+  expect(await second.done).toBe("stopped");
+  editor.commands.undo();
+  expect(editor.getMarkdown()).toMatch(/^Start\.\n\nw0 w1 w2/);
+  editor.commands.undo();
+  expect(editor.getMarkdown().trim()).toBe("Start.");
 });

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
+// @vegastack text-edit@0.205.10 sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY=
 
 "use client";
 
@@ -201,6 +201,12 @@ import {
   TextEditGapCapsule,
   textEditGaps,
 } from "@/components/ui/text-edit-gap";
+import {
+  startWriting,
+  stopWriting,
+  textEditWriting,
+  type TextEditWritingRuntime,
+} from "@/components/ui/text-edit-writing";
 import { codeLowlight } from "@/lib/code-highlight";
 import {
   BlockViewFrame,
@@ -6306,6 +6312,40 @@ function dispatchOwnStep(view: EditorView, tr: Transaction) {
   // A change-less close: the next change starts a new step.
   view.dispatch(closeHistory(view.state.tr));
 }
+
+/**
+ * Hold a place between two blocks, or in a line. A shared document has no position between blocks
+ * (the binding reads one as a place in the next block), so there the block beside it is held.
+ */
+function holdPlace(editor: Editor, pos: number): HeldPosition {
+  const $pos = editor.state.doc.resolve(pos);
+  if (!yBinding(editor.state) || $pos.parent.inlineContent)
+    return holdPosition(editor, pos);
+  const before = $pos.nodeBefore;
+  const block = holdPosition(editor, pos - (before?.nodeSize ?? 0), true);
+  return {
+    get: () => {
+      const at = block.get();
+      if (at === null || !before) return at;
+      return at + (editor.state.doc.nodeAt(at)?.nodeSize ?? 0);
+    },
+    release: block.release,
+  };
+}
+
+/** What the editor lends to text that arrives word by word (`TextEditHandle.write`). */
+const WRITING_RUNTIME: TextEditWritingRuntime = {
+  hold: holdPlace,
+  shared: isChangeOrigin,
+  undoing: (tr) =>
+    tr.getMeta("history$") !== undefined ||
+    (isChangeOrigin(tr) && isOwnEdit(tr)),
+  undoManager: (editor) =>
+    (
+      yUndoPluginKey.getState(editor.state) as
+        { undoManager?: Y.UndoManager } | undefined
+    )?.undoManager,
+};
 
 /** The answers one host's `linkPreview` gave, by URL (each asked once per page load). */
 const LINK_PREVIEWS = new WeakMap<
@@ -14201,6 +14241,7 @@ export function TextEditEditor({
       diffing,
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
+        textEditWriting(WRITING_RUNTIME),
         textEditGaps({
           open: () => {
             if (!gapOfferRef.current) return false;
@@ -15111,6 +15152,10 @@ export function TextEditEditor({
           event.preventDefault();
           return true;
         }
+      }
+      if (event.key === "Escape" && stopWriting(editorRef.current)) {
+        event.preventDefault();
+        return true;
       }
       // The slash and mention menus own Enter, arrows and Escape while open.
       if (SLASH_KEY.getState(view.state)?.active) return false;
@@ -16224,6 +16269,12 @@ export function TextEditEditor({
       },
       getAnchorForSelection,
       markSaved,
+      write: (options = {}) => {
+        const ed = editorRef.current;
+        return ed && !ed.isDestroyed
+          ? startWriting(ed, options, WRITING_RUNTIME, commitNow)
+          : null;
+      },
       setGap: ({ words, key } = {}) => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed || !ed.isEditable) return false;

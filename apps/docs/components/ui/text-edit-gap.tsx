@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
+// @vegastack text-edit@0.205.10 sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY=
 
 // @vegastack text-edit
 
@@ -59,7 +59,7 @@ const select = (state: EditorState, at: number): Transaction =>
  * Selects the gap after the selection, or before it, and returns it; null when there is none.
  *
  * @example
- * selectGapIn(editor, "next"); // { words: "customer", key: "company.name" }
+ * selectGapIn(editor, "next"); // { words: "company", key: "company.name" }
  */
 export function selectGapIn(
   editor: Editor,

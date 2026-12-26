@@ -1271,9 +1271,30 @@ list the buttons: `suggestionControls="none"`, and `keepSuggestions`, `undoSugge
   file="components/preview/text-edit.tsx"
 />
 
+### Text that arrives
+
+`handleRef.write()` puts text into the document word by word, about twenty words a second, from a whole
+text or from the pieces a model sends (`add`, then `end`). Pieces may be cut anywhere: a mark, a link or a
+table row waits until it is whole.
+
+- Each word is part of the document as it comes, so it is saved, and in a shared document everyone sees
+  it. All of them are one undo step.
+- `stop()` keeps the words that came. So does <kbd>Esc</kbd> in the text; <kbd>⌘Z</kbd> stops and takes
+  them back. A longer answer that is already there comes faster, so the text is never far behind.
+- `at` says where: the empty line the caret is in, or under its block (`caret`), in its line (`inline`),
+  the `start`, the `end`, or under a block (`{ blockId }`).
+- With reduced motion the words are there at once.
+
+For words that wait for a yes, use a suggestion with `state: "arriving"`.
+
+<ComponentPreview
+  name="textEditWriting"
+  file="components/preview/text-edit.tsx"
+/>
+
 ### Gaps
 
-A gap is a piece still to fill in, in a template or a draft: `[customer](gap://company.name)`, or
+A gap is a piece still to fill in, in a template or a draft: `[company](gap://company.name)`, or
 `[when?](gap://)` when nothing fills it on its own. It is part of the text and drawn in orange over a
 dotted line, in `MarkdownView` too. A press selects all of it, typing takes its place as plain text, and
 
@@ -1443,6 +1464,7 @@ the composer's own card.
 | <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>                    | Open the block menu for the caret's block (as <kbd>Shift</kbd> + <kbd>F10</kbd> does outside a table); **Copy link** and **Copy as Markdown** there confirm with a toast.                                                                  |
 | <kbd>/</kbd>                                          | Open the slash menu.                                                                                                                                                                                                                       |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in (or at either end of) a comment highlight, open its thread (`onAnnotationClick`); elsewhere, unchanged.                                                                                                                  |
+| <kbd>Esc</kbd>                                        | While text arrives, stop it and keep what came.                                                                                                                                                                                            |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd>    | With a gap selected, go to the next gap or the one before. <kbd>Alt</kbd> + <kbd>Enter</kbd> moves to its actions.                                                                                                                         |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in a suggested change, move to its Keep and Undo.                                                                                                                                                                           |
 | <kbd>Tab</kbd> (read-only)                            | Move to the next comment highlight (with `onAnnotationClick`); each highlight is one tab stop.                                                                                                                                             |

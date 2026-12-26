@@ -62108,6 +62108,7 @@
         "packages/ui/registry/ui/text-edit-editor.tsx",
         "packages/ui/registry/ui/text-edit-suggestions.tsx",
         "packages/ui/registry/ui/text-edit-gap.tsx",
+        "packages/ui/registry/ui/text-edit-writing.tsx",
         "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "publicSymbols": [
@@ -62332,6 +62333,33 @@
           "name": "setSuggestionsIn",
           "kind": "function",
           "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "settledMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "startWriting",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "stopWriting",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-writing.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "A function, not a component."
@@ -62843,6 +62871,42 @@
           }
         },
         {
+          "name": "TextEditWriting",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "textEditWriting",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "TextEditWritingOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditWritingRuntime",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-writing.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "TextEditYAnchor",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -63020,7 +63084,8 @@
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once",
         "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was",
-        "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none"
+        "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none",
+        "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",

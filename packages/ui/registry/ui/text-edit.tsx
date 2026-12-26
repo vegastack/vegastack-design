@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
+// @vegastack text-edit@0.205.10 sha256-5k5CG3AtJZu4mD8tt7B1y7cWoqA43CU7gGjn9IxU5kY=
 
 "use client";
 
@@ -466,6 +466,30 @@ export interface TextEditBubbleContext {
   close: () => void;
 }
 
+/** Where `write` writes, and what. */
+export interface TextEditWritingOptions {
+  /**
+   * `caret`: in the empty line the caret is in, or under its block. `inline`: at the caret, as part
+   * of its line. Under the block with an id (`{ blockId }`), or at the document's `start` or `end`.
+   * @default "caret"
+   */
+  at?: "caret" | "inline" | "start" | "end" | { blockId: string };
+  /** The whole text, as Markdown. Leave it out when it comes in pieces (`add`, then `end`). */
+  text?: string;
+}
+
+/** Text on its way into the document (`TextEditHandle.write`). */
+export interface TextEditWriting {
+  /** The next piece of Markdown, cut anywhere. */
+  add: (markdown: string) => void;
+  /** No more is coming; what is left still arrives. */
+  end: () => void;
+  /** Stop here and keep the words that came. <kbd>Esc</kbd> in the text and ⌘Z do too. */
+  stop: () => void;
+  /** Settles when the last word is in, or it was stopped. */
+  done: Promise<"done" | "stopped">;
+}
+
 /** What a selected gap can be filled in with (`gapOffer`). */
 export interface TextEditGapOffer {
   /** What is asked for: "When does the ceiling open?" */
@@ -753,6 +777,17 @@ export interface TextEditHandle {
   undoSuggestions: (ids?: readonly string[]) => string[];
   /** Scroll a suggestion into view and make it the active one. Returns whether it was there. */
   revealSuggestion: (id: string) => boolean;
+  /**
+   * Write text that arrives word by word, about twenty words a second. Each word is part of the
+   * document as it comes; all of them are one undo step. Null when the text can't be changed or
+   * there is no place for it. Mounts the editor first when it is not in yet.
+   *
+   * @example
+   * const writing = handle.write({ at: "end" });
+   * for await (const chunk of answer) writing?.add(chunk);
+   * writing?.end();
+   */
+  write: (options?: TextEditWritingOptions) => TextEditWriting | null;
   /**
    * Put a gap in place of the selection. Its words default to the selected ones. Returns false when
    * there are none, or the text can't be changed.
@@ -2707,6 +2742,7 @@ function TextEditRecord(props: TextEditProps) {
   // `setValue` before the editor was in: the text it opens on, under what is typed from then on.
   const pendingValueRef = React.useRef<string | null>(null);
   // Dictation calls before the editor was in: replayed in order once it is.
+  const pendingWriteRef = React.useRef<(() => void) | null>(null);
   const pendingDictationRef = React.useRef<
     (
       | { kind: "set"; text: string | null }
@@ -2796,6 +2832,40 @@ function TextEditRecord(props: TextEditProps) {
         editorHandle.current?.getAnchorForSelection() ?? null,
       pulseAnnotation: (id) => editorHandle.current?.pulseAnnotation(id),
       markSaved: () => editorHandle.current?.markSaved(),
+      write: (options = {}) => {
+        if (!editableRef.current) return null;
+        if (editorHandle.current && readyRef.current)
+          return editorHandle.current.write(options);
+        // Before the editor is in: what comes meanwhile waits for it.
+        let writing: TextEditWriting | null = null;
+        let settle: (how: "done" | "stopped") => void = () => {};
+        const early = { text: "", ended: false, stopped: false };
+        pendingWriteRef.current = () => {
+          if (early.stopped) return;
+          writing = editorHandle.current?.write(options) ?? null;
+          if (!writing) return settle("stopped");
+          if (early.text) writing.add(early.text);
+          if (early.ended) writing.end();
+          void writing.done.then(settle);
+        };
+        activate("end");
+        return {
+          add: (markdown) => {
+            if (writing) writing.add(markdown);
+            else if (!early.ended) early.text += markdown;
+          },
+          end: () => {
+            early.ended = true;
+            writing?.end();
+          },
+          stop: () => {
+            early.stopped = true;
+            if (writing) writing.stop();
+            else settle("stopped");
+          },
+          done: new Promise((resolve) => (settle = resolve)),
+        };
+      },
       setGap: (gap) => editorHandle.current?.setGap(gap) ?? false,
       selectGap: (to) => editorHandle.current?.selectGap(to) ?? null,
       keepSuggestions: (ids) =>
@@ -2925,6 +2995,9 @@ function TextEditRecord(props: TextEditProps) {
         pendingFindRef.current = false;
         editorHandle.current?.openFind();
       }
+      const write = pendingWriteRef.current;
+      pendingWriteRef.current = null;
+      write?.();
       for (const call of pendingDictationRef.current.splice(0)) {
         if (call.kind === "set") editorHandle.current?.setInterim(call.text);
         else if (call.kind === "commit")
