@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.205.17 sha256-7wFRozjXUYnI6t6QRAO8boNi0i6YtSunkK974yjVkHU=
+// @vegastack editable-cell@0.205.17 sha256-uidb5TO+Y6kD8TdRVN53DxrT5SYMdnrcw3LxfgbKFN0=
 
 "use client";
 
@@ -1476,6 +1476,8 @@ export function EditableCell({
       className={cn(
         "max-w-full min-w-0 items-center gap-1.5",
         variant === "inline" ? "inline-flex" : "flex w-full",
+        // In a grid, an email or a phone keeps its cell's width once edited, as at rest.
+        focusMode === "managed" && "has-data-[slot=contact-value]:w-full",
         // A number compared down a column: at the end, in tabular figures (the field laid over it
         // inherits both, so the caret starts where the text ends).
         align === "end" && "justify-end text-end tabular-nums",
