@@ -3004,7 +3004,10 @@ only. Personality is spent in those named places: neutral ink, one muted blue-vi
 generous space, a signature visual per module drawn from the same parts, and cards that show a
 living preview of their content rather than a list of fields. A card, a row and a
 cover answer hover with a background fill only (MOT-20): they never grow, widen, lift or gain a
-shadow, and their content never moves;
+shadow, and their content never moves. The one cover that moves is the band above a page's title
+(`PageCover`), and only when the page gets one, changes it or loses it: it opens in 800 ms and takes the
+title down with it, the next one fades over in 400 ms, and one that is taken away closes in 400 ms. A page
+that is opened shows its cover at once;
 starters, heroes, feature intros and the download page show real slices of the product on a toned
 stage (`stage-tone`), never device frames or clip-art (API-53 to API-56). A thumbnail that has not loaded waits
 in its type's colour, a flat tag-hue fill with the type's icon, never a grey box (COL-33, Regent
@@ -3293,7 +3296,10 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   muted at the caret, never italic and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
-  bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line.
+  bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line. A mic that writes down words is
+  neutral and red while it listens. The one that changes what is open (`MicButton tone="ai"`) is the tag
+  purple, as is the frame of the box it listens in; it is the one control with a colour for AI, off unless
+  a screen asks for it.
 - **The composer** (`Composer`, Regent operator 24-12-2026) — one white box with a thin edge, and a soft
   drop where it floats over the page (the Assistant's); a comment's box stands in the page and has its edge
   alone: one line at rest, then the text over one row (+, the model and effort, the

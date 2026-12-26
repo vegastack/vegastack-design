@@ -2714,7 +2714,7 @@
         "whenToUse": "The picture on top of a page, a space, a project, a collection or a product, in a grid or across its card; the 54 drawings of a page's cover (`cover-art`).",
         "whenNotToUse": "Above a page's own title (PageCover), a file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM="
+        "integrity": "sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88="
       }
     },
     {
@@ -2744,7 +2744,7 @@
         "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
         "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-1Z68GogbPv7XKAF7DBboy/Q2cFDszPiJMvYn4Euws8c="
+        "integrity": "sha256-81aPF8M61VyUIc9WcNzmZPAShpPIKVPDbVVhFRZXpuM="
       }
     },
     {
@@ -23295,7 +23295,7 @@
         "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone.",
         "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
         "version": "0.205.10",
-        "integrity": "sha256-E3MgV4Bwh4vERXrkVmbW/MBxagbBDlu2ZXg+oUpOrVM="
+        "integrity": "sha256-vUjdwz1e5d2WqafEE43kUGc2IrePF+HdkUNmVWsgFE0="
       }
     },
     {

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AtSign,
   Image as ImageIcon,
@@ -78,6 +84,11 @@ const SAID = "Move the visit to Thursday, and say that reception comes last.";
 export function micButtonInUse(): ReactNode {
   const [state, setState] = useState<MicButtonState>("idle");
   const [levels, setLevels] = useState<number[]>([]);
+  // The box takes the bar's place and gives it back: the focus goes along each time.
+  const pressed = useRef(false);
+  const focusAlong = useCallback((mic: HTMLButtonElement | null) => {
+    if (pressed.current) mic?.focus();
+  }, []);
   useEffect(() => {
     if (state === "listening") {
       const timer = setInterval(
@@ -117,6 +128,7 @@ export function micButtonInUse(): ReactNode {
               <X aria-hidden />
             </Button>
             <MicButton
+              ref={focusAlong}
               tone="ai"
               state="listening"
               finish="send"
@@ -150,11 +162,15 @@ export function micButtonInUse(): ReactNode {
             </Button>
           ))}
           <MicButton
+            ref={focusAlong}
             tone="ai"
             size="sm"
             state={state}
             labels={{ idle: "Say what should change" }}
-            onClick={() => setState("listening")}
+            onClick={() => {
+              pressed.current = true;
+              setState("listening");
+            }}
           />
         </div>
       )}

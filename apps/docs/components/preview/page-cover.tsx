@@ -15,11 +15,9 @@ import { PageCover, PageCoverAction } from "@/components/ui/page-cover";
 function PageTop() {
   return (
     <>
-      <h1 className="font-serif text-reading-title">
-        Orchid Clinic lighting plan
-      </h1>
+      <h1 className="font-serif text-reading-title">Clinic lighting plan</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Owner Asha Rao · Edited now
+        Edited now by the owner
       </p>
     </>
   );

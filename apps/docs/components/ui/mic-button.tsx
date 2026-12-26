@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-E3MgV4Bwh4vERXrkVmbW/MBxagbBDlu2ZXg+oUpOrVM=
+// @vegastack mic-button@0.205.10 sha256-vUjdwz1e5d2WqafEE43kUGc2IrePF+HdkUNmVWsgFE0=
 
 // @vegastack mic-button
 
@@ -30,6 +30,8 @@ export interface MicButtonLabels {
   working?: string;
   /** @default "The microphone is blocked. Allow it, then try again." */
   refused?: string;
+  /** Said to a screen reader as it starts to listen, when the name is already what a press does. @default "Listening" */
+  started?: string;
 }
 
 /** Props accepted by `MicButton`. */
@@ -120,14 +122,17 @@ export function MicButton({
   };
   const name = names[state];
   const { announce, Announcer } = useAnnouncer();
-  const before = React.useRef(state);
+  const started = labels?.started ?? "Listening";
+  // From rest, so a button that comes in already listening or working (its box took the place of the
+  // toolbar's) says so too.
+  const before = React.useRef<MicButtonState>("idle");
   React.useEffect(() => {
     if (before.current === state) return;
     before.current = state;
     // Its new name says the rest: only what a press didn't ask for is said aloud.
-    if (state === "listening") announce("Listening");
+    if (state === "listening") announce(started);
     else if (state === "refused" || state === "working") announce(name);
-  }, [state, name, announce]);
+  }, [state, name, started, announce]);
 
   const live = state === "listening";
   const ai = tone === "ai";

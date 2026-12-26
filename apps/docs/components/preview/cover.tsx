@@ -70,7 +70,7 @@ export function coverBand(): ReactNode {
 
 const PAGES = [
   {
-    title: "Orchid Clinic lighting plan",
+    title: "Clinic lighting plan",
     drawing: "blueprint",
     lines: [
       "Summary",
@@ -78,7 +78,7 @@ const PAGES = [
     ],
   },
   {
-    title: "Offer for Orchid Clinic",
+    title: "Offer for the clinic",
     drawing: "aurora",
     lines: [
       "What you get",
@@ -90,7 +90,7 @@ const PAGES = [
     drawing: "hands",
     lines: [
       "Your first day",
-      "Come at 9:30. Meera shows you around and gives you your key.",
+      "Come at 9:30. The front desk shows you around and gives you your key.",
     ],
   },
 ] as const;

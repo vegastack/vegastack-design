@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM=
+// @vegastack cover@0.205.10 sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88=
 
 /* The few shapes every cover is drawn with. Each drawing is a function that writes one SVG, 680 by
    200, whose middle 390 still reads when a phone cuts the sides. Chance comes from a seed, so a
@@ -126,8 +126,14 @@ export const sheet = (
   { grain = 0, defs = "" }: { grain?: number; defs?: string } = {},
 ): CoverSheet => ({ bg, inner, grain, defs });
 
-/** One drawing written out as a picture of its own. */
-export const write = ({ bg, inner, defs, grain }: CoverSheet) =>
+/**
+ * One drawing written out as a picture of its own. What stands inside it is named after the drawing, so
+ * two of them can stand in one document (a PDF) and each still finds its own ground.
+ */
+export const write = (
+  { bg, inner, defs, grain }: CoverSheet,
+  drawing: string,
+) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${defs}${
     grain
       ? `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.5"/></filter>`
@@ -136,4 +142,4 @@ export const write = ({ bg, inner, defs, grain }: CoverSheet) =>
     grain
       ? `<rect width="${W}" height="${H}" filter="url(#grain)" opacity="${grain}" style="mix-blend-mode:overlay"/>`
       : ""
-  }</svg>`;
+  }</svg>`.replace(/( id="|url\(#)/g, `$1${drawing}-`);

@@ -1,4 +1,4 @@
-// @vegastack page-cover@0.205.10 sha256-1Z68GogbPv7XKAF7DBboy/Q2cFDszPiJMvYn4Euws8c=
+// @vegastack page-cover@0.205.10 sha256-81aPF8M61VyUIc9WcNzmZPAShpPIKVPDbVVhFRZXpuM=
 
 "use client";
 
@@ -15,9 +15,12 @@ import { useCoverPicture } from "@/components/ui/cover-drawing";
 /* ---
 `PageCover` is the band above a page's title: a drawing of the catalogue or the person's own picture.
 It moves in three moments and is still in between. A page that gets a cover opens it from the top while
-the picture settles from slightly larger (`motion-cover-open`, 800 ms), a new cover fades over the old
+the picture settles from slightly larger (`motion-cover-open`, 800 ms; on its ground when the picture
+takes longer than a moment to load), a new cover fades over the old
 one (`motion-cover-fade`, 400 ms), and one that is taken away closes again. A page that is opened with
-its cover shows it at once. With reduced motion every one of them is simply there.
+its cover shows it at once. With reduced motion every one of them is simply there. A picture that
+can't be loaded still takes its place, as a neutral ground: the one before it never stays under a
+name that isn't its own.
 --- */
 
 /** Props accepted by `PageCover`. */
@@ -40,7 +43,7 @@ export interface PageCoverProps extends Omit<
   alt?: string;
   /**
    * The own picture's tone, from `coverToneOf`; a drawing knows its own. It is on the band as
-   * `data-tone`.
+   * `data-tone`. A picture that can't be loaded has none: its ground is the page's own neutral.
    * @default "light"
    */
   tone?: CoverTone;
@@ -64,6 +67,14 @@ export interface PageCoverProps extends Omit<
   actions?: React.ReactNode;
   /** The name of the group of actions. @default "Cover" */
   actionsLabel?: string;
+  /**
+   * Where the focus goes when the cover is taken away from its own actions, once it has closed: often
+   * the button that adds one. By default the element after the cover, the page's title.
+   * @default undefined
+   */
+  finalFocus?:
+    | React.RefObject<HTMLElement | null>
+    | (() => HTMLElement | null | undefined);
   /** Called when the opening or the closing has ended. @default undefined */
   onSettled?: (open: boolean) => void;
 }
@@ -77,7 +88,10 @@ interface Picture {
   alt: string;
 }
 
-/** One picture of the band. It calls `onReady` once it can be seen, or once it is clear it can't. */
+/**
+ * One picture of the band. The one on top says once when it can be seen, or that it can't: then its
+ * own neutral ground is what there is to see.
+ */
 function Layer({
   picture,
   onReady,
@@ -85,23 +99,44 @@ function Layer({
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   picture: Picture;
-  onReady: () => void;
+  /** Only the top one has it: a picture under it that loads late says nothing about the band. */
+  onReady?: (failed: boolean) => void;
 }) {
-  const drawn = useCoverPicture(picture.drawing, onReady);
+  const [state, setState] = React.useState<"loading" | "shown" | "failed">(
+    "loading",
+  );
+  const drawn = useCoverPicture(picture.drawing, () => setState("failed"));
   const src = picture.src ?? drawn;
-  const [failed, setFailed] = React.useState(false);
-  // A picture that came with the page's HTML loads before React listens.
-  const ref = (img: HTMLImageElement | null) => {
-    if (img?.complete && img.naturalWidth > 0) onReady();
-  };
+  const report = React.useEffectEvent((failed: boolean) => onReady?.(failed));
+  const top = onReady !== undefined;
+  React.useEffect(() => {
+    if (top && state !== "loading") report(state === "failed");
+  }, [top, state]);
+  // A picture that came with the page's HTML loads, or fails, before React listens.
+  const ref = React.useCallback((img: HTMLImageElement | null) => {
+    if (!img?.complete) return;
+    let here = true;
+    img.decode().then(
+      () => here && setState("shown"),
+      () => here && setState("failed"),
+    );
+    return () => {
+      here = false;
+    };
+  }, []);
+  const ground = coverDrawing(picture.drawing)?.ground;
   return (
     <div
       data-slot="page-cover-picture"
-      className={cn("absolute inset-0 size-full", className)}
-      style={{ backgroundColor: coverDrawing(picture.drawing)?.ground }}
+      className={cn(
+        "absolute inset-0 size-full",
+        !ground && state !== "shown" && "bg-muted",
+        className,
+      )}
+      style={{ backgroundColor: ground }}
       {...props}
     >
-      {src && !failed ? (
+      {src && state !== "failed" ? (
         <img
           ref={ref}
           src={src}
@@ -110,17 +145,28 @@ function Layer({
           alt={picture.alt}
           decoding="async"
           draggable={false}
-          onLoad={onReady}
-          onError={() => {
-            setFailed(true);
-            onReady();
-          }}
+          onLoad={() => setState("shown")}
+          onError={() => setState("failed")}
           className="size-full object-cover"
         />
       ) : null}
     </div>
   );
 }
+
+/** Puts the focus on an element that may not take it by itself, as a title: the next Tab goes on from there. */
+function focusOn(element: HTMLElement) {
+  element.focus({ preventScroll: true });
+  if (element.ownerDocument.activeElement === element) return;
+  element.tabIndex = -1;
+  element.addEventListener("blur", () => element.removeAttribute("tabindex"), {
+    once: true,
+  });
+  element.focus({ preventScroll: true });
+}
+
+/** How long a band waits for its picture before it opens without it, in ms. */
+const WAIT = 400;
 
 type Phase = "still" | "waiting" | "opening" | "closing";
 
@@ -153,6 +199,7 @@ export function PageCover({
   arrive = false,
   actions,
   actionsLabel = "Cover",
+  finalFocus,
   onSettled,
   className,
   ...props
@@ -168,7 +215,11 @@ export function PageCover({
   const [phase, setPhase] = React.useState<Phase>(
     wanted && arrive ? "waiting" : "still",
   );
-  const [ready, setReady] = React.useState<string | null>(null);
+  // The picture that last came to the top and could be seen, or could not be loaded.
+  const [ready, setReady] = React.useState<{
+    id: string;
+    failed: boolean;
+  } | null>(null);
 
   const top = layers.at(-1);
   if (wanted && top?.id !== wanted.id) {
@@ -176,8 +227,10 @@ export function PageCover({
       setLayers([wanted]);
       setPhase("waiting");
     } else {
-      // Changed twice in a row: the one that never came makes room, and so does it all on the way back.
-      setLayers(layers[0]!.id === wanted.id ? [wanted] : [layers[0]!, wanted]);
+      // Changed twice in a row: the one that shows by now is what the next one fades over. One that
+      // never came makes room, and so does it all on the way back.
+      const base = ready?.id === top.id ? top : layers[0]!;
+      setLayers(base.id === wanted.id ? [wanted] : [base, wanted]);
       if (phase === "closing") setPhase("still");
     }
   } else if (!wanted && top && phase === "waiting") {
@@ -188,7 +241,16 @@ export function PageCover({
   } else if (wanted && phase === "closing") {
     setPhase("still");
   }
-  if (phase === "waiting" && top && ready === top.id) setPhase("opening");
+  if (phase === "waiting" && top && ready?.id === top.id) setPhase("opening");
+  // A picture that takes its time doesn't hold up the page: the band opens on its ground.
+  React.useEffect(() => {
+    if (phase !== "waiting") return;
+    const open = setTimeout(
+      () => setPhase((now) => (now === "waiting" ? "opening" : now)),
+      WAIT,
+    );
+    return () => clearTimeout(open);
+  }, [phase]);
 
   // How high the band stands by itself, for the two moments that move its height.
   const root = React.useRef<HTMLDivElement>(null);
@@ -201,13 +263,42 @@ export function PageCover({
     );
   }, [phase]);
 
+  // Taken away from its own actions: they stay, out of reach, until the band has closed, and then the
+  // focus goes on to the title instead of falling back to the start of the page.
+  const group = React.useRef<HTMLDivElement>(null);
+  const held = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (phase !== "closing") return;
+    held.current = Boolean(
+      group.current?.contains(document.activeElement) ||
+      group.current?.querySelector("[data-popup-open]"),
+    );
+  }, [phase]);
+  const release = () => {
+    const now = document.activeElement;
+    const lost =
+      !now || now === document.body || group.current?.contains(now) === true;
+    if (!held.current || !lost) return;
+    held.current = false;
+    const after = root.current?.parentElement?.nextElementSibling;
+    // After the band is out of the page, and what the host puts in its place is in it.
+    requestAnimationFrame(() => {
+      const target =
+        (typeof finalFocus === "function"
+          ? finalFocus()
+          : finalFocus?.current) ?? after;
+      if (target instanceof HTMLElement && target.isConnected) focusOn(target);
+    });
+  };
+
   if (!top) return null;
+  const failed = ready !== null && ready.id === top.id && ready.failed;
   return (
     <div
       data-slot="page-cover"
       data-shape={shape}
       data-phase={phase}
-      data-tone={src ? (tone ?? "light") : info?.tone}
+      data-tone={src ? (failed ? undefined : (tone ?? "light")) : info?.tone}
       {...props}
       className={cn("w-full", className)}
     >
@@ -216,6 +307,7 @@ export function PageCover({
         onAnimationEnd={(event) => {
           if (event.target !== event.currentTarget) return;
           if (phase === "closing") {
+            release();
             setLayers([]);
             setPhase("still");
             setReady(null);
@@ -254,7 +346,11 @@ export function PageCover({
               <Layer
                 key={picture.id}
                 picture={picture.id === wanted?.id ? wanted : picture}
-                onReady={() => setReady(picture.id)}
+                onReady={
+                  i === layers.length - 1
+                    ? (failed) => setReady({ id: picture.id, failed })
+                    : undefined
+                }
                 onAnimationEnd={(event) => {
                   event.stopPropagation();
                   setLayers((all) =>
@@ -263,7 +359,7 @@ export function PageCover({
                 }}
                 className={
                   i > 0
-                    ? ready === picture.id
+                    ? ready?.id === picture.id
                       ? "motion-cover-fade"
                       : "opacity-0"
                     : undefined
@@ -271,9 +367,11 @@ export function PageCover({
               />
             ))}
           </div>
-          {actions && wanted ? (
+          {actions && (wanted || phase === "closing") ? (
             <div
+              ref={group}
               role="group"
+              inert={!wanted}
               aria-label={actionsLabel}
               data-slot="page-cover-actions"
               className="absolute end-3 bottom-3 flex max-w-[calc(100%-1.5rem)] items-center rounded-block border border-popover-border surface-popup bg-popover p-1 text-popover-foreground opacity-0 shadow-md transition-opacity duration-quick ease-standard group-hover/cover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 print:hidden"

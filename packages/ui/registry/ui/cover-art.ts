@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM=
+// @vegastack cover@0.205.10 sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88=
 
 import type { CoverSheet } from "@/components/ui/cover-art/kit";
 
@@ -66,6 +66,7 @@ const DRAWINGS = [
     group: "shapes",
     tone: "light",
     ground: "#d1b39d",
+    strip: 10,
   },
   {
     name: "slats",
@@ -73,6 +74,7 @@ const DRAWINGS = [
     group: "shapes",
     tone: "light",
     ground: "#dbb7a7",
+    strip: 8,
   },
   {
     name: "totem",
@@ -87,6 +89,7 @@ const DRAWINGS = [
     group: "shapes",
     tone: "light",
     ground: "#aea8a8",
+    strip: 35,
   },
   {
     name: "dunes",
@@ -185,6 +188,7 @@ const DRAWINGS = [
     group: "work",
     tone: "dark",
     ground: "#457774",
+    strip: 8,
   },
   {
     name: "boxes",
@@ -213,6 +217,7 @@ const DRAWINGS = [
     group: "work",
     tone: "light",
     ground: "#d1d2b8",
+    strip: 12,
   },
   {
     name: "tables",
@@ -234,6 +239,7 @@ const DRAWINGS = [
     group: "people",
     tone: "light",
     ground: "#dcb87b",
+    strip: 55,
   },
   {
     name: "hands",
@@ -241,6 +247,7 @@ const DRAWINGS = [
     group: "people",
     tone: "light",
     ground: "#c7c3c2",
+    strip: 12,
   },
   {
     name: "dance",
@@ -430,6 +437,7 @@ const DRAWINGS = [
   group: CoverGroup;
   tone: CoverTone;
   ground: string;
+  strip?: number;
 }[];
 
 /**
@@ -457,6 +465,12 @@ export interface CoverDrawingInfo {
   tone: CoverTone;
   /** Its mean colour, which stands in for it until it is drawn. */
   ground: string;
+  /**
+   * How far down a low strip is cut, in percent, for a drawing whose subject doesn't stand in its
+   * middle. Every taller shape shows the middle.
+   * @default 50
+   */
+  strip?: number;
 }
 
 /**
@@ -501,17 +515,27 @@ const GROUPS: Record<
 
 /**
  * A drawing as an SVG of its own, 680 by 200: for a PDF, a picture made on a server, the phone. It
- * loads the drawing's group on its first call.
+ * loads the drawing's group on its first call. Any stored name may be asked for: one that is none of
+ * ours gives nothing. What a drawing refers to inside is named after it, so several can stand in one
+ * document.
  *
  * @example
  * const svg = await coverArtSvg("blueprint");
  */
-export async function coverArtSvg(name: CoverDrawingName): Promise<string> {
+export async function coverArtSvg(name: CoverDrawingName): Promise<string>;
+export async function coverArtSvg(
+  name: string | null | undefined,
+): Promise<string | undefined>;
+export async function coverArtSvg(
+  name: string | null | undefined,
+): Promise<string | undefined> {
+  const known = coverDrawing(name);
+  if (!known) return undefined;
   const [{ write }, drawings] = await Promise.all([
     import("@/components/ui/cover-art/kit"),
-    GROUPS[byName.get(name)!.group](),
+    GROUPS[known.group](),
   ]);
-  return write(drawings[name]!());
+  return write(drawings[known.name]!(), known.name);
 }
 
 /**

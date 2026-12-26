@@ -58,11 +58,15 @@ like a photograph.
 
 <ComponentPreview name="coverCatalogue" file="components/preview/cover.tsx" />
 
-`coverArtSvg(name)` gives a drawing as an SVG of its own, for a PDF or a picture made on a server.
+`coverArtSvg(name)` gives a drawing as an SVG of its own, for a PDF or a picture made on a server; a
+name that is none of ours gives nothing. What a drawing refers to inside is named after it, so
+several can stand in one document. In the page a drawing is an image with a `data:` address: a
+content security policy needs `data:` in `img-src`.
 
 ### Strip
 
-`shape="strip"` is a low cover with a clean edge, over the first lines of a page. The cover above the
+`shape="strip"` is a low cover, 46px, with a clean edge, over the first lines of a page. It shows the
+part of a drawing its subject stands in. The cover above the
 page's own title is [`PageCover`](/docs/components/page-cover).
 
 <ComponentPreview name="coverStrip" file="components/preview/cover.tsx" />

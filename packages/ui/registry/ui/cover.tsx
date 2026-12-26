@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM=
+// @vegastack cover@0.205.10 sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -32,7 +32,7 @@ export interface CoverProps extends Omit<
 > {
   /**
    * `tile`: 4:3 with its own corner. `band`: a 104px strip across a card's top that fades out.
-   * `strip`: 48px across a card's top, with a clean edge. `wide`: a page's cover made small, with its
+   * `strip`: 46px across a card's top, with a clean edge. `wide`: a page's cover made small, with its
    * own corner.
    * @default "tile"
    */
@@ -95,7 +95,7 @@ const HUE: Record<TagHue, string> = {
 const SHAPE: Record<CoverShape, string> = {
   tile: "aspect-4/3 w-full rounded-block",
   band: "h-26 w-full rounded-t-[inherit] mask-b-from-45%",
-  strip: "h-12 w-full rounded-t-[inherit]",
+  strip: "h-11.5 w-full rounded-t-[inherit]",
   wide: "aspect-11/4 w-full rounded-block",
 };
 
@@ -198,6 +198,11 @@ export function Cover({
           name={page.name}
           alt={alt}
           className="absolute inset-0 size-full"
+          style={
+            shape === "strip" && page.strip !== undefined
+              ? ({ "--cover-cut": `${page.strip}%` } as React.CSSProperties)
+              : undefined
+          }
         />
       ) : (
         drawing

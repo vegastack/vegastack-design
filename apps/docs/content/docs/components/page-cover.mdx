@@ -4,7 +4,7 @@ description: The cover above a page's title — a drawing or the person's own pi
 audience: public
 registry: page-cover
 status: preview
-since: 0.206.0
+since: 0.207.0
 a11y: decorative above its title, or alt text
 preview: pageCover
 ---
@@ -47,7 +47,8 @@ in 800 ms.
 ### Own picture
 
 `src` wins over `drawing`. It is cropped to its middle. `coverToneOf` in `cover-art` reads its tone
-from its pixels; store it with the picture and pass it as `tone`.
+from its pixels; store it with the picture and pass it as `tone`. Until it has loaded, and when it
+can't be loaded, the band shows a neutral ground.
 
 <ComponentPreview
   name="pageCoverOwn"
@@ -87,6 +88,9 @@ middle always reads.
   shows something the title does not.
 - The actions are ordinary buttons: Tab reaches them, and they show while one has the focus. On a touch
   screen they always show.
+- When someone takes the cover away from its own actions, the focus goes on to the element after the
+  cover, its title, once the band has closed. `finalFocus` sends it somewhere better: the button that
+  adds a cover.
 - With reduced motion the cover is simply there, and simply gone.
 
 <StatesTested name="page-cover" />

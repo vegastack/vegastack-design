@@ -11487,7 +11487,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -11525,7 +11525,11 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A mic that comes in already listening or working is announced, in the host's words"
+      ],
+      "testFiles": ["packages/ui/registry/ui/mic-button.test.tsx"]
     },
     {
       "name": "question-option-row",
@@ -64599,11 +64603,11 @@
     {
       "registryType": "registry:ui",
       "status": "preview",
-      "since": "0.206.0",
+      "since": "0.207.0",
       "engines": [],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -64742,7 +64746,14 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A picture that can't be loaded takes the old one's place on a neutral ground, without a tone",
+        "Changed again while the last picture fades in, the next one fades over that one",
+        "Taken away by keyboard, its actions stay inert until it has closed and the focus goes on to the title or where the host says",
+        "Every drawing's inner ids carry its name, and an unknown name draws nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/page-cover.test.tsx"]
     },
     {
       "name": "time-field",

@@ -1,4 +1,4 @@
-// @vegastack cover@0.205.10 sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM=
+// @vegastack cover@0.205.10 sha256-iaujHLiUvlcXgbA+3lv8KLjTV4qcxkasGWwk3I6BJ88=
 
 "use client";
 
@@ -13,8 +13,14 @@ import {
 /* ---
 `CoverDrawing` shows one drawing of the catalogue in whatever box it is given, cropped to its middle.
 The drawing is written once in the browser and kept as a picture, so ten covers of one kind cost one
-drawing and nothing of it stands in the page. Until it is there, its own mean colour is.
+drawing and nothing of it stands in the page. It is a `data:` picture, which a page's security rules
+for images usually allow already; measured, 200 covers are as light as with `blob:` addresses. Until it
+is there, its own mean colour is.
 --- */
+
+/** An SVG as an address: only the signs an address can't hold are written as codes. */
+const asAddress = (svg: string) =>
+  `data:image/svg+xml,${svg.replace(/[%#<>"]/g, encodeURIComponent)}`;
 
 const pictures = new Map<string, string>();
 const loading = new Map<string, Promise<void>>();
@@ -25,16 +31,16 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-/** Draws a cover once. A load that failed (no signal) is not kept, so the next cover asks again. */
+/**
+ * Draws a cover once. A load that failed (no signal) is not kept here, so the next cover asks again;
+ * some browsers and bundlers remember the failure themselves, and then it comes back with a reload.
+ */
 function loadPicture(name: CoverDrawingName) {
   let load = loading.get(name);
   if (!load) {
     load = coverArtSvg(name).then(
       (svg) => {
-        pictures.set(
-          name,
-          URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })),
-        );
+        pictures.set(name, asAddress(svg));
         for (const listener of listeners) listener();
       },
       (error: unknown) => {
@@ -120,7 +126,7 @@ export function CoverDrawing({
           decoding="async"
           data-ready={ready === src ? "" : undefined}
           onLoad={() => setReady(src)}
-          className="size-full object-cover opacity-0 transition-opacity duration-quick ease-standard data-ready:opacity-100"
+          className="size-full object-cover object-[50%_var(--cover-cut,50%)] opacity-0 transition-opacity duration-quick ease-standard data-ready:opacity-100"
         />
       ) : null}
     </span>
