@@ -2274,8 +2274,8 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.205.15",
-        "integrity": "sha256-p5k4q3llL9A431KGqsqnvthxSnj5O5PeQ93ZDmYKK6M="
+        "version": "0.205.17",
+        "integrity": "sha256-eio66frWapluL2RCRgmLPhXWF2kC/HAQLah0fEa/NdY="
       }
     },
     {
@@ -2697,8 +2697,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.205.14",
-        "integrity": "sha256-kVoOuJ+5r0JReaX0Xn2E/INhWnssS2Ej2kVwaP8N9ok="
+        "version": "0.205.17",
+        "integrity": "sha256-1nkOQ7fl+LWfKtY8tt1KVzgGHYIl5HmmlsX61RPn1FI="
       }
     },
     {
@@ -2883,8 +2883,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.205.14",
-        "integrity": "sha256-p0Y9Up5e+EzQWulL4kU2OvFnfCFiqKp1xZ27eFh7ilU="
+        "version": "0.205.17",
+        "integrity": "sha256-dN/dU9i+c50Dihx1rWsAuXJ+f0sL7Cyb46YlBFMUilk="
       }
     },
     {
@@ -4115,8 +4115,8 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.205.10",
-        "integrity": "sha256-q77yrr7/oyQDPBEnFIExldU+TUFAoJCz25Cfl5R1VzE="
+        "version": "0.205.17",
+        "integrity": "sha256-HdKaCrM4mubFGSB8KRrBBnni6fsnIHkQuBxAJeiICeQ="
       }
     },
     {
@@ -27986,8 +27986,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.205.14",
-        "integrity": "sha256-016eXT/iYgPru08sx1/XMI+QeYhrcf/96U1WtUUTQ90="
+        "version": "0.205.17",
+        "integrity": "sha256-6azUVMRJtjXqSzon4IyFJFrTYUpeBAQ11iU5fqejAFM="
       }
     },
     {
