@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.10 sha256-3T9BWbzicJLtMlvfp/M+RlL0WMBp/yhmBad9vTN+wAw=
+// @vegastack field-cell@0.205.10 sha256-BUiYttB4O/Wny3BuxpGLCLsBhKOkr3y2X38hjO1Cm2A=
 
 "use client";
 
@@ -1089,8 +1089,9 @@ export interface FieldCellDisplayProps {
    * `cell` — the value as a grid cell shows it: one clipped line that never grows its cell. A
    * number or percent is plain (no digit grouping; only a currency groups), a link shows without
    * its scheme and without a trailing slash on a bare host, a date or date-time is clipped on one
-   * line instead of ending in an ellipsis, a person is always their avatar and whole name (every
-   * person, not avatars and "+N"; none shrinks, the line clips at the cell's edge), and every file shows as its chip, or an image's thumbnail.
+   * line instead of ending in an ellipsis, a person is always their avatar and name (one person's
+   * long name ends in an ellipsis; several show every person, not avatars and "+N", none shrinks
+   * and the line clips at the cell's edge), and every file shows as its chip, or an image's thumbnail.
    * @default "default"
    */
   variant?: "default" | "cell";
@@ -1321,8 +1322,9 @@ export function FieldCellDisplay({
       if (people.length === 0) return empty;
       if (cell)
         return root(
-          // Every person keeps their whole avatar and name, one after another, and the line clips
-          // at the cell's edge like the file cell: nobody shrinks as the column narrows.
+          // Several people keep their whole avatar and name, one after another, and the line clips
+          // at the cell's edge like the file cell: nobody shrinks as the column narrows. One person
+          // has the line alone, so a long name ends in an ellipsis.
           // `overflow-clip`, not `hidden`: a clipped box has no scroll position.
           <span className="flex min-w-0 items-center gap-3 overflow-clip whitespace-nowrap">
             {people.map((person) => (
@@ -1330,12 +1332,15 @@ export function FieldCellDisplay({
                 key={person.id}
                 data-slot="field-cell-person"
                 title={person.name}
-                className="flex shrink-0 items-center gap-1.5"
+                className={cn(
+                  "flex items-center gap-1.5",
+                  people.length > 1 ? "shrink-0" : "min-w-0",
+                )}
               >
                 {/* `xs` (20px): the cell's 20px line, so an editable cell's clipping wrapper never
                     cuts the circle. */}
                 <PersonAvatar person={person} size="xs" className="shrink-0" />
-                <span>{person.name}</span>
+                <span className="truncate">{person.name}</span>
               </span>
             ))}
           </span>,

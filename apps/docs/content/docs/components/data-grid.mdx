@@ -135,7 +135,9 @@ a narrow screen; the functions are chosen from the table's footer.
 `phoneLayout="rows"` shows them as flat rows instead, for a table that is a list on a phone: the primary
 value; a quiet line under it with the row's `rowCode` ("PL7-12") and the first column after the primary; and
 the column after that at the row's end ("—" when it is empty). There is no box, no mark on the open row on touch (a mouse sees its tint), and no label on screen (a
-screen reader still hears the column's name), so put the two columns that need none first. On a touch
+screen reader still hears the column's name), so put the two columns that need none first, or name them: `phoneFields={{ line: ["status", "due"], end: ["fixture", "qty"] }}`
+puts one or more values under the name and one or two at the end, one a line. A list you leave out is
+empty, and of two values at the end an empty one leaves its line blank. On a touch
 screen the checkboxes stay out of sight until a long press selects a row; then a tap selects the next one.
 
 ### The toolbar
@@ -189,6 +191,15 @@ its figures and its header up at the end. `selectionActions` docks the same sele
 
 <ComponentPreview
   name="dataGridRecords"
+  file="components/preview/data-grid.tsx"
+/>
+
+### Rows on a phone
+
+`phoneFields` names what each row shows under its name and at its end.
+
+<ComponentPreview
+  name="dataGridPhoneRows"
   file="components/preview/data-grid.tsx"
 />
 
