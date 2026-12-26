@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ=
+// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
 
 "use client";
 
@@ -202,7 +202,7 @@ import {
   textEditGaps,
 } from "@/components/ui/text-edit-gap";
 import {
-  dropPlaces,
+  textEditDropPlaces,
   moveBlocks,
   placeAt,
   type TextEditDrop,
@@ -264,6 +264,7 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
 import {
   Tooltip,
@@ -273,7 +274,9 @@ import {
 import {
   InlineChip,
   inlineChipHeadingText,
+  inlineChipIsValue,
   inlineChipRestricted,
+  inlineChipSign,
   markdownAsShown,
   mentionAsShown,
   mentionDisplay,
@@ -366,6 +369,7 @@ import type {
   MentionKindConfig,
   MentionOption,
   MentionSection,
+  TextEditMentionField,
   TextEditMentionSubmenu,
   TextEditMentionStatus,
   TextEditAnchor,
@@ -2609,6 +2613,8 @@ function fileChips(runtime: EditorRuntime) {
 function displayFragment(
   fragment: Fragment,
   resolver: InlineChipResolver | null,
+  /** For plain text: a value (`look: "value"`) is the words it reads as. */
+  words = false,
 ): Fragment {
   // A token as it may leave (`mentionAsShown`): "Restricted <noun>" and an opaque id.
   const shown = (token: MentionToken) => mentionAsShown(token, resolver);
@@ -2616,6 +2622,11 @@ function displayFragment(
   fragment.forEach((node) => {
     if (node.type.name === "mention") {
       const mention = shown(mentionNodeToken(node));
+      if (words && inlineChipIsValue(mention.kind, resolver)) {
+        const { label } = mentionDisplay(mention, resolver);
+        if (label) out.push(node.type.schema.text(label, node.marks));
+        return;
+      }
       out.push(
         mention.restricted
           ? node.type.create(
@@ -2638,7 +2649,7 @@ function displayFragment(
         ),
       );
     else if (node.isLeaf || node.content.size === 0) out.push(node);
-    else out.push(node.copy(displayFragment(node.content, resolver)));
+    else out.push(node.copy(displayFragment(node.content, resolver, words)));
   });
   return Fragment.from(out);
 }
@@ -2656,11 +2667,23 @@ function clipboardHtml(resolver: () => InlineChipResolver | null) {
         return (
           target ?? (options?.document ?? document).createDocumentFragment()
         );
-      return DOMSerializer.fromSchema(schema).serializeFragment(
+      const out = DOMSerializer.fromSchema(schema).serializeFragment(
         displayFragment(fragment, resolver()),
         options,
         target,
       );
+      // A value reads elsewhere as what it holds, and pasted back here is still the value.
+      for (const chip of out.querySelectorAll<HTMLElement>(
+        "span[data-type=mention]",
+      )) {
+        const { kind = "", id = "", label = "" } = chip.dataset;
+        if (inlineChipIsValue(kind, resolver()))
+          chip.textContent = mentionDisplay(
+            mentionToken(kind, id, label),
+            resolver(),
+          ).label;
+      }
+      return out;
     },
   } as unknown as DOMSerializer;
 }
@@ -2678,7 +2701,7 @@ function clipboardText(
       // The range's content as it may leave (`displayFragment`), read by Tiptap's own serializer.
       const shown = doc.type.create(
         null,
-        displayFragment(doc.slice($from.pos, $to.pos).content, resolver),
+        displayFragment(doc.slice($from.pos, $to.pos).content, resolver, true),
       );
       return getTextBetween(
         shown,
@@ -5126,6 +5149,15 @@ interface EditorRuntime {
       option: MentionOption,
       at: { top: number; right: number; bottom: number; left: number },
     ) => void;
+    /** What of `option` can be shown (`TextEditMentions.fields`); null for no second step. */
+    fields: (option: MentionOption) => MentionFieldsAsked | null;
+    /** The second step, over the chip just put in at `pos` by `inserted`. */
+    step: (
+      option: MentionOption,
+      asked: MentionFieldsAsked,
+      pos: number,
+      inserted: Transaction | null,
+    ) => void;
     get: () => MentionMenuState | null;
     set: (next: MentionMenuState | null) => void;
     query: (query: string) => void;
@@ -5255,6 +5287,17 @@ function mentionView(runtime: EditorRuntime) {
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
           restricted={restricted}
+          onReplace={
+            editor.isEditable
+              ? (text) => {
+                  const pos = typeof getPos === "function" ? getPos() : null;
+                  return (
+                    typeof pos === "number" &&
+                    replaceMentionAt(editor, pos, id, text)
+                  );
+                }
+              : undefined
+          }
           title={
             kind === "user" || restricted || opensOnClick
               ? undefined
@@ -5307,6 +5350,100 @@ function caretTask(
     return task && !inlineChipRestricted("task", task, resolver) ? task : null;
   }
   return null;
+}
+
+/** Plain words where the mention `id` stands at `pos`, as one undo step; false when it isn't there. */
+function replaceMentionAt(
+  editor: Editor,
+  pos: number,
+  id: string,
+  text: string,
+): boolean {
+  if (editor.isDestroyed || !editor.isEditable) return false;
+  const { state } = editor;
+  const node = state.doc.nodeAt(pos);
+  const words = text.replace(/\s*\n\s*/g, " ");
+  if (node?.type.name !== "mention" || node.attrs.id !== id || !words)
+    return false;
+  dispatchOwnStep(
+    editor.view,
+    state.tr
+      .replaceWith(
+        pos,
+        pos + node.nodeSize,
+        state.schema.text(words, node.marks),
+      )
+      // Words, whatever they look like ("example.com" stays as it is written).
+      .setMeta("preventAutolink", true),
+  );
+  return true;
+}
+
+/** What the host was asked for a picked record's fields, and how to stop waiting for it. */
+interface MentionFieldsAsked {
+  answer: Promise<readonly TextEditMentionField[]>;
+  abort: () => void;
+}
+
+/** The second step of the `@` menu: a record's name is in the text, and this offers its fields. */
+interface MentionFieldStep {
+  option: MentionOption;
+  /** Null while the host is asked. */
+  fields: readonly TextEditMentionField[] | null;
+  /** 0 is "Only the name". */
+  index: number;
+  /** What a phone's sheet filters by. */
+  query: string;
+  rect: DOMRect | null;
+}
+
+/** The fields on show, and each one's row (0 is "Only the name"). */
+const stepFields = (step: MentionFieldStep) =>
+  (step.fields ?? []).filter((field) =>
+    compact(field.label).includes(compact(step.query)),
+  );
+
+/** The second step's rows: the name as it stands, then each field with what it holds now. */
+function mentionFieldOptions(
+  step: MentionFieldStep,
+  kinds: readonly MentionKindConfig[],
+): SuggestionMenuOption[] {
+  return [
+    {
+      key: "name",
+      label: "Only the name",
+      icon: (
+        <MentionMark
+          option={step.option}
+          config={kinds.find((kind) => kind.id === step.option.kind)}
+          face={false}
+          size={20}
+        />
+      ),
+    },
+    ...(step.fields
+      ? stepFields(step).map((field, at) => ({
+          key: `${field.mention.kind}:${field.mention.id}`,
+          label: field.label,
+          icon: (
+            <span
+              aria-hidden
+              className="flex size-5 shrink-0 items-center justify-center"
+            >
+              {field.icon}
+            </span>
+          ),
+          description: field.now ?? undefined,
+          separated: at === 0,
+        }))
+      : ["w-14", "w-20", "w-16"].map((width, at) => ({
+          key: `waiting-${at}`,
+          label: <Skeleton className={cn("h-3.5", width)} />,
+          icon: <Skeleton className="size-5 shrink-0 rounded-tile" />,
+          disabled: true,
+          separated: at === 0,
+        }))),
+  ];
 }
 
 /** The `@` mention's editing behaviour: a chip deletes whole, and `@` opens the mention menu. */
@@ -5366,11 +5503,18 @@ function mentionBehaviour(runtime: EditorRuntime) {
           command: ({ editor: ed, range, props }) => {
             // A record's title is not everyone's to read: a shared document stores the mention
             // without it, and each reader's chip resolves it (`mentionLabel`).
+            const asked = runtime.mention.fields(props);
+            let inserted: Transaction | null = null;
             ed.chain()
               .focus()
               .insertContentAt(range, mentionChip(runtime.collaborative, props))
+              .command(({ tr }) => {
+                inserted = tr;
+                return true;
+              })
               .run();
-            runtime.mention.picked(props, ed.view.coordsAtPos(range.from));
+            if (asked) runtime.mention.step(props, asked, range.from, inserted);
+            else runtime.mention.picked(props, ed.view.coordsAtPos(range.from));
           },
           render: () => {
             const show = (
@@ -9235,7 +9379,7 @@ function resolveCell(view: EditorView, cell: HTMLElement) {
 
 /**
  * Drag the block at `pos` (all selected blocks when it is one of them) to another place, in or out
- * of a toggle, a callout or a list too (a line shows where: `dropPlaces`), or `onClick` when the
+ * of a toggle, a callout or a list too (a line shows where: `textEditDropPlaces`), or `onClick` when the
  * pointer never travelled. Shared by the block handle and the table's corner grip.
  *
  * Safe while others edit: the block is held from the press (`holdPosition`), and the drop
@@ -9273,7 +9417,7 @@ function startBlockDrag(
   };
   const measure = () => {
     const run = runNow();
-    places = run ? dropPlaces(editor.view, run.pos, run.count) : [];
+    places = run ? textEditDropPlaces(editor.view, run.pos, run.count) : [];
   };
   measure();
   let target: TextEditDrop | null = null;
@@ -10824,7 +10968,7 @@ function taskItemText(
   return line
     .textBetween(0, line.content.size, "", (leaf) =>
       leaf.type.name === "mention"
-        ? `@${mentionDisplay(mentionNodeToken(leaf), resolver).label}`
+        ? `${inlineChipSign(String(leaf.attrs.kind), resolver)}${mentionDisplay(mentionNodeToken(leaf), resolver).label}`
         : (leaf.type.spec.leafText?.(leaf) ?? ""),
     )
     .trim();
@@ -13966,6 +14110,119 @@ export function TextEditEditor({
     slashStateRef.current = next;
     setSlashState(next);
   }, []);
+  // The second step of the `@` menu (`mentions.fields`), over the chip just put in.
+  const [fieldStep, setFieldStepState] =
+    React.useState<MentionFieldStep | null>(null);
+  const fieldStepRef = React.useRef<MentionFieldStep | null>(null);
+  const setFieldStep = React.useCallback((next: MentionFieldStep | null) => {
+    fieldStepRef.current = next;
+    setFieldStepState(next);
+  }, []);
+  /** Ends the step: with a field to put in the name's place, else the name stays. */
+  const endFieldStepRef = React.useRef<
+    ((field: TextEditMentionField | null) => void) | null
+  >(null);
+  const pickField = React.useCallback((index: number) => {
+    const step = fieldStepRef.current;
+    if (!step) return;
+    if (index === 0) endFieldStepRef.current?.(null);
+    else {
+      const field = stepFields(step)[index - 1];
+      if (field) endFieldStepRef.current?.(field);
+    }
+  }, []);
+  const startFieldStep = React.useCallback(
+    (
+      option: MentionOption,
+      asked: MentionFieldsAsked,
+      pos: number,
+      inserted: Transaction | null,
+    ) => {
+      const ed = editorRef.current;
+      if (!ed || ed.isDestroyed) return;
+      endFieldStepRef.current?.(null);
+      const held = holdPosition(ed, pos);
+      const chip = () => {
+        const at = held.get();
+        const node = at === null ? null : ed.state.doc.nodeAt(at);
+        return at !== null &&
+          node?.type.name === "mention" &&
+          node.attrs.id === option.id
+          ? { at, node }
+          : null;
+      };
+      const rect = () => {
+        const now = chip();
+        if (!now) return null;
+        const { left, top, bottom } = ed.view.coordsAtPos(now.at, 1);
+        return new DOMRect(left, top, 0, bottom - top);
+      };
+      const close = () => {
+        endFieldStepRef.current = null;
+        asked.abort();
+        held.release();
+        ed.off("transaction", follow);
+        setFieldStep(null);
+      };
+      // Whatever this person does in the text keeps the name; others' edits only move the menu.
+      const follow = ({ transaction }: { transaction: Transaction }) => {
+        const step = fieldStepRef.current;
+        if (!step) return;
+        const own = !isChangeOrigin(transaction);
+        if (
+          (own && (transaction.docChanged || transaction.selectionSet)) ||
+          !chip()
+        )
+          endFieldStepRef.current?.(null);
+        else if (transaction.docChanged)
+          setFieldStep({ ...step, rect: rect() });
+      };
+      endFieldStepRef.current = (field) => {
+        const now = ed.isDestroyed ? null : chip();
+        close();
+        if (!now) return;
+        if (!field) {
+          callbacks.current.mentions?.onPick?.(
+            option,
+            ed.view.coordsAtPos(now.at),
+          );
+          return;
+        }
+        const { kind, id, label } = field.mention;
+        const tr = ed.state.tr.replaceWith(
+          now.at,
+          now.at + now.node.nodeSize,
+          now.node.type.create(
+            { kind, id, label: label.replace(/\s*\n\s*/g, " ") },
+            null,
+            now.node.marks,
+          ),
+        );
+        // One undo step with the name it takes the place of, however long the choice took.
+        if (inserted) tr.setMeta("appendedTransaction", inserted);
+        const undo = WRITING_RUNTIME.undoManager(ed);
+        if (undo) undo.lastChange = Date.now();
+        ed.view.dispatch(tr);
+        ed.view.focus();
+      };
+      setFieldStep({ option, fields: null, index: 0, query: "", rect: rect() });
+      ed.on("transaction", follow);
+      asked.answer.then(
+        (fields) => {
+          const step = fieldStepRef.current;
+          if (step?.option !== option || endFieldStepRef.current === null)
+            return;
+          if (fields.length === 0) endFieldStepRef.current(null);
+          else setFieldStep({ ...step, fields });
+        },
+        () => {
+          if (fieldStepRef.current?.option === option)
+            endFieldStepRef.current?.(null);
+        },
+      );
+    },
+    [setFieldStep],
+  );
   const [mentionMenu, setMentionState] =
     React.useState<MentionMenuState | null>(null);
   const mentionStateRef = React.useRef<MentionMenuState | null>(null);
@@ -14584,6 +14841,14 @@ export function TextEditEditor({
           enabled: () => Boolean(callbacks.current.mentions?.kinds.length),
           picked: (option, at) =>
             callbacks.current.mentions?.onPick?.(option, at),
+          fields: (option) => {
+            const controller = new AbortController();
+            const answer = callbacks.current.mentions?.fields?.(option, {
+              signal: controller.signal,
+            });
+            return answer ? { answer, abort: () => controller.abort() } : null;
+          },
+          step: startFieldStep,
           get: () => mentionStateRef.current,
           set: (next) => {
             if (!next) {
@@ -14774,6 +15039,7 @@ export function TextEditEditor({
 
   const slashListId = React.useId();
   const mentionListId = React.useId();
+  const fieldListId = React.useId();
   const emojiListId = React.useId();
   // The open menu the surface points at (`aria-controls`, `aria-activedescendant`); focus stays
   // in the editor, so the active row is announced through the textbox.
@@ -14796,14 +15062,21 @@ export function TextEditEditor({
               index: mentionMenu.index,
               sub: mentionMenu.sub,
             }
-          : emojiMenu
+          : fieldStep
             ? {
-                id: emojiListId,
-                count: emojiMenu.items.length,
-                index: emojiMenu.index,
+                id: fieldListId,
+                count: mentionFieldOptions(fieldStep, []).length,
+                index: fieldStep.index,
                 sub: null,
               }
-            : null;
+            : emojiMenu
+              ? {
+                  id: emojiListId,
+                  count: emojiMenu.items.length,
+                  index: emojiMenu.index,
+                  sub: null,
+                }
+              : null;
   const menuControls = openMenu
     ? suggestionMenuControls(openMenu.id, openMenu.index, openMenu.sub)
     : undefined;
@@ -15529,6 +15802,21 @@ export function TextEditEditor({
           event.preventDefault();
           return true;
         }
+      }
+      // The second step of the `@` menu: its keys, and any other goes on writing after the name.
+      const step = fieldStepRef.current;
+      if (
+        step &&
+        suggestionMenuKeyDown(event, {
+          count: step.fields ? stepFields(step).length + 1 : 1,
+          activeIndex: step.index,
+          onActiveIndexChange: (index) => setFieldStep({ ...step, index }),
+          onSelect: pickField,
+          onClose: () => endFieldStepRef.current?.(null),
+        })
+      ) {
+        event.preventDefault();
+        return true;
       }
       if (event.key === "Escape" && stopWriting(editorRef.current)) {
         event.preventDefault();
@@ -16774,6 +17062,17 @@ export function TextEditEditor({
           ? setLinkedTaskChecked(ed, taskId, checked)
           : 0;
       },
+      replaceMention: (id: string, text: string, at = 0) => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed) return false;
+        const found: number[] = [];
+        ed.state.doc.descendants((node, pos) => {
+          if (node.type.name === "mention" && node.attrs.id === id)
+            found.push(pos);
+        });
+        const pos = found[at];
+        return pos !== undefined && replaceMentionAt(ed, pos, id, text);
+      },
       setInterim: (text: string | null) => {
         const ed = editorRef.current;
         if (ed && !ed.isDestroyed) setInterimIn(ed, text);
@@ -17213,6 +17512,32 @@ export function TextEditEditor({
             // The list as it is now: a new text (`setValue`) closed it before React drew that.
             if (option) mentionStateRef.current?.command(option);
           }}
+        />
+      ) : null}
+      {fieldStep && editable ? (
+        <SuggestionMenu
+          id={fieldListId}
+          aria-label={`What to show of ${fieldStep.option.label}`}
+          data-menu="text-edit-mention-fields"
+          className="w-72"
+          presentation={menuPresentation}
+          query={fieldStep.query}
+          onQueryChange={(query) => {
+            const step = fieldStepRef.current;
+            if (step) setFieldStep({ ...step, query, index: query ? 1 : 0 });
+          }}
+          onClose={() => endFieldStepRef.current?.(null)}
+          searchPlaceholder="What to show"
+          anchor={fieldStep.rect}
+          clear={menuClear}
+          floatingSafeArea={floatingSafeArea}
+          options={mentionFieldOptions(fieldStep, mentions?.kinds ?? [])}
+          activeIndex={Math.min(fieldStep.index, stepFields(fieldStep).length)}
+          onActiveIndexChange={(index) => {
+            const step = fieldStepRef.current;
+            if (step) setFieldStep({ ...step, index });
+          }}
+          onSelect={pickField}
         />
       ) : null}
       {emojiMenu && editable ? (

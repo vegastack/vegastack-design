@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ=
+// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
 
 "use client";
 
@@ -201,6 +201,22 @@ export interface TextEditMentionSearchOptions {
   only?: MentionKind;
 }
 
+/** One field of a record the `@` menu offers once the record is picked (`TextEditMentions.fields`). */
+export interface TextEditMentionField {
+  /**
+   * What goes in: an ordinary mention, of a kind the `InlineChipProvider` draws as a value
+   * (`look: "value"`). Its `label` is what is stored, so keep it neutral ("Value"): what the field
+   * holds comes to each reader from the provider.
+   */
+  mention: { kind: MentionKind; id: string; label: string };
+  /** The field's name: "Expected to close". */
+  label: string;
+  /** Its icon. @default undefined */
+  icon?: React.ReactNode;
+  /** What it holds right now, as this person may read it ("₹18.9 lakh"). @default undefined */
+  now?: string | null;
+}
+
 /** The `@` menu's source: which kinds it offers, and the search behind it. */
 export interface TextEditMentions {
   /**
@@ -234,7 +250,8 @@ export interface TextEditMentions {
   cacheKey?: string;
   /**
    * A person picked `option` from the `@` menu and its chip is in the text: where the chip sits on
-   * screen, to anchor something to it. Only a pick here calls it, never a pasted link, loaded text
+   * screen, to anchor something to it. With `fields`, once that step is over and the name stayed.
+   * Only a pick here calls it, never a pasted link, loaded text
    * or a collaborator's edit.
    * @default undefined
    */
@@ -242,6 +259,18 @@ export interface TextEditMentions {
     option: MentionOption,
     at: { top: number; right: number; bottom: number; left: number },
   ) => void;
+  /**
+   * A second step after a pick: what of the record to show. Its name goes in at once, and this
+   * menu stands under it: "Only the name", then these fields with what each holds now; choosing
+   * one puts the field in the name's place, all of it one undo step. Escape, a click elsewhere or
+   * simply writing on keeps the name. Answer `null` for a record without fields (no second step);
+   * an empty list, or a rejection, closes the menu.
+   * @default undefined — a pick is done
+   */
+  fields?: (
+    option: MentionOption,
+    options: { signal: AbortSignal },
+  ) => Promise<readonly TextEditMentionField[]> | null;
   /**
    * A pasted link to one of the app's own records, as the mention it becomes. Return `null` at
    * once for a link that is not the app's (it stays a link, titled through the
@@ -862,6 +891,14 @@ export interface TextEditHandle {
    * editor is in).
    */
   setTaskItemChecked: (taskId: string, checked: boolean) => number;
+  /**
+   * Put plain words where a mention stands ("Make it plain text"), as one undo step. `at` says
+   * which of the mentions with this id, from 0 in reading order. False when it is gone, or this
+   * person can't write here. A chip's own hover card gets the same through
+   * `InlineChipResolver.preview`'s `replace`.
+   * @example handle.current?.replaceMention("deal.d1.value", "₹18.9 lakh");
+   */
+  replaceMention: (id: string, text: string, at?: number) => boolean;
   /**
    * Dictation: show words not yet settled at the caret, in muted ink, never italic (`text` null removes them).
    * They are drawn over the text, never part of it: never sent, saved or undone. Each call replaces
@@ -2955,6 +2992,8 @@ function TextEditRecord(props: TextEditProps) {
       linkTaskItems: (links) => editorHandle.current?.linkTaskItems(links) ?? 0,
       setTaskItemChecked: (taskId, checked) =>
         editorHandle.current?.setTaskItemChecked(taskId, checked) ?? 0,
+      replaceMention: (id, text, at) =>
+        editorHandle.current?.replaceMention(id, text, at) ?? false,
       // Dictation before the editor is in: the calls wait, in order, and run once it is.
       setInterim: (text) => {
         if (!editableRef.current) return;

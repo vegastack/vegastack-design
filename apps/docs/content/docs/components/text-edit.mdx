@@ -691,6 +691,20 @@ is typed, the menu is one flat list under group headings.
   file="components/preview/text-edit.tsx"
 />
 
+**A field in the sentence.** With `mentions.fields`, a pick has a second step: the record's name goes in,
+and a menu under it offers "Only the name" and the record's fields with what each holds now. Choosing a
+field puts it in the name's place, and undo takes both back at once. <kbd>Esc</kbd>, a click elsewhere or
+simply writing on keeps the name. A field is an ordinary mention, `[@Value](mention://value/deal.d1.value)`,
+of a kind the `InlineChipProvider` draws with `look: "value"`: medium weight on a dotted blue line, no
+ground, no icon and no `@`. What is stored never says what it holds; `state` answers that per reader
+(`label`, `loading`, `restricted`). The provider's `preview` is its whole hover card, and is handed
+`replace` where the reader can write: "Make it plain text". `handle.replaceMention(id, text)` does the same.
+
+<ComponentPreview
+  name="textEditValues"
+  file="components/preview/text-edit.tsx"
+/>
+
 <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Enter</kbd> picks (and <kbd>Tab</kbd> in a
 menu of one kind),
 <kbd>Esc</kbd> closes. A pick becomes a chip, stored as `[@Asha

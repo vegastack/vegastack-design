@@ -10,9 +10,14 @@ import {
 import dynamic from "next/dynamic";
 import {
   ArrowUp,
+  Building2,
+  Calendar,
+  CircleDot,
   File as FileIcon,
   FilePlus,
   FileText,
+  Handshake,
+  IndianRupee,
   ListTodo,
   Pencil,
   Sparkles,
@@ -29,7 +34,10 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { InlineChipProvider } from "@/components/ui/inline-chip";
+import {
+  InlineChipProvider,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 import type {
   MentionKindConfig,
   MentionOption,
@@ -625,6 +633,125 @@ const SUBMENU_OPTIONS: MentionOption[] = [
   { kind: "agent", id: "a3", label: "Site walk notes" },
   ...PEOPLE,
 ];
+
+const DEALS: MentionOption[] = [
+  { kind: "deal", id: "d1", label: "Orchid Clinic lighting" },
+  { kind: "deal", id: "d2", label: "Harbour Gym fit-out" },
+];
+const DEAL_KINDS: MentionKindConfig[] = [
+  { id: "deal", noun: "Deal", plural: "Deals", icon: <Handshake />, order: 0 },
+];
+/** What each field of the deal holds now; the last one is not this reader's to see. */
+const DEAL_FIELDS = [
+  { id: "value", label: "Value", icon: <IndianRupee />, now: "₹18.9 lakh" },
+  { id: "stage", label: "Stage", icon: <CircleDot />, now: "Proposal" },
+  {
+    id: "close",
+    label: "Expected to close",
+    icon: <Calendar />,
+    now: "31 January",
+  },
+  {
+    id: "company",
+    label: "Company",
+    icon: <Building2 />,
+    now: "Orchid Clinic",
+  },
+];
+const VALUE_CHIPS: InlineChipResolver = {
+  kinds: {
+    deal: { noun: "Deal", icon: <Handshake /> },
+    value: { noun: "Value", look: "value" },
+  },
+  state: (kind, id) => {
+    if (kind !== "value") return null;
+    if (id.endsWith(".margin")) return { restricted: true };
+    if (id.endsWith(".waiting")) return { loading: true };
+    const now = DEAL_FIELDS.find((each) => id.endsWith(`.${each.id}`))?.now;
+    return now ? { label: now } : null;
+  },
+  href: (kind, id) => `#${kind}-${id}`,
+  preview: (kind, id, { replace }) => {
+    const field = DEAL_FIELDS.find((each) => id.endsWith(`.${each.id}`));
+    if (kind !== "value" || !field) return null;
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Handshake aria-hidden className="size-4 text-muted-foreground" />
+          Orchid Clinic lighting
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {field.label} · changed yesterday
+        </p>
+        <div className="mt-2 flex gap-1">
+          <Button variant="outline" size="sm">
+            Open the deal
+          </Button>
+          {replace ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => replace(field.now)}
+            >
+              Make it plain text
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  },
+};
+
+/**
+ * A record's field in the sentence, always what it holds now. Type `@`, pick a deal, then what of it
+ * to show; Escape, or simply writing on, keeps the name.
+ */
+export function textEditValues(): ReactNode {
+  const [markdown, setMarkdown] = useState(
+    "The offer is [@Value](mention://value/deal.d1.value), fitting included. We hear from them by [@Value](mention://value/deal.d1.close).\n\nOur margin is [@Value](mention://value/deal.d1.margin), and the discount [@Value](mention://value/deal.d1.waiting) is still being asked for. ",
+  );
+  return (
+    <Wrapper className="min-h-96 flex-col items-stretch justify-start gap-6">
+      <InlineChipProvider value={VALUE_CHIPS}>
+        <TextEdit
+          format="markdown"
+          value={markdown}
+          onValueChange={setMarkdown}
+          mentions={{
+            kinds: DEAL_KINDS,
+            search: async (query) =>
+              DEALS.filter((deal) =>
+                deal.label.toLowerCase().includes(query.toLowerCase()),
+              ),
+            fields: (deal) =>
+              deal.id === "d1"
+                ? new Promise((resolve) =>
+                    setTimeout(
+                      () =>
+                        resolve(
+                          DEAL_FIELDS.map(({ id, label, icon, now }) => ({
+                            mention: {
+                              kind: "value",
+                              id: `deal.${deal.id}.${id}`,
+                              label: "Value",
+                            },
+                            label,
+                            icon,
+                            now,
+                          })),
+                        ),
+                      300,
+                    ),
+                  )
+                : null,
+          }}
+          aria-label="Offer with values"
+        />
+        <MarkdownView>{markdown}</MarkdownView>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
 
 /**
  * A long `@` menu kept short: Recent first, then a row per submenu. → or Enter opens one, ← or Esc

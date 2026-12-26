@@ -34871,7 +34871,25 @@
           }
         },
         {
-          "name": "InlineChipProps",
+          "name": "inlineChipHeadingText",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "inlineChipIsValue",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "InlineChipKind",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
@@ -34880,7 +34898,7 @@
           }
         },
         {
-          "name": "InlineChipKind",
+          "name": "InlineChipKindConfig",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
@@ -34907,51 +34925,6 @@
           }
         },
         {
-          "name": "InlineChipState",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InlineChipTarget",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InlineChipResolver",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InlineChipProvider",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A context provider; it renders no element and takes no ref."
-          }
-        },
-        {
-          "name": "useInlineChipResolver",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A hook; it renders nothing and takes no ref."
-          }
-        },
-        {
           "name": "InlineChipPreview",
           "kind": "component",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
@@ -34961,7 +34934,25 @@
           }
         },
         {
+          "name": "InlineChipPreviewOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "InlineChipPreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "InlineChipProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
@@ -34979,12 +34970,12 @@
           }
         },
         {
-          "name": "InlineChipKindConfig",
-          "kind": "interface",
+          "name": "InlineChipProvider",
+          "kind": "component",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "A context provider; it renders no element and takes no ref."
           }
         },
         {
@@ -34997,12 +34988,12 @@
           }
         },
         {
-          "name": "inlineChipStateLabel",
-          "kind": "function",
+          "name": "InlineChipResolver",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -35015,30 +35006,39 @@
           }
         },
         {
-          "name": "inlineChipHeadingText",
+          "name": "inlineChipSign",
           "kind": "function",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         },
         {
-          "name": "mentionDisplay",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/inline-chip.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MentionDisplay",
+          "name": "InlineChipState",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "inlineChipStateLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InlineChipTarget",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -35057,6 +35057,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionDisplay",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionDisplay",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useInlineChipResolver",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A hook; it renders nothing and takes no ref."
           }
         },
         {
@@ -35173,6 +35200,7 @@
                 "inline-chip-icon",
                 "inline-chip-key",
                 "inline-chip-label",
+                "inline-chip-pending",
                 "inline-chip-person",
                 "inline-chip-preview",
                 "inline-chip-restore",
@@ -60203,6 +60231,7 @@
                 "suggestion-menu-layer",
                 "suggestion-menu-option",
                 "suggestion-menu-search",
+                "suggestion-menu-separator",
                 "suggestion-menu-sheet",
                 "suggestion-menu-shortcut",
                 "suggestion-menu-status",
@@ -62123,24 +62152,6 @@
           }
         },
         {
-          "name": "TextEditDrop",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/text-edit-drop.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "dropPlaces",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit-drop.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A function, not a component."
-          }
-        },
-        {
           "name": "Gap",
           "kind": "type",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -62557,6 +62568,24 @@
           }
         },
         {
+          "name": "TextEditDrop",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "textEditDropPlaces",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-drop.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
           "name": "TextEditEditor",
           "kind": "component",
           "source": "packages/ui/registry/ui/text-edit-editor.tsx",
@@ -62657,6 +62686,15 @@
         },
         {
           "name": "TextEditMakeTaskContext",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditMentionField",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
@@ -63090,6 +63128,7 @@
         "@vegastack/avatar",
         "@vegastack/embed-providers",
         "@vegastack/drawer",
+        "@vegastack/skeleton",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -63134,7 +63173,9 @@
         "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came",
         "blockAdd: the + makes the line below, or above with Alt, in the kind of its block, and never a second empty one",
         "A dragged block goes into a toggle or a callout and out again whole, in one undo step; a list that is left empty goes, and what held the block never ends without a line",
-        "Backspace on an empty line under a table goes into its last cell; the table goes only when it is itself selected"
+        "Backspace on an empty line under a table goes into its last cell; the table goes only when it is itself selected",
+        "mentions.fields: a field takes the place of the name just picked in the same undo step, and anything else the person does keeps the name",
+        "A value (look: \"value\") leaves the editor as the words this reader reads, without @; a restricted one says Restricted and never what it holds or its id"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",
@@ -63170,6 +63211,7 @@
               "values": [
                 "text-edit-emoji",
                 "text-edit-mention",
+                "text-edit-mention-fields",
                 "text-edit-slash"
               ]
             },

@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-cyF112hqutDSXi/e24MsjhRfnkFJ5Ujj2cNnCU2qX8c=
+// @vegastack text-edit-grammar@0.194.0 sha256-USvYi2io1bRe6R6KZ7ugcnEtc8NJNsp9eNkbd0YTtF4=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -881,6 +881,7 @@ export function headingSlugText(parts: readonly HeadingPart[]): string {
  * Words and mention tokens as text the reader may see — a heading's outline entry and copy-link
  * label, a comment highlight's quote: each mention reads as `@` and its display label, the token's
  * own (already redacted at parse) or `display`'s (`mentionDisplay`, with the provider's state).
+ * `sign` is what stands before it: nothing before a value (`InlineChipKindConfig.look`).
  *
  * @example
  * headingPartsText(["Plan ", mentionToken("page", "restricted:p9", "Board")]);
@@ -889,9 +890,12 @@ export function headingSlugText(parts: readonly HeadingPart[]): string {
 export function headingPartsText(
   parts: readonly HeadingPart[],
   display: (token: MentionToken) => DisplayLabel = (token) => token.label,
+  sign: (token: MentionToken) => string = () => "@",
 ): string {
   return parts
-    .map((part) => (typeof part === "string" ? part : `@${display(part)}`))
+    .map((part) =>
+      typeof part === "string" ? part : `${sign(part)}${display(part)}`,
+    )
     .join("");
 }
 

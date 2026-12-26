@@ -17747,6 +17747,7 @@
         "@vegastack/avatar",
         "@vegastack/embed-providers",
         "@vegastack/drawer",
+        "@vegastack/skeleton",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",

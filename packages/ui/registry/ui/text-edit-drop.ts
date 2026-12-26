@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-nUuCN+z5GeFW7nKkNIXLEYoyPgig7dVzdL8vzod4SaQ=
+// @vegastack text-edit@0.205.10 sha256-IwE63GeGYLn1FIscBPKMd+oN4e5SVT2RTiEPrOTJM4M=
 
 // @vegastack text-edit
 
@@ -49,7 +49,7 @@ function runOf(doc: PMNode, pos: number, count: number) {
 }
 
 /** Every place the `count` blocks from `pos` can be dropped, measured on screen. */
-export function dropPlaces(
+export function textEditDropPlaces(
   view: EditorView,
   pos: number,
   count: number,

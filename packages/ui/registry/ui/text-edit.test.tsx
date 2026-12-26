@@ -66,6 +66,7 @@ async function focusedField(label: string) {
 
 /** The `@` menu kinds a host names (`TextEditMentions.kinds`), in this order. */
 const TEST_KINDS: Record<string, { noun: string; plural: string }> = {
+  deal: { noun: "Deal", plural: "Deals" },
   user: { noun: "Person", plural: "People" },
   page: { noun: "Page", plural: "Pages" },
   file: { noun: "File", plural: "Files" },
@@ -6417,6 +6418,7 @@ test("taskQuery: renderTaskQuery draws the live list; it is an atom and its Mark
     snapshot: TASK_ROWS,
     editable: true,
     setQuery: expect.any(Function),
+    remove: expect.any(Function),
   });
   const view = screen.container.querySelector(
     '[data-slot="text-edit-task-query"]',
@@ -9031,13 +9033,14 @@ test("a dragged block goes into a toggle and out again, a list line out of its l
   const line = (words: string) =>
     [...root.querySelectorAll("p")].find((each) => each.textContent === words)!;
   const drag = async (words: string, to: string, part: number) => {
-    line(words).dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+    await userEvent.hover(line(words));
     const grip = await vi.waitFor(() => {
       const found = document.querySelector<HTMLElement>(
         '[data-slot="text-edit-block-handle"]',
       );
       expect(found).not.toBeNull();
-      const { top } = found!.getBoundingClientRect();
+      // The harness compiles no Tailwind: the place the editor writes.
+      const top = Number.parseFloat(found!.style.top);
       expect(
         Math.abs(top - line(words).getBoundingClientRect().top),
       ).toBeLessThan(16);
@@ -9072,4 +9075,116 @@ test("a dragged block goes into a toggle and out again, a list line out of its l
   expect(await drag("Inside", "Last", 0.1)).toMatch(
     /<\/summary>\n\nAlone\n\n<\/details>\n\n- Three\n\nInside\n\nLast\n\n- Two$/,
   );
+});
+
+test("mentions.fields: the name goes in and a field takes its place in one undo step; writing on keeps the name", async () => {
+  clearMentionCache();
+  const handle = React.createRef<TextEditHandle>();
+  const picked = vi.fn();
+  const onValueChange = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        kinds: { value: { noun: "Value", look: "value" } },
+        state: (kind, id) =>
+          kind !== "value"
+            ? null
+            : id.endsWith(".margin")
+              ? { restricted: true, label: "12%" }
+              : { label: "₹18.9 lakh" },
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Offer"
+        handleRef={handle}
+        onValueChange={onValueChange}
+        mentions={{
+          kinds: mentionKinds("deal"),
+          search: async () => [{ kind: "deal", id: "d1", label: "Orchid" }],
+          fields: async () => [
+            {
+              mention: { kind: "value", id: "deal.d1.value", label: "Value" },
+              label: "Value",
+              now: "₹18.9 lakh",
+            },
+          ],
+          onPick: picked,
+        }}
+      />
+    </InlineChipProvider>,
+  );
+  await screen.getByRole("textbox").click();
+  const pick = async () => {
+    await userEvent.keyboard("@orc");
+    await vi.waitFor(() =>
+      expect(mentionMenu()?.textContent).toContain("Orchid"),
+    );
+    // Past the pause that would start an undo step of its own.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(fields()?.textContent).toContain("lakh"));
+  };
+  const fields = () =>
+    document.querySelector('[data-menu="text-edit-mention-fields"]');
+  const written = () => (lastValue(onValueChange) as string).trim();
+  const value = "[@Value](mention://value/deal.d1.value)";
+  await pick();
+  expect(written()).toBe("[@Orchid](mention://deal/d1)");
+  expect(picked).not.toHaveBeenCalled();
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await vi.waitFor(() => expect(written()).toBe(value));
+  expect(fields()).toBeNull();
+  expect(picked).not.toHaveBeenCalled();
+  // Plain words in its place, and back.
+  expect(handle.current!.replaceMention("deal.d1.other", "x")).toBe(false);
+  expect(handle.current!.replaceMention("deal.d1.value", "₹18.9 lakh")).toBe(
+    true,
+  );
+  await vi.waitFor(() => expect(written()).toBe("₹18.9 lakh"));
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() => expect(written()).toBe(value));
+  // The field and the name it took the place of go together.
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() => expect(written()).toBe("@orc"));
+  await userEvent.keyboard("{Escape}{ControlOrMeta>}a{/ControlOrMeta}{Delete}");
+  await pick();
+  await userEvent.keyboard("is late");
+  await vi.waitFor(() =>
+    expect(written()).toBe("[@Orchid](mention://deal/d1) is late"),
+  );
+  expect(fields()).toBeNull();
+  expect(picked).toHaveBeenCalledTimes(1);
+});
+
+test("a value leaves as what this reader reads: no @, and a restricted one never says what it holds", async () => {
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        kinds: { value: { noun: "Margin", look: "value" } },
+        state: (_kind, id) =>
+          id.endsWith(".margin")
+            ? { restricted: true, label: "12%" }
+            : { label: "₹18.9 lakh" },
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Offer"
+        defaultValue="Offer [@Value](mention://value/deal.d1.value) at [@Value](mention://value/deal.d1.margin)"
+      />
+    </InlineChipProvider>,
+  );
+  await screen.getByRole("textbox").click();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  const root = screen.container.querySelector<HTMLElement>(".ProseMirror")!;
+  const { view } = suggestionEditor(root);
+  const { dom, text } = view.serializeForClipboard(
+    view.state.selection.content(),
+  );
+  expect(text).toBe("Offer ₹18.9 lakh at Restricted");
+  expect(dom.textContent).toBe("Offer ₹18.9 lakh at Restricted");
+  expect(dom.innerHTML).not.toMatch(/12%|deal\.d1\.margin/);
+  expect(visibleText(root)).toBe("Offer ₹18.9 lakh at Restricted");
 });
