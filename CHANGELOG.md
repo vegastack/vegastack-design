@@ -9,6 +9,24 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.15] — December 26, 2026
+
+<!-- assembled from 1 changeset: cd64b19aea61 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Dropdown menu**: `preferred` on `DropdownMenuItem` marks the row Enter takes while the menu's own field has the focus.
+  - **Field cell**: in a grid, one person's long name ends in "…" instead of being cut mid-letter. Several people stay whole, as before.
+  - **Data grid**: `phoneFields` names the columns a row shows in `phoneLayout="rows"`: under the name, and one or two at the end.
+    [`87ff342`](https://github.com/VegaStack/vegastack-design/commit/87ff342)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.14`** (was `0.55.13`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.14 → 0.205.15.
+
 ## [0.205.14] — December 26, 2026
 
 <!-- assembled from 1 changeset: f76734fb2fc9 -->

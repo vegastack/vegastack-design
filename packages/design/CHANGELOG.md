@@ -1,5 +1,15 @@
 # @vegastack/design
 
+## 0.55.14
+
+### Patch Changes
+
+- [#1314](https://github.com/vegastack/vegastack-design/pull/1314) [`87ff342`](https://github.com/vegastack/vegastack-design/commit/87ff342a1b3240adf8c966d73e3aa78c1b848c90) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Dropdown menu**: `preferred` on `DropdownMenuItem` marks the row Enter takes while the menu's own field has the focus.
+  - **Field cell**: in a grid, one person's long name ends in "…" instead of being cut mid-letter. Several people stay whole, as before.
+  - **Data grid**: `phoneFields` names the columns a row shows in `phoneLayout="rows"`: under the name, and one or two at the end.
+
 ## 0.55.13
 
 ### Patch Changes
