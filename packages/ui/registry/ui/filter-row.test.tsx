@@ -337,7 +337,7 @@ test("opening the toolbar's filter row opens nothing; Clear clears and closes th
     document.querySelector<HTMLElement>(
       '[data-slot="list-toolbar-filter-row"]',
     )!;
-  await vi.waitFor(() => expect(row().hidden).toBe(false));
+  await vi.waitFor(() => expect(row().inert).toBe(false));
   // Focus moves into the row; no popover or menu opens.
   await vi.waitFor(() =>
     expect(row().contains(document.activeElement)).toBe(true),
@@ -352,7 +352,7 @@ test("opening the toolbar's filter row opens nothing; Clear clears and closes th
   expect(clear.querySelector("svg")).not.toBeNull();
   clear.click();
   expect(onClear).toHaveBeenCalledOnce();
-  await vi.waitFor(() => expect(row().hidden).toBe(true));
+  await vi.waitFor(() => expect(row().inert).toBe(true));
   await expect
     .element(screen.getByRole("button", { name: /^Filter/ }))
     .toHaveAttribute("aria-expanded", "false");

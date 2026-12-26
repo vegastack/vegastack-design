@@ -307,6 +307,45 @@ test("onCreateOption: an Add row for text no option has; typing never highlights
   expect(onValueChange).toHaveBeenCalledTimes(1);
 });
 
+test("remote: Enter typed right after the words takes what they find, not a row shown before them", async () => {
+  const onValueChange = vi.fn();
+  const picker = (props: Partial<React.ComponentProps<typeof Picker>>) => (
+    <Picker
+      remote
+      onSearchChange={() => {}}
+      onValueChange={onValueChange}
+      {...props}
+    />
+  );
+  const screen = await render(picker({}));
+  await screen.getByRole("combobox").click();
+  await screen.getByPlaceholder("Search projects…").fill("Cin");
+  await screen.rerender(picker({ loading: true }));
+  await userEvent.keyboard("{Enter}");
+  expect(onValueChange).not.toHaveBeenCalled();
+  await screen.rerender(picker({ items: [PROJECTS[2]!] }));
+  await expect.poll(() => onValueChange.mock.calls).toEqual([[PROJECTS[2]]]);
+});
+
+test("remote: words and Enter typed before the first list arrives take what they find", async () => {
+  const onValueChange = vi.fn();
+  const picker = (props: Partial<React.ComponentProps<typeof Picker>>) => (
+    <Picker
+      remote
+      onSearchChange={() => {}}
+      onValueChange={onValueChange}
+      {...props}
+    />
+  );
+  const screen = await render(picker({ items: [], settled: false }));
+  await screen.getByRole("combobox").click();
+  await screen.getByPlaceholder("Search projects…").click();
+  await userEvent.keyboard("cin{Enter}");
+  expect(onValueChange).not.toHaveBeenCalled();
+  await screen.rerender(picker({ items: [PROJECTS[2]!], settled: true }));
+  await expect.poll(() => onValueChange.mock.calls).toEqual([[PROJECTS[2]]]);
+});
+
 test("onCreateOption: Enter asks for nothing while a remote search is loading", async () => {
   const onCreateOption = vi.fn(async () => ({ id: "dune", name: "Dune" }));
   const onValueChange = vi.fn();

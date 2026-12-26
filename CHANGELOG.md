@@ -9,6 +9,69 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.206.0] — December 26, 2026
+
+<!-- assembled from 5 changesets: 945e87d14bff -->
+
+### 🧩 New components
+
+- New components
+
+  - **Composer pill**: a composer folded to one pill over a page that is read. A press opens the box in its place; the pill steps aside as the page is read down.
+    [`0f00031`](https://github.com/VegaStack/vegastack-design/commit/0f00031)
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Data grid**, cells mode: once a cell was pressed or edited, Tab steps from cell to cell and on to the next row; Escape makes the grid one tab stop again.
+  - **Field cell editor** `onRefuse`: told what was typed when it isn't a value of the field's type. In a grid cell the text stands exactly where the resting cell has it.
+  - **Floating cell editor**: is the cell being typed in: its rectangle, its selection line and square corners, with no shadow, and no fade that shows the value twice. Text wraps in its own column; `size="people"` gives names and their list room.
+  - **Data grid**: the active cell is outlined only, with no focus tint over its value.
+  - **Record header** `defaultRenaming`: a record made just now opens with its title being renamed.
+  - **Dropdown menu at a point**: its items stay while it closes.
+  - **Contact value** `cell`: in a grid cell an address reads on one line, and Copy is the only action, so nothing covers the value.
+  - **List toolbar**: the filter row opens and closes in place instead of jumping.
+  - **Data grid**: when a filter, a search or a folded group changes the rows, the ones that stay glide to their place and the ones that come fade in. Nothing moves under an open editor or under reduced motion.
+  - **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
+  - **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it. The first one found is highlighted; a search that fails or finds nobody picks nobody.
+  - **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.
+  - **Field cell**: a double click opens an address's form and leaves it open; its second press closed it again.
+  - **Contact value** `cell`: under the pointer the value makes room for Copy and shortens with "…", instead of being cut under it.
+  - **Board**: a card dropped with the keyboard keeps the focus in its new lane, and `endRoom` keeps a lane's last card clear of what floats over the board.
+    [`0f00031`](https://github.com/VegaStack/vegastack-design/commit/0f00031)
+
+- Changed components
+
+  - **Data grid**: a host group takes `totals`, each under its column on the group's line (after the name where no column is frozen), and `onAddRow` for its own New row.
+  - **Scope tabs**: `onReorder` moves a tab by dragging it, or with Alt, Shift and an arrow key; `canReorder` keeps some in place, and no tab moves past those.
+  - **Data grid** `page`: a group's chevron and New row stand under the checkboxes, their words on the names' line; `countText` shows a group's full count.
+  - **Activity feed** `ActivityEvent` `action`: one quiet action on an event, after its time; `ActivityEventGroup` `action` is the one for a line of several changes.
+    [`0f00031`](https://github.com/VegaStack/vegastack-design/commit/0f00031)
+
+- Changed components
+
+  - **Scope tabs** `createKinds`: the + menu stands under `labels.create`; a kind takes a `description` and stands `apart` after a divider.
+  - **Board** `formatCount` and **Data list** `formatSectionCount`: a lane's or a section's count in the host's own form ("1,204" in place of "99+").
+  - **Sortable list** and **Board**: leaving move mode from the keyboard no longer sets state while rendering.
+    [`0f00031`](https://github.com/VegaStack/vegastack-design/commit/0f00031)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.17`** (was `0.55.16`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.17 → 0.206.0.
+
+### 🐛 Fixed
+
+- **A moved card stands where it will stay, and the pill's box opens and folds with reduced motion too**
+
+  - **Board**: `placeFor` says where a sorted lane will put a card, so the gap opens there and the card never moves twice. With `endRoom`, a card reached with the arrows stops above the room.
+  - **Composer pill**: with reduced motion the opened box takes the caret and can be closed; it folds back in one movement.
+  - **Field cell**: a date typed on its open calendar is saved as typed; its space or Enter picked the day in focus, today's. Typing on a selected address starts its first line from that key and keeps the rest; the key was lost.
+  - **Editable cell**: an email or a phone in a grid is as wide as its cell, so Copy stands beside the value instead of cutting it.
+  - **Date picker**: `finalFocus={false}` leaves the focus where it is when the calendar closes.
+    [`0f00031`](https://github.com/VegaStack/vegastack-design/commit/0f00031)
+
 ## [0.205.17] — December 26, 2026
 
 <!-- assembled from 1 changeset: 18bf6f465b65 -->

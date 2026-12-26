@@ -347,6 +347,96 @@ test("a failed search shows Try again, which retries without picking a row", asy
   expect(onChange).not.toHaveBeenCalled();
 });
 
+test("Enter typed right after a name picks who it finds, never a row of the list before it", async () => {
+  const onChange = vi.fn();
+  const slow: PeoplePickerSearch = async (query, context) => {
+    await new Promise((done) => setTimeout(done, 50));
+    return search(query, context);
+  };
+  const screen = await render(<Single searchFn={slow} onChange={onChange} />);
+  await screen.getByRole("button", { name: "Owner" }).click();
+  await expect
+    .element(screen.getByRole("option", { name: /Dev Menon/ }))
+    .toBeVisible();
+  await screen.getByRole("combobox", { name: "Search people" }).click();
+  await userEvent.keyboard("asha{Enter}");
+  expect(onChange).not.toHaveBeenCalled();
+  await expect
+    .poll(() => onChange.mock.calls)
+    .toEqual([[DIRECTORY.find((person) => person.name === "Asha Rao")]]);
+});
+
+test("Enter picks nobody when the search fails, or finds nobody beside a leading option", async () => {
+  const onChange = vi.fn();
+  const me: PeoplePickerOption = { id: "me", name: "Me" };
+  let answer: "fails" | "nobody" = "fails";
+  const searchFn: PeoplePickerSearch = async (query, context) => {
+    if (!query) return search(query, context);
+    await new Promise((done) => setTimeout(done, 50));
+    if (answer === "fails") throw new Error("down");
+    return { items: [] };
+  };
+  const onSelect = vi.fn(onChange);
+  const screen = await render(
+    <PeoplePickerContent
+      search={searchFn}
+      leadingOptions={[me]}
+      onSelect={onSelect}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("option", { name: /Asha Rao/ }))
+    .toBeVisible();
+  const field = screen.getByRole("combobox", { name: "Search people" });
+  await field.click();
+  await userEvent.keyboard("asha{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: "Try again" }))
+    .toBeVisible();
+  answer = "nobody";
+  await field.fill("");
+  await userEvent.keyboard("kavya{Enter}");
+  await new Promise((done) => setTimeout(done, 700));
+  await userEvent.keyboard("{Enter}");
+  // Nobody again, for other words.
+  await userEvent.keyboard("n");
+  await new Promise((done) => setTimeout(done, 700));
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["without an action", undefined],
+  ["with an action", [{ label: "Unassign", onSelect: () => {} }]],
+])(
+  "a leading option is highlighted only when its own words match, and an arrow is the reader's (%s)",
+  async (_name, actions) => {
+    const onSelect = vi.fn();
+    const me: PeoplePickerOption = { id: "me", name: "Me" };
+    const screen = await render(
+      <PeoplePickerContent
+        options={DIRECTORY}
+        leadingOptions={[me]}
+        actions={actions}
+        onSelect={onSelect}
+      />,
+    );
+    const lit = () =>
+      document.querySelector('[cmdk-item][data-selected="true"]')?.textContent;
+    await screen.getByRole("combobox", { name: "Search people" }).click();
+    await userEvent.keyboard("a");
+    await expect.poll(lit).toContain("Asha Rao");
+    await userEvent.keyboard("s");
+    await expect.poll(lit).toContain("Asha Rao");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.poll(lit).toContain("Me");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(onSelect.mock.calls).toEqual([[DIRECTORY[0]]]);
+    await userEvent.keyboard("{Backspace}{Backspace}me");
+    await expect.poll(lit).toContain("Me");
+  },
+);
+
 test("defaultSearch opens the picker searching for it once; a reopen, controlled or not, starts empty", async () => {
   function Controlled() {
     const [open, setOpen] = React.useState(true);

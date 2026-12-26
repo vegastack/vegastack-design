@@ -1531,6 +1531,7 @@ test("type-to-edit replaces the value; Enter commits and moves down, Tab commits
       data={DEALS}
       getRowId={(d) => d.id}
       sortMode="manual"
+      selectionMode="cells"
       onCellCommit={onCellCommit}
     />,
   );
@@ -1552,6 +1553,15 @@ test("type-to-edit replaces the value; Enter commits and moves down, Tab commits
   await userEvent.keyboard("{F2}{Tab}");
   await expect.poll(() => activeCell()?.dataset.gridKey).toBe("stage");
   expect(activeCell()?.dataset.gridRow).toBe("d2");
+  // Working in the cells: the next Tab steps over a cell left as it is, on to the next row.
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(() => activeCell()?.dataset.gridRow).toBe("d3");
+  expect(activeCell()?.dataset.gridKey).toBe("name");
+  // Escape gives Tab back: the grid is one tab stop again.
+  await userEvent.keyboard("{Escape}{Tab}");
+  expect(
+    screen.container.querySelector("table")!.contains(document.activeElement),
+  ).toBe(false);
 });
 
 test("IME: a composing keystroke never moves, commits or opens an editor", async () => {
@@ -2706,6 +2716,65 @@ test("readOnly: cells never edit, no add-field column or New row; rows still ope
     "d2",
     expect.objectContaining({ index: 1 }),
   );
+});
+
+test("a group's totals: each under its column, frozen ones too, a long name cut before them; New row only where the grid can be edited", async () => {
+  const cleanup = sizeViewport(300, 800);
+  const rows = wideRows(4, 4);
+  const onAddRow = vi.fn();
+  const grid = (props: Partial<React.ComponentProps<typeof DataGrid>>) => (
+    <DataGrid
+      aria-label="Grouped"
+      columns={wideColumns(4)}
+      data={rows}
+      getRowId={(row) => (row as { id: string }).id}
+      sortMode="manual"
+      sections={[
+        {
+          id: "a",
+          label: "Waiting for the supplier to reply before we can go on",
+          rowIds: rows.map((r) => r.id),
+          totals: { c1: "11", c2: "22", c3: "33" },
+          onAddRow,
+        },
+      ]}
+      columnPicker={false}
+      {...(props as object)}
+    />
+  );
+  try {
+    const screen = await render(grid({ frozenColumns: 2, maxRows: 4 }));
+    const root = screen.getByRole("grid").element();
+    const totals = () => [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-slot=data-grid-group-total]",
+      ),
+    ];
+    expect(totals().map((cell) => cell.textContent)).toEqual([
+      "11",
+      "22",
+      "33",
+    ]);
+    for (const cell of totals()) {
+      const head = root.querySelector(
+        `[role=columnheader][aria-colindex="${cell.getAttribute("aria-colindex")}"]`,
+      )!;
+      expect(cell.getBoundingClientRect().left).toBeCloseTo(
+        head.getBoundingClientRect().left,
+        0,
+      );
+    }
+    const name = root.querySelector("[data-slot=section-toggle]")!;
+    expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(
+      totals()[0]!.getBoundingClientRect().left + 1,
+    );
+    await screen.getByRole("button", { name: "New row" }).click();
+    expect(onAddRow).toHaveBeenCalledOnce();
+    await screen.rerender(grid({ frozenColumns: 2, readOnly: true }));
+    expect(root.querySelector("[data-slot=data-grid-group-add]")).toBeNull();
+  } finally {
+    cleanup();
+  }
 });
 
 test("maxRows keeps the first rows in display order — host sections included — and drops what follows", async () => {

@@ -601,7 +601,7 @@ Highlighted rows, through `highlightedIds`:
 `sections` plus `getRowSection` split the rows into collapsible sections under the one header, in
 the order you list them: each non-empty section is its own `<tbody>` headed by a `SectionRow` — a
 `th scope="rowgroup"` with a disclosure button and the row count in muted tabular numerals (a
-section's `count` wins, for a server total); above 99 it shows "99+" and says the number through
+section's `count` wins, for a server total); above 99 it shows "99+" (`formatSectionCount` shows it otherwise, a lane's too) and says the number through
 `sectionCountLabel`. Empty sections are omitted, rows in no listed section
 follow without a header, and select-all covers every loaded row. The collapsed state is
 `groupState` / `defaultGroupState` / `onGroupStateChange`, the same `GroupState` DataGrid's groups use.

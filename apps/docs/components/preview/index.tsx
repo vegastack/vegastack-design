@@ -328,6 +328,7 @@ export * from "./helpers";
 export * from "./thread-task-list";
 export * from "./thread-skeleton";
 export * from "./composer";
+export * from "./composer-pill";
 export * from "./typing-placeholder";
 export * from "./workflow-icon";
 export * from "./assistant-panel";

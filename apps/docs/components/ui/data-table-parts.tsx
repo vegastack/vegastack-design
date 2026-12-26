@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.17 sha256-dN/dU9i+c50Dihx1rWsAuXJ+f0sL7Cyb46YlBFMUilk=
+// @vegastack data-table-parts@0.206.0 sha256-KhmFiY9FlbpH+EQ++CTf4xQDEMb5LUTGlNdO4rwVF74=
 
 "use client";
 
@@ -1607,10 +1607,22 @@ export interface SectionToggleProps {
   /**
    * `band`: a small muted group label, chevron first, on the section row's band. `plain`: the
    * label at body size and weight with "· count" muted and the chevron after it, no band (the
-   * Tasks list's group labels; DataList `variant="sections"`).
+   * Tasks list's group labels; DataList `variant="sections"`). `grid`: a whole-page grid's group:
+   * the chevron under the checkboxes, the label on the names' own line, at their size.
    * @default "band"
    */
-  look?: "band" | "plain";
+  look?: "band" | "plain" | "grid";
+  /**
+   * With `look="grid"`, the kind of cell its words line up with: an edited cell sets its text
+   * further in than a read one. Left out where no cell stands under it (a phone's list).
+   * @default undefined
+   */
+  over?: "read" | "edited";
+  /**
+   * The count as shown, in place of the number capped at 99 ("1,204").
+   * @default undefined
+   */
+  countText?: string;
 }
 
 const defaultCountLabel = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
@@ -1644,8 +1656,11 @@ export function SectionToggle({
   tabIndex,
   ref,
   look = "band",
+  over,
+  countText,
 }: SectionToggleProps) {
   const plain = look === "plain";
+  const inGrid = look === "grid";
   const chevron = expanded ? (
     <ChevronDown />
   ) : (
@@ -1666,13 +1681,19 @@ export function SectionToggle({
       // and the header keeps its muted ink.
       data-look={look}
       className={cn(
-        "-mx-2 min-w-0 justify-start font-medium",
+        // A long name is cut inside its line, never drawn over what follows.
+        "-mx-2 max-w-[calc(100%+1rem)] min-w-0 shrink justify-start font-medium",
         disclosureTriggerClasses,
         plain
           ? // The Tasks list's group label: body size, foreground, "· 2" muted, chevron last.
             "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
-          : // design.md "Headings": a table section row is a group label.
-            "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
+          : inGrid
+            ? // The chevron's 16px on the checkboxes, then the gap to the names' text.
+              "text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+            : // design.md "Headings": a table section row is a group label.
+              "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
+        // Over a grid's columns its name stands on theirs; on its own, a group label's gap.
+        inGrid && (over === "edited" ? "gap-7" : over ? "gap-4.5" : "gap-2"),
       )}
     >
       {plain ? null : chevron}
@@ -1684,10 +1705,13 @@ export function SectionToggle({
             data-slot="section-row-count"
             className={cn(
               "text-muted-foreground tabular-nums",
-              plain && "font-normal",
+              (plain || inGrid) && "font-normal",
+              // 8px after the words, whatever stands before them.
+              inGrid && over && (over === "edited" ? "-ms-5" : "-ms-2.5"),
             )}
           >
-            {plain ? `· ${displayCount(count)}` : displayCount(count)}
+            {plain ? "· " : null}
+            {countText ?? displayCount(count)}
           </span>
           <span className="sr-only">, {countLabel(count)}</span>
         </>

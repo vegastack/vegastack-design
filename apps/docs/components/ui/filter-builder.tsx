@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.205.10 sha256-2t+zBAf+hX5Y/Z5tqg/nSQEvC7HR53lNPU4ZxK3z2+o=
+// @vegastack filter-builder@0.206.0 sha256-gQfG8d+W2As75KlC5SlpDJ3bfT+uqwzk5bcpWZ00kZw=
 
 "use client";
 
@@ -1679,6 +1679,7 @@ export function LinkValueEditor<V>({
       items={search.items}
       onSearchChange={search.onSearchChange}
       loading={search.loading}
+      settled={search.settled}
       error={search.error}
       loadMore={search.loadMore}
       value={current}

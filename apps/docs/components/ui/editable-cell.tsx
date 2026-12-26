@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.205.17 sha256-HdKaCrM4mubFGSB8KRrBBnni6fsnIHkQuBxAJeiICeQ=
+// @vegastack editable-cell@0.206.0 sha256-HJoGGPMuuPMvB/rGWb059/QYpiLpJPCpF3BROw+1Ses=
 
 "use client";
 
@@ -911,7 +911,9 @@ function InlineTextBody({
         "max-w-full min-w-0 items-center",
         isEditing && "relative",
         box,
-        fill ? "flex w-full" : "inline-flex align-top",
+        fill
+          ? "flex w-full"
+          : "inline-flex align-top has-data-[slot=contact-value]:w-full",
         align === "end" && "justify-end",
         // `flush`: the box starts one padding-width before its slot, so the text starts on it
         // (`end`: ends one padding-width past it, so the text ends on it).
@@ -937,7 +939,7 @@ function InlineTextBody({
         data-slot="editable-cell-text"
         aria-hidden={isEditing ? true : undefined}
         className={cn(
-          "min-w-0",
+          "min-w-0 has-data-[slot=contact-value]:flex-1",
           wrapping
             ? "wrap-break-word whitespace-pre-wrap"
             : isEditing
@@ -1534,10 +1536,12 @@ const REST_CLASS = cn(
   "max-w-full min-w-0 items-center",
   boxClasses,
   "inline-flex align-top",
+  // An email or a phone is as wide as its cell: its Copy stands at the cell's end, off the value.
+  "has-data-[slot=contact-value]:w-full",
   "cursor-text",
 );
 const REST_TEXT_CLASS = cn(
-  "min-w-0",
+  "min-w-0 has-data-[slot=contact-value]:flex-1",
   "-my-px truncate py-px in-data-squeezed:wrap-anywhere in-data-squeezed:whitespace-normal in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
 );
 const REST_TEXT_EMPTY_CLASS = cn(REST_TEXT_CLASS, "text-muted-foreground");

@@ -1604,6 +1604,12 @@
       "source": "VegaStack shell layout overhaul, P0 lane C — Regent operator batch approval 16-11-2026 \"Shell layout overhaul\" (\"Approve, go dark\"); renamed from shell-assistant (DS-2.9, decisions 55 and 78, API-64)",
       "rationale": "Upstream has no docked assistant card. Shell Assistant is the frame the host's chat renders in; no patch (OVL-26)."
     },
+    "composer-pill": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "operator, 26-12-2026: \"the floating pill can be replaced to open the composer in all pages where this floating composer is added, as it takes too much space\"",
+      "rationale": "Upstream ships no composer. A Button on the page's one glass, over the composer it opens; no patch."
+    },
     "composer": {
       "disposition": "keep",
       "family": "chat",
