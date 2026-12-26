@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-Lckrg4DbQzo+FJCuuc7/6su5jvH65WDL4RsUxKq20EI=
+// @vegastack text-edit-schema@0.205.8 sha256-ukycXOMPu0I64AB6QjFYJBQdyHUUg0rLZPvzhAVMqKA=
 
 import {
   Extension,
@@ -2434,8 +2434,12 @@ export function textEditSchema(): Schema {
   return cachedSchema;
 }
 
-/** What a version diff marks: text and blocks the newer version `added` or `removed`. */
-export type TextEditChange = "added" | "removed";
+/**
+ * What a version diff marks: text and blocks the newer version `added` or `removed`, and those it
+ * `changed` without a letter more or less — an item ticked, words made bold, a heading of another
+ * level. A Yjs snapshot diff knows only the first two; a server that compares versions marks the third.
+ */
+export type TextEditChange = "added" | "removed" | "changed";
 
 /**
  * The change a `ychange` value records — y-prosemirror's `{ type, user }` object (what a Yjs
@@ -2448,12 +2452,14 @@ export function ychangeType(value: unknown): TextEditChange | null {
       : value && typeof value === "object"
         ? (value as { type?: unknown }).type
         : null;
-  return type === "added" || type === "removed" ? type : null;
+  return type === "added" || type === "removed" || type === "changed"
+    ? type
+    : null;
 }
 
 /**
  * A version diff's markings, never part of a live document: a `ychange` mark on changed text
- * (`<ins>`/`<del>`, `data-ychange`) and a `ychange` attribute on every other node (a whole block
+ * (`<ins>`/`<del>`, a `<span>` for `changed`; `data-ychange`) and a `ychange` attribute on every other node (a whole block
  * or atom added or removed: `data-ychange` on its element). The shape is y-prosemirror's — the
  * one a Yjs snapshot diff (two version states in a `gc: false` history doc) produces — so a
  * server walker's ProseMirror JSON renders as is. Not in `textEditSchema()`: a diff's schema is
@@ -2482,12 +2488,13 @@ export const TextEditDiff = Extension.create({
           return [
             { tag: "ins[data-ychange]", attrs: { type: "added" } },
             { tag: "del[data-ychange]", attrs: { type: "removed" } },
+            { tag: "span[data-ychange=changed]", attrs: { type: "changed" } },
           ];
         },
         renderHTML({ mark }) {
           const type = ychangeType(mark.attrs.type);
           return [
-            type === "removed" ? "del" : "ins",
+            type === "removed" ? "del" : type === "changed" ? "span" : "ins",
             { "data-ychange": type ?? "added" },
             0,
           ];

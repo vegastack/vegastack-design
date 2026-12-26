@@ -5016,6 +5016,31 @@ test("diff: node views carry their change, nothing is ever saved, `value` never 
         ...toggle,
         attrs: { ...toggle.attrs, ychange: { type: "added", user: null } },
       },
+      // Changed without a letter more or less: a ticked item, and words made bold.
+      {
+        type: "taskList",
+        content: [
+          {
+            type: "taskItem",
+            attrs: { checked: true, ychange: { type: "changed" } },
+            content: [
+              {
+                type: "paragraph",
+                content: [
+                  {
+                    type: "text",
+                    text: "Breakers",
+                    marks: [
+                      { type: "ychange", attrs: { type: "changed" } },
+                      { type: "bold" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
     ],
   };
   const onValueChange = vi.fn();
@@ -5046,6 +5071,11 @@ test("diff: node views carry their change, nothing is ever saved, `value` never 
       '[data-ychange="added"] [data-slot="toggle"], [data-slot="toggle"][data-ychange="added"]',
     ),
   ).not.toBeNull();
+  expect(
+    root.querySelector(
+      'li[data-ychange="changed"] span[data-ychange="changed"]',
+    )?.textContent,
+  ).toBe("Breakers");
   expect(root.textContent).not.toContain("Some other text");
   // Copy code: the code as it is now, without the removed line.
   await userEvent.click(screen.getByRole("button", { name: "Copy code" }));

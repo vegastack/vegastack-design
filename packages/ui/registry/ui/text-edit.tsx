@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-mk+y9Nn3ug5eW2IRerLjDGrRiBe4vLlzN36AvYVPQg4=
+// @vegastack text-edit@0.205.10 sha256-UP/QWGbiyAA0nTtN+xO/+HA5Ur4R5DVbu5H3Ot7jCkY=
 
 "use client";
 
@@ -972,15 +972,16 @@ export interface TextEditCollaborationUser {
  */
 /**
  * A version diff to show: the newer version's text with what changed marked — `ychange` marks on
- * changed text and a `ychange` attribute on whole blocks added or removed (`textEditDiffSchema()`,
- * the shape a Yjs snapshot diff of two version states produces).
+ * changed text and a `ychange` attribute on whole blocks (`textEditDiffSchema()`, the shape a Yjs
+ * snapshot diff of two version states produces). Beside `added` and `removed` a mark or a block may be
+ * `changed`: an item ticked, words whose look alone is new.
  */
 export interface TextEditDiffView {
   /** The diff, as a ProseMirror document. */
   doc: JSONContent;
   /**
    * What it is compared with, named above it after "Compared with" ("the previous
-   * version", "the current text", a version's name). @default undefined
+   * version", "the current text", a version's name); without it nothing stands above it. @default undefined
    */
   baseline?: React.ReactNode;
 }
@@ -1071,38 +1072,38 @@ const documentSurfaceClassName = cn(
 );
 
 /*
- * A version diff (`diff`): the same inks as `DiffView` — added text underlined on the success
- * tint, removed text struck through on the destructive tint, as `ins`/`del` (a cue beyond colour
- * either way) — and a whole block added or removed
- * (`data-ychange` on its element) tinted once, not again for each block inside it. Each change
- * starts with a visually hidden "Added:"/"Removed:" so a screen reader hears it.
+ * A version diff (`diff`), quiet enough to read the page in: added text in green on a soft green
+ * ground, removed text red and struck through with no ground, as `ins`/`del`; what changed without a
+ * letter more or less (an item ticked, words made bold) on the same soft ground, in its own ink. A whole
+ * block (`data-ychange` on its element) is marked once, not again for each block inside it. Each
+ * change starts with a visually hidden "Added:", "Removed:" or "Changed:", so a screen reader hears it.
+ * On a table or a row the words stand in its first cell: before the row itself a browser makes them
+ * a cell of their own, and everything moves one column over.
  */
 const diffClassName = cn(
-  "[&_ins[data-ychange]]:rounded-mark [&_ins[data-ychange]]:bg-success/10 [&_ins[data-ychange]]:text-success-text [&_ins[data-ychange]]:underline [&_ins[data-ychange]]:decoration-success [&_ins[data-ychange]]:underline-offset-2 dark:[&_ins[data-ychange]]:bg-success/20",
-  "[&_del[data-ychange]]:rounded-mark [&_del[data-ychange]]:bg-destructive/10 [&_del[data-ychange]]:text-destructive-text [&_del[data-ychange]]:line-through dark:[&_del[data-ychange]]:bg-destructive/20",
-  "[&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:rounded-mark [&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:bg-success/10 [&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:text-success-text [&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:underline [&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:decoration-success [&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:underline-offset-2 dark:[&_:not(ins)[data-ychange=added]:not(:is([data-ychange]_*))]:bg-success/20",
-  "[&_:not(del)[data-ychange=removed]:not(:is([data-ychange]_*))]:rounded-mark [&_:not(del)[data-ychange=removed]:not(:is([data-ychange]_*))]:bg-destructive/10 [&_:not(del)[data-ychange=removed]:not(:is([data-ychange]_*))]:text-destructive-text [&_:not(del)[data-ychange=removed]:not(:is([data-ychange]_*))]:line-through dark:[&_:not(del)[data-ychange=removed]:not(:is([data-ychange]_*))]:bg-destructive/20",
-  "[&_img[data-ychange=added]]:outline-2 [&_img[data-ychange=added]]:outline-offset-2 [&_img[data-ychange=added]]:outline-success [&_img[data-ychange=removed]]:opacity-60 [&_img[data-ychange=removed]]:outline-2 [&_img[data-ychange=removed]]:outline-offset-2 [&_img[data-ychange=removed]]:outline-dashed [&_img[data-ychange=removed]]:outline-destructive",
-  "[&_[data-ychange=added]:not(:is([data-ychange]_*))]:before:sr-only [&_[data-ychange=added]:not(:is([data-ychange]_*))]:before:content-['Added:_']",
-  "[&_[data-ychange=removed]:not(:is([data-ychange]_*))]:before:sr-only [&_[data-ychange=removed]:not(:is([data-ychange]_*))]:before:content-['Removed:_']",
+  "[&_ins[data-ychange]]:rounded-mark [&_ins[data-ychange]]:bg-success/10 [&_ins[data-ychange]]:text-success-text [&_ins[data-ychange]]:no-underline dark:[&_ins[data-ychange]]:bg-success/20",
+  "[&_del[data-ychange]]:text-destructive-text [&_del[data-ychange]]:line-through",
+  "[&_:not(ins)[data-ychange=added]:not(:is([data-ychange=added]_*))]:rounded-mark [&_:not(ins)[data-ychange=added]:not(:is([data-ychange=added]_*))]:bg-success/10 [&_:not(ins)[data-ychange=added]:not(:is([data-ychange=added]_*))]:text-success-text dark:[&_:not(ins)[data-ychange=added]:not(:is([data-ychange=added]_*))]:bg-success/20",
+  "[&_:not(del)[data-ychange=removed]:not(:is([data-ychange=removed]_*))]:text-destructive-text [&_:not(del)[data-ychange=removed]:not(:is([data-ychange=removed]_*))]:line-through",
+  "[&_[data-ychange=changed]:not(:is([data-ychange]_*))]:rounded-mark [&_[data-ychange=changed]:not(:is([data-ychange]_*))]:bg-success/10 dark:[&_[data-ychange=changed]:not(:is([data-ychange]_*))]:bg-success/20",
+  "[&_img[data-ychange]]:outline-2 [&_img[data-ychange]]:outline-offset-2 [&_img[data-ychange]]:outline-success [&_img[data-ychange=removed]]:opacity-60 [&_img[data-ychange=removed]]:outline-dashed [&_img[data-ychange=removed]]:outline-destructive",
+  "[&_[data-ychange=added]:not(table,tr,:is([data-ychange=added]_*))]:before:sr-only [&_[data-ychange=added]:not(table,tr,:is([data-ychange=added]_*))]:before:content-['Added:_']",
+  "[&_[data-ychange=removed]:not(table,tr,:is([data-ychange=removed]_*))]:before:sr-only [&_[data-ychange=removed]:not(table,tr,:is([data-ychange=removed]_*))]:before:content-['Removed:_']",
+  "[&_[data-ychange=changed]:not(table,tr,:is([data-ychange]_*))]:before:sr-only [&_[data-ychange=changed]:not(table,tr,:is([data-ychange]_*))]:before:content-['Changed:_']",
+  "[&_tr[data-ychange]:not(:is([data-ychange]_*))>:first-child]:before:sr-only [&_table[data-ychange]_tr:first-child>:first-child]:before:sr-only",
+  "[&_tr[data-ychange=added]:not(:is([data-ychange]_*))>:first-child]:before:content-['Added:_'] [&_table[data-ychange=added]_tr:first-child>:first-child]:before:content-['Added:_']",
+  "[&_tr[data-ychange=removed]:not(:is([data-ychange]_*))>:first-child]:before:content-['Removed:_'] [&_table[data-ychange=removed]_tr:first-child>:first-child]:before:content-['Removed:_']",
+  "[&_tr[data-ychange=changed]:not(:is([data-ychange]_*))>:first-child]:before:content-['Changed:_'] [&_table[data-ychange=changed]_tr:first-child>:first-child]:before:content-['Changed:_']",
 );
 
-/** A diff's legend: what it is compared with, and the two inks. */
-function DiffLegend({ baseline }: { baseline?: React.ReactNode }) {
+/** What a diff is compared with, when the host says so. The marks explain themselves. */
+function DiffBaseline({ baseline }: { baseline: React.ReactNode }) {
   return (
     <p
-      data-slot="text-edit-diff-legend"
-      className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
+      data-slot="text-edit-diff-baseline"
+      className="mb-2 text-xs wrap-anywhere text-muted-foreground"
     >
-      {baseline !== undefined && baseline !== null ? (
-        <span className="min-w-0 wrap-anywhere">Compared with {baseline}</span>
-      ) : null}
-      <ins className="rounded-mark bg-success/10 px-1 text-success-text underline decoration-success underline-offset-2 dark:bg-success/20">
-        Added
-      </ins>
-      <del className="rounded-mark bg-destructive/10 px-1 text-destructive-text line-through dark:bg-destructive/20">
-        Removed
-      </del>
+      Compared with {baseline}
     </p>
   );
 }
@@ -3375,7 +3376,9 @@ function TextEditRecord(props: TextEditProps) {
       {boxed && !composer && header ? (
         <div data-slot="text-edit-header">{header}</div>
       ) : null}
-      {props.diff ? <DiffLegend baseline={props.diff.baseline} /> : null}
+      {props.diff?.baseline != null ? (
+        <DiffBaseline baseline={props.diff.baseline} />
+      ) : null}
       {!ready ? (
         <div
           data-slot="text-edit-content"

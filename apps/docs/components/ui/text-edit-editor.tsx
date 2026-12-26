@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-mk+y9Nn3ug5eW2IRerLjDGrRiBe4vLlzN36AvYVPQg4=
+// @vegastack text-edit@0.205.10 sha256-UP/QWGbiyAA0nTtN+xO/+HA5Ur4R5DVbu5H3Ot7jCkY=
 
 "use client";
 
@@ -4920,7 +4920,7 @@ function imageView(runtime: ImageRuntime): NodeViewRenderer {
       const change = ychangeType(next.attrs.ychange);
       if (change) {
         image.dataset.ychange = change;
-        image.alt = `${change === "added" ? "Added" : "Removed"}: ${alt ?? ""}`;
+        image.alt = `${{ added: "Added", removed: "Removed", changed: "Changed" }[change]}: ${alt ?? ""}`;
       } else delete image.dataset.ychange;
     };
     sync(node);

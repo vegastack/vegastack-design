@@ -1229,8 +1229,10 @@ export function textEditCollaboration(): ReactNode {
   );
 }
 
-/** A diff's text run: plain, or marked added/removed (a `ychange` mark). */
-function run(text: string, change?: "added" | "removed", bold = false) {
+type DiffChange = "added" | "removed" | "changed";
+
+/** A diff's text run: plain, or marked (a `ychange` mark). */
+function run(text: string, change?: DiffChange, bold = false) {
   const marks = [
     ...(bold ? [{ type: "bold" }] : []),
     ...(change
@@ -1240,9 +1242,18 @@ function run(text: string, change?: "added" | "removed", bold = false) {
   return marks.length ? { type: "text", text, marks } : { type: "text", text };
 }
 
-/** A whole block a diff marks added or removed (its `ychange` attribute). */
-const changed = (change: "added" | "removed") => ({
+/** A whole block a diff marks (its `ychange` attribute). */
+const changed = (change: DiffChange) => ({
   ychange: { type: change, user: null },
+});
+
+const diffRow = (cells: string[], change?: DiffChange, type = "tableCell") => ({
+  type: "tableRow",
+  ...(change ? { attrs: changed(change) } : {}),
+  content: cells.map((words) => ({
+    type,
+    content: [{ type: "paragraph", content: [run(words)] }],
+  })),
 });
 
 const DIFF_VS_PREVIOUS = {
@@ -1286,6 +1297,41 @@ const DIFF_VS_PREVIOUS = {
         },
       ],
     },
+    {
+      type: "taskList",
+      content: [
+        {
+          type: "taskItem",
+          attrs: { checked: true, ...changed("changed") },
+          content: [
+            { type: "paragraph", content: [run("Order the breakers")] },
+          ],
+        },
+        {
+          type: "taskItem",
+          attrs: { checked: false },
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                run("Label every "),
+                run("switch", "changed", true),
+                run(" on the panel"),
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: "table",
+      content: [
+        diffRow(["Room", "Lights"], undefined, "tableHeader"),
+        diffRow(["Corridor", "64"]),
+        diffRow(["Reception", "22"], "added"),
+        diffRow(["Store", "4"], "removed"),
+      ],
+    },
   ],
 };
 
@@ -1311,8 +1357,8 @@ const DIFF_VS_CURRENT = {
 };
 
 /**
- * Version diff — the formatted changes between two versions: added text and blocks on the success
- * tint, removed ones struck through, under "Compared with" the baseline. Switch the baseline to
+ * Version diff — the formatted changes between two versions: added text and blocks on a soft green
+ * ground, removed ones struck through, a ticked item and words made bold on the ground alone. Switch the baseline to
  * compare the same version with the current text.
  */
 export function textEditVersionDiff(): ReactNode {
@@ -1341,10 +1387,7 @@ export function textEditVersionDiff(): ReactNode {
         aria-label="Changes in this version"
         diff={{
           doc: baseline === "previous" ? DIFF_VS_PREVIOUS : DIFF_VS_CURRENT,
-          baseline:
-            baseline === "previous"
-              ? "the previous version"
-              : "the current text",
+          baseline: baseline === "current" ? "the current text" : undefined,
         }}
       />
     </Wrapper>
