@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.205.10 sha256-2yv9AieODVF7yzUYnn6uw4jwYpR3ktN/ZqD9O/1FLTU=
+// @vegastack contact-value@0.205.10 sha256-KSG4XwhgtPkiN71yTn+a+4XWx9+JSLCi/0xbkMTbXrI=
 
 "use client";
 
@@ -297,6 +297,8 @@ export function ContactValue(props: ContactValueProps) {
       className={cn(
         // The flag sits on the value's first line, not between it and its meta (C1).
         "group/contact-value relative flex min-w-0 items-start gap-1.5",
+        // As wide as its cell, so Copy stands at the cell's end.
+        cell && "w-full",
         className,
       )}
       onContextMenu={(event) => {
@@ -330,7 +332,9 @@ export function ContactValue(props: ContactValueProps) {
           "flex min-w-0 flex-col gap-0.5",
           // In a cell the value makes room for Copy: shortened with "…", never cut under it.
           cell &&
-            "group-focus-within/contact-value:pe-7 group-hover/contact-value:pe-7",
+            (flag
+              ? "group-focus-within/contact-value:max-w-[calc(100%-3.25rem)] group-hover/contact-value:max-w-[calc(100%-3.25rem)]"
+              : "group-focus-within/contact-value:max-w-[calc(100%-1.75rem)] group-hover/contact-value:max-w-[calc(100%-1.75rem)]"),
         )}
       >
         {href ? (

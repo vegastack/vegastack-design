@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.205.10 sha256-J59VrYdwaCp70wsq0pUQG4WK/THYa0CBTDG7wGtpU9s=
+// @vegastack people-picker@0.205.10 sha256-28DAKsPKT+D9kQ5p9u0ul1Kabv6HOAzm8Bc4lFE4zLk=
 
 "use client";
 
@@ -603,8 +603,8 @@ export function PeoplePickerContent({
     (moved.startsWith(ACTION_VALUE) || rows.some((row) => row.id === moved));
   const cursor = kept ? moved : (first?.id ?? "");
   // The list keeps a cursor of its own and reads ours only when it changes. A space, which it
-  // trims, changes it, so a move of its own is taken back.
-  const [nudge, setNudge] = React.useState(false);
+  // trims, changes it, so a move of its own is taken back. Counted, as it can move twice at once.
+  const [nudge, setNudge] = React.useState(0);
   // Enter typed right after a name waits for the people it finds: the rows still listed answer
   // the words before it. Anything else the reader does, or a search that fails, lets it go.
   const awaiting = React.useRef(false);
@@ -646,10 +646,10 @@ export function PeoplePickerContent({
   return (
     <Command
       shouldFilter={false}
-      value={nudge ? `${cursor} ` : cursor}
+      value={cursor + " ".repeat(nudge)}
       onValueChange={(next) => {
         if (moving.current) setMoved(next);
-        else if (next !== cursor) setNudge((was) => !was);
+        else if (next !== cursor) setNudge((was) => (was + 1) % 3);
       }}
       onPointerMoveCapture={move}
       onKeyDownCapture={(event) => {

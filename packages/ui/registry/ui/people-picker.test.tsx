@@ -405,30 +405,37 @@ test("Enter picks nobody when the search fails, or finds nobody beside a leading
   expect(onSelect).not.toHaveBeenCalled();
 });
 
-test("a leading option is highlighted only when its own words match, and an arrow is the reader's", async () => {
-  const onSelect = vi.fn();
-  const me: PeoplePickerOption = { id: "me", name: "Me" };
-  const screen = await render(
-    <PeoplePickerContent
-      options={DIRECTORY}
-      leadingOptions={[me]}
-      onSelect={onSelect}
-    />,
-  );
-  const lit = () =>
-    document.querySelector('[cmdk-item][data-selected="true"]')?.textContent;
-  await screen.getByRole("combobox", { name: "Search people" }).click();
-  await userEvent.keyboard("a");
-  await expect.poll(lit).toContain("Asha Rao");
-  await userEvent.keyboard("s");
-  await expect.poll(lit).toContain("Asha Rao");
-  await userEvent.keyboard("{ArrowUp}");
-  await expect.poll(lit).toContain("Me");
-  await userEvent.keyboard("{ArrowDown}{Enter}");
-  expect(onSelect.mock.calls).toEqual([[DIRECTORY[0]]]);
-  await userEvent.keyboard("{Backspace}{Backspace}me");
-  await expect.poll(lit).toContain("Me");
-});
+test.each([
+  ["without an action", undefined],
+  ["with an action", [{ label: "Unassign", onSelect: () => {} }]],
+])(
+  "a leading option is highlighted only when its own words match, and an arrow is the reader's (%s)",
+  async (_name, actions) => {
+    const onSelect = vi.fn();
+    const me: PeoplePickerOption = { id: "me", name: "Me" };
+    const screen = await render(
+      <PeoplePickerContent
+        options={DIRECTORY}
+        leadingOptions={[me]}
+        actions={actions}
+        onSelect={onSelect}
+      />,
+    );
+    const lit = () =>
+      document.querySelector('[cmdk-item][data-selected="true"]')?.textContent;
+    await screen.getByRole("combobox", { name: "Search people" }).click();
+    await userEvent.keyboard("a");
+    await expect.poll(lit).toContain("Asha Rao");
+    await userEvent.keyboard("s");
+    await expect.poll(lit).toContain("Asha Rao");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect.poll(lit).toContain("Me");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(onSelect.mock.calls).toEqual([[DIRECTORY[0]]]);
+    await userEvent.keyboard("{Backspace}{Backspace}me");
+    await expect.poll(lit).toContain("Me");
+  },
+);
 
 test("defaultSearch opens the picker searching for it once; a reopen, controlled or not, starts empty", async () => {
   function Controlled() {

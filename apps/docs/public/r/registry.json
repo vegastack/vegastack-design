@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.205.10",
-        "integrity": "sha256-otTlowaXqhtjQGll/SYwuG5hLxfgDMyvX3wvxZKbeg8="
+        "integrity": "sha256-7lPyiaMcVx+/X9enC/LetgByDQ8cVOph07P+Y2vHMf8="
       }
     },
     {
@@ -19159,7 +19159,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.205.10",
-        "integrity": "sha256-J59VrYdwaCp70wsq0pUQG4WK/THYa0CBTDG7wGtpU9s="
+        "integrity": "sha256-28DAKsPKT+D9kQ5p9u0ul1Kabv6HOAzm8Bc4lFE4zLk="
       }
     },
     {
@@ -27808,7 +27808,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.205.10",
-        "integrity": "sha256-2yv9AieODVF7yzUYnn6uw4jwYpR3ktN/ZqD9O/1FLTU="
+        "integrity": "sha256-KSG4XwhgtPkiN71yTn+a+4XWx9+JSLCi/0xbkMTbXrI="
       }
     },
     {

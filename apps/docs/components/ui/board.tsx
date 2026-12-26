@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-otTlowaXqhtjQGll/SYwuG5hLxfgDMyvX3wvxZKbeg8=
+// @vegastack board@0.205.10 sha256-7lPyiaMcVx+/X9enC/LetgByDQ8cVOph07P+Y2vHMf8=
 
 "use client";
 
@@ -608,6 +608,9 @@ const cardClasses =
  * 32px), so the lane's own edge reads whole.
  */
 const FADE_CLEARANCE_PX = 40;
+
+/** How long after a keyboard drop the host's lists may still draw the card again. */
+const REFOCUS_MS = 2000;
 
 /** A lane's width where the board has room, and the narrowest it gives way to (212px: a card's two-line
  * title and its footer still read). */
@@ -1331,12 +1334,22 @@ export function Board<T>({
   }, []);
 
   // A keyboard move re-parents the card when it changes lane; keep focus on it.
+  const moved = React.useRef<{ id: string; at: number } | null>(null);
   React.useLayoutEffect(() => {
     if (!lifted) return;
     const node = cardRefs.current.get(lifted.id);
     if (node && document.activeElement !== node) node.focus();
     node?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [lifted]);
+  // Dropped, it is drawn again in its new lane, and once more when the host's lists answer: a card
+  // that leaves the page takes the focus with it, so it is given back.
+  React.useLayoutEffect(() => {
+    const last = moved.current;
+    if (!last || lifted) return;
+    if (performance.now() - last.at > REFOCUS_MS) moved.current = null;
+    else if (document.activeElement === document.body)
+      cardRefs.current.get(last.id)?.focus();
+  });
 
   // ---- make room: slide cards that moved within their lane (FLIP) -----------------------------
   const lastTops = React.useRef(
@@ -1395,6 +1408,7 @@ export function Board<T>({
   const dropLifted = () => {
     const current = liftedRef.current;
     if (!current) return;
+    moved.current = { id: current.id, at: performance.now() };
     setLifted(null);
     if (
       !sorted &&
@@ -1411,6 +1425,7 @@ export function Board<T>({
   const cancelLifted = () => {
     const current = liftedRef.current;
     if (!current) return;
+    moved.current = { id: current.id, at: performance.now() };
     setLifted(null);
     announce(
       `Move cancelled. ${upperFirst(cardLabel(current.id))} returned to ${laneLabelById(current.from.container)}, position ${current.from.index + 1}`,

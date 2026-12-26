@@ -144,6 +144,7 @@ test("Space picks up, arrows move a ghost, Space drops — one onMove on the dro
   expect(onMove).toHaveBeenCalledTimes(1);
   expect(onMove).toHaveBeenCalledWith("d1", "won", 1);
   expect(laneCards("won")).toEqual(["d3", "d1"]);
+  await expect.poll(() => document.activeElement).toBe(surface("d1"));
 });
 
 test("Escape cancels a keyboard move and puts the card back", async () => {
