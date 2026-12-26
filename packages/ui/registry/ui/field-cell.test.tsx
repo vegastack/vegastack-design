@@ -2559,6 +2559,39 @@ test('FieldCellDisplay variant="cell": a thumbnail with no link, or an unsafe on
   expect([...thumbnails].map((el) => el.tagName)).toEqual(["SPAN", "SPAN"]);
 });
 
+test('FieldCellDisplay variant="cell": one long name ends in an ellipsis; several people never shrink', async () => {
+  injectCompiledCss();
+  const diego = { id: "u1", name: "Diego Hernández" };
+  const cell = (id: string, width: number, value: FieldPerson[]) => (
+    <div data-testid={id} style={{ width }}>
+      <FieldCellDisplay type="person" value={value} variant="cell" />
+    </div>
+  );
+  const several = [diego, { id: "u2", name: "Grace Hopper" }];
+  const screen = await render(
+    <>
+      {cell("one", 90, [diego])}
+      {cell("wide", 800, several)}
+      {cell("narrow", 90, several)}
+    </>,
+  );
+  await document.fonts.ready;
+  const people = (id: string) => [
+    ...screen
+      .getByTestId(id)
+      .element()
+      .querySelectorAll<HTMLElement>('[data-slot="field-cell-person"]'),
+  ];
+  const [one] = people("one");
+  const name = one!.lastElementChild as HTMLElement;
+  expect(one!.getBoundingClientRect().width).toBeLessThanOrEqual(90);
+  expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
+  expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+  const widths = (id: string) =>
+    people(id).map((el) => el.getBoundingClientRect().width);
+  expect(widths("narrow")).toEqual(widths("wide"));
+});
+
 /** The compiled token theme and utilities, so a test can read real computed styles. */
 function injectCompiledCss() {
   const sheet = document.createElement("style");

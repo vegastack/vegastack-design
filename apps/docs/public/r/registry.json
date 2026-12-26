@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.14",
-        "integrity": "sha256-55n0Wf0wIBx6P/qBqD7O3EbvoDGEhs1vYChwD3aBsSM="
+        "integrity": "sha256-bqmZ9B9bBCtqAXRsMI179rbLj7DwDv2LB1z13ObM3Ck="
       }
     },
     {
@@ -4007,7 +4007,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.205.10",
-        "integrity": "sha256-Ot4/Xyg3RuXbzgLhsXVdH68laXE6z4V7+DQJ6KT7E28="
+        "integrity": "sha256-oQjOf5O3D2/rkyngGmTaKNrf48+rEDALOX9tNBlwQCU="
       }
     },
     {
@@ -4187,7 +4187,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.10",
-        "integrity": "sha256-3T9BWbzicJLtMlvfp/M+RlL0WMBp/yhmBad9vTN+wAw="
+        "integrity": "sha256-BUiYttB4O/Wny3BuxpGLCLsBhKOkr3y2X38hjO1Cm2A="
       }
     },
     {

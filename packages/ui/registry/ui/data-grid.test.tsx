@@ -2933,6 +2933,33 @@ test('phoneLayout="rows": the code and one value under the title, one at the end
   expect(onRowOpen).toHaveBeenCalledOnce();
 });
 
+test('phoneLayout="rows": phoneFields names what stands under the name and at the end, whatever the column order', async () => {
+  await render(
+    <div style={{ width: 358 }}>
+      <DataGrid
+        aria-label="Deals"
+        phoneLayout="rows"
+        phoneFields={{ line: ["stage", "gone"], end: ["id", "amount"] }}
+        columns={[
+          { key: "name", header: "Name" },
+          { key: "amount", header: "Amount" },
+          { key: "id", header: "Code" },
+          { key: "stage", header: "Stage" },
+        ]}
+        data={DEALS.slice(0, 1)}
+        getRowId={(deal) => deal.id}
+        getRowLabel={(deal) => deal.name}
+      />
+    </div>,
+  );
+  const texts = (part: string) =>
+    [...document.querySelectorAll(`[data-slot="data-grid-card-${part}"]`)].map(
+      (el) => el.textContent,
+    );
+  await expect.poll(() => texts("line")).toEqual(["StageOpen"]);
+  expect(texts("end")).toEqual(["d1", "300"]);
+});
+
 test('phoneLayout="rows": a value that is empty takes its column\'s name with it', async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;

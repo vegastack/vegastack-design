@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.205.10 sha256-Ot4/Xyg3RuXbzgLhsXVdH68laXE6z4V7+DQJ6KT7E28=
+// @vegastack dropdown-menu@0.205.10 sha256-oQjOf5O3D2/rkyngGmTaKNrf48+rEDALOX9tNBlwQCU=
 
 "use client";
 
@@ -173,10 +173,17 @@ function DropdownMenuItem({
   className,
   inset,
   variant = "default",
+  preferred,
   ...props
 }: MenuPrimitive.Item.Props & {
   inset?: boolean;
   variant?: "default" | "destructive";
+  /**
+   * The row Enter takes while the menu's own field has the focus: a quiet wash, gone while another
+   * row is highlighted. A look only: the field's `onKeyDown` takes the row, and a
+   * `DropdownMenuShortcut` in it says "Enter". @default undefined
+   */
+  preferred?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
   const density = React.useContext(DropdownMenuDensityContext);
@@ -187,9 +194,13 @@ function DropdownMenuItem({
         aria-describedby={description.id || undefined}
         data-inset={inset}
         data-variant={variant}
+        data-preferred={preferred || undefined}
         className={cn(
           "group/dropdown-menu-item relative flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm pointer-coarse:touch-row pointer-coarse:px-3 pointer-coarse:data-inset:ps-11 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           density === "compact" && "min-h-8 gap-3",
+          // One wash at a time: a highlighted row, or an open sub-menu, is what Enter takes then.
+          preferred &&
+            "[[role=menu]:not(:has([role^=menuitem]:focus,[data-popup-open]))_&]:bg-state-hover",
           className,
         )}
         {...props}
