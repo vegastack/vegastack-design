@@ -19,4 +19,4 @@
 - **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.
 - **Field cell**: a double click opens an address's form and leaves it open; its second press closed it again.
 - **Contact value** `cell`: under the pointer the value makes room for Copy and shortens with "…", instead of being cut under it.
-- **Board**: a card dropped with the keyboard keeps the focus in its new lane.
+- **Board**: a card dropped with the keyboard keeps the focus in its new lane, and `endRoom` keeps a lane's last card clear of what floats over the board.

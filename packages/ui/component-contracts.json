@@ -7011,6 +7011,7 @@
             "--board-column-max-height",
             "--board-column-min",
             "--board-column-width",
+            "--board-end-room",
             "--board-gap-height",
             "--board-height",
             "--drag-w",

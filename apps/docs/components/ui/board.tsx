@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-7lPyiaMcVx+/X9enC/LetgByDQ8cVOph07P+Y2vHMf8=
+// @vegastack board@0.205.10 sha256-bLjvqagTyGBmOTIdrOoopOgUdoJHMTgQQ6cPVXzZ1+A=
 
 "use client";
 
@@ -436,6 +436,12 @@ export interface BoardProps<T> {
    */
   columnMaxHeight?: string;
   /**
+   * Room kept under each lane's last card, as a CSS length: what floats over the board's foot (a
+   * composer's pill) then never covers it at the lane's end.
+   * @default "0.5rem"
+   */
+  endRoom?: string;
+  /**
    * Extra per-column header action (a filter menu, an add button) rendered
    * in the lane header, before its ⋯ menu.
    * @default undefined
@@ -778,6 +784,7 @@ export function Board<T>({
   fillOffset = "0px",
   columnWidth,
   columnMaxHeight,
+  endRoom,
   renderColumnAction,
   dragDisabled = false,
   readOnly: boardReadOnly = false,
@@ -1348,8 +1355,14 @@ export function Board<T>({
     if (!last || lifted) return;
     if (performance.now() - last.at > REFOCUS_MS) moved.current = null;
     else if (document.activeElement === document.body)
-      cardRefs.current.get(last.id)?.focus();
+      cardRefs.current.get(last.id)?.focus({ preventScroll: true });
   });
+  // Unless the reader has pressed somewhere else since.
+  React.useEffect(() => {
+    const forget = () => void (moved.current = null);
+    document.addEventListener("pointerdown", forget, true);
+    return () => document.removeEventListener("pointerdown", forget, true);
+  }, []);
 
   // ---- make room: slide cards that moved within their lane (FLIP) -----------------------------
   const lastTops = React.useRef(
@@ -2169,7 +2182,7 @@ export function Board<T>({
             // scroller; overscroll containment is vertical only for the same reason.
             // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
             // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
-            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-2",
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-(--board-end-room)",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
@@ -2290,6 +2303,7 @@ export function Board<T>({
           ["--board-column-min"]: columnWidth ?? LANE_MIN_WIDTH,
           ["--board-column-max-height"]:
             columnMaxHeight ?? "calc(100dvh - 16rem)",
+          ["--board-end-room"]: endRoom ?? "0.5rem",
           ["--board-gap-height"]: `${drag?.height ?? 64}px`,
           ["--board-height"]: boardHeight,
         } as React.CSSProperties
