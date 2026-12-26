@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-FtO/NYd0hbclO636Pc5v8J5rlldEgEBLyqDxXlt1WZ0=
+// @vegastack board@0.205.10 sha256-09WSlLg5Zfoqyb15eeeJfPPUwoYPem+c5gxHIztrmlI=
 
 "use client";
 
@@ -43,6 +43,7 @@ import { TruncationFocusProvider } from "@/components/ui/truncated-text";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   useMediaQuery,
+  motionToken,
   usePrefersReducedMotion,
 } from "@/components/ui/use-media-query";
 import {
@@ -254,6 +255,13 @@ export interface BoardProps<T> {
    */
   laneOrder?: "manual" | "sorted";
   /**
+   * With `laneOrder="sorted"`: where a card moved to this lane will stand among the cards it shows,
+   * so the gap opens there and the card never moves twice. `undefined` (the host can't tell): the
+   * gap follows the pointer.
+   * @default undefined
+   */
+  placeFor?: (item: T, columnId: string) => number | undefined;
+  /**
    * Plain-text card name — used in the card's accessible name, its menu control ("Move Write
    * spec") and in move announcements. Without it the card is named by its content, the control
    * is "Move card" and announcements say "card".
@@ -277,6 +285,11 @@ export interface BoardProps<T> {
    * @default (n) => n === 1 ? "1 card" : `${n} cards`
    */
   countLabel?: (n: number) => string;
+  /**
+   * A lane's count as its header shows it.
+   * @default the number, `"99+"` past 99
+   */
+  formatCount?: (n: number) => string;
   /**
    * Make a card a real link. A card with an href renders as an `<a>` (or
    * `itemLinkRender`): a click, Enter, and every modifier click are the
@@ -429,6 +442,12 @@ export interface BoardProps<T> {
    * @default "calc(100dvh - 16rem)"
    */
   columnMaxHeight?: string;
+  /**
+   * Room kept under each lane's last card, as a CSS length: what floats over the board's foot (a
+   * composer's pill) then never covers it at the lane's end.
+   * @default "0.5rem"
+   */
+  endRoom?: string;
   /**
    * Extra per-column header action (a filter menu, an add button) rendered
    * in the lane header, before its ⋯ menu.
@@ -603,6 +622,9 @@ const cardClasses =
  */
 const FADE_CLEARANCE_PX = 40;
 
+/** How long after a keyboard drop the host's lists may still draw the card again. */
+const REFOCUS_MS = 2000;
+
 /** A lane's width where the board has room, and the narrowest it gives way to (212px: a card's two-line
  * title and its footer still read). */
 const LANE_WIDTH = "20rem";
@@ -714,24 +736,6 @@ export function BoardLane({
 }
 
 /**
- * MOT-16: a WAAPI animation's timing read from the motion tokens on `node` (`--duration-*` and
- * `--motion-ease-*`), so a scripted slide moves on the same cadence as the CSS ones and reads
- * 0ms wherever base.css zeroes the durations.
- */
-function motionToken(
-  node: HTMLElement,
-  duration: string,
-  easing: string,
-): KeyframeAnimationOptions {
-  const style = getComputedStyle(node);
-  const ms = parseFloat(style.getPropertyValue(duration)) || 0;
-  return {
-    duration: ms,
-    easing: style.getPropertyValue(easing).trim() || "ease",
-  };
-}
-
-/**
  * `Board` — kanban lanes: full-height lanes whose cards scroll inside them, sticky lane headers
  * with a collapse menu, "+ Add" after each lane's last card, empty lanes as a plain "Nothing here" box and a "Drop here" zone while dragging,
  * per-lane skeletons and load-on-scroll paging. Cards drag live (a mouse drag, or a 250ms touch
@@ -757,10 +761,12 @@ export function Board<T>({
   renderCard,
   onMove,
   laneOrder = "manual",
+  placeFor,
   getItemLabel,
   getItemActions,
   actionsLabel = defaultActionsLabel,
   countLabel = cardCount,
+  formatCount = displayCount,
   getItemHref,
   itemLinkRender,
   onCardActivate: onCardActivateProp,
@@ -786,6 +792,7 @@ export function Board<T>({
   fillOffset = "0px",
   columnWidth,
   columnMaxHeight,
+  endRoom,
   renderColumnAction,
   dragDisabled = false,
   readOnly: boardReadOnly = false,
@@ -1072,6 +1079,13 @@ export function Board<T>({
     }
   });
 
+  /** Where the host's sort will put a card in a lane of `count` others, when it says. */
+  const sortedPlace = (id: string, container: string, count: number) => {
+    const entry = sorted ? itemsById.get(id) : undefined;
+    const at = entry && placeFor?.(entry.item, container);
+    return at === undefined ? undefined : Math.max(0, Math.min(at, count));
+  };
+
   // ---- pointer drag ---------------------------------------------------------------------------
   const [drag, setDrag] = React.useState<{
     id: string;
@@ -1132,6 +1146,8 @@ export function Board<T>({
     // A sorted lane has one place for its own card: the one it has.
     const own = sorted ? positionIn(listsRef.current, current.id) : null;
     if (own?.container === container) return own;
+    const place = sortedPlace(current.id, container, ids.length);
+    if (place !== undefined) return { container, index: place };
     const body = laneBodies.current.get(container);
     if (!body || laneNode.hasAttribute("data-board-strip"))
       return { container, index: ids.length };
@@ -1232,8 +1248,16 @@ export function Board<T>({
         finish();
         return;
       }
-      // Settle: glide the lifted card into its gap, then commit.
       const rect = gap.getBoundingClientRect();
+      // A place further down a long lane is out of sight: the card never flies off after it.
+      const lane = laneBodies.current
+        .get(target.container)
+        ?.getBoundingClientRect();
+      if (lane && (rect.top < lane.top || rect.top > lane.bottom)) {
+        finish();
+        return;
+      }
+      // Settle: glide the lifted card into its gap, then commit.
       setSettling(true);
       overlay.style.setProperty("--drag-x", `${rect.left}px`);
       overlay.style.setProperty("--drag-y", `${rect.top}px`);
@@ -1342,12 +1366,28 @@ export function Board<T>({
   }, []);
 
   // A keyboard move re-parents the card when it changes lane; keep focus on it.
+  const moved = React.useRef<{ id: string; at: number } | null>(null);
   React.useLayoutEffect(() => {
     if (!lifted) return;
     const node = cardRefs.current.get(lifted.id);
     if (node && document.activeElement !== node) node.focus();
     node?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [lifted]);
+  // Dropped, it is drawn again in its new lane, and once more when the host's lists answer: a card
+  // that leaves the page takes the focus with it, so it is given back.
+  React.useLayoutEffect(() => {
+    const last = moved.current;
+    if (!last || lifted) return;
+    if (performance.now() - last.at > REFOCUS_MS) moved.current = null;
+    else if (document.activeElement === document.body)
+      cardRefs.current.get(last.id)?.focus({ preventScroll: true });
+  });
+  // Unless the reader has pressed somewhere else since.
+  React.useEffect(() => {
+    const forget = () => void (moved.current = null);
+    document.addEventListener("pointerdown", forget, true);
+    return () => document.removeEventListener("pointerdown", forget, true);
+  }, []);
 
   // ---- make room: slide cards that moved within their lane (FLIP) -----------------------------
   const lastTops = React.useRef(
@@ -1361,6 +1401,18 @@ export function Board<T>({
       const top = node.offsetTop;
       next.set(id, { lane, top });
       const before = lastTops.current.get(id);
+      // A card that joins a board already on screen fades in where it lands.
+      if (
+        !reducedMotion &&
+        !before &&
+        lastTops.current.size > 0 &&
+        top < window.innerHeight &&
+        typeof node.animate === "function"
+      )
+        node.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          motionToken(node, "--duration-quick", "--motion-ease-enter"),
+        );
       if (
         !reducedMotion &&
         before &&
@@ -1394,6 +1446,7 @@ export function Board<T>({
   const dropLifted = () => {
     const current = liftedRef.current;
     if (!current) return;
+    moved.current = { id: current.id, at: performance.now() };
     setLifted(null);
     if (
       !sorted &&
@@ -1410,6 +1463,7 @@ export function Board<T>({
   const cancelLifted = () => {
     const current = liftedRef.current;
     if (!current) return;
+    moved.current = { id: current.id, at: performance.now() };
     setLifted(null);
     announce(
       `Move cancelled. ${upperFirst(cardLabel(current.id))} returned to ${laneLabelById(current.from.container)}, position ${current.from.index + 1}`,
@@ -1446,7 +1500,12 @@ export function Board<T>({
       to =
         own?.container === next.id
           ? own
-          : { container: next.id, index: Math.min(to.index, count) };
+          : {
+              container: next.id,
+              index:
+                sortedPlace(current.id, next.id, count) ??
+                Math.min(to.index, count),
+            };
     }
     if (to.container === current.to.container && to.index === current.to.index)
       return;
@@ -1937,7 +1996,7 @@ export function Board<T>({
                     data-slot="board-column-count"
                     className="text-xs text-muted-foreground tabular-nums"
                   >
-                    {displayCount(count)}
+                    {formatCount(count)}
                   </span>
                 )}
                 <span
@@ -2059,7 +2118,7 @@ export function Board<T>({
         className={cn(
           // A plain lane: its cards sit on the page; only a card held over it washes it.
           LANE_BOX,
-          "min-h-0 rounded-block transition-colors data-drop-over:bg-state-selected",
+          "min-h-0 rounded-block transition-colors duration-instant ease-standard data-drop-over:bg-state-selected",
           "max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
@@ -2090,7 +2149,7 @@ export function Board<T>({
               data-slot="board-column-count"
               className="text-muted-foreground tabular-nums"
             >
-              {displayCount(count)}
+              {formatCount(count)}
             </span>
           )}
           <div className="ms-auto flex shrink-0 items-center gap-0.5">
@@ -2153,7 +2212,7 @@ export function Board<T>({
             // scroller; overscroll containment is vertical only for the same reason.
             // L17: the lane fades at the edge its cards run past (the shared fade reaches full size
             // within 16px of scroll, so a few px of overflow never cuts a card mid-row).
-            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-2",
+            "relative flex min-h-0 min-w-0 scroll-fade-y flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-1 pb-(--board-end-room) scroll-pb-(--board-end-room)",
             fill ? "flex-1" : "max-h-(--board-column-max-height)",
           )}
         >
@@ -2274,6 +2333,7 @@ export function Board<T>({
           ["--board-column-min"]: columnWidth ?? LANE_MIN_WIDTH,
           ["--board-column-max-height"]:
             columnMaxHeight ?? "calc(100dvh - 16rem)",
+          ["--board-end-room"]: endRoom ?? "0.5rem",
           ["--board-gap-height"]: `${drag?.height ?? 64}px`,
           ["--board-height"]: boardHeight,
         } as React.CSSProperties
@@ -2379,7 +2439,7 @@ export function Board<T>({
                         aria-hidden="true"
                         className="ms-auto text-muted-foreground tabular-nums"
                       >
-                        {displayCount(hidden.count)}
+                        {formatCount(hidden.count)}
                       </span>
                       <span className="sr-only">
                         , {countLabel(hidden.count)}

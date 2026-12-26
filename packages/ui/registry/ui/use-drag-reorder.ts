@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.192.0 sha256-vmgcBBeJTl6FX43Kqj6kXl6ZQJ4cW9brnUewJwiEQQo=
+// @vegastack use-drag-reorder@0.192.0 sha256-LEIYL17J00uQs5NuZiWvSoqO3WoFv8vTbSMm9NY1v5Y=
 
 "use client";
 
@@ -325,6 +325,8 @@ export function useDragReorder({
   announcements,
 }: UseDragReorderOptions): UseDragReorderReturn {
   const [activeId, setActiveId] = React.useState<string | null>(null);
+  const activeRef = React.useRef(activeId);
+  activeRef.current = activeId;
   const [pending, setPending] = React.useState<DragReorderMove | null>(null);
   const [dropEdges, setDropEdges] = React.useState<Record<string, Edge>>({});
   const [overContainer, setOverContainer] = React.useState<string | null>(null);
@@ -668,11 +670,11 @@ export function useDragReorder({
   const endMoveMode = React.useCallback(
     (id: string) => {
       keyboardMoveSeq.current = 0;
-      setActiveId((prev) => {
-        if (prev !== id) return prev;
-        announce(announceRef.current.ended({ id }));
-        return null;
-      });
+      // Said here, not inside the update: an announcement sets state in another component.
+      if (activeRef.current !== id) return;
+      activeRef.current = null;
+      setActiveId(null);
+      announce(announceRef.current.ended({ id }));
     },
     [announce],
   );

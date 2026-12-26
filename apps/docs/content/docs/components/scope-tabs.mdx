@@ -77,7 +77,8 @@ In a narrow room the row becomes one menu.
 
 A table's views: `locked` draws a lock and `changed` a dot (both read aloud), `section` opens a
 labelled group after a divider ("Mine"), `onCreate` adds a `+` (a menu when `createKinds` has more
-than one kind) and `getItemActions` gives the current view a ⋯ menu. Folded, the `+` and the ⋯ become
+than one kind, under `labels.create`; a kind can carry a `description` and stand `apart` after a
+divider) and `getItemActions` gives the current view a ⋯ menu. Folded, the `+` and the ⋯ become
 one ⋯. Pass `onCreate` and `getItemActions` only to a reader who may create or manage views: the
 switcher never shows an action it was not handed.
 
@@ -95,6 +96,18 @@ holds the views, the open one's actions and the new kinds.
 
 <ComponentPreview
   name="scopeTabsMenu"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+#### Moving a tab
+
+`onReorder` lets a tab be dragged along the row; a line shows where it lands. The keyboard moves the
+focused tab one place with <kbd>Alt</kbd> <kbd>Shift</kbd> and <kbd>←</kbd> or <kbd>→</kbd>, and its
+new place is read aloud. A tab stays in its own section and never passes one that `canReorder` keeps
+in place. Touch scrolls the row, so it moves no tab.
+
+<ComponentPreview
+  name="scopeTabsReorder"
   file="components/preview/scope-tabs.tsx"
 />
 

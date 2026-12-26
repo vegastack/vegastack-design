@@ -292,6 +292,8 @@ test("a multiple choice toggles with its list open and commits on Tab; Escape ke
   // A click away commits what is ticked.
   await screen.rerender(editor("c"));
   await screen.getByRole("option", { name: "Closed" }).click();
+  // Past the moment in which a second press belongs to the double click that opened it.
+  await new Promise((done) => setTimeout(done, 400));
   await userEvent.click(document.body, { position: { x: 1, y: 1 } });
   await expect
     .poll(() => onCommit.mock.calls.at(-1))
@@ -2768,6 +2770,73 @@ function injectCompiledCss() {
   document.head.append(sheet);
   onTestFinished(() => sheet.remove());
 }
+
+test("the second press of the double-click that opened an address leaves its form open", async () => {
+  const onCancel = vi.fn();
+  const screen = await render(
+    <FieldCellEditor
+      type="address"
+      label="Address"
+      value={{ lines: [], country: "IN" }}
+      onCommit={() => {}}
+      onCancel={onCancel}
+    />,
+  );
+  const face = document.querySelector<HTMLElement>(
+    '[data-slot="field-cell-editor"]',
+  )!;
+  for (const type of ["pointerdown", "mousedown", "pointerup", "click"])
+    face.dispatchEvent(
+      new MouseEvent(type, { bubbles: true, cancelable: true }),
+    );
+  await expect.element(screen.getByLabelText("City")).toBeVisible();
+  expect(onCancel).not.toHaveBeenCalled();
+});
+
+test("a date typed on its open calendar is saved as typed, never the day in focus", async () => {
+  const onCommit = vi.fn();
+  await render(
+    <FieldCellEditor
+      type="date"
+      label="Due"
+      value={null}
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  await expect
+    .poll(() => document.activeElement?.closest('[data-slot="calendar"]'))
+    .not.toBeFalsy();
+  await userEvent.keyboard("15 January 2027{Enter}");
+  await expect.poll(() => onCommit.mock.calls.length).toBe(1);
+  expect(onCommit.mock.calls[0]![0]).toBe("2027-01-15");
+});
+
+test("typing on an address starts its first line from the first key and keeps the rest", async () => {
+  const onCommit = vi.fn();
+  const screen = await render(
+    <FieldCellEditor
+      type="address"
+      label="Address"
+      seed="1"
+      value={{ lines: ["Old Mill", "Block B"], city: "Pune", country: "IN" }}
+      onCommit={onCommit}
+      onCancel={() => {}}
+    />,
+  );
+  // At once, before the form is there: no key is lost.
+  await userEvent.keyboard("2 Hill");
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(screen.getByLabelText("Address line 1").element());
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => onCommit.mock.calls.length).toBe(1);
+  expect(onCommit.mock.calls[0]![0]).toEqual({
+    lines: ["12 Hill", "Block B"],
+    city: "Pune",
+    country: "IN",
+  });
+});
 
 test("an address in a popover commits on Enter, and when a press outside closes it", async () => {
   const onCommit = vi.fn();

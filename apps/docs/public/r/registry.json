@@ -632,7 +632,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.205.10",
-        "integrity": "sha256-9AebgR2ca0cU9mbilENvvirb0CmeEJPcvPC/Lf7RzWI="
+        "integrity": "sha256-KbSvLGJZ5a/4d9bfgkXLrnhV/keXg7RGkF1c66LedPI="
       }
     },
     {
@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.205.10",
-        "integrity": "sha256-FtO/NYd0hbclO636Pc5v8J5rlldEgEBLyqDxXlt1WZ0="
+        "integrity": "sha256-09WSlLg5Zfoqyb15eeeJfPPUwoYPem+c5gxHIztrmlI="
       }
     },
     {
@@ -2262,7 +2262,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -2275,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.17",
-        "integrity": "sha256-eio66frWapluL2RCRgmLPhXWF2kC/HAQLah0fEa/NdY="
+        "integrity": "sha256-hsR0ADMEdusgl0dh2LuXfmvQHBBN3uNuGqYuwKMHazk="
       }
     },
     {
@@ -2304,7 +2305,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.205.10",
-        "integrity": "sha256-U3JBxjE6aojyTGRRfL70OnO3ZGvQfSRBeGM0tIJHmtY="
+        "integrity": "sha256-v2SwqE1bRiN5j51JYtTaBjrN49SjL7HNfQjfomztjFQ="
       }
     },
     {
@@ -2335,7 +2336,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.205.16",
-        "integrity": "sha256-r8/D/nwPp4t/H75taOULzqU708/2wVTsPTOcw6ZND50="
+        "integrity": "sha256-6WP0tHlnLIRbr+Do2Uzp9gMNLyEV8C8snB41AQDq5/w="
       }
     },
     {
@@ -2461,7 +2462,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.205.10",
-        "integrity": "sha256-F8piYo/3eW8ltXMnX0pt9dLg/58d6z4Lqb4sfsCt+ak="
+        "integrity": "sha256-H2zw6aXOhpSSGa71Vpp9+NRO0WzuctQ29cIPWVsxxmw="
       }
     },
     {
@@ -2698,7 +2699,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.205.17",
-        "integrity": "sha256-1nkOQ7fl+LWfKtY8tt1KVzgGHYIl5HmmlsX61RPn1FI="
+        "integrity": "sha256-wzuY/8LQ4O7ypyyul596rY+6lMIVpIhBCNj+49Rb8rc="
       }
     },
     {
@@ -2884,7 +2885,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.17",
-        "integrity": "sha256-dN/dU9i+c50Dihx1rWsAuXJ+f0sL7Cyb46YlBFMUilk="
+        "integrity": "sha256-Il+Bp56TuFfle0tbuGCgJYGBSr3RWu0AXMXigA+Fw50="
       }
     },
     {
@@ -2927,7 +2928,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.205.10",
-        "integrity": "sha256-t1l/CdHS7ccA1HjWH3Rv6XToiWMrU45wPGFwoCU0aiE="
+        "integrity": "sha256-RZn8HxMWhNrDsSFmdNHrQBRxGOVntXEOAaPLh3iQDsQ="
       }
     },
     {
@@ -4116,7 +4117,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.205.17",
-        "integrity": "sha256-HdKaCrM4mubFGSB8KRrBBnni6fsnIHkQuBxAJeiICeQ="
+        "integrity": "sha256-7wFRozjXUYnI6t6QRAO8boNi0i6YtSunkK974yjVkHU="
       }
     },
     {
@@ -4187,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-8wv5e3F/4YXEm7FLfMhEXkwB3QkO0WACU8+LJ14Dj1c="
+        "integrity": "sha256-kATCYCsFjKPfgPZmEFtV9AjiS8nm5JSr/7N2xlwRveE="
       }
     },
     {
@@ -4417,7 +4418,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.205.10",
-        "integrity": "sha256-2t+zBAf+hX5Y/Z5tqg/nSQEvC7HR53lNPU4ZxK3z2+o="
+        "integrity": "sha256-y+5V7DQ+/xqr/hQzXdelgVE8yukDkSxdIueuN4gEEPo="
       }
     },
     {
@@ -18468,7 +18469,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.205.10",
-        "integrity": "sha256-rVraknw2E9/dWl/YX866AdX+0Tb7Jjsrb8w4Ikza8fk="
+        "integrity": "sha256-ZBpKPILI8DImZm1cD1UTcQIVUXmuF3XgvYtR7A8kz/E="
       }
     },
     {
@@ -19158,7 +19159,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.205.10",
-        "integrity": "sha256-HI3Fk6kWBvqrPVAn7twv9z25bjsM7jNMV1SHTWVHP7w="
+        "integrity": "sha256-28DAKsPKT+D9kQ5p9u0ul1Kabv6HOAzm8Bc4lFE4zLk="
       }
     },
     {
@@ -19605,7 +19606,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.205.10",
-        "integrity": "sha256-9XhW7nXgugyxmfV2AKI96dFxezbOKlFB+Z7do3reC9I="
+        "integrity": "sha256-ja49DhSe9gr1DXP2AAumKo0RN1DPybyMzD3pkg4NuiM="
       }
     },
     {
@@ -19975,7 +19976,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.205.16",
-        "integrity": "sha256-7W4tGXYkAtYJz2NtH+k4+C8IFqhkg8ZcQujdK0SYj/M="
+        "integrity": "sha256-WnLYmmuNXBQA79cxg9evpZ6JiWTB/OCnkS6pmo+uvxM="
       }
     },
     {
@@ -23082,7 +23083,35 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.205.13",
-        "integrity": "sha256-kk7eQ0f+RWLb4FAHkwSd/jNsVqQrtfvcysSNtmaX098="
+        "integrity": "sha256-mRm84alA5VxK5gP7uSnOpvQW6XapFl6r3jTmm8P9xHk="
+      }
+    },
+    {
+      "name": "composer-pill",
+      "type": "registry:ui",
+      "title": "Composer Pill",
+      "description": "A composer folded to one pill at the foot of a page that is read: a press opens the box in its place with the caret in it, an empty box folds back, and the pill steps aside as the page is read down.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.55.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/composer-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/composer-pill.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
+        "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
+        "version": "0.205.13",
+        "integrity": "sha256-PMa/XYJ20diegT5BNtS6oWVga3Inskys4q/X2eHBIqo="
       }
     },
     {
@@ -23372,7 +23401,7 @@
         "whenToUse": "Server-side search over a list that pages by cursor: a remote Select search, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
         "whenNotToUse": "Filtering items already in memory (pass them to the component and let it filter); a one-shot fetch with no query (use your data library directly).",
         "version": "0.205.0",
-        "integrity": "sha256-dz8t3GEDqVIyauJbq+ADzXgkD/JdcTQtwrcoBC1ycjY="
+        "integrity": "sha256-FlLf9HcbGXEf7tiVXF+VFMTVjYltZH/m7xlqptglbS4="
       }
     },
     {
@@ -23401,7 +23430,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.192.0",
-        "integrity": "sha256-vmgcBBeJTl6FX43Kqj6kXl6ZQJ4cW9brnUewJwiEQQo="
+        "integrity": "sha256-LEIYL17J00uQs5NuZiWvSoqO3WoFv8vTbSMm9NY1v5Y="
       }
     },
     {
@@ -23525,7 +23554,7 @@
         "whenToUse": "JavaScript genuinely has to branch on a media query — mounting a different component tree, skipping a requestAnimationFrame loop, enabling pointer drag.",
         "whenNotToUse": "A purely visual responsive change: a Tailwind breakpoint or a container query does it in CSS with no hydration cost.",
         "version": "0.183.0",
-        "integrity": "sha256-BsI73DeP799W+OWeYmnnP7JDu8NrrzSefj1pWTiRSHM="
+        "integrity": "sha256-lzh02ACgOLtPsjvZha2z9VQwwLHer6M5S4wVSY+DzvM="
       }
     },
     {
@@ -27779,7 +27808,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.205.10",
-        "integrity": "sha256-61X9lJhvW3pb3UGVBYkoPYmD6iAbEOxLjXtwURjaSws="
+        "integrity": "sha256-KSG4XwhgtPkiN71yTn+a+4XWx9+JSLCi/0xbkMTbXrI="
       }
     },
     {
@@ -27971,9 +28000,11 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/dropdown-menu-form",
+        "@vegastack/item",
         "@vegastack/link-provider",
         "@vegastack/tabs",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -27987,7 +28018,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.17",
-        "integrity": "sha256-6azUVMRJtjXqSzon4IyFJFrTYUpeBAQ11iU5fqejAFM="
+        "integrity": "sha256-n0bCE8jvH5F1EoIXbv/ZwX0F74JPdAiYRbi8tG2TXTA="
       }
     },
     {

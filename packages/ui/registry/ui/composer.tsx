@@ -1,4 +1,4 @@
-// @vegastack composer@0.205.13 sha256-kk7eQ0f+RWLb4FAHkwSd/jNsVqQrtfvcysSNtmaX098=
+// @vegastack composer@0.205.13 sha256-mRm84alA5VxK5gP7uSnOpvQW6XapFl6r3jTmm8P9xHk=
 
 "use client";
 
@@ -61,7 +61,10 @@ import { useShownText } from "@/components/ui/inline-chip";
 import { Spinner } from "@/components/ui/spinner";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
+import {
+  tokenMs,
+  usePrefersReducedMotion,
+} from "@/components/ui/use-media-query";
 import {
   Tooltip,
   TooltipContent,
@@ -353,12 +356,6 @@ function textOffset(card: HTMLElement): { x: number; y: number } | null {
   const from = card.getBoundingClientRect();
   const at = text.getBoundingClientRect();
   return { x: at.left - from.left, y: at.top - from.bottom };
-}
-
-/** A motion token's time in milliseconds; a minified stylesheet may write 220ms as .22s. */
-function tokenMs(style: CSSStyleDeclaration, name: string): number {
-  const time = style.getPropertyValue(name).trim();
-  return (parseFloat(time) || 0) * (/\ds$/.test(time) ? 1000 : 1);
 }
 
 /** The card's one motion as an animation's options: `duration-state` on the spring. */

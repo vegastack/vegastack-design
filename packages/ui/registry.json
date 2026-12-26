@@ -2017,7 +2017,8 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection"
+        "@vegastack/use-grid-selection",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -19184,6 +19185,27 @@
       }
     },
     {
+      "name": "composer-pill",
+      "type": "registry:ui",
+      "title": "Composer Pill",
+      "description": "A composer folded to one pill at the foot of a page that is read: a press opens the box in its place with the caret in it, an empty box folds back, and the pill steps aside as the page is read down.",
+      "categories": ["chat"],
+      "dependencies": ["@vegastack/design@^0.55.0"],
+      "registryDependencies": ["@vegastack/button"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/composer-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/composer-pill.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
+        "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
+        "version": "0.205.13"
+      }
+    },
+    {
       "name": "typing-placeholder",
       "type": "registry:ui",
       "title": "Typing Placeholder",
@@ -23258,9 +23280,11 @@
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/dropdown-menu-form",
+        "@vegastack/item",
         "@vegastack/link-provider",
         "@vegastack/tabs",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-overflow"
       ],
       "files": [

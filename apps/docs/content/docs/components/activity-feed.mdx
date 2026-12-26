@@ -178,6 +178,10 @@ default) of the run's first, ended by any `isBreak` item (a comment) or the host
 different changes reads "made 3 changes" (or `summarizeRun`'s words), a disclosure that lists them
 under the line. Agents' bursts read as one line this way.
 
+An event's `action` ("Put back") stands after its time and shows on hover, on focus and always on
+touch. The group's own `action` is for a line of several changes at once; in an opened run each
+change shows its own.
+
 ```tsx
 const runs = groupActivityRuns(items, {
   actorKey: (item) => item.actorId,

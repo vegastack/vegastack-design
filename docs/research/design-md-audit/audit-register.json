@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "4b5b67ebfa70c5f93491f317fd185741ee6d48dcc77aec992924e88194e5c8df",
+  "contractSha256": "c9de5f41f8ba49662b198adb2f0d7767aecea2fa2bd533705744ca9d4c7b4479",
   "expectedCounts": {
-    "totalRegistryItems": 952,
-    "components": 339,
+    "totalRegistryItems": 953,
+    "components": 340,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -521,6 +521,17 @@
         "packages/ui/registry/ui/composer.tsx"
       ],
       "docsSlug": "/docs/components/composer",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "composer-pill",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/composer-pill.tsx"
+      ],
+      "docsSlug": "/docs/components/composer-pill",
       "contractStatus": "reconciled"
     },
     {

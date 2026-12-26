@@ -1,4 +1,4 @@
-// @vegastack use-async-search@0.205.0 sha256-dz8t3GEDqVIyauJbq+ADzXgkD/JdcTQtwrcoBC1ycjY=
+// @vegastack use-async-search@0.205.0 sha256-FlLf9HcbGXEf7tiVXF+VFMTVjYltZH/m7xlqptglbS4=
 
 "use client";
 
@@ -92,6 +92,11 @@ export interface UseAsyncSearchResult<T> {
   onSearchChange: (query: string) => void;
   /** A request is in flight. Items already loaded stay. */
   loading: boolean;
+  /**
+   * The items answer the query typed so far. `false` while its request waits out the debounce or
+   * is in flight, and after it failed: what is listed then answers the words before it.
+   */
+  settled: boolean;
   /** The last request failed; `undefined` otherwise. */
   error: React.ReactNode | undefined;
   /**
@@ -125,6 +130,7 @@ interface Request {
  *   items={search.items}
  *   onSearchChange={search.onSearchChange}
  *   loading={search.loading}
+ *   settled={search.settled}
  *   error={search.error}
  *   loadMore={search.loadMore}
  *   {...selectProps}
@@ -146,6 +152,8 @@ export function useAsyncSearch<T>(
   const [items, setItems] = React.useState<T[]>([]);
   const [nextCursor, setNextCursor] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+  // The query the last landed request asked for.
+  const [answered, setAnswered] = React.useState<string | null>(null);
   // The request in flight is a next page (a cursor), not a first page for a query.
   const [pageLoading, setPageLoading] = React.useState(false);
   const [error, setError] = React.useState<React.ReactNode | undefined>();
@@ -198,6 +206,7 @@ export function useAsyncSearch<T>(
           request.cursor == null ? page.items : [...previous, ...page.items],
         );
         setNextCursor(page.nextCursor ?? null);
+        setAnswered(request.query);
         setLoading(false);
         setPageLoading(false);
       },
@@ -241,6 +250,7 @@ export function useAsyncSearch<T>(
   React.useEffect(() => {
     if (!enabled) return;
     setItems([]);
+    setAnswered(null);
     setNextCursor(null);
     loadFirstPage();
   }, [enabled, depsKey, loadFirstPage]);
@@ -289,6 +299,7 @@ export function useAsyncSearch<T>(
     query,
     onSearchChange,
     loading,
+    settled: answered === query,
     error,
     loadMore,
     reload,

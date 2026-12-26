@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.17 sha256-eio66frWapluL2RCRgmLPhXWF2kC/HAQLah0fEa/NdY=
+// @vegastack data-grid@0.205.17 sha256-hsR0ADMEdusgl0dh2LuXfmvQHBBN3uNuGqYuwKMHazk=
 
 "use client";
 
@@ -100,6 +100,10 @@ import {
 } from "@/components/ui/floating-cell-editor";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnnouncerScope, useAnnouncer } from "@/components/ui/use-announcer";
+import {
+  motionToken,
+  usePrefersReducedMotion,
+} from "@/components/ui/use-media-query";
 import {
   useDragReorder,
   type UseDragReorderReturn,
@@ -491,6 +495,28 @@ export interface DataGridSection {
    * @default undefined
    */
   loadMore?: LoadMoreState;
+  /**
+   * The count as shown, in place of the number capped at 99 ("1,204").
+   * @default undefined
+   */
+  countText?: string;
+  /**
+   * The group's own totals by column key, shown in its header row under each column but the first,
+   * which has the name and the count. Without a frozen first column, or without column widths,
+   * they follow the name, each with its column's; a phone's list shows the first that way. Usually the summary row's functions, over this group.
+   * @default undefined
+   */
+  totals?: Readonly<Record<string, React.ReactNode>>;
+  /**
+   * Adds a row to this group: a quiet button at the group's foot, once all its rows are loaded.
+   * @default undefined
+   */
+  onAddRow?: () => void;
+  /**
+   * What the add button says.
+   * @default "New row"
+   */
+  addRowLabel?: string;
 }
 
 /** The summary row: the host's chosen function and computed value per column. */
@@ -749,7 +775,7 @@ export interface DataGridProps<T> {
   /**
    * How an editing cell appears. `inline` — the editor replaces the cell's content. `floating` —
    * the cell keeps drawing its resting display and a `custom` editor opens over it
-   * (`FloatingCellEditor`): anchored at the cell, reaching 2px past it, at least as tall as the
+   * (`FloatingCellEditor`): in its place, with its selection line, at least as tall as the
    * cell and as wide as the column's `editable.floating.size`, with the page locked behind it (a
    * press outside closes it; pinch-zoom still works). The built-in `text`, `number`, `date` and
    * `select` editors stay inline.
@@ -1155,9 +1181,12 @@ const GROUP = "\uE000group";
 const TRAILING = "\uE000trailing";
 const GROUP_PREFIX = "\uE000group:";
 const MORE_PREFIX = "\uE000more:";
-/** Rows without columns — a group header, a group's load-more — hold one focus target. */
+const ADD_PREFIX = "\uE000add:";
+/** Rows without columns — a group header, its load-more, its add row — hold one focus target. */
 const isLineRow = (rowId: string): boolean =>
-  rowId.startsWith(GROUP_PREFIX) || rowId.startsWith(MORE_PREFIX);
+  rowId.startsWith(GROUP_PREFIX) ||
+  rowId.startsWith(MORE_PREFIX) ||
+  rowId.startsWith(ADD_PREFIX);
 const nodeKey = (rowId: string, key: string) => `${rowId}\uE001${key}`;
 
 /** A focus coordinate: a row (or `HEADER`/`FOOTER`/a group row) and a column key. */
@@ -1175,9 +1204,18 @@ type GridItem<T> =
       groupId: string;
       label: React.ReactNode;
       count: number;
+      countText?: string;
       expanded: boolean;
+      totals?: DataGridSection["totals"];
     }
-  | { kind: "more"; id: string; groupId: string; loadMore: LoadMoreState };
+  | { kind: "more"; id: string; groupId: string; loadMore: LoadMoreState }
+  | {
+      kind: "add";
+      id: string;
+      groupId: string;
+      label: string;
+      onAddRow: () => void;
+    };
 
 /** A column with everything a cell needs precomputed (one object per column, memoised). */
 interface PlacedColumn<T> {
@@ -1216,6 +1254,10 @@ interface ColumnWindow<T> {
   padStart: number;
   padEnd: number;
   trailing: boolean;
+  /** `page`: a group's chevron and + stand under the checkboxes, their words on the names' line. */
+  page: boolean;
+  /** Every shown column, in order. */
+  columns: readonly DataGridColumn<T>[];
   /** Rendered `<td>`s per row, spacers included. */
   span: number;
   /** AUTO layout: the columns merged into the primary cell. */
@@ -1324,12 +1366,13 @@ const ROW_FILL_SLICE_CLASS =
 // The ACTIVE cell (UX-05) is the spreadsheet's selection outline, not a focus ring: a 2px inset
 // `info` line (the selection blue the drop seams use) on the cell the grid's one tab stop rests
 // on, while the grid holds focus — however it got there, pointer or keyboard (`:focus-visible`
-// alone missed every click). Inset, so the viewport's clip never cuts it, and painted as a box
+// alone missed every click). That line is the whole cue: the cell takes no focus tint, so it reads
+// as its value, not as part of a range. Inset, so the viewport's clip never cuts it, and painted as a box
 // shadow, so it needs no positioned cell. A range's other cells take the same blue as a tint, a
 // hue the neutral hover and selected-row washes never have. (`data-current-cell`, not
 // `data-active-cell`: the tokens' `data-active` custom variant would swallow the latter.)
 const CELL_BASE_CLASS =
-  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info";
+  "p-2 align-middle whitespace-nowrap data-in-range:bg-[color-mix(in_oklab,var(--info)_12%,var(--data-grid-bg))] data-fill-target:bg-[color-mix(in_oklab,var(--info)_6%,var(--data-grid-bg))] group-focus-within/grid:data-current-cell:inset-ring-2 group-focus-within/grid:data-current-cell:inset-ring-info focus-visible:bg-none";
 /**
  * The header's and the summary row's rules, drawn inside their own cells (an inset shadow).
  * A row border would not
@@ -1568,7 +1611,7 @@ const RowOpenButton = React.memo(function RowOpenButton({
         onOpen(event);
       }}
       className={cn(
-        "text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
+        "text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
         lead
           ? "pointer-coarse:me-1 pointer-fine:-me-6"
           : "pointer-coarse:ms-1 pointer-fine:-ms-6",
@@ -2284,7 +2327,7 @@ function GridHeadCellImpl<T>({
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >
-      <ChevronDown className="size-3.5 shrink-0 rounded-mark bg-(--data-grid-bg) bg-linear-to-r from-(--state-hover) to-(--state-hover) text-muted-foreground opacity-0 transition-opacity group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:from-(--state-selected) group-aria-expanded/head-menu:to-(--state-selected) group-aria-expanded/head-menu:opacity-100 pointer-coarse:bg-transparent pointer-coarse:bg-none pointer-coarse:opacity-100" />
+      <ChevronDown className="size-3.5 shrink-0 rounded-mark bg-(--data-grid-bg) bg-linear-to-r from-(--state-hover) to-(--state-hover) text-muted-foreground opacity-0 transition-opacity duration-instant ease-standard group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:from-(--state-selected) group-aria-expanded/head-menu:to-(--state-selected) group-aria-expanded/head-menu:opacity-100 pointer-coarse:bg-transparent pointer-coarse:bg-none pointer-coarse:opacity-100" />
     </span>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
@@ -2539,37 +2582,61 @@ const GridFooterCell = React.memo(
   GridFooterCellImpl,
 ) as typeof GridFooterCellImpl;
 
-interface GroupRowProps {
+interface GroupRowProps<T> {
+  countText?: string;
   itemId: string;
   groupId: string;
   label: React.ReactNode;
   count: number;
   expanded: boolean;
+  totals: DataGridSection["totals"];
   ariaRowIndex: number;
-  span: number;
+  w: ColumnWindow<T>;
   tabStop: boolean;
-  rowHeight: DataGridRowHeight | undefined;
   measure?: (node: Element | null) => void;
   dataIndex?: number;
 }
 
-const GroupRowView = React.memo(function GroupRowView({
+function GroupRowImpl<T>({
   itemId,
   groupId,
   label,
   count,
+  countText,
   expanded,
+  totals,
   ariaRowIndex,
-  span,
+  w,
   tabStop,
-  rowHeight,
   measure,
   dataIndex,
-}: GroupRowProps) {
+}: GroupRowProps<T>) {
   const api = useGridApi();
   const ref = React.useCallback(
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
+  );
+  const under = w.fixed && w.frozen.length > 0 && totals != null;
+  const lined = w.page && w.selectable;
+  const fitted = !under && totals != null && !w.fixed;
+  // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
+  const lead = (w.selectable ? 1 : 0) + 1;
+  const total = (placed: PlacedColumn<T>) => (
+    <td
+      key={placed.key}
+      data-slot="data-grid-group-total"
+      aria-colindex={placed.ariaColIndex}
+      style={stickyStyle(placed.offset)}
+      className={cn(
+        "truncate px-2 py-1 align-middle text-small text-muted-foreground tabular-nums",
+        placed.offset != null && "sticky z-10 bg-muted",
+        alignClass(placed.column.align),
+        placed.column.editable &&
+          (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
+      )}
+    >
+      {totals?.[placed.key]}
+    </td>
   );
   return (
     <tr
@@ -2579,31 +2646,160 @@ const GroupRowView = React.memo(function GroupRowView({
       data-group={groupId}
       data-collapsed={expanded ? undefined : ""}
       aria-rowindex={ariaRowIndex}
-      className={cn("border-b bg-muted", rowHeight && ROW_CLASS[rowHeight])}
+      className={cn("border-b bg-muted", w.rowHeight && ROW_CLASS[w.rowHeight])}
     >
       <td
-        colSpan={span}
-        className="px-2 py-1 align-middle"
+        colSpan={under ? lead : w.span}
+        className={cn(
+          "px-2 py-1 align-middle",
+          lined && "ps-3.5",
+          under && "sticky start-0 z-10 bg-muted",
+        )}
         data-grid-row={itemId}
         data-grid-key={GROUP}
         onFocus={() => api.focused(itemId, GROUP)}
       >
         {/* Sticky inside the full-width cell, so the toggle stays in view while the grid
             scrolls sideways. */}
-        <div className="sticky start-2 w-fit max-w-full">
-          <SectionToggle
+        <div
+          className={cn(
+            "sticky flex max-w-full min-w-0 items-center gap-4",
+            lined ? "start-3.5" : "start-2",
+            // Totals after the name are cut before they widen a table that fits its container.
+            fitted ? "-ms-2 w-0 min-w-full overflow-hidden ps-2" : "w-fit",
+          )}
+        >
+          {/* Beside totals it keeps up to 8rem: the last totals are cut before the group's name. */}
+          <div className={fitted ? "max-w-32 shrink-0" : "contents"}>
+            <SectionToggle
+              ref={ref}
+              look={lined ? "grid" : undefined}
+              over={groupOver(w)}
+              countText={countText}
+              tabIndex={tabStop ? 0 : -1}
+              label={label}
+              count={count}
+              expanded={expanded}
+              onExpandedChange={(next) => api.toggleGroup(groupId, next)}
+            />
+          </div>
+          {!under && totals != null
+            ? w.columns
+                .filter((column) => totals[column.key] != null)
+                .map((column) => (
+                  <GroupTotal
+                    key={column.key}
+                    label={columnLabel(column)}
+                    value={totals[column.key]}
+                  />
+                ))
+            : null}
+        </div>
+      </td>
+      {under ? (
+        <>
+          {w.frozen.slice(1).map(total)}
+          <SpacerCell />
+          {w.center.map(total)}
+          <SpacerCell />
+          {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
+          <FillerCell />
+        </>
+      ) : null}
+    </tr>
+  );
+}
+
+/** The cell a group's words line up with: the first column's, whose text sits further in when edited. */
+const groupOver = <T,>(w: ColumnWindow<T>) =>
+  w.columns[0]?.editable ? "edited" : "read";
+
+/** A group's total with its column's name, where no column stands over it. */
+function GroupTotal({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
+  return (
+    <span className="flex shrink-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
+      <span className="max-w-24 truncate">{label}</span>
+      <span>{value}</span>
+    </span>
+  );
+}
+
+const GroupRowView = React.memo(GroupRowImpl) as typeof GroupRowImpl;
+
+/** A group's foot: a quiet button across the row that adds a row to the group. */
+function GroupAddRow<T>({
+  itemId,
+  onAddRow,
+  label,
+  w,
+  ariaRowIndex,
+  tabStop,
+  measure,
+  dataIndex,
+}: {
+  itemId: string;
+  onAddRow: () => void;
+  label: string;
+  w: ColumnWindow<T>;
+  ariaRowIndex: number;
+  tabStop: boolean;
+  measure?: (node: Element | null) => void;
+  dataIndex?: number;
+}) {
+  const api = useGridApi();
+  const ref = React.useCallback(
+    (node: HTMLElement | null) => api.register(itemId, GROUP, node),
+    [api, itemId],
+  );
+  const lined = w.page && w.selectable;
+  return (
+    <tr
+      ref={measure}
+      data-index={dataIndex}
+      data-slot="data-grid-group-add"
+      aria-rowindex={ariaRowIndex}
+      className={cn("border-b", w.rowHeight && ROW_CLASS[w.rowHeight])}
+    >
+      <td
+        colSpan={w.span}
+        className={cn("px-2 py-0 align-middle", lined && "ps-3.5")}
+        data-grid-row={itemId}
+        data-grid-key={GROUP}
+        onFocus={() => api.focused(itemId, GROUP)}
+      >
+        <div
+          className={cn(
+            "sticky w-fit max-w-full",
+            lined ? "start-3.5" : "start-2",
+          )}
+        >
+          <Button
             ref={ref}
+            variant="ghost"
+            size={lined ? "sm" : "xs"}
             tabIndex={tabStop ? 0 : -1}
-            label={label}
-            count={count}
-            expanded={expanded}
-            onExpandedChange={(next) => api.toggleGroup(groupId, next)}
-          />
+            className={cn(
+              "-mx-2 text-muted-foreground",
+              lined &&
+                "h-6 px-2 text-sm font-normal has-data-[icon=inline-start]:ps-2",
+              lined && (groupOver(w) === "edited" ? "gap-7" : "gap-4.5"),
+            )}
+            onClick={onAddRow}
+          >
+            <Plus aria-hidden />
+            {label}
+          </Button>
         </div>
       </td>
     </tr>
   );
-});
+}
 
 function GroupMoreRow({
   itemId,
@@ -2760,6 +2956,23 @@ interface GridBodyProps<T> {
   getRowLabel: ((row: T) => string) | undefined;
 }
 
+/** The most rows a row glides past to its new place. */
+const GLIDE_ROWS = 8;
+
+/**
+ * Whether the list's rows changed: some left or came (a filter, a search, a group folded, a row
+ * added). The same rows in another order, new values, or a page appended at the end don't count.
+ */
+function rowsChanged<T>(
+  was: readonly GridItem<T>[],
+  now: readonly GridItem<T>[],
+): boolean {
+  if (was.every((item, index) => item.id === now[index]?.id)) return false;
+  if (was.length !== now.length) return true;
+  const ids = new Set(was.map((item) => item.id));
+  return now.some((item) => !ids.has(item.id));
+}
+
 /**
  * The body: every flattened item, or — with `virtualize` — the window of them. Its own
  * component, so a vertical range change re-renders it alone (G2).
@@ -2813,12 +3026,69 @@ function GridBody<T>({
   React.useEffect(() => () => onVirtualizer(null), [onVirtualizer]);
 
   const virtualItems = virtualize ? rowVirtualizer.getVirtualItems() : null;
+  const body = React.useRef<HTMLTableSectionElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  /** The rows on screen at the last commit, by id, with their place in the list. */
+  const drawn = React.useRef<{
+    items: readonly GridItem<T>[];
+    places: ReadonlyMap<string, number>;
+  } | null>(null);
   const entries = virtualItems
     ? virtualItems.map((virtual) => ({
         item: items[virtual.index]!,
         index: virtual.index,
       }))
     : items.map((item, index) => ({ item, index }));
+  // Rows that leave fold away: the ones that stay glide to their new place, and the ones that come
+  // fade in. Places are read from the list, never measured, so a scroll tick costs no layout.
+  React.useLayoutEffect(() => {
+    const was = drawn.current;
+    drawn.current = {
+      items,
+      places: new Map(entries.map(({ item, index }) => [item.id, index])),
+    };
+    const node = body.current;
+    if (!was || !node || was.items === items) return;
+    // An open editor sits on its cell: nothing moves under it.
+    if (reducedMotion || editing || !rowsChanged(was.items, items)) return;
+    if (typeof node.animate !== "function") return;
+    const glide = motionToken(
+      node,
+      "--duration-state",
+      "--motion-ease-standard",
+    );
+    const fade = motionToken(node, "--duration-quick", "--motion-ease-enter");
+    const rows = node.querySelectorAll<HTMLElement>(
+      ":scope > tr:not([data-slot=data-grid-virtual-pad])",
+    );
+    // Without virtualization every row is here: only the ones on screen move.
+    const px = rowPx ?? 40;
+    const top = virtualItems ? 0 : node.getBoundingClientRect().top;
+    const from = virtualItems ? 0 : Math.floor(-top / px) - GLIDE_ROWS;
+    const to = virtualItems
+      ? Infinity
+      : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
+    entries.forEach(({ item, index }, at) => {
+      const row = rows[at];
+      const before = was.places.get(item.id);
+      if (!row || before === index || index < from || index > to) return;
+      // One that comes from far would cross the others on its way: it fades in as well.
+      if (
+        before === undefined ||
+        rowPx == null ||
+        Math.abs(before - index) > GLIDE_ROWS
+      )
+        row.animate([{ opacity: 0 }, { opacity: 1 }], fade);
+      else
+        row.animate(
+          [
+            { transform: `translateY(${(before - index) * rowPx}px)` },
+            { transform: "translateY(0)" },
+          ],
+          glide,
+        );
+    });
+  });
   // Content-sized rows are measured; fixed rows never are (their size is exact).
   const measure =
     virtualize && rowPx == null ? rowVirtualizer.measureElement : undefined;
@@ -2844,7 +3114,11 @@ function GridBody<T>({
       : 0;
 
   return (
-    <tbody data-slot="data-grid-body" className="[&>tr:last-child]:border-0">
+    <tbody
+      ref={body}
+      data-slot="data-grid-body"
+      className="[&>tr:last-child]:border-0"
+    >
       {top > 0 ? (
         <tr aria-hidden="true" data-slot="data-grid-virtual-pad">
           <td colSpan={w.span} className="p-0" style={{ height: top }} />
@@ -2861,11 +3135,26 @@ function GridBody<T>({
               groupId={item.groupId}
               label={item.label}
               count={item.count}
+              countText={item.countText}
               expanded={item.expanded}
+              totals={item.totals}
               ariaRowIndex={ariaRowIndex}
-              span={w.span}
+              w={w}
               tabStop={tabRow === item.id}
-              rowHeight={w.rowHeight}
+              measure={measure}
+              dataIndex={dataIndex}
+            />
+          );
+        if (item.kind === "add")
+          return (
+            <GroupAddRow
+              key={item.id}
+              itemId={item.id}
+              onAddRow={item.onAddRow}
+              label={item.label}
+              w={w}
+              ariaRowIndex={ariaRowIndex}
+              tabStop={tabRow === item.id}
               measure={measure}
               dataIndex={dataIndex}
             />
@@ -3270,19 +3559,51 @@ function GridCards<T>({
       {...touchSelect}
     >
       {items.map((item) => {
-        if (item.kind === "group")
+        if (item.kind === "group") {
+          // A phone's line has room for one total, the first column's, under its name.
+          const total = columns.find(
+            (column) => item.totals?.[column.key] != null,
+          );
           return (
             <li
               key={item.id}
               data-slot="data-grid-card-group"
-              className={flat ? "pt-4 pb-1 first:pt-0" : "px-2 pt-2"}
+              className={cn(
+                "flex items-center gap-2",
+                flat ? "pt-4 pb-1 first:pt-0" : "px-2 pt-2",
+              )}
             >
               <SectionToggle
+                look={flat ? "grid" : undefined}
                 label={item.label}
                 count={item.count}
+                countText={item.countText}
                 expanded={item.expanded}
                 onExpandedChange={(next) => onToggleGroup(item.groupId, next)}
               />
+              {total ? (
+                <span className="ms-auto shrink-0">
+                  <GroupTotal
+                    label={columnLabel(total)}
+                    value={item.totals![total.key]}
+                  />
+                </span>
+              ) : null}
+            </li>
+          );
+        }
+        if (item.kind === "add")
+          return (
+            <li key={item.id} data-slot="data-grid-card-add">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-mx-2 text-muted-foreground"
+                onClick={item.onAddRow}
+              >
+                <Plus aria-hidden />
+                {item.label}
+              </Button>
             </li>
           );
         if (item.kind === "more")
@@ -3971,6 +4292,8 @@ export function DataGrid<T>({
       padStart,
       padEnd,
       trailing: headerTrailing != null,
+      page,
+      columns: visibleColumns,
       span:
         (selectable ? 1 : 0) +
         frozenPlaced.length +
@@ -3995,6 +4318,8 @@ export function DataGrid<T>({
     windowEnd,
     padStart,
     padEnd,
+    page,
+    visibleColumns,
     headerTrailing,
     mergedColumns,
     rowHeight,
@@ -4057,6 +4382,10 @@ export function DataGrid<T>({
       count?: number;
       rows: GridRow<T>[];
       loadMore?: LoadMoreState;
+      countText?: string;
+      totals?: DataGridSection["totals"];
+      onAddRow?: () => void;
+      addRowLabel?: string;
     };
     let sectionList: Section[] | null = null;
     if (hostSections) {
@@ -4068,6 +4397,10 @@ export function DataGrid<T>({
           count: section.count,
           rows: [],
           loadMore: section.loadMore,
+          countText: section.countText,
+          totals: section.totals,
+          onAddRow: section.onAddRow,
+          addRowLabel: section.addRowLabel,
         };
         for (const id of section.rowIds) owner.set(id, entry);
         return entry;
@@ -4099,7 +4432,9 @@ export function DataGrid<T>({
         groupId: section.id,
         label: section.label,
         count: section.count ?? section.rows.length,
+        countText: section.countText,
         expanded,
+        totals: section.totals,
       });
       if (!expanded) continue;
       for (const row of section.rows)
@@ -4115,15 +4450,23 @@ export function DataGrid<T>({
           groupId: section.id,
           loadMore: section.loadMore,
         });
+      else if (section.onAddRow && !readOnly)
+        out.push({
+          kind: "add",
+          id: `${ADD_PREFIX}${section.id}`,
+          groupId: section.id,
+          label: section.addRowLabel ?? "New row",
+          onAddRow: section.onAddRow,
+        });
     }
     return out;
-  }, [hostSections, groupColumn, sortedRows, groups]);
+  }, [hostSections, groupColumn, sortedRows, groups, readOnly]);
   // `maxRows`: the first rows in DISPLAY order (sorted, grouped, collapsed groups left out) — an
   // embedded block's cap. Everything after the last row kept goes, group headers included.
   const items = React.useMemo(() => {
     if (maxRows == null) return allItems;
     let rows = 0;
-    let end = allItems.length;
+    let end = -1;
     for (let index = 0; index < allItems.length; index++) {
       if (allItems[index]!.kind !== "row") continue;
       if (rows === Math.max(0, maxRows)) {
@@ -4132,11 +4475,16 @@ export function DataGrid<T>({
       }
       rows += 1;
     }
-    if (rows < Math.max(0, maxRows)) return allItems;
+    // Exactly full: a group's New row stays, and no further page is asked for.
+    if (end < 0)
+      return rows === Math.max(0, maxRows) &&
+        allItems.some((item) => item.kind === "more")
+        ? allItems.filter((item) => item.kind !== "more")
+        : allItems;
     // Cut right after the last row kept: no trailing group header or load-more row.
     const cut = allItems.slice(0, end);
     while (cut.length && cut.at(-1)!.kind !== "row") cut.pop();
-    return cut.length === allItems.length ? allItems : cut;
+    return cut;
   }, [allItems, maxRows]);
 
   const rowItems = React.useMemo(
@@ -4768,6 +5116,29 @@ export function DataGrid<T>({
     scheduleRestore();
   }, [items, scheduleRestore]);
 
+  // Someone is working in the cells (cells mode: they pressed one, or just left its editor): Tab
+  // steps from cell to cell. Escape, or coming in by the keyboard, makes the grid one tab stop.
+  const inCells = React.useRef(false);
+  // The data cell a Tab goes to from a cell: beside it, then on the next (or previous) row.
+  const besideByTab = React.useCallback(
+    (rowId: string, key: string, step: 1 | -1) => {
+      const { navRows: rows, navRowIndex } = latest.current;
+      // The tick box is no value to type in, and a group's line is one stop: both are passed by.
+      const keys = latest.current.navKeys.filter((k) => k !== SELECT);
+      const beside = isLineRow(rowId)
+        ? undefined
+        : keys[keys.indexOf(key) + step];
+      if (beside) return { rowId, key: beside };
+      let index = navRowIndex.get(rowId) ?? 0;
+      do index += step;
+      while (rows[index] && isLineRow(rows[index]!));
+      const row = rows[index];
+      if (!row || row === HEADER || row === FOOTER) return null;
+      return { rowId: row, key: keys.at(step === 1 ? 0 : -1)! };
+    },
+    [],
+  );
+
   const api = React.useMemo<GridApi>(
     () => ({
       register(rowId, key, node) {
@@ -4849,10 +5220,10 @@ export function DataGrid<T>({
           navRows: rows,
           navRowIndex: rowIndex,
         } = latest.current;
+        inCells.current = latest.current.cellsMode;
         if (via === "tab") {
-          const next = keys.indexOf(key) + (direction === "next" ? 1 : -1);
-          if (next >= 0 && next < keys.length)
-            latest.current.focusAt(rowId, keys[next]!);
+          const next = besideByTab(rowId, key, direction === "next" ? 1 : -1);
+          if (next) latest.current.focusAt(next.rowId, next.key);
           return;
         }
         let index = rowIndex.get(rowId) ?? 0;
@@ -5090,6 +5461,14 @@ export function DataGrid<T>({
   const tabbing = React.useRef(false);
   React.useEffect(() => {
     let reset = 0;
+    const onPointerDown = (event: PointerEvent) => {
+      const at = event.target instanceof Element ? event.target : null;
+      inCells.current =
+        latest.current.cellsMode &&
+        !!at?.closest('[data-slot="data-grid-cell"]') &&
+        !!viewport?.contains(at);
+      stop();
+    };
     const stop = () => {
       tabbing.current = false;
       window.clearTimeout(reset);
@@ -5103,13 +5482,13 @@ export function DataGrid<T>({
       reset = window.setTimeout(stop, 500);
     };
     document.addEventListener("keydown", onKeyDown, true);
-    document.addEventListener("pointerdown", stop, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
-      document.removeEventListener("pointerdown", stop, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
       window.clearTimeout(reset);
     };
-  }, []);
+  }, [viewport]);
   const [tableNode, setTableNode] = React.useState<HTMLTableElement | null>(
     null,
   );
@@ -5118,6 +5497,7 @@ export function DataGrid<T>({
     if (!tabbing.current || editing) return;
     const from = event.relatedTarget as Node | null;
     if (from && event.currentTarget.contains(from)) return;
+    inCells.current = false;
     // Tab lands only on the one tab stop; a host focusing any other cell meanwhile meant it.
     const target = event.target as HTMLElement;
     if (target.tabIndex !== 0) return;
@@ -5209,6 +5589,12 @@ export function DataGrid<T>({
       }
       focusAt(nextRow, nextKey);
     };
+
+    if (event.key === "Escape") inCells.current = false;
+    if (event.key === "Tab" && inCells.current && !mod && !event.altKey) {
+      const next = besideByTab(rowId, key, event.shiftKey ? -1 : 1);
+      if (next) return go(navRowIndex.get(next.rowId)!, keys.indexOf(next.key));
+    }
 
     // Cells mode, on a data cell: ranges, clipboard keys, clear, fill, undo.
     const onDataCell =
