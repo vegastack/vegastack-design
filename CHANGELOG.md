@@ -9,6 +9,26 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.205.16] — December 26, 2026
+
+<!-- assembled from 1 changeset: 402cbd937ca9 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Dropdown menu form**: `DropdownMenuAtPoint` takes `role="dialog"` and `aria-label`, for a menu that holds a field. A screen reader then hears a named dialog with the field and its rows, where a field straight in a menu is not allowed.
+  - **Dropdown menu form**: when the pointer passes over a menu's rows and leaves them, `DropdownMenuInput` gives the focus back to the field that had it, so typing goes on.
+  - **Dropdown menu**: `preferred` also shows in a menu whose popup has a slot name of its own.
+  - **Select**: with `onCreateOption`, typing no longer highlights the "Add “…”" row, so a slip and Enter add nothing. Enter highlights it, a second Enter adds; a click still adds at once.
+  - **Field cell**: Escape keeps what was picked in a multiple choice, several people or a date with a time. Typed text still goes back.
+    [`e31ef34`](https://github.com/VegaStack/vegastack-design/commit/e31ef34)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.15`** (was `0.55.14`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.15 → 0.205.16.
+
 ## [0.205.15] — December 26, 2026
 
 <!-- assembled from 1 changeset: cd64b19aea61 -->

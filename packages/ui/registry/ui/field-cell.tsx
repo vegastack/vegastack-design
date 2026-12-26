@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.15 sha256-7c/ZPB6rQP3RPYBTquUfKmIUKxDDSqQIZ6kBalHbmMc=
+// @vegastack field-cell@0.205.16 sha256-8wv5e3F/4YXEm7FLfMhEXkwB3QkO0WACU8+LJ14Dj1c=
 
 "use client";
 
@@ -2787,6 +2787,13 @@ function inOwnPopup(root: Element, node: Element | null) {
   return false;
 }
 
+/** The same moment, however it is written ("…:00Z", "…:00.000Z"). */
+const sameInstant = (a: FieldValue, b: FieldValue) =>
+  a === b ||
+  (typeof a === "string" &&
+    typeof b === "string" &&
+    Date.parse(a) === Date.parse(b));
+
 /**
  * `FieldCellEditor` — the editor a grid cell opens, inside `EditableCell`'s `custom` slot. It
  * commits a TYPED value, so the host saves it and closes the slot itself:
@@ -2796,8 +2803,9 @@ function inOwnPopup(root: Element, node: Element | null) {
  * link) commit on choosing; a multiple choice toggles with its list open and commits on
  * <kbd>Tab</kbd>, on <kbd>Enter</kbd> with no option highlighted, or when the list closes; long
  * text opens the `TextEdit` editor in a popover
- * (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or closing it saves); <kbd>Escape</kbd> cancels
- * the edit, an open picker or calendar with it.
+ * (<kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> or closing it saves); <kbd>Escape</kbd> ends the
+ * edit, an open picker or calendar with it: typed text goes back, what was picked (options, people,
+ * a day with its time) is committed.
  * The editor takes focus as it opens. A read-only type cancels at once.
  *
  * @example
@@ -2941,6 +2949,14 @@ function FieldCellEditorBody({
   const latest = React.useRef<FieldValue>(draft);
   // A choice option `onCreateOption` is still making.
   const creating = React.useRef<Promise<unknown> | null>(null);
+  const escaped = React.useRef(false);
+  // An option still being made is waited for, so it is chosen before the edit ends.
+  const afterAdding = (end: () => void) => {
+    const pending = creating.current;
+    if (!pending) return end();
+    const later = () => setTimeout(end, 0);
+    pending.then(later, later);
+  };
   const choice = type === "single_choice" || type === "multi_choice";
   const multiChoice = type === "multi_choice";
   // A date's calendar is open from the first render, like a choice's list: no trigger press, whose
@@ -3270,26 +3286,49 @@ function FieldCellEditorBody({
           event.stopPropagation();
           return;
         }
-        // Escape cancels the edit, whatever inside has focus: an open picker or calendar goes
-        // with it, so one Escape always leaves the cell.
+        // Escape ends the edit, whatever inside has focus: an open picker or calendar goes with
+        // it, so one Escape always leaves the cell. Typed text goes back; what was picked (a day
+        // or a time, options, people) is kept, as closing the picker any other way keeps it.
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
-          cancel();
+          const end = () => {
+            const picked = multiChoice
+              ? !sameChoices(latest.current, value)
+              : cellPerson && config.multiple
+                ? !samePeople(latest.current, value)
+                : type === "datetime" && !sameInstant(latest.current, value);
+            if (picked) commit(latest.current);
+            else cancel();
+          };
+          // Only a multiple choice waits for an option still being made, and a second Escape
+          // doesn't wait: a slow one never holds the cell.
+          if (escaped.current || !multiChoice) end();
+          else afterAdding(end);
+          escaped.current = true;
           return;
         }
         pickMove.current =
           event.key === "Enter" ? (event.shiftKey ? "up" : "down") : undefined;
         // A multiple choice toggles on Enter while an option is highlighted; with none, Enter
-        // ends the edit and commits what is ticked.
+        // ends the edit and commits what is ticked, unless only "Add “…”" is left: that asks first.
+        const target = event.target as Element;
+        const list = document.getElementById(
+          target.getAttribute?.("aria-controls") ?? "",
+        );
         if (
           multiChoice &&
           event.key === "Enter" &&
-          !(event.target as Element).getAttribute?.("aria-activedescendant")
+          !target.getAttribute?.("aria-activedescendant") &&
+          !(
+            list?.querySelector('[data-slot$="-create"]') &&
+            !list.querySelector('[role="option"]:not([data-slot$="-create"])')
+          )
         ) {
           event.preventDefault();
           event.stopPropagation();
-          commit(latest.current, event.shiftKey ? "up" : "down");
+          const move = event.shiftKey ? "up" : "down";
+          afterAdding(() => commit(latest.current, move));
         }
       }}
       onPointerDownCapture={() => {
@@ -3324,7 +3363,12 @@ function FieldCellEditorBody({
             return;
           event.preventDefault();
           event.stopPropagation();
-          if (valid) commit(out, event.shiftKey ? "left" : "right");
+          const move = event.shiftKey ? "left" : "right";
+          if (choice) {
+            // A single choice's new option commits itself when it lands: with this move.
+            pickMove.current = move;
+            afterAdding(() => commit(latest.current, move));
+          } else if (valid) commit(out, move);
         }
       }}
       onBlur={(event) => {
@@ -3362,12 +3406,7 @@ function FieldCellEditorBody({
             };
             // After the event that closed the list: a pick in the same event commits first. An
             // option still being made ("Add “…”" closed the list) is waited for, then chosen.
-            setTimeout(() => {
-              const pending = creating.current;
-              if (!pending) return settle();
-              const later = () => setTimeout(settle, 0);
-              pending.then(later, later);
-            }, 0);
+            setTimeout(() => afterAdding(settle), 0);
           }}
         />
       ) : cellPerson ? (
@@ -3485,7 +3524,7 @@ function FieldCellEditorBody({
           onOpenChange={(open) => {
             setCalendarOpen(open);
             if (open) return;
-            if (latest.current !== value)
+            if (!sameInstant(latest.current, value))
               commit(latest.current, pickMove.current);
             else cancel();
           }}

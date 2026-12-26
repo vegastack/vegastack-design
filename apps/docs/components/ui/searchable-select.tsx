@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.10 sha256-w+roawdma5wxmuZkmcHWRi7r6nQ1lybbH+Olvy7d4W0=
+// @vegastack searchable-select@0.205.16 sha256-7W4tGXYkAtYJz2NtH+k4+C8IFqhkg8ZcQujdK0SYj/M=
 
 "use client";
 
@@ -146,7 +146,8 @@ export interface SearchableSelectProps<
    */
   remote?: boolean;
   /**
-   * Called with the search text as it is typed.
+   * Called with the search text as it is typed. For a remote search set `loading` in this call, not
+   * when the request starts: until then the list counts as complete (`onCreateOption`).
    * @default undefined
    */
   onSearchChange?: (query: string) => void;
@@ -278,8 +279,9 @@ export interface SearchableSelectProps<
   emptyMessage?: string;
   /**
    * Lets the reader add what they typed: while the search text matches no option's label exactly
-   * (ignoring case and surrounding spaces), the list ends with an "Add “text”" row, reached like
-   * any option (arrows, Enter). Choosing it calls this with the trimmed text; the option it
+   * (ignoring case and surrounding spaces), the list ends with an "Add “text”" row. Typing never
+   * highlights it, so a slip adds nothing: with no option left, Enter highlights it and a second
+   * Enter adds; a click or the arrows and Enter add too. Choosing it calls this with the trimmed text; the option it
    * resolves with is then selected (added to the selection with `multiple`). A rejection selects
    * nothing — report the failure from here.
    * @default undefined — no add row
@@ -788,6 +790,44 @@ export function SearchableSelect<
     itemToStringLabel,
     itemToSecondaryLabel,
   ]);
+  // Only the add row is left. Base UI highlights the first row as one types, before the new list is
+  // known, so the row is taken as highlighted only once asked for: by Enter, an arrow or the pointer.
+  const onlyCreate =
+    createRow !== null &&
+    !allItems.some((item) => (filter ? filter(item, query) : true));
+  const [asked, setAsked] = React.useState(false);
+  const unasked = onlyCreate && !asked;
+  const askToCreate = (
+    event: React.KeyboardEvent<HTMLInputElement> & {
+      preventBaseUIHandler?: () => void;
+    },
+  ) => {
+    if (
+      !unasked ||
+      event.nativeEvent.isComposing ||
+      // Safari's Enter that ends a composition.
+      event.keyCode === 229 ||
+      !["Enter", "ArrowDown", "ArrowUp"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Options may still arrive in the row's place: nothing is asked for until they have.
+    if (loading) return event.preventBaseUIHandler?.();
+    setAsked(true);
+    // Base UI holds the row already, unless a pointer took it and left: then its own arrow does.
+    if (highlightedRef.current !== undefined) event.preventBaseUIHandler?.();
+    else if (event.key === "Enter") {
+      event.preventBaseUIHandler?.();
+      event.currentTarget.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "ArrowDown",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+  };
   // Match by key, so a fresh object from a new fetch still reads as selected.
   const isEqual = React.useCallback(
     (a: Item | ActionRow, b: Item | ActionRow) =>
@@ -826,6 +866,9 @@ export function SearchableSelect<
       value={row}
       data-slot={`${slot}-create`}
       className="wrap-anywhere"
+      onPointerMove={() => setAsked(true)}
+      onPointerLeave={() => setAsked(false)}
+      {...(unasked && { "data-highlighted": undefined })}
     >
       {createLabel(row[CREATE_ROW])}
     </ComboboxItem>
@@ -1005,6 +1048,7 @@ export function SearchableSelect<
           onSearchChange || onCreateOption || selectAll
             ? (text: string) => {
                 setQuery(text);
+                setAsked(false);
                 onSearchChange?.(text);
               }
             : undefined
@@ -1168,6 +1212,8 @@ export function SearchableSelect<
                 // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
                 aria-labelledby={undefined}
                 placeholder={searchPlaceholder}
+                onKeyDown={askToCreate}
+                {...(unasked && { "aria-activedescendant": undefined })}
               />
             </div>
           ) : null}

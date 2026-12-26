@@ -1,5 +1,17 @@
 # @vegastack/design
 
+## 0.55.15
+
+### Patch Changes
+
+- [#1315](https://github.com/vegastack/vegastack-design/pull/1315) [`e31ef34`](https://github.com/vegastack/vegastack-design/commit/e31ef34b6a80ee91c51bda3dbe5f6ec03040740e) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Dropdown menu form**: `DropdownMenuAtPoint` takes `role="dialog"` and `aria-label`, for a menu that holds a field. A screen reader then hears a named dialog with the field and its rows, where a field straight in a menu is not allowed.
+  - **Dropdown menu form**: when the pointer passes over a menu's rows and leaves them, `DropdownMenuInput` gives the focus back to the field that had it, so typing goes on.
+  - **Dropdown menu**: `preferred` also shows in a menu whose popup has a slot name of its own.
+  - **Select**: with `onCreateOption`, typing no longer highlights the "Add “…”" row, so a slip and Enter add nothing. Enter highlights it, a second Enter adds; a click still adds at once.
+  - **Field cell**: Escape keeps what was picked in a multiple choice, several people or a date with a time. Typed text still goes back.
+
 ## 0.55.14
 
 ### Patch Changes

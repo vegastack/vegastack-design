@@ -1,9 +1,9 @@
-// @vegastack dropdown-menu-form@0.205.10 sha256-vvk4D9kmRt3rvxhAX8Jkz9o9VNemXfPjATBBsk7t/uQ=
+// @vegastack dropdown-menu-form@0.205.16 sha256-r8/D/nwPp4t/H75taOULzqU708/2wVTsPTOcw6ZND50=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -50,6 +50,64 @@ export function stopMenuTyping(
   event.stopPropagation();
 }
 
+/**
+ * A pointer over a row takes the focus from the menu's field, and leaving the row gives it to the
+ * popup, where typing goes nowhere: the field that had it (any text field of this popup) gets it
+ * back. Rows reached with the keyboard keep the menu's own way.
+ */
+function useFieldKeepsFocus(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    const popup = ref.current?.closest<HTMLElement>(
+      '[data-slot="dropdown-menu-scroller"]',
+    )?.parentElement;
+    if (!popup) return;
+    const isField = (el: Element | null): el is HTMLElement =>
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLElement && el.isContentEditable);
+    let field: HTMLElement | null = null;
+    let byKey = false;
+    let frame = 0;
+    if (
+      popup.contains(document.activeElement) &&
+      isField(document.activeElement)
+    )
+      field = document.activeElement;
+    const onKey = () => {
+      byKey = true;
+    };
+    const onPointer = () => {
+      byKey = false;
+    };
+    const onFocus = (event: FocusEvent) => {
+      const to = event.target as Element;
+      if (isField(to)) field = to;
+      else if (to !== popup) field = byKey ? null : field;
+      else if (field) {
+        // A frame later: the pointer may only be on its way to the next row. While a sub-menu is
+        // open it waits for that to close, as long as the popup keeps the focus.
+        const giveBack = () => {
+          if (document.activeElement !== popup) return;
+          if (popup.querySelector("[data-popup-open]"))
+            frame = requestAnimationFrame(giveBack);
+          else if (field?.isConnected) field.focus({ preventScroll: true });
+        };
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(giveBack);
+      }
+    };
+    popup.addEventListener("keydown", onKey, true);
+    popup.addEventListener("pointermove", onPointer, true);
+    popup.addEventListener("focusin", onFocus);
+    return () => {
+      cancelAnimationFrame(frame);
+      popup.removeEventListener("keydown", onKey, true);
+      popup.removeEventListener("pointermove", onPointer, true);
+      popup.removeEventListener("focusin", onFocus);
+    };
+  }, [ref]);
+}
+
 /** Props accepted by `DropdownMenuInput`. */
 export interface DropdownMenuInputProps extends React.ComponentProps<
   typeof Input
@@ -70,9 +128,11 @@ export interface DropdownMenuInputProps extends React.ComponentProps<
 }
 
 /**
- * `DropdownMenuInput` — an `Input` for use inside a menu: its keys stay its own (typing,
+ * `DropdownMenuInput` — an `Input` for use inside a menu (whose popup is then a `role="dialog"`,
+ * with the rows in a `role="menu"` of their own): its keys stay its own (typing,
  * arrows, Home and End), apart from Escape and Tab, and with `passArrows` the vertical arrows.
- * An `error` shows under it.
+ * An `error` shows under it. When a pointer passes over the rows and leaves them, the field that
+ * had the focus gets it back.
  *
  * @example
  * <DropdownMenuInput passArrows aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} error={nameError} />
@@ -81,8 +141,12 @@ export function DropdownMenuInput({
   passArrows = false,
   onKeyDown,
   error,
+  ref,
   ...props
 }: DropdownMenuInputProps) {
+  const fieldRef = React.useRef<HTMLInputElement | null>(null);
+  const inputRef = React.useMemo(() => mergeRefs(fieldRef, ref), [ref]);
+  useFieldKeepsFocus(fieldRef);
   const errorId = React.useId();
   const hasError = error != null && error !== false && error !== "";
   const describedBy =
@@ -93,6 +157,7 @@ export function DropdownMenuInput({
   return (
     <>
       <Input
+        ref={inputRef}
         data-slot="dropdown-menu-input"
         onKeyDown={(event) => {
           stopMenuTyping(event, passArrows);
@@ -173,8 +238,14 @@ export function DropdownMenuSwitchItem({
   );
 }
 
-/** Props accepted by `DropdownMenuAtPoint`. */
-export interface DropdownMenuAtPointProps {
+/** Props accepted by `DropdownMenuAtPoint`: a `role="dialog"` needs its `aria-label`. */
+export type DropdownMenuAtPointProps = DropdownMenuAtPointBaseProps &
+  (
+    | { role?: "menu"; "aria-label"?: string }
+    | { role: "dialog"; "aria-label": string }
+  );
+
+interface DropdownMenuAtPointBaseProps {
   /** Where the menu opens, or `null` while it is closed. */
   point: DropdownMenuPoint | null;
   /** The menu asked to close (Escape, a press outside, a choice). */
@@ -186,6 +257,17 @@ export interface DropdownMenuAtPointProps {
    * @default "start"
    */
   align?: "start" | "center" | "end";
+  /**
+   * `"dialog"` for a menu that holds a field: a `menu` may hold rows alone, so its rows then stand
+   * in elements of their own with `role="menu"` and a name. Name the dialog with `aria-label`.
+   * @default "menu"
+   */
+  role?: "menu" | "dialog";
+  /**
+   * The popup's name. The point it opens at has none to give.
+   * @default undefined
+   */
+  "aria-label"?: string;
   /**
    * The content's extra classes.
    * @default undefined
@@ -230,6 +312,8 @@ export function DropdownMenuAtPoint({
   onClose,
   children,
   align = "start",
+  role = "menu",
+  "aria-label": ariaLabel,
   className,
 }: DropdownMenuAtPointProps) {
   // The last point stays while the menu animates out, so it does not slide to the corner.
@@ -259,7 +343,16 @@ export function DropdownMenuAtPoint({
           } as React.CSSProperties
         }
       />
-      <DropdownMenuContent align={align} className={className}>
+      <DropdownMenuContent
+        align={align}
+        className={className}
+        role={role}
+        // Base UI names a menu by its trigger, which is an empty point here.
+        {...(ariaLabel !== undefined && {
+          "aria-label": ariaLabel,
+          "aria-labelledby": undefined,
+        })}
+      >
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
