@@ -78,7 +78,7 @@ import { SortMenu } from "@/components/ui/sort-menu";
 
 Every list, table and settings table gets the same rows under its title. **Scope tabs** (`tabs`:
 `Tabs`, or `ScopeTabs`, a table's saved views among them) get their own row first, and fold into a dropdown on
-their own when they do not fit. Then the **toolbar row**: the search at the start (left), and at the
+their own when they do not fit (`tabsPlacement="inline"` puts them at the start of the toolbar row instead). Then the **toolbar row**: the search at the start (left), and at the
 end, in this order, a state button (`state`, a table's "Save view"), the edit group (`edit`,
 undo/redo, then a divider) and the tool cluster — **Filter · Sort · Layout · Display · ⋯**. Display
 and ⋯ sit at the far end, so a tool that hides (Sort on a board) never moves them.
@@ -119,7 +119,7 @@ holds a primary; a record page's or a form's main action sits in the content, be
 | -------------------------------------------------- | ------------------------------------------- |
 | Which tools a page has, their values and defaults  | Host                                        |
 | Measuring the row and the collapse order           | `ListToolbar`                               |
-| Folding scope tabs into a dropdown (own row)       | `ScopeTabs`                                 |
+| Folding scope tabs into a dropdown                 | `ScopeTabs`                                 |
 | Sort and Layout inside Display once folded         | `ListToolbar` → `DisplayMenu` (context)     |
 | Undo/redo inside ⋯ once folded                     | `ListToolbar` → `ListToolbarMenu` (context) |
 | Filter counts                                      | `FilterRow` (or `filter.count`)             |
@@ -162,9 +162,14 @@ icon; so does leaving it empty. Its name is the field's, `aria-label` or the pla
 
 ### A table with saved views
 
-`ScopeTabs` in the row above with a dot on a changed view, "Save view" as the `state` button,
-undo/redo as the `edit` group, the same full search as every list, a multi-key `SortBuilder`
-showing its key count, and Fields in Display.
+`tabsPlacement="inline"`: the views and the tools stand on one row, so the rows start higher.
+`ScopeTabs` with a dot on a changed view at the start, "Save view" as the `state` button, undo/redo
+as the `edit` group, a multi-key `SortBuilder` showing its key count, and Fields in Display.
+
+The search is an icon here at every width. The tabs take the row's free room and fold into their own
+menu; Layout and Sort move into Display before the tabs get less than that menu needs. An open
+search is 320px wide beside the tabs while both fit, and covers the tabs in less room. The tools
+keep their places either way. The filter row stays full width under the row.
 
 <ComponentPreview
   name="listToolbarTable"

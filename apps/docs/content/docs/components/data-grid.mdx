@@ -169,9 +169,10 @@ a double-click or a tap edits, <kbd>Enter</kbd>/<kbd>F2</kbd>/typing as ever) an
 ### Opening rows
 
 A grid row opens its record — a peek beside the grid — without fighting cell selection or
-editing. `onRowOpen(rowId, { event, index })` adds an **Open** button (24×24) at the start of each
-row's primary cell: it shows on row hover and on keyboard focus anywhere in the row (always on
-touch) and holds its place at rest, so nothing shifts. From the keyboard, <kbd>Space</kbd> on any
+editing. `onRowOpen(rowId, { event, index })` adds an **Open** button (24×24) at the end of each
+row's primary cell. It takes no room from the value: it lies over its end on row hover and on focus
+anywhere in the row, and steps aside while the cell is edited. On touch it always shows, beside the
+value. From the keyboard, <kbd>Space</kbd> on any
 of the row's cells or <kbd>Enter</kbd> on its primary cell (the row header) opens it;
 
 <kbd>F2</kbd> or typing still edits. `activeRowId` marks the open row
@@ -609,9 +610,8 @@ focused header with
 edge, so hovering anywhere in it washes the whole cell, square, with no border (in the primary
 column, the cell after the row count). A chosen function reads name, the host's result, then the
 chevron ("Max 5,400 ⌄") and follows the column's alignment, so a numeric column's total sits at its
-end. An unsummarised cell shows a faint Σ at its start in
-every column; _Summarize_ and the chevron join it on hover, keyboard focus or while the list is open
-(always on a touch screen). Focus handed back to the cell after a pick doesn't count, so choosing
+end. A cell without a function is blank; Σ, _Summarize_ and the chevron show on hover, keyboard focus
+or while the list is open (always on a touch screen). Focus handed back to the cell after a pick doesn't count, so choosing
 _None_ leaves the cell quiet. The row itself has no fill. In a narrow column the function's name
 gives way first, then the result ends in "…". The summary row is sticky at the bottom of the
 viewport, ruled above only, and counts as a row in `aria-rowcount`. Like the sticky header's rule,

@@ -134,6 +134,7 @@ function PageToolbar({
   edit,
   count,
   icon,
+  inline,
 }: {
   primary?: string;
   size?: "compact";
@@ -147,10 +148,14 @@ function PageToolbar({
   count?: number;
   /** The search is an icon at every width. */
   icon?: boolean;
+  /** The tabs stand on the row itself. */
+  inline?: boolean;
 }) {
   return (
     <ListToolbar
       size={size}
+      tabs={inline ? <div>Views</div> : undefined}
+      tabsPlacement={inline ? "inline" : undefined}
       search={{
         value,
         onValueChange: () => {},
@@ -253,6 +258,15 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
     "an icon search holding a query",
     { primary: "New task", icon: true, value: "orchid" },
   ],
+  ["inline tabs", { primary: "New row", inline: true }],
+  [
+    "inline tabs, edit tools and a state button",
+    { primary: "New row", inline: true, edit: true, state: 86 },
+  ],
+  [
+    "inline tabs and a query",
+    { primary: "New row", inline: true, value: "orchid" },
+  ],
 ])(
   "the server's HTML is already the measured row, at every width: %s",
   async (_name, props) => {
@@ -314,6 +328,78 @@ test.each<[string, boolean, React.ReactElement, number]>([
     } finally {
       page.leave();
     }
+  },
+);
+
+test.each([
+  ["covers the tabs where both don't fit", 420, "hidden"],
+  ["stands beside the tabs where they do", 1120, "visible"],
+])(
+  "inline tabs share the row with the tools; an open search %s",
+  async (_name, width, tabsWhileOpen) => {
+    function Page() {
+      const [query, setQuery] = React.useState("");
+      return (
+        <div style={{ width }}>
+          <ListToolbar
+            tabsPlacement="inline"
+            tabs={
+              <ScopeTabs
+                label="Views"
+                items={[
+                  { value: "all", label: "All fixtures" },
+                  { value: "status", label: "By status" },
+                  { value: "date", label: "By date" },
+                ]}
+              />
+            }
+            search={{
+              value: query,
+              onValueChange: setQuery,
+              placeholder: "Search rows",
+            }}
+            filterRow={<FilterRow chips={[]} />}
+          />
+        </div>
+      );
+    }
+    const screen = await render(<Page />);
+    // Against the row: the test window is narrower, so taking the focus can scroll it sideways.
+    const box = (slot: string) => {
+      const at = (name: string) =>
+        screen.container
+          .querySelector(`[data-slot="${name}"]`)!
+          .getBoundingClientRect();
+      const origin = at("list-toolbar-row");
+      const { x, y, width, height } = at(slot);
+      return new DOMRect(x - origin.x, y - origin.y, width, height);
+    };
+    const row = box("list-toolbar-row");
+    const tabs = box("list-toolbar-tabs");
+    const filter = box("list-toolbar-filter");
+    expect(tabs.left).toBe(row.left);
+    expect(tabs.top).toBeGreaterThanOrEqual(row.top);
+    expect(tabs.bottom).toBeLessThanOrEqual(row.bottom);
+    expect(tabs.right).toBeLessThan(filter.left);
+    await screen.getByRole("button", { name: "Search rows" }).click();
+    const field = screen.getByRole("searchbox", { name: "Search rows" });
+    await expect.element(field).toHaveFocus();
+    const strip = screen.container.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-tabs"]',
+    )!;
+    await expect
+      .poll(() => getComputedStyle(strip).visibility)
+      .toBe(tabsWhileOpen);
+    if (tabsWhileOpen === "visible")
+      expect(box("list-toolbar-tabs").right).toBeLessThanOrEqual(
+        box("list-toolbar-search").left,
+      );
+    else expect(box("list-toolbar-search").left).toBe(row.left);
+    // The tools stay where they were, and the field ends before them.
+    expect(box("list-toolbar-filter").left).toBe(filter.left);
+    expect(box("list-toolbar-search").right).toBeLessThan(filter.left);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => getComputedStyle(strip).visibility).toBe("visible");
   },
 );
 

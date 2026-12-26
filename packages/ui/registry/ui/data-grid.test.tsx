@@ -2485,7 +2485,7 @@ const fixedColumns = (): DataGridColumn<Deal>[] => [
   { key: "amount", header: "Amount", width: 100, numeric: true },
 ];
 
-test("onRowOpen: an Open button leads the primary cell; Space on a cell and Enter on the row header open the row", async () => {
+test("onRowOpen: an Open button ends the primary cell; Space on a cell and Enter on the row header open the row", async () => {
   const onRowOpen = vi.fn();
   const screen = await render(
     <DataGrid
@@ -2502,7 +2502,7 @@ test("onRowOpen: an Open button leads the primary cell; Space on a cell and Ente
   await expect.element(open).toBeInTheDocument();
   // One tab stop for the grid: the button is reached from the row, never tabbed to.
   expect(open.element().getAttribute("tabindex")).toBe("-1");
-  // It sits in the primary cell (the row header), before the value.
+  // It sits in the primary cell (the row header), after the value.
   const rowHeader = open.element().closest('[role="rowheader"]')!;
   expect(rowHeader.getAttribute("data-grid-key")).toBe("name");
   (open.element() as HTMLElement).click();

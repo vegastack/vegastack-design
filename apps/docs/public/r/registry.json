@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.10",
-        "integrity": "sha256-Ri8UFR8rQgw/AiCOfIfnBzO5xnaeFsqe0ou+q2PxFmI="
+        "integrity": "sha256-QUaSlUsRCDuOhrQy41fZq9ldswopg2kytIoYFhDg5yQ="
       }
     },
     {
@@ -2697,7 +2697,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.205.10",
-        "integrity": "sha256-cRNITI0Rxb5vcq94+xggzjNkgAgjScX5iYitehpY52E="
+        "integrity": "sha256-G1mziNLXKBAxRee7Y4/KWbW/HO5RGKH4OtVuKtqV0eA="
       }
     },
     {
@@ -2883,7 +2883,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.10",
-        "integrity": "sha256-mXZLuyf0EtaNxaTVgLR3kBHqTQHN7W+2PwfTCxDY7c8="
+        "integrity": "sha256-al7Z4hdfbH9+HFzB3jwGYl1UvE3hvGg1lNRH+N0nOB4="
       }
     },
     {

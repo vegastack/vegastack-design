@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.10 sha256-mXZLuyf0EtaNxaTVgLR3kBHqTQHN7W+2PwfTCxDY7c8=
+// @vegastack data-table-parts@0.205.10 sha256-al7Z4hdfbH9+HFzB3jwGYl1UvE3hvGg1lNRH+N0nOB4=
 
 "use client";
 
@@ -2255,10 +2255,9 @@ export interface GridSummaryCellProps extends Omit<
    */
   noneLabel?: string;
   /**
-   * The trigger's text while no function is chosen. At rest the cell shows only a faint Σ at its
-   * start; the text and the chevron join it on hover, keyboard focus and while open (always on a
-   * touch screen), so a footer of unsummarised columns reads as summarisable without words in
-   * every column.
+   * The trigger's text while no function is chosen. At rest the cell is blank; a Σ, the text and
+   * the chevron show on hover, keyboard focus and while open (always on a touch screen), so a
+   * footer shows only the totals someone asked for.
    * @default "Summarize"
    */
   placeholder?: string;
@@ -2268,7 +2267,7 @@ const SUMMARY_NONE = "\u0000none";
 
 /**
  * A chosen function follows its column's alignment (the cell's `text-end`/`text-center`), so a
- * numeric column's total sits at its end, the chevron last; the unsummarised Σ always starts the cell, as a
+ * numeric column's total sits at its end, the chevron last; the Σ of a cell without one always starts the cell, as a
  * header does. `safe`: in a column too narrow for it, the content overflows at the end, never into
  * the column before.
  */
@@ -2279,7 +2278,8 @@ const SUMMARY_JUSTIFY =
  * `GridSummaryCell` — one footer cell of a grid's summary row: a `Select` of the column's
  * summary functions (None, Count, Sum, …) that fills the cell edge to edge, so hovering anywhere
  * in it washes the whole cell. A chosen function reads name, the host's result, chevron ("Max
- * 5,400 ⌄"), aligned with the column; an unsummarised cell shows a faint Σ at the start. The value
+ * 5,400 ⌄"), aligned with the column; a cell without one is blank until it is hovered or focused, then
+ * offers "Σ Summarize ⌄" (always on a touch screen). The value
  * is a prop; the cell computes nothing. The trigger is named "Sum of Qty" (or "Summarize
  * Qty" while none is chosen).
  *
@@ -2385,19 +2385,17 @@ export function GridSummaryCell({
                 "h-8 w-full min-w-0 flex-1 gap-1 rounded-item border-0 ps-2 pe-2 text-xs text-muted-foreground data-[size=sm]:h-8 data-[size=sm]:rounded-item",
                 SUMMARY_JUSTIFY,
                 // Unsummarised, on a fine pointer, while the cell is neither hovered, keyboard-focused
-                // nor open: only the Σ shows. Focus handed back to the cell after a pick is not
+                // nor open: nothing shows. Focus handed back to the cell after a pick is not
                 // `:focus-visible`, so choosing None leaves the cell quiet. A touch screen cannot
                 // hover, so it always shows the prompt.
-                "pointer-fine:[[data-slot=grid-summary-cell]:not(:hover,:focus-visible)_&[data-empty]:not([data-popup-open],:focus-visible)>:not(:first-child)]:hidden",
-                // The Σ is fainter at rest and takes the secondary ink when the cell is live.
-                "[[data-slot=grid-summary-cell]:is(:hover,:focus-visible)_&>[data-slot=grid-summary-sigma]]:text-muted-foreground data-popup-open:*:data-[slot=grid-summary-sigma]:text-muted-foreground focus-visible:*:data-[slot=grid-summary-sigma]:text-muted-foreground pointer-coarse:*:data-[slot=grid-summary-sigma]:text-muted-foreground",
+                "pointer-fine:[[data-slot=grid-summary-cell]:not(:hover,:focus-visible)_&[data-empty]:not([data-popup-open],:focus-visible)>*]:hidden",
               )}
             >
               {chosen ? null : (
                 <Sigma
                   aria-hidden="true"
                   data-slot="grid-summary-sigma"
-                  className="size-3.5 text-muted-foreground/60"
+                  className="size-3.5 text-muted-foreground"
                 />
               )}
               {/* In a narrow column the name gives way first, then the result ends in "…". */}
@@ -2434,17 +2432,15 @@ export function GridSummaryCell({
             aria-hidden="true"
             data-slot="grid-summary-placeholder"
             // The trigger's own box (`h-8` in the cell's 2px inset, its padding, the Σ at the
-            // start), so nothing moves when the picker mounts on hover.
-            className="flex h-8 min-w-0 flex-1 items-center justify-start gap-1 ps-2 pe-2 text-xs text-muted-foreground"
+            // start), so nothing moves when the picker mounts on hover. Blank with a fine pointer.
+            className="flex h-8 min-w-0 flex-1 items-center justify-start gap-1 ps-2 pe-2 text-xs text-muted-foreground pointer-fine:*:hidden"
           >
             <Sigma
               data-slot="grid-summary-sigma"
-              className="size-3.5 shrink-0 text-muted-foreground/60 pointer-coarse:text-muted-foreground"
+              className="size-3.5 shrink-0"
             />
-            <span className="min-w-0 truncate pointer-fine:hidden">
-              {placeholder}
-            </span>
-            <ChevronDown className="size-4 shrink-0 pointer-fine:hidden" />
+            <span className="min-w-0 truncate">{placeholder}</span>
+            <ChevronDown className="size-4 shrink-0" />
           </span>
         )}
       </div>
