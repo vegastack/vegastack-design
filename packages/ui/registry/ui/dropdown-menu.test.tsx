@@ -260,7 +260,8 @@ test("preferred: the row Enter takes is washed only while the menu's own field h
   const screen = await render(
     <DropdownMenu defaultOpen>
       <DropdownMenuTrigger>Add field</DropdownMenuTrigger>
-      <DropdownMenuContent>
+      {/* A part built on the menu names its own slot. */}
+      <DropdownMenuContent data-slot="field-menu">
         <input
           aria-label="Field name"
           onKeyDown={(event) => event.stopPropagation()}
@@ -286,6 +287,6 @@ test("preferred: the row Enter takes is washed only while the menu's own field h
   row("Text").focus();
   await expect.poll(washed).toEqual(["Text"]);
   // Where the focus goes when the pointer leaves a row: Enter does nothing there.
-  slot("content")!.focus();
+  document.querySelector<HTMLElement>('[data-slot="field-menu"]')!.focus();
   await expect.poll(washed).toEqual([]);
 });
