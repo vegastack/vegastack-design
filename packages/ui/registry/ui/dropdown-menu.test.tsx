@@ -252,7 +252,7 @@ test("compact: a row's number key picks it and closes the menu; a disabled row's
   await expect.poll(() => slot("content")).toBeNull();
 });
 
-test("preferred: the row Enter takes is washed while the menu's field has the focus, not beside a highlighted row", async () => {
+test("preferred: the row Enter takes is washed only while the menu's own field has the focus", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;
   document.head.append(sheet);
@@ -285,4 +285,7 @@ test("preferred: the row Enter takes is washed while the menu's field has the fo
   await expect.poll(washed).toEqual(["Date"]);
   row("Text").focus();
   await expect.poll(washed).toEqual(["Text"]);
+  // Where the focus goes when the pointer leaves a row: Enter does nothing there.
+  slot("content")!.focus();
+  await expect.poll(washed).toEqual([]);
 });

@@ -802,6 +802,51 @@ export function dataGridRecords(): ReactNode {
   );
 }
 
+/* ── The same kind of table at a phone's width: four values a row, by name ── */
+
+export function dataGridPhoneRows(): ReactNode {
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = [
+    ["Lobby", "Linear profile 2.4 m", "Received", "5 Jan", 31],
+    ["Car park B1", "Batten 1.5 m, IP65", "Sent", "12 Jan", 96],
+    ["Café", "Wall washer, asymmetric", "Requested", "", 14],
+    ["Reception", "", "Closed", "9 Jan", 65],
+  ].map(([name, fixture, status, due, qty]) => ({
+    id: String(name),
+    name: String(name),
+    fixture: String(fixture),
+    status: String(status),
+    due: String(due),
+    qty: Number(qty),
+  }));
+  return (
+    <Wrapper className="block max-w-sm">
+      <DataGrid
+        aria-label="Fixtures"
+        phoneLayout="rows"
+        phoneFields={{ line: ["status", "due"], end: ["fixture", "qty"] }}
+        columnPicker={false}
+        columns={[
+          { key: "name", header: "Space" },
+          { key: "fixture", header: "Fixture" },
+          { key: "qty", header: "Qty", numeric: true },
+          {
+            key: "status",
+            header: "Status",
+            render: (row) => <SampleStatus value={row.status} />,
+          },
+          { key: "due", header: "Needed by" },
+        ]}
+        data={rows}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+        activeRowId={open}
+        onRowOpen={setOpen}
+      />
+    </Wrapper>
+  );
+}
+
 /* ── An empty grid wider than its box: the empty state stays where the reader is ── */
 
 export function dataGridEmpty(): ReactNode {

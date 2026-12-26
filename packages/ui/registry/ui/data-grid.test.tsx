@@ -2960,6 +2960,43 @@ test('phoneLayout="rows": phoneFields names what stands under the name and at th
   expect(texts("end")).toEqual(["d1", "300"]);
 });
 
+test('phoneLayout="rows": values under the name never run into the ones at the end', async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const long = (key: string) => ({
+    key,
+    header: key,
+    render: () => <span>{key} waiting for the client to answer</span>,
+  });
+  await render(
+    <div style={{ width: 358 }}>
+      <DataGrid
+        aria-label="Deals"
+        phoneLayout="rows"
+        rowCode={(deal) => `PL7-${deal.id}`}
+        phoneFields={{ line: ["a", "b", "c"], end: ["d"] }}
+        columns={[
+          { key: "name", header: "Name" },
+          ...["a", "b", "c", "d"].map(long),
+        ]}
+        data={DEALS.slice(0, 1)}
+        getRowId={(deal) => deal.id}
+        getRowLabel={(deal) => deal.name}
+      />
+    </div>,
+  );
+  const box = (selector: string) =>
+    document.querySelector(selector)!.getBoundingClientRect();
+  await expect
+    .poll(() => document.querySelector('[data-slot="data-grid-card-end"]'))
+    .not.toBeNull();
+  expect(
+    box('[data-slot="data-grid-card-line"] > :last-child').right,
+  ).toBeLessThanOrEqual(box('[data-slot="data-grid-card-end"]').left);
+});
+
 test('phoneLayout="rows": a value that is empty takes its column\'s name with it', async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;

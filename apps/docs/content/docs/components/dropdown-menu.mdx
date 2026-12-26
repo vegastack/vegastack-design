@@ -191,16 +191,14 @@ never for more than one row in a group.
 ### A row Enter takes
 
 A menu with a field of its own keeps the focus in the field, so no row is highlighted. `preferred`
-gives the row that Enter takes a quiet wash, which goes while another row is highlighted. It is a
-look only: take the row in the field's `onKeyDown`, and say so with a shortcut.
+gives the row that Enter takes a quiet wash while the field has the focus, and only then: a pointer
+over a row takes the focus from the field. It is a look only: take the row in the field's
+`onKeyDown`, and say so with a shortcut.
 
-```tsx
-<DropdownMenuItem preferred onClick={addDate}>
-  <Calendar />
-  Date
-  <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
-</DropdownMenuItem>
-```
+<ComponentPreview
+  name="dropdownMenuField"
+  file="components/preview/dropdown-menu.tsx"
+/>
 
 ### Compact
 

@@ -6,6 +6,7 @@ import {
   BadgeCheckIcon,
   BellIcon,
   Building2Icon,
+  CalendarIcon,
   CreditCardIcon,
   DownloadIcon,
   EyeIcon,
@@ -41,6 +42,7 @@ import { ContextRow, Wrapper } from "./wrapper";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DirectionProvider } from "@/components/ui/direction";
+import { Input } from "@/components/ui/input";
 // Copied INTO apps/docs via `shadcn add @vegastack/dropdown-menu` (dogfoods the registry).
 import {
   DropdownMenu,
@@ -916,6 +918,64 @@ export function dropdownMenuDescriptionLine(): ReactNode {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+    </Wrapper>
+  );
+}
+
+/** A menu with a field: the row Enter takes is washed while the field has the focus. */
+export function dropdownMenuField(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("Delivery date");
+  const [added, setAdded] = React.useState("");
+  const kinds = [
+    { label: "Date", icon: <CalendarIcon /> },
+    { label: "Text", icon: <FileTextIcon /> },
+    { label: "Person", icon: <UserIcon /> },
+  ];
+  const guess = /date|day|when/i.test(name) ? "Date" : "Text";
+  const add = (kind: string) => {
+    setAdded(`${name || "Untitled"}, ${kind.toLowerCase()}`);
+    setOpen(false);
+  };
+  return (
+    <Wrapper>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>
+          Add field
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-64">
+          <Input
+            aria-label="Field name"
+            className="mb-1"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") add(guess);
+              // The menu keeps its own keys; letters stay in the field.
+              if (
+                !["Escape", "Tab", "ArrowDown", "ArrowUp"].includes(event.key)
+              )
+                event.stopPropagation();
+            }}
+          />
+          {kinds.map(({ label, icon }) => (
+            <DropdownMenuItem
+              key={label}
+              preferred={label === guess}
+              onClick={() => add(label)}
+            >
+              {icon}
+              {label}
+              {label === guess ? (
+                <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
+              ) : null}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {added ? `Added: ${added}` : "Open the menu and press Enter."}
+      </p>
     </Wrapper>
   );
 }

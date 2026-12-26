@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.14 sha256-bqmZ9B9bBCtqAXRsMI179rbLj7DwDv2LB1z13ObM3Ck=
+// @vegastack data-grid@0.205.14 sha256-Bff0uQ3c+68ZsH1hUcSXUGDsgwDsUoXfMvEb8fd2+ew=
 
 "use client";
 
@@ -995,9 +995,10 @@ export interface DataGridProps<T> {
   rowCode?: (row: T) => string;
   /**
    * `phoneLayout="rows"`: the columns a row shows, by key: `line` under the primary value (the
-   * first gives way when they don't fit), `end` at the row's end, one value a line (one or two). A
-   * hidden or unknown column is left out. Unset, the line holds the first column after the primary
-   * and the end the one after that.
+   * first gives way when they don't fit), `end` at the row's end, one value a line (one or two; of
+   * two, an empty one leaves its line blank). A hidden or unknown column is left out, and a list
+   * left out is empty. Without `phoneFields` the line holds the first column after the primary and
+   * the end the one after that.
    * @default undefined
    */
   phoneFields?: { line?: readonly string[]; end?: readonly string[] };
@@ -3049,7 +3050,10 @@ function PhoneRow<T>({
         {code || line.length > 0 ? (
           <div
             data-slot="data-grid-card-line"
-            className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+            className={cn(
+              "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
+              line.length > 1 && "overflow-x-clip",
+            )}
           >
             {code ? <span className="shrink-0 font-mono">{code}</span> : null}
             {line.map((column, index) => (
@@ -3059,7 +3063,10 @@ function PhoneRow<T>({
                 key={column.key}
                 className={cn(
                   "truncate [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden",
-                  index === 0 ? "min-w-0" : "max-w-1/2 shrink-0",
+                  // The first gives way before the others, down to a word's start.
+                  index === 0 && line.length > 1
+                    ? "min-w-8 shrink-[9999]"
+                    : "min-w-0",
                 )}
               >
                 <span className="sr-only">{columnLabel(column)}</span>
@@ -3170,7 +3177,7 @@ function GridCards<T>({
   const primary = columns[0];
   const shown = columns.slice(1, 1 + Math.max(0, fields));
   const named = (keys: readonly string[] | undefined) =>
-    (keys ?? []).flatMap(
+    [...new Set(keys)].flatMap(
       (key) => columns.find((column) => column.key === key) ?? [],
     );
   const line = phoneFields ? named(phoneFields.line) : columns.slice(1, 2);
