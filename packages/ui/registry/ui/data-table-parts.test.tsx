@@ -413,7 +413,7 @@ test("GridSummaryCell: the trigger names the function and column, a change repor
   // Unsummarised in a grid, the picker mounts on first hover or focus (a wide footer stays light).
   expect(screen.container.querySelector('[role="combobox"]')).toBeNull();
   // Its stand-in is the trigger's height (32px, inside the cell's 2px inset: the row's 36px), so
-  // nothing moves when the picker mounts, and it shows the same Σ.
+  // nothing moves when the picker mounts, and it holds the same Σ (shown on touch only).
   const stand = screen.container.querySelector(
     '[data-slot="grid-summary-placeholder"]',
   );

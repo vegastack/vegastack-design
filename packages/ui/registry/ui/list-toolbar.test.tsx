@@ -134,6 +134,7 @@ function PageToolbar({
   edit,
   count,
   icon,
+  inline,
 }: {
   primary?: string;
   size?: "compact";
@@ -147,10 +148,14 @@ function PageToolbar({
   count?: number;
   /** The search is an icon at every width. */
   icon?: boolean;
+  /** The tabs stand on the row itself. */
+  inline?: boolean;
 }) {
   return (
     <ListToolbar
       size={size}
+      tabs={inline ? <div>Views</div> : undefined}
+      tabsPlacement={inline ? "inline" : undefined}
       search={{
         value,
         onValueChange: () => {},
@@ -253,6 +258,15 @@ test.each<[string, React.ComponentProps<typeof PageToolbar>]>([
     "an icon search holding a query",
     { primary: "New task", icon: true, value: "orchid" },
   ],
+  ["inline tabs", { primary: "New row", inline: true }],
+  [
+    "inline tabs, edit tools and a state button",
+    { primary: "New row", inline: true, edit: true, state: 86 },
+  ],
+  [
+    "inline tabs and a query",
+    { primary: "New row", inline: true, value: "orchid" },
+  ],
 ])(
   "the server's HTML is already the measured row, at every width: %s",
   async (_name, props) => {
@@ -316,6 +330,142 @@ test.each<[string, boolean, React.ReactElement, number]>([
     }
   },
 );
+
+test.each([
+  ["covers the tabs where both don't fit", 420, "hidden", ""],
+  ["covers them when its query came with the page", 420, "hidden", "orchid"],
+  ["stands beside the tabs where they do", 1120, "visible", ""],
+])(
+  "inline tabs share the row with the tools; an open search %s",
+  async (_name, width, tabsWhileOpen, value) => {
+    function Page() {
+      const [query, setQuery] = React.useState(value);
+      return (
+        <div style={{ width }}>
+          <ListToolbar
+            tabsPlacement="inline"
+            tabs={
+              <ScopeTabs
+                label="Views"
+                items={[
+                  { value: "all", label: "All fixtures" },
+                  { value: "status", label: "By status" },
+                  { value: "date", label: "By date" },
+                ]}
+              />
+            }
+            search={{
+              value: query,
+              onValueChange: setQuery,
+              placeholder: "Search rows",
+            }}
+            filterRow={<FilterRow chips={[]} />}
+          />
+        </div>
+      );
+    }
+    const screen = await render(<Page />);
+    // Against the row: the test window is narrower, so taking the focus can scroll it sideways.
+    const box = (slot: string) => {
+      const at = (name: string) =>
+        screen.container
+          .querySelector(`[data-slot="${name}"]`)!
+          .getBoundingClientRect();
+      const origin = at("list-toolbar-row");
+      const { x, y, width, height } = at(slot);
+      return new DOMRect(x - origin.x, y - origin.y, width, height);
+    };
+    const row = box("list-toolbar-row");
+    const tabs = box("list-toolbar-tabs");
+    const filter = box("list-toolbar-filter");
+    const folded = () =>
+      screen.container
+        .querySelector('[data-slot="scope-tabs"]')!
+        .hasAttribute("data-folded");
+    expect(tabs.left).toBe(row.left);
+    expect(tabs.top).toBeGreaterThanOrEqual(row.top);
+    expect(tabs.bottom).toBeLessThanOrEqual(row.bottom);
+    expect(tabs.right).toBeLessThan(filter.left);
+    const strip = screen.container.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-tabs"]',
+    )!;
+    const field = screen.getByRole("searchbox", { name: "Search rows" });
+    if (value) {
+      // Nobody is searching: the views stay in reach beside the query.
+      expect(getComputedStyle(strip).visibility).toBe("visible");
+      await field.click();
+      await userEvent.keyboard("{Escape}");
+      await expect.element(field).toHaveValue("");
+    } else await screen.getByRole("button", { name: "Search rows" }).click();
+    await expect.element(field).toHaveFocus();
+    // Polled: under reduced motion the base CSS turns every change into a frame's transition.
+    await expect
+      .poll(() => getComputedStyle(strip).visibility)
+      .toBe(tabsWhileOpen);
+    if (tabsWhileOpen === "visible")
+      expect(box("list-toolbar-tabs").right).toBeLessThanOrEqual(
+        box("list-toolbar-search").left,
+      );
+    else expect(box("list-toolbar-search").left).toBe(row.left);
+    // The tools stay where they were, and the field ends before them.
+    expect(box("list-toolbar-filter").left).toBe(filter.left);
+    expect(box("list-toolbar-search").right).toBeLessThan(filter.left);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field).not.toBeInTheDocument();
+    await expect.poll(() => getComputedStyle(strip).visibility).toBe("visible");
+    // They fit beside the icon at both widths.
+    await expect.poll(folded).toBe(false);
+  },
+);
+
+test("inline tabs that only just fit unfold again when the search closes", async () => {
+  const page = (width: number) => (
+    <div style={{ width }}>
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={
+          <ScopeTabs
+            label="Views"
+            items={[
+              "All fixtures",
+              "By status",
+              "By date",
+              "By supplier",
+              "By owner",
+              "Installed",
+              "Snags",
+            ].map((label) => ({ value: label, label }))}
+          />
+        }
+        search={{
+          value: "",
+          onValueChange: () => {},
+          placeholder: "Search rows",
+        }}
+        filter={{}}
+      />
+    </div>
+  );
+  const screen = await render(page(1400));
+  const node = (slot: string) =>
+    screen.container.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+  const folded = () => node("scope-tabs").hasAttribute("data-folded");
+  // 8px more than the tabs need beside the icon.
+  const spare = node("scope-tabs").clientWidth - node("tabs-list").scrollWidth;
+  await screen.rerender(page(1400 - spare + 8));
+  await expect.poll(folded).toBe(false);
+  await screen.getByRole("button", { name: "Search rows" }).click();
+  await expect
+    .element(screen.getByRole("searchbox", { name: "Search rows" }))
+    .toHaveFocus();
+  // The field takes 320px of their room, so they fold beside it.
+  await expect.poll(folded).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(screen.getByRole("searchbox", { name: "Search rows" }))
+    .not.toBeInTheDocument();
+  await expect.poll(folded).toBe(false);
+});
 
 test("the edit group folds into ⋯ last", async () => {
   const undo = vi.fn();

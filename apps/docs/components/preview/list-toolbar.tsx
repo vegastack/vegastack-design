@@ -433,6 +433,7 @@ export function listToolbarWidths(): ReactNode {
 
 export function listToolbarTable(): ReactNode {
   const [view, setView] = React.useState("all");
+  const [query, setQuery] = React.useState("");
   const [sorts, setSorts] = React.useState<SortBuilderEntry[]>([
     { key: "status", dir: "asc" },
   ]);
@@ -447,6 +448,7 @@ export function listToolbarTable(): ReactNode {
               New row
             </Button>
           }
+          tabsPlacement="inline"
           tabs={
             <ScopeTabs
               label="Views"
@@ -489,8 +491,8 @@ export function listToolbarTable(): ReactNode {
             },
           ]}
           search={{
-            value: "",
-            onValueChange: () => {},
+            value: query,
+            onValueChange: setQuery,
             placeholder: "Search rows",
           }}
           filter={{}}

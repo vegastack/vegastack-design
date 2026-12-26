@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.10 sha256-5+QaCaw2JZCPmOfqLEx2xVdFRI719sULRKsiiiQoEj0=
+// @vegastack scope-tabs@0.205.10 sha256-dqL+FbLJYnabzQJBJQYnGx5zmqm0oMwHypqjGJic7k0=
 
 "use client";
 
@@ -659,7 +659,7 @@ export function ScopeTabs<K extends string = string>({
   const fold = useOverflow<HTMLElement, HTMLDivElement>({
     fold: true,
     disabled: overflow === "none",
-    hysteresis: onCreate || hasActions ? 0 : 24,
+    hysteresis: onCreate || hasActions ? 0 : undefined,
     reserve: (root) => {
       let trailing = 0;
       for (const button of root.querySelectorAll<HTMLElement>(
@@ -799,7 +799,8 @@ export function ScopeTabs<K extends string = string>({
                 : label
             }
             className={cn(
-              "max-w-full min-w-0 gap-1.5 font-medium",
+              // It gives way before the ⋯ beside it, whatever the name's length.
+              "max-w-full min-w-0 shrink gap-1.5 font-medium",
               variant === "capsule"
                 ? "h-8 rounded-capsule px-3.5 text-sm"
                 : "h-7 rounded-segment px-2.5 text-small",

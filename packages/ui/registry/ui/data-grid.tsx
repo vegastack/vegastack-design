@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.10 sha256-Ri8UFR8rQgw/AiCOfIfnBzO5xnaeFsqe0ou+q2PxFmI=
+// @vegastack data-grid@0.205.10 sha256-aHZK0DgHz6D3PIMWtm6Kr9spsRZkDpS9mfFwDyboZdk=
 
 "use client";
 
@@ -900,8 +900,8 @@ export interface DataGridProps<T> {
   /**
    * Open a row's record — a peek beside the grid. A cell click still only selects it and a
    * double-click (or Enter, F2, typing) on a value edits it; the row opens from an **Open**
-   * button (24×24) at the start of its primary cell, shown on row hover and keyboard focus (always
-   * on touch), from <kbd>Space</kbd> on any of its cells, or <kbd>Enter</kbd> on its primary cell
+   * button (24×24) at the end of its primary cell, over the value on row hover and focus (always
+   * shown, beside the value, on touch), from <kbd>Space</kbd> on any of its cells, or <kbd>Enter</kbd> on its primary cell
    * (the row header; <kbd>F2</kbd> still edits that one). Receives the row's id and its index
    * among the loaded rows in display order.
    * @default undefined
@@ -1197,7 +1197,7 @@ interface ColumnWindow<T> {
   /** AUTO layout: the columns merged into the primary cell. */
   merged: readonly DataGridColumn<T>[];
   rowHeight?: DataGridRowHeight;
-  /** Rows open (`onRowOpen`): the primary cell leads with the Open button. */
+  /** Rows open (`onRowOpen`): the primary cell ends with the Open button. */
   openable: boolean;
   /** What an empty primary value reads as (`untitledLabel`). */
   untitledLabel: string;
@@ -1504,17 +1504,22 @@ function RemoteCue({ remote }: { remote: DataGridRemoteChange }) {
 }
 
 /**
- * The row's Open affordance (IN-04): a 24×24 button at the start of the primary cell, so opening
- * a record never fights selecting or editing a cell. It holds its place at rest (no layout shift)
- * and shows on row hover, on keyboard focus anywhere in the row, on the open row, and always on a
- * coarse pointer. Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
+ * The row's Open affordance (IN-04): a 24×24 button at the end of the primary cell, so opening
+ * a record never fights selecting or editing a cell. With a fine pointer it takes no room: it lies
+ * over the end of the value on row hover, on focus anywhere in the row and on the open row, and
+ * steps aside while the cell is edited. A coarse pointer has no hover, so there it always shows,
+ * in a place of its own beside the value. In an end-aligned column it takes the cell's other end.
+ * Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
  * <kbd>Enter</kbd> on the row header opens the row from the keyboard.
  */
 const RowOpenButton = React.memo(function RowOpenButton({
   label,
+  lead,
   onOpen,
 }: {
   label: string;
+  /** It stands at the cell's start: the value is at the end. */
+  lead: boolean;
   onOpen: (event: React.MouseEvent) => void;
 }) {
   return (
@@ -1530,7 +1535,12 @@ const RowOpenButton = React.memo(function RowOpenButton({
         event.stopPropagation();
         onOpen(event);
       }}
-      className="me-1 align-middle text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100"
+      className={cn(
+        "text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
+        lead
+          ? "pointer-coarse:me-1 pointer-fine:-me-6"
+          : "pointer-coarse:ms-1 pointer-fine:-ms-6",
+      )}
     >
       <Maximize2 />
     </Button>
@@ -1747,7 +1757,13 @@ function GridCellImpl<T>({
       // The active cell inside a range is outlined, not tinted: the tint is the REST of the range.
       data-in-range={inRange && !tabStop ? "" : undefined}
       data-fill-target={fillTarget ? "" : undefined}
-      onFocus={() => api.focused(rowId, key)}
+      onFocus={(event) => {
+        api.focused(rowId, key);
+        // A press on a hinted value focuses the value; the keys (typing, arrows, copy, Delete) are
+        // the grid's, and it takes them from the cell.
+        if (hinted && event.target.matches("[data-read-only-hint]"))
+          event.currentTarget.focus({ preventScroll: true });
+      }}
       onDoubleClick={hinted && !editing ? openFromCell : undefined}
       onClick={
         hinted && !editing
@@ -1780,7 +1796,7 @@ function GridCellImpl<T>({
       style={stickyStyle(placed.offset)}
     >
       {openLabel != null ? (
-        // The Open button and the value share one flex row, the value taking what is left:
+        // The value and the Open button share one flex row, the value taking what is left:
         // side by side as inline boxes, a full-width value (an editable cell's display is
         // `max-w-full`) overflowed the cell by the button's width, and the cell's own
         // ellipsis then replaced the whole value — ref and all — with "…".
@@ -1788,13 +1804,10 @@ function GridCellImpl<T>({
           data-slot="data-grid-cell-lead"
           className={cn(
             "flex min-w-0",
+            columnAlign(column) === "end" && "flex-row-reverse",
             fixed && rowHeight === "tall" ? "items-start" : "items-center",
           )}
         >
-          <RowOpenButton
-            label={openLabel}
-            onOpen={(event) => api.openRow(rowId, event)}
-          />
           <div
             data-slot="data-grid-cell-content"
             // Fixed layout clips plain text with its own ellipsis here (the cell's applies to
@@ -1809,6 +1822,11 @@ function GridCellImpl<T>({
           >
             {content}
           </div>
+          <RowOpenButton
+            label={openLabel}
+            lead={columnAlign(column) === "end"}
+            onOpen={(event) => api.openRow(rowId, event)}
+          />
         </div>
       ) : fixed && rowHeight === "tall" ? (
         <div data-slot="data-grid-cell-content" className={TALL_CONTENT_CLASS}>
@@ -1852,13 +1870,14 @@ function GridCellImpl<T>({
       ) : null}
       {remote ? <RemoteCue remote={remote} /> : null}
       {fillHandle ? (
-        // Pointer only: ⌘/Ctrl+D is the keyboard path. An 8px `mark` (round at this size), 24px
+        // Pointer only: ⌘/Ctrl+D is the keyboard path. Shown with the range's tint, while the grid
+        // holds the focus. An 8px `mark` (round at this size), 24px
         // hit area. Under a frozen cell (`sticky z-10`): a cell scrolled beneath a frozen column
         // must not draw its handle over it.
         <span
           aria-hidden
           data-slot="data-grid-fill-handle"
-          className="absolute end-0 bottom-0 z-1 size-2 cursor-ns-resize touch-none rounded-mark bg-info before:absolute before:-inset-2 before:content-['']"
+          className="absolute end-0 bottom-0 z-1 hidden size-2 cursor-ns-resize group-focus-within/grid:block touch-none rounded-mark bg-info before:absolute before:-inset-2 before:content-['']"
           onPointerDown={(event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -2139,8 +2158,6 @@ interface GridHeadCellProps<T> {
   dragging: boolean;
   dropEdge: DropEdge;
   dragPending: boolean;
-  /** The primary column of an openable grid: the label sits over the values, past the Open slot. */
-  openSlot: boolean;
   /**
    * A controlled `sort` with no `onSortChange`: the sort is set elsewhere (a toolbar), so a header
    * shows it read-only — the glyph and `aria-sort`, never a sort button.
@@ -2162,7 +2179,6 @@ function GridHeadCellImpl<T>({
   dragging,
   dropEdge,
   dragPending,
-  openSlot,
   sortLocked,
 }: GridHeadCellProps<T>) {
   const api = useGridApi();
@@ -2222,11 +2238,21 @@ function GridHeadCellImpl<T>({
       {order != null ? <span className="text-xs">{order}</span> : null}
     </span>
   ) : null;
+  // Its room (the glyph and the button's gap) is the first to go in a narrow column: the name keeps
+  // it at rest, and the chevron lies over the name's edge while it shows, on the button's own wash.
   const chevron = (
-    <ChevronDown
+    <span
       aria-hidden
-      className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:opacity-100 pointer-coarse:opacity-100"
-    />
+      data-slot="data-grid-head-chevron"
+      className={cn(
+        // Over the name in either order; a sorted column's arrow is never covered.
+        "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
+        direction ? "shrink-0" : "shrink-[9999]",
+        align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
+      )}
+    >
+      <ChevronDown className="size-3.5 shrink-0 rounded-mark bg-(--data-grid-bg) bg-linear-to-r from-(--state-hover) to-(--state-hover) text-muted-foreground opacity-0 transition-opacity group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:from-(--state-selected) group-aria-expanded/head-menu:to-(--state-selected) group-aria-expanded/head-menu:opacity-100 pointer-coarse:bg-transparent pointer-coarse:bg-none pointer-coarse:opacity-100" />
+    </span>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
   // sort. The active sort still shows as a glyph; a chevron fades in on hover and while open. In
@@ -2239,8 +2265,8 @@ function GridHeadCellImpl<T>({
       data-slot="data-grid-head-menu"
       className={cn(
         "group/head-menu h-7 max-w-full min-w-0 gap-1 px-1.25 text-sm font-medium select-none",
-        // `flex-1`, not `w-full`: the Open slot shares the row, and a full-width label would push past
-        // the cell into the next column (where a frozen header paints over the cells it overlaps).
+        // `flex-1`, not `w-full`: a full-width label beside anything else would push past the cell
+        // into the next column (where a frozen header paints over the cells it overlaps).
         fixed && "flex-1",
         align === "end"
           ? "justify-end"
@@ -2378,14 +2404,6 @@ function GridHeadCellImpl<T>({
           column.editable && align === "start" && "ps-2.5",
         )}
       >
-        {openSlot ? (
-          // The width of the rows' Open button and its gap, so the header lines up with the values.
-          <span
-            aria-hidden
-            data-slot="data-grid-head-open-slot"
-            className="w-6 shrink-0"
-          />
-        ) : null}
         {label}
       </div>
       {resizable ? (
@@ -5450,7 +5468,6 @@ export function DataGrid<T>({
         dragging={item?.["data-dragging"] != null}
         dropEdge={item?.["data-drop-edge"]}
         dragPending={item?.["data-drag-pending"] != null}
-        openSlot={p.primary && openable}
         sortLocked={sortLocked}
       />
     );

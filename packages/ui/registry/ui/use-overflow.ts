@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.183.0 sha256-VsXzb3jKzkSiPqXmxgEglpuBt45W7fUw1oeIDI7XhKQ=
+// @vegastack use-overflow@0.183.0 sha256-3vI7o8q5jVngZBFzQDwCILrSOMMNYOJlNMDdavNY7P8=
 
 "use client";
 
@@ -114,7 +114,7 @@ export interface UseOverflowFoldOptions {
    * How much wider than the content the room must grow before a folded row unfolds again, in
    * pixels. The gap stops a row sitting right at the edge from folding and unfolding on every
    * frame (the fold control is narrower than the row it replaces, so the room jumps when it folds).
-   * @default 24
+   * @default 24, or what the host around the row says (`FoldHysteresisContext`)
    */
   hysteresis?: number;
   /**
@@ -135,6 +135,13 @@ export interface UseOverflowFoldOptions {
    */
   deps?: React.DependencyList;
 }
+
+/**
+ * The `hysteresis` of the rows inside, from a host that gives them a room their fold can't change
+ * and that comes and goes (a toolbar whose search opens beside its tabs): 0 lets them unfold as
+ * soon as they fit. A row's own `hysteresis` wins.
+ */
+export const FoldHysteresisContext = React.createContext(24);
 
 /** What `useOverflow({ fold: true })` returns. */
 export interface UseOverflowFoldResult<
@@ -173,7 +180,7 @@ export function measureFold({
 }): boolean {
   // The +0.5 slack absorbs sub-pixel rounding, as `measureOverflow`'s +1 does.
   if (!folded) return need > available + 0.5;
-  return need + hysteresis >= available;
+  return need + hysteresis > available;
 }
 
 /** Whether `useOverflow`'s first argument asks for fold mode (an element never carries `fold`). */
@@ -276,7 +283,8 @@ function useFold(
   options: UseOverflowFoldOptions | null,
 ): UseOverflowFoldResult<HTMLElement, HTMLElement> {
   const off = options === null || options.disabled === true;
-  const hysteresis = options?.hysteresis ?? 24;
+  const around = React.useContext(FoldHysteresisContext);
+  const hysteresis = options?.hysteresis ?? around;
   const reserve = options?.reserve ?? 0;
   const deps = options?.deps ?? [];
   const [root, setRoot] = React.useState<HTMLElement | null>(null);

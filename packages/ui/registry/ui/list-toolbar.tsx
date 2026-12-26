@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.10 sha256-cRNITI0Rxb5vcq94+xggzjNkgAgjScX5iYitehpY52E=
+// @vegastack list-toolbar@0.205.10 sha256-VOwnkSnUbTs46IqGTqeUqT9TJGrGObyk/LpRd6RlRR4=
 
 "use client";
 
@@ -48,6 +48,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { FoldHysteresisContext } from "@/components/ui/use-overflow";
 import { layoutTierQuery } from "@/lib/page-layout";
 import {
   ListToolbarContext,
@@ -72,6 +73,10 @@ undo/redo move into ⋯. Filter, Display and ⋯ never go. Only when that still 
 text on a phone) does the primary button move to a line of its own, its label whole. A search the
 page wants as an icon at every width (`search.variant="icon"`) stands with the tools and starts at
 that step; open, it takes a field's room, and the primary takes the next line if both don't fit.
+`tabsPlacement="inline"` puts the tabs at the start of the row itself, before an icon search: they
+take the row's free room and fold into their own menu, and Layout and Sort move into Display before
+the tabs get less than that menu needs. An open search stands beside them where both fit and covers
+them where they don't, until it is left; opening or closing it never moves a tool.
 Until the page is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
 phone's first paint is already the phone's row. On a phone every tool's popover is a bottom
 sheet.
@@ -285,11 +290,18 @@ export interface ListToolbarProps extends Omit<
   "children"
 > {
   /**
-   * The row ABOVE the toolbar: `ScopeTabs` (a scope, or a table's saved views). At most one. It
-   * folds into a dropdown on its own when it does not fit.
+   * The row ABOVE the toolbar (or its start, `tabsPlacement`): `ScopeTabs` (a scope, or a table's
+   * saved views). At most one. It folds into a dropdown on its own when it does not fit.
    * @default undefined
    */
   tabs?: React.ReactNode;
+  /**
+   * `above`: the tabs have a row of their own. `inline`: tabs and tools stand on ONE row, a
+   * table's views at its start and the tools and the primary at its end; the search is then always
+   * an icon (`search.variant`), and the filter row stays full width under it.
+   * @default "above"
+   */
+  tabsPlacement?: "above" | "inline";
   /**
    * The search field, at the start (left) of the row.
    * @default undefined
@@ -743,6 +755,8 @@ const METRICS = {
   toolGap: 4,
   /** The search's narrowest open width (`min-w-36`); it grows to 320px when there is room. */
   search: 144,
+  /** What inline tabs keep: their folded menu, with a short name whole, and its ⋯. */
+  tabs: 160,
 };
 
 /**
@@ -754,6 +768,8 @@ const MAX_LEVEL = 4;
 
 /** What the row holds beside the primary, in px at a 16px root: 0 for a slot that isn't there. */
 interface ToolbarParts {
+  /** The least the tabs keep on this row (`tabsPlacement="inline"`). */
+  tabs: number;
   /** One icon tool. */
   tool: number;
   /** The Filter tool, wider while it shows a count. */
@@ -789,6 +805,7 @@ function neededWidth(level: number, parts: ToolbarParts): number {
       editCount * tool + (editCount - 1) * METRICS.toolGap + 1 + METRICS.gap,
     );
   if (state > 0 && level < 4) zones.push(state);
+  if (parts.tabs > 0) zones.push(parts.tabs);
   return (
     zones.reduce((sum, w) => sum + w, 0) +
     Math.max(0, zones.filter((w) => w > 0).length - 1) * METRICS.gap
@@ -946,6 +963,34 @@ const FOLD_STEPS = [
   },
 ] as const;
 
+/**
+ * Inline tabs and their search: the row's free room, and the container that says whether an open
+ * field fits beside the tabs. `METRICS.tabs` decides when tools fold and the primary takes the next
+ * line; below 8.5rem (the folded menu cut to its icon and a few letters, and the search's icon) the
+ * tools take the next line too, the same before the page is live.
+ */
+const INLINE_START_CLASS =
+  "group/list-toolbar-start @container/list-toolbar-start relative flex min-w-[min(100%,8.5rem)] flex-1 items-center gap-2";
+/** The start box narrower than this (160 + 8 + 320px) has no room for tabs and a whole field. */
+const INLINE_FIELD_ROOM = 488;
+/**
+ * An open search beside inline tabs: 320px next to the tools where the tabs keep their
+ * `METRICS.tabs`. In less, it covers the tabs edge to edge while it is used (it has the focus, or
+ * is still empty); a query left in it takes two fifths, so the tabs stay in reach. All of it is CSS
+ * on the field itself, so tabs and field change in one step. The field's end never moves.
+ */
+const INLINE_FIELD_CLASS =
+  "w-80 shrink-0 @max-[30.5rem]/list-toolbar-start:w-2/5 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+/** The covered tabs: out of sight and reach. */
+const COVERED_TABS_CLASS =
+  "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:invisible";
+/** The room they keep then is the one beside the search's icon, so they never fold behind it. */
+const COVERED_TABS_ROOM = {
+  8: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-8",
+  9: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-9",
+  10: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-10",
+} as const;
+
 /** The step that folds a tool in a row narrower than `px`; past the last one, only a live row folds. */
 const foldBelow = (px: number) => FOLD_STEPS.find((step) => step.px >= px);
 
@@ -963,7 +1008,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * under it when Filter is open. One look at every width: it measures its own width (not the
  * viewport) and gives way in a fixed order — the search shrinks, Layout then Sort move into
  * Display, the search becomes an icon (or is one at every width, `search.variant="icon"`), the edit
- * tools move into ⋯. Filter, Display and ⋯ always stay. No main button: that sits at the right end of the app's top bar. Presentational: the host
+ * tools move into ⋯. Filter, Display and ⋯ always stay. `tabsPlacement="inline"` puts the tabs at
+ * the start of this same row. No main button: that sits at the right end of the app's top bar. Presentational: the host
  * owns every value.
  *
  * @example
@@ -978,6 +1024,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  */
 export function ListToolbar({
   tabs,
+  tabsPlacement = "above",
   search,
   filter,
   filterRow,
@@ -1078,6 +1125,8 @@ export function ListToolbar({
   const [wrapped, setWrapped] = React.useState(false);
   /** On the next line, and even the folded parts may not fit on the first: they wrap as well. */
   const [tight, setTight] = React.useState(false);
+  /** An open field beside inline tabs starts the row, covering them. */
+  const [startNarrow, setStartNarrow] = React.useState(false);
   /** Measured. False in the server's HTML and while hydrating, where CSS folds the row instead. */
   const [live, setLive] = React.useState(false);
   const liveRef = React.useRef(false);
@@ -1094,8 +1143,10 @@ export function ListToolbar({
   const hasPrimary = primary != null;
   /** An open or filled search: the freeze below, as a primitive the measuring effect follows. */
   const searchHeld = search != null && (searchOpen || search.value !== "");
+  /** The tabs stand on this row, not above it. */
+  const inline = tabsPlacement === "inline" && tabs != null;
   /** An icon at every width, open or closed. */
-  const alwaysIcon = search?.variant === "icon";
+  const alwaysIcon = search != null && (inline || search.variant === "icon");
   const searchIsIcon = alwaysIcon && !searchHeld;
 
   const sortCount = sort?.variant === "multi" ? sort.count : 0;
@@ -1106,11 +1157,13 @@ export function ListToolbar({
       sort: hasSort ? toolWidth(icon, sortCount) : 0,
       state: hasState ? stateWidth : 0,
       editCount,
+      tabs: inline ? METRICS.tabs : 0,
       // An icon search that is open takes a field's room at every step: the primary makes way.
-      search: !hasSearch ? 0 : searchIsIcon ? icon : METRICS.search,
+      // Beside inline tabs it takes theirs instead, so the row folds as with the icon.
+      search: !hasSearch ? 0 : searchIsIcon || inline ? icon : METRICS.search,
       foldedSearch: !hasSearch
         ? 0
-        : alwaysIcon && !searchIsIcon
+        : alwaysIcon && !searchIsIcon && !inline
           ? METRICS.search
           : icon,
       hasLayout,
@@ -1129,6 +1182,7 @@ export function ListToolbar({
       hasSort,
       hasState,
       icon,
+      inline,
       searchIsIcon,
       sortCount,
       stateWidth,
@@ -1187,9 +1241,17 @@ export function ListToolbar({
     liveRef.current = true;
     setLevel(next);
     setWrapped(wraps);
+    const start = row.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-start"]',
+    );
+    setStartNarrow(
+      start != null && widthOf(start) / scale <= INLINE_FIELD_ROOM,
+    );
     // An open icon search gives up its width first: beside an icon's worth of field the tools fit.
+    // Beside inline tabs the line wraps by itself (`INLINE_START_CLASS`).
     setTight(
-      wraps &&
+      !inline &&
+        wraps &&
         next === MAX_LEVEL &&
         (measured.foldedSearch <= measured.tool ||
           neededWidth(MAX_LEVEL, {
@@ -1199,7 +1261,7 @@ export function ListToolbar({
             available + 0.05),
     );
     setLive(true);
-  }, [hasPrimary, hasState, parts]);
+  }, [hasPrimary, hasState, inline, parts]);
   // Re-measured on a size change only (the row, or a measured slot's own width), never on a host
   // render: a host passes new `search`/`sort`/`state` objects every render, and measuring forces
   // layout, so a selection change in a long list paid for a toolbar layout pass each time.
@@ -1243,7 +1305,13 @@ export function ListToolbar({
   const searchExpanded =
     search != null && level >= 3 && (searchOpen || search.value !== "");
   // One that is an icon anyway only keeps folded what was folded.
-  frozen.current = alwaysIcon && searchHeld ? level : searchExpanded ? 3 : 0;
+  frozen.current = inline
+    ? 0
+    : alwaysIcon && searchHeld
+      ? level
+      : searchExpanded
+        ? 3
+        : 0;
   const foldLayout = hasDisplay && hasLayout && level >= 1;
   const foldSort = hasDisplay && sort != null && level >= 2;
   const iconSearch = search != null && (alwaysIcon || level >= 3);
@@ -1494,12 +1562,15 @@ export function ListToolbar({
           compact ? "h-7" : "h-8",
           // 320px when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
-          iconSearch && level >= 3
-            ? "w-auto flex-1"
-            : cn("w-80 min-w-36 shrink", searchWithTools && "ms-auto"),
+          inline
+            ? INLINE_FIELD_CLASS
+            : iconSearch && level >= 3
+              ? "w-auto flex-1"
+              : cn("w-80 min-w-36 shrink", searchWithTools && "ms-auto"),
           // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
           // with less than that puts the primary on the next line instead of squeezing the query.
-          (level >= 3 || (!live && search.value !== "")) &&
+          !inline &&
+            (level >= 3 || (!live && search.value !== "")) &&
             (compact ? "min-w-7" : "min-w-8"),
           // Not measured yet: an empty field folds to its icon.
           !live && search.value === "" && cssFold(3)?.hide,
@@ -1582,7 +1653,7 @@ export function ListToolbar({
         )}
         {...props}
       >
-        {tabs != null ? (
+        {tabs != null && !inline ? (
           <div
             data-slot="list-toolbar-tabs"
             // Its own row: the tab control (ScopeTabs, Tabs) fills it and folds into a
@@ -1612,7 +1683,7 @@ export function ListToolbar({
                   editCount === 0 &&
                   "[&_[data-slot=list-toolbar-search-toggle]]:-me-1",
               ),
-            wrapped || !live ? "flex-wrap" : compact ? "h-7" : "h-8",
+            wrapped || !live || inline ? "flex-wrap" : compact ? "h-7" : "h-8",
           )}
         >
           <div
@@ -1628,15 +1699,58 @@ export function ListToolbar({
                   } as React.CSSProperties)
             }
             className={
-              live
-                ? wrapped && !tight
-                  ? "flex w-full min-w-0 items-center gap-2"
-                  : "contents"
-                : "@container/list-toolbar-lead flex min-w-[min(100%,var(--list-toolbar-lead))] flex-1 items-center gap-2"
+              live && !(wrapped && !tight)
+                ? "contents"
+                : cn(
+                    "flex items-center gap-2",
+                    live
+                      ? "w-full min-w-0"
+                      : "@container/list-toolbar-lead min-w-[min(100%,var(--list-toolbar-lead))] flex-1",
+                    inline && "flex-wrap",
+                  )
             }
           >
-            {searchField}
-            {searchStandIn}
+            {inline ? (
+              <div
+                data-slot="list-toolbar-start"
+                // Tabs and search share the row's free room. The box is the container that says
+                // whether an open field fits beside the tabs; until the page is live the tabs have
+                // not folded yet, so they are cut at its end rather than run under the tools.
+                className={cn(
+                  INLINE_START_CLASS,
+                  // Its height holds while the field covers it.
+                  compact ? "min-h-7" : "min-h-8",
+                )}
+              >
+                <div
+                  data-slot="list-toolbar-tabs"
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1",
+                    !live && "overflow-x-clip",
+                    hasSearch && COVERED_TABS_CLASS,
+                    hasSearch &&
+                      // The icon and the gap before it, less the 4px it stands closer to the tools.
+                      COVERED_TABS_ROOM[
+                        ((compact ? 9 : 10) -
+                          (hasState || editCount > 0 ? 0 : 1)) as 8 | 9 | 10
+                      ],
+                  )}
+                >
+                  {/* An open search takes room and gives it back: the tabs unfold as soon as they
+                      fit again. Their room here never depends on their own fold. */}
+                  <FoldHysteresisContext.Provider value={0}>
+                    {tabs}
+                  </FoldHysteresisContext.Provider>
+                </div>
+                {searchField}
+                {searchStandIn}
+              </div>
+            ) : (
+              <>
+                {searchField}
+                {searchStandIn}
+              </>
+            )}
             <div
               data-slot="list-toolbar-tools"
               // Tight, its parts are the row's own and wrap in it.
@@ -1645,7 +1759,7 @@ export function ListToolbar({
                   ? "contents"
                   : cn(
                       "flex shrink-0 items-center gap-2",
-                      !searchWithTools && "ms-auto",
+                      (!searchWithTools || inline) && "ms-auto",
                     )
               }
             >
@@ -1700,7 +1814,11 @@ export function ListToolbar({
             data-slot="list-toolbar-suggestion"
             className={cn(
               "max-w-full",
-              searchWithTools && level < 3 && "self-end",
+              // Under the field: at the row's end, unless the field starts the row.
+              searchWithTools &&
+                level < 3 &&
+                !(inline && startNarrow) &&
+                "self-end",
             )}
           >
             <div
