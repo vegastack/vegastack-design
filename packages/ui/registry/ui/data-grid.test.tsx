@@ -2722,7 +2722,7 @@ test("a group's totals: each under its column, frozen ones too, a long name cut 
       sections={[
         {
           id: "a",
-          label: "Waiting for the customer to reply before we can go on",
+          label: "Waiting for the supplier to reply before we can go on",
           rowIds: rows.map((r) => r.id),
           totals: { c1: "11", c2: "22", c3: "33" },
           onAddRow,
