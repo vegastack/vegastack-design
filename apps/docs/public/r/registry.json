@@ -2335,7 +2335,7 @@
         "whenToUse": "A menu that carries an input, a setting switch, or opens where the pointer was (a column header's field menu).",
         "whenNotToUse": "A form of several fields (a Popover or a Dialog with Field).",
         "version": "0.205.10",
-        "integrity": "sha256-Xd/hzQbTCDIQtbDGc+/3dTIqs7CL0TH0gqmHCGhg9O0="
+        "integrity": "sha256-nGYIpepjd4pzNeyuvCcavRAJ74e0FbhyroihkCD2emg="
       }
     },
     {
@@ -4007,7 +4007,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.205.10",
-        "integrity": "sha256-gqf3KVok6o5F9ijq12qXIKX9u8Ms44VrICvRwRC32dY="
+        "integrity": "sha256-5JHt5rG4g7LM9C8fkEjuMw8HoHNF6T44UULSon5p48E="
       }
     },
     {

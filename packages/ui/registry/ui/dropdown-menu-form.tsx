@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.205.10 sha256-Xd/hzQbTCDIQtbDGc+/3dTIqs7CL0TH0gqmHCGhg9O0=
+// @vegastack dropdown-menu-form@0.205.10 sha256-nGYIpepjd4pzNeyuvCcavRAJ74e0FbhyroihkCD2emg=
 
 "use client";
 
@@ -174,8 +174,14 @@ export function DropdownMenuSwitchItem({
   );
 }
 
-/** Props accepted by `DropdownMenuAtPoint`. */
-export interface DropdownMenuAtPointProps {
+/** Props accepted by `DropdownMenuAtPoint`: a `role="dialog"` needs its `aria-label`. */
+export type DropdownMenuAtPointProps = DropdownMenuAtPointBaseProps &
+  (
+    | { role?: "menu"; "aria-label"?: string }
+    | { role: "dialog"; "aria-label": string }
+  );
+
+interface DropdownMenuAtPointBaseProps {
   /** Where the menu opens, or `null` while it is closed. */
   point: DropdownMenuPoint | null;
   /** The menu asked to close (Escape, a press outside, a choice). */
