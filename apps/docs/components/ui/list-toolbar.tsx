@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.14 sha256-TLkrXltI6QqcY3NRT0KeIApAVIFehEyOkSMB/BN8iqQ=
+// @vegastack list-toolbar@0.205.14 sha256-kVoOuJ+5r0JReaX0Xn2E/INhWnssS2Ej2kVwaP8N9ok=
 
 "use client";
 
@@ -800,7 +800,7 @@ interface ToolbarParts {
  * server's HTML has it in place.
  */
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar][data-active=true])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
 
 /** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
 const INLINE_TOOLS_ROOM = 640;

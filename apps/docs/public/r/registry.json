@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.15",
-        "integrity": "sha256-9/WH5FDhkV6lzMrme39G4w9JAldaGYXIkJbP1m81S7w="
+        "integrity": "sha256-p5k4q3llL9A431KGqsqnvthxSnj5O5PeQ93ZDmYKK6M="
       }
     },
     {
@@ -2698,7 +2698,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.205.14",
-        "integrity": "sha256-TLkrXltI6QqcY3NRT0KeIApAVIFehEyOkSMB/BN8iqQ="
+        "integrity": "sha256-kVoOuJ+5r0JReaX0Xn2E/INhWnssS2Ej2kVwaP8N9ok="
       }
     },
     {
@@ -27987,7 +27987,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.14",
-        "integrity": "sha256-x3DgbAzrZaISGx673iNThyn62DPiEp13a6Yp9gLOKkg="
+        "integrity": "sha256-eD41HInf9kkFWVHRfL0ynfE31fLnvv9mP1CmUxc4OTo="
       }
     },
     {

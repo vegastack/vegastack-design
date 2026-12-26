@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-x3DgbAzrZaISGx673iNThyn62DPiEp13a6Yp9gLOKkg=
+// @vegastack scope-tabs@0.205.14 sha256-eD41HInf9kkFWVHRfL0ynfE31fLnvv9mP1CmUxc4OTo=
 
 "use client";
 
@@ -700,7 +700,7 @@ export function ScopeTabs<K extends string = string>({
     hysteresis: onCreate || hasActions ? 0 : undefined,
     reserve: (root) => {
       // `actionsIn="tab"`: the `+` gives way before the tabs do.
-      if (inTab) return 0;
+      if (inTab && currentItem) return 0;
       let trailing = 0;
       for (const button of root.querySelectorAll<HTMLElement>(
         ":scope > [data-fold-reserve]",
