@@ -17,14 +17,14 @@ import {
   FilePlus,
   FileText,
   Handshake,
-  IndianRupee,
+  Euro,
   ListTodo,
   Pencil,
   Sparkles,
   Trash2,
   Table2,
 } from "lucide-react";
-import { gapsIn } from "@/lib/text-edit-grammar";
+import { gapsIn } from "@/lib/text-edit-markdown";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { MarkdownView } from "@/components/ui/markdown-view";
@@ -635,15 +635,15 @@ const SUBMENU_OPTIONS: MentionOption[] = [
 ];
 
 const DEALS: MentionOption[] = [
-  { kind: "deal", id: "d1", label: "Orchid Clinic lighting" },
-  { kind: "deal", id: "d2", label: "Harbour Gym fit-out" },
+  { kind: "deal", id: "d1", label: "Office move" },
+  { kind: "deal", id: "d2", label: "Kitchen fit-out" },
 ];
 const DEAL_KINDS: MentionKindConfig[] = [
   { id: "deal", noun: "Deal", plural: "Deals", icon: <Handshake />, order: 0 },
 ];
 /** What each field of the deal holds now; the last one is not this reader's to see. */
 const DEAL_FIELDS = [
-  { id: "value", label: "Value", icon: <IndianRupee />, now: "₹18.9 lakh" },
+  { id: "value", label: "Value", icon: <Euro />, now: "€18,900" },
   { id: "stage", label: "Stage", icon: <CircleDot />, now: "Proposal" },
   {
     id: "close",
@@ -655,7 +655,7 @@ const DEAL_FIELDS = [
     id: "company",
     label: "Company",
     icon: <Building2 />,
-    now: "Orchid Clinic",
+    now: "Acme",
   },
 ];
 const VALUE_CHIPS: InlineChipResolver = {
@@ -678,7 +678,7 @@ const VALUE_CHIPS: InlineChipResolver = {
       <div className="flex flex-col gap-1">
         <p className="flex items-center gap-2 text-sm font-medium">
           <Handshake aria-hidden className="size-4 text-muted-foreground" />
-          Orchid Clinic lighting
+          Office move
         </p>
         <p className="text-xs text-muted-foreground">
           {field.label} · changed yesterday
@@ -1777,7 +1777,7 @@ export function textEditSections(): ReactNode {
 }
 
 const VISIT =
-  "## Next visit\n\nThe visit is on **Tuesday** at 11:30 with Dr Shah, before the corridors open.\n\n- Consulting rooms first, floor by floor\n- Then the corridors\n\n## Bring along\n\n- [ ] Ladder for room 27\n- [ ] Two spare drivers";
+  "## Next visit\n\nThe visit is on **Tuesday** at 11:30 with the client, before the corridors open.\n\n- Meeting rooms first, floor by floor\n- Then the corridors\n\n## Bring along\n\n- [ ] Ladder for room 27\n- [ ] Two spare drivers";
 
 const VISIT_CHANGES: TextEditSuggestion[] = [
   { id: "day", from: "Tuesday", to: "Thursday", why: "You said so" },
@@ -1830,13 +1830,65 @@ export function textEditSuggestions(): ReactNode {
   );
 }
 
+const LINES =
+  "- Tuesday: the hall\n- Tuesday: the kitchen\n- Friday: the stairs";
+const LINE_CHANGES: TextEditSuggestion[] = [
+  {
+    id: "hall",
+    place: { quote: "Tuesday", suffix: ": the hall" },
+    to: "Wednesday",
+  },
+  { id: "stairs", from: "Friday", to: "Monday" },
+];
+
+/**
+ * Kept by the host (`onSuggestionsKeep`): the editor asks and writes nothing. Here a server takes a
+ * moment, writes the first and refuses the second.
+ */
+export function textEditSuggestionsKeep(): ReactNode {
+  const [value, setValue] = useState(LINES);
+  const [suggestions, setSuggestions] = useState(LINE_CHANGES);
+  const keep = (ids: string[]) =>
+    setTimeout(() => {
+      if (ids.includes("hall"))
+        setValue((now) =>
+          now.replace("Tuesday: the hall", "Wednesday: the hall"),
+        );
+      setSuggestions((now) =>
+        now
+          .filter(({ id }) => !(id === "hall" && ids.includes(id)))
+          .map((each) =>
+            ids.includes(each.id)
+              ? { ...each, refused: "Someone is in this line. Try again" }
+              : each,
+          ),
+      );
+    }, 1200);
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Visits"
+        value={value}
+        onValueChange={setValue}
+        suggestions={suggestions}
+        onSuggestionsKeep={keep}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+    </Wrapper>
+  );
+}
+
 const OFFER =
-  "## Prices\n\nFitting is included. Prices are without tax and hold until 20 January.\n\nWe would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the clinic itself before our fitting team is able to begin.\n\n## Schedule\n\n- Consulting rooms: 4 to 8 January\n- Handover: 13 January";
+  "## Prices\n\nFitting is included. Prices are without tax and hold until 20 January.\n\nWe would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the office itself before our fitting team is able to begin.\n\n## Schedule\n\n- Meeting rooms: 4 to 8 January\n- Handover: 13 January";
 const OFFER_OLD =
-  "We would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the clinic itself before our fitting team is able to begin.";
+  "We would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the office itself before our fitting team is able to begin.";
 const OFFER_NEW = [
-  "Ceiling work isn't included. The clinic arranges it before we start fitting.",
-  "The offer leaves out the ceiling. The clinic has it done before we start.",
+  "Ceiling work isn't included. The office arranges it before we start fitting.",
+  "The offer leaves out the ceiling. The office has it done before we start.",
 ];
 
 /**
@@ -2012,11 +2064,11 @@ export function textEditGaps(): ReactNode {
             ? {
                 question: "When should the notes be out?",
                 answers: [
-                  { value: "Monday 4 January", note: "Asha is free" },
-                  { value: "Tuesday 5 January", note: "Asha is free" },
+                  { value: "Monday 4 January", note: "everyone is free" },
+                  { value: "Tuesday 5 January", note: "everyone is free" },
                   { value: "Friday 8 January", note: "3 days to fit" },
                 ],
-                actions: [{ label: "Ask Dr Shah", onSelect: () => {} }],
+                actions: [{ label: "Ask the client", onSelect: () => {} }],
               }
             : {
                 actions: [
@@ -2024,7 +2076,7 @@ export function textEditGaps(): ReactNode {
                     label: "Ask",
                     icon: <Sparkles aria-hidden />,
                     onSelect: (fill) =>
-                      fill(words === "company" ? "Orchid Clinic" : "four"),
+                      fill(words === "company" ? "Acme" : "four"),
                   },
                 ],
               }
@@ -2038,7 +2090,7 @@ export function textEditGaps(): ReactNode {
 }
 
 const REPORT =
-  "## What is installed\n\n38 of **38 rooms** on four floors, tested on 24 December. Every light has its own number on the plan.\n\n## What is left\n\n- [ ] Two rooms on floor 2, waiting for the ceiling\n- [ ] Emergency lights in stair B, by 5 January\n\n## Who to call\n\nAsha Rao, for everything until the opening on 14 January.";
+  "## What is installed\n\n38 of **38 rooms** on four floors, tested on 24 December. Every light has its own number on the plan.\n\n## What is left\n\n- [ ] Two rooms on floor 2, waiting for the ceiling\n- [ ] Emergency lights in stair B, by 5 January\n\n## Who to call\n\nThe site office, for everything until the opening on 14 January.";
 
 /** Text that arrives word by word, here in the pieces a model sends. Stop keeps what came. */
 export function textEditWriting(): ReactNode {
@@ -2116,7 +2168,7 @@ export function textEditBlockAdd(): ReactNode {
         }}
         aria-label="Lighting plan"
         defaultValue={
-          "## Scope\n\nThe clinic has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Consulting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nAsha Rao and Ben Ito.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
+          "## Scope\n\nThe office has 38 rooms. Lighting in each room is one of three kinds.\n\n> [!NOTE]\n> The lighting survey was done on 11 December.\n\n1. Meeting rooms: warm white, dimmable\n2. Corridors: daylight sensors\n\n<details open><summary>Who was asked</summary>\n\nBoth teams.\n\n</details>\n\n| Floor | Fittings |\n| ----- | -------- |\n| 1     | 64       |\n| 2     | 58       |\n\nPrices are in the quotation."
         }
       />
     </Wrapper>

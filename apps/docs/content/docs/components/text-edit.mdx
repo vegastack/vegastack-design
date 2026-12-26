@@ -1275,18 +1275,35 @@ A suggestion needs an `id`, the words there now (`from`) and the new ones (`to`,
 deletes). When the words stand in the text more than once, `place` says which: an anchor from
 `getAnchorForSelection`, or a `quote` with its `prefix` or `suffix`. `place` also puts new words
 `after` or `before` others, and new blocks `below` one, at the `start` or the `end`; below a list
-line it is a line. `why` is said beside Keep and Undo, and `source` is a link to where it comes from.
+line it is a line. With the `blockId` of its block, the words are looked for in that block alone.
+`why` is said beside Keep and Undo, and `source` is a link to where it comes from.
 
 - One suggestion shows its Keep and Undo at once. Of several, the one you press does, with Keep all
   and Undo all at the bottom of the window.
 - `sure: "guess"` wears dots. `sure: "unknown"` is a question: Keep all leaves it open.
 - When the words it is about are edited or deleted, a suggestion goes (`onSuggestionsGone`) and can
   no longer be kept. <kbd>⌘Z</kbd> brings the words back, and the suggestion with them.
+- Words that run over the edge of a table cell, a list line, a callout or a toggle can't be changed in
+  one piece: such a suggestion is gone from the start.
+- Headings, paragraphs (those in cells and callouts too), list and task lines, toggles, callouts, tables,
+  code blocks, embeds and bookmarks have a `blockId`. A cell, a toggle's title, a quote, a picture, a
+  recording and a rule have none.
 
-The list is yours: take what `onSuggestionsAnswer` names out of it.
+The list is yours: take what `onSuggestionsAnswer` names out of it. It is told after the editor has
+written or undone.
 
 <ComponentPreview
   name="textEditSuggestions"
+  file="components/preview/text-edit.tsx"
+/>
+
+When a server writes the change instead, give `onSuggestionsKeep`. It is asked instead of writing: the
+editor writes nothing on Keep and Keep all, and `onSuggestionsAnswer` is not called for `keep`, only for
+`undo`. The suggestion stays as being kept, with nothing to press, until you take it out of the list, or
+give it back with a short reason in `refused`.
+
+<ComponentPreview
+  name="textEditSuggestionsKeep"
   file="components/preview/text-edit.tsx"
 />
 
@@ -1318,6 +1335,9 @@ table row waits until it is whole.
   it. All of them are one undo step.
 - `stop()` keeps the words that came. So does <kbd>Esc</kbd> in the text; <kbd>⌘Z</kbd> stops and takes
   them back. A longer answer that is already there comes faster, so the text is never far behind.
+- In a shared document <kbd>⌘Z</kbd> takes back the blocks that arrived, and with them what a colleague
+  wrote inside them. What they wrote anywhere else stays.
+- The answer always settles: made read-only, or with an error, it stops and keeps what came.
 - `at` says where: the empty line the caret is in, or under its block (`caret`), in its line (`inline`),
   the `start`, the `end`, or under a block (`{ blockId }`).
 - With reduced motion the words are there at once.
@@ -1341,10 +1361,12 @@ dotted line, in `MarkdownView` too. A press selects all of it, typing takes its 
   `actions` to press ("Ask"). An answer takes the gap's place as one undo step. For one that comes later,
   use a suggestion over the gap's words.
 - `handleRef` makes one from the selected words (`setGap`) and steps through them (`selectGap`).
-- `gapsIn(markdown)` from `@/lib/text-edit-grammar` lists the gaps a text still has, with their keys and
+- `gapsIn(markdown)` from `@/lib/text-edit-markdown` lists the gaps a text still has, with their keys and
   places: what a server fills in, and what a check counts.
 
-In a shared document everyone needs a version that knows gaps before the first one is written.
+A gap is stored as a link with a `gap://` address. A version that doesn't know gaps shows a link and keeps
+the words, so old and new ones can be open side by side. A key is up to 64 letters, digits, `.`, `_` and
+`-`. Two gaps with the same key and nothing between them become one.
 
 <ComponentPreview name="textEditGaps" file="components/preview/text-edit.tsx" />
 

@@ -63168,12 +63168,13 @@
         "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once",
-        "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was",
-        "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none",
-        "Text that arrives word by word is one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came",
+        "An unanswered suggestion is in no saved text, copy, print or shared document; Keep writes it as one undo step, only where its words still stand, and changes no word outside them; one that runs over the edge of a cell, a list line, a callout or a toggle is gone; Undo leaves the document as it was",
+        "With onSuggestionsKeep the editor writes nothing on Keep and Keep all and does not call onSuggestionsAnswer for them; a suggestion can't be pressed twice until the host answers",
+        "A gap goes as one: selected whole, typing or a fill replaces it with plain text on one line, and what is only written like one (in code, behind a backslash, with a key that is none) is none",
+        "Text that arrives word by word ends as the text that was sent, a table with words after it included, as one undo step, never half a mark, and leaves what others write meanwhile as they wrote it; stopping keeps the words that came, and it always settles",
         "blockAdd: the + makes the line below, or above with Alt, in the kind of its block, and never a second empty one",
         "A dragged block goes into a toggle or a callout and out again whole, in one undo step; a list that is left empty goes, and what held the block never ends without a line",
-        "Backspace on an empty line under a table goes into its last cell; the table goes only when it is itself selected",
+        "Backspace on an empty line under a table goes into its last cell and takes the line along; the table goes only when it is itself selected",
         "mentions.fields: a field takes the place of the name just picked in the same undo step, and anything else the person does keeps the name",
         "A value (look: \"value\") leaves the editor as the words this reader reads, without @; a restricted one says Restricted and never what it holds or its id"
       ],
@@ -91734,30 +91735,12 @@
           }
         },
         {
-          "name": "GAP_LINK_SOURCE",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "gapMarkdown",
+          "name": "gapAddress",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "gapsIn",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -92184,15 +92167,6 @@
           }
         },
         {
-          "name": "parseGapLink",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "parseImageAlt",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
@@ -92217,6 +92191,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "readGap",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -92432,12 +92415,39 @@
           }
         },
         {
-          "name": "MarkdownToDocOptions",
+          "name": "docToMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "DocToMarkdownOptions",
           "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "docToText",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "gapsIn",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -92450,25 +92460,16 @@
           }
         },
         {
-          "name": "docToMarkdown",
-          "kind": "function",
+          "name": "MarkdownToDocOptions",
+          "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
           "name": "normalizeMarkdown",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "docToText",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-markdown.ts",
           "ref": {
@@ -92483,15 +92484,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "DocToMarkdownOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-markdown.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         }
       ],
@@ -92566,7 +92558,8 @@
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
-        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
+        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
+        "gapsIn finds the gaps a reader sees, each where its Markdown stands, in time that grows with the text"
       ],
       "testFiles": [
         "packages/ui/registry/lib/text-edit-markdown.test.ts",
@@ -92855,9 +92848,11 @@
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Words the host refuses (false, a rejection, a throw) stay uncommitted and are handed over again on the next blur or close; an older answer never settles newer words, and a new value never replaces them",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
-        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
+        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
+        "The last release opens and edits a shared document this version wrote without losing a word: no type and no attribute is stored that it doesn't know"
       ],
       "testFiles": [
+        "packages/ui/registry/lib/text-edit-schema.test.ts",
         "packages/ui/registry/lib/text-edit-markdown.test.ts",
         "packages/ui/registry/ui/text-edit.test.tsx"
       ],

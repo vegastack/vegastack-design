@@ -29,10 +29,9 @@ export function mentionNodeToken(node: Node): MentionToken {
 
 /**
  * How a leaf node reads in the anchor text: a mention as `@label` (its token's: a restricted one
- * as its kind, as `MarkdownView` reads it), a gap as its words, anything else as `"￼"`.
+ * as its kind, as `MarkdownView` reads it), anything else as `"￼"`.
  */
 export function leafText(node: Node): string {
-  if (node.type.name === "gap") return String(node.attrs.words ?? "");
   return node.type.name === "mention"
     ? `@${mentionNodeToken(node).label}`
     : LEAF_TEXT;

@@ -48,7 +48,7 @@ import {
   parseCodeFenceInfo,
   parseImageAlt,
   mentionFromLink,
-  parseGapLink,
+  readGap,
   parseMentionLink,
   refParts,
   isMentionKind,
@@ -583,9 +583,8 @@ function inline(tokens: Token[] | undefined): DocNode[] {
         // exactly what was written (the link's own tokens would parse emphasis inside it). One with
         // a bracket left bare in its label is the same mention.
         const href = decode(t.href);
-        const gap = href.startsWith("gap://") ? parseGapLink(t.raw) : null;
-        if (gap) {
-          out.push(el("gap", {}, [gap.words]));
+        if (readGap(href)) {
+          out.push(el("gap", {}, withoutLinks(inline(t.tokens))));
           break;
         }
         const mention = href.startsWith("mention://")

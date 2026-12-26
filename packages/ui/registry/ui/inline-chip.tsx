@@ -74,7 +74,7 @@ export interface InlineChipKindConfig {
   noun: string;
   /**
    * `chip`: the neutral ground, its glyph, `@` before it in plain text. `value`: what a field holds
-   * right now ("₹18.9 lakh"), read as part of the sentence: a dotted blue line under it, no ground,
+   * right now ("€18,900"), read as part of the sentence: a dotted blue line under it, no ground,
    * no glyph, no `@`, and it wraps. Its words are the provider's (`state().label`); a restricted one
    * reads "Restricted" alone, and its hover card is all the host's (`preview`).
    * @default "chip"
