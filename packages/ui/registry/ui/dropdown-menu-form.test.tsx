@@ -1,8 +1,13 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { DropdownMenu, DropdownMenuContent } from "./dropdown-menu";
+import { expectNoA11yViolations } from "../../test/a11y";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "./dropdown-menu";
 import {
   DropdownMenuAtPoint,
   DropdownMenuInput,
@@ -137,4 +142,36 @@ test("DropdownMenuInput error: shown under the field, which turns invalid and is
     '[data-slot="dropdown-menu-input-error"]',
   )!;
   await expect.element(field).toHaveAttribute("aria-describedby", error.id);
+});
+
+test("a menu with fields between its rows: a named dialog with menus in it, one run for the arrow keys", async () => {
+  await render(
+    <DropdownMenuAtPoint
+      role="dialog"
+      aria-label="Edit field"
+      point={{ x: 20, y: 20 }}
+      onClose={() => {}}
+    >
+      <DropdownMenuInput passArrows aria-label="Name" />
+      <div role="menu" aria-label="Kind">
+        <DropdownMenuItem>Type</DropdownMenuItem>
+      </div>
+      <textarea aria-label="Description" />
+      <div role="menu" aria-label="Rules">
+        <DropdownMenuSwitchItem label="Required" checked={false} />
+        <DropdownMenuItem>Delete</DropdownMenuItem>
+      </div>
+    </DropdownMenuAtPoint>,
+  );
+  const dialog = page.getByRole("dialog", { name: "Edit field" });
+  await expect.element(dialog).toBeVisible();
+  // No compiled colours here (see the helper).
+  await expectNoA11yViolations(dialog.element(), ["color-contrast"]);
+  await userEvent.click(page.getByRole("textbox", { name: "Name" }));
+  const rows: (string | null)[] = [];
+  for (let press = 0; press < 3; press += 1) {
+    await userEvent.keyboard("{ArrowDown}");
+    rows.push(document.activeElement!.textContent);
+  }
+  expect(rows).toEqual(["Type", "Required", "Delete"]);
 });
