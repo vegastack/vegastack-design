@@ -169,7 +169,7 @@ const splitChipButtonClassName =
 
 /** Classes of a SplitChip's icon segment: a 24px circle (the 24px hit area). */
 export const splitChipIconActionClassName =
-  "inline-flex size-6 shrink-0 items-center justify-center rounded-chip text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-3.5";
+  "inline-flex size-6 shrink-0 items-center justify-center rounded-chip text-muted-foreground transition-colors duration-instant ease-standard state-layer hover:text-foreground [&_svg]:size-3.5";
 
 /**
  * A SplitChip's main segment — a ghost `Button` sized to the shared inset.

@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-nY4q5S+Wv+h4evGe4Wz9YW5PFxfRxbNtTezTncEtJCg=
+// @vegastack board@0.205.10 sha256-Nbej46BWkmv9yncQkaNHatrXlTEjiw4nY7Ufk2HKqRk=
 
 "use client";
 
@@ -254,6 +254,13 @@ export interface BoardProps<T> {
    * @default "manual"
    */
   laneOrder?: "manual" | "sorted";
+  /**
+   * With `laneOrder="sorted"`: where a card moved to this lane will stand among the cards it shows,
+   * so the gap opens there and the card never moves twice. `undefined` (the host can't tell): the
+   * gap follows the pointer.
+   * @default undefined
+   */
+  placeFor?: (item: T, columnId: string) => number | undefined;
   /**
    * Plain-text card name — used in the card's accessible name, its menu control ("Move Write
    * spec") and in move announcements. Without it the card is named by its content, the control
@@ -754,6 +761,7 @@ export function Board<T>({
   renderCard,
   onMove,
   laneOrder = "manual",
+  placeFor,
   getItemLabel,
   getItemActions,
   actionsLabel = defaultActionsLabel,
@@ -1071,6 +1079,13 @@ export function Board<T>({
     }
   });
 
+  /** Where the host's sort will put a card in a lane of `count` others, when it says. */
+  const sortedPlace = (id: string, container: string, count: number) => {
+    const entry = sorted ? itemsById.get(id) : undefined;
+    const at = entry && placeFor?.(entry.item, container);
+    return at === undefined ? undefined : Math.max(0, Math.min(at, count));
+  };
+
   // ---- pointer drag ---------------------------------------------------------------------------
   const [drag, setDrag] = React.useState<{
     id: string;
@@ -1131,6 +1146,8 @@ export function Board<T>({
     // A sorted lane has one place for its own card: the one it has.
     const own = sorted ? positionIn(listsRef.current, current.id) : null;
     if (own?.container === container) return own;
+    const place = sortedPlace(current.id, container, ids.length);
+    if (place !== undefined) return { container, index: place };
     const body = laneBodies.current.get(container);
     if (!body || laneNode.hasAttribute("data-board-strip"))
       return { container, index: ids.length };
@@ -1475,7 +1492,12 @@ export function Board<T>({
       to =
         own?.container === next.id
           ? own
-          : { container: next.id, index: Math.min(to.index, count) };
+          : {
+              container: next.id,
+              index:
+                sortedPlace(current.id, next.id, count) ??
+                Math.min(to.index, count),
+            };
     }
     if (to.container === current.to.container && to.index === current.to.index)
       return;
@@ -2088,7 +2110,7 @@ export function Board<T>({
         className={cn(
           // A plain lane: its cards sit on the page; only a card held over it washes it.
           LANE_BOX,
-          "min-h-0 rounded-block transition-colors data-drop-over:bg-state-selected",
+          "min-h-0 rounded-block transition-colors duration-instant ease-standard data-drop-over:bg-state-selected",
           "max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",

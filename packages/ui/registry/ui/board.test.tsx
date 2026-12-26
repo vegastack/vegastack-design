@@ -379,6 +379,18 @@ test("revoking a lifted card cancels drop and pending moves serialize later lift
   await expect.poll(() => laneCards("lead")).toEqual(["d1", "d2"]);
 });
 
+test('laneOrder="sorted" with `placeFor`: a card moved to another lane stands where the sort puts it', async () => {
+  const onMove = vi.fn();
+  await render(
+    <Controlled onMove={onMove} laneOrder="sorted" placeFor={() => 1} />,
+  );
+  // First in its own lane: without `placeFor` it would arrive first here too.
+  surface("d1").focus();
+  await userEvent.keyboard(" {ArrowRight} ");
+  await expect.poll(() => onMove.mock.calls).toEqual([["d1", "won", 1]]);
+  expect(laneCards("won")).toEqual(["d3", "d1"]);
+});
+
 test('laneOrder="sorted": a card keeps its place in its own lane, by keyboard and by pointer, and still moves to another', async () => {
   const onMove = vi.fn();
   const screen = await render(

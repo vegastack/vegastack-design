@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-jKfW6u+Ets8UgjC3S6RZY0435gvts4zN48QVRi0pDpU=
+// @vegastack field-cell@0.205.16 sha256-uh0e9F+Xn5V5BmZhLlzbjNilc4nqS7y/UtTxv6gR21o=
 
 "use client";
 
@@ -2581,7 +2581,7 @@ function numberDraft(value: FieldValue, scale: number, mark: string): string {
 const seededAddress = (
   value: FieldValue,
   seed: string,
-  country = "IN",
+  country: CountryCode = "IN",
 ): AddressValue => {
   const from = isAddress(value) ? value : { lines: [], country };
   return { ...from, lines: [seed, ...from.lines.slice(1)] };

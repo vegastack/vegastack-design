@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.205.10",
-        "integrity": "sha256-nY4q5S+Wv+h4evGe4Wz9YW5PFxfRxbNtTezTncEtJCg="
+        "integrity": "sha256-Nbej46BWkmv9yncQkaNHatrXlTEjiw4nY7Ufk2HKqRk="
       }
     },
     {
@@ -4188,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-jKfW6u+Ets8UgjC3S6RZY0435gvts4zN48QVRi0pDpU="
+        "integrity": "sha256-uh0e9F+Xn5V5BmZhLlzbjNilc4nqS7y/UtTxv6gR21o="
       }
     },
     {
@@ -18469,7 +18469,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.205.10",
-        "integrity": "sha256-rVraknw2E9/dWl/YX866AdX+0Tb7Jjsrb8w4Ikza8fk="
+        "integrity": "sha256-ZBpKPILI8DImZm1cD1UTcQIVUXmuF3XgvYtR7A8kz/E="
       }
     },
     {
@@ -23111,7 +23111,7 @@
         "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
         "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
         "version": "0.205.13",
-        "integrity": "sha256-qGfPHVjKTFvEyqlybBYnjWZhrwIjEfuwqKUXHe7HZZc="
+        "integrity": "sha256-PMa/XYJ20diegT5BNtS6oWVga3Inskys4q/X2eHBIqo="
       }
     },
     {

@@ -21,6 +21,8 @@ const PAGE_SHARE = 0.4;
 /** What a composer's own box says: at rest it is empty and nothing in it is in use. */
 const BOX = '[data-slot="composer-box"]';
 const FIELD = "[contenteditable=true], textarea";
+/** The open box's clip: past its edges, so its shadow shows (as its class below says it). */
+const OPEN_CLIP = "inset(-2rem -2rem -2rem -2rem round 2rem)";
 
 /** Props accepted by `ComposerPill`. */
 export interface ComposerPillProps extends Omit<
@@ -92,6 +94,12 @@ export function ComposerPill({
   const show = React.useCallback((next: boolean) => {
     if (is.current === next) return;
     is.current = next;
+    // Open and still it has no clip, and nothing folds from none: it starts from the open one.
+    const el = box.current;
+    if (!next && el) {
+      el.style.clipPath = OPEN_CLIP;
+      void el.offsetWidth;
+    }
     setOpen(next);
     if (!next) setStill(false);
     change.current?.(next);
@@ -103,6 +111,7 @@ export function ComposerPill({
   const asked = React.useRef(defaultOpen);
   const escaped = React.useRef(-Infinity);
   React.useLayoutEffect(() => {
+    if (box.current) box.current.style.clipPath = "";
     if (open && asked.current)
       box.current?.querySelector<HTMLElement>(FIELD)?.focus();
     if (!open && performance.now() - escaped.current < 1000)
@@ -236,13 +245,13 @@ export function ComposerPill({
         ref={box}
         inert={!open}
         data-slot="composer-pill-box"
-        // It grows out of the pill from the same foot, and folds back into it. What is shown is
-        // visible at once (only hiding waits for the motion), so it can take the caret.
+        // It grows out of the pill from the same foot, and folds back into it. Not `visibility`:
+        // with reduced motion it would still be hidden as it opens, and could not take the caret.
         className={cn(
           "absolute inset-x-0 bottom-0 duration-state ease-spring",
           open
             ? "transition-[clip-path,opacity] [clip-path:inset(-2rem_-2rem_-2rem_-2rem_round_2rem)]"
-            : "invisible opacity-0 transition-[clip-path,opacity,visibility] duration-state-exit ease-exit [clip-path:inset(calc(100%-2.25rem)_calc(50%-3.5rem)_0_calc(50%-3.5rem)_round_1.125rem)]",
+            : "opacity-0 transition-[clip-path,opacity] duration-state-exit ease-exit [clip-path:inset(calc(100%-2.25rem)_calc(50%-3.5rem)_0_calc(50%-3.5rem)_round_1.125rem)]",
           still && "[clip-path:none]",
         )}
         onTransitionEnd={(event) => {
