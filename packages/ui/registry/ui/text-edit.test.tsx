@@ -9324,3 +9324,18 @@ test("a copied live block says the rows this reader has, never its filter or an 
   expect(only.dom.innerHTML).not.toMatch(LEAK);
   expect(only.dom.textContent).toBe("BeforeTask listAfter");
 });
+
+test("a copied highlight keeps its colour where only a ground is known, and the page itself has none written in", async () => {
+  const text = "One ==yellow== two ==green=={green}";
+  const screen = await render(
+    <TextEdit format="markdown" aria-label="Notes" defaultValue={text} />,
+  );
+  await screen.getByRole("textbox").click();
+  const { dom } = await copied(screen);
+  const grounds = (box: ParentNode) =>
+    [...box.querySelectorAll<HTMLElement>("mark")].map(
+      (mark) => mark.style.backgroundColor,
+    );
+  expect(grounds(dom)).toEqual(["rgb(254, 240, 138)", "rgb(187, 247, 208)"]);
+  expect(grounds(screen.container)).toEqual(["", ""]);
+});

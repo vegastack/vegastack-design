@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-36b4mbWki2fkXMh09XofxPoVU+wUhrwBk+BcCL8NlO0=
+// @vegastack text-edit@0.205.10 sha256-r5abHZa6aRFeYWO9E68qhrJUHlzDkVbWbSRonorynig=
 
 "use client";
 
@@ -2775,6 +2775,16 @@ function liveBlocksBack(html: string): string {
   return page.body.innerHTML;
 }
 
+/** A highlight's ground on another app's white page, where no token reaches. */
+const COPIED_HIGHLIGHT: Record<HighlightColor, string> = {
+  yellow: "rgb(254, 240, 138)",
+  green: "rgb(187, 247, 208)",
+  blue: "rgb(191, 219, 254)",
+  purple: "rgb(221, 214, 254)",
+  pink: "rgb(251, 207, 232)",
+  red: "rgb(254, 202, 202)",
+};
+
 /** Copied HTML: the schema's own serializer over `displayFragment`. */
 function clipboardHtml(
   resolver: () => InlineChipResolver | null,
@@ -2809,6 +2819,11 @@ function clipboardHtml(
             const node = live[index];
             if (node) liveBlockElement(element, liveBlock(node));
           });
+      // Word and Docs know no `mark`, only a ground: each keeps its colour, as the exports write it.
+      for (const mark of out.querySelectorAll<HTMLElement>("mark[data-color]"))
+        mark.style.backgroundColor =
+          COPIED_HIGHLIGHT[mark.dataset.color as HighlightColor] ??
+          COPIED_HIGHLIGHT[DEFAULT_HIGHLIGHT_COLOR];
       // A value reads elsewhere as what it holds, and pasted back here is still the value.
       for (const chip of out.querySelectorAll<HTMLElement>(
         "span[data-type=mention]",
