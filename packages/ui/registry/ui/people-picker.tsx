@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.205.10 sha256-86NLtYspE8dfE2mdJa+AqSMTC7/69YNObULrbQqLJt0=
+// @vegastack people-picker@0.205.10 sha256-dapFwznNdP2hc6shJXoA9h3q9OaEQwyW3LvA+zDz0YQ=
 
 "use client";
 
@@ -240,6 +240,16 @@ function groupRows(
   ];
 }
 
+/** Whether an option's own words hold the text typed (lower case). */
+const says = (o: PeoplePickerOption, q: string) =>
+  [
+    o.name,
+    o.email,
+    o.description,
+    o.forPerson?.name,
+    ...(o.groups ?? []).map((g) => g.name),
+  ].some((text) => (text ?? "").toLowerCase().includes(q));
+
 /** The search, the rows and the paging behind every host. */
 function usePeopleList(
   {
@@ -267,17 +277,7 @@ function usePeopleList(
     const q = query.trim().toLowerCase();
     const found = search
       ? remote.items
-      : (options ?? []).filter(
-          (o) =>
-            !q ||
-            [
-              o.name,
-              o.email,
-              o.description,
-              o.forPerson?.name,
-              ...(o.groups ?? []).map((g) => g.name),
-            ].some((text) => (text ?? "").toLowerCase().includes(q)),
-        );
+      : (options ?? []).filter((o) => !q || says(o, q));
     const skip = new Set(exclude);
     const seen = new Set<string>();
     // A pinned choice sits under the heading its search result has, however the host stored it.
@@ -575,27 +575,45 @@ export function PeoplePickerContent({
     loadMore,
     checked,
   } = usePeopleList(list, pinned);
-  // The cursor stands on the first person found whenever the rows change under it.
-  const [cursor, setCursor] = React.useState("");
-  const first = rows.find((row) => !row.disabledReason);
-  const lost =
-    !cursor.startsWith(ACTION_VALUE) && !rows.some((row) => row.id === cursor);
-  if (lost && settled && cursor !== (first?.id ?? ""))
-    setCursor(first?.id ?? "");
+  const field = React.useRef<HTMLInputElement>(null);
+  const groups = groupRows(rows, heading, list.groupOrder);
+  const q = query.trim().toLowerCase();
+  // The first row as drawn that answers the words typed. A leading option ("Me") is always listed,
+  // so once something is typed it counts only when its own words match.
+  const first = groups
+    .flatMap((group) => group.rows)
+    .find(
+      (row) =>
+        !row.disabledReason &&
+        (!q ||
+          says(row, q) ||
+          !list.leadingOptions?.some((leading) => leading.id === row.id)),
+    );
+  // The cursor stands on that row until the reader moves it, by a key or the pointer.
+  const [moved, setMoved] = React.useState<string | null>(null);
+  const moving = React.useRef(false);
+  const kept =
+    moved !== null &&
+    (moved.startsWith(ACTION_VALUE) || rows.some((row) => row.id === moved));
   // Enter typed right after a name waits for the people it finds: the rows still listed answer
-  // the words before it.
+  // the words before it. Anything else the reader does, or a search that fails, lets it go.
   const awaiting = React.useRef(false);
   React.useEffect(() => {
-    if (!settled || !awaiting.current) return;
+    const drop = () => (awaiting.current = false);
+    document.addEventListener("pointerdown", drop, true);
+    return () => document.removeEventListener("pointerdown", drop, true);
+  }, []);
+  React.useEffect(() => {
+    if (!awaiting.current || (!settled && !error)) return;
     awaiting.current = false;
-    if (first) onSelect(first);
+    if (settled && first && document.activeElement === field.current)
+      onSelect(first);
   });
   const paging = usePaging(loadMore, error, rows.length);
   // A host that loads this list only when its popover opens gets it around the moment the popover
   // takes the focus: after it, or just before it (a warm chunk), when the popover has already
   // settled on its own frame. Either way the focus moves on to the search field, once, so the
   // first words typed aren't lost. Not on touch, where it would raise the keyboard.
-  const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => {
     const input = field.current;
     if (!input || window.matchMedia("(pointer: coarse)").matches) return;
@@ -618,20 +636,32 @@ export function PeoplePickerContent({
   return (
     <Command
       shouldFilter={false}
-      value={cursor}
-      onValueChange={setCursor}
+      value={kept ? moved : (first?.id ?? "")}
+      // The list also moves the cursor by itself, onto its first row: that isn't the reader.
+      onValueChange={(next) => {
+        if (moving.current) setMoved(next);
+      }}
+      onPointerMoveCapture={() => {
+        moving.current = true;
+      }}
       onKeyDownCapture={(event) => {
         awaiting.current = false;
+        if (event.key !== "Enter") {
+          moving.current = true;
+          return;
+        }
         if (
           settled ||
-          event.key !== "Enter" ||
+          kept ||
           event.nativeEvent.isComposing ||
+          // Safari's Enter that ends a composition.
+          event.keyCode === 229 ||
           event.target !== field.current
         )
           return;
         event.preventDefault();
         event.stopPropagation();
-        awaiting.current = query.trim() !== "";
+        awaiting.current = q !== "" && !error;
       }}
       data-slot="people-picker-content"
       className={className}
@@ -641,7 +671,12 @@ export function PeoplePickerContent({
         placeholder={searchPlaceholder}
         aria-label={searchPlaceholder}
         value={query}
-        onValueChange={onSearchChange}
+        onValueChange={(next) => {
+          awaiting.current = false;
+          moving.current = false;
+          setMoved(null);
+          onSearchChange(next);
+        }}
       />
       <CommandList
         ref={paging.ref}
@@ -653,7 +688,7 @@ export function PeoplePickerContent({
         ) : error ? null : (
           <CommandEmpty>{emptyText}</CommandEmpty>
         )}
-        {groupRows(rows, heading, list.groupOrder).map((group, i) => (
+        {groups.map((group, i) => (
           <CommandGroup
             key={group.heading ?? `__group-${i}`}
             heading={group.heading}

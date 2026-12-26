@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.205.10 sha256-xtHJ2Lc6rhk2uAvRREQc4eMeTUMvCs/uxPhDf0HGNDY=
+// @vegastack floating-cell-editor@0.205.10 sha256-v2SwqE1bRiN5j51JYtTaBjrN49SjL7HNfQjfomztjFQ=
 
 "use client";
 
@@ -200,6 +200,9 @@ export function FloatingCellEditor({
         '[data-slot="data-grid-cell"], td, [role="gridcell"]',
       ) ?? node?.parentElement;
     if (!cell) return;
+    // A row still gliding to its place is put there: the editor is measured where the cell stays.
+    for (const motion of cell.closest("tr")?.getAnimations?.() ?? [])
+      motion.finish();
     const place = () => {
       const r = cell.getBoundingClientRect();
       setAnchor({

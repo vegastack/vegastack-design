@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-MMiBVJxsUX90vBY8QNJmc+SDv7Ld8+tfzx2QRmiwfuQ=
+// @vegastack field-cell@0.205.16 sha256-jicccsAI/08Pi9TVTgwJ5o79V67BR1aY9CNtG5sMtu0=
 
 "use client";
 
@@ -1630,8 +1630,8 @@ function RecordLinkEditor({
       defaultSearch={defaultSearch}
       items={search.items}
       onSearchChange={search.onSearchChange}
-      // From the first letter on, so Enter never takes a record of the list before it.
-      loading={search.loading || !search.settled}
+      loading={search.loading}
+      settled={search.settled}
       error={search.error}
       loadMore={search.loadMore}
       value={[...value]}
@@ -3145,6 +3145,7 @@ function FieldCellEditorBody({
   };
 
   const refuse = () => {
+    if (done.current) return;
     const typed = typeof draft === "string" ? draft.trim() : "";
     if (typed) onRefuse?.(typed);
   };

@@ -366,6 +366,41 @@ test("Enter typed right after a name picks who it finds, never a row of the list
     .toEqual([[DIRECTORY.find((person) => person.name === "Asha Rao")]]);
 });
 
+test("Enter picks nobody when the search fails, or finds nobody beside a leading option", async () => {
+  const onChange = vi.fn();
+  const me: PeoplePickerOption = { id: "me", name: "Me" };
+  let answer: "fails" | "nobody" = "fails";
+  const searchFn: PeoplePickerSearch = async (query, context) => {
+    if (!query) return search(query, context);
+    await new Promise((done) => setTimeout(done, 50));
+    if (answer === "fails") throw new Error("down");
+    return { items: [] };
+  };
+  const onSelect = vi.fn(onChange);
+  const screen = await render(
+    <PeoplePickerContent
+      search={searchFn}
+      leadingOptions={[me]}
+      onSelect={onSelect}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("option", { name: /Asha Rao/ }))
+    .toBeVisible();
+  const field = screen.getByRole("combobox", { name: "Search people" });
+  await field.click();
+  await userEvent.keyboard("asha{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: "Try again" }))
+    .toBeVisible();
+  answer = "nobody";
+  await field.fill("");
+  await userEvent.keyboard("kavya{Enter}");
+  await new Promise((done) => setTimeout(done, 700));
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
 test("defaultSearch opens the picker searching for it once; a reopen, controlled or not, starts empty", async () => {
   function Controlled() {
     const [open, setOpen] = React.useState(true);

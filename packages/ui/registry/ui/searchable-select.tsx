@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.16 sha256-qhio4xEP/lJXZ1ObNF+ecQh0+IAva8dNhTcSELGtaHo=
+// @vegastack searchable-select@0.205.16 sha256-QphvywkLnOnGxYxFemr95/ndoC2JbaGXgsP8vn+3pxg=
 
 "use client";
 
@@ -158,10 +158,17 @@ export interface SearchableSelectProps<
    */
   defaultSearch?: string;
   /**
-   * A search is in flight: "Searching…" is announced, and the rows already shown stay.
+   * A search is in flight: "Searching…" is announced, and the rows already shown stay. Turn it off
+   * once they answer the words typed: until then Enter waits for them.
    * @default false
    */
   loading?: boolean;
+  /**
+   * A remote search: whether `items` answer the words typed so far (`useAsyncSearch` says so). While
+   * `false`, Enter waits for what they find instead of taking a row shown before them.
+   * @default !loading
+   */
+  settled?: boolean;
   /**
    * The last search failed: the message shows in the panel with a "Try again" button.
    * @default undefined
@@ -547,6 +554,7 @@ export function SearchableSelect<
   remote = false,
   onSearchChange,
   loading = false,
+  settled,
   error,
   onRetry,
   loadMore,
@@ -799,15 +807,37 @@ export function SearchableSelect<
   const unasked = onlyCreate && !asked;
   // Enter typed right after the words waits for what they find: the rows still shown answer the
   // words before them. It is pressed again, by us, once the new rows are in.
+  // Anything else the reader does, or a search that fails, lets it go.
   const heldEnter = React.useRef<HTMLInputElement | null>(null);
-  const searching = remote && loading && !loadMore?.loading && created !== "";
+  // A row the reader moved to by an arrow is theirs, whatever the search finds later.
+  const movedTo = React.useRef(false);
+  const searching =
+    remote && created !== "" && !(settled ?? !(loading && !loadMore?.loading));
+  const failed = error != null;
   React.useEffect(() => {
+    const drop = () => (heldEnter.current = null);
+    document.addEventListener("pointerdown", drop, true);
+    return () => document.removeEventListener("pointerdown", drop, true);
+  }, []);
+  React.useEffect(() => {
+    if (failed) heldEnter.current = null;
     const input = heldEnter.current;
     if (!input || searching) return;
     // Base UI highlights the first new row on the frame after it lands.
     const frame = requestAnimationFrame(() => {
+      const held = heldEnter.current;
       heldEnter.current = null;
-      if (allItems.length === 0 || document.activeElement !== input) return;
+      if (!held || allItems.length === 0 || document.activeElement !== input)
+        return;
+      // A leading option ("Me") is listed whatever is typed: it isn't what the words found.
+      const row = highlightedRef.current as Item | ActionRow | undefined;
+      if (
+        row === undefined ||
+        isActionRow(row) ||
+        (leadingKeys.has(itemToKey(row)) &&
+          !match.contains(row, created, itemToStringLabel))
+      )
+        return;
       input.dispatchEvent(
         new KeyboardEvent("keydown", {
           key: "Enter",
@@ -817,15 +847,18 @@ export function SearchableSelect<
       );
     });
     return () => cancelAnimationFrame(frame);
-  }, [searching, allItems]);
+  }, [searching, failed, allItems]);
   const holdEnter = (
     event: React.KeyboardEvent<HTMLInputElement> & {
       preventBaseUIHandler?: () => void;
     },
   ) => {
     heldEnter.current = null;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp")
+      movedTo.current = true;
     if (
       !searching ||
+      movedTo.current ||
       allItems.length === 0 ||
       event.key !== "Enter" ||
       event.nativeEvent.isComposing ||
@@ -835,7 +868,7 @@ export function SearchableSelect<
     event.preventDefault();
     event.stopPropagation();
     event.preventBaseUIHandler?.();
-    heldEnter.current = event.currentTarget;
+    if (!failed) heldEnter.current = event.currentTarget;
     return true;
   };
   const askToCreate = (
@@ -1088,6 +1121,8 @@ export function SearchableSelect<
         onInputValueChange={
           onSearchChange || onCreateOption || selectAll
             ? (text: string) => {
+                heldEnter.current = null;
+                movedTo.current = false;
                 setQuery(text);
                 setAsked(false);
                 onSearchChange?.(text);

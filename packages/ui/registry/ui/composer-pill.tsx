@@ -1,9 +1,9 @@
-// @vegastack composer-pill@0.205.13 sha256-tUX6TU8w2iJw5fqAi1v/0ZpGgeqe3EnpHgtjMI+phUA=
+// @vegastack composer-pill@0.205.13 sha256-qGfPHVjKTFvEyqlybBYnjWZhrwIjEfuwqKUXHe7HZZc=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 
 /* ---
@@ -34,8 +34,12 @@ export interface ComposerPillProps extends Omit<
    * @default undefined
    */
   icon?: React.ReactNode;
-  /** The box it opens: a `Composer`, or a plain field in its place while its code loads. */
-  children: React.ReactNode;
+  /**
+   * The box it opens: a `Composer`, or a plain field in its place while its code loads. Left out
+   * until the page is ready, the pill stands alone.
+   * @default undefined
+   */
+  children?: React.ReactNode;
   /**
    * Start open: the box was asked for before it was here.
    * @default false
@@ -65,9 +69,14 @@ export function ComposerPill({
   defaultOpen = false,
   onOpenChange,
   className,
+  ref,
   ...props
 }: ComposerPillProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  const rootRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(root, ref),
+    [ref],
+  );
   const box = React.useRef<HTMLDivElement>(null);
   const pill = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(defaultOpen);
@@ -179,19 +188,39 @@ export function ComposerPill({
       was.set(scroller, { top, turn, down });
       const end = scroller.scrollHeight - scroller.clientHeight - top < 8;
       if (top < 8 || (holds && end) || turn - top > UP) setAway(false);
-      else if (top - turn > DOWN) setAway(true);
+      // The keyboard's place is never hidden: with the caret on it, only a wheel or a finger that
+      // scrolls the page sends it away, and the next key brings it back.
+      else if (
+        top - turn > DOWN &&
+        (!el.contains(document.activeElement) ||
+          performance.now() - turned < 250)
+      )
+        setAway(true);
     };
+    let turned = -Infinity;
+    const onTurn = () => (turned = performance.now());
+    const onKeyDown = () => {
+      if (el.contains(document.activeElement)) setAway(false);
+    };
+    const quiet = { capture: true, passive: true };
+    document.addEventListener("wheel", onTurn, quiet);
+    document.addEventListener("touchmove", onTurn, quiet);
+    document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("scroll", onScroll, {
       capture: true,
       passive: true,
     });
-    return () =>
+    return () => {
       document.removeEventListener("scroll", onScroll, { capture: true });
+      document.removeEventListener("wheel", onTurn, { capture: true });
+      document.removeEventListener("touchmove", onTurn, { capture: true });
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
   }, []);
 
   return (
     <div
-      ref={root}
+      ref={rootRef}
       data-slot="composer-pill"
       data-open={open ? "" : undefined}
       data-away={away && !open ? "" : undefined}

@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.17 sha256-ebHw6Q3JANhnztg7iDcdP0IOeVbhmqgAVqHr5lFxrVs=
+// @vegastack data-grid@0.205.17 sha256-hsR0ADMEdusgl0dh2LuXfmvQHBBN3uNuGqYuwKMHazk=
 
 "use client";
 
@@ -3061,10 +3061,17 @@ function GridBody<T>({
     const rows = node.querySelectorAll<HTMLElement>(
       ":scope > tr:not([data-slot=data-grid-virtual-pad])",
     );
+    // Without virtualization every row is here: only the ones on screen move.
+    const px = rowPx ?? 40;
+    const top = virtualItems ? 0 : node.getBoundingClientRect().top;
+    const from = virtualItems ? 0 : Math.floor(-top / px) - GLIDE_ROWS;
+    const to = virtualItems
+      ? Infinity
+      : Math.ceil((window.innerHeight - top) / px) + GLIDE_ROWS;
     entries.forEach(({ item, index }, at) => {
       const row = rows[at];
       const before = was.places.get(item.id);
-      if (!row || before === index) return;
+      if (!row || before === index || index < from || index > to) return;
       // One that comes from far would cross the others on its way: it fades in as well.
       if (
         before === undefined ||
@@ -5115,8 +5122,12 @@ export function DataGrid<T>({
   // The data cell a Tab goes to from a cell: beside it, then on the next (or previous) row.
   const besideByTab = React.useCallback(
     (rowId: string, key: string, step: 1 | -1) => {
-      const { navKeys: keys, navRows: rows, navRowIndex } = latest.current;
-      const beside = keys[keys.indexOf(key) + step];
+      const { navRows: rows, navRowIndex } = latest.current;
+      // The tick box is no value to type in, and a group's line is one stop: both are passed by.
+      const keys = latest.current.navKeys.filter((k) => k !== SELECT);
+      const beside = isLineRow(rowId)
+        ? undefined
+        : keys[keys.indexOf(key) + step];
       if (beside) return { rowId, key: beside };
       let index = navRowIndex.get(rowId) ?? 0;
       do index += step;

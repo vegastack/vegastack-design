@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.17 sha256-riknuQSGEvz/Jw3VezcGk0APhM6qZI25bkPWhE8mxeI=
+// @vegastack data-table-parts@0.205.17 sha256-mAe5xZnS+ekWSOULaQORhn7n2z7KCQGAMvRf50FVJ2g=
 
 "use client";
 
@@ -1614,8 +1614,8 @@ export interface SectionToggleProps {
   look?: "band" | "plain" | "grid";
   /**
    * With `look="grid"`, the kind of cell its words line up with: an edited cell sets its text
-   * further in than a read one.
-   * @default "read"
+   * further in than a read one. Left out where no cell stands under it (a phone's list).
+   * @default undefined
    */
   over?: "read" | "edited";
   /**
@@ -1656,7 +1656,7 @@ export function SectionToggle({
   tabIndex,
   ref,
   look = "band",
-  over = "read",
+  over,
   countText,
 }: SectionToggleProps) {
   const plain = look === "plain";
@@ -1692,7 +1692,8 @@ export function SectionToggle({
               "text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
             : // design.md "Headings": a table section row is a group label.
               "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
-        inGrid && (over === "edited" ? "gap-7" : "gap-4.5"),
+        // Over a grid's columns its name stands on theirs; on its own, a group label's gap.
+        inGrid && (over === "edited" ? "gap-7" : over ? "gap-4.5" : "gap-2"),
       )}
     >
       {plain ? null : chevron}
@@ -1706,7 +1707,7 @@ export function SectionToggle({
               "text-muted-foreground tabular-nums",
               (plain || inGrid) && "font-normal",
               // 8px after the words, whatever stands before them.
-              inGrid && (over === "edited" ? "-ms-5" : "-ms-2.5"),
+              over && (over === "edited" ? "-ms-5" : "-ms-2.5"),
             )}
           >
             {plain ? "· " : null}

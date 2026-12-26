@@ -15,6 +15,5 @@
 - **List toolbar**: the filter row opens and closes in place instead of jumping.
 - **Data grid**: when a filter, a search or a folded group changes the rows, the ones that stay glide to their place and the ones that come fade in. Nothing moves under an open editor or under reduced motion.
 - **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
-- **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it; the first one found is highlighted.
-- **Use async search** `settled`: whether the items answer the words typed so far.
-- **Searchable select** `remote`: Enter typed right after the words waits for what they find, as in the people picker. A linked record's list uses it.
+- **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it. The first one found is highlighted; a search that fails or finds nobody picks nobody.
+- **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.

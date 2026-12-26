@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.17",
-        "integrity": "sha256-ebHw6Q3JANhnztg7iDcdP0IOeVbhmqgAVqHr5lFxrVs="
+        "integrity": "sha256-hsR0ADMEdusgl0dh2LuXfmvQHBBN3uNuGqYuwKMHazk="
       }
     },
     {
@@ -2305,7 +2305,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.205.10",
-        "integrity": "sha256-xtHJ2Lc6rhk2uAvRREQc4eMeTUMvCs/uxPhDf0HGNDY="
+        "integrity": "sha256-v2SwqE1bRiN5j51JYtTaBjrN49SjL7HNfQjfomztjFQ="
       }
     },
     {
@@ -2885,7 +2885,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.17",
-        "integrity": "sha256-riknuQSGEvz/Jw3VezcGk0APhM6qZI25bkPWhE8mxeI="
+        "integrity": "sha256-mAe5xZnS+ekWSOULaQORhn7n2z7KCQGAMvRf50FVJ2g="
       }
     },
     {
@@ -4188,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-MMiBVJxsUX90vBY8QNJmc+SDv7Ld8+tfzx2QRmiwfuQ="
+        "integrity": "sha256-jicccsAI/08Pi9TVTgwJ5o79V67BR1aY9CNtG5sMtu0="
       }
     },
     {
@@ -4418,7 +4418,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.205.10",
-        "integrity": "sha256-2t+zBAf+hX5Y/Z5tqg/nSQEvC7HR53lNPU4ZxK3z2+o="
+        "integrity": "sha256-y+5V7DQ+/xqr/hQzXdelgVE8yukDkSxdIueuN4gEEPo="
       }
     },
     {
@@ -19159,7 +19159,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.205.10",
-        "integrity": "sha256-86NLtYspE8dfE2mdJa+AqSMTC7/69YNObULrbQqLJt0="
+        "integrity": "sha256-dapFwznNdP2hc6shJXoA9h3q9OaEQwyW3LvA+zDz0YQ="
       }
     },
     {
@@ -19976,7 +19976,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.205.16",
-        "integrity": "sha256-qhio4xEP/lJXZ1ObNF+ecQh0+IAva8dNhTcSELGtaHo="
+        "integrity": "sha256-QphvywkLnOnGxYxFemr95/ndoC2JbaGXgsP8vn+3pxg="
       }
     },
     {
@@ -23111,7 +23111,7 @@
         "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
         "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
         "version": "0.205.13",
-        "integrity": "sha256-tUX6TU8w2iJw5fqAi1v/0ZpGgeqe3EnpHgtjMI+phUA="
+        "integrity": "sha256-qGfPHVjKTFvEyqlybBYnjWZhrwIjEfuwqKUXHe7HZZc="
       }
     },
     {
@@ -23401,7 +23401,7 @@
         "whenToUse": "Server-side search over a list that pages by cursor: a remote Select search, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
         "whenNotToUse": "Filtering items already in memory (pass them to the component and let it filter); a one-shot fetch with no query (use your data library directly).",
         "version": "0.205.0",
-        "integrity": "sha256-5nVW63CuqrklUX3jFgf/vrvctbEygthjHsoDHe4TTx8="
+        "integrity": "sha256-c95EH22ziD5yFIgd4dfGO5ycQIukEuQCeyyan2x0NF0="
       }
     },
     {
