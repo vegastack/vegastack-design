@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-k9MUBBGtk8hTGYQXbWjNe6rbDC4YeyPfuRore/S2eR4=
+// @vegastack data-grid@0.205.15 sha256-AL1Kah0AW2YF2g1vvBYfcBbGJThDVrCnlWSEWeLeAhs=
 
 "use client";
 
@@ -2613,6 +2613,7 @@ function GroupRowImpl<T>({
   );
   const under = w.fixed && w.frozen.length > 0 && totals != null;
   const lined = w.page && w.selectable;
+  const fitted = !under && totals != null && !w.fixed;
   // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
   const lead = (w.selectable ? 1 : 0) + 1;
   const total = (placed: PlacedColumn<T>) => (
@@ -2664,21 +2665,22 @@ function GroupRowImpl<T>({
             "sticky flex max-w-full min-w-0 items-center gap-4",
             lined ? "start-3.5" : "start-2",
             // Totals after the name are cut before they widen a table that fits its container.
-            !under && totals != null && !w.fixed
-              ? "w-0 min-w-full overflow-hidden"
-              : "w-fit",
+            fitted ? "-ms-2 w-0 min-w-full overflow-hidden ps-2" : "w-fit",
           )}
         >
-          <SectionToggle
-            ref={ref}
-            look={lined ? "grid" : undefined}
-            countText={countText}
-            tabIndex={tabStop ? 0 : -1}
-            label={label}
-            count={count}
-            expanded={expanded}
-            onExpandedChange={(next) => api.toggleGroup(groupId, next)}
-          />
+          {/* Beside totals it keeps up to 8rem: the last totals are cut before the group's name. */}
+          <div className={fitted ? "max-w-32 shrink-0" : "contents"}>
+            <SectionToggle
+              ref={ref}
+              look={lined ? "grid" : undefined}
+              countText={countText}
+              tabIndex={tabStop ? 0 : -1}
+              label={label}
+              count={count}
+              expanded={expanded}
+              onExpandedChange={(next) => api.toggleGroup(groupId, next)}
+            />
+          </div>
           {!under && totals != null
             ? w.columns
                 .filter((column) => totals[column.key] != null)
