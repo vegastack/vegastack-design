@@ -8586,3 +8586,192 @@ test("the hint comes back once everything typed is deleted again", async () => {
     box.element().querySelector("p.is-editor-empty:first-child"),
   ).toBeNull();
 });
+
+/* --- suggested changes ------------------------------------------------------------------------ */
+
+const suggestionEditor = (root: Element) =>
+  (root as unknown as { editor: Editor }).editor;
+
+const VISIT =
+  "## Visit\n\nIt is on **Tuesday** at 11:30, [before noon](https://a.test).\n\n- Rooms first\n- Then corridors\n\nOld line.";
+
+test("suggestions: unanswered they are in no saved text and no copy; Keep writes one undo step, and undone the text is exactly what it was", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onValueChange = vi.fn();
+  const onSuggestionsAnswer = vi.fn();
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue={VISIT}
+      handleRef={handleRef}
+      onValueChange={onValueChange}
+      onSuggestionsAnswer={onSuggestionsAnswer}
+      suggestions={[
+        { id: "day", from: "Tuesday", to: "Thursday" },
+        { id: "noon", from: ", before noon", to: "" },
+        {
+          id: "floor",
+          place: { after: { quote: "Rooms first" } },
+          to: ", floor by floor",
+        },
+        {
+          id: "last",
+          place: { below: { quote: "Then corridors" } },
+          to: "Reception *last*",
+        },
+        {
+          id: "line",
+          from: "Old line.",
+          to: "| A | B |\n| --- | --- |\n| 1 | 2 |",
+        },
+        { id: "end", place: "end", to: "1. January" },
+        { id: "ask", from: "11:30", to: "12:30", sure: "unknown" },
+      ]}
+    />,
+  );
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("[data-suggestion=last]")).toHaveLength(1);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const before = editor.getJSON();
+  const markdown = () => editor.getMarkdown();
+  expect(markdown().trim()).toBe(VISIT);
+  // A copy of everything holds none of it.
+  const { dom } = editor.view.serializeForClipboard(
+    editor.state.doc.slice(0, editor.state.doc.content.size),
+  );
+  expect(dom.textContent).not.toMatch(/Thursday|floor by floor|Reception/);
+
+  // Typed elsewhere, that text is saved without them, and they still fit.
+  editor.view.dispatch(editor.state.tr.insertText("My ", 1));
+  await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+  expect(onValueChange.mock.calls.at(-1)![0]).not.toMatch(/Thursday|Reception/);
+  editor.commands.undo();
+  expect(editor.getJSON()).toEqual(before);
+
+  expect(handleRef.current!.keepSuggestions()).toEqual([
+    "day",
+    "noon",
+    "floor",
+    "last",
+    "line",
+    "end",
+  ]);
+  expect(onSuggestionsAnswer).toHaveBeenCalledExactlyOnceWith(
+    ["day", "noon", "floor", "last", "line", "end"],
+    "keep",
+  );
+  expect(markdown().trim()).toBe(
+    "## Visit\n\nIt is on **Thursday** at 11:30.\n\n- Rooms first, floor by floor\n- Then corridors\n- Reception *last*\n\n| A   | B   |\n| --- | --- |\n| 1   | 2   |\n\n1. January",
+  );
+  // The question waits for its own answer.
+  expect(
+    root.querySelectorAll("[data-suggestion]:not([data-suggestion=ask])"),
+  ).toHaveLength(0);
+  expect(root.querySelector("[data-suggestion=ask]")).not.toBeNull();
+
+  editor.commands.undo();
+  expect(editor.getJSON()).toEqual(before);
+  expect(handleRef.current!.undoSuggestions()).toEqual(["ask"]);
+  expect(root.querySelector("[data-suggestion]")).toBeNull();
+  expect(editor.getJSON()).toEqual(before);
+});
+
+test("suggestions in a shared document: nobody else sees them, a colleague's edits move them, and one whose words changed is never written", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const onSuggestionsGone = vi.fn();
+  const { screen, shared } = await twoEditors(
+    "It is on Tuesday.\n\nBring two drivers.",
+    {
+      a: {
+        handleRef,
+        onSuggestionsGone,
+        suggestions: [
+          { id: "day", from: "Tuesday", to: "Thursday" },
+          { id: "two", from: "two drivers", to: "four drivers" },
+        ],
+      },
+    },
+  );
+  const a = screen.getByRole("textbox", { name: "A" }).element();
+  const b = suggestionEditor(
+    screen.getByRole("textbox", { name: "B" }).element(),
+  );
+  await vi.waitFor(() =>
+    expect(a.querySelectorAll("ins[data-suggestion]")).toHaveLength(2),
+  );
+  expect(sharedText(shared.b)).toBe("It is on Tuesday.Bring two drivers.");
+
+  // Before the words, then in them.
+  b.view.dispatch(b.state.tr.insertText("The visit: ", 1));
+  await vi.waitFor(() =>
+    expect(a.querySelector("del[data-suggestion=day]")?.textContent).toBe(
+      "Tuesday",
+    ),
+  );
+  let at = 0;
+  b.state.doc.descendants((node, pos) => {
+    const found = node.text?.indexOf("two drivers") ?? -1;
+    if (found >= 0) at = pos + found;
+  });
+  b.view.dispatch(b.state.tr.insertText("three", at, at + 3));
+  await vi.waitFor(() =>
+    expect(onSuggestionsGone).toHaveBeenLastCalledWith(["two"]),
+  );
+  expect(a.querySelector("[data-suggestion=two]")).toBeNull();
+
+  expect(handleRef.current!.keepSuggestions()).toEqual(["day"]);
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(
+      "The visit: It is on Thursday.Bring three drivers.",
+    ),
+  );
+  // One undo step of this person's, and only that.
+  suggestionEditor(a).commands.undo();
+  await vi.waitFor(() =>
+    expect(sharedText(shared.b)).toBe(
+      "The visit: It is on Tuesday.Bring three drivers.",
+    ),
+  );
+});
+
+test("suggestions: Alt+Enter in the words moves onto Keep, answering goes on to the next, and the last hands back to the text", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="It is on Tuesday at noon."
+      suggestions={[
+        { id: "day", from: "Tuesday", to: "Thursday" },
+        { id: "noon", from: "noon", to: "11:30" },
+      ]}
+    />,
+  );
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("ins")).toHaveLength(2);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  editor.view.focus();
+  editor.commands.setTextSelection(12);
+  await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+  const keep = () => screen.getByRole("button", { name: "Keep", exact: true });
+  await vi.waitFor(() => expect(document.activeElement).toBe(keep().element()));
+  await expect
+    .element(screen.getByRole("toolbar"))
+    .toHaveAccessibleName("Change “Tuesday” to “Thursday”");
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole("toolbar").element().getAttribute("aria-label"),
+    ).toBe("Change “noon” to “11:30”"),
+  );
+  expect(document.activeElement).toBe(keep().element());
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(document.activeElement).toBe(root));
+  expect(editor.getMarkdown().trim()).toBe("It is on Thursday at 11:30.");
+});

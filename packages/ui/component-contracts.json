@@ -62106,9 +62106,28 @@
       "sourceFiles": [
         "packages/ui/registry/ui/text-edit.tsx",
         "packages/ui/registry/ui/text-edit-editor.tsx",
+        "packages/ui/registry/ui/text-edit-suggestions.tsx",
         "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "publicSymbols": [
+        {
+          "name": "clearMentionCache",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "groupResults",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
         {
           "name": "ImageViewerScope",
           "kind": "component",
@@ -62129,8 +62148,44 @@
           }
         },
         {
+          "name": "keepSuggestionsIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "linkedTaskId",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function over a document node, not a component."
+          }
+        },
+        {
           "name": "LiveBlockKind",
           "kind": "type",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MENTION_PER_KIND",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionAnswers",
+          "kind": "constant",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
@@ -62156,6 +62211,24 @@
           }
         },
         {
+          "name": "mentionKindIcon",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
           "name": "MentionOption",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -62171,6 +62244,78 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "mentionSection",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "orderedKinds",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "prefetchMentions",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "preloadTextEdit",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A loader function, not a component."
+          }
+        },
+        {
+          "name": "setActiveSuggestionIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "setSuggestionsIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "suggestionRangeIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "suggestionsIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -62249,6 +62394,15 @@
         {
           "name": "TextEditAnnotationLayout",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditBlock",
+          "kind": "type",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
             "status": "not-applicable",
@@ -62346,7 +62500,34 @@
           }
         },
         {
+          "name": "TextEditLine",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "TextEditMakeTaskContext",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditMentions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditMentionSearchOptions",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
@@ -62364,7 +62545,16 @@
           }
         },
         {
-          "name": "TextEditMentions",
+          "name": "TextEditMentionSubmenu",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TextEditMenuItem",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
           "ref": {
@@ -62445,6 +62635,96 @@
           }
         },
         {
+          "name": "TextEditSuggestion",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditSuggestionBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its own root and takes no ref."
+          }
+        },
+        {
+          "name": "TextEditSuggestionBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditSuggestionCapsule",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its own root and takes no ref."
+          }
+        },
+        {
+          "name": "TextEditSuggestionCapsuleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditSuggestionPlace",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditSuggestionRuntime",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "textEditSuggestions",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "TextEditSuggestionSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditSuggestionWords",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "TextEditTaskItem",
           "kind": "interface",
           "source": "packages/ui/registry/ui/text-edit.tsx",
@@ -62490,147 +62770,12 @@
           }
         },
         {
-          "name": "linkedTaskId",
+          "name": "undoSuggestionsIn",
           "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function over a document node, not a component."
-          }
-        },
-        {
-          "name": "preloadTextEdit",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A loader function, not a component."
-          }
-        },
-        {
-          "name": "clearMentionCache",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "mentionAnswers",
-          "kind": "constant",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "prefetchMentions",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditMentionSearchOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditBlock",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditLine",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditMenuItem",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "TextEditMentionSubmenu",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "groupResults",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MENTION_PER_KIND",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mentionKindIcon",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MentionMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mentionSection",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "orderedKinds",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/text-edit.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A function, not a component."
           }
         }
       ],
@@ -62782,7 +62927,8 @@
         "Text typed on the read view is committed when the reader moves on before the editor comes in",
         "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
-        "A failed save reaches reportError once"
+        "A failed save reaches reportError once",
+        "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",
@@ -62824,6 +62970,24 @@
             {
               "name": "data-slot",
               "values": ["text-edit-content", "text-edit-slash-icon"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TextEditSuggestionCapsule": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["text-edit-suggestion"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TextEditSuggestionBar": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["text-edit-suggestions"]
             }
           ],
           "cssVariables": []

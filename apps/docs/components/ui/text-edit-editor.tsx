@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-Bs5tul8G3Rj/9b0SV6ssN/kRrwCWTmtpgeX4Zu2Jhfk=
+// @vegastack text-edit@0.205.10 sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg=
 
 "use client";
 
@@ -183,6 +183,17 @@ import {
   codeLanguageName,
   normalizeCodeLanguage,
 } from "@/components/ui/code-block";
+import {
+  TextEditSuggestionBar,
+  TextEditSuggestionCapsule,
+  keepSuggestionsIn,
+  setActiveSuggestionIn,
+  setSuggestionsIn,
+  suggestionRangeIn,
+  suggestionsIn,
+  textEditSuggestions,
+  undoSuggestionsIn,
+} from "@/components/ui/text-edit-suggestions";
 import { codeLowlight } from "@/lib/code-highlight";
 import {
   BlockViewFrame,
@@ -3031,6 +3042,24 @@ function insertedIn(tr: Transaction, range: { from: number; to: number }) {
     });
     return found;
   });
+}
+
+/** Words in the document, and in a shared one the relative positions that follow them. */
+function locateWords(state: EditorState, anchor: TextEditAnchor) {
+  const given = anchor.y && {
+    start: Y.decodeRelativePosition(anchor.y.start),
+    end: Y.decodeRelativePosition(anchor.y.end),
+  };
+  const range = resolveAnchorY(state, anchor, given);
+  if (!range) return null;
+  const y = yBinding(state);
+  const refs: YRefs | null =
+    given ??
+    (y && {
+      start: relativeAt(y, range.from, 0),
+      end: relativeAt(y, range.to, -1),
+    });
+  return { ...range, refs };
 }
 
 /** Resolve an anchor in `doc`: offsets → context → unique quote, then into document positions. */
@@ -13232,6 +13261,13 @@ export function TextEditEditor({
   onAnnotationsLayout,
   floatingSafeArea,
   menuClear,
+  suggestions,
+  activeSuggestionId,
+  onSuggestionOpen,
+  onSuggestionsAnswer,
+  onSuggestionsGone,
+  suggestionActions,
+  suggestionControls = "auto",
   annotationCounts = "never",
   annotationLabel = defaultAnnotationLabel,
   annotationCountLabel = defaultAnnotationCountLabel,
@@ -13349,6 +13385,9 @@ export function TextEditEditor({
     onAnnotationHover,
     onCreateAnnotation,
     onAnnotationsLayout,
+    onSuggestionOpen,
+    onSuggestionsAnswer,
+    onSuggestionsGone,
     onPendingUploadsChange,
     onFailedUploadsChange,
   });
@@ -13370,6 +13409,9 @@ export function TextEditEditor({
       onAnnotationHover,
       onCreateAnnotation,
       onAnnotationsLayout,
+      onSuggestionOpen,
+      onSuggestionsAnswer,
+      onSuggestionsGone,
       onPendingUploadsChange,
       onFailedUploadsChange,
     };
@@ -13473,6 +13515,9 @@ export function TextEditEditor({
   makeTaskRef.current = onMakeTask;
   const sectionMarkRef = React.useRef(onSectionMark);
   sectionMarkRef.current = onSectionMark;
+  const openSuggestionRef = React.useRef<(id: string, focus: boolean) => void>(
+    () => {},
+  );
   const [toggleRuntime] = React.useState<ToggleRuntime>(() => ({
     // Shared or a diff: opening a toggle is this viewer's view, never a document change.
     states: new ToggleStates(toggleStateRef),
@@ -14138,6 +14183,12 @@ export function TextEditEditor({
       diffing,
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
+        textEditSuggestions({
+          open: (id, focus) => openSuggestionRef.current(id, focus),
+          locate: locateWords,
+          read: (state, refs) => resolveY(state, refs as YRefs) ?? null,
+          rebuilt: isChangeOrigin,
+        }),
         ...(fixedSections ? [fixedSectionsExtension(fixedSections)] : []),
         taskOffersExtension(),
         editableWatchExtension(),
@@ -15856,6 +15907,89 @@ export function TextEditEditor({
         .setMeta("addToHistory", false),
     );
   }, [editor, activeAnnotationId]);
+  // Suggested changes: the host's list, the open one, and what Keep and Undo do.
+  const [openSuggestion, setOpenSuggestion] = React.useState<{
+    id: string | null;
+    focus: number;
+  }>({ id: null, focus: 0 });
+  const changeSuggestion = React.useCallback(
+    (id: string | null, focus = false) => {
+      setOpenSuggestion((now) => ({
+        id,
+        focus: focus ? now.focus + 1 : 0,
+      }));
+      callbacks.current.onSuggestionOpen?.(id);
+    },
+    [],
+  );
+  openSuggestionRef.current = changeSuggestion;
+  const hasSuggestions = suggestions !== undefined;
+  React.useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    // Taken away as a whole, what is still drawn goes too.
+    if (suggestions || suggestionsIn(editor.state).live.length > 0)
+      setSuggestionsIn(editor, suggestions ?? []);
+  }, [editor, suggestions, editable]);
+  const shownSuggestion = useEditorState({
+    editor,
+    selector: ({ editor: ed }) => {
+      if (!ed || !hasSuggestions) return null;
+      const { live } = suggestionsIn(ed.state);
+      const wanted =
+        activeSuggestionId === undefined
+          ? openSuggestion.id
+          : activeSuggestionId;
+      // The only one there is needs no press.
+      return (
+        live.find((item) => item.id === wanted) ??
+        (activeSuggestionId === undefined &&
+        live.length === 1 &&
+        live[0]!.show !== "mark"
+          ? live[0]!
+          : null)
+      );
+    },
+  });
+  const shownSuggestionId = shownSuggestion?.id ?? null;
+  React.useEffect(() => {
+    if (editor && !editor.isDestroyed && hasSuggestions)
+      setActiveSuggestionIn(editor, shownSuggestionId);
+  }, [editor, hasSuggestions, shownSuggestionId]);
+  const answerSuggestions = React.useCallback(
+    (answer: "keep" | "undo", ids?: readonly string[]): string[] => {
+      const ed = editorRef.current;
+      if (!ed || ed.isDestroyed) return [];
+      const answered =
+        answer === "keep"
+          ? keepSuggestionsIn(ed, ids, dispatchOwnStep)
+          : undoSuggestionsIn(ed, ids);
+      if (answered.length === 0) return answered;
+      // Kept from a panel, with no edit session open: the host still gets the new text.
+      if (answer === "keep") commitNow();
+      callbacks.current.onSuggestionsAnswer?.(answered, answer);
+      return answered;
+    },
+    [commitNow],
+  );
+  // The words a suggestion was about were changed, or came back.
+  React.useEffect(() => {
+    if (!editor || !hasSuggestions) return;
+    let last = "[]";
+    const report = () => {
+      if (editor.isDestroyed) return;
+      const { gone } = suggestionsIn(editor.state);
+      const key = JSON.stringify(gone);
+      if (key === last) return;
+      last = key;
+      callbacks.current.onSuggestionsGone?.(gone);
+    };
+    report();
+    editor.on("transaction", report);
+    return () => {
+      editor.off("transaction", report);
+    };
+  }, [editor, hasSuggestions]);
+
   // How highlights present themselves: tab stops in view mode, and the optional count pills.
   const clickable = Boolean(onAnnotationClick);
   const viewing = readOnly && !disabled;
@@ -16065,6 +16199,26 @@ export function TextEditEditor({
       },
       getAnchorForSelection,
       markSaved,
+      keepSuggestions: (ids) => answerSuggestions("keep", ids),
+      undoSuggestions: (ids) => answerSuggestions("undo", ids),
+      revealSuggestion: (id) => {
+        const ed = editorRef.current;
+        const range =
+          ed && !ed.isDestroyed ? suggestionRangeIn(ed.state, id) : null;
+        if (!ed || !range) return false;
+        openSuggestionRef.current(id, false);
+        const show = () => {
+          if (!ed.isDestroyed)
+            ed.view.dom
+              .querySelector(`[data-suggestion="${CSS.escape(id)}"]`)
+              ?.scrollIntoView({ block: "center", behavior: "smooth" });
+        };
+        // Words in a closed toggle: it opens for this viewer first.
+        if (expandAncestors(ed, toggleRuntime, range.from))
+          requestAnimationFrame(show);
+        else show();
+        return true;
+      },
       uploadFiles: (files: readonly File[]) => {
         const ed = editorRef.current;
         if (!ed || ed.isDestroyed) return;
@@ -16200,6 +16354,7 @@ export function TextEditEditor({
       },
     }),
     [
+      answerSuggestions,
       commitNow,
       getAnchorForSelection,
       markSaved,
@@ -16214,6 +16369,9 @@ export function TextEditEditor({
     ],
   );
 
+  // Keep and Undo stand over the text while it can be changed and the host shows none of its own.
+  const suggesting =
+    hasSuggestions && suggestionControls === "auto" && editable;
   const canComment = Boolean(onCreateAnnotation);
   const comment = React.useCallback(() => {
     const anchor = getAnchorForSelection();
@@ -16229,6 +16387,10 @@ export function TextEditEditor({
   // the platform's own callout sits above.
   const safeTop = floatingSafeArea?.top ?? 0;
   const safeBottom = floatingSafeArea?.bottom ?? 0;
+  const suggestionSafeArea = React.useMemo(
+    () => ({ top: safeTop, bottom: safeBottom }),
+    [safeTop, safeBottom],
+  );
   // The caret in a link: its card sits under the link, like the panels.
   const caretInLink =
     useEditorState({
@@ -16677,6 +16839,52 @@ export function TextEditEditor({
           <EditorContent editor={editor} />
         </SubmitsContext.Provider>
       </div>
+      {suggesting && editor && !hidden ? (
+        <>
+          <TextEditSuggestionBar
+            editor={editor}
+            bottom={safeBottom + 16}
+            onAnswer={(answer) => {
+              answerSuggestions(answer);
+            }}
+          />
+          {shownSuggestion &&
+          shownSuggestion.state !== "working" &&
+          shownSuggestion.state !== "arriving" ? (
+            <FloatingLayer>
+              <TextEditSuggestionCapsule
+                editor={editor}
+                suggestion={shownSuggestion}
+                focus={openSuggestion.focus}
+                safeArea={suggestionSafeArea}
+                actions={suggestionActions?.(shownSuggestion)}
+                onAnswer={(answer, focus) => {
+                  const { live } = suggestionsIn(editor.state);
+                  const at = live.findIndex(
+                    (item) => item.id === shownSuggestion.id,
+                  );
+                  const next = live[at + 1] ?? live[at - 1];
+                  if (
+                    answerSuggestions(answer, [shownSuggestion.id]).length === 0
+                  )
+                    return;
+                  // From the keyboard on to the next; the last one hands back to the text.
+                  if (focus && next) changeSuggestion(next.id, true);
+                  else {
+                    changeSuggestion(null);
+                    if (focus) editor.view.focus();
+                  }
+                }}
+                onClose={() => {
+                  changeSuggestion(null);
+                  editor.view.focus();
+                }}
+                onLeave={leave}
+              />
+            </FloatingLayer>
+          ) : null}
+        </>
+      ) : null}
     </FloatingHostContext.Provider>
   );
 }

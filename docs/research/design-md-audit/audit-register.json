@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c9de5f41f8ba49662b198adb2f0d7767aecea2fa2bd533705744ca9d4c7b4479",
+  "contractSha256": "87b4f1202dec5b7ed97f73bb8ca126dff7d893d298019f9a69fd7b86c6ba45a7",
   "expectedCounts": {
     "totalRegistryItems": 953,
     "components": 340,
@@ -2808,6 +2808,7 @@
       "sourceFiles": [
         "packages/ui/registry/ui/text-edit.tsx",
         "packages/ui/registry/ui/text-edit-editor.tsx",
+        "packages/ui/registry/ui/text-edit-suggestions.tsx",
         "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "docsSlug": "/docs/components/text-edit",

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-Bs5tul8G3Rj/9b0SV6ssN/kRrwCWTmtpgeX4Zu2Jhfk=
+// @vegastack text-edit@0.205.10 sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg=
 
 "use client";
 
@@ -80,7 +80,7 @@ export type TextEditSlashCommand =
  * if ((next as Element | null)?.closest(TEXT_EDIT_SESSION_SELECTOR)) return; // still editing
  */
 export const TEXT_EDIT_SESSION_SELECTOR =
-  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
+  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=text-edit-suggestion],[data-slot=text-edit-suggestions],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
 
 export const TEXT_EDIT_SLASH_COMMANDS: readonly TextEditSlashCommand[] = [
   "text",
@@ -608,6 +608,90 @@ export interface TextEditAnnotationLayout {
   anchor: TextEditAnchor | null;
 }
 
+/**
+ * Which words a suggestion is about: an anchor as `getAnchorForSelection` gives it, or only the
+ * `quote`, with some of the text around it when the words stand in the text more than once.
+ */
+export type TextEditSuggestionWords =
+  TextEditAnchor | { quote: string; prefix?: string; suffix?: string };
+
+/**
+ * Where a suggestion goes. Words alone: it replaces (or deletes) them. `after` and `before`: inside
+ * the line, next to these words. `below`: a new block under the block that holds these words, or
+ * under the one with this `blockId`; under a list line it is a new line. `start` and `end`: a new
+ * block at the document's start or end.
+ */
+export type TextEditSuggestionPlace =
+  | TextEditSuggestionWords
+  | { after: TextEditSuggestionWords }
+  | { before: TextEditSuggestionWords }
+  | { below: TextEditSuggestionWords | { blockId: string } }
+  | "start"
+  | "end";
+
+/** Where a suggestion comes from: the words of its link, and where they lead. */
+export interface TextEditSuggestionSource {
+  /** What it is, in a few words ("Site visit, 24 December, 12:40"). */
+  label: string;
+  /** Opens the source. Without it the label is only text. @default undefined */
+  href?: string;
+}
+
+/**
+ * A change someone (the Assistant, a proofreader, a colleague's words) proposes to the text. It is
+ * drawn over the document and written into it only when it is kept: until then neither the saved
+ * text, a copy, a print nor a collaborator has it.
+ *
+ * @example
+ * { id: "1", from: "Tuesday", to: "Thursday", why: "You said so at 10:42" }
+ */
+export interface TextEditSuggestion {
+  /** Stable id: the answer names it. */
+  id: string;
+  /**
+   * Where it goes.
+   * @default the words of `from`
+   */
+  place?: TextEditSuggestionPlace;
+  /**
+   * The words there now. When the text says something else by now, the suggestion is out of date: it
+   * is not shown and can't be kept (`onSuggestionsGone`).
+   * @default the place's own quote
+   */
+  from?: string;
+  /**
+   * The new words, as Markdown; "" deletes the old ones. Without it there is nothing to write: the
+   * words are only marked, with `why` said about them.
+   * @default undefined
+   */
+  to?: string;
+  /** The reason, or the command that made it ("Shorter"), in a few words. @default undefined */
+  why?: string;
+  /** Where it comes from. @default undefined */
+  source?: TextEditSuggestionSource;
+  /**
+   * How certain it is. `guess` wears a dotted line. `unknown` is a question: it wears the dots too,
+   * and Keep all leaves it for the person to answer.
+   * @default "yes"
+   */
+  sure?: "yes" | "guess" | "unknown";
+  /**
+   * `change`: the old words struck and the new ones beside them. `new`: the new words alone, in the
+   * old ones' place. `mark`: only a line under the old words, for a list beside the page that shows
+   * the change itself.
+   * @default "change", and "mark" without `to`
+   */
+  show?: "change" | "new" | "mark";
+  /** The hue of a `mark`'s line. @default "purple" */
+  hue?: "red" | "blue" | "gray" | "orange" | "purple";
+  /**
+   * `working`: the new words are still being made, and the old ones shimmer. `arriving`: `to` still
+   * grows. Neither can be kept yet.
+   * @default "ready"
+   */
+  state?: "working" | "arriving" | "ready";
+}
+
 /** The imperative handle `handleRef` receives. */
 export interface TextEditHandle {
   /**
@@ -642,6 +726,16 @@ export interface TextEditHandle {
   getAnchorForSelection: () => TextEditAnchor | null;
   /** Pulse an annotation's highlight for 3 seconds and scroll it into view. */
   pulseAnnotation: (id: string) => void;
+  /**
+   * Write suggestions into the text, all of them (but the `unknown`) or those named, as one undo
+   * step, and report them through `onSuggestionsAnswer`. Returns the ids that were written: one whose words changed
+   * meanwhile, or that is still arriving, is left out. Needs an editor that can be edited.
+   */
+  keepSuggestions: (ids?: readonly string[]) => string[];
+  /** Let suggestions go, all of them or those named: the text stays as it is. Returns their ids. */
+  undoSuggestions: (ids?: readonly string[]) => string[];
+  /** Scroll a suggestion into view and make it the active one. Returns whether it was there. */
+  revealSuggestion: (id: string) => boolean;
   /**
    * The host has saved the current document: advance the baseline Escape reverts to (and a commit
    * compares against) to it, so a later `escapeBehavior="revert"` never restores older text. It
@@ -2145,6 +2239,49 @@ export interface TextEditProps {
    */
   annotations?: readonly TextEditAnnotation[];
   /**
+   * Changes proposed to the text, drawn over it: old words struck, new ones on a purple ground, each
+   * with Keep and Undo, and Keep all and Undo all while there is more than one. Nothing is written
+   * into the document until one is kept, a shared document's included. The list is the host's: take
+   * an answered one out of it (`onSuggestionsAnswer`). Setting it mounts the editor at once.
+   * @default undefined
+   */
+  suggestions?: readonly TextEditSuggestion[];
+  /**
+   * The suggestion that is open: it stands out and shows its Keep and Undo. Without the prop the
+   * editor keeps it: the one that was pressed, or the only one there is.
+   * @default undefined
+   */
+  activeSuggestionId?: string | null;
+  /**
+   * A suggestion was opened, or closed (`null`): a press on its words, or <kbd>Alt+Enter</kbd> with
+   * the caret in them.
+   * @default undefined
+   */
+  onSuggestionOpen?: (id: string | null) => void;
+  /**
+   * Suggestions were answered. `keep`: they are in the text now. `undo`: they are gone and the text
+   * is as it was.
+   * @default undefined
+   */
+  onSuggestionsAnswer?: (ids: string[], answer: "keep" | "undo") => void;
+  /**
+   * The suggestions that no longer fit, whenever that changes: their words were edited or deleted.
+   * One comes back when the words do (<kbd>⌘Z</kbd>).
+   * @default undefined
+   */
+  onSuggestionsGone?: (ids: string[]) => void;
+  /**
+   * More to do with the open suggestion, before its Undo ("Try again").
+   * @default undefined
+   */
+  suggestionActions?: (suggestion: TextEditSuggestion) => React.ReactNode;
+  /**
+   * `none`: no Keep and Undo over the text, for a panel beside it that has them and calls
+   * `keepSuggestions` and `undoSuggestions`.
+   * @default "auto"
+   */
+  suggestionControls?: "auto" | "none";
+  /**
    * The annotation shown as active: its highlight fills.
    * @default null
    */
@@ -2323,6 +2460,8 @@ function useHandleGutter(
  * - **Comments** — `annotations` draw highlights (and, with `annotationCounts`, a count pill after
  *   each). Read-only, each highlight is a tab stop that Enter opens; while editing, Alt+Enter with
  *   the caret in a highlight opens it — both call `onAnnotationClick`.
+ * - **Suggested changes** — `suggestions` draw what someone proposes over the text, with Keep and
+ *   Undo; nothing is written until one is kept.
  *
  * @example
  * <TextEdit format="markdown" defaultValue={md} onCommit={save} placeholder="Add a description…" aria-label="Description" />
@@ -2390,6 +2529,7 @@ function TextEditRecord(props: TextEditProps) {
   const sectioned = props.sectionHints !== undefined;
   const eager =
     props.annotations !== undefined ||
+    props.suggestions !== undefined ||
     composer ||
     collaborative ||
     diffing ||
@@ -2622,6 +2762,12 @@ function TextEditRecord(props: TextEditProps) {
         editorHandle.current?.getAnchorForSelection() ?? null,
       pulseAnnotation: (id) => editorHandle.current?.pulseAnnotation(id),
       markSaved: () => editorHandle.current?.markSaved(),
+      keepSuggestions: (ids) =>
+        editorHandle.current?.keepSuggestions(ids) ?? [],
+      undoSuggestions: (ids) =>
+        editorHandle.current?.undoSuggestions(ids) ?? [],
+      revealSuggestion: (id) =>
+        editorHandle.current?.revealSuggestion(id) ?? false,
       uploadFiles: (files) => {
         // A mounted editor (shown, or waiting behind the read view) starts the uploads now, so a
         // `flush()` right after awaits them; a hidden one is then swapped in to show them.

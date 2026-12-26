@@ -1227,6 +1227,50 @@ highlight or the shortcut already is.
   file="components/preview/text-edit.tsx"
 />
 
+### Suggested changes
+
+`suggestions` draws changes someone proposes to the text, the Assistant or a proofreader: the old
+words struck, the new ones on a purple ground beside them. They are drawn over the document and never
+part of it: the saved text, a copy, a print and a collaborator have none of it until one is kept, and
+Keep writes it as one undo step.
+
+A suggestion needs an `id`, the words there now (`from`) and the new ones (`to`, as Markdown; `""`
+deletes). When the words stand in the text more than once, `place` says which: an anchor from
+`getAnchorForSelection`, or a `quote` with its `prefix` or `suffix`. `place` also puts new words
+`after` or `before` others, and new blocks `below` one, at the `start` or the `end`; below a list
+line it is a line. `why` is said beside Keep and Undo, and `source` is a link to where it comes from.
+
+- One suggestion shows its Keep and Undo at once. Of several, the one you press does, with Keep all
+  and Undo all at the bottom of the window.
+- `sure: "guess"` wears dots. `sure: "unknown"` is a question: Keep all leaves it open.
+- When the words it is about are edited or deleted, a suggestion goes (`onSuggestionsGone`) and can
+  no longer be kept. <kbd>⌘Z</kbd> brings the words back, and the suggestion with them.
+
+The list is yours: take what `onSuggestionsAnswer` names out of it.
+
+<ComponentPreview
+  name="textEditSuggestions"
+  file="components/preview/text-edit.tsx"
+/>
+
+`show: "new"` puts the new words in the old ones' place. While they are being made
+(`state: "working"`) the old ones shimmer; while `to` still grows it is `"arriving"`, and only a ready
+one can be kept. `suggestionActions` adds to its Keep and Undo.
+
+<ComponentPreview
+  name="textEditSuggestionRewrite"
+  file="components/preview/text-edit.tsx"
+/>
+
+`show: "mark"` draws only a line under the words, in a `hue`, for a list beside the page. Give that
+list the buttons: `suggestionControls="none"`, and `keepSuggestions`, `undoSuggestions` and
+`revealSuggestion` on `handleRef`. A suggestion without `to` is always such a mark.
+
+<ComponentPreview
+  name="textEditSuggestionMarks"
+  file="components/preview/text-edit.tsx"
+/>
+
 ### Invalid
 
 Pass `aria-invalid` to mark the editor invalid: it forwards to the contenteditable textbox and the
@@ -1334,6 +1378,11 @@ the composer's own card.
   no role and is no tab stop, so the caret, Tab, typing and IME are untouched — Alt+Enter opens it
   instead. A count pill (`annotationCounts`) is a `role="button"` named by `annotationCountLabel`,
   out of the tab order.
+- Suggested changes are `del` and `ins` elements, and the new words say “Suggested” first. The open
+  one's Keep and Undo are a `toolbar` named by the whole change (“Change “Tuesday” to “Thursday”. You
+  said so”): <kbd>Alt</kbd> <kbd>Enter</kbd> with the caret in the words moves onto Keep, answering
+  goes on to the next suggestion, and <kbd>Esc</kbd> returns to the text. Read-only, each is a tab
+  stop.
 - Editing keymaps come from Tiptap `StarterKit` plus a few of ours — see the table below. In
   `document` mode focus is shown by the caret itself: the surface has no ring, border or tint (it
   declares `data-focus-cue="caret"`). In `boxed` mode the box's border darkens subtly while the
@@ -1375,6 +1424,7 @@ the composer's own card.
 | <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>                    | Open the block menu for the caret's block (as <kbd>Shift</kbd> + <kbd>F10</kbd> does outside a table); **Copy link** and **Copy as Markdown** there confirm with a toast.                                                                  |
 | <kbd>/</kbd>                                          | Open the slash menu.                                                                                                                                                                                                                       |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in (or at either end of) a comment highlight, open its thread (`onAnnotationClick`); elsewhere, unchanged.                                                                                                                  |
+| <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in a suggested change, move to its Keep and Undo.                                                                                                                                                                           |
 | <kbd>Tab</kbd> (read-only)                            | Move to the next comment highlight (with `onAnnotationClick`); each highlight is one tab stop.                                                                                                                                             |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> (read-only)       | On a focused comment highlight, open its thread (`onAnnotationClick`).                                                                                                                                                                     |
 

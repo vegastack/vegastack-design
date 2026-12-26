@@ -38,6 +38,7 @@ import type {
   TextEditOutlineItem,
   TextEditSectionMark,
   TextEditStats,
+  TextEditSuggestion,
 } from "@/components/ui/text-edit";
 import { Wrapper } from "./wrapper";
 import { EMBED_PROVIDERS } from "@/lib/embed-providers";
@@ -1640,6 +1641,222 @@ export function textEditSections(): ReactNode {
         blocks={MEMORY_BLOCKS}
         sectionHints={PROFILE_HINTS}
       />
+    </Wrapper>
+  );
+}
+
+const VISIT =
+  "## Next visit\n\nThe visit is on **Tuesday** at 11:30 with Dr Shah, before the corridors open.\n\n- Consulting rooms first, floor by floor\n- Then the corridors\n\n## Bring along\n\n- [ ] Ladder for room 27\n- [ ] Two spare drivers";
+
+const VISIT_CHANGES: TextEditSuggestion[] = [
+  { id: "day", from: "Tuesday", to: "Thursday", why: "You said so" },
+  {
+    id: "corridors",
+    from: ", before the corridors open",
+    to: "",
+    why: "Dropped in the call",
+  },
+  {
+    id: "last",
+    place: { below: { quote: "Then the corridors" } },
+    to: "Reception last",
+    why: "Decided in the call",
+    source: { label: "Site visit, 12:40", href: "#suggested-changes" },
+  },
+  {
+    id: "drivers",
+    from: "Two spare drivers",
+    to: "Four spare drivers",
+    why: "Two or four?",
+    sure: "unknown",
+  },
+];
+
+/**
+ * Suggested changes: press one for its Keep and Undo, or put the caret in it and press Alt+Enter.
+ * The value under the text is what is saved: it holds none of them until one is kept.
+ */
+export function textEditSuggestions(): ReactNode {
+  const [value, setValue] = useState(VISIT);
+  const [suggestions, setSuggestions] = useState(VISIT_CHANGES);
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Next visit"
+        value={value}
+        onValueChange={setValue}
+        suggestions={suggestions}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+      <pre className="overflow-x-auto rounded-block border border-border p-3 text-xs text-muted-foreground">
+        {value}
+      </pre>
+    </Wrapper>
+  );
+}
+
+const OFFER =
+  "## Prices\n\nFitting is included. Prices are without tax and hold until 20 January.\n\nWe would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the clinic itself before our fitting team is able to begin.\n\n## Schedule\n\n- Consulting rooms: 4 to 8 January\n- Handover: 13 January";
+const OFFER_OLD =
+  "We would like to kindly inform you that the ceiling work is not part of this offer at the present time, and that it would have to be arranged separately by the clinic itself before our fitting team is able to begin.";
+const OFFER_NEW = [
+  "Ceiling work isn't included. The clinic arranges it before we start fitting.",
+  "The offer leaves out the ceiling. The clinic has it done before we start.",
+];
+
+/**
+ * Words rewritten in place (`show: "new"`): the old ones shimmer while the new ones are made, and
+ * these come in word by word where they will stand.
+ */
+export function textEditSuggestionRewrite(): ReactNode {
+  const [take, setTake] = useState(0);
+  const [state, setState] = useState<TextEditSuggestion["state"]>();
+  const [asked, setAsked] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const ask = (next: number) => {
+    setAsked(true);
+    setTake(next);
+    setState("working");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("ready"), 1200);
+  };
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <div>
+        <Button variant="outline" size="sm" onClick={() => ask(0)}>
+          Make it shorter
+        </Button>
+      </div>
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Offer"
+        defaultValue={OFFER}
+        suggestions={
+          asked
+            ? [
+                {
+                  id: "shorter",
+                  from: OFFER_OLD,
+                  to: state === "working" ? undefined : OFFER_NEW[take % 2],
+                  show: "new",
+                  why: "Shorter",
+                  state,
+                },
+              ]
+            : []
+        }
+        suggestionActions={() => (
+          <Button
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={() => ask(take + 1)}
+          >
+            Try again
+          </Button>
+        )}
+        onSuggestionsAnswer={() => setAsked(false)}
+      />
+    </Wrapper>
+  );
+}
+
+const PROOF =
+  "## Scope\n\n38 rooms on four floors. We start with the consultng rooms and finish with 38 lights in reception. Examination rooms get 300 lux.\n\n## Schedule\n\nHandover on 13 January, one day befor you open. Since the ceiling work is not part of this offer and has to be finished by others first, we ask you to tell us in time.";
+
+const PROOF_MARKS: TextEditSuggestion[] = [
+  { id: "1", from: "consultng", to: "consulting", hue: "red", show: "mark" },
+  {
+    id: "2",
+    from: "38 lights",
+    to: "22 lights",
+    why: "Two numbers for reception",
+    hue: "blue",
+    show: "mark",
+  },
+  {
+    id: "3",
+    from: "300 lux",
+    to: "500 lux",
+    why: "Examination rooms need 500 lux",
+    hue: "blue",
+    show: "mark",
+    sure: "guess",
+  },
+  { id: "4", from: "befor", to: "before", hue: "red", show: "mark" },
+  {
+    id: "5",
+    from: "Since the ceiling work is not part of this offer and has to be finished by others first, we ask you to tell us in time.",
+    why: "One sentence of 24 words",
+    hue: "gray",
+  },
+];
+
+/**
+ * Marks for a list beside the page (`show: "mark"`): the list has the buttons
+ * (`suggestionControls="none"`) and calls `keepSuggestions` and `undoSuggestions`.
+ */
+export function textEditSuggestionMarks(): ReactNode {
+  const handle = useRef<TextEditHandle>(null);
+  const [suggestions, setSuggestions] = useState(PROOF_MARKS);
+  const [gone, setGone] = useState<string[]>([]);
+  const [active, setActive] = useState<string | null>("2");
+  const rows = suggestions.filter(({ id }) => !gone.includes(id));
+  return (
+    <Wrapper className="flex-col items-stretch gap-6 sm:flex-row sm:items-start">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Offer to proofread"
+        className="min-w-0 flex-1"
+        defaultValue={PROOF}
+        handleRef={handle}
+        suggestions={suggestions}
+        suggestionControls="none"
+        activeSuggestionId={active}
+        onSuggestionOpen={setActive}
+        onSuggestionsGone={setGone}
+        onSuggestionsAnswer={(ids) =>
+          setSuggestions((now) => now.filter(({ id }) => !ids.includes(id)))
+        }
+      />
+      <ul className="flex shrink-0 flex-col gap-1 text-sm sm:w-56">
+        {rows.map(({ id, from, to, why }) => (
+          <li key={id} className="flex flex-col items-start gap-1">
+            <Button
+              variant={id === active ? "secondary" : "ghost"}
+              className="w-full justify-start"
+              onClick={() => handle.current?.revealSuggestion(id)}
+            >
+              <span className="truncate">{why ?? `${from} → ${to}`}</span>
+            </Button>
+            {id === active ? (
+              <span className="flex gap-1">
+                {to === undefined ? null : (
+                  <Button
+                    size="sm"
+                    onClick={() => handle.current?.keepSuggestions([id])}
+                  >
+                    Change
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handle.current?.undoSuggestions([id])}
+                >
+                  Leave it
+                </Button>
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </Wrapper>
   );
 }
