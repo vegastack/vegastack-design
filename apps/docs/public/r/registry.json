@@ -2274,8 +2274,8 @@
       "meta": {
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
-        "version": "0.205.10",
-        "integrity": "sha256-aHZK0DgHz6D3PIMWtm6Kr9spsRZkDpS9mfFwDyboZdk="
+        "version": "0.205.14",
+        "integrity": "sha256-55n0Wf0wIBx6P/qBqD7O3EbvoDGEhs1vYChwD3aBsSM="
       }
     },
     {
@@ -2697,8 +2697,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.205.10",
-        "integrity": "sha256-VOwnkSnUbTs46IqGTqeUqT9TJGrGObyk/LpRd6RlRR4="
+        "version": "0.205.14",
+        "integrity": "sha256-3Oof+VONKILyhfOnAcN/u9aicYqbOBjoI5noiqxryiQ="
       }
     },
     {
@@ -2883,8 +2883,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.205.10",
-        "integrity": "sha256-al7Z4hdfbH9+HFzB3jwGYl1UvE3hvGg1lNRH+N0nOB4="
+        "version": "0.205.14",
+        "integrity": "sha256-KUjUGQzBzYbZPAIhZLnBfmE8AFAvmkFpy+0OIdxG96w="
       }
     },
     {
@@ -23601,8 +23601,8 @@
       "meta": {
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
-        "version": "0.183.0",
-        "integrity": "sha256-3vI7o8q5jVngZBFzQDwCILrSOMMNYOJlNMDdavNY7P8="
+        "version": "0.205.14",
+        "integrity": "sha256-pEFFiE//1FGC9CxBhs0//l4ZwS1rMi/VHBIbgrLXb/Q="
       }
     },
     {
@@ -27985,8 +27985,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
-        "version": "0.205.10",
-        "integrity": "sha256-dqL+FbLJYnabzQJBJQYnGx5zmqm0oMwHypqjGJic7k0="
+        "version": "0.205.14",
+        "integrity": "sha256-NOHvu+ySVhEd8HmVu2UvbthmwsqvUGpno24/M6w6dpc="
       }
     },
     {

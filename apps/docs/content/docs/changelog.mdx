@@ -10,6 +10,26 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.205.14] — December 26, 2026
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **List toolbar**: `tabsPlacement="inline"` puts a table's views and tools on one row. The search is an icon there; open, it stands beside the views, or over them while you search in a short row. The default stays `above`.
+  - **Data grid**: the Open button takes no room beside the first column's values. It lies over their end on hover and focus, and stays beside them on touch.
+  - **Data grid**: a column without a total is blank in the summary row until you hover or focus it, or on touch.
+  - **Data grid**: where a click selects a cell (`readOnlyHint`, `editOn="doubleClick"`), typing, the arrows, copy and Delete work after a click on the value itself. Before, only after a click beside it.
+  - **Data grid**: a narrow column's name is no longer cut to make room for its hidden menu arrow.
+  - **Data grid**: the fill handle goes with the selection's tint when the focus leaves the grid.
+  - **Scope tabs**: the ⋯ stays in reach beside a long view name on a phone.
+    [`03c436e`](https://github.com/VegaStack/vegastack-design/commit/03c436e)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.13`** (was `0.55.12`).
+- The design-system registry (`@vegastack/ui`) bumps 0.205.13 → 0.205.14.
+
 ## [0.205.13] — December 25, 2026
 
 ### 🔧 Changed components
