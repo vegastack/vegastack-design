@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-rUWYaKpQMiMK3ITbzkLIlwTBfbTCxUT8l6Ygx6j2C8Y=
+// @vegastack text-edit-schema@0.205.8 sha256-wfuyMEa+L5IQscdlKqLruPxdhzpkm+cVWJkKPaTPj7o=
 
 import {
   Extension,
@@ -413,9 +413,42 @@ function cellLines(
 /** The widest cell a table column pads to; a longer cell is written unpadded. */
 const TABLE_PAD_LIMIT = 200;
 
+/** How many columns or rows a cell covers (`colspan`, `rowspan`): 1 or more, whatever is stored. */
+const span = (value: unknown) => Math.max(1, Math.floor(Number(value)) || 1);
+
+/**
+ * Each row's cells in the columns they stand in on the page. GFM has no merged cells: one is written
+ * in its first place and leaves the others empty, so what stands beside or under it keeps its column.
+ */
+function inColumns<Cell extends { colspan: number; rowspan: number }>(
+  rows: Cell[][],
+): (Cell | undefined)[][] {
+  // How many more rows each column is covered from above.
+  const covered: number[] = [];
+  return rows.map((row) => {
+    const placed: (Cell | undefined)[] = [];
+    const taken = covered.map((left) => left > 0);
+    covered.forEach((left, index) => {
+      covered[index] = Math.max(0, left - 1);
+    });
+    let column = 0;
+    for (const cell of row) {
+      while (taken[column]) column++;
+      placed[column] = cell;
+      for (let at = 0; at < cell.colspan; at++, column++) {
+        placed[column] ??= undefined;
+        covered[column] = Math.max(covered[column] ?? 0, cell.rowspan - 1);
+      }
+    }
+    // A row covered from above to its end is as long as the cells that cover it.
+    placed.length = Math.max(placed.length, taken.lastIndexOf(true) + 1);
+    return placed;
+  });
+}
+
 /** A table as GFM: columns padded (up to `TABLE_PAD_LIMIT`), the alignment row, every cell on one line. */
 function renderTable(node: JSONContent, h: MarkdownRendererHelpers): string {
-  const rows = ((node.content ?? []) as JSONContent[]).map((row) =>
+  const cells = ((node.content ?? []) as JSONContent[]).map((row) =>
     ((row.content ?? []) as JSONContent[]).map((cell) => {
       singleLineDepth++;
       try {
@@ -435,12 +468,15 @@ function renderTable(node: JSONContent, h: MarkdownRendererHelpers): string {
           text,
           header: cell.type === "tableHeader",
           align: (cell.attrs?.align as string | null | undefined) ?? null,
+          colspan: span(cell.attrs?.colspan),
+          rowspan: span(cell.attrs?.rowspan),
         };
       } finally {
         singleLineDepth--;
       }
     }),
   );
+  const rows = inColumns(cells);
   const columns = rows.reduce((max, row) => Math.max(max, row.length), 0);
   if (columns === 0) return "";
   const aligns = Array.from(
@@ -460,7 +496,7 @@ function renderTable(node: JSONContent, h: MarkdownRendererHelpers): string {
     text + " ".repeat(Math.max(0, width - text.length));
   const line = (cells: string[]) =>
     `| ${cells.map((text, index) => pad(text, widths[index]!)).join(" | ")} |`;
-  const hasHeader = rows[0]!.some((cell) => cell.header);
+  const hasHeader = rows[0]!.some((cell) => cell?.header);
   const header = Array.from({ length: columns }, (_, index) =>
     hasHeader ? (rows[0]![index]?.text ?? "") : "",
   );

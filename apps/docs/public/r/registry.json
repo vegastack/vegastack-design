@@ -3576,7 +3576,7 @@
         "version": "0.205.8",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-rUWYaKpQMiMK3ITbzkLIlwTBfbTCxUT8l6Ygx6j2C8Y="
+        "integrity": "sha256-wfuyMEa+L5IQscdlKqLruPxdhzpkm+cVWJkKPaTPj7o="
       }
     },
     {

@@ -405,3 +405,47 @@ describe("app embeds (the host app's recordings)", () => {
     editor.destroy();
   });
 });
+
+test("a merged cell keeps its place: what stands beside or under it stays in its column, and reads back the same", () => {
+  const cell = (words: string, attrs = {}, type = "tableCell") => ({
+    type,
+    attrs,
+    content: [{ type: "paragraph", content: [{ type: "text", text: words }] }],
+  });
+  const table = (...rows: ReturnType<typeof cell>[][]) => ({
+    type: "doc",
+    content: [
+      {
+        type: "table",
+        content: rows.map((content) => ({ type: "tableRow", content })),
+      },
+    ],
+  });
+  const head = ["A", "B", "C"].map((words) => cell(words, {}, "tableHeader"));
+  const cases = [
+    [
+      table(
+        head,
+        [cell("r", { rowspan: 2 }), cell("wide", { colspan: 2 })],
+        [cell("x"), cell("y")],
+      ),
+      "| A   | B    | C   |\n| --- | ---- | --- |\n| r   | wide |     |\n|     | x    | y   |",
+    ],
+    // Over rows and columns at once, and a row that is covered whole.
+    [
+      table(
+        head,
+        [cell("big", { rowspan: 2, colspan: 2 }), cell("1")],
+        [cell("2")],
+        [cell("all", { rowspan: 2, colspan: 3 })],
+        [],
+        [cell("3"), cell("4"), cell("5")],
+      ),
+      "| A   | B   | C   |\n| --- | --- | --- |\n| big |     | 1   |\n|     |     | 2   |\n| all |     |     |\n|     |     |     |\n| 3   | 4   | 5   |",
+    ],
+  ] as const;
+  for (const [doc, written] of cases) {
+    expect(docToMarkdown(doc)).toBe(written);
+    expect(normalizeMarkdown(written)).toBe(written);
+  }
+});

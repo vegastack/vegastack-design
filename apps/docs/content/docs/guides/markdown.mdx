@@ -274,7 +274,8 @@ The rules a writer can rely on:
   `R&D`, `a * b` and `C:\Users` stay as typed; `1. ` at the start of a paragraph becomes `1\. `.
 - **What Markdown cannot hold** is kept by the document, not by the Markdown: empty paragraphs,
   table column widths, several blocks in one table cell (written on one line, joined by `<br>`;
-  a list as `•` lines, code as code spans), block ids.
+  a list as `•` lines, code as code spans), merged cells (the words stay in the first cell, the
+  others are written empty, so every column keeps its place), block ids.
 - **Every valid CommonMark document parses.** An image written inside a sentence becomes a block
   beside its text; a list item that starts with a heading, code or an image keeps it on its marker
   line; a task checkbox in an ordered list (`1. [ ] one`) is kept as its text. A reference link
