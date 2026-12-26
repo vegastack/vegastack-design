@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.14 sha256-55n0Wf0wIBx6P/qBqD7O3EbvoDGEhs1vYChwD3aBsSM=
+// @vegastack data-grid@0.205.14 sha256-B6XFGfwnwKmsIsPU/xpJ8HI2j8iHeW8CouVfxh1qcxY=
 
 "use client";
 
@@ -993,6 +993,15 @@ export interface DataGridProps<T> {
    * @default undefined
    */
   rowCode?: (row: T) => string;
+  /**
+   * `phoneLayout="rows"`: the columns a row shows, by key: `line` under the primary value (the
+   * first gives way when they don't fit), `end` at the row's end, one value a line (one or two; of
+   * two, an empty one leaves its line blank). A hidden or unknown column is left out, and a list
+   * left out is empty. Without `phoneFields` the line holds the first column after the primary and
+   * the end the one after that.
+   * @default undefined
+   */
+  phoneFields?: { line?: readonly string[]; end?: readonly string[] };
   /**
    * `phoneLayout="cards"`: how many columns after the primary each card shows.
    * @default 3
@@ -2974,11 +2983,14 @@ const CARD_CONTENT =
 
 /**
  * One row of `phoneLayout="rows"`: the primary value, a quiet line under it (the row's code and the
- * next column), the column after that at the end. Labels are for a screen reader alone.
+ * next column), the column after that at the end, or the columns `phoneFields` names. Labels are for
+ * a screen reader alone.
  */
 function PhoneRow<T>({
   row,
-  columns,
+  primary,
+  line,
+  end,
   context,
   label,
   code,
@@ -2990,7 +3002,9 @@ function PhoneRow<T>({
   untitledLabel,
 }: {
   row: T;
-  columns: readonly DataGridColumn<T>[];
+  primary: DataGridColumn<T> | undefined;
+  line: readonly DataGridColumn<T>[];
+  end: readonly DataGridColumn<T>[];
   context: { rowId: string; selected: boolean };
   label: string;
   code: string | undefined;
@@ -3001,7 +3015,7 @@ function PhoneRow<T>({
   active: boolean;
   untitledLabel: string;
 }) {
-  const [primary, second, third] = columns;
+  const stacked = end.length > 1;
   return (
     <li
       data-slot="data-grid-card"
@@ -3033,39 +3047,71 @@ function PhoneRow<T>({
             <Cell column={primary} row={row} context={context} />
           ) : null}
         </div>
-        {code || second ? (
+        {code || line.length > 0 ? (
           <div
             data-slot="data-grid-card-line"
-            className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+            className={cn(
+              "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
+              line.length > 1 && "overflow-x-clip",
+            )}
           >
             {code ? <span className="shrink-0 font-mono">{code}</span> : null}
-            {second ? (
+            {line.map((column, index) => (
               // An empty value takes its name with it. A typed value (a grid's 20px line) stands as
               // tall as a tag, as a tag of the host's own does.
-              <span className="min-w-0 truncate [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden">
-                <span className="sr-only">{columnLabel(second)}</span>
+              <span
+                key={column.key}
+                className={cn(
+                  "text-ellipsis whitespace-nowrap [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden",
+                  // Of several the first gives way before the others, down to a word's start: the
+                  // smaller of `w-8` and its own width, which `overflow-clip` keeps as its minimum.
+                  index === 0 && line.length > 1
+                    ? "w-8 shrink-[9999] basis-[max-content] overflow-clip"
+                    : "min-w-0 overflow-hidden",
+                )}
+              >
+                <span className="sr-only">{columnLabel(column)}</span>
                 <span>
-                  <Cell column={second} row={row} context={context} />
+                  <Cell column={column} row={row} context={context} />
                 </span>
               </span>
-            ) : null}
+            ))}
           </div>
         ) : null}
       </div>
-      {third ? (
+      {end.length > 0 ? (
         <div
           className={cn(
             CARD_CONTENT,
-            "max-w-2/5 min-w-0 shrink-0 text-chat text-muted-foreground tabular-nums",
+            stacked ? "max-w-1/2" : "max-w-2/5",
+            "min-w-0 shrink-0 text-chat text-muted-foreground tabular-nums",
           )}
         >
-          <span className="sr-only">{columnLabel(third)}</span>
-          <div
-            data-slot="data-grid-card-end"
-            className="-my-px truncate py-px text-end empty:before:content-['—'] has-[>[data-slot=field-cell-display]:empty]:before:content-['—'] [&>[data-slot=field-cell-display]:empty]:hidden"
-          >
-            <Cell column={third} row={row} context={context} />
-          </div>
+          {end.map((column) => (
+            <React.Fragment key={column.key}>
+              <span
+                className={cn(
+                  "sr-only",
+                  stacked &&
+                    "[&:has(+:empty)]:hidden [&:has(+*>[data-slot=field-cell-display]:empty)]:hidden",
+                )}
+              >
+                {columnLabel(column)}
+              </span>
+              <div
+                data-slot="data-grid-card-end"
+                className={cn(
+                  "-my-px truncate py-px text-end [&>[data-slot=field-cell-display]:empty]:hidden",
+                  // Of two, an empty one keeps its line, so each value stands at one height down the list.
+                  stacked
+                    ? "min-h-6"
+                    : "empty:before:content-['—'] has-[>[data-slot=field-cell-display]:empty]:before:content-['—']",
+                )}
+              >
+                <Cell column={column} row={row} context={context} />
+              </div>
+            </React.Fragment>
+          ))}
         </div>
       ) : null}
     </li>
@@ -3082,6 +3128,7 @@ function PhoneRow<T>({
 function GridCards<T>({
   flat,
   rowCode,
+  phoneFields,
   items,
   columns,
   fields,
@@ -3102,6 +3149,7 @@ function GridCards<T>({
   /** `phoneLayout="rows"`. */
   flat: boolean;
   rowCode: ((row: T) => string) | undefined;
+  phoneFields: DataGridProps<T>["phoneFields"];
   items: readonly GridItem<T>[];
   columns: readonly DataGridColumn<T>[];
   fields: number;
@@ -3129,6 +3177,12 @@ function GridCards<T>({
   });
   const primary = columns[0];
   const shown = columns.slice(1, 1 + Math.max(0, fields));
+  const named = (keys: readonly string[] | undefined) =>
+    [...new Set(keys)].flatMap(
+      (key) => columns.find((column) => column.key === key) ?? [],
+    );
+  const line = phoneFields ? named(phoneFields.line) : columns.slice(1, 2);
+  const end = phoneFields ? named(phoneFields.end) : columns.slice(2, 3);
   if (loading)
     return (
       <div
@@ -3209,7 +3263,9 @@ function GridCards<T>({
             <PhoneRow
               key={id}
               row={row}
-              columns={columns}
+              primary={primary}
+              line={line}
+              end={end}
               context={context}
               label={label}
               code={rowCode?.(row)}
@@ -3559,6 +3615,7 @@ export function DataGrid<T>({
   loadingRows = 5,
   phoneLayout = "scroll",
   rowCode,
+  phoneFields,
   cardFields = 3,
   embedded = false,
   bare = false,
@@ -5928,6 +5985,7 @@ export function DataGrid<T>({
             <GridCards
               flat={phoneLayout === "rows"}
               rowCode={rowCode}
+              phoneFields={phoneFields}
               items={items}
               // Every shown column, before the table's revelation merged or dropped any: a card
               // has room for its fields whatever the grid would have fitted.

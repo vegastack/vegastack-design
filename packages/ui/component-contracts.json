@@ -25915,6 +25915,10 @@
               "values": []
             },
             {
+              "name": "data-preferred",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": ["dropdown-menu-item"]
             },

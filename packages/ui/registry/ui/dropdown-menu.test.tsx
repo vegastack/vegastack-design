@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { ItemContent, ItemDescription, ItemTitle } from "./item";
 import {
   DropdownMenu,
@@ -249,4 +250,42 @@ test("compact: a row's number key picks it and closes the menu; a disabled row's
   await userEvent.keyboard("2");
   expect(onModel).toHaveBeenCalledWith("opus", expect.anything());
   await expect.poll(() => slot("content")).toBeNull();
+});
+
+test("preferred: the row Enter takes is washed only while the menu's own field has the focus", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>Add field</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <input
+          aria-label="Field name"
+          onKeyDown={(event) => event.stopPropagation()}
+        />
+        <DropdownMenuItem preferred>Date</DropdownMenuItem>
+        <DropdownMenuItem>Text</DropdownMenuItem>
+        <DropdownMenuItem>Number</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const row = (name: string) =>
+    screen.getByRole("menuitem", { name }).element() as HTMLElement;
+  const washed = () =>
+    ["Date", "Text"].filter(
+      (name) =>
+        getComputedStyle(row(name)).backgroundColor !==
+        getComputedStyle(row("Number")).backgroundColor,
+    );
+  const field = screen.getByRole("textbox", { name: "Field name" });
+  await userEvent.click(field);
+  await expect.element(field).toHaveFocus();
+  await expect.poll(washed).toEqual(["Date"]);
+  row("Text").focus();
+  await expect.poll(washed).toEqual(["Text"]);
+  // Where the focus goes when the pointer leaves a row: Enter does nothing there.
+  slot("content")!.focus();
+  await expect.poll(washed).toEqual([]);
 });
