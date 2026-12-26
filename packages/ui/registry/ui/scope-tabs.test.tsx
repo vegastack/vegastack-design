@@ -164,6 +164,28 @@ test("actionsIn tab: a second press or ↓ opens the open tab's menu, the first 
   await expect.element(rename).toBeVisible();
 });
 
+test("actionsIn tab: the + goes into the open tab's menu before the tabs fold", async () => {
+  const views = (width: number) => (
+    <Views
+      width={width}
+      actionsIn="tab"
+      onCreate={() => {}}
+      getItemActions={() => <DropdownMenuItem>Rename</DropdownMenuItem>}
+    />
+  );
+  const screen = await render(views(900));
+  const strip = screen.container.querySelector<HTMLElement>(
+    "[data-fold-content]",
+  )!;
+  const need = Math.ceil(strip.scrollWidth);
+  await screen.rerender(views(need + 16));
+  const row = screen.container.querySelector("[data-slot=scope-tabs]")!;
+  await expect
+    .poll(() => row.querySelector("[data-slot=scope-tabs-create]"))
+    .toBeNull();
+  expect(row.hasAttribute("data-folded")).toBe(false);
+});
+
 test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯", async () => {
   function Sized() {
     const [width, setWidth] = React.useState(900);

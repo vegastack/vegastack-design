@@ -72313,7 +72313,8 @@
         "Saved views read their marks aloud, label their section, and + reports only the chosen kind",
         "No audience lost: without onCreate or item actions, no + and no ⋯ are drawn",
         "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
-        "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view"
+        "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view",
+        "actionsIn tab: the + goes into the open tab's menu before the tabs fold"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },

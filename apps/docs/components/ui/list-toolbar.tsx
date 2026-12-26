@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.14 sha256-JDvegCyjUwFAkoYyiH2VFa0hglow10BxpuSZd1B/S8o=
+// @vegastack list-toolbar@0.205.14 sha256-TLkrXltI6QqcY3NRT0KeIApAVIFehEyOkSMB/BN8iqQ=
 
 "use client";
 
@@ -795,11 +795,12 @@ interface ToolbarParts {
 
 /**
  * `phonePrimary="float"`: the look and place of a page's floating button
- * (`DocumentLayoutFloatingButton`), above the shell's bottom bar where one stands. In CSS, so the
+ * (`DocumentLayoutFloatingButton`), above the shell's bottom bar where one stands. While rows are
+ * picked, their docked bar has the place. In CSS, so the
  * server's HTML has it in place.
  */
 const FLOATING_PRIMARY_CLASS =
-  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
+  "max-sm:fixed max-sm:end-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)] max-sm:z-40 max-sm:[body:has([data-slot$=selection-bar])_&]:hidden max-sm:in-data-has-bottombar:bottom-[calc(var(--shell-bottombar-height)+env(safe-area-inset-bottom)+1rem)] max-sm:[&>:is(a,button)]:h-10 max-sm:[&>:is(a,button)]:gap-2 max-sm:[&>:is(a,button)]:rounded-capsule max-sm:[&>:is(a,button)]:px-4 max-sm:[&>:is(a,button)]:shadow-lg print:hidden";
 
 /** Beside inline tabs, Layout and Sort stand in the row only from this width: under it the tabs do. */
 const INLINE_TOOLS_ROOM = 640;
@@ -1505,9 +1506,12 @@ export function ListToolbar({
   const [dismissedAt, setDismissedAt] = React.useState<string | null>(null);
   const [suggestionActive, setSuggestionActive] = React.useState(-1);
   const searchValue = search?.value ?? "";
+  // Beside inline tabs it floats over the page, so it leaves with the field's focus.
+  const [searchFocused, setSearchFocused] = React.useState(false);
   const suggestionShown =
     suggestion != null &&
     searchUsed &&
+    (searchFocused || !inline) &&
     dismissedAt !== searchValue &&
     wordCount(searchValue) >= (suggestion.minWords ?? 3);
   React.useLayoutEffect(() => {
@@ -1562,8 +1566,12 @@ export function ListToolbar({
                 suggestionShown && suggestionActive >= 0
                   ? suggestionMenuOptionId(suggestionId, suggestionActive)
                   : undefined,
-              onFocus: () => setSearchUsed(true),
+              onFocus: () => {
+                setSearchUsed(true);
+                setSearchFocused(true);
+              },
               onBlur: () => {
+                setSearchFocused(false);
                 // Leaving the field forgets the reached row: Enter on return searches again.
                 setSuggestionActive(-1);
               },
