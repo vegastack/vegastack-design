@@ -1,5 +1,44 @@
 # @vegastack/design
 
+## 0.55.17
+
+### Patch Changes
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Data grid**, cells mode: once a cell was pressed or edited, Tab steps from cell to cell and on to the next row; Escape makes the grid one tab stop again.
+  - **Field cell editor** `onRefuse`: told what was typed when it isn't a value of the field's type. In a grid cell the text stands exactly where the resting cell has it.
+  - **Floating cell editor**: is the cell being typed in: its rectangle, its selection line and square corners, with no shadow, and no fade that shows the value twice. Text wraps in its own column; `size="people"` gives names and their list room.
+  - **Data grid**: the active cell is outlined only, with no focus tint over its value.
+  - **Record header** `defaultRenaming`: a record made just now opens with its title being renamed.
+  - **Dropdown menu at a point**: its items stay while it closes.
+  - **Contact value** `cell`: in a grid cell an address reads on one line, and Copy is the only action, so nothing covers the value.
+  - **List toolbar**: the filter row opens and closes in place instead of jumping.
+  - **Data grid**: when a filter, a search or a folded group changes the rows, the ones that stay glide to their place and the ones that come fade in. Nothing moves under an open editor or under reduced motion.
+  - **Board**: cards make room visibly again (the slide was read as 0.22 ms), and a card that joins fades in.
+  - **People picker**: Enter typed right after a name waits for the people it finds, instead of picking from the list before it. The first one found is highlighted; a search that fails or finds nobody picks nobody.
+  - **Searchable select** `settled`: whether the items answer the words typed so far; until they do, Enter waits. `useAsyncSearch` returns it, and a linked record's list and filter use it.
+  - **Field cell**: a double click opens an address's form and leaves it open; its second press closed it again.
+  - **Contact value** `cell`: under the pointer the value makes room for Copy and shortens with "…", instead of being cut under it.
+  - **Board**: a card dropped with the keyboard keeps the focus in its new lane, and `endRoom` keeps a lane's last card clear of what floats over the board.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 New components
+
+  - **Composer pill**: a composer folded to one pill over a page that is read. A press opens the box in its place; the pill steps aside as the page is read down.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Data grid**: a host group takes `totals`, each under its column on the group's line (after the name where no column is frozen), and `onAddRow` for its own New row.
+  - **Scope tabs**: `onReorder` moves a tab by dragging it, or with Alt, Shift and an arrow key; `canReorder` keeps some in place, and no tab moves past those.
+  - **Data grid** `page`: a group's chevron and New row stand under the checkboxes, their words on the names' line; `countText` shows a group's full count.
+  - **Activity feed** `ActivityEvent` `action`: one quiet action on an event, after its time; `ActivityEventGroup` `action` is the one for a line of several changes.
+
+- [#1317](https://github.com/vegastack/vegastack-design/pull/1317) [`0f00031`](https://github.com/vegastack/vegastack-design/commit/0f00031c5ae92ee54d32b5cf4c6320be80af40e0) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Changed components
+
+  - **Scope tabs** `createKinds`: the + menu stands under `labels.create`; a kind takes a `description` and stands `apart` after a divider.
+  - **Board** `formatCount` and **Data list** `formatSectionCount`: a lane's or a section's count in the host's own form ("1,204" in place of "99+").
+  - **Sortable list** and **Board**: leaving move mode from the keyboard no longer sets state while rendering.
+
 ## 0.55.16
 
 ### Patch Changes

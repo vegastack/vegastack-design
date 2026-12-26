@@ -1,4 +1,4 @@
-// @vegastack use-media-query@0.183.0 sha256-lzh02ACgOLtPsjvZha2z9VQwwLHer6M5S4wVSY+DzvM=
+// @vegastack use-media-query@0.206.0 sha256-BHVQPO+kJvjgGFbfrpk4PLxUq3KsBz6akYFwYToGv8k=
 
 "use client";
 
