@@ -632,7 +632,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.205.10",
-        "integrity": "sha256-jSjsrCbBghyMdq8EDT8D3lZyIT+8ARb6bOr7etWklH4="
+        "integrity": "sha256-KbSvLGJZ5a/4d9bfgkXLrnhV/keXg7RGkF1c66LedPI="
       }
     },
     {
@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.15",
-        "integrity": "sha256-akIoufZ3eOHASZlJLRweeTB4vEz3QrfVOh3JUcaYj4I="
+        "integrity": "sha256-IViNQmJjEnF4K4M9cQZUFKgQkPLSXFZy5aZJEy9ulpI="
       }
     },
     {
@@ -2884,7 +2884,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.14",
-        "integrity": "sha256-5NJdpJd9CRaI6C08IEMDRMAjie9M+gZrguhQBRsw0g0="
+        "integrity": "sha256-Dt28uPXfmk90V6MNM9FaWzhxK0Lk43q1LYxZ8E4CEZg="
       }
     },
     {
@@ -27988,7 +27988,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.14",
-        "integrity": "sha256-MPiFwf/vnk1aNMp/WGryHwksWLBUTJ7JdUp7YsLW6TQ="
+        "integrity": "sha256-JSsyGCD7NTlLNkWwh6gc2X+Dgwbr/aPFJCnrPxU+0Qw="
       }
     },
     {

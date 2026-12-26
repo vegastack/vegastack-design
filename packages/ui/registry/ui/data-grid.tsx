@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-akIoufZ3eOHASZlJLRweeTB4vEz3QrfVOh3JUcaYj4I=
+// @vegastack data-grid@0.205.15 sha256-IViNQmJjEnF4K4M9cQZUFKgQkPLSXFZy5aZJEy9ulpI=
 
 "use client";
 
@@ -497,8 +497,9 @@ export interface DataGridSection {
    */
   countText?: string;
   /**
-   * The group's own totals by column key, shown in its header row under each column (a phone's
-   * list shows the first, with its column's name). Usually the summary row's functions, over this group.
+   * The group's own totals by column key, shown in its header row under each column but the first,
+   * which has the name and the count. Without a frozen first column, or without column widths,
+   * they follow the name, each with its column's; a phone's list shows the first that way. Usually the summary row's functions, over this group.
    * @default undefined
    */
   totals?: Readonly<Record<string, React.ReactNode>>;
@@ -1251,6 +1252,8 @@ interface ColumnWindow<T> {
   trailing: boolean;
   /** `page`: a group's chevron and + stand under the checkboxes, their words on the names' line. */
   page: boolean;
+  /** Every shown column, in order. */
+  columns: readonly DataGridColumn<T>[];
   /** Rendered `<td>`s per row, spacers included. */
   span: number;
   /** AUTO layout: the columns merged into the primary cell. */
@@ -2608,9 +2611,27 @@ function GroupRowImpl<T>({
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
-  const lead = (w.selectable ? 1 : 0) + w.frozen.length;
-  const under = w.fixed && lead > 0 && totals != null;
+  const under = w.fixed && w.frozen.length > 0 && totals != null;
   const lined = w.page && w.selectable;
+  // The name keeps to the checkboxes and the first column; the other frozen ones show totals.
+  const lead = (w.selectable ? 1 : 0) + 1;
+  const total = (placed: PlacedColumn<T>) => (
+    <td
+      key={placed.key}
+      data-slot="data-grid-group-total"
+      aria-colindex={placed.ariaColIndex}
+      style={stickyStyle(placed.offset)}
+      className={cn(
+        "truncate px-2 py-1 align-middle text-small text-muted-foreground tabular-nums",
+        placed.offset != null && "sticky z-10 bg-muted",
+        alignClass(placed.column.align),
+        placed.column.editable &&
+          (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
+      )}
+    >
+      {totals?.[placed.key]}
+    </td>
+  );
   return (
     <tr
       ref={measure}
@@ -2619,10 +2640,13 @@ function GroupRowImpl<T>({
       data-group={groupId}
       data-collapsed={expanded ? undefined : ""}
       aria-rowindex={ariaRowIndex}
-      className={cn("border-b bg-muted", w.rowHeight && ROW_CLASS[w.rowHeight])}
+      className={cn(
+        "border-b bg-muted",
+        w.rowHeight && ROW_CLASS[w.rowHeight],
+        lined && groupGap(w),
+      )}
     >
       <td
-        // With totals the name keeps to the frozen columns, and each total stands under its own.
         colSpan={under ? lead : w.span}
         className={cn(
           "px-2 py-1 align-middle",
@@ -2637,7 +2661,7 @@ function GroupRowImpl<T>({
             scrolls sideways. */}
         <div
           className={cn(
-            "sticky w-fit max-w-full",
+            "sticky flex w-fit max-w-full min-w-0 items-center gap-4",
             lined ? "start-3.5" : "start-2",
           )}
         >
@@ -2651,31 +2675,52 @@ function GroupRowImpl<T>({
             expanded={expanded}
             onExpandedChange={(next) => api.toggleGroup(groupId, next)}
           />
+          {!under && totals != null
+            ? w.columns
+                .filter((column) => totals[column.key] != null)
+                .map((column) => (
+                  <GroupTotal
+                    key={column.key}
+                    label={columnLabel(column)}
+                    value={totals[column.key]}
+                  />
+                ))
+            : null}
         </div>
       </td>
       {under ? (
         <>
+          {w.frozen.slice(1).map(total)}
           <SpacerCell />
-          {w.center.map((placed) => (
-            <td
-              key={placed.key}
-              data-slot="data-grid-group-total"
-              className={cn(
-                "truncate px-2 py-1 align-middle text-small text-muted-foreground tabular-nums",
-                alignClass(placed.column.align),
-                placed.column.editable &&
-                  (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
-              )}
-            >
-              {totals?.[placed.key]}
-            </td>
-          ))}
+          {w.center.map(total)}
           <SpacerCell />
           {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
           <FillerCell />
         </>
       ) : null}
     </tr>
+  );
+}
+
+/** From a group's mark under the checkboxes to its words on the names' line (an edited name sits in). */
+const groupGap = <T,>(w: ColumnWindow<T>) =>
+  w.frozen[0]?.column.editable
+    ? "[--group-gap:1.75rem]"
+    : "[--group-gap:1.125rem]";
+
+/** A group's total with its column's name, where no column stands over it. */
+function GroupTotal({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
+  return (
+    <span className="flex min-w-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
+      <span className="truncate">{label}</span>
+      <span className="shrink-0">{value}</span>
+    </span>
   );
 }
 
@@ -2713,7 +2758,11 @@ function GroupAddRow<T>({
       data-index={dataIndex}
       data-slot="data-grid-group-add"
       aria-rowindex={ariaRowIndex}
-      className={cn("border-b", w.rowHeight && ROW_CLASS[w.rowHeight])}
+      className={cn(
+        "border-b",
+        w.rowHeight && ROW_CLASS[w.rowHeight],
+        lined && groupGap(w),
+      )}
     >
       <td
         colSpan={w.span}
@@ -2736,7 +2785,7 @@ function GroupAddRow<T>({
             className={cn(
               "-mx-2 text-muted-foreground",
               lined &&
-                "h-6 gap-7 px-2 text-sm font-normal has-data-[icon=inline-start]:ps-2",
+                "h-6 gap-(--group-gap) px-2 text-sm font-normal has-data-[icon=inline-start]:ps-2",
             )}
             onClick={onAddRow}
           >
@@ -3452,9 +3501,11 @@ function GridCards<T>({
                 onExpandedChange={(next) => onToggleGroup(item.groupId, next)}
               />
               {total ? (
-                <span className="ms-auto flex min-w-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
-                  <span className="truncate">{columnLabel(total)}</span>
-                  {item.totals![total.key]}
+                <span className="ms-auto min-w-0">
+                  <GroupTotal
+                    label={columnLabel(total)}
+                    value={item.totals![total.key]}
+                  />
                 </span>
               ) : null}
             </li>
@@ -4161,6 +4212,7 @@ export function DataGrid<T>({
       padEnd,
       trailing: headerTrailing != null,
       page,
+      columns: visibleColumns,
       span:
         (selectable ? 1 : 0) +
         frozenPlaced.length +
@@ -4186,6 +4238,7 @@ export function DataGrid<T>({
     padStart,
     padEnd,
     page,
+    visibleColumns,
     headerTrailing,
     mergedColumns,
     rowHeight,
@@ -4316,7 +4369,7 @@ export function DataGrid<T>({
           groupId: section.id,
           loadMore: section.loadMore,
         });
-      else if (section.onAddRow)
+      else if (section.onAddRow && !readOnly)
         out.push({
           kind: "add",
           id: `${ADD_PREFIX}${section.id}`,
@@ -4326,13 +4379,13 @@ export function DataGrid<T>({
         });
     }
     return out;
-  }, [hostSections, groupColumn, sortedRows, groups]);
+  }, [hostSections, groupColumn, sortedRows, groups, readOnly]);
   // `maxRows`: the first rows in DISPLAY order (sorted, grouped, collapsed groups left out) — an
   // embedded block's cap. Everything after the last row kept goes, group headers included.
   const items = React.useMemo(() => {
     if (maxRows == null) return allItems;
     let rows = 0;
-    let end = allItems.length;
+    let end = -1;
     for (let index = 0; index < allItems.length; index++) {
       if (allItems[index]!.kind !== "row") continue;
       if (rows === Math.max(0, maxRows)) {
@@ -4341,11 +4394,11 @@ export function DataGrid<T>({
       }
       rows += 1;
     }
-    if (rows < Math.max(0, maxRows)) return allItems;
+    if (end < 0) return allItems;
     // Cut right after the last row kept: no trailing group header or load-more row.
     const cut = allItems.slice(0, end);
     while (cut.length && cut.at(-1)!.kind !== "row") cut.pop();
-    return cut.length === allItems.length ? allItems : cut;
+    return cut;
   }, [allItems, maxRows]);
 
   const rowItems = React.useMemo(

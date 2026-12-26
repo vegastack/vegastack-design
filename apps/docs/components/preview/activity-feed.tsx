@@ -721,7 +721,6 @@ function statusStep(
     date: NOW - minutesAgo * MIN,
     now: NOW,
     change: { field: "status", verb: "moved it", from, to },
-    action: <Button variant="inline">Put back</Button>,
     children: (
       <>
         changed status from <ActivityValue>{from}</ActivityValue> to{" "}
@@ -750,7 +749,11 @@ export function activityFeedRuns(): ReactNode {
       <ActivityFeedList className="gap-4">
         {runs.map((run) => (
           <ActivityFeedItem key={run[0]!.id}>
-            <ActivityEventGroup events={run} summarizeAt={3} />
+            <ActivityEventGroup
+              events={run}
+              summarizeAt={3}
+              action={<Button variant="inline">Put back</Button>}
+            />
           </ActivityFeedItem>
         ))}
       </ActivityFeedList>

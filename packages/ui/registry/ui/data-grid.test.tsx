@@ -2708,6 +2708,65 @@ test("readOnly: cells never edit, no add-field column or New row; rows still ope
   );
 });
 
+test("a group's totals: each under its column, frozen ones too, a long name cut before them; New row only where the grid can be edited", async () => {
+  const cleanup = sizeViewport(300, 800);
+  const rows = wideRows(4, 4);
+  const onAddRow = vi.fn();
+  const grid = (props: Partial<React.ComponentProps<typeof DataGrid>>) => (
+    <DataGrid
+      aria-label="Grouped"
+      columns={wideColumns(4)}
+      data={rows}
+      getRowId={(row) => (row as { id: string }).id}
+      sortMode="manual"
+      sections={[
+        {
+          id: "a",
+          label: "Waiting for the customer to reply before we can go on",
+          rowIds: rows.map((r) => r.id),
+          totals: { c1: "11", c2: "22", c3: "33" },
+          onAddRow,
+        },
+      ]}
+      columnPicker={false}
+      {...(props as object)}
+    />
+  );
+  try {
+    const screen = await render(grid({ frozenColumns: 2, maxRows: 4 }));
+    const root = screen.getByRole("grid").element();
+    const totals = () => [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-slot=data-grid-group-total]",
+      ),
+    ];
+    expect(totals().map((cell) => cell.textContent)).toEqual([
+      "11",
+      "22",
+      "33",
+    ]);
+    for (const cell of totals()) {
+      const head = root.querySelector(
+        `[role=columnheader][aria-colindex="${cell.getAttribute("aria-colindex")}"]`,
+      )!;
+      expect(cell.getBoundingClientRect().left).toBeCloseTo(
+        head.getBoundingClientRect().left,
+        0,
+      );
+    }
+    const name = root.querySelector("[data-slot=section-toggle]")!;
+    expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(
+      totals()[0]!.getBoundingClientRect().left + 1,
+    );
+    await screen.getByRole("button", { name: "New row" }).click();
+    expect(onAddRow).toHaveBeenCalledOnce();
+    await screen.rerender(grid({ frozenColumns: 2, readOnly: true }));
+    expect(root.querySelector("[data-slot=data-grid-group-add]")).toBeNull();
+  } finally {
+    cleanup();
+  }
+});
+
 test("maxRows keeps the first rows in display order — host sections included — and drops what follows", async () => {
   const screen = await render(
     <DataGrid

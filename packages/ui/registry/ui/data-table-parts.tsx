@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.14 sha256-5NJdpJd9CRaI6C08IEMDRMAjie9M+gZrguhQBRsw0g0=
+// @vegastack data-table-parts@0.205.14 sha256-Dt28uPXfmk90V6MNM9FaWzhxK0Lk43q1LYxZ8E4CEZg=
 
 "use client";
 
@@ -1674,14 +1674,15 @@ export function SectionToggle({
       // and the header keeps its muted ink.
       data-look={look}
       className={cn(
-        "-mx-2 min-w-0 justify-start font-medium",
+        // A long name is cut inside its line, never drawn over what follows.
+        "-mx-2 max-w-[calc(100%+1rem)] min-w-0 shrink justify-start font-medium",
         disclosureTriggerClasses,
         plain
           ? // The Tasks list's group label: body size, foreground, "· 2" muted, chevron last.
             "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
           : inGrid
             ? // The chevron's 16px on the checkboxes, then the gap to the names' text.
-              "gap-2 text-sm text-foreground in-data-[slot=data-grid-group-row]:gap-7 aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+              "gap-(--group-gap,0.5rem) text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
             : // design.md "Headings": a table section row is a group label.
               "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
       )}
@@ -1696,7 +1697,7 @@ export function SectionToggle({
             className={cn(
               "text-muted-foreground tabular-nums",
               (plain || inGrid) && "font-normal",
-              inGrid && "in-data-[slot=data-grid-group-row]:-ms-5",
+              inGrid && "ms-[calc(0.5rem-var(--group-gap,0.5rem))]",
             )}
           >
             {plain ? "· " : null}

@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.205.10 sha256-jSjsrCbBghyMdq8EDT8D3lZyIT+8ARb6bOr7etWklH4=
+// @vegastack activity-feed@0.205.10 sha256-KbSvLGJZ5a/4d9bfgkXLrnhV/keXg7RGkF1c66LedPI=
 
 "use client";
 
@@ -742,8 +742,8 @@ export interface ActivityEventProps {
   time?: "relative" | "clock";
   /**
    * One quiet action on this event ("Put back", a `Button variant="inline"`), after the time. It
-   * shows while the line is hovered or holds focus, and always on touch. A run of one field's
-   * changes shows its first event's, which stands for the whole run; an unfolded run shows each.
+   * shows while the line is hovered or holds focus, and always on touch. In a group each change
+   * shows its own only where the changes are listed (`ActivityEventGroup` `action`).
    * @default undefined
    */
   action?: React.ReactNode;
@@ -900,6 +900,12 @@ export interface ActivityEventGroupProps {
    */
   summarizeAt?: number;
   /**
+   * One quiet action for a line of several changes ("Put back" all of them), after its time. A
+   * folded run has none: opened, each change shows its own `action`.
+   * @default undefined
+   */
+  action?: React.ReactNode;
+  /**
    * The folded line's words.
    * @default (n) => "made n changes"
    */
@@ -962,6 +968,7 @@ export function ActivityEventGroup({
   events: combined,
   summarizeRun,
   summarizeAt,
+  action,
   changesLabel = madeChanges,
   children,
   visible = 1,
@@ -1072,7 +1079,7 @@ export function ActivityEventGroup({
       >
         <ActivityEvent
           {...shared}
-          action={chain || combined.length === 1 ? first.action : undefined}
+          action={combined.length === 1 ? first.action : action}
           icon={
             chain ? (
               last.icon
@@ -1097,9 +1104,6 @@ export function ActivityEventGroup({
                 {index > 0 ? "; " : null}
                 <span data-slot="activity-change" data-activity-id={event.id}>
                   {event.children}
-                  {combined.length > 1 ? (
-                    <EventAction>{event.action}</EventAction>
-                  ) : null}
                 </span>
               </React.Fragment>
             ))

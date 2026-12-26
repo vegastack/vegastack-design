@@ -242,4 +242,10 @@ test("onReorder: Alt+Shift+arrow moves a tab one place in its own section, and n
   onReorder.mockClear();
   await userEvent.keyboard("{Alt>}{Shift>}{ArrowLeft}{/Shift}{/Alt}");
   expect(onReorder).not.toHaveBeenCalled();
+  // Nor past a tab that keeps its place.
+  await screen.rerender(
+    <Views onReorder={onReorder} canReorder={(item) => item.value === "all"} />,
+  );
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
+  expect(onReorder).not.toHaveBeenCalled();
 });

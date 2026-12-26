@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-MPiFwf/vnk1aNMp/WGryHwksWLBUTJ7JdUp7YsLW6TQ=
+// @vegastack scope-tabs@0.205.14 sha256-JSsyGCD7NTlLNkWwh6gc2X+Dgwbr/aPFJCnrPxU+0Qw=
 
 "use client";
 
@@ -541,6 +541,21 @@ function CutTab({
   );
 }
 
+/** The places a tab may take: the run of movable tabs around it, in its section's order. */
+function reorderRun(
+  items: readonly ScopeTabsItem[],
+  item: ScopeTabsItem,
+  movable: (item: ScopeTabsItem) => boolean,
+) {
+  const peers = items.filter((other) => other.section === item.section);
+  const at = peers.indexOf(item);
+  let first = at;
+  let last = at;
+  while (first > 0 && movable(peers[first - 1]!)) first -= 1;
+  while (last < peers.length - 1 && movable(peers[last + 1]!)) last += 1;
+  return { peers, at, first, last };
+}
+
 /** How far a press travels before it is a drag, not a click. */
 const DRAG_START = 5;
 
@@ -552,6 +567,7 @@ function useTabDrag(
   strip: React.RefObject<HTMLDivElement | null>,
   items: readonly ScopeTabsItem[],
   onReorder: ((value: string, to: number) => void) | undefined,
+  movable: (item: ScopeTabsItem) => boolean,
 ) {
   const [drag, setDrag] = React.useState<{
     value: string;
@@ -565,12 +581,14 @@ function useTabDrag(
       !onReorder ||
       !root ||
       event.button !== 0 ||
+      // Ctrl+click opens the system's menu on a Mac, which keeps the release.
+      event.ctrlKey ||
       event.pointerType === "touch"
     )
       return;
+    stop.current?.();
     const from = event.clientX;
-    const peers = items.filter((other) => other.section === item.section);
-    const at = peers.indexOf(item);
+    const { peers, at, first, last } = reorderRun(items, item, movable);
     const tabs = [
       ...root.querySelectorAll<HTMLElement>("[data-slot=scope-tabs-tab]"),
     ];
@@ -580,24 +598,9 @@ function useTabDrag(
     const left = root.getBoundingClientRect().left;
     const rtl = getComputedStyle(root).direction === "rtl";
     let gap: number | null = null;
-    const move = (next: PointerEvent) => {
-      if (gap === null && Math.abs(next.clientX - from) < DRAG_START) return;
-      next.preventDefault();
-      // The gap under the pointer: before the first tab whose middle it hasn't passed.
-      const found = boxes.findIndex((box) =>
-        rtl
-          ? next.clientX > box.left + box.width / 2
-          : next.clientX < box.left + box.width / 2,
-      );
-      gap = found < 0 ? boxes.length : found;
-      const box = boxes[Math.min(gap, boxes.length - 1)]!;
-      const edge = gap < boxes.length === rtl ? box.right + 1 : box.left - 1;
-      setDrag({ value: item.value, line: edge - left });
-    };
-    const end = () => {
-      stop.current?.();
-      if (gap === null) return;
-      // The click that follows the release belongs to the drag.
+    let dropped = false;
+    // The click that follows a drag's release belongs to the drag.
+    const swallowClick = () => {
       const swallow = (click: MouseEvent) => {
         click.stopPropagation();
         click.preventDefault();
@@ -606,14 +609,41 @@ function useTabDrag(
       setTimeout(() =>
         window.removeEventListener("click", swallow, { capture: true }),
       );
+    };
+    const move = (next: PointerEvent) => {
+      if (next.buttons === 0) return stop.current?.();
+      if (dropped) return;
+      if (gap === null && Math.abs(next.clientX - from) < DRAG_START) return;
+      next.preventDefault();
+      // The gap under the pointer: before the first tab whose middle it hasn't passed.
+      const found = boxes.findIndex((box) =>
+        rtl
+          ? next.clientX > box.left + box.width / 2
+          : next.clientX < box.left + box.width / 2,
+      );
+      gap = Math.min(
+        last + 1,
+        Math.max(first, found < 0 ? boxes.length : found),
+      );
+      const box = boxes[Math.min(gap, boxes.length - 1)]!;
+      const edge = gap < boxes.length === rtl ? box.right + 1 : box.left - 1;
+      setDrag({ value: item.value, line: edge - left });
+    };
+    const end = () => {
+      stop.current?.();
+      if (gap === null) return;
+      swallowClick();
+      if (dropped) return;
       // Out of its own place first: a gap after it is one less.
       const to = gap > at ? gap - 1 : gap;
       if (to !== at) onReorder(item.value, to);
     };
     const key = (next: KeyboardEvent) => {
-      if (next.key !== "Escape") return;
+      if (next.key !== "Escape" || gap === null) return;
       next.stopPropagation();
-      stop.current?.();
+      // Dropped where it was: the button is still down, and its release is still the drag's.
+      dropped = true;
+      setDrag(null);
     };
     const cancel = () => stop.current?.();
     window.addEventListener("pointermove", move);
@@ -976,9 +1006,14 @@ export function ScopeTabs<K extends string = string>({
     );
   };
   const { announce, Announcer } = useAnnouncer();
-  const { drag, start: startDrag } = useTabDrag(strip, items, onReorder);
   const movable = (item: ScopeTabsItem) =>
     onReorder != null && (canReorder?.(item) ?? true);
+  const { drag, start: startDrag } = useTabDrag(
+    strip,
+    items,
+    onReorder,
+    movable,
+  );
   /** Alt+Shift+←/→: one place along the tab's section. */
   const moveByKey = (item: ScopeTabsItem, event: React.KeyboardEvent) => {
     if (!event.altKey || !event.shiftKey) return false;
@@ -986,11 +1021,10 @@ export function ScopeTabs<K extends string = string>({
     if (!movable(item)) return false;
     event.preventDefault();
     event.stopPropagation();
-    const peers = items.filter((other) => other.section === item.section);
+    const { peers, at, first, last } = reorderRun(items, item, movable);
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const to =
-      peers.indexOf(item) + ((event.key === "ArrowRight") !== rtl ? 1 : -1);
-    if (to < 0 || to >= peers.length) return true;
+    const to = at + ((event.key === "ArrowRight") !== rtl ? 1 : -1);
+    if (to < first || to > last) return true;
     onReorder?.(item.value, to);
     announce(labels.moved(item.label, to + 1, peers.length));
     return true;
