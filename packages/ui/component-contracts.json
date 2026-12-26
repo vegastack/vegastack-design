@@ -47079,7 +47079,7 @@
     },
     {
       "name": "popover",
-      "phone": "n/a",
+      "phone": "AppPopover",
       "registryType": "registry:ui",
       "title": "Popover",
       "summary": "An anchored, dismissible surface for secondary content, with a header, title and description.",

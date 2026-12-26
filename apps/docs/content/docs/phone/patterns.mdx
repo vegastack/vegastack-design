@@ -31,16 +31,34 @@ tall with no dividers, a trailing unread dot, spinner or type glyph, muted secti
 - **Settings** are grouped cards with inset dividers; a one-row group is a capsule card. A muted
   label sits above each group and a footnote below where needed (`AppSettingsSection`).
 
+## Boards
+
+One lane at a time, with the next one showing at the edge (`AppBoardLanes`).
+
+- **Tasks and deals**: a mark, a name and a count head the lane, a dot stands for each lane under them,
+  and a card reads place, title, one quiet line, then the figure, the date and the face
+  (`AppBoardCard` `work`).
+- **A table's rows**: the choice's own coloured chip and its count head the lane, with no dots. The card
+  has a hairline edge, its photo on top when it has one, and a foot that reads person, date, then the
+  number at the end (`AppBoardCard` `record`).
+
 ## Sheets
 
 A sheet opens with a hand-drawn [illustration](/docs/foundations/illustrations), a serif title
 (`text-sheet-title`), a muted body, a full-width inverted primary pill and a grey secondary pill. It rises on
 `spring-sheet` and snaps with a light haptic (`AppSheet`).
 
+A sheet's close or back is a round button on a soft fill, 12pt in from its side
+(`AppIconButton.soft`). The same button, 34pt, calls, messages, emails, finds the way or opens a link
+beside a value.
+
 ## Menus and search
 
 - **Menus** are glass pull-downs with a check on the selected item, icons, and a divider before
-  the secondary action (`AppDropdownMenu`). Under Reduce Transparency the glass turns opaque.
+  the secondary action (`AppDropdownMenu`). In a list of views the open one ends with a check, and one
+  that only you have ends with a lock. Under Reduce Transparency the glass turns opaque.
+- A **popover** is a small card that shows a cut name whole, with one quiet line on what it is
+  (`AppPopover`). It dims nothing, and a tap closes it.
 - **Search** is a floating field at the bottom, in reach of the thumb, with filter and close
   circles beside it (`AppSearchInput`). The composer is a capsule that expands into a card with
   chips when focused.

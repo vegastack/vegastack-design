@@ -28,7 +28,7 @@ that only shrinks; nothing checks the rest, so look for them yourself:
 | ----------------------------------------------- | ---------------------------------------------- |
 | `AppBar(`                                       | `AppRootHeader`, `AppPushHeader`               |
 | `ListTile(`                                     | `AppItem`, `AppSettingsRow`                    |
-| `IconButton(`, a hand-built circle              | `AppIconButton`                                |
+| `IconButton(`, a hand-built circle              | `AppIconButton` (`.glass`, `.soft`)            |
 | `showModalBottomSheet(`                         | `AppSheet`, or `showAppFormDrawer` for a form  |
 | Raw `Switch`, `Divider(` between settings rows  | `AppSettingsRow`                               |
 | Material `Drawer`, `flutter_slidable`           | `AppDrawer`, `AppSwipeRow`                     |
@@ -79,7 +79,9 @@ Call the haptics service by moment, not `HapticFeedback`:
 - **Sheets** (`AppSheet`): illustration, display title, muted body, a full-width inverted primary and a
   grey secondary. A form or a record's editor is an `AppFormDrawer`, `dirty` while there are unsaved
   changes.
-- **Menus** are `AppDropdownMenu`; content fades under a floating header with `AppScrollEdge`.
+- **Boards:** a row of a table is an `AppBoardCard` `record` in lanes headed by the choice's chip; a task
+  or a deal is a `work` card in lanes with a mark, a name and page dots (`AppBoardLanes`).
+- **Menus** are `AppDropdownMenu`: in a list of views the open one ends with a check, your own with a lock; content fades under a floating header with `AppScrollEdge`.
 - **Status:** a blue dot for unread, a ring for running, a check for done, "Needs you" in amber. Badges
   are rare.
 - **Sizes:** gutter 16, rows 52–56. Buttons are 32 (`sm`, the default), 40 (`md`), or 52 (`lg`) only for the one hero
