@@ -1090,7 +1090,7 @@
     },
     {
       "name": "selection-bar",
-      "phone": "n/a",
+      "phone": "AppSelectionBar",
       "copy": {
         "closeLabel": "Clear selection",
         "selectAllMatching": "Select all matching",
@@ -27653,7 +27653,7 @@
     },
     {
       "name": "field-cell",
-      "phone": "n/a",
+      "phone": "AppEditPanel",
       "copy": {
         "text": "Text",
         "longText": "Long text",

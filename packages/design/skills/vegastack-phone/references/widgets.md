@@ -32,6 +32,17 @@ people reach past, and what isn't clear from the name.
   `AppBoardLanes(dots: false)` leaves the page dots out where the next lane shows at the edge.
 - `AppDropdownItem`: `current` ends the open one's row with a check and `lock` ends a row only the reader
   has with a lock. `checked` keeps its column at the start, for a list whose rows have no icons.
+- `AppEditPanel` is the editor of the web's `FieldCell`: the value's icon and name, ‹ ›, ✓, and the
+  keyboard or picker of its kind. It is part of the page and dims nothing; `plain` and `steps: false` put
+  it on a sheet, for several rows or a form's field. `AppEditOption` is a row to choose (a chip, a face, a
+  record), `AppActionTile` a square that takes a photo or adds a file.
+- `AppSelectionBar` is the web's `SelectionBar`: how many are ticked and up to three actions, on glass in
+  the bottom bar's place.
+- `AppPushHeader.editing` (`AppHeaderEditing`): undo, redo and Done while the page is being changed.
+- `AppTextField`: `labelHidden` where the panel already names the field (a screen reader still hears it),
+  `sign` for a currency's sign inside it.
+- `AppSearchInput.trailing`: a mic in the ✕'s place while there is nothing to clear.
+- `SheetHeaderEnd`: a filled action at a sheet header's end (a round +, Done), as far in as the ✕.
 - `AppItem`: `plain` for navigation, `typed` for a tile, a title and a muted meta line.
 
 ## Same as the web part of that name

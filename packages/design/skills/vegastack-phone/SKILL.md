@@ -68,7 +68,8 @@ Call the haptics service by moment, not `HapticFeedback`:
 - **Root page:** `AppRootHeader`: the menu circle on the left opens the drawer, up to two actions share
   one capsule on the right, then a large left-aligned title that scrolls with the page.
 - **Pushed page:** `AppPushHeader`: back circle, centred title, actions in one capsule. A sheet has a
-  close circle instead (`AppSheetHeader`).
+  close circle instead (`AppSheetHeader`). While the page is being changed it has `editing`: undo and
+  redo, then a solid Done; back is Done.
 - **Drawer** (`AppDrawer`): the screen slides right, shrinks and dims; plain-text rows with no dividers;
   the bottom row holds the avatar, search and compose.
 - **Lists:** navigation rows are plain with no dividers; typed lists lead with a tinted tile. Settings
@@ -79,6 +80,8 @@ Call the haptics service by moment, not `HapticFeedback`:
 - **Sheets** (`AppSheet`): illustration, display title, muted body, a full-width inverted primary and a
   grey secondary. A form or a record's editor is an `AppFormDrawer`, `dirty` while there are unsaved
   changes.
+- **Changing a value:** the page opens to read; while it is being changed a tap opens an `AppEditPanel` at
+  its foot, the value kept in view above it. Ticked rows are changed together from an `AppSelectionBar`.
 - **Boards:** a row of a table is an `AppBoardCard` `record` in lanes headed by the choice's chip; a task
   or a deal is a `work` card in lanes with a mark, a name and page dots (`AppBoardLanes`).
 - **Menus** are `AppDropdownMenu`: in a list of views the open one ends with a check, your own with a lock; content fades under a floating header with `AppScrollEdge`.
