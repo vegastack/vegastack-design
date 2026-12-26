@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "ae7ce5e69a58c57d3d3cafc923b41b57f283f501f24360a88e6a4313bf919280",
+  "contractSha256": "2ab32f24f3767f8ae96e7602f46e91c356a9dc3feb83f55ce857171d9236561b",
   "expectedCounts": {
     "totalRegistryItems": 953,
     "components": 340,
@@ -2806,13 +2806,9 @@
       "wave": "Forms/editing",
       "family": "rich-text",
       "sourceFiles": [
-        "packages/ui/registry/ui/mention-mark.tsx",
-        "packages/ui/registry/ui/text-edit-drop.ts",
+        "packages/ui/registry/ui/text-edit.tsx",
         "packages/ui/registry/ui/text-edit-editor.tsx",
-        "packages/ui/registry/ui/text-edit-gap.tsx",
-        "packages/ui/registry/ui/text-edit-suggestions.tsx",
-        "packages/ui/registry/ui/text-edit-writing.tsx",
-        "packages/ui/registry/ui/text-edit.tsx"
+        "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "docsSlug": "/docs/components/text-edit",
       "contractStatus": "reconciled"

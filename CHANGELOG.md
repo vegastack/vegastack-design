@@ -9,6 +9,43 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.206.2] — December 26, 2026
+
+<!-- assembled from 1 changeset: ef4db2f0ea8e -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **Popover**: has a phone twin, `AppPopover`, a small card that shows a cut name whole.
+  - **Board card and lanes**: a table's rows get their own card on the phone, with a photo on top, a hairline edge and person, date and number at its foot; the lane's head is the choice's chip and the page dots can go.
+  - **Menus, tabs and icon buttons**: a menu row can end with a check or a lock, tabs take icons, and a soft round button closes a sheet or calls, emails and opens beside a value.
+  - **Editable cell**: has a phone twin, `AppEditPanel`: a panel at the page's foot with the value's name, arrows to the values beside it, a check, and the keyboard or picker of its kind.
+  - **Selection bar**: has a phone twin, `AppSelectionBar`, on glass in the bottom bar's place.
+  - **Phone header, fields and search**: a page being changed heads with undo, redo and Done; a text field can hide its label or lead with a sign; a search field can end with a mic.
+    [`3ebd0f5`](https://github.com/VegaStack/vegastack-design/commit/3ebd0f5)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.55.18`** (was `0.55.17`).
+- **`@vegastack/design-tokens`** → **`0.55.18`** (was `0.55.12`).
+- The design-system registry (`@vegastack/ui`) bumps 0.206.1 → 0.206.2.
+
+## [0.206.1] — December 26, 2026
+
+<!-- assembled from 2 changesets: ff6ec74e1b40 -->
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.206.0 → 0.206.1.
+
+### 🐛 Fixed
+
+- **Editable cell**: in a grid, an email or a phone that was just edited keeps its cell's width, so Copy still stands beside it.
+  [`9aae10c`](https://github.com/VegaStack/vegastack-design/commit/9aae10c)
+- **Dropdown menu form**, **Data grid**: a box with a field that opens under a resting pointer keeps the focus in its field until the pointer moves. `DropdownMenuAtPoint` takes `finalFocus`, for what gets the focus as it closes, and a column hidden from its own menu gives it to the header that takes its place.
+  [`9aae10c`](https://github.com/VegaStack/vegastack-design/commit/9aae10c)
+
 ## [0.206.0] — December 26, 2026
 
 <!-- assembled from 5 changesets: 945e87d14bff -->
