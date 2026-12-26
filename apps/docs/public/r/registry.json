@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.15",
-        "integrity": "sha256-02MEoLMxfvoQ1i/B0K0ofsOnPtNqqwUGWg5ex4Sw/pg="
+        "integrity": "sha256-akIoufZ3eOHASZlJLRweeTB4vEz3QrfVOh3JUcaYj4I="
       }
     },
     {
@@ -2884,7 +2884,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.14",
-        "integrity": "sha256-p0Y9Up5e+EzQWulL4kU2OvFnfCFiqKp1xZ27eFh7ilU="
+        "integrity": "sha256-5NJdpJd9CRaI6C08IEMDRMAjie9M+gZrguhQBRsw0g0="
       }
     },
     {

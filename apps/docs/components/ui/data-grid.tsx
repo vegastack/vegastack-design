@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-02MEoLMxfvoQ1i/B0K0ofsOnPtNqqwUGWg5ex4Sw/pg=
+// @vegastack data-grid@0.205.15 sha256-akIoufZ3eOHASZlJLRweeTB4vEz3QrfVOh3JUcaYj4I=
 
 "use client";
 
@@ -492,8 +492,13 @@ export interface DataGridSection {
    */
   loadMore?: LoadMoreState;
   /**
+   * The count as shown, in place of the number capped at 99 ("1,204").
+   * @default undefined
+   */
+  countText?: string;
+  /**
    * The group's own totals by column key, shown in its header row under each column (a phone's
-   * list shows them after the count). Usually the summary row's functions, over this group.
+   * list shows the first, with its column's name). Usually the summary row's functions, over this group.
    * @default undefined
    */
   totals?: Readonly<Record<string, React.ReactNode>>;
@@ -1194,6 +1199,7 @@ type GridItem<T> =
       groupId: string;
       label: React.ReactNode;
       count: number;
+      countText?: string;
       expanded: boolean;
       totals?: DataGridSection["totals"];
     }
@@ -1243,6 +1249,8 @@ interface ColumnWindow<T> {
   padStart: number;
   padEnd: number;
   trailing: boolean;
+  /** `page`: a group's chevron and + stand under the checkboxes, their words on the names' line. */
+  page: boolean;
   /** Rendered `<td>`s per row, spacers included. */
   span: number;
   /** AUTO layout: the columns merged into the primary cell. */
@@ -2567,6 +2575,7 @@ const GridFooterCell = React.memo(
 ) as typeof GridFooterCellImpl;
 
 interface GroupRowProps<T> {
+  countText?: string;
   itemId: string;
   groupId: string;
   label: React.ReactNode;
@@ -2585,6 +2594,7 @@ function GroupRowImpl<T>({
   groupId,
   label,
   count,
+  countText,
   expanded,
   totals,
   ariaRowIndex,
@@ -2600,6 +2610,7 @@ function GroupRowImpl<T>({
   );
   const lead = (w.selectable ? 1 : 0) + w.frozen.length;
   const under = w.fixed && lead > 0 && totals != null;
+  const lined = w.page && w.selectable;
   return (
     <tr
       ref={measure}
@@ -2615,6 +2626,7 @@ function GroupRowImpl<T>({
         colSpan={under ? lead : w.span}
         className={cn(
           "px-2 py-1 align-middle",
+          lined && "ps-3.5",
           under && "sticky start-0 z-10 bg-muted",
         )}
         data-grid-row={itemId}
@@ -2623,9 +2635,16 @@ function GroupRowImpl<T>({
       >
         {/* Sticky inside the full-width cell, so the toggle stays in view while the grid
             scrolls sideways. */}
-        <div className="sticky start-2 w-fit max-w-full">
+        <div
+          className={cn(
+            "sticky w-fit max-w-full",
+            lined ? "start-3.5" : "start-2",
+          )}
+        >
           <SectionToggle
             ref={ref}
+            look={lined ? "grid" : undefined}
+            countText={countText}
             tabIndex={tabStop ? 0 : -1}
             label={label}
             count={count}
@@ -2663,13 +2682,12 @@ function GroupRowImpl<T>({
 const GroupRowView = React.memo(GroupRowImpl) as typeof GroupRowImpl;
 
 /** A group's foot: a quiet button across the row that adds a row to the group. */
-function GroupAddRow({
+function GroupAddRow<T>({
   itemId,
   onAddRow,
   label,
-  span,
+  w,
   ariaRowIndex,
-  rowHeight,
   tabStop,
   measure,
   dataIndex,
@@ -2677,9 +2695,8 @@ function GroupAddRow({
   itemId: string;
   onAddRow: () => void;
   label: string;
-  span: number;
+  w: ColumnWindow<T>;
   ariaRowIndex: number;
-  rowHeight: DataGridRowHeight | undefined;
   tabStop: boolean;
   measure?: (node: Element | null) => void;
   dataIndex?: number;
@@ -2689,28 +2706,38 @@ function GroupAddRow({
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
+  const lined = w.page && w.selectable;
   return (
     <tr
       ref={measure}
       data-index={dataIndex}
       data-slot="data-grid-group-add"
       aria-rowindex={ariaRowIndex}
-      className={cn("border-b", rowHeight && ROW_CLASS[rowHeight])}
+      className={cn("border-b", w.rowHeight && ROW_CLASS[w.rowHeight])}
     >
       <td
-        colSpan={span}
-        className="px-2 py-0 align-middle"
+        colSpan={w.span}
+        className={cn("px-2 py-0 align-middle", lined && "ps-3.5")}
         data-grid-row={itemId}
         data-grid-key={GROUP}
         onFocus={() => api.focused(itemId, GROUP)}
       >
-        <div className="sticky start-2 w-fit max-w-full">
+        <div
+          className={cn(
+            "sticky w-fit max-w-full",
+            lined ? "start-3.5" : "start-2",
+          )}
+        >
           <Button
             ref={ref}
             variant="ghost"
-            size="xs"
+            size={lined ? "sm" : "xs"}
             tabIndex={tabStop ? 0 : -1}
-            className="-mx-2 text-muted-foreground"
+            className={cn(
+              "-mx-2 text-muted-foreground",
+              lined &&
+                "h-6 gap-7 px-2 text-sm font-normal has-data-[icon=inline-start]:ps-2",
+            )}
             onClick={onAddRow}
           >
             <Plus aria-hidden />
@@ -2978,6 +3005,7 @@ function GridBody<T>({
               groupId={item.groupId}
               label={item.label}
               count={item.count}
+              countText={item.countText}
               expanded={item.expanded}
               totals={item.totals}
               ariaRowIndex={ariaRowIndex}
@@ -2994,9 +3022,8 @@ function GridBody<T>({
               itemId={item.id}
               onAddRow={item.onAddRow}
               label={item.label}
-              span={w.span}
+              w={w}
               ariaRowIndex={ariaRowIndex}
-              rowHeight={w.rowHeight}
               tabStop={tabRow === item.id}
               measure={measure}
               dataIndex={dataIndex}
@@ -3402,7 +3429,11 @@ function GridCards<T>({
       {...touchSelect}
     >
       {items.map((item) => {
-        if (item.kind === "group")
+        if (item.kind === "group") {
+          // A phone's line has room for one total, the first column's, under its name.
+          const total = columns.find(
+            (column) => item.totals?.[column.key] != null,
+          );
           return (
             <li
               key={item.id}
@@ -3413,20 +3444,22 @@ function GridCards<T>({
               )}
             >
               <SectionToggle
+                look={flat ? "grid" : undefined}
                 label={item.label}
                 count={item.count}
+                countText={item.countText}
                 expanded={item.expanded}
                 onExpandedChange={(next) => onToggleGroup(item.groupId, next)}
               />
-              {item.totals ? (
-                <span className="ms-auto flex min-w-0 gap-3 overflow-hidden text-xs text-muted-foreground tabular-nums">
-                  {Object.entries(item.totals).map(([key, total]) => (
-                    <React.Fragment key={key}>{total}</React.Fragment>
-                  ))}
+              {total ? (
+                <span className="ms-auto flex min-w-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
+                  <span className="truncate">{columnLabel(total)}</span>
+                  {item.totals![total.key]}
                 </span>
               ) : null}
             </li>
           );
+        }
         if (item.kind === "add")
           return (
             <li key={item.id} data-slot="data-grid-card-add">
@@ -4127,6 +4160,7 @@ export function DataGrid<T>({
       padStart,
       padEnd,
       trailing: headerTrailing != null,
+      page,
       span:
         (selectable ? 1 : 0) +
         frozenPlaced.length +
@@ -4151,6 +4185,7 @@ export function DataGrid<T>({
     windowEnd,
     padStart,
     padEnd,
+    page,
     headerTrailing,
     mergedColumns,
     rowHeight,
@@ -4213,6 +4248,7 @@ export function DataGrid<T>({
       count?: number;
       rows: GridRow<T>[];
       loadMore?: LoadMoreState;
+      countText?: string;
       totals?: DataGridSection["totals"];
       onAddRow?: () => void;
       addRowLabel?: string;
@@ -4227,6 +4263,7 @@ export function DataGrid<T>({
           count: section.count,
           rows: [],
           loadMore: section.loadMore,
+          countText: section.countText,
           totals: section.totals,
           onAddRow: section.onAddRow,
           addRowLabel: section.addRowLabel,
@@ -4261,6 +4298,7 @@ export function DataGrid<T>({
         groupId: section.id,
         label: section.label,
         count: section.count ?? section.rows.length,
+        countText: section.countText,
         expanded,
         totals: section.totals,
       });

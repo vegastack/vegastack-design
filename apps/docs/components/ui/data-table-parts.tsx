@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.14 sha256-p0Y9Up5e+EzQWulL4kU2OvFnfCFiqKp1xZ27eFh7ilU=
+// @vegastack data-table-parts@0.205.14 sha256-5NJdpJd9CRaI6C08IEMDRMAjie9M+gZrguhQBRsw0g0=
 
 "use client";
 
@@ -1607,10 +1607,16 @@ export interface SectionToggleProps {
   /**
    * `band`: a small muted group label, chevron first, on the section row's band. `plain`: the
    * label at body size and weight with "· count" muted and the chevron after it, no band (the
-   * Tasks list's group labels; DataList `variant="sections"`).
+   * Tasks list's group labels; DataList `variant="sections"`). `grid`: a whole-page grid's group:
+   * the chevron under the checkboxes, the label on the names' own line, at their size.
    * @default "band"
    */
-  look?: "band" | "plain";
+  look?: "band" | "plain" | "grid";
+  /**
+   * The count as shown, in place of the number capped at 99 ("1,204").
+   * @default undefined
+   */
+  countText?: string;
 }
 
 const defaultCountLabel = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
@@ -1644,8 +1650,10 @@ export function SectionToggle({
   tabIndex,
   ref,
   look = "band",
+  countText,
 }: SectionToggleProps) {
   const plain = look === "plain";
+  const inGrid = look === "grid";
   const chevron = expanded ? (
     <ChevronDown />
   ) : (
@@ -1671,8 +1679,11 @@ export function SectionToggle({
         plain
           ? // The Tasks list's group label: body size, foreground, "· 2" muted, chevron last.
             "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
-          : // design.md "Headings": a table section row is a group label.
-            "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
+          : inGrid
+            ? // The chevron's 16px on the checkboxes, then the gap to the names' text.
+              "gap-2 text-sm text-foreground in-data-[slot=data-grid-group-row]:gap-7 aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+            : // design.md "Headings": a table section row is a group label.
+              "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
       )}
     >
       {plain ? null : chevron}
@@ -1684,10 +1695,12 @@ export function SectionToggle({
             data-slot="section-row-count"
             className={cn(
               "text-muted-foreground tabular-nums",
-              plain && "font-normal",
+              (plain || inGrid) && "font-normal",
+              inGrid && "in-data-[slot=data-grid-group-row]:-ms-5",
             )}
           >
-            {plain ? `· ${displayCount(count)}` : displayCount(count)}
+            {plain ? "· " : null}
+            {countText ?? displayCount(count)}
           </span>
           <span className="sr-only">, {countLabel(count)}</span>
         </>
