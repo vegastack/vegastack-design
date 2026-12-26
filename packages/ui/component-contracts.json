@@ -26429,7 +26429,7 @@
     },
     {
       "name": "editable-cell",
-      "phone": "n/a",
+      "phone": "AppEditPanel",
       "copy": {
         "emptyText": "Edit value"
       },
@@ -27653,7 +27653,7 @@
     },
     {
       "name": "field-cell",
-      "phone": "AppEditPanel",
+      "phone": "n/a",
       "copy": {
         "text": "Text",
         "longText": "Long text",

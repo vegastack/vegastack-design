@@ -32,7 +32,7 @@ people reach past, and what isn't clear from the name.
   `AppBoardLanes(dots: false)` leaves the page dots out where the next lane shows at the edge.
 - `AppDropdownItem`: `current` ends the open one's row with a check and `lock` ends a row only the reader
   has with a lock. `checked` keeps its column at the start, for a list whose rows have no icons.
-- `AppEditPanel` is the editor of the web's `FieldCell`: the value's icon and name, ‹ ›, ✓, and the
+- `AppEditPanel` is the web's `EditableCell` on a phone: the value's icon and name, ‹ ›, ✓, and the
   keyboard or picker of its kind. It is part of the page and dims nothing; `plain` and `steps: false` put
   it on a sheet, for several rows or a form's field. `AppEditOption` is a row to choose (a chip, a face, a
   record), `AppActionTile` a square that takes a photo or adds a file.
