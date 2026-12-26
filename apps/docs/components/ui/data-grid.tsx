@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.10 sha256-uE4hKAUaGuW9R4aZyRhVxzuaBP5GT9Yzv0E/j3t4Bzg=
+// @vegastack data-grid@0.205.10 sha256-aHZK0DgHz6D3PIMWtm6Kr9spsRZkDpS9mfFwDyboZdk=
 
 "use client";
 
@@ -1761,7 +1761,7 @@ function GridCellImpl<T>({
         api.focused(rowId, key);
         // A press on a hinted value focuses the value; the keys (typing, arrows, copy, Delete) are
         // the grid's, and it takes them from the cell.
-        if (event.target.matches("[data-read-only-hint]"))
+        if (hinted && event.target.matches("[data-read-only-hint]"))
           event.currentTarget.focus({ preventScroll: true });
       }}
       onDoubleClick={hinted && !editing ? openFromCell : undefined}
@@ -1870,13 +1870,14 @@ function GridCellImpl<T>({
       ) : null}
       {remote ? <RemoteCue remote={remote} /> : null}
       {fillHandle ? (
-        // Pointer only: ⌘/Ctrl+D is the keyboard path. An 8px `mark` (round at this size), 24px
+        // Pointer only: ⌘/Ctrl+D is the keyboard path. Shown with the range's tint, while the grid
+        // holds the focus. An 8px `mark` (round at this size), 24px
         // hit area. Under a frozen cell (`sticky z-10`): a cell scrolled beneath a frozen column
         // must not draw its handle over it.
         <span
           aria-hidden
           data-slot="data-grid-fill-handle"
-          className="absolute end-0 bottom-0 z-1 size-2 cursor-ns-resize touch-none rounded-mark bg-info before:absolute before:-inset-2 before:content-['']"
+          className="absolute end-0 bottom-0 z-1 hidden size-2 cursor-ns-resize group-focus-within/grid:block touch-none rounded-mark bg-info before:absolute before:-inset-2 before:content-['']"
           onPointerDown={(event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -2244,7 +2245,9 @@ function GridHeadCellImpl<T>({
       aria-hidden
       data-slot="data-grid-head-chevron"
       className={cn(
-        "flex min-w-0 shrink-[9999] basis-4.5 pointer-coarse:shrink-0",
+        // Over the name in either order; a sorted column's arrow is never covered.
+        "relative z-1 flex min-w-0 basis-4.5 pointer-coarse:shrink-0",
+        direction ? "shrink-0" : "shrink-[9999]",
         align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
       )}
     >

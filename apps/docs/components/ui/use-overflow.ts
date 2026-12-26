@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.183.0 sha256-cCwiOfa2zI9V3bygcMexnsFL6A5mLLrxRyE1vD1iTnU=
+// @vegastack use-overflow@0.183.0 sha256-3vI7o8q5jVngZBFzQDwCILrSOMMNYOJlNMDdavNY7P8=
 
 "use client";
 
@@ -180,7 +180,7 @@ export function measureFold({
 }): boolean {
   // The +0.5 slack absorbs sub-pixel rounding, as `measureOverflow`'s +1 does.
   if (!folded) return need > available + 0.5;
-  return need + hysteresis >= available;
+  return need + hysteresis > available;
 }
 
 /** Whether `useOverflow`'s first argument asks for fold mode (an element never carries `fold`). */

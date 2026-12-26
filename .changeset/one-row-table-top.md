@@ -10,4 +10,5 @@
 - **Data grid**: a column without a total is blank in the summary row until you hover or focus it, or on touch.
 - **Data grid**: where a click selects a cell (`readOnlyHint`, `editOn="doubleClick"`), typing, the arrows, copy and Delete work after a click on the value itself. Before, only after a click beside it.
 - **Data grid**: a narrow column's name is no longer cut to make room for its hidden menu arrow.
+- **Data grid**: the fill handle goes with the selection's tint when the focus leaves the grid.
 - **Scope tabs**: the ⋯ stays in reach beside a long view name on a phone.

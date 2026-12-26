@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.10",
-        "integrity": "sha256-uE4hKAUaGuW9R4aZyRhVxzuaBP5GT9Yzv0E/j3t4Bzg="
+        "integrity": "sha256-aHZK0DgHz6D3PIMWtm6Kr9spsRZkDpS9mfFwDyboZdk="
       }
     },
     {
@@ -23602,7 +23602,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.183.0",
-        "integrity": "sha256-cCwiOfa2zI9V3bygcMexnsFL6A5mLLrxRyE1vD1iTnU="
+        "integrity": "sha256-3vI7o8q5jVngZBFzQDwCILrSOMMNYOJlNMDdavNY7P8="
       }
     },
     {
