@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.205.17 sha256-mAe5xZnS+ekWSOULaQORhn7n2z7KCQGAMvRf50FVJ2g=
+// @vegastack data-table-parts@0.205.17 sha256-Il+Bp56TuFfle0tbuGCgJYGBSr3RWu0AXMXigA+Fw50=
 
 "use client";
 
@@ -1707,7 +1707,7 @@ export function SectionToggle({
               "text-muted-foreground tabular-nums",
               (plain || inGrid) && "font-normal",
               // 8px after the words, whatever stands before them.
-              over && (over === "edited" ? "-ms-5" : "-ms-2.5"),
+              inGrid && over && (over === "edited" ? "-ms-5" : "-ms-2.5"),
             )}
           >
             {plain ? "· " : null}

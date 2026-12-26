@@ -2885,7 +2885,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.205.17",
-        "integrity": "sha256-mAe5xZnS+ekWSOULaQORhn7n2z7KCQGAMvRf50FVJ2g="
+        "integrity": "sha256-Il+Bp56TuFfle0tbuGCgJYGBSr3RWu0AXMXigA+Fw50="
       }
     },
     {
@@ -19159,7 +19159,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
         "version": "0.205.10",
-        "integrity": "sha256-dapFwznNdP2hc6shJXoA9h3q9OaEQwyW3LvA+zDz0YQ="
+        "integrity": "sha256-J59VrYdwaCp70wsq0pUQG4WK/THYa0CBTDG7wGtpU9s="
       }
     },
     {
@@ -19976,7 +19976,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.205.16",
-        "integrity": "sha256-QphvywkLnOnGxYxFemr95/ndoC2JbaGXgsP8vn+3pxg="
+        "integrity": "sha256-WnLYmmuNXBQA79cxg9evpZ6JiWTB/OCnkS6pmo+uvxM="
       }
     },
     {
@@ -23401,7 +23401,7 @@
         "whenToUse": "Server-side search over a list that pages by cursor: a remote Select search, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
         "whenNotToUse": "Filtering items already in memory (pass them to the component and let it filter); a one-shot fetch with no query (use your data library directly).",
         "version": "0.205.0",
-        "integrity": "sha256-c95EH22ziD5yFIgd4dfGO5ycQIukEuQCeyyan2x0NF0="
+        "integrity": "sha256-FlLf9HcbGXEf7tiVXF+VFMTVjYltZH/m7xlqptglbS4="
       }
     },
     {

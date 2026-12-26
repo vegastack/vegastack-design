@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.16 sha256-QphvywkLnOnGxYxFemr95/ndoC2JbaGXgsP8vn+3pxg=
+// @vegastack searchable-select@0.205.16 sha256-WnLYmmuNXBQA79cxg9evpZ6JiWTB/OCnkS6pmo+uvxM=
 
 "use client";
 
@@ -808,58 +808,75 @@ export function SearchableSelect<
   // Enter typed right after the words waits for what they find: the rows still shown answer the
   // words before them. It is pressed again, by us, once the new rows are in.
   // Anything else the reader does, or a search that fails, lets it go.
-  const heldEnter = React.useRef<HTMLInputElement | null>(null);
+  const heldEnter = React.useRef(false);
   // A row the reader moved to by an arrow is theirs, whatever the search finds later.
   const movedTo = React.useRef(false);
   const searching =
     remote && created !== "" && !(settled ?? !(loading && !loadMore?.loading));
   const failed = error != null;
+  const input = React.useRef<HTMLInputElement>(null);
+  const waited = React.useRef(false);
   React.useEffect(() => {
-    const drop = () => (heldEnter.current = null);
+    const drop = () => (heldEnter.current = false);
     document.addEventListener("pointerdown", drop, true);
     return () => document.removeEventListener("pointerdown", drop, true);
   }, []);
   React.useEffect(() => {
-    if (failed) heldEnter.current = null;
-    const input = heldEnter.current;
-    if (!input || searching) return;
-    // Base UI highlights the first new row on the frame after it lands.
-    const frame = requestAnimationFrame(() => {
+    if (searching) waited.current = true;
+    if (failed) heldEnter.current = false;
+    if (searching || failed || !waited.current) return;
+    const press = (key: "ArrowDown" | "Enter") =>
+      input.current?.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+    // Base UI highlights the first new row on the frame after it lands, unless nothing was listed
+    // as the words were typed: then it is highlighted here, and a held Enter follows a frame later.
+    let frame = requestAnimationFrame(() => {
+      waited.current = false;
       const held = heldEnter.current;
-      heldEnter.current = null;
-      if (!held || allItems.length === 0 || document.activeElement !== input)
-        return;
-      // A leading option ("Me") is listed whatever is typed: it isn't what the words found.
-      const row = highlightedRef.current as Item | ActionRow | undefined;
+      heldEnter.current = false;
       if (
-        row === undefined ||
-        isActionRow(row) ||
-        (leadingKeys.has(itemToKey(row)) &&
-          !match.contains(row, created, itemToStringLabel))
+        allItems.length === 0 ||
+        !input.current ||
+        document.activeElement !== input.current
       )
         return;
-      input.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      if (highlightedRef.current === undefined && !movedTo.current) {
+        press("ArrowDown");
+        movedTo.current = false;
+      }
+      if (!held) return;
+      heldEnter.current = true;
+      frame = requestAnimationFrame(() => {
+        if (!heldEnter.current) return;
+        heldEnter.current = false;
+        // A leading option ("Me") is listed whatever is typed: it isn't what the words found.
+        const row = highlightedRef.current as Item | ActionRow | undefined;
+        if (
+          row !== undefined &&
+          !isActionRow(row) &&
+          (!leadingKeys.has(itemToKey(row)) ||
+            match.contains(row, created, itemToStringLabel))
+        )
+          press("Enter");
+      });
     });
     return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searching, failed, allItems]);
   const holdEnter = (
     event: React.KeyboardEvent<HTMLInputElement> & {
       preventBaseUIHandler?: () => void;
     },
   ) => {
-    heldEnter.current = null;
+    heldEnter.current = false;
     if (event.key === "ArrowDown" || event.key === "ArrowUp")
       movedTo.current = true;
     if (
       !searching ||
       movedTo.current ||
-      allItems.length === 0 ||
+      // The add row alone has its own rule (`askToCreate`).
+      onlyCreate ||
       event.key !== "Enter" ||
       event.nativeEvent.isComposing ||
       event.keyCode === 229
@@ -868,7 +885,7 @@ export function SearchableSelect<
     event.preventDefault();
     event.stopPropagation();
     event.preventBaseUIHandler?.();
-    if (!failed) heldEnter.current = event.currentTarget;
+    heldEnter.current = !failed;
     return true;
   };
   const askToCreate = (
@@ -1121,7 +1138,7 @@ export function SearchableSelect<
         onInputValueChange={
           onSearchChange || onCreateOption || selectAll
             ? (text: string) => {
-                heldEnter.current = null;
+                heldEnter.current = false;
                 movedTo.current = false;
                 setQuery(text);
                 setAsked(false);
@@ -1279,6 +1296,7 @@ export function SearchableSelect<
             <div data-slot={`${slot}-search`} className={PICKER_SEARCH}>
               <SearchIcon aria-hidden />
               <BaseCombobox.Input
+                ref={input}
                 data-slot="combobox-input"
                 className={PICKER_SEARCH_INPUT}
                 aria-label={searchLabel}

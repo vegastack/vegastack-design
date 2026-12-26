@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.205.10 sha256-dapFwznNdP2hc6shJXoA9h3q9OaEQwyW3LvA+zDz0YQ=
+// @vegastack people-picker@0.205.10 sha256-J59VrYdwaCp70wsq0pUQG4WK/THYa0CBTDG7wGtpU9s=
 
 "use client";
 
@@ -591,10 +591,20 @@ export function PeoplePickerContent({
     );
   // The cursor stands on that row until the reader moves it, by a key or the pointer.
   const [moved, setMoved] = React.useState<string | null>(null);
+  // True only while the reader's own key or pointer is being handled: the list falls back to its
+  // first row by itself as well, and that move isn't theirs.
   const moving = React.useRef(false);
+  const move = () => {
+    moving.current = true;
+    setTimeout(() => (moving.current = false));
+  };
   const kept =
     moved !== null &&
     (moved.startsWith(ACTION_VALUE) || rows.some((row) => row.id === moved));
+  const cursor = kept ? moved : (first?.id ?? "");
+  // The list keeps a cursor of its own and reads ours only when it changes. A space, which it
+  // trims, changes it, so a move of its own is taken back.
+  const [nudge, setNudge] = React.useState(false);
   // Enter typed right after a name waits for the people it finds: the rows still listed answer
   // the words before it. Anything else the reader does, or a search that fails, lets it go.
   const awaiting = React.useRef(false);
@@ -636,20 +646,15 @@ export function PeoplePickerContent({
   return (
     <Command
       shouldFilter={false}
-      value={kept ? moved : (first?.id ?? "")}
-      // The list also moves the cursor by itself, onto its first row: that isn't the reader.
+      value={nudge ? `${cursor} ` : cursor}
       onValueChange={(next) => {
         if (moving.current) setMoved(next);
+        else if (next !== cursor) setNudge((was) => !was);
       }}
-      onPointerMoveCapture={() => {
-        moving.current = true;
-      }}
+      onPointerMoveCapture={move}
       onKeyDownCapture={(event) => {
         awaiting.current = false;
-        if (event.key !== "Enter") {
-          moving.current = true;
-          return;
-        }
+        if (event.key !== "Enter") return move();
         if (
           settled ||
           kept ||

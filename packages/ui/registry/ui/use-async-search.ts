@@ -1,4 +1,4 @@
-// @vegastack use-async-search@0.205.0 sha256-c95EH22ziD5yFIgd4dfGO5ycQIukEuQCeyyan2x0NF0=
+// @vegastack use-async-search@0.205.0 sha256-FlLf9HcbGXEf7tiVXF+VFMTVjYltZH/m7xlqptglbS4=
 
 "use client";
 
@@ -130,6 +130,7 @@ interface Request {
  *   items={search.items}
  *   onSearchChange={search.onSearchChange}
  *   loading={search.loading}
+ *   settled={search.settled}
  *   error={search.error}
  *   loadMore={search.loadMore}
  *   {...selectProps}
