@@ -27,5 +27,5 @@ test("a mic that comes in blocked says nothing, and one that becomes blocked doe
   expect(screen.getByRole("status").element().textContent).toBe("");
   await screen.rerender(<MicButton state="idle" />);
   await screen.rerender(<MicButton state="refused" />);
-  await expect.element(screen.getByRole("status")).toHaveTextContent("blocked");
+  await expect.element(screen.getByRole("status")).toHaveTextContent(/blocked/);
 });
