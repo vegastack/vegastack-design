@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.14 sha256-Bff0uQ3c+68ZsH1hUcSXUGDsgwDsUoXfMvEb8fd2+ew=
+// @vegastack data-grid@0.205.14 sha256-B6XFGfwnwKmsIsPU/xpJ8HI2j8iHeW8CouVfxh1qcxY=
 
 "use client";
 
@@ -3062,11 +3062,12 @@ function PhoneRow<T>({
               <span
                 key={column.key}
                 className={cn(
-                  "truncate [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden",
-                  // The first gives way before the others, down to a word's start.
+                  "text-ellipsis whitespace-nowrap [&>:last-child>[data-slot=field-cell-display]]:h-5.5 has-[>:last-child:empty]:hidden has-[>:last-child>[data-slot=field-cell-display]:empty]:hidden",
+                  // Of several the first gives way before the others, down to a word's start: the
+                  // smaller of `w-8` and its own width, which `overflow-clip` keeps as its minimum.
                   index === 0 && line.length > 1
-                    ? "min-w-8 shrink-[9999]"
-                    : "min-w-0",
+                    ? "w-8 shrink-[9999] basis-[max-content] overflow-clip"
+                    : "min-w-0 overflow-hidden",
                 )}
               >
                 <span className="sr-only">{columnLabel(column)}</span>
