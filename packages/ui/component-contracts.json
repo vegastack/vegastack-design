@@ -72233,7 +72233,8 @@
         "@vegastack/link-provider",
         "@vegastack/tooltip",
         "@vegastack/use-overflow",
-        "@vegastack/dropdown-menu-form"
+        "@vegastack/dropdown-menu-form",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -72252,6 +72253,10 @@
       "dataAttributes": {
         "ScopeTabs": {
           "attributes": [
+            {
+              "name": "data-dragging",
+              "values": [""]
+            },
             {
               "name": "data-fold-content",
               "values": [""]
@@ -72294,6 +72299,7 @@
                 "scope-tabs",
                 "scope-tabs-actions",
                 "scope-tabs-create",
+                "scope-tabs-drop-line",
                 "scope-tabs-fold-trigger",
                 "scope-tabs-tab",
                 "tabs-indicator",

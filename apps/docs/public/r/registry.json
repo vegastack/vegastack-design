@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.15",
-        "integrity": "sha256-ua1ltJsL72IlydekO6h4c6gDGfbIWWJ2MnyqbcpNQpY="
+        "integrity": "sha256-Qd6LRyCHbCpUSHXodaRO2WafZ4q35feOnen51IcA4lE="
       }
     },
     {
@@ -27974,6 +27974,7 @@
         "@vegastack/link-provider",
         "@vegastack/tabs",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -27987,7 +27988,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.14",
-        "integrity": "sha256-Q42BYE5eXw6oTofH1KAeMjCMWKkoSihY+lopGA3rVpY="
+        "integrity": "sha256-yzw41bzoR3bMm86c55SgqMRgpv/pd+LsBHe8Dl3o40M="
       }
     },
     {

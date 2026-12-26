@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-ua1ltJsL72IlydekO6h4c6gDGfbIWWJ2MnyqbcpNQpY=
+// @vegastack data-grid@0.205.15 sha256-Qd6LRyCHbCpUSHXodaRO2WafZ4q35feOnen51IcA4lE=
 
 "use client";
 
@@ -491,6 +491,22 @@ export interface DataGridSection {
    * @default undefined
    */
   loadMore?: LoadMoreState;
+  /**
+   * The group's own totals by column key, shown in its header row under each column (a phone's
+   * list shows them after the count). Usually the summary row's functions, over this group.
+   * @default undefined
+   */
+  totals?: Readonly<Record<string, React.ReactNode>>;
+  /**
+   * Adds a row to this group: a quiet button at the group's foot, once all its rows are loaded.
+   * @default undefined
+   */
+  onAddRow?: () => void;
+  /**
+   * What the add button says.
+   * @default "New row"
+   */
+  addRowLabel?: string;
 }
 
 /** The summary row: the host's chosen function and computed value per column. */
@@ -1155,9 +1171,12 @@ const GROUP = "\uE000group";
 const TRAILING = "\uE000trailing";
 const GROUP_PREFIX = "\uE000group:";
 const MORE_PREFIX = "\uE000more:";
-/** Rows without columns — a group header, a group's load-more — hold one focus target. */
+const ADD_PREFIX = "\uE000add:";
+/** Rows without columns — a group header, its load-more, its add row — hold one focus target. */
 const isLineRow = (rowId: string): boolean =>
-  rowId.startsWith(GROUP_PREFIX) || rowId.startsWith(MORE_PREFIX);
+  rowId.startsWith(GROUP_PREFIX) ||
+  rowId.startsWith(MORE_PREFIX) ||
+  rowId.startsWith(ADD_PREFIX);
 const nodeKey = (rowId: string, key: string) => `${rowId}\uE001${key}`;
 
 /** A focus coordinate: a row (or `HEADER`/`FOOTER`/a group row) and a column key. */
@@ -1176,8 +1195,16 @@ type GridItem<T> =
       label: React.ReactNode;
       count: number;
       expanded: boolean;
+      totals?: DataGridSection["totals"];
     }
-  | { kind: "more"; id: string; groupId: string; loadMore: LoadMoreState };
+  | { kind: "more"; id: string; groupId: string; loadMore: LoadMoreState }
+  | {
+      kind: "add";
+      id: string;
+      groupId: string;
+      label: string;
+      onAddRow: () => void;
+    };
 
 /** A column with everything a cell needs precomputed (one object per column, memoised). */
 interface PlacedColumn<T> {
@@ -2537,38 +2564,40 @@ const GridFooterCell = React.memo(
   GridFooterCellImpl,
 ) as typeof GridFooterCellImpl;
 
-interface GroupRowProps {
+interface GroupRowProps<T> {
   itemId: string;
   groupId: string;
   label: React.ReactNode;
   count: number;
   expanded: boolean;
+  totals: DataGridSection["totals"];
   ariaRowIndex: number;
-  span: number;
+  w: ColumnWindow<T>;
   tabStop: boolean;
-  rowHeight: DataGridRowHeight | undefined;
   measure?: (node: Element | null) => void;
   dataIndex?: number;
 }
 
-const GroupRowView = React.memo(function GroupRowView({
+function GroupRowImpl<T>({
   itemId,
   groupId,
   label,
   count,
   expanded,
+  totals,
   ariaRowIndex,
-  span,
+  w,
   tabStop,
-  rowHeight,
   measure,
   dataIndex,
-}: GroupRowProps) {
+}: GroupRowProps<T>) {
   const api = useGridApi();
   const ref = React.useCallback(
     (node: HTMLElement | null) => api.register(itemId, GROUP, node),
     [api, itemId],
   );
+  const lead = (w.selectable ? 1 : 0) + w.frozen.length;
+  const under = w.fixed && lead > 0 && totals != null;
   return (
     <tr
       ref={measure}
@@ -2577,11 +2606,15 @@ const GroupRowView = React.memo(function GroupRowView({
       data-group={groupId}
       data-collapsed={expanded ? undefined : ""}
       aria-rowindex={ariaRowIndex}
-      className={cn("border-b bg-muted", rowHeight && ROW_CLASS[rowHeight])}
+      className={cn("border-b bg-muted", w.rowHeight && ROW_CLASS[w.rowHeight])}
     >
       <td
-        colSpan={span}
-        className="px-2 py-1 align-middle"
+        // With totals the name keeps to the frozen columns, and each total stands under its own.
+        colSpan={under ? lead : w.span}
+        className={cn(
+          "px-2 py-1 align-middle",
+          under && "sticky start-0 z-10 bg-muted",
+        )}
         data-grid-row={itemId}
         data-grid-key={GROUP}
         onFocus={() => api.focused(itemId, GROUP)}
@@ -2599,9 +2632,93 @@ const GroupRowView = React.memo(function GroupRowView({
           />
         </div>
       </td>
+      {under ? (
+        <>
+          <SpacerCell />
+          {w.center.map((placed) => (
+            <td
+              key={placed.key}
+              data-slot="data-grid-group-total"
+              className={cn(
+                "truncate px-2 py-1 align-middle text-small text-muted-foreground tabular-nums",
+                alignClass(placed.column.align),
+                placed.column.editable &&
+                  (placed.column.align === "end" ? "pe-4.5" : "ps-4.5"),
+              )}
+            >
+              {totals?.[placed.key]}
+            </td>
+          ))}
+          <SpacerCell />
+          {w.trailing ? <td aria-hidden="true" className="p-0" /> : null}
+          <FillerCell />
+        </>
+      ) : null}
     </tr>
   );
-});
+}
+
+const GroupRowView = React.memo(GroupRowImpl) as typeof GroupRowImpl;
+
+/** A group's foot: a quiet button across the row that adds a row to the group. */
+function GroupAddRow({
+  itemId,
+  onAddRow,
+  label,
+  span,
+  ariaRowIndex,
+  rowHeight,
+  tabStop,
+  measure,
+  dataIndex,
+}: {
+  itemId: string;
+  onAddRow: () => void;
+  label: string;
+  span: number;
+  ariaRowIndex: number;
+  rowHeight: DataGridRowHeight | undefined;
+  tabStop: boolean;
+  measure?: (node: Element | null) => void;
+  dataIndex?: number;
+}) {
+  const api = useGridApi();
+  const ref = React.useCallback(
+    (node: HTMLElement | null) => api.register(itemId, GROUP, node),
+    [api, itemId],
+  );
+  return (
+    <tr
+      ref={measure}
+      data-index={dataIndex}
+      data-slot="data-grid-group-add"
+      aria-rowindex={ariaRowIndex}
+      className={cn("border-b", rowHeight && ROW_CLASS[rowHeight])}
+    >
+      <td
+        colSpan={span}
+        className="px-2 py-0 align-middle"
+        data-grid-row={itemId}
+        data-grid-key={GROUP}
+        onFocus={() => api.focused(itemId, GROUP)}
+      >
+        <div className="sticky start-2 w-fit max-w-full">
+          <Button
+            ref={ref}
+            variant="ghost"
+            size="xs"
+            tabIndex={tabStop ? 0 : -1}
+            className="-mx-2 text-muted-foreground"
+            onClick={onAddRow}
+          >
+            <Plus aria-hidden />
+            {label}
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
+}
 
 function GroupMoreRow({
   itemId,
@@ -2860,10 +2977,25 @@ function GridBody<T>({
               label={item.label}
               count={item.count}
               expanded={item.expanded}
+              totals={item.totals}
               ariaRowIndex={ariaRowIndex}
-              span={w.span}
+              w={w}
               tabStop={tabRow === item.id}
+              measure={measure}
+              dataIndex={dataIndex}
+            />
+          );
+        if (item.kind === "add")
+          return (
+            <GroupAddRow
+              key={item.id}
+              itemId={item.id}
+              onAddRow={item.onAddRow}
+              label={item.label}
+              span={w.span}
+              ariaRowIndex={ariaRowIndex}
               rowHeight={w.rowHeight}
+              tabStop={tabRow === item.id}
               measure={measure}
               dataIndex={dataIndex}
             />
@@ -3273,7 +3405,10 @@ function GridCards<T>({
             <li
               key={item.id}
               data-slot="data-grid-card-group"
-              className={flat ? "pt-4 pb-1 first:pt-0" : "px-2 pt-2"}
+              className={cn(
+                "flex items-center gap-2",
+                flat ? "pt-4 pb-1 first:pt-0" : "px-2 pt-2",
+              )}
             >
               <SectionToggle
                 label={item.label}
@@ -3281,6 +3416,27 @@ function GridCards<T>({
                 expanded={item.expanded}
                 onExpandedChange={(next) => onToggleGroup(item.groupId, next)}
               />
+              {item.totals ? (
+                <span className="ms-auto flex min-w-0 gap-3 overflow-hidden text-xs text-muted-foreground tabular-nums">
+                  {Object.entries(item.totals).map(([key, total]) => (
+                    <React.Fragment key={key}>{total}</React.Fragment>
+                  ))}
+                </span>
+              ) : null}
+            </li>
+          );
+        if (item.kind === "add")
+          return (
+            <li key={item.id} data-slot="data-grid-card-add">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-mx-2 text-muted-foreground"
+                onClick={item.onAddRow}
+              >
+                <Plus aria-hidden />
+                {item.label}
+              </Button>
             </li>
           );
         if (item.kind === "more")
@@ -4055,6 +4211,9 @@ export function DataGrid<T>({
       count?: number;
       rows: GridRow<T>[];
       loadMore?: LoadMoreState;
+      totals?: DataGridSection["totals"];
+      onAddRow?: () => void;
+      addRowLabel?: string;
     };
     let sectionList: Section[] | null = null;
     if (hostSections) {
@@ -4066,6 +4225,9 @@ export function DataGrid<T>({
           count: section.count,
           rows: [],
           loadMore: section.loadMore,
+          totals: section.totals,
+          onAddRow: section.onAddRow,
+          addRowLabel: section.addRowLabel,
         };
         for (const id of section.rowIds) owner.set(id, entry);
         return entry;
@@ -4098,6 +4260,7 @@ export function DataGrid<T>({
         label: section.label,
         count: section.count ?? section.rows.length,
         expanded,
+        totals: section.totals,
       });
       if (!expanded) continue;
       for (const row of section.rows)
@@ -4112,6 +4275,14 @@ export function DataGrid<T>({
           id: `${MORE_PREFIX}${section.id}`,
           groupId: section.id,
           loadMore: section.loadMore,
+        });
+      else if (section.onAddRow)
+        out.push({
+          kind: "add",
+          id: `${ADD_PREFIX}${section.id}`,
+          groupId: section.id,
+          label: section.addRowLabel ?? "New row",
+          onAddRow: section.onAddRow,
         });
     }
     return out;

@@ -501,6 +501,60 @@ export function dataGridServerGroups(): ReactNode {
   );
 }
 
+/** Totals and a New row per group: a total sits under its column, on the group's own line. */
+export function dataGridGroupTotals(): ReactNode {
+  const [rows, setRows] = useState(DEALS);
+  return (
+    <Wrapper className="block p-0">
+      <DataGrid<Deal>
+        page
+        aria-label="Deals by stage, with totals"
+        columns={[
+          { key: "name", header: "Name", width: 240, frozen: true },
+          { key: "owner", header: "Owner", width: 140 },
+          {
+            key: "amount",
+            header: "Amount",
+            width: 140,
+            align: "end",
+            numeric: true,
+            render: (deal) => money(deal.amount),
+          },
+        ]}
+        data={rows}
+        getRowId={(deal) => deal.id}
+        sortMode="manual"
+        columnPicker={false}
+        sections={GROUP_STAGES.map((stage) => {
+          const inStage = rows.filter((row) => row.stage === stage);
+          return {
+            id: stage,
+            label: <StageLabel stage={stage} />,
+            count: inStage.length,
+            rowIds: inStage.map((row) => row.id),
+            totals: {
+              amount: money(
+                inStage.reduce((sum, deal) => sum + deal.amount, 0),
+              ),
+            },
+            onAddRow: () =>
+              setRows((all) => [
+                ...all,
+                {
+                  id: `new-${all.length}`,
+                  name: "New deal",
+                  stage,
+                  owner: "Priya",
+                  amount: 0,
+                },
+              ]),
+          };
+        })}
+      />
+    </Wrapper>
+  );
+}
+
 /* ── Paged mode: Previous / Next instead of scrolling (a screen-reader setting) ── */
 
 export function dataGridPaged(): ReactNode {

@@ -201,6 +201,34 @@ export function scopeTabsMenu(): ReactNode {
   );
 }
 
+/** `onReorder`: drag a tab, or Alt+Shift with an arrow key, to move it in its section. */
+export function scopeTabsReorder(): ReactNode {
+  const [view, setView] = useState("all");
+  const [items, setItems] = useState([
+    { value: "all", label: "All items" },
+    { value: "status", label: "By status" },
+    { value: "week", label: "This week" },
+    { value: "late", label: "Late" },
+  ]);
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Views"
+        value={view}
+        onValueChange={setView}
+        items={items}
+        onReorder={(value, to) =>
+          setItems((all) => {
+            const rest = all.filter((item) => item.value !== value);
+            const moved = all.find((item) => item.value === value)!;
+            return rest.toSpliced(to, 0, moved);
+          })
+        }
+      />
+    </Wrapper>
+  );
+}
+
 /** `variant="capsule"`: no track, pill tabs, the current one a soft fill (Search's scope). */
 export function scopeTabsCapsule(): ReactNode {
   const [scope, setScope] = useState("all");

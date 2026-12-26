@@ -295,6 +295,15 @@ has more.
   file="components/preview/data-grid.tsx"
 />
 
+A group can carry more: `totals` puts a value under each named column, on the group's own line, and
+`onAddRow` ends the group with its own New row (`addRowLabel` renames it) once all its rows are
+there. On a phone the totals stand at the end of the group's line.
+
+<ComponentPreview
+  name="dataGridGroupTotals"
+  file="components/preview/data-grid.tsx"
+/>
+
 ### Paged mode
 
 `pagedMode` turns row windowing off and puts a [`CursorPager`](/docs/components/cursor-pager)

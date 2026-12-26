@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-Q42BYE5eXw6oTofH1KAeMjCMWKkoSihY+lopGA3rVpY=
+// @vegastack scope-tabs@0.205.14 sha256-yzw41bzoR3bMm86c55SgqMRgpv/pd+LsBHe8Dl3o40M=
 
 "use client";
 
@@ -35,6 +35,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
@@ -57,6 +58,9 @@ never scrolled) it folds into one menu: the current tab and ▾. `overflow="none
 ↓, or a right click) opens it, and its icon turns into ▾ under the pointer. A `+` that would make
 the tabs fold goes into that menu first; folded, the views, the open one's actions and the kinds
 are one menu.
+
+`onReorder` lets tabs be dragged into another place in their section (Alt+Shift+←/→ from the
+keyboard); a line shows where the tab lands.
 
 Saved views: `locked` draws a lock, `changed` a dot (both read to screen readers); `section` starts
 a labelled group after a divider ("Mine"); `onCreate` adds a `+` (a menu when `createKinds` has more
@@ -142,6 +146,8 @@ export interface ScopeTabsLabels {
   locked: string;
   /** Read after a changed tab's label. */
   changed: string;
+  /** Said when a tab has moved, given its label, its new place and how many it moves among. */
+  moved: (label: string, place: number, of: number) => string;
 }
 
 const DEFAULT_LABELS: ScopeTabsLabels = {
@@ -149,6 +155,7 @@ const DEFAULT_LABELS: ScopeTabsLabels = {
   actions: (label) => `${label} options`,
   locked: "locked",
   changed: "changed",
+  moved: (label, place, of) => `${label} moved, ${place} of ${of}`,
 };
 
 /** Props accepted by `ScopeTabs`. */
@@ -225,6 +232,17 @@ export interface ScopeTabsProps<K extends string = string> {
    * @default "button"
    */
   actionsIn?: "button" | "tab";
+  /**
+   * A tab moved (state mode): its `value` and its new index among the tabs of its section, by
+   * dragging it or with Alt+Shift+←/→. Omit it when the reader can't change the order.
+   * @default undefined
+   */
+  onReorder?: (value: string, to: number) => void;
+  /**
+   * Whether this tab can be moved, when `onReorder` is set.
+   * @default every tab
+   */
+  canReorder?: (item: ScopeTabsItem) => boolean;
   /**
    * The control's words.
    * @default English
@@ -523,6 +541,97 @@ function CutTab({
   );
 }
 
+/** How far a press travels before it is a drag, not a click. */
+const DRAG_START = 5;
+
+/**
+ * Dragging a tab along its section: where the line stands (`line`, in the strip's pixels) and the
+ * place it lands on release. A drag swallows the click that ends it; Escape drops it.
+ */
+function useTabDrag(
+  strip: React.RefObject<HTMLDivElement | null>,
+  items: readonly ScopeTabsItem[],
+  onReorder: ((value: string, to: number) => void) | undefined,
+) {
+  const [drag, setDrag] = React.useState<{
+    value: string;
+    line: number;
+  } | null>(null);
+  const stop = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => () => stop.current?.(), []);
+  const start = (item: ScopeTabsItem, event: React.PointerEvent) => {
+    const root = strip.current;
+    if (
+      !onReorder ||
+      !root ||
+      event.button !== 0 ||
+      event.pointerType === "touch"
+    )
+      return;
+    const from = event.clientX;
+    const peers = items.filter((other) => other.section === item.section);
+    const at = peers.indexOf(item);
+    const tabs = [
+      ...root.querySelectorAll<HTMLElement>("[data-slot=scope-tabs-tab]"),
+    ];
+    const boxes = peers.map((peer) =>
+      tabs[items.indexOf(peer)]!.getBoundingClientRect(),
+    );
+    const left = root.getBoundingClientRect().left;
+    const rtl = getComputedStyle(root).direction === "rtl";
+    let gap: number | null = null;
+    const move = (next: PointerEvent) => {
+      if (gap === null && Math.abs(next.clientX - from) < DRAG_START) return;
+      next.preventDefault();
+      // The gap under the pointer: before the first tab whose middle it hasn't passed.
+      const found = boxes.findIndex((box) =>
+        rtl
+          ? next.clientX > box.left + box.width / 2
+          : next.clientX < box.left + box.width / 2,
+      );
+      gap = found < 0 ? boxes.length : found;
+      const box = boxes[Math.min(gap, boxes.length - 1)]!;
+      const edge = gap < boxes.length === rtl ? box.right + 1 : box.left - 1;
+      setDrag({ value: item.value, line: edge - left });
+    };
+    const end = () => {
+      stop.current?.();
+      if (gap === null) return;
+      // The click that follows the release belongs to the drag.
+      const swallow = (click: MouseEvent) => {
+        click.stopPropagation();
+        click.preventDefault();
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() =>
+        window.removeEventListener("click", swallow, { capture: true }),
+      );
+      // Out of its own place first: a gap after it is one less.
+      const to = gap > at ? gap - 1 : gap;
+      if (to !== at) onReorder(item.value, to);
+    };
+    const key = (next: KeyboardEvent) => {
+      if (next.key !== "Escape") return;
+      next.stopPropagation();
+      stop.current?.();
+    };
+    const cancel = () => stop.current?.();
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("keydown", key, true);
+    stop.current = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("keydown", key, true);
+      stop.current = null;
+      setDrag(null);
+    };
+  };
+  return { drag, start };
+}
+
 /**
  * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
  * row folds, and the trigger hands it back to the current tab as the row unfolds. Focus that went
@@ -655,6 +764,8 @@ export function ScopeTabs<K extends string = string>({
   createKinds,
   getItemActions,
   actionsIn = "button",
+  onReorder,
+  canReorder,
   labels: labelOverrides,
   children,
   variant = "default",
@@ -849,14 +960,45 @@ export function ScopeTabs<K extends string = string>({
       }),
     );
   };
+  const { announce, Announcer } = useAnnouncer();
+  const { drag, start: startDrag } = useTabDrag(strip, items, onReorder);
+  const movable = (item: ScopeTabsItem) =>
+    onReorder != null && (canReorder?.(item) ?? true);
+  /** Alt+Shift+←/→: one place along the tab's section. */
+  const moveByKey = (item: ScopeTabsItem, event: React.KeyboardEvent) => {
+    if (!event.altKey || !event.shiftKey) return false;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return false;
+    if (!movable(item)) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    const peers = items.filter((other) => other.section === item.section);
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const to =
+      peers.indexOf(item) + ((event.key === "ArrowRight") !== rtl ? 1 : -1);
+    if (to < 0 || to >= peers.length) return true;
+    onReorder?.(item.value, to);
+    announce(labels.moved(item.label, to + 1, peers.length));
+    return true;
+  };
   // A press counts only on a tab that was open before it: the press that opens a view shows it.
   const pressed = React.useRef<string | undefined>(undefined);
   const tabMenuProps = (item: ScopeTabsItem, current: boolean) =>
     !inTab
-      ? undefined
+      ? {
+          onPointerDown: (event: React.PointerEvent) => {
+            if (movable(item)) startDrag(item, event);
+          },
+          onKeyDownCapture: (event: React.KeyboardEvent) => {
+            moveByKey(item, event);
+          },
+        }
       : {
-          onPointerDown: () => {
+          onPointerDown: (event: React.PointerEvent) => {
             pressed.current = stateValue;
+            if (movable(item)) startDrag(item, event);
+          },
+          onKeyDownCapture: (event: React.KeyboardEvent) => {
+            moveByKey(item, event);
           },
           onClick: (event: React.MouseEvent) => {
             // `detail` 0: Enter or Space, which has no press before it.
@@ -1130,13 +1272,26 @@ export function ScopeTabs<K extends string = string>({
                       item["aria-label"] ?? (item.icon ? item.label : undefined)
                     }
                     data-slot="scope-tabs-tab"
-                    className={cn("flex-none", inTab && "group/view-tab")}
+                    data-dragging={drag?.value === item.value ? "" : undefined}
+                    className={cn(
+                      "flex-none data-dragging:opacity-50",
+                      inTab && "group/view-tab",
+                    )}
                   />
                 }
               />
             </React.Fragment>
           ))}
+          {drag ? (
+            <span
+              aria-hidden
+              data-slot="scope-tabs-drop-line"
+              className="pointer-events-none absolute inset-y-0.5 w-0.5 -translate-x-1/2 rounded-capsule bg-info"
+              style={{ left: drag.line }}
+            />
+          ) : null}
         </TabsList>
+        {onReorder ? <Announcer /> : null}
         {foldMenu}
         {createControl}
         {actionsMenu}

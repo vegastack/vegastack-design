@@ -98,6 +98,20 @@ holds the views, the open one's actions and the new kinds.
   file="components/preview/scope-tabs.tsx"
 />
 
+#### Moving a tab
+
+`onReorder` lets a tab be dragged along the row; a line shows where it lands. From the keyboard,
+
+<kbd>Alt</kbd> <kbd>Shift</kbd> with <kbd>←</kbd> or <kbd>→</kbd> moves the
+focused tab one place, and its new place is read aloud. A tab stays in its own
+section, and `canReorder` says which ones move. Touch scrolls the row, so it
+moves no tab.
+
+<ComponentPreview
+  name="scopeTabsReorder"
+  file="components/preview/scope-tabs.tsx"
+/>
+
 ### Capsule
 
 `variant="capsule"` draws no track: each tab is a pill and the current one a soft fill, its corner

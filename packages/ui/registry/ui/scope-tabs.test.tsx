@@ -207,3 +207,14 @@ test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become 
     .element(screen.getByRole("menuitem", { name: "New view" }))
     .toBeVisible();
 });
+
+test("onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it", async () => {
+  const onReorder = vi.fn();
+  const screen = await render(<Views onReorder={onReorder} />);
+  await screen.getByRole("tab", { name: "All requests" }).click();
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}");
+  expect(onReorder).toHaveBeenCalledExactlyOnceWith("all", 1);
+  onReorder.mockClear();
+  await userEvent.keyboard("{Alt>}{Shift>}{ArrowLeft}{/Shift}{/Alt}");
+  expect(onReorder).not.toHaveBeenCalled();
+});
