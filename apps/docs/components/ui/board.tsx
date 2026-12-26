@@ -1,4 +1,4 @@
-// @vegastack board@0.205.10 sha256-Nbej46BWkmv9yncQkaNHatrXlTEjiw4nY7Ufk2HKqRk=
+// @vegastack board@0.205.10 sha256-09WSlLg5Zfoqyb15eeeJfPPUwoYPem+c5gxHIztrmlI=
 
 "use client";
 
@@ -1248,8 +1248,16 @@ export function Board<T>({
         finish();
         return;
       }
-      // Settle: glide the lifted card into its gap, then commit.
       const rect = gap.getBoundingClientRect();
+      // A place further down a long lane is out of sight: the card never flies off after it.
+      const lane = laneBodies.current
+        .get(target.container)
+        ?.getBoundingClientRect();
+      if (lane && (rect.top < lane.top || rect.top > lane.bottom)) {
+        finish();
+        return;
+      }
+      // Settle: glide the lifted card into its gap, then commit.
       setSettling(true);
       overlay.style.setProperty("--drag-x", `${rect.left}px`);
       overlay.style.setProperty("--drag-y", `${rect.top}px`);

@@ -1415,7 +1415,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.205.10",
-        "integrity": "sha256-Nbej46BWkmv9yncQkaNHatrXlTEjiw4nY7Ufk2HKqRk="
+        "integrity": "sha256-09WSlLg5Zfoqyb15eeeJfPPUwoYPem+c5gxHIztrmlI="
       }
     },
     {
@@ -4188,7 +4188,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.16",
-        "integrity": "sha256-uh0e9F+Xn5V5BmZhLlzbjNilc4nqS7y/UtTxv6gR21o="
+        "integrity": "sha256-23WPATPYkRampIBJ2DxvZyQ+vDgjVvFmYMHvpGBHQHA="
       }
     },
     {

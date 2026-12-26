@@ -51,7 +51,9 @@ paging, the add button, the lifted card and the gap it lands in. `onMove` is the
 command for every input path: drag, keyboard and the card menu.
 
 When a sort orders the lanes (last updated, a view's sort), pass `laneOrder="sorted"`: a card keeps its
-place in its own lane, and only a move to another lane calls `onMove`.
+place in its own lane, and only a move to another lane calls `onMove`. Pass `placeFor` too when you
+can tell where the sort will put a card in another lane, counted among the cards that lane shows
+without it: the gap opens there, so the card never moves twice.
 
 ## Scope
 

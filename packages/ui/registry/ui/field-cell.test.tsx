@@ -2805,9 +2805,7 @@ test("typing on an address starts its first line from the first key and keeps th
       onCancel={() => {}}
     />,
   );
-  await expect
-    .poll(() => document.activeElement)
-    .toBe(screen.getByLabelText("Address line 1").element());
+  // At once, before the form is there: no key is lost.
   await userEvent.keyboard("2 Hill{Enter}");
   await expect.poll(() => onCommit.mock.calls.length).toBe(1);
   expect(onCommit.mock.calls[0]![0]).toEqual({

@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.16 sha256-jKfW6u+Ets8UgjC3S6RZY0435gvts4zN48QVRi0pDpU=
+// @vegastack field-cell@0.205.16 sha256-23WPATPYkRampIBJ2DxvZyQ+vDgjVvFmYMHvpGBHQHA=
 
 "use client";
 
@@ -2577,6 +2577,14 @@ function numberDraft(value: FieldValue, scale: number, mark: string): string {
     : "";
 }
 
+/** A key that types its character, no shortcut and no IME. */
+const isTypedKey = (event: KeyboardEvent) =>
+  event.key.length === 1 &&
+  !event.ctrlKey &&
+  !event.metaKey &&
+  !event.altKey &&
+  !event.isComposing;
+
 /** An address opened by typing: the key starts its first line, the rest of it stays. */
 const seededAddress = (
   value: FieldValue,
@@ -2859,7 +2867,7 @@ export function FieldCellEditor(props: FieldCellEditorProps) {
  * A contact editor while its part loads (rare and short: a grid has drawn the value first, which
  * started the load). It holds focus and takes what is typed, so no key is lost; Escape cancels,
  * and focus leaving cancels too, so the loaded editor never takes focus back. An address opens a
- * popover, so it only holds focus.
+ * popover, so it holds focus and keeps the keys for its first line.
  */
 function ContactEditorLoading({
   type,
@@ -2885,7 +2893,14 @@ function ContactEditorLoading({
       if (node.isConnected) onCancel();
     });
   };
+  const typed = React.useRef(seed ?? "");
   const keyDown = (event: React.KeyboardEvent) => {
+    if (type === "address" && seed && isTypedKey(event.nativeEvent)) {
+      event.preventDefault();
+      typed.current += event.key;
+      onTyped(typed.current);
+      return;
+    }
     if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
@@ -3000,6 +3015,7 @@ function FieldCellEditorBody({
   }, []);
   const root = React.useRef<HTMLSpanElement | null>(null);
   const longText = React.useRef<TextEditHandle | null>(null);
+  const addressForm = React.useRef<HTMLDivElement | null>(null);
   const longTextLimitId = React.useId();
   const commit = (next: FieldValue, move?: EditableCellMove) => {
     if (done.current) return;
@@ -3036,14 +3052,7 @@ function FieldCellEditorBody({
       // it opens with. From then on its read view holds focus and replays every input (typing,
       // Enter, a paste) into the editor in order once it loads.
       const keep = (event: KeyboardEvent) => {
-        if (
-          event.key.length !== 1 ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.altKey ||
-          event.isComposing
-        )
-          return;
+        if (!isTypedKey(event)) return;
         event.preventDefault();
         setDraft(
           (text) =>
@@ -3069,6 +3078,27 @@ function FieldCellEditorBody({
         cancelAnimationFrame(frame);
         stopKeeping();
       };
+    }
+    // An address's form opens a frame or two after the key that opened it: the keys typed meanwhile
+    // join its first line.
+    if (type === "address") {
+      if (!seed) return;
+      const keep = (event: KeyboardEvent) => {
+        if (addressForm.current?.contains(document.activeElement))
+          return stopKeeping();
+        if (!isTypedKey(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setDraft((from) => {
+          if (!isAddress(from)) return from;
+          const [first = "", ...rest] = from.lines;
+          return { ...from, lines: [first + event.key, ...rest] };
+        });
+      };
+      const stopKeeping = () =>
+        document.removeEventListener("keydown", keep, true);
+      document.addEventListener("keydown", keep, true);
+      return stopKeeping;
     }
     // A cell's text and number focus themselves, caret after the text (the seed is their draft).
     if (cellText || cellNumber) return;
@@ -3232,6 +3262,7 @@ function FieldCellEditorBody({
           </span>
         </span>
         <PopoverContent
+          ref={addressForm}
           align="start"
           className="w-96"
           onKeyDown={(event) => {
