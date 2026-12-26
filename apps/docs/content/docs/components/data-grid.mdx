@@ -170,9 +170,9 @@ a double-click or a tap edits, <kbd>Enter</kbd>/<kbd>F2</kbd>/typing as ever) an
 
 A grid row opens its record — a peek beside the grid — without fighting cell selection or
 editing. `onRowOpen(rowId, { event, index })` adds an **Open** button (24×24) at the end of each
-row's primary cell. It takes no room from the value: it lies over its end on row hover and on focus
-anywhere in the row, and steps aside while the cell is edited. On touch it always shows, beside the
-value. From the keyboard, <kbd>Space</kbd> on any
+row's primary cell (at its start where the value is end-aligned). It takes no room from the value: it
+lies over its end on row hover and on focus anywhere in the row, and steps aside while the cell is
+edited. On touch it always shows, beside the value. From the keyboard, <kbd>Space</kbd> on any
 of the row's cells or <kbd>Enter</kbd> on its primary cell (the row header) opens it;
 
 <kbd>F2</kbd> or typing still edits. `activeRowId` marks the open row

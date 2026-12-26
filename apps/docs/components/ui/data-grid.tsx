@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.10 sha256-QUaSlUsRCDuOhrQy41fZq9ldswopg2kytIoYFhDg5yQ=
+// @vegastack data-grid@0.205.10 sha256-uE4hKAUaGuW9R4aZyRhVxzuaBP5GT9Yzv0E/j3t4Bzg=
 
 "use client";
 
@@ -1508,14 +1508,18 @@ function RemoteCue({ remote }: { remote: DataGridRemoteChange }) {
  * a record never fights selecting or editing a cell. With a fine pointer it takes no room: it lies
  * over the end of the value on row hover, on focus anywhere in the row and on the open row, and
  * steps aside while the cell is edited. A coarse pointer has no hover, so there it always shows,
- * in a place of its own beside the value. Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
+ * in a place of its own beside the value. In an end-aligned column it takes the cell's other end.
+ * Not a tab stop of its own: the grid roves one stop, and <kbd>Space</kbd> or
  * <kbd>Enter</kbd> on the row header opens the row from the keyboard.
  */
 const RowOpenButton = React.memo(function RowOpenButton({
   label,
+  lead,
   onOpen,
 }: {
   label: string;
+  /** It stands at the cell's start: the value is at the end. */
+  lead: boolean;
   onOpen: (event: React.MouseEvent) => void;
 }) {
   return (
@@ -1531,7 +1535,12 @@ const RowOpenButton = React.memo(function RowOpenButton({
         event.stopPropagation();
         onOpen(event);
       }}
-      className="text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:ms-1 pointer-coarse:opacity-100 pointer-fine:-ms-6 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden"
+      className={cn(
+        "text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-peek-active/row:opacity-100 pointer-coarse:opacity-100 pointer-fine:border-border pointer-fine:bg-(--data-grid-bg) pointer-fine:in-data-editing:hidden",
+        lead
+          ? "pointer-coarse:me-1 pointer-fine:-me-6"
+          : "pointer-coarse:ms-1 pointer-fine:-ms-6",
+      )}
     >
       <Maximize2 />
     </Button>
@@ -1748,7 +1757,13 @@ function GridCellImpl<T>({
       // The active cell inside a range is outlined, not tinted: the tint is the REST of the range.
       data-in-range={inRange && !tabStop ? "" : undefined}
       data-fill-target={fillTarget ? "" : undefined}
-      onFocus={() => api.focused(rowId, key)}
+      onFocus={(event) => {
+        api.focused(rowId, key);
+        // A press on a hinted value focuses the value; the keys (typing, arrows, copy, Delete) are
+        // the grid's, and it takes them from the cell.
+        if (event.target.matches("[data-read-only-hint]"))
+          event.currentTarget.focus({ preventScroll: true });
+      }}
       onDoubleClick={hinted && !editing ? openFromCell : undefined}
       onClick={
         hinted && !editing
@@ -1789,6 +1804,7 @@ function GridCellImpl<T>({
           data-slot="data-grid-cell-lead"
           className={cn(
             "flex min-w-0",
+            columnAlign(column) === "end" && "flex-row-reverse",
             fixed && rowHeight === "tall" ? "items-start" : "items-center",
           )}
         >
@@ -1808,6 +1824,7 @@ function GridCellImpl<T>({
           </div>
           <RowOpenButton
             label={openLabel}
+            lead={columnAlign(column) === "end"}
             onOpen={(event) => api.openRow(rowId, event)}
           />
         </div>
@@ -2220,11 +2237,19 @@ function GridHeadCellImpl<T>({
       {order != null ? <span className="text-xs">{order}</span> : null}
     </span>
   ) : null;
+  // Its room (the glyph and the button's gap) is the first to go in a narrow column: the name keeps
+  // it at rest, and the chevron lies over the name's edge while it shows, on the button's own wash.
   const chevron = (
-    <ChevronDown
+    <span
       aria-hidden
-      className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:opacity-100 pointer-coarse:opacity-100"
-    />
+      data-slot="data-grid-head-chevron"
+      className={cn(
+        "flex min-w-0 shrink-[9999] basis-4.5 pointer-coarse:shrink-0",
+        align === "end" ? "-me-1 justify-start" : "-ms-1 justify-end",
+      )}
+    >
+      <ChevronDown className="size-3.5 shrink-0 rounded-mark bg-(--data-grid-bg) bg-linear-to-r from-(--state-hover) to-(--state-hover) text-muted-foreground opacity-0 transition-opacity group-hover/head-menu:opacity-100 group-aria-expanded/head-menu:from-(--state-selected) group-aria-expanded/head-menu:to-(--state-selected) group-aria-expanded/head-menu:opacity-100 pointer-coarse:bg-transparent pointer-coarse:bg-none pointer-coarse:opacity-100" />
+    </span>
   );
   // A header with a menu is ONE button (UX-12): the whole label opens the menu, which holds the
   // sort. The active sort still shows as a glyph; a chevron fades in on hover and while open. In

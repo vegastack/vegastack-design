@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.205.10 sha256-G1mziNLXKBAxRee7Y4/KWbW/HO5RGKH4OtVuKtqV0eA=
+// @vegastack list-toolbar@0.205.10 sha256-VOwnkSnUbTs46IqGTqeUqT9TJGrGObyk/LpRd6RlRR4=
 
 "use client";
 
@@ -48,6 +48,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/components/ui/use-media-query";
+import { FoldHysteresisContext } from "@/components/ui/use-overflow";
 import { layoutTierQuery } from "@/lib/page-layout";
 import {
   ListToolbarContext,
@@ -75,7 +76,7 @@ that step; open, it takes a field's room, and the primary takes the next line if
 `tabsPlacement="inline"` puts the tabs at the start of the row itself, before an icon search: they
 take the row's free room and fold into their own menu, and Layout and Sort move into Display before
 the tabs get less than that menu needs. An open search stands beside them where both fit and covers
-them where they don't, so opening it never moves a tool.
+them where they don't, until it is left; opening or closing it never moves a tool.
 Until the page is live nothing can measure, so the row folds the same way in CSS, from its container's width: a
 phone's first paint is already the phone's row. On a phone every tool's popover is a bottom
 sheet.
@@ -963,21 +964,32 @@ const FOLD_STEPS = [
 ] as const;
 
 /**
- * Inline tabs and their search: the row's free room. `METRICS.tabs` decides when tools fold and the
- * primary takes the next line; below 8.5rem (the folded menu cut to its icon and a few letters, and
- * the search's icon) the tools take the next line too, the same before the page is live.
+ * Inline tabs and their search: the row's free room, and the container that says whether an open
+ * field fits beside the tabs. `METRICS.tabs` decides when tools fold and the primary takes the next
+ * line; below 8.5rem (the folded menu cut to its icon and a few letters, and the search's icon) the
+ * tools take the next line too, the same before the page is live.
  */
 const INLINE_START_CLASS =
-  "@container/list-toolbar-start relative flex min-w-[min(100%,8.5rem)] flex-1 items-center gap-2";
+  "group/list-toolbar-start @container/list-toolbar-start relative flex min-w-[min(100%,8.5rem)] flex-1 items-center gap-2";
+/** The start box narrower than this (160 + 8 + 320px) has no room for tabs and a whole field. */
+const INLINE_FIELD_ROOM = 488;
 /**
- * An open search beside inline tabs: 320px next to the tools while that leaves the tabs their
- * `METRICS.tabs` (160 + 8 + 320px); in less it covers the tabs, edge to edge.
+ * An open search beside inline tabs: 320px next to the tools where the tabs keep their
+ * `METRICS.tabs`. In less, it covers the tabs edge to edge while it is used (it has the focus, or
+ * is still empty); a query left in it takes two fifths, so the tabs stay in reach. All of it is CSS
+ * on the field itself, so tabs and field change in one step. The field's end never moves.
  */
 const INLINE_FIELD_CLASS =
-  "w-80 shrink-0 @max-[30.5rem]/list-toolbar-start:absolute @max-[30.5rem]/list-toolbar-start:inset-x-0 @max-[30.5rem]/list-toolbar-start:w-auto";
-/** The covered tabs: out of sight and reach, in about the room they have beside the search's icon. */
+  "w-80 shrink-0 @max-[30.5rem]/list-toolbar-start:w-2/5 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:absolute @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:inset-x-0 @max-[30.5rem]/list-toolbar-start:[&:is(:focus-within,:has(input:placeholder-shown))]:w-auto";
+/** The covered tabs: out of sight and reach. */
 const COVERED_TABS_CLASS =
-  "@max-[30.5rem]/list-toolbar-start:invisible @max-[30.5rem]/list-toolbar-start:me-9";
+  "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:invisible";
+/** The room they keep then is the one beside the search's icon, so they never fold behind it. */
+const COVERED_TABS_ROOM = {
+  8: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-8",
+  9: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-9",
+  10: "@max-[30.5rem]/list-toolbar-start:group-has-[[data-slot=list-toolbar-search]:focus-within,[data-slot=list-toolbar-search]_input:placeholder-shown]/list-toolbar-start:me-10",
+} as const;
 
 /** The step that folds a tool in a row narrower than `px`; past the last one, only a live row folds. */
 const foldBelow = (px: number) => FOLD_STEPS.find((step) => step.px >= px);
@@ -1113,6 +1125,8 @@ export function ListToolbar({
   const [wrapped, setWrapped] = React.useState(false);
   /** On the next line, and even the folded parts may not fit on the first: they wrap as well. */
   const [tight, setTight] = React.useState(false);
+  /** An open field beside inline tabs starts the row, covering them. */
+  const [startNarrow, setStartNarrow] = React.useState(false);
   /** Measured. False in the server's HTML and while hydrating, where CSS folds the row instead. */
   const [live, setLive] = React.useState(false);
   const liveRef = React.useRef(false);
@@ -1227,6 +1241,12 @@ export function ListToolbar({
     liveRef.current = true;
     setLevel(next);
     setWrapped(wraps);
+    const start = row.querySelector<HTMLElement>(
+      '[data-slot="list-toolbar-start"]',
+    );
+    setStartNarrow(
+      start != null && widthOf(start) / scale <= INLINE_FIELD_ROOM,
+    );
     // An open icon search gives up its width first: beside an icon's worth of field the tools fit.
     // Beside inline tabs the line wraps by itself (`INLINE_START_CLASS`).
     setTight(
@@ -1696,17 +1716,31 @@ export function ListToolbar({
                 // Tabs and search share the row's free room. The box is the container that says
                 // whether an open field fits beside the tabs; until the page is live the tabs have
                 // not folded yet, so they are cut at its end rather than run under the tools.
-                className={INLINE_START_CLASS}
+                className={cn(
+                  INLINE_START_CLASS,
+                  // Its height holds while the field covers it.
+                  compact ? "min-h-7" : "min-h-8",
+                )}
               >
                 <div
                   data-slot="list-toolbar-tabs"
                   className={cn(
                     "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1",
                     !live && "overflow-x-clip",
-                    searchHeld && COVERED_TABS_CLASS,
+                    hasSearch && COVERED_TABS_CLASS,
+                    hasSearch &&
+                      // The icon and the gap before it, less the 4px it stands closer to the tools.
+                      COVERED_TABS_ROOM[
+                        ((compact ? 9 : 10) -
+                          (hasState || editCount > 0 ? 0 : 1)) as 8 | 9 | 10
+                      ],
                   )}
                 >
-                  {tabs}
+                  {/* An open search takes room and gives it back: the tabs unfold as soon as they
+                      fit again. Their room here never depends on their own fold. */}
+                  <FoldHysteresisContext.Provider value={0}>
+                    {tabs}
+                  </FoldHysteresisContext.Provider>
                 </div>
                 {searchField}
                 {searchStandIn}
@@ -1780,7 +1814,11 @@ export function ListToolbar({
             data-slot="list-toolbar-suggestion"
             className={cn(
               "max-w-full",
-              searchWithTools && level < 3 && "self-end",
+              // Under the field: at the row's end, unless the field starts the row.
+              searchWithTools &&
+                level < 3 &&
+                !(inline && startNarrow) &&
+                "self-end",
             )}
           >
             <div

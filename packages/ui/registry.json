@@ -2384,6 +2384,7 @@
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
+        "@vegastack/use-overflow",
         "@vegastack/page-layout"
       ],
       "files": [

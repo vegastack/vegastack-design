@@ -2152,9 +2152,13 @@ test("readOnlyHint: a click only selects the cell, a double-click anywhere in it
       '[data-slot="editable-cell-display"]',
     )!;
 
-  // On the value: a click opens nothing, a double-click does.
+  // On the value: a click opens nothing and leaves the keys with the cell, a double-click opens it.
   await userEvent.click(value());
   expect(editor()).toBeNull();
+  await userEvent.keyboard("7");
+  await expect.poll(() => (editor() as HTMLInputElement)?.value).toBe("7");
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(editor).toBeNull();
   await userEvent.dblClick(value());
   await expect.poll(editor).not.toBeNull();
   await userEvent.keyboard("{Escape}");

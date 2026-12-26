@@ -2275,7 +2275,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.205.10",
-        "integrity": "sha256-QUaSlUsRCDuOhrQy41fZq9ldswopg2kytIoYFhDg5yQ="
+        "integrity": "sha256-uE4hKAUaGuW9R4aZyRhVxzuaBP5GT9Yzv0E/j3t4Bzg="
       }
     },
     {
@@ -2679,6 +2679,7 @@
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
+        "@vegastack/use-overflow",
         "@vegastack/page-layout"
       ],
       "files": [
@@ -2697,7 +2698,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.205.10",
-        "integrity": "sha256-G1mziNLXKBAxRee7Y4/KWbW/HO5RGKH4OtVuKtqV0eA="
+        "integrity": "sha256-VOwnkSnUbTs46IqGTqeUqT9TJGrGObyk/LpRd6RlRR4="
       }
     },
     {
@@ -23601,7 +23602,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.183.0",
-        "integrity": "sha256-VsXzb3jKzkSiPqXmxgEglpuBt45W7fUw1oeIDI7XhKQ="
+        "integrity": "sha256-cCwiOfa2zI9V3bygcMexnsFL6A5mLLrxRyE1vD1iTnU="
       }
     },
     {
@@ -27985,7 +27986,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.205.10",
-        "integrity": "sha256-5+QaCaw2JZCPmOfqLEx2xVdFRI719sULRKsiiiQoEj0="
+        "integrity": "sha256-dqL+FbLJYnabzQJBJQYnGx5zmqm0oMwHypqjGJic7k0="
       }
     },
     {

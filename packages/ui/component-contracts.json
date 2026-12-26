@@ -36833,7 +36833,8 @@
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/page-layout"
+        "@vegastack/page-layout",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -82228,6 +82229,15 @@
         {
           "name": "UseOverflowFoldResult",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FoldHysteresisContext",
+          "kind": "component-constant",
           "source": "packages/ui/registry/ui/use-overflow.ts",
           "ref": {
             "status": "not-applicable",
