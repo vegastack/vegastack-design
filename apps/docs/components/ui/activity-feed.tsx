@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.205.10 sha256-KbSvLGJZ5a/4d9bfgkXLrnhV/keXg7RGkF1c66LedPI=
+// @vegastack activity-feed@0.206.0 sha256-l8lP5Ddm8ThBIa+Mxbsd3s+eHEB0HmXNuKDggy+0G8E=
 
 "use client";
 
