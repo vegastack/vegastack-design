@@ -62107,6 +62107,7 @@
         "packages/ui/registry/ui/text-edit.tsx",
         "packages/ui/registry/ui/text-edit-editor.tsx",
         "packages/ui/registry/ui/text-edit-suggestions.tsx",
+        "packages/ui/registry/ui/text-edit-gap.tsx",
         "packages/ui/registry/ui/mention-mark.tsx"
       ],
       "publicSymbols": [
@@ -62117,6 +62118,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "Gap",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "gapSelected",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "gapView",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -62283,6 +62311,15 @@
           }
         },
         {
+          "name": "selectGapIn",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        },
+        {
           "name": "setActiveSuggestionIn",
           "kind": "function",
           "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
@@ -62298,6 +62335,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A function, not a component."
+          }
+        },
+        {
+          "name": "SUGGESTION_SURFACE",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A value, not a component."
           }
         },
         {
@@ -62470,6 +62516,42 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditGapCapsule",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its own root and takes no ref."
+          }
+        },
+        {
+          "name": "TextEditGapCapsuleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "TextEditGapOffer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/text-edit.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "textEditGaps",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
           }
         },
         {
@@ -62777,6 +62859,15 @@
             "status": "not-applicable",
             "rationale": "A function, not a component."
           }
+        },
+        {
+          "name": "usePlacedUnder",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/text-edit-suggestions.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders its own root and takes no ref."
+          }
         }
       ],
       "variants": {
@@ -62928,7 +63019,8 @@
         "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once",
-        "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was"
+        "An unanswered suggestion is in no saved text, copy or shared document; Keep writes it as one undo step, only where its words still stand, and Undo leaves the document as it was",
+        "A gap goes as one: selected whole, typing or a fill replaces it with plain text, and what is only written like one (in code, behind a backslash) is none"
       ],
       "testFiles": [
         "packages/ui/registry/ui/text-edit-editor.test.tsx",
@@ -91342,25 +91434,7 @@
       "sourceFiles": ["packages/ui/registry/lib/text-edit-grammar.ts"],
       "publicSymbols": [
         {
-          "name": "MentionKind",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "isRecordMentionKind",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "RESTRICTED_MENTION_PREFIX",
+          "name": "BOOKMARK_TITLE",
           "kind": "constant",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -91369,264 +91443,12 @@
           }
         },
         {
-          "name": "MENTION_LINK_SOURCE",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "MENTION_LINK",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "MENTION_LINK_SQL",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "escapeMentionLabel",
+          "name": "bookmarkMarkdown",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "parseMentionLink",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "mentionLabels",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "typedFirstLine",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "mentionMarkdown",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "CalloutTone",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "CALLOUT_TONES",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "CALLOUT_MARKER",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "CALLOUT_BLOCK",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "TOGGLE_OPEN",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "TOGGLE_CLOSE",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "MEDIA_BLOCK",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "mediaMarkdown",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "headingIds",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "parseImageAlt",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "markdownDestination",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "imageMarkdown",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "parseCodeFenceInfo",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "codeFenceInfo",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "markdownTitle",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "parseDirectiveAttrs",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "LiveBlockRow",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "parseLiveBlockRows",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "LiveBlockKind",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "liveBlockNames",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "isTailOf",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
+            "rationale": "This exported helper is not a rendered component root."
           }
         },
         {
@@ -91648,43 +91470,61 @@
           }
         },
         {
-          "name": "LexFrame",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "LexerLike",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "lexFrame",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "trackedLexing",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
-          }
-        },
-        {
           "name": "BUILT_IN_MENTION_KINDS",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "CALLOUT_BLOCK",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "CALLOUT_MARKER",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "CALLOUT_TONES",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "CalloutTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "codeFenceInfo",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "DEFAULT_HIGHLIGHT_COLOR",
           "kind": "constant",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -91702,7 +91542,16 @@
           }
         },
         {
-          "name": "isMentionKind",
+          "name": "DisplayLabel",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "escapeMentionLabel",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -91711,25 +91560,52 @@
           }
         },
         {
-          "name": "LIVE_BLOCK_NAME",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "LiveBlockDirective",
+          "name": "Gap",
           "kind": "interface",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
-          "name": "liveBlockMarkdown",
+          "name": "GAP_CLASS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GAP_LINK_SOURCE",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "gapMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "gapsIn",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "headingIds",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -91738,57 +91614,30 @@
           }
         },
         {
-          "name": "MENTION_KIND_PATTERN",
-          "kind": "constant",
+          "name": "HeadingPart",
+          "kind": "type",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
-          "name": "readLiveBlock",
+          "name": "headingPartsText",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A pure function; it renders nothing and takes no ref."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
-          "name": "ReadLiveBlockOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "BOOKMARK_TITLE",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
-          }
-        },
-        {
-          "name": "bookmarkMarkdown",
+          "name": "headingSlugText",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
-          "name": "DEFAULT_HIGHLIGHT_COLOR",
-          "kind": "constant",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A constant; it renders nothing and takes no ref."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
@@ -91846,6 +91695,15 @@
           }
         },
         {
+          "name": "imageMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
           "name": "isHighlightColor",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
@@ -91855,7 +91713,250 @@
           }
         },
         {
-          "name": "readHighlight",
+          "name": "isMentionKind",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "isMentionRestricted",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isRecordMentionKind",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "isTailOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "kindEntry",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LexerLike",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "LexFrame",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "lexFrame",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "LIVE_BLOCK_NAME",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "LiveBlockDirective",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "LiveBlockKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "liveBlockMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "liveBlockNames",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "LiveBlockRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "mapMentionLinks",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "markdownDestination",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "markdownTitle",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MEDIA_BLOCK",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "mediaMarkdown",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MENTION_KIND_PATTERN",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MENTION_LINK",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MENTION_LINK_SOURCE",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "MENTION_LINK_SQL",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "mentionFromLink",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "mentionKindNoun",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionLabels",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "mentionMarkdown",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -91882,6 +91983,114 @@
           }
         },
         {
+          "name": "mentionStateLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionToken",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionToken",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "parseCodeFenceInfo",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "parseDirectiveAttrs",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "parseGapLink",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "parseImageAlt",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "parseLiveBlockRows",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "parseMentionLink",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "readHighlight",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "readLiveBlock",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "ReadLiveBlockOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "REF_CANDIDATE_SOURCE",
           "kind": "component-constant",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
@@ -91900,129 +92109,12 @@
           }
         },
         {
-          "name": "typedFirstLineParts",
-          "kind": "function",
+          "name": "RESTRICTED_MENTION_PREFIX",
+          "kind": "constant",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "isMentionRestricted",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mentionKindNoun",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mentionStateLabel",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "HeadingPart",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "headingPartsText",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "headingSlugText",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "kindEntry",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "withoutIdentifying",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "DisplayLabel",
-          "kind": "type",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mentionToken",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MentionToken",
-          "kind": "interface",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "trustedDisplayLabel",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "mapMentionLinks",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A constant; it renders nothing and takes no ref."
           }
         },
         {
@@ -92035,7 +92127,61 @@
           }
         },
         {
-          "name": "mentionFromLink",
+          "name": "TOGGLE_CLOSE",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "TOGGLE_OPEN",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A constant; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "trackedLexing",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "trustedDisplayLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "typedFirstLine",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pure function; it renders nothing and takes no ref."
+          }
+        },
+        {
+          "name": "typedFirstLineParts",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "withoutIdentifying",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {

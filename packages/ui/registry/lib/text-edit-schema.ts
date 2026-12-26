@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.205.8 sha256-mHOFz9N1N3QaZNMlGqzH5yrxX4VqaTs6w/P2x1VbOio=
+// @vegastack text-edit-schema@0.205.8 sha256-rUWYaKpQMiMK3ITbzkLIlwTBfbTCxUT8l6Ygx6j2C8Y=
 
 import {
   Extension,
@@ -65,12 +65,14 @@ import {
   markdownDestination,
   markdownTitle,
   mediaMarkdown,
+  gapMarkdown,
   mentionFromLink,
   mentionMarkdown,
   parseCodeFenceInfo,
   parseImageAlt,
   mapMentionLinks,
   mentionToken,
+  parseGapLink,
   parseMentionLink,
 } from "@/lib/text-edit-grammar";
 import { embedProviderOf, type EmbedNodeProvider } from "@/lib/embed-providers";
@@ -99,6 +101,7 @@ export type TextEditNodeView =
   | "codeBlock"
   | "image"
   | "mention"
+  | "gap"
   | "callout"
   | "toggle"
   | "video"
@@ -601,10 +604,10 @@ const LinkMd = Link.extend({
         label: mention.label,
       });
     const content = helpers.parseInline(withoutLinks(token.tokens || []));
-    // A link around a mention is a link inside a link — CommonMark makes the outer one text. Keep
+    // A link around a mention or a gap is a link inside a link — CommonMark makes the outer one text. Keep
     // it as its text, the destination included, rather than drop the URL. No longer inside a link,
     // the links in it are links again.
-    if (content.some((node) => node.type === "mention")) {
+    if (content.some(({ type }) => type === "mention" || type === "gap")) {
       const title = attrs.title
         ? ` "${markdownTitle(String(attrs.title))}"`
         : "";
@@ -1090,6 +1093,74 @@ function imageNode(view: (() => NodeViewRenderer) | undefined) {
       }),
     ...(view ? { addNodeView: view } : {}),
   }).configure({ inline: false });
+}
+
+/**
+ * A gap: an inline atom `{ words, key }`, still to fill in. Markdown: `[<words>](gap://<key>)`,
+ * read before marked's own link rule. As text, and in a comment's anchor, it is its words.
+ */
+function gapNode(view: (() => NodeViewRenderer) | undefined) {
+  return Node.create({
+    name: "gap",
+    group: "inline",
+    inline: true,
+    atom: true,
+    selectable: false,
+    draggable: false,
+    addAttributes() {
+      return {
+        words: {
+          default: "",
+          parseHTML: (element) => element.textContent,
+          rendered: false,
+        },
+        key: {
+          default: null,
+          parseHTML: (element) => element.getAttribute("data-key") || null,
+          renderHTML: (attrs) => (attrs.key ? { "data-key": attrs.key } : {}),
+        },
+      };
+    },
+    parseHTML() {
+      return [{ tag: "span[data-type=gap]" }];
+    },
+    renderHTML({ node, HTMLAttributes }) {
+      return [
+        "span",
+        mergeAttributes({ "data-type": "gap" }, HTMLAttributes),
+        String(node.attrs.words),
+      ];
+    },
+    renderText: ({ node }) => String(node.attrs.words),
+    extendNodeSchema(extension) {
+      return extension.name === "gap"
+        ? {
+            leafText: (node: { attrs: Record<string, unknown> }) =>
+              String(node.attrs.words),
+          }
+        : {};
+    },
+    markdownTokenName: "gap",
+    markdownTokenizer: {
+      name: "gap",
+      level: "inline",
+      // A bounded look, as a mention's: marked already stops text at every `[`.
+      start: (src: string) => {
+        const near = src.slice(0, 256);
+        const end = near.indexOf("](gap://");
+        return end === -1 ? -1 : near.lastIndexOf("[", end);
+      },
+      tokenize: (src: string) => {
+        const gap = parseGapLink(src);
+        return gap ? { type: "gap", ...gap } : undefined;
+      },
+    },
+    parseMarkdown: (token, helpers) =>
+      helpers.createNode("gap", { words: token.words, key: token.key }),
+    renderMarkdown: (node) =>
+      gapMarkdown(String(node.attrs?.words ?? ""), node.attrs?.key),
+    ...(view ? { addNodeView: view } : {}),
+  });
 }
 
 /**
@@ -1933,6 +2004,7 @@ export function textEditExtensions(
     OpenEnd,
     imageNode(view.image),
     mentionNode(view.mention),
+    gapNode(view.gap),
     calloutNode(view.callout),
     toggleNode(view.toggle),
     ToggleSummary,
@@ -2470,6 +2542,7 @@ export const TEXT_EDIT_BLOCKS = [
   "code",
   "link",
   "mention",
+  "gap",
 ] as const;
 
 /** One kind `TextEdit`'s `blocks` allows (`TEXT_EDIT_BLOCKS`). */
@@ -2479,6 +2552,7 @@ export type TextEditBlock = (typeof TEXT_EDIT_BLOCKS)[number];
 const INLINE_TYPES: ReadonlySet<string> = new Set([
   "text",
   "mention",
+  "gap",
   "hardBreak",
 ]);
 
@@ -2525,6 +2599,7 @@ export function textEditBlockKind(
     case "embed":
     case "bookmark":
     case "mention":
+    case "gap":
       return type;
     default:
       return MARK_KINDS.has(type) ? (type as TextEditBlock) : null;
@@ -2674,6 +2749,12 @@ export function toAllowedBlocks(
           String(node.attrs?.label ?? ""),
         );
         if (label) out.push(text(`@${label}`, keptMarks(node.marks)));
+        continue;
+      }
+      if (node.type === "gap" && !allows("gap")) {
+        note("gap");
+        const words = String(node.attrs?.words ?? "");
+        if (words) out.push(text(words, keptMarks(node.marks)));
         continue;
       }
       out.push(node.marks ? { ...node, marks: keptMarks(node.marks) } : node);
@@ -2865,7 +2946,7 @@ export function toAllowedBlocks(
         return [];
       default:
         // An inline node at a slice's top (text pasted into a line) stays inline.
-        if (node.type === "text" || node.type === "mention")
+        if (["text", "mention", "gap"].includes(node.type ?? ""))
           return inline([node]);
         return [node];
     }

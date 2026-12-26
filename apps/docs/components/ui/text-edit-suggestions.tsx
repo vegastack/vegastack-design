@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg=
+// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
 
 "use client";
 
@@ -1005,7 +1005,8 @@ export function undoSuggestionsIn(
 
 /* --- Keep and Undo ---------------------------------------------------------------------------- */
 
-const SURFACE =
+/** The capsule that Keep and Undo, and a gap's actions, stand in. */
+export const SUGGESTION_SURFACE =
   "flex items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover p-1 text-sm text-popover-foreground shadow-md corner-scope";
 
 /** The part of the window the editor shows in: a scrolled panel cuts it. */
@@ -1020,6 +1021,62 @@ function windowOf(element: HTMLElement) {
     bottom = Math.min(bottom, rect.bottom);
   }
   return { top, bottom };
+}
+
+/**
+ * Keeps a fixed part under what `selector` finds in the text, above it where there is no room, and
+ * hidden while that is out of view. It follows typing, scrolling and the window.
+ *
+ * @example
+ * usePlacedUnder(ref, editor, "[data-active]", { top: 0, bottom: 0 });
+ */
+export function usePlacedUnder(
+  ref: React.RefObject<HTMLElement | null>,
+  editor: Editor,
+  selector: string,
+  safeArea: { top: number; bottom: number },
+) {
+  const { top: safeTop, bottom: safeBottom } = safeArea;
+  React.useLayoutEffect(() => {
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const node = ref.current;
+      if (!node || editor.isDestroyed) return;
+      const rects = [...editor.view.dom.querySelectorAll(selector)].flatMap(
+        (each) => [...each.getClientRects()].filter((rect) => rect.width > 0),
+      );
+      const seen = windowOf(editor.view.dom);
+      const over = Math.max(seen.top, safeTop);
+      const floor = window.innerHeight - safeBottom;
+      const under = Math.min(seen.bottom, floor);
+      const top = Math.min(...rects.map((rect) => rect.top));
+      const bottom = Math.max(...rects.map((rect) => rect.bottom));
+      const shown = rects.length > 0 && bottom > over && top < under;
+      node.style.visibility = shown ? "" : "hidden";
+      if (!shown) return;
+      const { offsetHeight: height, offsetWidth: width } = node;
+      const left = Math.min(...rects.map((rect) => rect.left));
+      // It floats over the page: the window is its room, not the box the text scrolls in.
+      const below = bottom + 6 + height <= floor - 8;
+      node.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+      node.style.top = `${Math.max(safeTop + 8, below ? bottom + 6 : top - 6 - height)}px`;
+    };
+    // Once a frame: a transaction and the scroll it causes come together.
+    const soon = () => {
+      frame ||= requestAnimationFrame(place);
+    };
+    place();
+    editor.on("transaction", soon);
+    window.addEventListener("scroll", soon, true);
+    window.addEventListener("resize", soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      editor.off("transaction", soon);
+      window.removeEventListener("scroll", soon, true);
+      window.removeEventListener("resize", soon);
+    };
+  }, [ref, editor, selector, safeTop, safeBottom]);
 }
 
 /** Props of `TextEditSuggestionCapsule`. */
@@ -1057,50 +1114,12 @@ export function TextEditSuggestionCapsule({
   const openLink = useOpenLink();
   const { id, why, source, sure } = suggestion;
   const writes = isReady(suggestion);
-  const { top: safeTop, bottom: safeBottom } = safeArea;
-
-  React.useLayoutEffect(() => {
-    let frame = 0;
-    const place = () => {
-      frame = 0;
-      const node = ref.current;
-      if (!node || editor.isDestroyed) return;
-      const rects = [
-        ...editor.view.dom.querySelectorAll(
-          `[data-suggestion="${CSS.escape(id)}"]`,
-        ),
-      ].flatMap((each) =>
-        [...each.getClientRects()].filter((rect) => rect.width > 0),
-      );
-      const seen = windowOf(editor.view.dom);
-      const over = Math.max(seen.top, safeTop);
-      const under = Math.min(seen.bottom, window.innerHeight - safeBottom);
-      const top = Math.min(...rects.map((rect) => rect.top));
-      const bottom = Math.max(...rects.map((rect) => rect.bottom));
-      const shown = rects.length > 0 && bottom > over && top < under;
-      node.style.visibility = shown ? "" : "hidden";
-      if (!shown) return;
-      const { offsetHeight: height, offsetWidth: width } = node;
-      const left = Math.min(...rects.map((rect) => rect.left));
-      const below = bottom + 6 + height <= under - 8;
-      node.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
-      node.style.top = `${Math.max(over + 8, below ? bottom + 6 : top - 6 - height)}px`;
-    };
-    // Once a frame: a transaction and the scroll it causes come together.
-    const soon = () => {
-      frame ||= requestAnimationFrame(place);
-    };
-    place();
-    editor.on("transaction", soon);
-    window.addEventListener("scroll", soon, true);
-    window.addEventListener("resize", soon);
-    return () => {
-      cancelAnimationFrame(frame);
-      editor.off("transaction", soon);
-      window.removeEventListener("scroll", soon, true);
-      window.removeEventListener("resize", soon);
-    };
-  }, [editor, id, safeTop, safeBottom]);
+  usePlacedUnder(
+    ref,
+    editor,
+    `[data-suggestion="${CSS.escape(id)}"]`,
+    safeArea,
+  );
 
   React.useEffect(() => {
     if (focus > 0) first.current?.focus();
@@ -1133,7 +1152,7 @@ export function TextEditSuggestionCapsule({
         if (document.hasFocus()) onLeave(event.relatedTarget);
       }}
       className={cn(
-        SURFACE,
+        SUGGESTION_SURFACE,
         "z-50 max-w-[calc(100vw-1rem)] animate-in duration-quick ease-enter fade-in-0 print:hidden",
       )}
     >
@@ -1231,7 +1250,7 @@ export function TextEditSuggestionBar({
         data-slot="text-edit-suggestions"
         onMouseDown={(event) => event.preventDefault()}
         className={cn(
-          SURFACE,
+          SUGGESTION_SURFACE,
           "pointer-events-auto animate-in duration-quick ease-enter fade-in-0 max-sm:w-full max-sm:max-w-sm",
         )}
       >

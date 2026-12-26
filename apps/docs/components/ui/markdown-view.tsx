@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.205.10 sha256-asZI/qdsUoRZ98j6YGQEMEp2CRavi4Y3D6rMpDnOPUw=
+// @vegastack markdown-view@0.205.10 sha256-9CD30wTIUiVRWosnkUWe1xLEZA4Py48md7NqpnwwHDw=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -37,6 +37,7 @@ import {
   TOGGLE_CLOSE,
   TOGGLE_OPEN,
   boundedTokenizers,
+  GAP_CLASS,
   DEFAULT_HIGHLIGHT_COLOR,
   headingIds,
   headingPartsText,
@@ -47,6 +48,7 @@ import {
   parseCodeFenceInfo,
   parseImageAlt,
   mentionFromLink,
+  parseGapLink,
   parseMentionLink,
   refParts,
   isMentionKind,
@@ -575,6 +577,11 @@ function inline(tokens: Token[] | undefined): DocNode[] {
         // exactly what was written (the link's own tokens would parse emphasis inside it). One with
         // a bracket left bare in its label is the same mention.
         const href = decode(t.href);
+        const gap = href.startsWith("gap://") ? parseGapLink(t.raw) : null;
+        if (gap) {
+          out.push(el("gap", {}, [gap.words]));
+          break;
+        }
         const mention = href.startsWith("mention://")
           ? (parseMentionLink(t.raw) ?? mentionFromLink(href, t.text))
           : null;
@@ -1013,7 +1020,7 @@ function blocks(
 const CITATION_MARKER = /\[\[([1-9]\d{0,2})\]\]/g;
 
 /** Elements whose text never carries a citation: code, link text, chips. */
-const CITATION_OPAQUE = new Set(["code", "pre", "a", "mention"]);
+const CITATION_OPAQUE = new Set(["code", "pre", "a", "mention", "gap"]);
 
 /** The word a pill follows, with the space before the pill: kept on one line with it. */
 const LEAD_WORD = /\S{1,40}[ \t\u00A0]*$/u;
@@ -1161,6 +1168,7 @@ const INLINE_TAGS = new Set([
   "code",
   "a",
   "mention",
+  "gap",
   "citation",
   "citation-run",
   "br",
@@ -1719,6 +1727,8 @@ function withSchemaNodes(nodes: DocNode[]): DocNode[] {
         return el("mention", { kind, id, label });
       }
     }
+    if (node.tag === "span" && node.attrs["data-type"] === "gap")
+      return el("gap", {}, [textOf(node)]);
     if (node.tag === "div" && node.attrs["data-type"] === "task-query")
       return el("tasks", {
         kind: node.attrs["data-kind"] ?? "tasks",
@@ -2618,6 +2628,12 @@ function renderNode(
         </React.Fragment>
       );
     }
+    case "gap":
+      return (
+        <span key={key} data-slot="markdown-gap" className={GAP_CLASS}>
+          {children()}
+        </span>
+      );
     case "mention": {
       const kind = attrs.kind as MentionKind;
       const closed = ctx.mentionStatus?.(kind, attrs.id ?? "");

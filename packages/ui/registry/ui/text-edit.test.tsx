@@ -25,8 +25,10 @@ import { anchorFromRange } from "../lib/text-anchor";
 import { markdownToDoc } from "../lib/text-edit-markdown";
 import {
   DEFAULT_LIVE_BLOCK_KINDS,
+  gapsIn,
   type LiveBlockKind,
 } from "../lib/text-edit-grammar";
+import { normalizeMarkdown } from "../lib/text-edit-markdown";
 
 const TABLE_KINDS: readonly LiveBlockKind[] = [
   ...DEFAULT_LIVE_BLOCK_KINDS,
@@ -8774,4 +8776,70 @@ test("suggestions: Alt+Enter in the words moves onto Keep, answering goes on to 
   await userEvent.keyboard("{Enter}");
   await vi.waitFor(() => expect(document.activeElement).toBe(root));
   expect(editor.getMarkdown().trim()).toBe("It is on Thursday at 11:30.");
+});
+
+/* --- gaps ------------------------------------------------------------------------------------- */
+
+test("a gap round-trips, and what is only written like one stays text", async () => {
+  const markdown =
+    "Hello **[customer](gap://company.name)**, on [when \\[date\\]?](gap://).\n\n`[code](gap://a)` and \\[escaped](gap://b)\n\n| [Rooms](gap://rooms) | Floors |\n| -------------------- | ------ |\n| [how many?](gap://)  | 4      |\n\n```\n[fence](gap://c)\n```";
+  const stored = normalizeMarkdown(markdown);
+  expect(normalizeMarkdown(stored)).toBe(stored);
+  expect(gapsIn(markdown).map(({ words, key }) => [words, key])).toEqual([
+    ["customer", "company.name"],
+    ["when [date]?", null],
+    ["Rooms", "rooms"],
+    ["how many?", null],
+  ]);
+  expect(gapsIn(stored)).toHaveLength(4);
+  const screen = await render(<MarkdownView>{stored}</MarkdownView>);
+  expect(
+    [...screen.container.querySelectorAll("[data-slot=markdown-gap]")].map(
+      (gap) => gap.textContent,
+    ),
+  ).toEqual(["customer", "when [date]?", "Rooms", "how many?"]);
+});
+
+test("a gap is selected whole by a press or an arrow, typing replaces it as plain text, and Tab goes to the next", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="- Hello [customer](gap://c), on [when?](gap://)"
+      gapOffer={({ words, key }) =>
+        key
+          ? { answers: [{ value: "Orchid *Clinic*", label: `The ${words}` }] }
+          : { question: "On which day?" }
+      }
+    />,
+  );
+  const gap = await vi.waitFor(() => {
+    const found = screen.container.querySelector("[data-slot$=-gap]");
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await userEvent.click(gap);
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelector("[data-type=gap][data-active]")).not.toBeNull();
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  const markdown = () => editor.getMarkdown().trim();
+  // Tab, not the list's indent.
+  await userEvent.keyboard("{Tab}");
+  await expect
+    .element(screen.getByRole("toolbar"))
+    .toHaveAccessibleName("On which day?");
+  await userEvent.keyboard("Friday");
+  expect(markdown()).toBe("- Hello [customer](gap://c), on Friday");
+  editor.commands.setTextSelection(9);
+  await userEvent.keyboard("{ArrowRight}{Alt>}{Enter}{/Alt}");
+  const ask = screen.getByRole("button", { name: "The customer" });
+  await vi.waitFor(() => expect(document.activeElement).toBe(ask.element()));
+  await userEvent.keyboard("{Enter}");
+  expect(markdown()).toBe("- Hello Orchid *Clinic*, on Friday");
+  expect(document.activeElement).toBe(root);
+  editor.commands.undo();
+  expect(markdown()).toBe("- Hello [customer](gap://c), on Friday");
 });

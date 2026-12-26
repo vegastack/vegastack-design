@@ -15,8 +15,10 @@ import {
   FileText,
   ListTodo,
   Pencil,
+  Sparkles,
   Trash2,
 } from "lucide-react";
+import { gapsIn } from "@/lib/text-edit-grammar";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { MarkdownView } from "@/components/ui/markdown-view";
@@ -1857,6 +1859,51 @@ export function textEditSuggestionMarks(): ReactNode {
           </li>
         ))}
       </ul>
+    </Wrapper>
+  );
+}
+
+const TEMPLATE =
+  "# Visit report, [customer](gap://company.name)\n\n## What is installed\n\n[Number of rooms](gap://rooms) rooms on [floors](gap://floors).\n\n## Next\n\n- [ ] [Who](gap://) sends the notes by [when?](gap://)";
+
+/** Gaps in a template: press one and type over it; Tab goes on to the next. */
+export function textEditGaps(): ReactNode {
+  const [value, setValue] = useState(TEMPLATE);
+  const left = gapsIn(value).length;
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <TextEdit
+        format="markdown"
+        typeScale="document"
+        aria-label="Visit report"
+        value={value}
+        onValueChange={setValue}
+        gapOffer={({ words }) =>
+          words === "when?"
+            ? {
+                question: "When should the notes be out?",
+                answers: [
+                  { value: "Monday 4 January", note: "Asha is free" },
+                  { value: "Tuesday 5 January", note: "Asha is free" },
+                  { value: "Friday 8 January", note: "3 days to fit" },
+                ],
+                actions: [{ label: "Ask Dr Shah", onSelect: () => {} }],
+              }
+            : {
+                actions: [
+                  {
+                    label: "Ask",
+                    icon: <Sparkles aria-hidden />,
+                    onSelect: (fill) =>
+                      fill(words === "customer" ? "Orchid Clinic" : "four"),
+                  },
+                ],
+              }
+        }
+      />
+      <p className="text-sm text-muted-foreground">
+        {left === 0 ? "Nothing left to fill in" : `${left} to fill in`}
+      </p>
     </Wrapper>
   );
 }

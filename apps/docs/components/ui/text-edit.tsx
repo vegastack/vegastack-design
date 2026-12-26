@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg=
+// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
   type LiveBlockRender,
   type TaskQueryRenderProps,
 } from "@/components/ui/markdown-view";
-import type { LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
+import type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 import type { AppEmbed, EmbedProviders } from "@/lib/embed-providers";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
 import type { AvatarHue } from "@/components/ui/avatar";
@@ -32,7 +32,7 @@ import type { TaskInlinePerson } from "@/components/ui/task-inline";
 import type { Doc as YDoc } from "yjs";
 import type { Awareness } from "y-protocols/awareness";
 
-export type { LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
+export type { Gap, LiveBlockKind, MentionKind } from "@/lib/text-edit-grammar";
 export type { TextAnchor } from "@/lib/text-anchor";
 // Type only: the schema module (and Tiptap) stays out of the light first paint.
 export type { TextEditBlock } from "@/lib/text-edit-schema";
@@ -80,7 +80,7 @@ export type TextEditSlashCommand =
  * if ((next as Element | null)?.closest(TEXT_EDIT_SESSION_SELECTOR)) return; // still editing
  */
 export const TEXT_EDIT_SESSION_SELECTOR =
-  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=text-edit-suggestion],[data-slot=text-edit-suggestions],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
+  "[data-slot=text-edit-bubble-menu],[data-slot=text-edit-link],[data-slot=text-edit-image],[data-slot=text-edit-media],[data-slot=text-edit-turn-into],[data-slot=text-edit-link-card],[data-slot=text-edit-paste],[data-slot=text-edit-suggestion],[data-slot=text-edit-gap-actions],[data-slot=text-edit-suggestions],[data-slot=suggestion-menu],[data-slot=suggestion-menu-sheet],[data-slot=text-edit-table-grip],[data-slot=text-edit-table-add],[data-text-edit-menu]";
 
 export const TEXT_EDIT_SLASH_COMMANDS: readonly TextEditSlashCommand[] = [
   "text",
@@ -466,6 +466,23 @@ export interface TextEditBubbleContext {
   close: () => void;
 }
 
+/** What a selected gap can be filled in with (`gapOffer`). */
+export interface TextEditGapOffer {
+  /** What is asked for: "When does the ceiling open?" */
+  question?: string;
+  /** Answers to choose from. `value` is the Markdown that takes the gap's place. */
+  answers?: { value: string; label?: string; note?: string }[];
+  /**
+   * Other things to do. `fill` writes Markdown in the gap's place while it is still selected; for an
+   * answer that comes later, use a suggestion over the gap's words.
+   */
+  actions?: {
+    label: string;
+    icon?: React.ReactNode;
+    onSelect: (fill: (markdown: string) => void) => void;
+  }[];
+}
+
 /** Where `onMakeTask` was asked from: the first line's element, to point a popover at. */
 export interface TextEditMakeTaskContext {
   /** The first line's element (its `li`), or null when it is not on the page. */
@@ -736,6 +753,17 @@ export interface TextEditHandle {
   undoSuggestions: (ids?: readonly string[]) => string[];
   /** Scroll a suggestion into view and make it the active one. Returns whether it was there. */
   revealSuggestion: (id: string) => boolean;
+  /**
+   * Put a gap in place of the selection. Its words default to the selected ones. Returns false when
+   * there are none, or the text can't be changed.
+   */
+  setGap: (gap?: { words?: string; key?: string | null }) => boolean;
+  /**
+   * Select the gap after the caret, or before it, so that typing fills it in. Returns it, or null
+   * when there is none that way.
+   * @default "next"
+   */
+  selectGap: (to?: "next" | "previous") => Gap | null;
   /**
    * The host has saved the current document: advance the baseline Escape reverts to (and a commit
    * compares against) to it, so a later `escapeBehavior="revert"` never restores older text. It
@@ -2271,6 +2299,12 @@ export interface TextEditProps {
    */
   onSuggestionsGone?: (ids: string[]) => void;
   /**
+   * What stands under the selected gap: a question with answers to choose from, or things to press
+   * ("Ask"). Null for nothing.
+   * @default undefined
+   */
+  gapOffer?: (gap: Gap) => TextEditGapOffer | null;
+  /**
    * More to do with the open suggestion, before its Undo ("Try again").
    * @default undefined
    */
@@ -2762,6 +2796,8 @@ function TextEditRecord(props: TextEditProps) {
         editorHandle.current?.getAnchorForSelection() ?? null,
       pulseAnnotation: (id) => editorHandle.current?.pulseAnnotation(id),
       markSaved: () => editorHandle.current?.markSaved(),
+      setGap: (gap) => editorHandle.current?.setGap(gap) ?? false,
+      selectGap: (to) => editorHandle.current?.selectGap(to) ?? null,
       keepSuggestions: (ids) =>
         editorHandle.current?.keepSuggestions(ids) ?? [],
       undoSuggestions: (ids) =>
@@ -2914,10 +2950,13 @@ function TextEditRecord(props: TextEditProps) {
     if (!movedOn) editor.view.focus();
     // `atStart` and `atEnd` are `Selection`'s own statics, reached through the instance so the
     // editor's code stays out of this module.
-    const place = (at: "start" | "end" | number) => {
+    const place = (
+      at: "start" | "end" | number | { from: number; to: number },
+    ) => {
       const { doc, selection } = editor.state;
       const own = selection.constructor as typeof Selection;
-      if (typeof at === "number") editor.commands.setTextSelection(at);
+      if (typeof at === "number" || typeof at === "object")
+        editor.commands.setTextSelection(at);
       else
         editor.view.dispatch(
           editor.state.tr.setSelection(
@@ -2935,6 +2974,15 @@ function TextEditRecord(props: TextEditProps) {
           box.click();
           return release();
         }
+      }
+      // A press on a gap, before the editor was here, selects it as a press in the editor does.
+      const gap = document
+        .elementFromPoint(intent.x, intent.y)
+        ?.closest("[data-slot=text-edit-gap]");
+      if (gap && editor.view.dom.contains(gap)) {
+        const at = editor.view.posAtDOM(gap, 0);
+        place({ from: at, to: at + 1 });
+        return release();
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
       place(pos?.pos ?? "end");

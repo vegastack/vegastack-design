@@ -1,4 +1,4 @@
-// @vegastack text-anchor-doc@0.176.0 sha256-HLk3Z34MvfYCfu8liJOym7xvNAj+Y6KI+BSgy5ECT7s=
+// @vegastack text-anchor-doc@0.176.0 sha256-PAUBWblK98hJn5tiZ4L3SEsvj6BsALstJYRde/l4Mg0=
 
 import type { Node } from "@tiptap/pm/model";
 import type { TextAnchor } from "@/lib/text-anchor";
@@ -29,9 +29,10 @@ export function mentionNodeToken(node: Node): MentionToken {
 
 /**
  * How a leaf node reads in the anchor text: a mention as `@label` (its token's: a restricted one
- * as its kind, as `MarkdownView` reads it), anything else as `"￼"`.
+ * as its kind, as `MarkdownView` reads it), a gap as its words, anything else as `"￼"`.
  */
 export function leafText(node: Node): string {
+  if (node.type.name === "gap") return String(node.attrs.words ?? "");
   return node.type.name === "mention"
     ? `@${mentionNodeToken(node).label}`
     : LEAF_TEXT;

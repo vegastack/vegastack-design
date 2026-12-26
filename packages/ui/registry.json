@@ -17776,6 +17776,11 @@
           "target": "@ui/text-edit-suggestions.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-gap.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"

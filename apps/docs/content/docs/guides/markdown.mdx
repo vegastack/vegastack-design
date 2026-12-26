@@ -43,22 +43,23 @@ hard breaks. Edit the lower copy: the upper one follows.
   file="components/preview/text-edit.tsx"
 />
 
-| Element       | Markdown            | Notes                                                                               |
-| ------------- | ------------------- | ----------------------------------------------------------------------------------- |
-| Headings      | `#` … `######`      | `MarkdownView headingOffset` moves them down under a page heading.                  |
-| Bold / italic | `**b**` / `_i_`     |                                                                                     |
-| Strikethrough | `~~s~~`             | Needs the `strike` action to edit.                                                  |
-| Highlight     | `==h==`             | `==h=={green}` for a colour (yellow, green, blue, purple, pink, red); a `<mark>`.   |
-| Inline code   | `` `c` ``           | A muted chip.                                                                       |
-| Code block    | ` ```ts `           | The `CodeBlock` surface (language and copy) in both modes.                          |
-| Link          | `[t](url)`          | View mode autolinks bare URLs; external links open a new tab with `rel="noopener"`. |
-| Lists         | `- ` / `1. `        | Nest with two (bullet) or three (ordered) spaces.                                   |
-| Task list     | `- [ ] ` / `- [x] ` | The system `Checkbox` is the marker; it toggles in edit mode.                       |
-| Blockquote    | `> `                |                                                                                     |
-| Rule          | `---`               |                                                                                     |
-| Table         | GFM pipes           | Scrolls inside its own box; the header row is always first.                         |
-| Image         | `![alt](src)`       | `MarkdownView` blocks remote origins unless listed in `allowedImageOrigins`.        |
-| Hard break    | trailing `\`        |                                                                                     |
+| Element       | Markdown             | Notes                                                                               |
+| ------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| Headings      | `#` … `######`       | `MarkdownView headingOffset` moves them down under a page heading.                  |
+| Bold / italic | `**b**` / `_i_`      |                                                                                     |
+| Strikethrough | `~~s~~`              | Needs the `strike` action to edit.                                                  |
+| Highlight     | `==h==`              | `==h=={green}` for a colour (yellow, green, blue, purple, pink, red); a `<mark>`.   |
+| Inline code   | `` `c` ``            | A muted chip.                                                                       |
+| Code block    | ` ```ts `            | The `CodeBlock` surface (language and copy) in both modes.                          |
+| Link          | `[t](url)`           | View mode autolinks bare URLs; external links open a new tab with `rel="noopener"`. |
+| Gap           | `[words](gap://key)` | A piece still to fill in, orange over a dotted line.                                |
+| Lists         | `- ` / `1. `         | Nest with two (bullet) or three (ordered) spaces.                                   |
+| Task list     | `- [ ] ` / `- [x] `  | The system `Checkbox` is the marker; it toggles in edit mode.                       |
+| Blockquote    | `> `                 |                                                                                     |
+| Rule          | `---`                |                                                                                     |
+| Table         | GFM pipes            | Scrolls inside its own box; the header row is always first.                         |
+| Image         | `![alt](src)`        | `MarkdownView` blocks remote origins unless listed in `allowedImageOrigins`.        |
+| Hard break    | trailing `\`         |                                                                                     |
 
 ## Slash menu
 

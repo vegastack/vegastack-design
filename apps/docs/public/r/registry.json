@@ -3265,7 +3265,7 @@
         "whenToUse": "Mapping comment anchors onto a TextEdit (Tiptap/ProseMirror) document and back.",
         "whenNotToUse": "Server code with no ProseMirror document — use text-anchor on the flat text.",
         "version": "0.176.0",
-        "integrity": "sha256-HLk3Z34MvfYCfu8liJOym7xvNAj+Y6KI+BSgy5ECT7s="
+        "integrity": "sha256-PAUBWblK98hJn5tiZ4L3SEsvj6BsALstJYRde/l4Mg0="
       }
     },
     {
@@ -3289,7 +3289,7 @@
         "version": "0.194.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-J1su3ZrXfpC4mnowkcBW4mWwqESXEVAOQuseymFWE8o="
+        "integrity": "sha256-hkSfjC35q0o9SlvE/D/iNjWg0xIR8FE+MLscFNcakfQ="
       }
     },
     {
@@ -3576,7 +3576,7 @@
         "version": "0.205.8",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-mHOFz9N1N3QaZNMlGqzH5yrxX4VqaTs6w/P2x1VbOio="
+        "integrity": "sha256-rUWYaKpQMiMK3ITbzkLIlwTBfbTCxUT8l6Ygx6j2C8Y="
       }
     },
     {
@@ -18092,7 +18092,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.205.10",
-        "integrity": "sha256-asZI/qdsUoRZ98j6YGQEMEp2CRavi4Y3D6rMpDnOPUw="
+        "integrity": "sha256-9CD30wTIUiVRWosnkUWe1xLEZA4Py48md7NqpnwwHDw="
       }
     },
     {
@@ -21517,6 +21517,11 @@
           "target": "@ui/text-edit-suggestions.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/text-edit-gap.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-edit-gap.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/mention-mark.tsx",
           "type": "registry:ui",
           "target": "@ui/mention-mark.tsx"
@@ -21526,7 +21531,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.205.10",
-        "integrity": "sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg="
+        "integrity": "sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ="
       }
     },
     {

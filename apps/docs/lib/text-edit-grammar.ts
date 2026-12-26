@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.194.0 sha256-J1su3ZrXfpC4mnowkcBW4mWwqESXEVAOQuseymFWE8o=
+// @vegastack text-edit-grammar@0.194.0 sha256-hkSfjC35q0o9SlvE/D/iNjWg0xIR8FE+MLscFNcakfQ=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -343,6 +343,85 @@ export function mentionMarkdown(
 ): string {
   return `[@${escapeMentionLabel(label.replace(/\s*\n\s*/g, " "))}](mention://${kind}/${id})`;
 }
+
+/* --- gaps --------------------------------------------------------------------------------------*/
+
+/** A piece still to fill in: the words that say what goes there, and the host's own name for it. */
+export interface Gap {
+  words: string;
+  /** What the host fills it from (`company.name`); null when nothing does. */
+  key: string | null;
+}
+
+/**
+ * `[<words>](gap://<key>)`, unanchored: a gap, the key optional (`[when?](gap://)`). Groups: 1 the
+ * words (`\`, `[`, `]` and `` ` `` escaped), 2 the key (letters, digits, `.`, `_`, `-`).
+ */
+export const GAP_LINK_SOURCE = String.raw`\[((?:[^\\[\]\n]|\\[^\n])+)\]\(gap:\/\/([A-Za-z0-9][\w.-]{0,63})?\)`;
+
+const GAP_LINK = new RegExp(`^${GAP_LINK_SOURCE}`);
+
+/**
+ * Read a gap at the start of `source`, or null when it does not start with one.
+ *
+ * @example
+ * parseGapLink("[customer](gap://company.name), hello");
+ * // { raw: "[customer](gap://company.name)", words: "customer", key: "company.name" }
+ */
+export function parseGapLink(source: string): (Gap & { raw: string }) | null {
+  const match = GAP_LINK.exec(source);
+  if (!match) return null;
+  return {
+    raw: match[0],
+    words: unescapeLabel(match[1]!),
+    key: match[2] ?? null,
+  };
+}
+
+/**
+ * A gap's Markdown.
+ *
+ * @example
+ * gapMarkdown("customer", "company.name"); // "[customer](gap://company.name)"
+ */
+export function gapMarkdown(words: string, key?: string | null): string {
+  return `[${escapeMentionLabel(words.replace(/\s+/g, " ").trim())}](gap://${key ?? ""})`;
+}
+
+/** Code (a fence, a span), an escaped sign, or a gap (groups 3 and 4). */
+const GAP_SCAN = new RegExp(
+  `${/(?<=^|\n) {0,3}(`{3,}|~{3,})[^\n]*(?:\n[\s\S]*?)??(?:\n {0,3}\1[^\n]*(?=\n|$)|$)|\\[^\n]|(`+)(?!`)(?:(?!\n\n)[\s\S])*?(?<!`)\2(?!`)/.source}|${GAP_LINK_SOURCE}`,
+  "g",
+);
+
+/**
+ * Every gap a Markdown text still has, in order, with where its Markdown is. What only looks like
+ * one, in code or behind a `\`, is none.
+ *
+ * @example
+ * gapsIn("Hello [customer](gap://company.name)");
+ * // [{ words: "customer", key: "company.name", from: 6, to: 36 }]
+ */
+export function gapsIn(
+  markdown: string,
+): (Gap & { from: number; to: number })[] {
+  if (!markdown.includes("](gap://")) return [];
+  const found: (Gap & { from: number; to: number })[] = [];
+  for (const match of markdown.matchAll(GAP_SCAN)) {
+    if (match[3] === undefined) continue;
+    found.push({
+      words: unescapeLabel(match[3]),
+      key: match[4] ?? null,
+      from: match.index,
+      to: match.index + match[0].length,
+    });
+  }
+  return found;
+}
+
+/** How a gap is drawn, in the editor and in `MarkdownView`: orange words over a dotted line. */
+export const GAP_CLASS =
+  "text-tag-orange-text underline decoration-tag-orange decoration-dotted decoration-2 underline-offset-4";
 
 /* --- callouts, toggles, media ------------------------------------------------------------------*/
 

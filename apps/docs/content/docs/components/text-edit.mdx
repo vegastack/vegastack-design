@@ -1271,6 +1271,25 @@ list the buttons: `suggestionControls="none"`, and `keepSuggestions`, `undoSugge
   file="components/preview/text-edit.tsx"
 />
 
+### Gaps
+
+A gap is a piece still to fill in, in a template or a draft: `[customer](gap://company.name)`, or
+`[when?](gap://)` when nothing fills it on its own. It is part of the text and drawn in orange over a
+dotted line, in `MarkdownView` too. A press selects all of it, typing takes its place as plain text, and
+
+<kbd>Tab</kbd> goes on to the next.
+
+- `gapOffer` puts yours under the selected gap: a `question` with `answers` to choose from, or only
+  `actions` to press ("Ask"). An answer takes the gap's place as one undo step. For one that comes later,
+  use a suggestion over the gap's words.
+- `handleRef` makes one from the selected words (`setGap`) and steps through them (`selectGap`).
+- `gapsIn(markdown)` from `@/lib/text-edit-grammar` lists the gaps a text still has, with their keys and
+  places: what a server fills in, and what a check counts.
+
+In a shared document everyone needs a version that knows gaps before the first one is written.
+
+<ComponentPreview name="textEditGaps" file="components/preview/text-edit.tsx" />
+
 ### Invalid
 
 Pass `aria-invalid` to mark the editor invalid: it forwards to the contenteditable textbox and the
@@ -1424,6 +1443,7 @@ the composer's own card.
 | <kbd>Cmd/Ctrl</kbd> + <kbd>/</kbd>                    | Open the block menu for the caret's block (as <kbd>Shift</kbd> + <kbd>F10</kbd> does outside a table); **Copy link** and **Copy as Markdown** there confirm with a toast.                                                                  |
 | <kbd>/</kbd>                                          | Open the slash menu.                                                                                                                                                                                                                       |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in (or at either end of) a comment highlight, open its thread (`onAnnotationClick`); elsewhere, unchanged.                                                                                                                  |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd>    | With a gap selected, go to the next gap or the one before. <kbd>Alt</kbd> + <kbd>Enter</kbd> moves to its actions.                                                                                                                         |
 | <kbd>Alt</kbd> + <kbd>Enter</kbd>                     | With the caret in a suggested change, move to its Keep and Undo.                                                                                                                                                                           |
 | <kbd>Tab</kbd> (read-only)                            | Move to the next comment highlight (with `onAnnotationClick`); each highlight is one tab stop.                                                                                                                                             |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> (read-only)       | On a focused comment highlight, open its thread (`onAnnotationClick`).                                                                                                                                                                     |

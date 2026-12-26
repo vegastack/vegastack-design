@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.205.10 sha256-HYH1W8etky3JJqvtqGxunhlAro31Ntj1CHceEahbIMg=
+// @vegastack text-edit@0.205.10 sha256-ativbBTVgn/f961iKkDt5gXulD4AaQx1TrdJZ0s+dZQ=
 
 "use client";
 
@@ -194,6 +194,13 @@ import {
   textEditSuggestions,
   undoSuggestionsIn,
 } from "@/components/ui/text-edit-suggestions";
+import {
+  gapSelected,
+  gapView,
+  selectGapIn,
+  TextEditGapCapsule,
+  textEditGaps,
+} from "@/components/ui/text-edit-gap";
 import { codeLowlight } from "@/lib/code-highlight";
 import {
   BlockViewFrame,
@@ -5100,7 +5107,8 @@ function mentionBehaviour(runtime: EditorRuntime) {
         if (!selection.empty) return false;
         const $pos = selection.$from;
         const beside = before ? $pos.nodeBefore : $pos.nodeAfter;
-        if (beside?.type.name !== "mention") return false;
+        if (beside?.type.name !== "mention" && beside?.type.name !== "gap")
+          return false;
         const from = before ? $pos.pos - beside.nodeSize : $pos.pos;
         this.editor.view.dispatch(
           this.editor.state.tr.delete(from, from + beside.nodeSize),
@@ -6972,6 +6980,10 @@ function buildExtensions(
               "[data-slot=task-inline-title],[data-slot=task-inline-open]",
             ) !== null,
         }),
+      gap:
+        () =>
+        ({ node }) =>
+          gapView(node),
       callout: () =>
         ReactNodeViewRenderer(CalloutView, { attrs: changeAttrsOf }),
       toggle: () =>
@@ -12975,6 +12987,8 @@ function formattable(
     state.doc.textBetween(from, to, "\n", "").trim() !== "" &&
     !(state.selection instanceof NodeSelection) &&
     !(state.selection instanceof CellSelection) &&
+    // A gap is there to be typed over, not formatted.
+    !gapSelected(state) &&
     !ed.isActive("codeBlock")
   );
 }
@@ -13266,6 +13280,7 @@ export function TextEditEditor({
   onSuggestionOpen,
   onSuggestionsAnswer,
   onSuggestionsGone,
+  gapOffer,
   suggestionActions,
   suggestionControls = "auto",
   annotationCounts = "never",
@@ -13515,6 +13530,9 @@ export function TextEditEditor({
   makeTaskRef.current = onMakeTask;
   const sectionMarkRef = React.useRef(onSectionMark);
   sectionMarkRef.current = onSectionMark;
+  const gapOfferRef = React.useRef(gapOffer);
+  gapOfferRef.current = gapOffer;
+  const [gapFocus, setGapFocus] = React.useState(0);
   const openSuggestionRef = React.useRef<(id: string, focus: boolean) => void>(
     () => {},
   );
@@ -14183,6 +14201,13 @@ export function TextEditEditor({
       diffing,
       [
         sectionMarksExtension((key) => sectionMarkRef.current?.(key)),
+        textEditGaps({
+          open: () => {
+            if (!gapOfferRef.current) return false;
+            setGapFocus((times) => times + 1);
+            return true;
+          },
+        }),
         textEditSuggestions({
           open: (id, focus) => openSuggestionRef.current(id, focus),
           locate: locateWords,
@@ -16199,6 +16224,29 @@ export function TextEditEditor({
       },
       getAnchorForSelection,
       markSaved,
+      setGap: ({ words, key } = {}) => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed || !ed.isEditable) return false;
+        const { from, to, $from, $to } = ed.state.selection;
+        if (!$from.parent.isTextblock || !$from.sameParent($to)) return false;
+        const text = (words ?? ed.state.doc.textBetween(from, to, " "))
+          .replace(/\s+/g, " ")
+          .trim();
+        return (
+          text !== "" &&
+          ed.commands.insertContentAt(
+            { from, to },
+            { type: "gap", attrs: { words: text, key: key ?? null } },
+          )
+        );
+      },
+      selectGap: (to = "next") => {
+        const ed = editorRef.current;
+        if (!ed || ed.isDestroyed || !ed.isEditable) return null;
+        const gap = selectGapIn(ed, to);
+        if (gap) ed.view.focus();
+        return gap;
+      },
       keepSuggestions: (ids) => answerSuggestions("keep", ids),
       undoSuggestions: (ids) => answerSuggestions("undo", ids),
       revealSuggestion: (id) => {
@@ -16839,6 +16887,18 @@ export function TextEditEditor({
           <EditorContent editor={editor} />
         </SubmitsContext.Provider>
       </div>
+      {gapOffer && editable && editor && !hidden ? (
+        <FloatingLayer>
+          <TextEditGapCapsule
+            editor={editor}
+            offer={gapOffer}
+            ownStep={dispatchOwnStep}
+            safeArea={suggestionSafeArea}
+            focus={gapFocus}
+            onLeave={leave}
+          />
+        </FloatingLayer>
+      ) : null}
       {suggesting && editor && !hidden ? (
         <>
           <TextEditSuggestionBar
