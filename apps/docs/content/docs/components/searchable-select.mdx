@@ -236,7 +236,8 @@ Without `multiple` it is ignored, with a development warning.
 option's label exactly (ignoring case and the spaces around it), the list ends with an
 "Add “text”" row (`createLabel`), and the empty message gives way to it. Typing never highlights the
 row, so a slip adds nothing: with no option left, Enter highlights it and a second Enter adds; a click,
-or the arrows and Enter, add too. Choosing it calls `onCreateOption` with the trimmed text; the option the
+or the arrows and Enter, add too. With a remote search set `loading` as the reader types, not when
+the request starts: while it is on, the keys leave the row alone. Choosing it calls `onCreateOption` with the trimmed text; the option the
 promise resolves with becomes the selection, or joins it with `multiple`. A rejected promise
 selects nothing, so report the failure from your handler.
 

@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.205.10 sha256-J8erNdThsm0gaT5DLMI5wTvj36Hi+YLxGBNgbem7G04=
+// @vegastack searchable-select@0.205.10 sha256-5o9kgZtfhGYPzk1D+SHtIfDDDTYzNmeJLQXy5j8Y7/A=
 
 "use client";
 
@@ -146,7 +146,8 @@ export interface SearchableSelectProps<
    */
   remote?: boolean;
   /**
-   * Called with the search text as it is typed.
+   * Called with the search text as it is typed. For a remote search set `loading` in this call, not
+   * when the request starts: until then the list counts as complete (`onCreateOption`).
    * @default undefined
    */
   onSearchChange?: (query: string) => void;

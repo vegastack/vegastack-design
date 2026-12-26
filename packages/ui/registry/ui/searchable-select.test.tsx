@@ -279,6 +279,17 @@ test("onCreateOption: an Add row for text no option has; typing never highlights
     .not.toContain("No project found.");
   await expect.element(add).not.toHaveAttribute("data-highlighted");
   await expect.element(search).not.toHaveAttribute("aria-activedescendant");
+  // The Enter that ends a composition (Safari sends it with this code) asks for nothing.
+  search.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await new Promise((done) => setTimeout(done, 50));
+  await expect.element(add).not.toHaveAttribute("data-highlighted");
   await userEvent.keyboard("{Enter}");
   await expect.element(add).toHaveAttribute("data-highlighted");
   expect(onCreateOption).not.toHaveBeenCalled();

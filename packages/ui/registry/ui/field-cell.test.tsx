@@ -374,6 +374,39 @@ test("a single-choice cell waits for an option still being added, then commits i
   expect(onCancel).not.toHaveBeenCalled();
 });
 
+test("a single-choice cell while an option is being added: Escape cancels, Tab moves on with it", async () => {
+  let resolve: (option: { id: string; label: string }) => void = () => {};
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  const editor = (key: string) => (
+    <FieldCellEditor
+      key={key}
+      type="single_choice"
+      label="Status"
+      value="req"
+      config={{
+        options: OPTIONS,
+        onCreateOption: () => new Promise((done) => (resolve = done)),
+      }}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />
+  );
+  const screen = await render(editor("escape"));
+  await screen.getByLabelText("Search options").fill("Lost");
+  await userEvent.keyboard("{Enter}{Enter}{Escape}");
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  resolve({ id: "lost", label: "Lost" });
+  await new Promise((done) => setTimeout(done, 50));
+  expect(onCommit).not.toHaveBeenCalled();
+
+  await screen.rerender(editor("tab"));
+  await screen.getByLabelText("Search options").fill("Lost");
+  await userEvent.keyboard("{Enter}{Enter}{Tab}");
+  resolve({ id: "lost", label: "Lost" });
+  await expect.poll(() => onCommit.mock.calls).toEqual([["lost", "right"]]);
+});
+
 test("a choice editor adds the typed option through onCreateOption", async () => {
   const onCreateOption = vi.fn(async (label: string) => ({ id: "new", label }));
   const onChange = vi.fn();
@@ -939,6 +972,28 @@ test("FieldCellEditor: Escape in a date-time keeps the day that was picked", asy
     ),
   );
   expect(onCancel).not.toHaveBeenCalled();
+});
+
+test("FieldCellEditor: a date-time picked back to the same moment is a cancel on Escape", async () => {
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+  await render(
+    <TimeZoneProvider timeZone="UTC">
+      <FieldCellEditor
+        type="datetime"
+        label="Due"
+        value="2026-10-24T09:30:00Z"
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />
+    </TimeZoneProvider>,
+  );
+  await vi.waitFor(() =>
+    expect(document.activeElement?.hasAttribute("data-day")).toBe(true),
+  );
+  await userEvent.keyboard("{ArrowLeft}{Enter}{ArrowRight}{Enter}{Escape}");
+  await vi.waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
+  expect(onCommit).not.toHaveBeenCalled();
 });
 
 test("FieldCellEditor: a picker chosen with Enter moves down; IME never chooses; a number's Tab moves right", async () => {

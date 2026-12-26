@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.205.15 sha256-QA814fps035PRVpF+tECER5RTDOqlWqsiIWkpxJN2fQ=
+// @vegastack field-cell@0.205.15 sha256-GuCvFygK11CZD3JhV0LPlDr9YyNn0YyHwEnqkWhqhGg=
 
 "use client";
 
@@ -3301,8 +3301,9 @@ function FieldCellEditorBody({
             if (picked) commit(latest.current);
             else cancel();
           };
-          // A second Escape doesn't wait for an option that is slow to be made.
-          if (escaped.current) end();
+          // Only a multiple choice waits for an option still being made, and a second Escape
+          // doesn't wait: a slow one never holds the cell.
+          if (escaped.current || !multiChoice) end();
           else afterAdding(end);
           escaped.current = true;
           return;
@@ -3363,8 +3364,11 @@ function FieldCellEditorBody({
           event.preventDefault();
           event.stopPropagation();
           const move = event.shiftKey ? "left" : "right";
-          if (choice) afterAdding(() => commit(latest.current, move));
-          else if (valid) commit(out, move);
+          if (choice) {
+            // A single choice's new option commits itself when it lands: with this move.
+            pickMove.current = move;
+            afterAdding(() => commit(latest.current, move));
+          } else if (valid) commit(out, move);
         }
       }}
       onBlur={(event) => {

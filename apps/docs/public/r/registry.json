@@ -4187,7 +4187,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.205.15",
-        "integrity": "sha256-QA814fps035PRVpF+tECER5RTDOqlWqsiIWkpxJN2fQ="
+        "integrity": "sha256-GuCvFygK11CZD3JhV0LPlDr9YyNn0YyHwEnqkWhqhGg="
       }
     },
     {
@@ -19975,7 +19975,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.205.10",
-        "integrity": "sha256-J8erNdThsm0gaT5DLMI5wTvj36Hi+YLxGBNgbem7G04="
+        "integrity": "sha256-5o9kgZtfhGYPzk1D+SHtIfDDDTYzNmeJLQXy5j8Y7/A="
       }
     },
     {

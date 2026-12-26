@@ -208,14 +208,15 @@ test("DropdownMenuInput: a pointer that passes over a row gives the focus back; 
 test("DropdownMenuInput: the focus comes back after a sub-menu opened on the way", async () => {
   await render(
     <DropdownMenuAtPoint point={{ x: 20, y: 20 }} onClose={() => {}}>
-      <p>Not a row</p>
       <DropdownMenuInput passArrows aria-label="Name" />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>Colour</DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuItem>Blue</DropdownMenuItem>
+          <DropdownMenuItem>Green</DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
+      <p>Not a row</p>
     </DropdownMenuAtPoint>,
   );
   const field = page.getByRole("textbox", { name: "Name" });
@@ -225,12 +226,10 @@ test("DropdownMenuInput: the focus comes back after a sub-menu opened on the way
   await expect
     .element(page.getByRole("menuitem", { name: "Blue" }))
     .toBeVisible();
-  // The open sub-menu holds the pointer off the rows for a moment; a mouse moves on regardless.
-  for (const x of [4, 8, 12])
-    await userEvent.hover(page.getByText("Not a row"), {
-      force: true,
-      position: { x, y: 4 },
-    });
+  await new Promise((done) => setTimeout(done, 150));
+  // Below the row, beside the taller sub-menu: Base UI closes that a moment later, after the popup
+  // has taken the focus. It also holds the pointer off the rows; a mouse moves on regardless.
+  await userEvent.hover(page.getByText("Not a row"), { force: true });
   await expect.element(field).toHaveFocus();
   await userEvent.keyboard("c");
   await expect.element(field).toHaveValue("abc");
