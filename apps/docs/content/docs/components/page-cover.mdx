@@ -1,0 +1,99 @@
+---
+title: Page Cover
+description: The cover above a page's title — a drawing or the person's own picture. It opens as it arrives, fades to the next and closes when it goes.
+audience: public
+registry: page-cover
+status: preview
+since: 0.206.0
+a11y: decorative above its title, or alt text
+preview: pageCover
+---
+
+## Install
+
+<InstallSteps name="page-cover" />
+
+## Usage
+
+```tsx
+import { PageCover } from "@/components/ui/page-cover";
+
+<PageCover drawing={page.cover} />
+<h1>{page.title}</h1>
+```
+
+Put it right above the title. It brings the space to the title with it, so a page without a cover
+starts at its title. Point at this one, then try Shuffle and Remove.
+
+<ComponentPreview name="pageCover" file="components/preview/page-cover.tsx" />
+
+## Anatomy
+
+<Anatomy name="page-cover" />
+
+## Examples
+
+### Arriving
+
+A page that is opened with its cover shows it at once. `arrive` plays the opening on the first render,
+for a page that gets its cover as it is made: it opens from the top and settles from slightly larger
+in 800 ms.
+
+<ComponentPreview
+  name="pageCoverArrive"
+  file="components/preview/page-cover.tsx"
+/>
+
+### Own picture
+
+`src` wins over `drawing`. It is cropped to its middle. `coverToneOf` in `cover-art` reads its tone
+from its pixels; store it with the picture and pass it as `tone`.
+
+<ComponentPreview
+  name="pageCoverOwn"
+  file="components/preview/page-cover.tsx"
+/>
+
+### On a phone
+
+`shape="bleed"` runs from edge to edge and up behind the clock. A drawing's `tone` says whether what
+stands over it is black or white.
+
+<ComponentPreview
+  name="pageCoverTone"
+  file="components/preview/page-cover.tsx"
+/>
+
+### Any width
+
+The band follows its page's width from 150 to 260px high. The drawings are made to be cropped: the
+middle always reads.
+
+<ComponentPreview
+  name="pageCoverWide"
+  file="components/preview/page-cover.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/page-cover.tsx"
+  name="PageCoverProps"
+/>
+
+## Accessibility
+
+- The title under it names the page, so a drawing is decorative. Give an own picture an `alt` when it
+  shows something the title does not.
+- The actions are ordinary buttons: Tab reaches them, and they show while one has the focus. On a touch
+  screen they always show.
+- With reduced motion the cover is simply there, and simply gone.
+
+<StatesTested name="page-cover" />
+
+## Do / Don't
+
+<DoDont
+  do="Store the drawing's name, and let someone who may edit the page change, shuffle or remove it."
+  dont="Put the title on the cover, play the opening for a page someone comes back to, or use it above a list or a record."
+/>

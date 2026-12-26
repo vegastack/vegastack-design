@@ -1,16 +1,20 @@
-// @vegastack cover@0.205.10 sha256-dN/gZivDkahNLdVrdXs/gSOUHwwT8eQ7JlaujNNZ9PY=
+// @vegastack cover@0.205.10 sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import type { TagHue } from "@/components/ui/icon-tile";
 import { Thumbnail } from "@/components/ui/thumbnail";
+import { coverDrawing, type CoverDrawingName } from "@/components/ui/cover-art";
+import { CoverDrawing } from "@/components/ui/cover-drawing";
 
 /* ---
 `Cover` is the one picture on top of a thing that has a face: a space, a project, a collection, a
 product. It shows, in this order, the picture it was given, one drawing on a ground of its hue, or
-the ground alone. Two shapes, so covers in one grid share one crop: `tile` is 4:3 on the block
-corner, and `band` is a strip across the top of a card that fades into it and takes the card's own
-corner.
+the ground alone. A page's cover is a `drawing` of the catalogue (`cover-art`) instead; it loads when
+one is shown. Four shapes, so covers in one grid share one crop: `tile` is 4:3 on the block corner,
+`band` is a strip across the top of a card that fades into it and takes the card's own corner,
+`strip` is a low one that ends in a clean edge, over what the card shows of a page, and `wide` is a
+page's cover made small, on the block corner. The big one above a title is `PageCover`.
 
 The ground is `surface-cover`: the thing's hue in two soft pools under grain. `seed` moves the pools
 to one of four places, so neighbours of one hue still differ and a cover looks the same every time.
@@ -19,17 +23,28 @@ it is decorative unless `alt` says otherwise.
 --- */
 
 /** A cover's shape. */
-export type CoverShape = "tile" | "band";
+export type CoverShape = "tile" | "band" | "strip" | "wide";
 
 /** Props accepted by `Cover`. */
 export interface CoverProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "children"
 > {
-  /** `tile`: 4:3 with its own corner. `band`: a 104px strip across a card's top. @default "tile" */
+  /**
+   * `tile`: 4:3 with its own corner. `band`: a 104px strip across a card's top that fades out.
+   * `strip`: 48px across a card's top, with a clean edge. `wide`: a page's cover made small, with its
+   * own corner.
+   * @default "tile"
+   */
   shape?: CoverShape;
   /** The picture. Missing, or failing to load, shows the ground and its `art`. @default undefined */
   src?: string | null;
+  /**
+   * A drawing of the catalogue, by its stored name (`cover-art`): what a page or a template wears. A
+   * `src` wins over it; a name that is none of ours shows the ground.
+   * @default undefined
+   */
+  drawing?: CoverDrawingName | (string & {}) | null;
   /** Candidate sources, with `sizes`. @default undefined */
   srcSet?: string;
   /** Which candidate the cover renders at. @default undefined */
@@ -77,6 +92,13 @@ const HUE: Record<TagHue, string> = {
   gray: "[--color-hero-a:var(--tag-gray)] [--color-hero-b:var(--tag-gray)]",
 };
 
+const SHAPE: Record<CoverShape, string> = {
+  tile: "aspect-4/3 w-full rounded-block",
+  band: "h-26 w-full rounded-t-[inherit] mask-b-from-45%",
+  strip: "h-12 w-full rounded-t-[inherit]",
+  wide: "aspect-11/4 w-full rounded-block",
+};
+
 /** Which of the ground's four arrangements a seed takes: the same one on every screen and device. */
 function arrangementOf(seed: string | undefined): number {
   let hash = 0;
@@ -100,12 +122,17 @@ function arrangementOf(seed: string | undefined): number {
  * </Card>
  *
  * @example
+ * // A page's card in the Library: the low strip over its first lines
+ * <Cover shape="strip" drawing={page.cover} />
+ *
+ * @example
  * // A collection with a drawing
  * <Cover hue="orange" art={<Illustration name="sketch-library" />} />
  */
 export function Cover({
   shape = "tile",
   src,
+  drawing: drawingName,
   srcSet,
   sizes,
   placeholder,
@@ -128,8 +155,11 @@ export function Cover({
         {art}
       </span>
     ) : null;
+  const page = src ? undefined : coverDrawing(drawingName);
   const arrangement =
-    shape === "band" ? arrangementOf(seed) % 2 : arrangementOf(seed);
+    shape === "band" || shape === "strip"
+      ? arrangementOf(seed) % 2
+      : arrangementOf(seed);
   return (
     <div
       data-slot="cover"
@@ -140,14 +170,12 @@ export function Cover({
         "relative isolate surface-cover overflow-hidden",
         pattern === "grain" && "surface-grain",
         HUE[hue],
-        shape === "tile"
-          ? "aspect-4/3 w-full rounded-block"
-          : "h-26 w-full rounded-t-[inherit] mask-b-from-45%",
+        SHAPE[shape],
         className,
       )}
       {...props}
     >
-      {!src && (pattern === "dots" || pattern === "iso") ? (
+      {!src && !page && (pattern === "dots" || pattern === "iso") ? (
         <span
           className={cn(
             "pointer-events-none absolute inset-0",
@@ -164,6 +192,12 @@ export function Cover({
           alt={alt}
           fallback={drawing ?? <></>}
           className="absolute inset-0 size-full rounded-none bg-transparent"
+        />
+      ) : page ? (
+        <CoverDrawing
+          name={page.name}
+          alt={alt}
+          className="absolute inset-0 size-full"
         />
       ) : (
         drawing

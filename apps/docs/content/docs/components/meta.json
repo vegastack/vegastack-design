@@ -137,6 +137,7 @@
     "media-card",
     "thumbnail",
     "cover",
+    "page-cover",
     "icon-tile",
     "file-tile",
     "logo",

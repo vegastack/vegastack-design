@@ -2630,7 +2630,7 @@
       "name": "cover",
       "type": "registry:ui",
       "title": "Cover",
-      "description": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "description": "One picture for a page, a space, a project, a collection or a product: an image, one of 54 drawings, art on a ground of its hue, or the ground alone; a 4:3 tile, a band or a low strip across a card's top, or a page's cover made small.",
       "categories": [
         "data"
       ],
@@ -2647,13 +2647,103 @@
           "path": "packages/ui/registry/ui/cover.tsx",
           "type": "registry:ui",
           "target": "@ui/cover.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/kit.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/kit.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/shapes.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/shapes.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/nature.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/nature.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/places.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/places.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/work.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/work.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/people.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/people.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/plants.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/plants.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/light.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/light.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/lines.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/lines.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-art/patterns.ts",
+          "type": "registry:ui",
+          "target": "@ui/cover-art/patterns.ts"
+        },
+        {
+          "path": "packages/ui/registry/ui/cover-drawing.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cover-drawing.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
-        "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
+        "whenToUse": "The picture on top of a page, a space, a project, a collection or a product, in a grid or across its card; the 54 drawings of a page's cover (`cover-art`).",
+        "whenNotToUse": "Above a page's own title (PageCover), a file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
         "version": "0.205.10",
-        "integrity": "sha256-dN/gZivDkahNLdVrdXs/gSOUHwwT8eQ7JlaujNNZ9PY="
+        "integrity": "sha256-FS9Y9OY85O7xzbHrcE8A9M0Mf9yx13FDRGOz4hUYpuM="
+      }
+    },
+    {
+      "name": "page-cover",
+      "type": "registry:ui",
+      "title": "Page Cover",
+      "description": "The cover above a page's title: one of 54 drawings or the person's own picture, at any width; it opens once as it arrives, fades to the next one, closes when it is taken away, and shows its actions when pointed at.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/cover"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/page-cover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/page-cover.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The band above the title of a page someone writes, on the web or as wide as a phone.",
+        "whenNotToUse": "A page's card or a picker's tile (Cover), a record's or a list's header (PageHeader, RecordHeader), behind text (HeroSurface).",
+        "version": "0.205.10",
+        "integrity": "sha256-1Z68GogbPv7XKAF7DBboy/Q2cFDszPiJMvYn4Euws8c="
       }
     },
     {

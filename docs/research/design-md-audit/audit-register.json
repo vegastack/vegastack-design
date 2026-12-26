@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "4b5b67ebfa70c5f93491f317fd185741ee6d48dcc77aec992924e88194e5c8df",
+  "contractSha256": "59e7f5027583699fd993a0241c3d659bdc6d3ce3a167b26b61be33cdd748a65e",
   "expectedCounts": {
-    "totalRegistryItems": 952,
-    "components": 339,
+    "totalRegistryItems": 953,
+    "components": 340,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -2852,9 +2852,32 @@
       "wave": "Data display",
       "family": "data",
       "sourceFiles": [
-        "packages/ui/registry/ui/cover.tsx"
+        "packages/ui/registry/ui/cover.tsx",
+        "packages/ui/registry/ui/cover-art.ts",
+        "packages/ui/registry/ui/cover-art/kit.ts",
+        "packages/ui/registry/ui/cover-art/shapes.ts",
+        "packages/ui/registry/ui/cover-art/nature.ts",
+        "packages/ui/registry/ui/cover-art/places.ts",
+        "packages/ui/registry/ui/cover-art/work.ts",
+        "packages/ui/registry/ui/cover-art/people.ts",
+        "packages/ui/registry/ui/cover-art/plants.ts",
+        "packages/ui/registry/ui/cover-art/light.ts",
+        "packages/ui/registry/ui/cover-art/lines.ts",
+        "packages/ui/registry/ui/cover-art/patterns.ts",
+        "packages/ui/registry/ui/cover-drawing.tsx"
       ],
       "docsSlug": "/docs/components/cover",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "page-cover",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/page-cover.tsx"
+      ],
+      "docsSlug": "/docs/components/page-cover",
       "contractStatus": "reconciled"
     },
     {
