@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.205.14 sha256-COpcp8lJ4i0C7S4hYS320HEbctPNl2O4GzT90ykCOgU=
+// @vegastack scope-tabs@0.205.14 sha256-MPiFwf/vnk1aNMp/WGryHwksWLBUTJ7JdUp7YsLW6TQ=
 
 "use client";
 
@@ -1314,6 +1314,9 @@ export function ScopeTabs<K extends string = string>({
           <DropdownMenuAtPoint
             point={tabMenu ? menuAt : null}
             onClose={closeTabMenu}
+            aria-label={
+              currentItem ? labels.actions(currentItem.label) : undefined
+            }
           >
             {tabMenu}
           </DropdownMenuAtPoint>

@@ -36858,7 +36858,8 @@
         "/ focuses the search and F opens the filter row",
         "An icon search opens with focus, stays while it holds text, and closes on Escape or when left empty, focus never lost; a press beside it is heard before it closes",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
-        "Tabbing through tools shows one tooltip at a time and leaving closes it"
+        "Tabbing through tools shows one tooltip at a time and leaving closes it",
+        "phonePrimary float: on a phone the main button shows, and makes way for the bar of picked rows"
       ],
       "testFiles": ["packages/ui/registry/ui/list-toolbar.test.tsx"],
       "coverage": {
@@ -72320,7 +72321,8 @@
         "No audience lost: without onCreate or item actions, no + and no ⋯ are drawn",
         "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯",
         "actionsIn tab: a second press or ↓ opens the open tab's menu, the first press only opens the view",
-        "actionsIn tab: the + goes into the open tab's menu before the tabs fold"
+        "actionsIn tab: the + goes into the open tab's menu before the tabs fold",
+        "onReorder: Alt+Shift+arrow moves a tab one place in its own section, and never past it"
       ],
       "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },

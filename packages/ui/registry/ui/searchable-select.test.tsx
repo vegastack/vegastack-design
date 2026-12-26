@@ -253,7 +253,7 @@ test("multiple picks several values and the trigger reads them (DS-38)", async (
   await expect.element(trigger).toHaveTextContent("3 selected");
 });
 
-test("onCreateOption: an Add row for text no option has; Enter adds it and selects it", async () => {
+test("onCreateOption: an Add row for text no option has; typing never highlights it, Enter asks, a second Enter adds", async () => {
   const created: Project = { id: "dune", name: "Dune" };
   const onCreateOption = vi.fn(async () => created);
   const onValueChange = vi.fn();
@@ -277,12 +277,61 @@ test("onCreateOption: an Add row for text no option has; Enter adds it and selec
   await expect
     .poll(() => document.body.textContent)
     .not.toContain("No project found.");
+  await expect.element(add).not.toHaveAttribute("data-highlighted");
+  await expect.element(search).not.toHaveAttribute("aria-activedescendant");
+  // The Enter that ends a composition (Safari sends it with this code) asks for nothing.
+  search.element().dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await new Promise((done) => setTimeout(done, 50));
+  await expect.element(add).not.toHaveAttribute("data-highlighted");
   await userEvent.keyboard("{Enter}");
+  await expect.element(add).toHaveAttribute("data-highlighted");
+  expect(onCreateOption).not.toHaveBeenCalled();
+  await expect
+    .element(search)
+    .toHaveAttribute("aria-activedescendant", add.element().id);
+  // Typing on takes the highlight away again.
+  await search.fill("Dune");
+  await expect.element(add).not.toHaveAttribute("data-highlighted");
+  await userEvent.keyboard("{Enter}{Enter}");
   await vi.waitFor(() => expect(onCreateOption).toHaveBeenCalledWith("Dune"));
   await vi.waitFor(() =>
     expect(onValueChange).toHaveBeenLastCalledWith(created),
   );
   expect(onValueChange).toHaveBeenCalledTimes(1);
+});
+
+test("onCreateOption: Enter asks for nothing while a remote search is loading", async () => {
+  const onCreateOption = vi.fn(async () => ({ id: "dune", name: "Dune" }));
+  const onValueChange = vi.fn();
+  const picker = (props: Partial<React.ComponentProps<typeof Picker>>) => (
+    <Picker
+      remote
+      onSearchChange={() => {}}
+      onCreateOption={onCreateOption}
+      onValueChange={onValueChange}
+      {...props}
+    />
+  );
+  const screen = await render(picker({ items: [], loading: true }));
+  await screen.getByRole("combobox").click();
+  await screen.getByPlaceholder("Search projects…").fill("Dune");
+  const add = screen.getByRole("option", { name: "Add “Dune”" });
+  await expect.element(add).toBeVisible();
+  await userEvent.keyboard("{Enter}{Enter}");
+  await expect.element(add).not.toHaveAttribute("data-highlighted");
+  expect(onCreateOption).not.toHaveBeenCalled();
+  expect(onValueChange).not.toHaveBeenCalled();
+  // Nothing came: now the two steps work.
+  await screen.rerender(picker({ items: [], loading: false }));
+  await userEvent.keyboard("{Enter}{Enter}");
+  await vi.waitFor(() => expect(onCreateOption).toHaveBeenCalledWith("Dune"));
 });
 
 test("onCreateOption with multiple: the new option joins the selection", async () => {
@@ -371,7 +420,7 @@ test("onCreateOption: a single pick made while the new option is on its way wins
   );
   await screen.getByRole("combobox").click();
   await screen.getByPlaceholder("Search projects…").fill("Dune");
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Enter}{Enter}");
   await screen.getByRole("combobox").click();
   await screen.getByPlaceholder("Search projects…").fill("Cin");
   await screen.getByRole("option", { name: "Cinder" }).click();
@@ -397,7 +446,7 @@ test("onCreateOption: clearing while the new option is on its way keeps it clear
   );
   await screen.getByRole("combobox").click();
   await screen.getByPlaceholder("Search projects…").fill("Dune");
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Enter}{Enter}");
   await screen.getByRole("button", { name: "Clear selection" }).click();
   land({ id: "dune", name: "Dune" });
   await new Promise((resolve) => setTimeout(resolve, 50));

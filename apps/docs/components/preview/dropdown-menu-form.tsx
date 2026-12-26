@@ -21,6 +21,8 @@ export function dropdownMenuForm(): ReactNode {
     <Wrapper>
       <Button
         variant="outline"
+        aria-haspopup="dialog"
+        aria-expanded={point !== null}
         onClick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           setPoint({ x: box.left, y: box.bottom + 4 });
@@ -28,7 +30,12 @@ export function dropdownMenuForm(): ReactNode {
       >
         Field settings
       </Button>
-      <DropdownMenuAtPoint point={point} onClose={() => setPoint(null)}>
+      <DropdownMenuAtPoint
+        role="dialog"
+        aria-label="Field settings"
+        point={point}
+        onClose={() => setPoint(null)}
+      >
         <DropdownMenuInput
           passArrows
           aria-label="Field name"
@@ -36,17 +43,19 @@ export function dropdownMenuForm(): ReactNode {
           onChange={(event) => setName(event.target.value)}
         />
         <DropdownMenuSeparator />
-        <DropdownMenuSwitchItem
-          label="Required"
-          hint="A row can't be saved without it."
-          checked={required}
-          onCheckedChange={setRequired}
-        />
-        <DropdownMenuSwitchItem
-          label="Unique"
-          checked={unique}
-          onCheckedChange={setUnique}
-        />
+        <div role="menu" aria-label="Rules">
+          <DropdownMenuSwitchItem
+            label="Required"
+            hint="A row can't be saved without it."
+            checked={required}
+            onCheckedChange={setRequired}
+          />
+          <DropdownMenuSwitchItem
+            label="Unique"
+            checked={unique}
+            onCheckedChange={setUnique}
+          />
+        </div>
       </DropdownMenuAtPoint>
     </Wrapper>
   );

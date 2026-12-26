@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.205.15 sha256-tockACOzgTXd1Hl3Ognje/Qz4AbSindejzn1oHV/lV0=
+// @vegastack dropdown-menu@0.205.16 sha256-C5G5s3ny5dSfsyIGwqtCGBogifCPj51VostexPhThU4=
 
 "use client";
 
@@ -201,7 +201,7 @@ function DropdownMenuItem({
           // Only while the menu's field has the focus: a hovered row takes it, and leaving that row
           // gives it to the popup, where Enter does nothing. An open sub-menu has a wash of its own.
           preferred &&
-            "[:is([data-slot=dropdown-menu-content],[data-slot=dropdown-menu-sub-content]):has(:is(input,textarea,[contenteditable]):focus):not(:has([data-popup-open]))_&]:bg-state-hover",
+            "[[data-slot=dropdown-menu-scroller]:has(:is(input,textarea,[contenteditable]):focus):not(:has([data-popup-open]))_&]:bg-state-hover",
           className,
         )}
         {...props}
