@@ -19,6 +19,11 @@ It appears only as a small signal, an agent toast's dot, never as a
 fill, a button, a heading or text. Agent words ("Scout is reading…") stay ink or muted, with the
 bolt beside them in the text's colour. At most one presence mark per row.
 
+One control does take a colour for AI: the microphone that changes what is open (`MicButton` with
+`tone="ai"`), in the tag purple, with the frame of the box it listens in and the changes it proposes
+(`suggestions` on `TextEdit`). The colour tells it from the mics that only write down words. Everything
+else stays neutral, Ask buttons included, and `tone="ai"` is off unless a screen asks for it.
+
 ## One attribute
 
 `data-accent="violet"` on `<html>` recolours the page; on any other element it recolours that element.

@@ -273,6 +273,7 @@ export * from "./hero-panel";
 export * from "./hero-surface";
 export * from "./cover";
 export * from "./page-cover";
+export * from "./mic-button";
 export * from "./record-brief";
 export * from "./record-overview";
 export * from "./run-timeline";

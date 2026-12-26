@@ -1,0 +1,163 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  AtSign,
+  Image as ImageIcon,
+  List,
+  ListTodo,
+  Plus,
+  Type,
+  X,
+} from "lucide-react";
+import { Wrapper } from "@/components/preview/wrapper";
+import { Button } from "@/components/ui/button";
+import {
+  MicButton,
+  MicWave,
+  type MicButtonProps,
+  type MicButtonState,
+} from "@/components/ui/mic-button";
+
+const STATES: { state: MicButtonState; level?: number; name: string }[] = [
+  { state: "idle", name: "At rest" },
+  { state: "listening", level: 0.6, name: "Listening" },
+  { state: "working", name: "Working" },
+  { state: "refused", name: "Not allowed" },
+];
+
+function Row(props: Omit<MicButtonProps, "state">) {
+  return (
+    <div className="flex flex-wrap items-end gap-8">
+      {STATES.map(({ name, ...each }) => (
+        <div key={name} className="flex w-20 flex-col items-center gap-3">
+          <MicButton {...props} {...each} />
+          <span className="text-xs text-muted-foreground">{name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A mic that writes down what is said: neutral, red while it listens. */
+export function micButton(): ReactNode {
+  return (
+    <Wrapper>
+      <Row />
+    </Wrapper>
+  );
+}
+
+/** `tone="ai"`: what is said changes what is open. Soft among other tools, solid in a box. */
+export function micButtonAi(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start gap-8">
+      <Row tone="ai" />
+      <Row tone="ai" look="solid" />
+    </Wrapper>
+  );
+}
+
+/** Three sizes: a toolbar's, a box's and the one for a phone's bar. */
+export function micButtonSizes(): ReactNode {
+  return (
+    <Wrapper className="items-center gap-6">
+      <MicButton tone="ai" size="sm" />
+      <MicButton tone="ai" />
+      <MicButton tone="ai" size="lg" />
+      <MicButton tone="ai" look="solid" size="sm" />
+      <MicButton tone="ai" look="solid" />
+      <MicButton tone="ai" look="solid" size="lg" />
+    </Wrapper>
+  );
+}
+
+const SAID = "Move the visit to Thursday, and say that reception comes last.";
+
+/** In use: press it in the toolbar, speak, send. The levels are made up here; a host records. */
+export function micButtonInUse(): ReactNode {
+  const [state, setState] = useState<MicButtonState>("idle");
+  const [levels, setLevels] = useState<number[]>([]);
+  useEffect(() => {
+    if (state === "listening") {
+      const timer = setInterval(
+        () =>
+          setLevels((before) => [
+            ...before.slice(-60),
+            0.15 + 0.7 * Math.abs(Math.sin(before.length * 1.7)),
+          ]),
+        90,
+      );
+      return () => clearInterval(timer);
+    }
+    setLevels([]);
+    if (state !== "working") return;
+    const done = setTimeout(() => setState("idle"), 1600);
+    return () => clearTimeout(done);
+  }, [state]);
+  const words = SAID.split(" ").slice(0, Math.floor(levels.length / 4));
+  return (
+    <Wrapper className="justify-center">
+      {state === "listening" ? (
+        <div className="flex w-full max-w-sm flex-col gap-3 rounded-card border border-tag-purple-text bg-card p-4">
+          <p className="min-h-12 text-base">
+            {words.join(" ") || (
+              <span className="text-muted-foreground">Listening</span>
+            )}
+          </p>
+          <div className="flex items-center gap-2">
+            <MicWave tone="ai" levels={levels} className="flex-1" />
+            <Button
+              variant="secondary"
+              size="icon"
+              shape="pill"
+              aria-label="Cancel"
+              onClick={() => setState("idle")}
+            >
+              <X aria-hidden />
+            </Button>
+            <MicButton
+              tone="ai"
+              state="listening"
+              finish="send"
+              level={levels.at(-1)}
+              onClick={() => setState("working")}
+            />
+          </div>
+        </div>
+      ) : (
+        <div
+          role="toolbar"
+          aria-label="Writing"
+          className="flex items-center gap-1 rounded-full border border-border bg-card p-1"
+        >
+          {[
+            { icon: Plus, name: "Add" },
+            { icon: Type, name: "Text" },
+            { icon: List, name: "List" },
+            { icon: ListTodo, name: "Checklist" },
+            { icon: AtSign, name: "Mention" },
+            { icon: ImageIcon, name: "Picture" },
+          ].map(({ icon: Icon, name }) => (
+            <Button
+              key={name}
+              variant="ghost"
+              size="icon-sm"
+              shape="pill"
+              aria-label={name}
+            >
+              <Icon aria-hidden />
+            </Button>
+          ))}
+          <MicButton
+            tone="ai"
+            size="sm"
+            state={state}
+            labels={{ idle: "Say what should change" }}
+            onClick={() => setState("listening")}
+          />
+        </div>
+      )}
+    </Wrapper>
+  );
+}

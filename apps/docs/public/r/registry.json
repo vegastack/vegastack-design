@@ -23266,6 +23266,39 @@
       }
     },
     {
+      "name": "mic-button",
+      "type": "registry:ui",
+      "title": "Mic Button",
+      "description": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral, or purple where what is said changes what is open.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/mic-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mic-button.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone.",
+        "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
+        "version": "0.205.10",
+        "integrity": "sha256-E3MgV4Bwh4vERXrkVmbW/MBxagbBDlu2ZXg+oUpOrVM="
+      }
+    },
+    {
       "name": "question-option-row",
       "type": "registry:ui",
       "title": "Question Option Row",

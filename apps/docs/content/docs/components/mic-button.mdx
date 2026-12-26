@@ -1,0 +1,105 @@
+---
+title: Mic Button
+description: The small microphone of a toolbar, a box or a phone's bar — at rest, listening with the voice's level, working, and not allowed.
+audience: public
+registry: mic-button
+status: stable
+since: 0.207.0
+a11y: named and announced in every state
+preview: micButton
+---
+
+## Install
+
+<InstallSteps name="mic-button" />
+
+## Usage
+
+```tsx
+import { MicButton } from "@/components/ui/mic-button";
+
+<MicButton state={mic.state} level={mic.level} onClick={mic.toggle} />;
+```
+
+`MicButton` is the microphone wherever speaking is one tool among others. At rest it is a mic. While it
+listens it is a stop square with two soft rings that grow with the voice and vanish at silence, a loader
+while what was said is worked out, and a crossed-out mic when the browser or the phone doesn't let it
+hear. A press then asks again.
+
+It draws and never captures audio: the host records and moves `state` and `level`.
+
+<ComponentPreview name="micButton" file="components/preview/mic-button.tsx" />
+
+## Examples
+
+### Purple, for what changes the page
+
+`tone="ai"` is for the mic that changes what is open: "Move the visit to Thursday". The neutral one only
+writes down what is said, so the two never look alike. It is the one button that takes a colour for AI;
+Ask buttons, and everything else an agent offers, stay neutral. `look="solid"` is for a box where speaking
+is the way to answer; among other tools it stays soft.
+
+<ComponentPreview name="micButtonAi" file="components/preview/mic-button.tsx" />
+
+### Sizes
+
+`sm` (28px) for a toolbar, `default` (32px) for a box, `lg` (44px) for the bar at the bottom of a phone.
+
+<ComponentPreview
+  name="micButtonSizes"
+  file="components/preview/mic-button.tsx"
+/>
+
+### In use
+
+With `finish="send"` the listening mic shows an arrow: a press sends what was said. `MicWave` beside it
+draws the last levels as bars; it takes the same `tone`.
+
+<ComponentPreview
+  name="micButtonInUse"
+  file="components/preview/mic-button.tsx"
+/>
+
+## When not to use
+
+- **A check-in:** `CheckInMic`, the one large mic with the words above it.
+- **A message box:** the composer brings its own mic.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicButtonLabels"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mic-button.tsx"
+  name="MicWaveProps"
+/>
+
+## Accessibility
+
+- Its name is its state's: "Speak", "Stop" or "Send", "Working", and for a blocked mic what to do about it.
+  Set `labels` to say what speaking does here ("Say what should change"). The tooltip shows the same words.
+- That it listens, works or is blocked is announced once.
+- While it works a press does nothing, and it stays in the tab order, so focus is never lost.
+- State is never colour alone: each one has its own glyph.
+- With reduced motion the rings change without a transition and still show the level.
+
+| Key                                 | Action                                            |
+| ----------------------------------- | ------------------------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Start, stop or send; ask again when it is blocked |
+
+<StatesTested name="mic-button" />
+
+## Do / Don't
+
+<DoDont
+  do="Use the purple mic only where what is said changes what is open."
+  dont="Put a purple and a neutral mic in the same box."
+/>

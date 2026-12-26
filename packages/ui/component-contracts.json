@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 953,
-    "components": 340,
+    "totalRegistryItems": 955,
+    "components": 342,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 99,
     "Content/marketing": 19,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 64,
     "Hooks": 17,
     "Block": 18,
     "Animated icons": 467
@@ -338,6 +338,7 @@
       "chat-card",
       "chat-menu",
       "check-in-mic",
+      "mic-button",
       "cited-list",
       "composer",
       "composer-pill",
@@ -11354,6 +11355,175 @@
             }
           ],
           "cssVariables": ["--mic-level"]
+        }
+      }
+    },
+    {
+      "name": "mic-button",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Mic Button",
+      "summary": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral, or purple where what is said changes what is open.",
+      "status": "stable",
+      "since": "0.207.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/mic-button.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MicButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MicButton does not forward a stable public ref; it passes Button's props on."
+          }
+        },
+        {
+          "name": "MicButtonLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicButtonState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MicWave",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Decorative; its root node is incidental."
+          }
+        },
+        {
+          "name": "MicWaveProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/mic-button.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "tone (neutral, ai) and look (soft, solid) are its own props over Button's."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "sm and default are Button's icon sizes; lg is 44px, a phone bar's."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["idle", "listening", "working", "refused"],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-in-each-state", "busy", "announced"],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "idle",
+            "listening",
+            "working",
+            "refused",
+            "ai",
+            "ai-solid"
+          ],
+          "evidence": "packages/ui/registry/ui/mic-button.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "One round button; its hit area is Button's."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The rings follow the level on duration-quick, which is 0ms under reduced motion, so they change without the transition and still show the level; the spinner is Spinner's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/mic-button",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.55.0",
+        "@vegastack/design-tokens@^0.55.10"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "mic-button",
+      "dataAttributes": {
+        "MicButton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["mic-button"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--mic-level", "--mic-ring"]
+        },
+        "MicWave": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["mic-wave"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
         }
       }
     },

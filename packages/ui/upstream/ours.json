@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 350,
+    "total": 351,
     "fromExtras": 37
   },
   "items": {
@@ -1996,6 +1996,12 @@
       "family": "data",
       "source": "Pages (operator, 2026-12-27): a page's cover from a catalogue of our own drawings, or a picture of one's own",
       "rationale": "Upstream ships no cover. The band above a title, with its three moments; no patch."
+    },
+    "mic-button": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Pages (operator, 2026-12-27): one microphone for a page, a table, a task and a deal, purple where it changes what is open",
+      "rationale": "Upstream ships no mic button. Button with four states and a level; no patch."
     }
   }
 }
