@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.205.15 sha256-IViNQmJjEnF4K4M9cQZUFKgQkPLSXFZy5aZJEy9ulpI=
+// @vegastack data-grid@0.205.15 sha256-k9MUBBGtk8hTGYQXbWjNe6rbDC4YeyPfuRore/S2eR4=
 
 "use client";
 
@@ -2661,8 +2661,12 @@ function GroupRowImpl<T>({
             scrolls sideways. */}
         <div
           className={cn(
-            "sticky flex w-fit max-w-full min-w-0 items-center gap-4",
+            "sticky flex max-w-full min-w-0 items-center gap-4",
             lined ? "start-3.5" : "start-2",
+            // Totals after the name are cut before they widen a table that fits its container.
+            !under && totals != null && !w.fixed
+              ? "w-0 min-w-full overflow-hidden"
+              : "w-fit",
           )}
         >
           <SectionToggle
@@ -2704,9 +2708,7 @@ function GroupRowImpl<T>({
 
 /** From a group's mark under the checkboxes to its words on the names' line (an edited name sits in). */
 const groupGap = <T,>(w: ColumnWindow<T>) =>
-  w.frozen[0]?.column.editable
-    ? "[--group-gap:1.75rem]"
-    : "[--group-gap:1.125rem]";
+  w.columns[0]?.editable ? "[--group-gap:1.75rem]" : "[--group-gap:1.125rem]";
 
 /** A group's total with its column's name, where no column stands over it. */
 function GroupTotal({
@@ -2717,9 +2719,9 @@ function GroupTotal({
   value: React.ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
-      <span className="truncate">{label}</span>
-      <span className="shrink-0">{value}</span>
+    <span className="flex shrink-0 items-baseline gap-1 text-small text-muted-foreground tabular-nums">
+      <span className="max-w-24 truncate">{label}</span>
+      <span>{value}</span>
     </span>
   );
 }
@@ -3501,7 +3503,7 @@ function GridCards<T>({
                 onExpandedChange={(next) => onToggleGroup(item.groupId, next)}
               />
               {total ? (
-                <span className="ms-auto min-w-0">
+                <span className="ms-auto shrink-0">
                   <GroupTotal
                     label={columnLabel(total)}
                     value={item.totals![total.key]}
@@ -4394,7 +4396,12 @@ export function DataGrid<T>({
       }
       rows += 1;
     }
-    if (end < 0) return allItems;
+    // Exactly full: a group's New row stays, and no further page is asked for.
+    if (end < 0)
+      return rows === Math.max(0, maxRows) &&
+        allItems.some((item) => item.kind === "more")
+        ? allItems.filter((item) => item.kind !== "more")
+        : allItems;
     // Cut right after the last row kept: no trailing group header or load-more row.
     const cut = allItems.slice(0, end);
     while (cut.length && cut.at(-1)!.kind !== "row") cut.pop();

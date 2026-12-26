@@ -100,12 +100,10 @@ holds the views, the open one's actions and the new kinds.
 
 #### Moving a tab
 
-`onReorder` lets a tab be dragged along the row; a line shows where it lands. From the keyboard,
-
-<kbd>Alt</kbd> <kbd>Shift</kbd> with <kbd>←</kbd> or <kbd>→</kbd> moves the
-focused tab one place, and its new place is read aloud. A tab stays in its own
-section, and `canReorder` says which ones move. Touch scrolls the row, so it
-moves no tab.
+`onReorder` lets a tab be dragged along the row; a line shows where it lands. The keyboard moves the
+focused tab one place with <kbd>Alt</kbd> <kbd>Shift</kbd> and <kbd>←</kbd> or <kbd>→</kbd>, and its
+new place is read aloud. A tab stays in its own section and never passes one that `canReorder` keeps
+in place. Touch scrolls the row, so it moves no tab.
 
 <ComponentPreview
   name="scopeTabsReorder"
