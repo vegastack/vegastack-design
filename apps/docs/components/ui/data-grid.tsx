@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-1Ak/2VmTXkho/tafWZMdWVAsqoX6uWvuCmmkt/1f3Jk=
+// @vegastack data-grid@0.208.1 sha256-G/qSMGfysVGTeVNWwcXhnHKLij7fDMso53trfhHEZGw=
 
 "use client";
 
@@ -2604,6 +2604,7 @@ function GridFooterCellImpl<T>({
     return (
       <GridSummaryCell
         {...common}
+        className={cn(common.className, "[--summary-bg:var(--data-grid-bg)]")}
         ref={register}
         tabIndex={tabStop ? 0 : -1}
         leading={p.primary ? summaryRow.label : undefined}

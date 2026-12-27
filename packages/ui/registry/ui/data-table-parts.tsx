@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.208.1 sha256-hYxAAtL1aG1h92XTDCkavqBHd+Zta1ofrd2n9U/jkrU=
+// @vegastack data-table-parts@0.208.1 sha256-SvVpzOUrWzM4zjKVmsHOIou4CdB5j6lQyW2nWE5WKus=
 
 "use client";
 
@@ -2293,9 +2293,10 @@ const SUMMARY_NONE = "\u0000none";
 /**
  * A chosen function's chevron lies over the cell and takes no room: at the start of an end-aligned
  * cell, else at its end. At rest it is out of sight; a touch screen always shows it, in the row.
+ * Its ground is the cell's (`--summary-bg`: the page's, or what a grid paints its cells with).
  */
 const SUMMARY_CHEVRON =
-  "relative [&>svg]:pointer-fine:absolute [&>svg]:pointer-fine:inset-y-0 [&>svg]:pointer-fine:end-0.5 [&>svg]:pointer-fine:my-auto [&>svg]:pointer-fine:rounded-mark [&>svg]:pointer-fine:bg-(--data-grid-bg) [&>svg]:pointer-fine:bg-linear-to-r [&>svg]:pointer-fine:from-(--state-hover) [&>svg]:pointer-fine:to-(--state-hover) [&>svg]:pointer-fine:opacity-0 pointer-fine:hover:[&>svg]:opacity-100 pointer-fine:focus-visible:[&>svg]:opacity-100 pointer-fine:data-popup-open:[&>svg]:opacity-100 [.text-end>*>&>svg]:order-first [.text-end>*>&>svg]:pointer-fine:start-0.5 [.text-end>*>&>svg]:pointer-fine:end-auto";
+  "relative [&>svg]:pointer-fine:absolute [&>svg]:pointer-fine:inset-y-0 [&>svg]:pointer-fine:end-0.5 [&>svg]:pointer-fine:my-auto [&>svg]:pointer-fine:rounded-mark [&>svg]:pointer-fine:bg-(--summary-bg) [&>svg]:pointer-fine:bg-linear-to-r [&>svg]:pointer-fine:from-(--state-hover) [&>svg]:pointer-fine:to-(--state-hover) [&>svg]:pointer-fine:opacity-0 pointer-fine:hover:[&>svg]:opacity-100 pointer-fine:focus-visible:[&>svg]:opacity-100 pointer-fine:data-popup-open:[&>svg]:opacity-100 [.text-end>*>&>svg]:order-first [.text-end>*>&>svg]:pointer-fine:start-0.5 [.text-end>*>&>svg]:pointer-fine:end-auto";
 
 /**
  * A chosen function follows its column's alignment (the cell's `text-end`/`text-center`), so a
@@ -2353,7 +2354,7 @@ export function GridSummaryCell({
   return (
     <TableCell
       data-slot="grid-summary-cell"
-      className={cn("p-0.5", className)}
+      className={cn("p-0.5 [--summary-bg:var(--background)]", className)}
       onFocus={(event) => {
         setArmed(true);
         onFocus?.(event);
