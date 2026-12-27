@@ -10240,23 +10240,33 @@ test("collaboration: a block two people left incomplete is completed, with every
 });
 
 test("collaboration: a page with something newer in it is not changed at all, its incomplete blocks neither", async () => {
-  const shared = sharedDocument("- One\n- Two\n\nLast");
-  const fragment = shared.b.getXmlFragment("default");
-  shared.b.transact(() => {
-    const item = (fragment.get(0) as Y.XmlElement).get(0) as Y.XmlElement;
-    item.delete(0, item.length);
-    fragment.insert(2, [new Y.XmlElement("someNewerBlock")]);
-  }, "newer");
-  const before = Y.encodeStateAsUpdate(shared.a);
-  await render(
-    <TextEdit
-      format="markdown"
-      aria-label="A"
-      collaboration={shared.collaboration("a")}
-    />,
-  );
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  expect(Y.encodeStateAsUpdate(shared.a)).toEqual(before);
+  // A block of its own, and one inside a mention.
+  for (const inside of [false, true]) {
+    const shared = sharedDocument("- One\n- Two\n\nLast");
+    const fragment = shared.b.getXmlFragment("default");
+    shared.b.transact(() => {
+      const item = (fragment.get(0) as Y.XmlElement).get(0) as Y.XmlElement;
+      item.delete(0, item.length);
+      const newer = new Y.XmlElement("someNewerBlock");
+      if (inside) {
+        const mention = new Y.XmlElement("mention");
+        mention.insert(0, [newer]);
+        const last = fragment.get(1) as Y.XmlElement;
+        last.insert(last.length, [mention]);
+      } else fragment.insert(2, [newer]);
+    }, "newer");
+    const before = Y.encodeStateAsUpdate(shared.a);
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="A"
+        collaboration={shared.collaboration("a")}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(Y.encodeStateAsUpdate(shared.a)).toEqual(before);
+    await screen.unmount();
+  }
 });
 
 test("collaboration: two people open a page with an incomplete block, one of them completes it", async () => {
@@ -10439,10 +10449,17 @@ test("a line copied here and pasted here is the same line: its mentions, values,
     "It is [@Value](mention://value/v1) now",
     "Ask [Who](gap://who) today",
     "Run `npm i` and ==mark== it",
+    "[@Site](mention://value/site)",
   ];
   const kinds = { value: { noun: "Value", look: "value" as const } };
   const screen = await render(
-    <InlineChipProvider value={{ kinds, state: () => null }}>
+    <InlineChipProvider
+      value={{
+        kinds,
+        state: (_kind, id) =>
+          id === "site" ? { label: "https://a.test/plan" } : null,
+      }}
+    >
       <TextEdit
         format="markdown"
         aria-label="Doc"
@@ -10462,7 +10479,7 @@ test("a line copied here and pasted here is the same line: its mentions, values,
   const wrong: string[] = [];
   lines.forEach((line, index) => {
     // The whole line, and a part of it.
-    for (const cut of [0, 2]) {
+    for (const cut of line.startsWith("[") ? [0] : [0, 2]) {
       editor.commands.setContent(start);
       const { doc } = editor.state;
       let from = 1;
@@ -10479,6 +10496,7 @@ test("a line copied here and pasted here is the same line: its mentions, values,
         from: end - last.nodeSize + 1,
         to: end - 1,
       });
+      editor.commands.deleteSelection();
       editor.view.dom.dispatchEvent(new ClipboardEvent("paste", event));
       const pasted = editor.state.doc.lastChild!.content;
       if (!pasted.eq(copied)) wrong.push(`${line} (${cut}): ${pasted}`);

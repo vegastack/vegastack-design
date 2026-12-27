@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.208.1 sha256-GO2tc6N4vXxoEHnqFb2ztOZ828dOb2EKkdAJ86+7VGA=
+// @vegastack text-edit@0.208.1 sha256-FsYGIkS1jCLI8LV7F1r2oQMGuwPGattmGjddXYzHo98=
 
 "use client";
 
@@ -6569,6 +6569,8 @@ function loneUrl(text: string, html: string | undefined): string | null {
     const href = new URL(url).href;
     for (const element of body.querySelectorAll("*")) {
       if (!LONE_URL_WRAPPERS.has(element.tagName)) return null;
+      // A value or a gap of this editor's that reads as an address is still that.
+      if (element.matches("[data-type=mention], [data-type=gap]")) return null;
       // A link whose text is one address and whose target another pastes as that link.
       if (element.tagName === "A") {
         const target = element.getAttribute("href") ?? "";
@@ -7516,7 +7518,7 @@ function sharedBlock(node: PMNode): Y.XmlElement {
   return element;
 }
 
-const isEmptyShared = (element: Y.XmlElement) =>
+const isEmptyShared = (element: Y.XmlFragment) =>
   element
     .toArray()
     .every((child) => child instanceof Y.XmlText && child.length === 0);
@@ -7549,9 +7551,9 @@ function completeShared(
                     (mark) => mark.replace(/--.{8}$/, "") in schema.marks,
                   ),
                 )
-            : child instanceof Y.XmlElement && child.nodeName in schema.nodes,
+            : child instanceof Y.XmlElement && complete(child),
         );
-    if (type.isLeaf) return true;
+    if (type.isLeaf) return isEmptyShared(element);
     let match = type.contentMatch;
     let at = 0;
     const fill = (missing: Fragment | null | undefined) => {

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.208.1 sha256-GO2tc6N4vXxoEHnqFb2ztOZ828dOb2EKkdAJ86+7VGA=
+// @vegastack text-edit@0.208.1 sha256-FsYGIkS1jCLI8LV7F1r2oQMGuwPGattmGjddXYzHo98=
 
 "use client";
 
@@ -1514,7 +1514,7 @@ export interface TextEditSuggestionCapsuleProps {
   /** Px to keep free at the window's top and bottom. */
   safeArea: { top: number; bottom: number };
   /**
-   * The host's own buttons, before Undo and Keep.
+   * The host's own buttons. With them the bar ends in Undo and Keep; alone it is Keep, then Undo.
    * @default undefined
    */
   actions?: React.ReactNode;
@@ -1568,6 +1568,25 @@ export function TextEditSuggestionCapsule({
   // Enter and Space press a button as a click without a pointer: `detail` is 0.
   const answer = (what: "keep" | "undo") => (event: React.MouseEvent) =>
     onAnswer(what, event.detail === 0);
+
+  const keep = writes ? (
+    <Toolbar.Button
+      ref={first}
+      disabled={keeping}
+      render={<Button onClick={answer("keep")} />}
+    >
+      Keep
+    </Toolbar.Button>
+  ) : null;
+  const undo = (
+    <Toolbar.Button
+      ref={writes ? undefined : first}
+      disabled={keeping}
+      render={<Button variant="secondary" onClick={answer("undo")} />}
+    >
+      {writes ? "Undo" : "Leave it"}
+    </Toolbar.Button>
+  );
 
   return (
     <Toolbar.Root
@@ -1641,23 +1660,18 @@ export function TextEditSuggestionCapsule({
           </span>
         )
       ) : null}
-      {actions}
-      <Toolbar.Button
-        ref={writes ? undefined : first}
-        disabled={keeping}
-        render={<Button variant="secondary" onClick={answer("undo")} />}
-      >
-        {writes ? "Undo" : "Leave it"}
-      </Toolbar.Button>
-      {writes ? (
-        <Toolbar.Button
-          ref={first}
-          disabled={keeping}
-          render={<Button onClick={answer("keep")} />}
-        >
-          Keep
-        </Toolbar.Button>
-      ) : null}
+      {actions ? (
+        <>
+          {actions}
+          {undo}
+          {keep}
+        </>
+      ) : (
+        <>
+          {keep}
+          {undo}
+        </>
+      )}
     </Toolbar.Root>
   );
 }
