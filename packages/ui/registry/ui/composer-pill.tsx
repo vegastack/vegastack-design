@@ -1,4 +1,4 @@
-// @vegastack composer-pill@0.208.1 sha256-yPiTylKDX5WjIa13n9dZ43/VADrZIsGs4ZwzhwSxodE=
+// @vegastack composer-pill@0.208.1 sha256-vIAdWvXfptwbgnvbOvrvMPAneOXkzrzxqCgMNUlmCjI=
 
 "use client";
 
@@ -21,6 +21,11 @@ const PAGE_SHARE = 0.4;
 /** What a composer's own box says: at rest it is empty and nothing in it is in use. */
 const BOX = '[data-slot="composer-box"]';
 const FIELD = "[contenteditable=true], textarea";
+/** Words or files are in the box: its own, quoted ones, or chips the page put in it. */
+const FILLED =
+  '[data-slot="composer-quote"],[data-slot="composer-attachments"]';
+const isFilled = (composer: Element) =>
+  composer.hasAttribute("data-filled") || !!composer.querySelector(FILLED);
 /** The open box's clip: past its edges, so its shadow shows (as its class below says it). */
 const OPEN_CLIP = "inset(-2rem -2rem -2rem -2rem round 2rem)";
 
@@ -56,8 +61,9 @@ export interface ComposerPillProps extends Omit<
 
 /**
  * `ComposerPill` — a `Composer` folded to one pill, for a page people read. Give it the width the
- * open box has; closed, only the pill takes clicks. It asks the box itself whether it can fold
- * (`data-rest`), so words, a file, a menu or a recording keep it open.
+ * open box has; closed, only the pill takes clicks. A press, the caret, or words or files in the box
+ * open it; a line in it (`ComposerNotice`) doesn't, and shows once it is open. Whether it can fold the
+ * box says itself (`data-rest`), so words, a file, a menu or a recording keep it open.
  *
  * @example
  * <ComposerPill label="Ask Donna" icon={<WandSparkles aria-hidden />}>
@@ -134,7 +140,13 @@ export function ComposerPill({
           if (!composer?.hasAttribute("data-rest")) show(true);
           return;
         }
-        if (composer) show(!composer.hasAttribute("data-rest"));
+        // Closed, only words or files open it: a line ("You're offline") comes with nobody near.
+        if (composer)
+          show(
+            is.current
+              ? !composer.hasAttribute("data-rest")
+              : isFilled(composer),
+          );
         else show(!!field?.value);
       });
     };
@@ -143,7 +155,7 @@ export function ComposerPill({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["data-rest"],
+      attributeFilter: ["data-rest", "data-filled"],
     });
     el.addEventListener("focusout", look);
     // The box answers Escape itself (a menu, Stop, letting go of the caret): only that it was pressed

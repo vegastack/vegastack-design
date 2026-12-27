@@ -17,4 +17,6 @@
 - **`StatusPicker`:** a group whose only status has the group's name shows no heading over it.
 - **`MembersStack`:** its popover is as wide as its people.
 - **`FieldCellDisplay` in a property row:** the value stands on its label's line, and a tick box you can change is a Tab stop.
+- **`ComposerPill`:** closed, it opens for a press, the caret, or words or files in its box. A line alone (`ComposerNotice`: "You're offline"), an error or `holdOpen` no longer opens it; the line shows once the box is open.
+- **`Input` and `Textarea` `ghost`:** no round corner, so the text cursor before the first letter is whole.
 - **Tokens:** the new utility `row-end-overlay` lays a row's controls over its end.

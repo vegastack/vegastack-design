@@ -17967,7 +17967,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.208.1",
-        "integrity": "sha256-KxO7Pj8BzNSJLDCo24n+9poYIuAOI2y3NuW2ctXIuVI="
+        "integrity": "sha256-h3T+/FOqI6tN3qeYSKRzgFl6e98uMFxZXah63OHuw5s="
       }
     },
     {
@@ -21692,7 +21692,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.208.1",
-        "integrity": "sha256-ig5OoHu++wUJCOO1m9+t8V1TFNLYQsC0+Xh0S7HIp5M="
+        "integrity": "sha256-proK5N0h8euu5+WcbMBPv+ODUL7/rO9UmBDp0e30DW8="
       }
     },
     {
@@ -23223,7 +23223,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.208.1",
-        "integrity": "sha256-LJiECCjCWigra4nLdaQXeB74RTK1A7XChgu+nqprbOY="
+        "integrity": "sha256-BzunIAYvSH4k2nRUu+9JF6lwdo7NxTrQndqkVdIEBCI="
       }
     },
     {
@@ -23251,7 +23251,7 @@
         "whenToUse": "Ask on a page people read or work in (a document, a record, a list, a table), where a box in view all the time takes room from it.",
         "whenNotToUse": "A chat, whose box is always there (Composer in a ComposerDock).",
         "version": "0.208.1",
-        "integrity": "sha256-yPiTylKDX5WjIa13n9dZ43/VADrZIsGs4ZwzhwSxodE="
+        "integrity": "sha256-vIAdWvXfptwbgnvbOvrvMPAneOXkzrzxqCgMNUlmCjI="
       }
     },
     {
