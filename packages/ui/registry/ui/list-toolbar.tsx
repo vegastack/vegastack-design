@@ -1465,16 +1465,12 @@ export function ListToolbar({
     // not flip back mid-edit; a narrowing row still collapses further.
     next = Math.max(next, frozen.current);
     // An open icon search keeps the tools as they are and asks for the primary's line instead,
-    // when a readable field doesn't fit beside it.
+    // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
+    // same through the lead's width, `--list-toolbar-lead`).
     const opensWide =
       openIconSearch &&
       primaryWidth > 0 &&
-      neededWidth(next, {
-        ...measured,
-        search: METRICS.search,
-        foldedSearch: METRICS.search,
-      }) >
-        beside + 0.05;
+      neededWidth(MAX_LEVEL, openSearchParts(measured)) > beside + 0.05;
     const focused = document.activeElement;
     if (!liveRef.current && focused instanceof HTMLElement)
       early.current = row.contains(focused)
@@ -2051,7 +2047,7 @@ export function ListToolbar({
               live
                 ? undefined
                 : ({
-                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, parts) / 16}rem`,
+                    "--list-toolbar-lead": `${neededWidth(MAX_LEVEL, openIconSearch ? openSearchParts(parts) : parts) / 16}rem`,
                   } as React.CSSProperties)
             }
             className={
