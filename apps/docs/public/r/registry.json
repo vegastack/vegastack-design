@@ -460,7 +460,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.208.1",
-        "integrity": "sha256-ce1ttWrjSqg7iJv8ojUDklEIIg1uAKS7BeGzMYMzHxo="
+        "integrity": "sha256-3ck6NcErfBrRxjcMRaRKn25axtQWgTfzxUQP85jze4A="
       }
     },
     {
@@ -1752,7 +1752,7 @@
         "whenToUse": "Join related controls into one unit — a split action, a segmented action bar, an input with a leading or trailing control.",
         "whenNotToUse": "A single selection among peers (ToggleGroup) or unrelated actions that only happen to sit together.",
         "version": "0.208.1",
-        "integrity": "sha256-cIJDyqJel+N3kOfFUYebBLvA/+qg3Bl6AyDygpRitpQ="
+        "integrity": "sha256-aAE1UyOvUFJRVa63cJV7cSAlkn8GLYOtYjDtGiJDC2M="
       }
     },
     {
@@ -1813,7 +1813,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.208.1",
-        "integrity": "sha256-UjHg4MNq4vlVrbab5fxKhP/fCalhC4PJycg98Vzu7DM="
+        "integrity": "sha256-c08iUmdJMrCT7wAZ3UAh7XZuhQJHE/1bYfYjntpmWM8="
       }
     },
     {
@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.208.1",
-        "integrity": "sha256-nPvu9Vpkpb8peF8URsrA2EW7+4Tw+3MYLid8MjI3X38="
+        "integrity": "sha256-1Ak/2VmTXkho/tafWZMdWVAsqoX6uWvuCmmkt/1f3Jk="
       }
     },
     {

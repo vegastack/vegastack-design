@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-nPvu9Vpkpb8peF8URsrA2EW7+4Tw+3MYLid8MjI3X38=
+// @vegastack data-grid@0.208.1 sha256-1Ak/2VmTXkho/tafWZMdWVAsqoX6uWvuCmmkt/1f3Jk=
 
 "use client";
 
@@ -2512,8 +2512,7 @@ function GridHeadCellImpl<T>({
               // An embedded block's first column starts at 12px, with the block's title.
               "in-data-embedded:first:ps-3",
               // The sort button brings 6px of its own; a header menu fills the cell inside its 2px.
-              sortable &&
-                "group/sort-head px-1 in-data-embedded:first:ps-1.5",
+              sortable && "group/sort-head px-1 in-data-embedded:first:ps-1.5",
               column.headerMenu &&
                 "group/sort-head p-0.5 in-data-embedded:first:ps-1",
               p.offset != null && "sticky z-30 bg-(--data-grid-bg)",

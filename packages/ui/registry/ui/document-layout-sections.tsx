@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.208.1 sha256-ce1ttWrjSqg7iJv8ojUDklEIIg1uAKS7BeGzMYMzHxo=
+// @vegastack document-layout@0.208.1 sha256-3ck6NcErfBrRxjcMRaRKn25axtQWgTfzxUQP85jze4A=
 
 "use client";
 
@@ -310,6 +310,8 @@ export function DocumentLayoutBlock({
       contentEditable={false}
       className={cn(
         "my-2 rounded-block bg-card text-card-foreground",
+        // The block's edge is drawn 1px inside it: a grid's pinned cells would paint over it.
+        "[&_[data-slot=data-grid]]:[clip-path:inset(-100vmax_1px)]",
         className,
       )}
       {...props}
