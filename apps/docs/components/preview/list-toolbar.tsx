@@ -639,6 +639,11 @@ export function listToolbarTable(): ReactNode {
   const ask = React.useRef(0);
   // Every change of the words, typed or cleared: an answer belongs to the words it answered, and
   // one still on its way is dropped.
+  // A field the words name, offered after the question.
+  const queryWords = query.trim().toLowerCase().split(/\s+/);
+  const goTo = REQUEST_FIELDS.find((field) =>
+    queryWords.includes(field.label.toLowerCase()),
+  );
   const changeQuery = (next: string) => {
     setQuery(next);
     ask.current += 1;
@@ -740,7 +745,9 @@ export function listToolbarTable(): ReactNode {
             placeholder: "Search or ask",
             variant: "icon",
             pending: asking,
-            suggestion: {
+            // In order: ask, then go to a field the words name ("due this week": Go to Due).
+            suggestion: [
+            {
               label: "Ask about this table",
               icon: <Sparkles aria-hidden />,
               minWords: 2,
@@ -767,6 +774,20 @@ export function listToolbarTable(): ReactNode {
                 );
               },
             },
+            ...(goTo != null
+              ? [
+                  {
+                    label: `Go to ${goTo.label}`,
+                    icon: <Columns3 aria-hidden />,
+                    minWords: 1,
+                    onSelect: () => {
+                      changeQuery("");
+                      toast.add({ title: `${goTo.label} is in view` });
+                    },
+                  },
+                ]
+              : []),
+            ],
           }}
           answer={
             answer != null ? (
