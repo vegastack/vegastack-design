@@ -2989,6 +2989,62 @@ test("the press that brings the editor in is heard outside, and what it selects 
     await write(drag.screen, "The Z hang low");
   }
   document.removeEventListener("click", heard);
+
+  // Letters typed before the button is up go where it pressed, on a gap too, and never into a
+  // later edit; a scrolled text keeps the lines in sight.
+  const lines = Array.from({ length: 30 }, (_, i) => `Line${i} stands`);
+  for (const [value, pick, scrolled, result] of [
+    ["Dear [name](gap://n), hello", "[data-slot$=-gap]", 0, "Dear Zed, hello"],
+    [lines.join("\n\n"), "p:nth-of-type(20)", 400, "Line19 stands"],
+  ] as const) {
+    const screen = await render(
+      <>
+        <style>{geometryCss}</style>
+        <TextEdit
+          format="markdown"
+          aria-label="Summary"
+          defaultValue={value}
+          citation={cite}
+          maxHeight={120}
+        />
+      </>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const view = readView(screen)!;
+    const area = view.closest("[data-slot=text-edit-content]")!;
+    area.scrollTop = scrolled;
+    const target = view.querySelector(pick)!;
+    if (scrolled) target.scrollIntoView({ block: "center" });
+    const box = target.getBoundingClientRect();
+    const at = { clientX: box.left + 4, clientY: box.top + box.height / 2 };
+    const press = { ...at, bubbles: true, cancelable: true, buttons: 1 };
+    target.dispatchEvent(new MouseEvent("mousedown", press));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(readView(screen)).toBe(view);
+    view.dispatchEvent(
+      new InputEvent("beforeinput", {
+        inputType: "insertText",
+        data: "Zed",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    // Let go over a frame: this window hears no mouseup, only the next move.
+    window.dispatchEvent(new MouseEvent("mousemove", { ...at, buttons: 0 }));
+    await vi.waitFor(() => expect(visibleEditor(screen)).not.toBeNull());
+    const changed = [...visibleEditor(screen)!.querySelectorAll("p")].filter(
+      (line) => line.textContent!.includes("Zed"),
+    );
+    expect(changed).toHaveLength(1);
+    expect(
+      scrolled
+        ? changed[0]!.textContent!.replace("Zed", "")
+        : changed[0]!.textContent,
+    ).toBe(result);
+    await screen.unmount();
+  }
 });
 
 test("citations: a loaded editor waits for a click; leaving commits, then the read view returns", async () => {

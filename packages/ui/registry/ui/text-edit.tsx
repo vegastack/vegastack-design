@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-Ct3apP1PoiWD/rdVNPV12C6ocfh/Pjfzza+xzhG/sSo=
+// @vegastack text-edit@0.214.0 sha256-j1yF5YWqVo5qoe+sw8e+iuAqIlYYaoIChbCLYCIfnnA=
 
 "use client";
 
@@ -1658,8 +1658,17 @@ export function ImageViewerScope({
 type Intent = { x: number; y: number; checkbox: boolean } | "start" | "end";
 type Point = { x: number; y: number };
 
-/** A press is over: let go, taken by the system, or turned into a menu. */
-const PRESS_ENDS = ["mouseup", "pointercancel", "contextmenu", "blur"] as const;
+/**
+ * A press is over: let go, taken by the system, turned into a menu, or let go where this window
+ * doesn't hear it (a frame), which the next move shows.
+ */
+const PRESS_ENDS = [
+  "mouseup",
+  "mousemove",
+  "pointercancel",
+  "contextmenu",
+  "blur",
+] as const;
 
 /** Where on screen the selection inside `root` begins and ends; null without one, or beyond it. */
 function selectionPoints(
@@ -1760,7 +1769,15 @@ function replayInput(editor: Editor, input: ReadInput) {
     return;
   }
   if ("text" in input) {
-    editor.commands.insertContent({ type: "text", text: input.text });
+    // A selected gap takes letters itself, as it does from the keyboard.
+    const typed = new InputEvent("beforeinput", {
+      inputType: "insertText",
+      data: input.text,
+      bubbles: true,
+      cancelable: true,
+    });
+    if (editor.view.dom.dispatchEvent(typed))
+      editor.commands.insertContent({ type: "text", text: input.text });
     return;
   }
   // Through the key handlers themselves: Tiptap's `keyboardShortcut` holds every step back until
@@ -2775,8 +2792,11 @@ function TextEditRecord(props: TextEditProps) {
   } | null>(null);
   const editorRef = React.useRef<Editor | null>(null);
   const intentRef = React.useRef<Intent | null>(null);
-  // Where the read view's selection began and ended on screen, as it went.
-  const selectedRef = React.useRef<{ anchor: Point; head: Point } | null>(null);
+  // How far the read view was scrolled, and where on screen its selection began and ended, as it went.
+  const leftRef = React.useRef<{
+    scrolled: number;
+    selected: ReturnType<typeof selectionPoints>;
+  } | null>(null);
   // The reader left the read view for another control while the editor loaded: the swap keeps what
   // they typed and leaves their focus where it is.
   const movedOnRef = React.useRef(false);
@@ -2845,6 +2865,8 @@ function TextEditRecord(props: TextEditProps) {
     const released = (event: Event) => {
       // Of the window itself, not of a field in it.
       if (event.type === "blur" && event.target !== window) return;
+      if (event.type === "mousemove" && (event as MouseEvent).buttons & 1)
+        return;
       timer ??= setTimeout(() => {
         end();
         setPressed(false);
@@ -3144,8 +3166,8 @@ function TextEditRecord(props: TextEditProps) {
     const editor = editorRef.current;
     const intent = intentRef.current;
     intentRef.current = null;
-    const selected = selectedRef.current;
-    selectedRef.current = null;
+    const left = leftRef.current;
+    leftRef.current = null;
     if (!editor || editor.isDestroyed) return;
     if (pendingValueRef.current !== null) {
       editorHandle.current?.setValue(pendingValueRef.current);
@@ -3183,6 +3205,14 @@ function TextEditRecord(props: TextEditProps) {
       handOver();
     };
     if (!intent) return release();
+    // Whatever the press was on, what was typed since goes in, now: never into a later edit.
+    const finish = () => {
+      const typed = inputRef.current.splice(0);
+      for (const input of typed) replayInput(editor, input);
+      release();
+      // No blur will come to save it: the reader is already elsewhere.
+      if (movedOn && typed.length > 0) settleRef.current?.();
+    };
     const movedOn = movedOnRef.current;
     movedOnRef.current = false;
     // Nothing typed and nothing waiting: the reader is done here, so the read view stays.
@@ -3215,13 +3245,20 @@ function TextEditRecord(props: TextEditProps) {
       if (!movedOn) editor.commands.scrollIntoView();
     };
     if (typeof intent === "object") {
+      // The same lines in sight, so a point on screen is the same place in the text.
+      const area = editor.view.dom.closest("[data-slot=text-edit-content]");
+      if (area && left) area.scrollTop = left.scrolled;
+      const selected = left?.selected;
+      const at = (point: Point) =>
+        editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
       if (intent.checkbox) {
         const box = document
           .elementFromPoint(intent.x, intent.y)
           ?.closest<HTMLElement>("[data-slot=checkbox]");
         if (box) {
           box.click();
-          return release();
+          if (inputRef.current.length > 0) place(at(intent) ?? "end");
+          return finish();
         }
       }
       // A press on a gap, before the editor was here, selects it as a press in the editor does.
@@ -3233,10 +3270,8 @@ function TextEditRecord(props: TextEditProps) {
           from: editor.view.posAtDOM(gap, 0),
           to: editor.view.posAtDOM(gap, gap.childNodes.length),
         });
-        return release();
+        return finish();
       }
-      const at = (point: Point) =>
-        editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
       // What the press, or a key after it, selected in the read view: it stays selected.
       const from = selected && at(selected.anchor);
       const to = selected && at(selected.head);
@@ -3244,11 +3279,7 @@ function TextEditRecord(props: TextEditProps) {
       // Its beginning has scrolled away: the caret stands at its end, not where the press began.
       else place(to ?? at(intent) ?? "end");
     } else place(intent);
-    const typed = inputRef.current.splice(0);
-    for (const input of typed) replayInput(editor, input);
-    release();
-    // No blur will come to save it: the reader is already elsewhere.
-    if (movedOn && typed.length > 0) settleRef.current?.();
+    finish();
   }, [ready, handOver, readFirst]);
 
   const handleGutter = useHandleGutter(
@@ -3294,7 +3325,11 @@ function TextEditRecord(props: TextEditProps) {
       node.removeEventListener("beforeinput", onBeforeInput);
       // Still in the document here, where the editor is about to stand.
       if (intentRef.current && typeof intentRef.current === "object")
-        selectedRef.current = selectionPoints(node);
+        leftRef.current = {
+          scrolled:
+            node.closest("[data-slot=text-edit-content]")?.scrollTop ?? 0,
+          selected: selectionPoints(node),
+        };
     };
   }, []);
 
