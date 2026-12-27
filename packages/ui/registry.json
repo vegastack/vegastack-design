@@ -1892,7 +1892,7 @@
       "meta": {
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -1928,7 +1928,7 @@
       "meta": {
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, with search for a long list, or Combobox) — or a small static action menu (DropdownMenu).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -2701,7 +2701,7 @@
       "meta": {
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
-        "version": "0.208.1"
+        "version": "0.213.0"
       }
     },
     {
@@ -3661,7 +3661,7 @@
       "meta": {
         "whenToUse": "A visible upload surface — drop files, click to browse, paste — that hands accepted File[]s to the host and typed rejections back.",
         "whenNotToUse": "Chrome-less acquisition inside another surface (compose use-file-drop directly) or rendering the staged files and their upload progress (Attachment with AttachmentProgress, laid out by AttachmentGroup).",
-        "version": "0.208.1"
+        "version": "0.213.0"
       }
     },
     {
@@ -3802,7 +3802,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.212.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -3854,7 +3854,7 @@
       "meta": {
         "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
         "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
-        "version": "0.210.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -3875,7 +3875,7 @@
       "meta": {
         "whenToUse": "A control of ours that stands among form fields and opens a popup.",
         "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
-        "version": "0.210.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -3896,7 +3896,7 @@
       "meta": {
         "whenToUse": "A popup or an uploader of ours that hands the focus back to its trigger.",
         "whenNotToUse": "Hiding the focus of a control the keyboard is on — never.",
-        "version": "0.210.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -3922,7 +3922,7 @@
       "meta": {
         "whenToUse": "Installed automatically with EmojiPicker or ShortcutOverlay; import it directly when building another popup that filters its own contents.",
         "whenNotToUse": "A standalone search field on a page — that is Input, or InputGroup with a leading addon. A command palette is Command, which brings its own input.",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -14701,7 +14701,7 @@
       "meta": {
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
-        "version": "0.208.1"
+        "version": "0.213.0"
       }
     },
     {
@@ -15653,7 +15653,7 @@
       "meta": {
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -15844,7 +15844,7 @@
       "meta": {
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (RecordPicker).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -15878,7 +15878,7 @@
       "meta": {
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, with search when it is long), people (PeoplePicker) or a place to move something (DestinationPicker).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -16575,7 +16575,7 @@
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -16660,7 +16660,7 @@
       "meta": {
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), or free-text/async search (Combobox).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -19366,7 +19366,7 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and ModelEffortMenu in ComposerActionsStart, the mic and Send in ComposerActionsEnd.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer, the same box without a model), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.211.0"
+        "version": "0.213.0"
       }
     },
     {
@@ -23170,7 +23170,7 @@
       "meta": {
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
-        "version": "0.208.1"
+        "version": "0.213.0"
       }
     },
     {
@@ -23774,7 +23774,7 @@
       "meta": {
         "whenToUse": "A person choosing the drawing of a page they write: a form's thank-you page, a start page.",
         "whenNotToUse": "Our own empty and error states — Empty with its `art`; a space's or project's mark — PlaceIconPicker; a photo — Cover.",
-        "version": "0.208.1"
+        "version": "0.213.0"
       }
     },
     {

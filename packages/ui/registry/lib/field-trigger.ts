@@ -1,4 +1,4 @@
-// @vegastack field-trigger@0.210.0 sha256-qtCT5oXFBYHejtubmlwgB42geKTwJy2cMPpGcY3Jne8=
+// @vegastack field-trigger@0.213.0 sha256-WnbWnimNkUnTS6osATTWcvVrefLE0tqKUh2TMlzQKtY=
 
 /**
  * field-trigger — the look of a field that opens a list or a calendar instead of taking typing: the
