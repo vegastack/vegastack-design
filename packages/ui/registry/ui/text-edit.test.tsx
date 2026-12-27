@@ -9181,6 +9181,29 @@ test("a gap is selected whole by a press or an arrow, typing replaces it as plai
   expect(markdown()).toBe("- Hello [company](gap://c), on Friday");
 });
 
+test("Tab right after a gap was typed over goes on to the next one, and the words that follow land there", async () => {
+  const screen = await render(
+    <TextEdit
+      format="markdown"
+      aria-label="Doc"
+      defaultValue="Report for [company](gap://c)\n\nOn [when?](gap://) by [who?](gap://)"
+    />,
+  );
+  await screen.getByRole("textbox").click();
+  const root = await vi.waitFor(() => {
+    const pm = screen.container.querySelector(".ProseMirror");
+    expect(pm?.querySelectorAll("[data-type=gap]")).toHaveLength(3);
+    return pm!;
+  });
+  const editor = suggestionEditor(root);
+  await userEvent.click(root.querySelector("[data-type=gap]")!);
+  await userEvent.keyboard("Acme{Tab}Monday{Tab}Ben");
+  expect(document.activeElement).toBe(root);
+  expect(editor.getMarkdown().trim()).toBe(
+    "Report for Acme\n\nOn Monday by Ben",
+  );
+});
+
 /* --- text that arrives ------------------------------------------------------------------------- */
 
 const ARRIVING =
