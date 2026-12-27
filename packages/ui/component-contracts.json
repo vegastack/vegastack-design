@@ -63528,6 +63528,7 @@
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
         "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save",
         "Text typed on the read view is committed when the reader moves on before the editor comes in",
+        "The press that brings the editor in is heard outside, and what it selects stays selected",
         "Words one record refused or never answered reach only its own onCommit; a new recordId starts clean, and an id that arrives keeps the editor",
         "With citation, the read view shows what the editor holds once a waiting value is in, and a host’s echo never closes an open editor",
         "A failed save reaches reportError once"

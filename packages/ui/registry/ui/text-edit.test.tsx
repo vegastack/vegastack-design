@@ -2924,6 +2924,73 @@ const visibleEditor = (screen: Awaited<ReturnType<typeof render>>) =>
     '[data-slot="text-edit-content"]:not([hidden]) .ProseMirror',
   );
 
+test("the press that brings the editor in is heard outside, and what it selects stays selected", async () => {
+  const heard = vi.fn();
+  document.addEventListener("click", heard);
+  // `citation` keeps the read view standing until it is pressed, its editor loaded behind it.
+  const mount = async () => {
+    const screen = await render(
+      <TextEdit
+        format="markdown"
+        aria-label="Summary"
+        defaultValue="The amber lamps hang low"
+        citation={cite}
+      />,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const text = readView(screen)!.querySelector("p")!;
+    const node = document
+      .createTreeWalker(text, NodeFilter.SHOW_TEXT)
+      .nextNode()!;
+    const box = text.getBoundingClientRect();
+    /** Before the letter at `index`, within the paragraph. */
+    const before = (index: number) => {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const letter = range.getBoundingClientRect();
+      return {
+        x: letter.left - box.left + 1,
+        y: letter.top - box.top + letter.height / 2,
+      };
+    };
+    return { screen, text, before };
+  };
+  const write = async (
+    screen: Awaited<ReturnType<typeof render>>,
+    result: string,
+  ) => {
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(visibleEditor(screen)),
+    );
+    document.execCommand("insertText", false, "Z");
+    expect(visibleEditor(screen)!.textContent).toBe(result);
+    await screen.unmount();
+  };
+
+  const click = await mount();
+  await userEvent.click(click.text, { position: click.before(4) });
+  expect(heard).toHaveBeenCalledTimes(1);
+  await write(click.screen, "The Zamber lamps hang low");
+
+  for (const [from, to] of [
+    [4, 15],
+    [15, 4],
+  ] as const) {
+    heard.mockClear();
+    const drag = await mount();
+    await userEvent.dragAndDrop(drag.text, drag.text, {
+      sourcePosition: drag.before(from),
+      targetPosition: drag.before(to),
+    });
+    expect(heard).toHaveBeenCalledTimes(1);
+    await write(drag.screen, "The Z hang low");
+  }
+  document.removeEventListener("click", heard);
+});
+
 test("citations: a loaded editor waits for a click; leaving commits, then the read view returns", async () => {
   const onCommit = vi.fn();
   const screen = await render(

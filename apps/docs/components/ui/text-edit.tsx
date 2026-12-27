@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.214.0 sha256-W2xwOVKqfoacwEuKdmK6f37QIbsbTZkdczEtGBG7Obs=
+// @vegastack text-edit@0.214.0 sha256-Ct3apP1PoiWD/rdVNPV12C6ocfh/Pjfzza+xzhG/sSo=
 
 "use client";
 
@@ -1656,6 +1656,38 @@ export function ImageViewerScope({
 
 /** Where the caret goes once the editor is in: the clicked point, or an end of the document. */
 type Intent = { x: number; y: number; checkbox: boolean } | "start" | "end";
+type Point = { x: number; y: number };
+
+/** A press is over: let go, taken by the system, or turned into a menu. */
+const PRESS_ENDS = ["mouseup", "pointercancel", "contextmenu", "blur"] as const;
+
+/** Where on screen the selection inside `root` begins and ends; null without one, or beyond it. */
+function selectionPoints(
+  root: HTMLElement,
+): { anchor: Point; head: Point } | null {
+  const selection = root.ownerDocument.getSelection();
+  if (!selection || selection.isCollapsed) return null;
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
+  if (!root.contains(anchorNode) || !root.contains(focusNode)) return null;
+  const point = (node: Node, offset: number): Point | null => {
+    const range = root.ownerDocument.createRange();
+    range.setStart(node, offset);
+    const caret = range.getClientRects()[0];
+    if (caret) return { x: caret.left, y: caret.top + caret.height / 2 };
+    // Between blocks there is no caret: the edge of the one beside it.
+    const next = node.childNodes[offset];
+    const beside = next ?? node.childNodes[offset - 1];
+    if (!beside) return null;
+    range.selectNodeContents(beside);
+    const rects = range.getClientRects();
+    const box = next ? rects[0] : rects[rects.length - 1];
+    if (!box) return null;
+    return { x: next ? box.left : box.right, y: box.top + box.height / 2 };
+  };
+  const anchor = point(anchorNode!, anchorOffset);
+  const head = point(focusNode!, focusOffset);
+  return anchor && head && { anchor, head };
+}
 
 /** An edit made on the read view while the editor loaded, kept to replay into it. */
 type ReadInput =
@@ -2728,7 +2760,11 @@ function TextEditRecord(props: TextEditProps) {
   const [active, setActive] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
   const [engaged, setEngaged] = React.useState(false);
-  const ready = loaded && (engaged || !readFirst);
+  // `pressed`: a press that began on the read view is still going on. The swap waits for its end: a
+  // browser sends no click for a press whose target is gone, so nothing outside (an open popover)
+  // would hear of it, and what the press selects would go with the read view.
+  const [pressed, setPressed] = React.useState(false);
+  const ready = loaded && !pressed && (engaged || !readFirst);
   const readyRef = React.useRef(ready);
   readyRef.current = ready;
   // The editor's document as the session left it, for the read view until the host's `value`
@@ -2739,6 +2775,8 @@ function TextEditRecord(props: TextEditProps) {
   } | null>(null);
   const editorRef = React.useRef<Editor | null>(null);
   const intentRef = React.useRef<Intent | null>(null);
+  // Where the read view's selection began and ended on screen, as it went.
+  const selectedRef = React.useRef<{ anchor: Point; head: Point } | null>(null);
   // The reader left the read view for another control while the editor loaded: the swap keeps what
   // they typed and leaves their focus where it is.
   const movedOnRef = React.useRef(false);
@@ -2795,6 +2833,32 @@ function TextEditRecord(props: TextEditProps) {
   const activateAndHold = (intent: Intent) => {
     activate(intent);
     holdFocus();
+  };
+  const endPressRef = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => () => endPressRef.current?.(), []);
+  /** The read view stays until this press has ended and its click has been heard. */
+  const holdPress = () => {
+    endPressRef.current?.();
+    setPressed(true);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // The click follows the release in the same task.
+    const released = (event: Event) => {
+      // Of the window itself, not of a field in it.
+      if (event.type === "blur" && event.target !== window) return;
+      timer ??= setTimeout(() => {
+        end();
+        setPressed(false);
+      });
+    };
+    const end = () => {
+      clearTimeout(timer);
+      for (const type of PRESS_ENDS)
+        window.removeEventListener(type, released, true);
+      endPressRef.current = null;
+    };
+    for (const type of PRESS_ENDS)
+      window.addEventListener(type, released, true);
+    endPressRef.current = end;
   };
   // Text put in place while the editor loads can draw the read view anew: the focus it held stays.
   React.useLayoutEffect(() => {
@@ -3080,6 +3144,8 @@ function TextEditRecord(props: TextEditProps) {
     const editor = editorRef.current;
     const intent = intentRef.current;
     intentRef.current = null;
+    const selected = selectedRef.current;
+    selectedRef.current = null;
     if (!editor || editor.isDestroyed) return;
     if (pendingValueRef.current !== null) {
       editorHandle.current?.setValue(pendingValueRef.current);
@@ -3169,8 +3235,14 @@ function TextEditRecord(props: TextEditProps) {
         });
         return release();
       }
-      const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
-      place(pos?.pos ?? "end");
+      const at = (point: Point) =>
+        editor.view.posAtCoords({ left: point.x, top: point.y })?.pos;
+      // What the press, or a key after it, selected in the read view: it stays selected.
+      const from = selected && at(selected.anchor);
+      const to = selected && at(selected.head);
+      if (from != null && to != null && from !== to) place({ from, to });
+      // Its beginning has scrolled away: the caret stands at its end, not where the press began.
+      else place(to ?? at(intent) ?? "end");
     } else place(intent);
     const typed = inputRef.current.splice(0);
     for (const input of typed) replayInput(editor, input);
@@ -3218,7 +3290,12 @@ function TextEditRecord(props: TextEditProps) {
       keepInput(inputRef.current, event);
     };
     node.addEventListener("beforeinput", onBeforeInput);
-    return () => node.removeEventListener("beforeinput", onBeforeInput);
+    return () => {
+      node.removeEventListener("beforeinput", onBeforeInput);
+      // Still in the document here, where the editor is about to stand.
+      if (intentRef.current && typeof intentRef.current === "object")
+        selectedRef.current = selectionPoints(node);
+    };
   }, []);
 
   const html = format !== "markdown";
@@ -3260,13 +3337,9 @@ function TextEditRecord(props: TextEditProps) {
     suppressContentEditableWarning: true,
     translate: "no" as const,
     onMouseDown: (event: React.MouseEvent) => {
-      if (event.button !== 0 || isCitation(event.target)) return;
-      // The editor is already mounted behind the read view, so the swap happens inside this
-      // press: keep the browser from focusing (and then losing) the read view it removes — the
-      // swap places the caret at this point itself.
-      // A page that has loaded the editor before mounts this one inside the press too.
-      const swapsNow = !ready && (loaded || editorLoaded);
-      if (swapsNow) event.preventDefault();
+      if (event.button !== 0) return;
+      if (editable) holdPress();
+      if (isCitation(event.target)) return;
       activate({
         x: event.clientX,
         y: event.clientY,
@@ -3274,8 +3347,11 @@ function TextEditRecord(props: TextEditProps) {
           (event.target as Element).closest?.("[data-slot=checkbox]"),
         ),
       });
-      if (swapsNow && !loaded) holdFocus();
     },
+    // A press selects; it never drags text, a link or an image out of the read view.
+    onDragStart: editable
+      ? (event: React.DragEvent) => event.preventDefault()
+      : undefined,
     onFocus: (event: React.FocusEvent) => {
       if (!isCitation(event.target)) activate("start");
     },
@@ -3380,6 +3456,7 @@ function TextEditRecord(props: TextEditProps) {
           onMouseDown={(event) => {
             if (!editable || event.target !== event.currentTarget) return;
             event.preventDefault();
+            if (event.button === 0) holdPress();
             activateAndHold("end");
           }}
           className={contentClassName}
