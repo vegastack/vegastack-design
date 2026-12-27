@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-1YU8IRGVjRpZL90hTrEnq36cIAcfonXfvbJAxXDbOaQ=
+// @vegastack add-filter-menu@0.211.0 sha256-7ogt5y41HQaHMrn3PNws8SV9gxkJltHvBT6BOt2U2Uw=
 
 "use client";
 
@@ -590,7 +590,9 @@ export function AddFilterMenu({
         {/* The one search row every list draws (TBH-7): as wide as the panel, a hairline under it. */}
         <PanelSearch
           data-slot="add-filter-menu-input"
-          className="-mx-1.25 -mt-1.25 mb-1.25"
+          // The list scrolls on its own, so the search stands still without sticking (and keeps
+          // its 5px over the first row).
+          className="static -mx-1.25 -mt-1.25 mb-1.25"
         >
           <PanelSearchField
             ref={inputRef}
@@ -1073,7 +1075,9 @@ export function FilterValueList({
       {showSearch && error == null ? (
         <PanelSearch
           data-slot="filter-value-search"
-          className="-mx-1.25 -mt-1.25 mb-1.25"
+          // The list scrolls on its own, so the search stands still without sticking (and keeps
+          // its 5px over the first row).
+          className="static -mx-1.25 -mt-1.25 mb-1.25"
         >
           <PanelSearchField
             ref={inputRef}

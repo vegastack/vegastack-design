@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.211.0 sha256-tiHdaHWsDAitwxyiSmy5mPSqYSj3qM0LdKD61sRF4gQ=
+// @vegastack filter-builder@0.211.0 sha256-1xdZxHbciYXNGbhWS1be2T/5psUAKquUQD7LMrLjkcE=
 
 "use client";
 
@@ -2906,7 +2906,8 @@ function FieldPickList({
     <div data-slot="sort-builder-fields" className="flex min-w-0 flex-col">
       <PanelSearch
         className={cn(
-          "-mx-1.25 mb-1.25",
+          // The list scrolls on its own: the search stands still, 5px over the first row.
+          "static -mx-1.25 mb-1.25",
           top ? "-mt-1.25" : "mt-1.25 border-t",
         )}
       >
