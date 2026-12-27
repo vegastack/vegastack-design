@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "937a6f200a88932bba2b9b90fc51cf9bdc324b7cdae3848d19a1704ec3607bd6",
+  "contractSha256": "4da3a902ab08661bffa603b0e5d094868c9a83a11b0f0b4f3856298bb539bdb2",
   "expectedCounts": {
     "totalRegistryItems": 959,
     "components": 343,
@@ -1196,7 +1196,8 @@
       "wave": "Forms/editing",
       "family": "form",
       "sourceFiles": [
-        "packages/ui/registry/ui/editable-cell.tsx"
+        "packages/ui/registry/ui/editable-cell.tsx",
+        "packages/ui/registry/ui/editable-cell-saves.tsx"
       ],
       "docsSlug": "/docs/components/editable-cell",
       "contractStatus": "reconciled"

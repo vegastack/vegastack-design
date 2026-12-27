@@ -4182,7 +4182,7 @@
       "name": "editable-cell",
       "type": "registry:ui",
       "title": "Editable Cell",
-      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
+      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, a failed save that keeps the typed words with the reason and Try again, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "categories": [
         "form"
       ],
@@ -4209,13 +4209,18 @@
           "path": "packages/ui/registry/ui/editable-cell.tsx",
           "type": "registry:ui",
           "target": "@ui/editable-cell.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/editable-cell-saves.tsx",
+          "type": "registry:ui",
+          "target": "@ui/editable-cell-saves.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.208.1",
-        "integrity": "sha256-VOOKZGKIimmJf+5oWPyZlo7LQU6pC9IFSO73+ur7e8k="
+        "integrity": "sha256-PkU1Ckg2A+0NTJbKkf3naBaMujFGg7v8M1ckx4XZQ3g="
       }
     },
     {
@@ -18710,7 +18715,7 @@
         "whenToUse": "A checklist line linked to a task, or a task named in running text, where the reader ticks it, opens it and sees who and when; MakeTaskPopover to make one from a line.",
         "whenNotToUse": "A task row in a list or board (DataList, BoardCard) or a plain reference to a task in a sentence (InlineChip).",
         "version": "0.208.1",
-        "integrity": "sha256-GYPoYpe6v/iwCKD8pZkCuNQmrjM8bf6M2YqLlyAXbiI="
+        "integrity": "sha256-/4/FCr+TtCKHV7GLRhy5aBhtbpQZ7N2JXRhzssujg/o="
       }
     },
     {
@@ -19783,7 +19788,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.212.0",
-        "integrity": "sha256-adsSNO3kA2WxbPAhrnSX9ofp6TpunuvsUy3R+YR0Bck="
+        "integrity": "sha256-Jel1bF3rwSlVblN4i41rosiyj5JntNm9v2edbRKrxS4="
       }
     },
     {
@@ -21724,7 +21729,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.209.0",
-        "integrity": "sha256-4ZBMiobZnmmRylz1gX6FLbF05nnpgn7GVOYjfFMq1FI="
+        "integrity": "sha256-+9UeAoUvyqBcRGWeVim3nRR90CCO8ShGKr87Zsb/644="
       }
     },
     {

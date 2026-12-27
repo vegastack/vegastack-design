@@ -92,3 +92,35 @@ test("a header is as high while it loads as when it is there, with and without b
   expect(heights[1]![0]).toBeGreaterThan(heights[0]![0]!);
   expect(heights[3]![0]).toBe(heights[2]![0]);
 });
+
+test("a title that couldn't be saved stays with its record, and an open one never moves to the next", async () => {
+  const onRename = vi.fn((_: string) => Promise.reject(new Error("Too long.")));
+  const header = (id: number) => (
+    <RecordHeader
+      title={`Record ${id}`}
+      titleSaveKey={`header:${id}`}
+      onRename={onRename}
+    />
+  );
+  const screen = await render(header(1));
+  const heading = () => document.querySelector("h1")!;
+  const field = () =>
+    heading().querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      "input, textarea",
+    );
+  await screen.getByRole("button", { name: "Edit Title" }).click();
+  await expect.poll(field).not.toBeNull();
+  await userEvent.fill(field()!, "Typed");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => heading().textContent).toContain("Too long.");
+  expect(heading().textContent).toContain("Typed");
+
+  await screen.getByRole("button", { name: "Edit Title" }).click();
+  await expect.poll(field).not.toBeNull();
+  await screen.rerender(header(2));
+  expect(field()).toBeNull();
+  expect(heading().textContent).toBe("Record 2");
+  await screen.rerender(header(1));
+  expect(heading().textContent).toContain("Typed");
+  expect(onRename).toHaveBeenCalledOnce();
+});

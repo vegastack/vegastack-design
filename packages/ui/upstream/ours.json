@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 355,
+    "total": 356,
     "fromExtras": 37
   },
   "items": {
@@ -168,6 +168,11 @@
       "disposition": "keep",
       "family": "form",
       "source": "extras.md"
+    },
+    "editable-cell-saves": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of editable-cell: values whose save failed, kept until they are saved, taken back or dropped, and what the app says about it; not listed in extras.md"
     },
     "emoji-picker": {
       "disposition": "keep",

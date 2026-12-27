@@ -11,6 +11,12 @@ import {
   EditableCellRest,
   type EditableCellEditorProps,
 } from "./editable-cell";
+import {
+  dropUnsavedValues,
+  type EditableCellSaves,
+  EditableCellSavesProvider,
+} from "./editable-cell-saves";
+import { toast } from "./toast";
 
 function deferred() {
   let resolve!: () => void;
@@ -98,30 +104,282 @@ test("a promise-returning commit shows the optimistic value + saving, then saved
   await expect.poll(() => root.getAttribute("data-status")).toBe("saved");
 });
 
-test("a rejected commit reverts the display to `value` and announces it", async () => {
-  const d = deferred();
+const display = () =>
+  document.querySelector<HTMLElement>('[data-slot="editable-cell-display"]')!;
+const line = () =>
+  document.querySelector('[data-slot="editable-cell-unsaved"]')?.textContent ??
+  "";
+
+test("a failed save keeps the typed words until they are saved, replaced or dropped", async () => {
+  const onSave = vi.fn((next: string) =>
+    next === "Refused" || onSave.mock.calls.length < 2
+      ? Promise.reject(new Error("The name is too long."))
+      : Promise.resolve(),
+  );
   const screen = await render(
     <EditableCell
       value="Acme"
       label="Account name"
-      onCommit={() => d.promise}
+      saveKey="a:1"
+      onSave={onSave}
     />,
   );
   await screen.getByRole("button", { name: "Edit Account name" }).click();
   await replaceDraft("Globex");
-  d.reject(new Error("version_conflict"));
-  const root = document.querySelector('[data-slot="editable-cell"]')!;
-  await expect.poll(() => root.getAttribute("data-status")).toBe("error");
-  // The revert: display snaps back to the persisted value.
-  await expect
-    .element(screen.getByRole("button", { name: "Edit Account name" }))
-    .toHaveTextContent("Acme");
-  const announcer = document.querySelector(
-    '[data-slot="announcer"]',
-  ) as HTMLElement;
-  expect(announcer.textContent).toContain(
-    "Couldn't save Account name — value restored",
+  await expect.poll(line).toContain("The name is too long.");
+  expect(display().textContent).toBe("Globex");
+  await screen.getByRole("button", { name: "Try again, Account name" }).click();
+  await expect.poll(line).toBe("");
+  expect(onSave.mock.calls).toEqual([["Globex"], ["Globex"]]);
+
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Refused");
+  await expect.poll(line).toContain("too long");
+  display().focus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => display().textContent).toBe("Acme");
+  expect(line()).toBe("");
+});
+
+test("without a `saveKey` a rejected commit goes back to `value` and announces it", async () => {
+  const screen = await render(
+    <EditableCell
+      value="Acme"
+      label="Account name"
+      onSave={() => Promise.reject(new Error("version_conflict"))}
+    />,
   );
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Globex");
+  await expect.poll(() => display().textContent).toBe("Acme");
+  expect(
+    document.querySelector('[data-slot="announcer"]')!.textContent,
+  ).toContain("Couldn't save Account name — value restored");
+});
+
+test("without a `saveKey` Try again in the message works once the cell is gone", async () => {
+  const add = vi.spyOn(toast, "add");
+  let reject: (error: Error) => void;
+  const onSave = vi.fn(
+    (_: string) => new Promise<void>((_, no) => (reject = no)),
+  );
+  const screen = await render(
+    <EditableCell value="Acme" label="Account name" onSave={onSave} />,
+  );
+  await screen.getByRole("button", { name: "Edit Account name" }).click();
+  await replaceDraft("Globex");
+  await expect.poll(() => display().textContent).toBe("Globex");
+  await screen.unmount();
+  reject!(new Error("Busy"));
+  await expect.poll(() => add.mock.calls.length).toBe(1);
+  (add.mock.calls[0]![0].actionProps!.onClick as () => void)();
+  expect(onSave.mock.calls).toEqual([["Globex"], ["Globex"]]);
+  add.mockRestore();
+});
+
+/** An app whose server is away until `back()`. */
+function awaySaves() {
+  let attempts: (() => Promise<"done" | "away">)[] = [];
+  let holds = 0;
+  const saves: EditableCellSaves = {
+    failure: (error) => ({
+      kind: (error as Error).message === "no answer" ? "away" : "refused",
+    }),
+    whenBack: (attempt) => {
+      attempts.push(attempt);
+      return () => (attempts = attempts.filter((a) => a !== attempt));
+    },
+    hold: () => {
+      holds += 1;
+      return () => (holds -= 1);
+    },
+    left: vi.fn(),
+  };
+  return {
+    saves,
+    waiting: () => attempts.length,
+    attempts: () => attempts,
+    holds: () => holds,
+    back: () => Promise.all(attempts.map((attempt) => attempt())),
+  };
+}
+
+test("words without an answer outlive their cell, are sent again once, and never show on another record", async () => {
+  const app = awaySaves();
+  let away = true;
+  const onSave = vi.fn((_: string) =>
+    away ? Promise.reject(new Error("no answer")) : Promise.resolve(),
+  );
+  const cell = (id: number | null) => (
+    <EditableCellSavesProvider value={app.saves}>
+      {id === null ? null : (
+        <EditableCell
+          value={`Record ${id}`}
+          label="Name"
+          saveKey={`r:${id}`}
+          onSave={onSave}
+        />
+      )}
+    </EditableCellSavesProvider>
+  );
+  const screen = await render(cell(1));
+  await screen.getByRole("button", { name: "Edit Name" }).click();
+  await replaceDraft("Typed");
+  await expect.poll(line).toContain("Not saved yet");
+  // The same cell shows another record, then none, then the first one again.
+  await screen.getByRole("button", { name: "Edit Name" }).click();
+  await screen.rerender(cell(2));
+  expect(display().textContent).toBe("Record 2");
+  expect(line()).toBe("");
+  await screen.rerender(cell(null));
+  await screen.rerender(cell(1));
+  expect(display().textContent).toBe("Typed");
+  expect(line()).toContain("Not saved yet");
+  // Gone again when the server is back: saved without anybody there.
+  await screen.rerender(cell(null));
+  away = false;
+  await app.back();
+  expect(onSave.mock.calls).toEqual([["Typed"], ["Typed"]]);
+  expect(app.waiting()).toBe(0);
+  expect(app.saves.left).not.toHaveBeenCalled();
+  await screen.rerender(cell(1));
+  expect(display().textContent).toBe("Record 1");
+});
+
+test("only the last words are sent, refused ones of a closed cell are told, and none after somebody else signed in", async () => {
+  const app = awaySaves();
+  let answer = "no answer";
+  const onSave = vi.fn((_: string) => Promise.reject(new Error(answer)));
+  const cell = (shown: boolean) => (
+    <EditableCellSavesProvider value={app.saves}>
+      {shown ? (
+        <EditableCell value="Old" label="Name" saveKey="s:1" onSave={onSave} />
+      ) : null}
+    </EditableCellSavesProvider>
+  );
+  const screen = await render(cell(true));
+  const type = async (words: string) => {
+    await screen.getByRole("button", { name: "Edit Name" }).click();
+    await replaceDraft(words);
+    await expect.poll(line).toContain("Not saved yet");
+  };
+  await type("First");
+  await type("Second");
+  expect(app.waiting()).toBe(1);
+  expect(app.holds()).toBe(1);
+  await screen.rerender(cell(false));
+  answer = "You can't edit this.";
+  await app.back();
+  expect(onSave.mock.calls.map(([words]) => words)).toEqual([
+    "First",
+    "Second",
+    "Second",
+  ]);
+  expect(app.saves.left).toHaveBeenCalledExactlyOnceWith(
+    "Second",
+    "Name",
+    expect.objectContaining({ message: answer }),
+  );
+
+  answer = "no answer";
+  await screen.rerender(cell(true));
+  await type("Third");
+  await screen.rerender(cell(false));
+  dropUnsavedValues();
+  expect(app.waiting()).toBe(0);
+  expect(app.holds()).toBe(0);
+  await screen.rerender(cell(true));
+  expect(display().textContent).toBe("Old");
+});
+
+test("a field shown twice has one value: both show it, the last one is sent, dropping it clears both", async () => {
+  const app = awaySaves();
+  const sent: string[] = [];
+  const cell = (label: string) => (
+    <EditableCell
+      value="Old"
+      label={label}
+      saveKey="t:1"
+      onSave={(next) => {
+        sent.push(next);
+        return Promise.reject(new Error("no answer"));
+      }}
+    />
+  );
+  const screen = await render(
+    <EditableCellSavesProvider value={app.saves}>
+      {cell("Page")}
+      {cell("Peek")}
+    </EditableCellSavesProvider>,
+  );
+  const shown = () =>
+    [...document.querySelectorAll('[data-slot="editable-cell-display"]')].map(
+      (el) => el.textContent,
+    );
+  await screen.getByRole("button", { name: "Edit Page" }).click();
+  await replaceDraft("First");
+  await expect.poll(shown).toEqual(["First", "First"]);
+  await expect.poll(app.waiting).toBe(1);
+  await screen.getByRole("button", { name: "Edit Peek" }).click();
+  await replaceDraft("Second");
+  await expect.poll(shown).toEqual(["Second", "Second"]);
+  await expect.poll(app.waiting).toBe(1);
+  await app.back();
+  expect(sent).toEqual(["First", "Second", "Second"]);
+
+  const late = app.attempts()[0]!;
+  dropUnsavedValues();
+  await expect.poll(shown).toEqual(["Old", "Old"]);
+  expect(line()).toBe("");
+  await late();
+  expect(sent).toHaveLength(3);
+});
+
+test("closing a cell never loses its words: not while Try again is on its way, nor without a provider", async () => {
+  const app = awaySaves();
+  let answer: { resolve: () => void; reject: (e: Error) => void };
+  const onSave = () =>
+    new Promise<void>((resolve, reject) => (answer = { resolve, reject }));
+  const cell = (saves: EditableCellSaves | null, shown = true) => {
+    const field = shown ? (
+      <EditableCell value="Old" label="Name" saveKey="u:1" onSave={onSave} />
+    ) : null;
+    return saves ? (
+      <EditableCellSavesProvider value={saves}>
+        {field}
+      </EditableCellSavesProvider>
+    ) : (
+      <div>{field}</div>
+    );
+  };
+  const again: EditableCellSaves = {
+    ...app.saves,
+    failure: () => ({ kind: "again", message: "Busy" }),
+  };
+  const gone = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  const screen = await render(cell(again));
+  await screen.getByRole("button", { name: "Edit Name" }).click();
+  await replaceDraft("Typed");
+  answer!.reject(new Error("busy"));
+  await expect.poll(line).toContain("Busy");
+  await screen.getByRole("button", { name: "Try again, Name" }).click();
+  await screen.rerender(cell(again, false));
+  await gone();
+  expect(app.saves.left).not.toHaveBeenCalled();
+  answer!.reject(new Error("busy"));
+  await expect.poll(() => vi.mocked(app.saves.left).mock.calls.length).toBe(1);
+
+  await screen.rerender(cell(null));
+  await screen.getByRole("button", { name: "Edit Name" }).click();
+  await replaceDraft("Kept");
+  await screen.rerender(cell(null, false));
+  answer!.reject(new Error("Too long"));
+  await gone();
+  await screen.rerender(cell(null));
+  expect(display().textContent).toBe("Kept");
+  expect(line()).toContain("Too long");
+  dropUnsavedValues();
 });
 
 test("controlled status wins over the internal machine", async () => {

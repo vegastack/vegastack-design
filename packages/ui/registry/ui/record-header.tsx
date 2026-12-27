@@ -1,4 +1,4 @@
-// @vegastack record-header@0.212.0 sha256-adsSNO3kA2WxbPAhrnSX9ofp6TpunuvsUy3R+YR0Bck=
+// @vegastack record-header@0.212.0 sha256-Jel1bF3rwSlVblN4i41rosiyj5JntNm9v2edbRKrxS4=
 
 "use client";
 
@@ -41,11 +41,18 @@ export interface RecordHeaderProps extends Omit<
   /** The record's title. */
   title: string;
   /**
-   * Rename in place: the title becomes an `EditableCell` heading that saves on Enter or blur and
-   * rolls back on a failed save. Omit for a read-only title.
+   * Rename in place: the title becomes an `EditableCell` heading that saves on Enter or blur. Give
+   * it a `titleSaveKey`, so a failed save keeps the typed title. Omit for a read-only title.
    * @default undefined
    */
   onRename?: (next: string) => void | Promise<void>;
+  /**
+   * What the title belongs to (`"task:42:title"`), as `EditableCell`'s `saveKey`: a title whose save
+   * fails stays, with the reason under it. It is there again when the record is opened again, and
+   * never shows on another one. Without it the saved title comes back.
+   * @default undefined
+   */
+  titleSaveKey?: string;
   /**
    * Open with the title being renamed, the caret in it: a record made just now.
    * @default false
@@ -163,6 +170,7 @@ export function RecordHeader({
   defaultRenaming = false,
   titleMaxLength,
   titleMaxLengthMessage,
+  titleSaveKey,
   titleLabel = "Title",
   placeholder = "Untitled",
   level = 1,
@@ -183,6 +191,12 @@ export function RecordHeader({
   const Heading = level === 1 ? "h1" : "h2";
   const reading = variant === "reading";
   const [renaming, setRenaming] = React.useState(defaultRenaming);
+  // Another record's title doesn't open because this one's was being edited.
+  const [renamingKey, setRenamingKey] = React.useState(titleSaveKey);
+  if (renamingKey !== titleSaveKey) {
+    setRenamingKey(titleSaveKey);
+    setRenaming(false);
+  }
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
   const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
   const minLine = reading ? "min-h-10.5" : level === 1 ? "min-h-8" : "min-h-7";
@@ -267,6 +281,7 @@ export function RecordHeader({
               editing={renaming}
               onEditingChange={setRenaming}
               onSave={onRename}
+              saveKey={titleSaveKey}
             />
           ) : (
             <TruncatedText lines={2}>{title || placeholder}</TruncatedText>

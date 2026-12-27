@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { StageDot } from "@/components/ui/stage-dot";
 import { stageColor } from "@/lib/stage-color";
@@ -14,6 +14,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EditableCell, InlineEditTrigger } from "@/components/ui/editable-cell";
+import {
+  type EditableCellSaves,
+  EditableCellSavesProvider,
+} from "@/components/ui/editable-cell-saves";
 import { PriorityIcon } from "@/components/ui/priority-icon";
 import {
   PropertyLabel,
@@ -80,12 +84,60 @@ export function editableCellConflict(): ReactNode {
           flush
           value={amount}
           label="Deal amount"
+          saveKey="demo:amount"
           onSave={() => fakeSave(true, 600)}
         />
         <p className="text-xs text-muted-foreground">
-          Every save fails: the value rolls back, the failure is announced and a
-          toast offers Try again.
+          Every save fails: the typed value stays, with the reason and Try again
+          under it. Escape brings the saved value back.
         </p>
+      </div>
+    </Wrapper>
+  );
+}
+
+const NO_ANSWER_SAVES: EditableCellSaves = {
+  failure: () => ({ kind: "away" }),
+  // An app asks again with growing pauses, and at once when the connection is back.
+  whenBack: (attempt) => {
+    const timer = setInterval(() => void attempt(), 4000);
+    return () => clearInterval(timer);
+  },
+  hold: () => () => {},
+  left: () => {},
+};
+
+export function editableCellNoAnswer(): ReactNode {
+  const [title, setTitle] = useState("Clinic opens at nine");
+  const [away, setAway] = useState(true);
+  const awayNow = useRef(true);
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">Title</span>
+        <EditableCellSavesProvider value={NO_ANSWER_SAVES}>
+          <EditableCell
+            flush
+            value={title}
+            label="Title"
+            saveKey="demo:title"
+            onSave={async (next) => {
+              await fakeSave(awayNow.current, 300);
+              setTitle(next);
+            }}
+          />
+        </EditableCellSavesProvider>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-6 self-start"
+          onClick={() => {
+            awayNow.current = !away;
+            setAway(!away);
+          }}
+        >
+          {away ? "Bring the server back" : "Take the server away"}
+        </Button>
       </div>
     </Wrapper>
   );
