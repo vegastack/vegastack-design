@@ -1,4 +1,4 @@
-// @vegastack search-input@0.208.1 sha256-Mh9Vl6i38FotRmiysUGGVBCwwwAeZxpgnyy0+baWtDQ=
+// @vegastack search-input@0.208.1 sha256-RtiEOeZqf3xcBgNLCCOFcPXAHDJVoGAGO1vTBZsqK34=
 
 "use client";
 
@@ -355,6 +355,8 @@ function SearchInput({
           <InputGroupButton
             data-slot={canClear ? "search-input-clear" : "search-input-close"}
             size="icon-xs"
+            // 44px on touch: the group's button brings a 32px one's hit area.
+            className="pointer-coarse:after:-inset-2.75"
             aria-label={canClear ? clearLabel : closeLabel}
             // Tab or Escape leaves an empty field: its × is for a pointer.
             tabIndex={canClear ? undefined : -1}

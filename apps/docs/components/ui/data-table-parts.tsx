@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.208.1 sha256-SvVpzOUrWzM4zjKVmsHOIou4CdB5j6lQyW2nWE5WKus=
+// @vegastack data-table-parts@0.208.1 sha256-LbKkEaP+jxLrcjdzigbD5jwmFFrUytctp2ANiFzXSxw=
 
 "use client";
 
@@ -2296,7 +2296,7 @@ const SUMMARY_NONE = "\u0000none";
  * Its ground is the cell's (`--summary-bg`: the page's, or what a grid paints its cells with).
  */
 const SUMMARY_CHEVRON =
-  "relative [&>svg]:pointer-fine:absolute [&>svg]:pointer-fine:inset-y-0 [&>svg]:pointer-fine:end-0.5 [&>svg]:pointer-fine:my-auto [&>svg]:pointer-fine:rounded-mark [&>svg]:pointer-fine:bg-(--summary-bg) [&>svg]:pointer-fine:bg-linear-to-r [&>svg]:pointer-fine:from-(--state-hover) [&>svg]:pointer-fine:to-(--state-hover) [&>svg]:pointer-fine:opacity-0 pointer-fine:hover:[&>svg]:opacity-100 pointer-fine:focus-visible:[&>svg]:opacity-100 pointer-fine:data-popup-open:[&>svg]:opacity-100 [.text-end>*>&>svg]:order-first [.text-end>*>&>svg]:pointer-fine:start-0.5 [.text-end>*>&>svg]:pointer-fine:end-auto";
+  "relative [&>svg]:pointer-fine:absolute [&>svg]:pointer-fine:inset-y-0 [&>svg]:pointer-fine:end-0.5 [&>svg]:pointer-fine:my-auto [&>svg]:pointer-fine:rounded-mark [&>svg]:pointer-fine:bg-(--summary-bg) [&>svg]:pointer-fine:bg-linear-to-r [&>svg]:pointer-fine:from-(--state-hover) [&>svg]:pointer-fine:to-(--state-hover) [&>svg]:pointer-fine:opacity-0 pointer-fine:hover:[&>svg]:opacity-100 pointer-fine:focus-visible:[&>svg]:opacity-100 pointer-fine:[[data-slot=grid-summary-cell]:focus-visible_&>svg]:opacity-100 pointer-fine:data-popup-open:[&>svg]:opacity-100 [.text-end>*>&>svg]:order-first [.text-end>*>&>svg]:pointer-fine:start-0.5 [.text-end>*>&>svg]:pointer-fine:end-auto";
 
 /**
  * A chosen function follows its column's alignment (the cell's `text-end`/`text-center`), so a

@@ -2276,7 +2276,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.208.1",
-        "integrity": "sha256-G/qSMGfysVGTeVNWwcXhnHKLij7fDMso53trfhHEZGw="
+        "integrity": "sha256-WbYEj9zSWmeLZ+SHme5zZAiHcsCB5mJHKEg/ilA0Bn0="
       }
     },
     {
@@ -2305,7 +2305,7 @@
         "whenToUse": "An editor too big for its cell (a long text, a picker, a date) that should open over the cell and keep the cell's own face visible; DataGrid uses it for `editing=\"floating\"`.",
         "whenNotToUse": "A pop-up that is not tied to a cell (Popover), or an editor that fits the cell (EditableCell inline).",
         "version": "0.208.1",
-        "integrity": "sha256-ceJEVWyHcVECaog+5NoDtX5a/iruvnnbwV5L/WfDm50="
+        "integrity": "sha256-b4SDf2kuY3MIAknuJ3U4gmrp/zBlddPjXEhtEq3WTIM="
       }
     },
     {
@@ -2978,7 +2978,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.208.1",
-        "integrity": "sha256-SvVpzOUrWzM4zjKVmsHOIou4CdB5j6lQyW2nWE5WKus="
+        "integrity": "sha256-LbKkEaP+jxLrcjdzigbD5jwmFFrUytctp2ANiFzXSxw="
       }
     },
     {
@@ -20155,7 +20155,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.208.1",
-        "integrity": "sha256-Mh9Vl6i38FotRmiysUGGVBCwwwAeZxpgnyy0+baWtDQ="
+        "integrity": "sha256-RtiEOeZqf3xcBgNLCCOFcPXAHDJVoGAGO1vTBZsqK34="
       }
     },
     {
@@ -28191,7 +28191,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.208.1",
-        "integrity": "sha256-FHNE/xyXVg7xTK/hG9IItfmgJDOPDAJKK8KVSTXEey0="
+        "integrity": "sha256-OSXOMxPcfWMaZU0BA0eadH+yWmfQwdi/op3eSkl9eCM="
       }
     },
     {

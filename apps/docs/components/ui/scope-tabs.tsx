@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.208.1 sha256-FHNE/xyXVg7xTK/hG9IItfmgJDOPDAJKK8KVSTXEey0=
+// @vegastack scope-tabs@0.208.1 sha256-OSXOMxPcfWMaZU0BA0eadH+yWmfQwdi/op3eSkl9eCM=
 
 "use client";
 
@@ -599,8 +599,19 @@ function useRestTabs(
     ];
     const measure = () => {
       const all = latest.current;
+      // The current tab gives way beside the menu: what counts is its whole width, else the row
+      // fits without the menu, no longer fits, and so on for good.
+      const whole = new Map(
+        tabs.map((tab) => {
+          const { flexShrink } = tab.style;
+          tab.style.flexShrink = "0";
+          const { width } = tab.getBoundingClientRect();
+          tab.style.flexShrink = flexShrink;
+          return [tab as Element, width];
+        }),
+      );
       const width = (el: Element | null | undefined) =>
-        el?.getBoundingClientRect().width ?? 0;
+        el ? (whole.get(el) ?? el.getBoundingClientRect().width) : 0;
       const gapOf = (el: Element) =>
         Number.parseFloat(getComputedStyle(el).columnGap) || 0;
       const gap = gapOf(list);
@@ -815,12 +826,14 @@ function useTabDrag(
 
 /**
  * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
- * row folds, and the trigger hands it back to the current tab as the row unfolds. Focus that went
- * elsewhere stays there.
+ * row folds, and the trigger hands it back to the current tab as the row unfolds. The same where only
+ * the tabs without room go (`rest`): to the menu that has them, and back once it is gone. Focus that
+ * went elsewhere stays there.
  */
 function useFoldFocus(
   strip: React.RefObject<HTMLDivElement | null>,
   folded: boolean,
+  rest: string,
 ) {
   // The last control in the row that had focus: an inert or removed one loses focus without a
   // `focusin` anywhere else.
@@ -867,12 +880,17 @@ function useFoldFocus(
       ? row.contains(was)
         ? root.querySelector<HTMLElement>("[data-fold-trigger]")
         : null
-      : was.hasAttribute("data-fold-trigger")
-        ? (row.querySelector<HTMLElement>(
-            '[aria-current="page"], [role="tab"][aria-selected="true"]',
-          ) ??
-          row.querySelector<HTMLElement>("a[href], [role=tab]:not([disabled])"))
-        : null;
+      : was.hasAttribute("data-no-room")
+        ? root.querySelector<HTMLElement>("[data-slot=scope-tabs-rest]")
+        : was.hasAttribute("data-fold-trigger") ||
+            (was.matches("[data-slot=scope-tabs-rest]") && !was.isConnected)
+          ? (row.querySelector<HTMLElement>(
+              '[aria-current="page"], [role="tab"][aria-selected="true"]',
+            ) ??
+            row.querySelector<HTMLElement>(
+              "a[href], [role=tab]:not([disabled])",
+            ))
+          : null;
     if (!target) return;
     // The row it lands in may still be settling out of its hidden state: try for a few frames,
     // while nothing else has taken focus.
@@ -885,7 +903,7 @@ function useFoldFocus(
         requestAnimationFrame(land);
     };
     land();
-  }, [folded, strip]);
+  }, [folded, rest, strip]);
 }
 
 /**
@@ -1051,7 +1069,7 @@ export function ScopeTabs<K extends string = string>({
     () => mergeRefs<HTMLElement>(fold.rootRef, beside.rootRef),
     [fold.rootRef, beside.rootRef],
   );
-  useFoldFocus(strip, folded);
+  useFoldFocus(strip, folded, rest.join("|"));
   const indicatorBox = useCurrentLinkBox(
     strip,
     links ? `${link.current ?? ""}|${layoutKey}` : "",
@@ -1307,6 +1325,7 @@ export function ScopeTabs<K extends string = string>({
           render={
             <Button
               variant="ghost"
+              size={variant === "capsule" ? "default" : "sm"}
               data-slot="scope-tabs-rest"
               aria-label={labels.rest(rest.length)}
               className={cn(

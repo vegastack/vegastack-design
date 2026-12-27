@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-G/qSMGfysVGTeVNWwcXhnHKLij7fDMso53trfhHEZGw=
+// @vegastack data-grid@0.208.1 sha256-WbYEj9zSWmeLZ+SHme5zZAiHcsCB5mJHKEg/ilA0Bn0=
 
 "use client";
 
@@ -5697,23 +5697,37 @@ export function DataGrid<T>({
       child.style.width = "max-content";
       child.style.maxWidth = "none";
     }
+    const { min, max } = columnResizeBounds(p.column);
+    // Around a value: its cell's own inset and lines (none where the value brings its inset). Around
+    // the name: the header's inset; the sort glyph or the menu chevron when the header has one, and
+    // the type icon when it has that.
+    const chrome =
+      (viewport.closest("[data-embedded]") ? 22 : 20) +
+      (p.column.sortable || p.column.headerMenu ? 24 : 0) +
+      (p.column.icon != null ? 18 : 0);
+    const around = (cell: HTMLElement) => {
+      const style = getComputedStyle(cell);
+      return [
+        style.paddingLeft,
+        style.paddingRight,
+        style.borderLeftWidth,
+        style.borderRightWidth,
+      ].reduce((sum, side) => sum + (Number.parseFloat(side) || 0), 0);
+    };
     const range = document.createRange();
     let widest = 0;
     for (const node of nodes) {
       range.selectNodeContents(node);
-      widest = Math.max(widest, range.getBoundingClientRect().width);
+      widest = Math.max(
+        widest,
+        range.getBoundingClientRect().width +
+          (node.matches("td") ? around(node) : chrome),
+      );
     }
     released.forEach((child, index) => {
       child.style.cssText = saved[index]!;
     });
-    const { min, max } = columnResizeBounds(p.column);
-    // The cell's inline padding (`px-2`); the sort glyph or the menu chevron when the header has
-    // one, and the type icon when it has that.
-    const chrome =
-      16 +
-      (p.column.sortable || p.column.headerMenu ? 24 : 0) +
-      (p.column.icon != null ? 18 : 0);
-    const next = Math.min(max, Math.max(min, Math.ceil(widest + chrome)));
+    const next = Math.min(max, Math.max(min, Math.ceil(widest)));
     resizeTo(p.key, next, true);
   };
 

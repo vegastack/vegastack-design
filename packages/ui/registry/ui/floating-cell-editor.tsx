@@ -1,4 +1,4 @@
-// @vegastack floating-cell-editor@0.208.1 sha256-ceJEVWyHcVECaog+5NoDtX5a/iruvnnbwV5L/WfDm50=
+// @vegastack floating-cell-editor@0.208.1 sha256-b4SDf2kuY3MIAknuJ3U4gmrp/zBlddPjXEhtEq3WTIM=
 
 "use client";
 
@@ -82,6 +82,8 @@ type Anchor = {
   row: number;
   /** The cell's own weight (a page's names are medium): typed text keeps it. */
   weight: string;
+  /** What the cell stands further in than others (the first one of a grid in a page). */
+  inset: string | undefined;
 };
 
 /**
@@ -215,6 +217,9 @@ export function FloatingCellEditor({
         height: r.height - line(style.borderBottomWidth),
         row: r.height,
         weight: style.fontWeight,
+        inset: cell.closest("[data-embedded]")
+          ? style.paddingInlineStart
+          : undefined,
       });
     };
     place();
@@ -299,6 +304,7 @@ export function FloatingCellEditor({
               <div
                 ref={measure}
                 className="flex min-h-(--editor-cell) min-w-0 shrink-0 flex-col"
+                style={{ paddingInlineStart: anchor.inset }}
               >
                 {children}
               </div>
