@@ -5,8 +5,10 @@ import type { ReactNode } from "react";
 import {
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   CircleDot,
+  Columns3,
   Download,
   Flag,
   Hash,
@@ -15,6 +17,7 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Table2,
   Type,
   UserPlus,
   UserRound,
@@ -696,10 +699,23 @@ export function listToolbarTable(): ReactNode {
               value={view}
               onValueChange={setView}
               items={[
-                { value: "all", label: "All requests" },
-                { value: "open", label: "Open" },
-                { value: "status", label: "By status" },
-                { value: "mine", label: "My requests", section: "Mine" },
+                {
+                  value: "all",
+                  label: "All requests",
+                  icon: <Table2 aria-hidden />,
+                },
+                { value: "open", label: "Open", icon: <CircleDot aria-hidden /> },
+                {
+                  value: "status",
+                  label: "By status",
+                  icon: <Columns3 aria-hidden />,
+                },
+                {
+                  value: "mine",
+                  label: "My requests",
+                  section: "Mine",
+                  icon: <UserRound aria-hidden />,
+                },
               ]}
               onCreate={() => {}}
             />
@@ -708,10 +724,9 @@ export function listToolbarTable(): ReactNode {
             value: query,
             onValueChange: (next) => {
               setQuery(next);
-              if (next === "") {
-                setAnswer(null);
-                setNoAnswer(false);
-              }
+              // An answer belongs to the words it answered.
+              setAnswer(null);
+              setNoAnswer(false);
             },
             placeholder: "Search or ask",
             variant: "icon",
@@ -720,6 +735,7 @@ export function listToolbarTable(): ReactNode {
               label: "Ask about this table",
               icon: <Sparkles aria-hidden />,
               minWords: 2,
+              isQuestion: (value) => value.trim().endsWith("?"),
               onSelect: async (question) => {
                 setAsking(true);
                 setAnswer(null);
@@ -787,7 +803,7 @@ export function listToolbarTable(): ReactNode {
                 onSave: async () => {
                   await new Promise((resolve) => setTimeout(resolve, 500));
                   setSaved({ filters, sorts });
-                  toast.add({ title: "View saved" });
+                  toast.add({ title: "View saved", type: "success" });
                 },
                 onCopyLink: () => toast.add({ title: "Link copied" }),
                 onReset: () => {
@@ -867,9 +883,11 @@ export function listToolbarTable(): ReactNode {
           empty={
             words !== "" ? (
               <>
-                <span>No rows match “{query.trim()}”</span>
+                <span className="font-medium text-foreground">
+                  No rows match “{query.trim()}”
+                </span>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => setQuery("")}
                 >
@@ -878,8 +896,10 @@ export function listToolbarTable(): ReactNode {
               </>
             ) : (
               <>
-                <span>No rows match</span>
-                <Button variant="outline" size="sm" onClick={clearAll}>
+                <span className="font-medium text-foreground">
+                  No rows match
+                </span>
+                <Button variant="secondary" size="sm" onClick={clearAll}>
                   Clear filters
                 </Button>
               </>
@@ -1228,6 +1248,7 @@ export function listToolbarSecondRow(): ReactNode {
     const attempt = () =>
       new Promise((_, reject) => setTimeout(reject, 600)).catch((error) => {
         toast.add({
+          type: "error",
           title: "Couldn't save the view",
           description: "Check your connection and try again.",
           data: {
@@ -1285,6 +1306,142 @@ export function listToolbarSecondRow(): ReactNode {
           <strong>Due</strong> or <strong>Status</strong>.
         </ListToolbarAnswer>
       </figure>
+    </Wrapper>
+  );
+}
+
+/**
+ * The header's other states, one under the other: view only (no + and no New row), ten views
+ * (those without room fold into "+N"), long view names, and a calendar with its month and Today.
+ */
+export function listToolbarHeaderStates(): ReactNode {
+  const tools = {
+    search: {
+      value: "",
+      onValueChange: () => {},
+      placeholder: "Search or ask",
+      variant: "icon" as const,
+    },
+    filter: {
+      menu: (trigger: React.ReactElement) => (
+        <RequestFilterMenu trigger={trigger} filters={[]} onPick={() => {}} />
+      ),
+    },
+    display: (
+      <DisplayMenu
+        rowHeight={{
+          value: "default",
+          options: [
+            { value: "compact", label: "Compact" },
+            { value: "default", label: "Default" },
+          ],
+          onValueChange: () => {},
+        }}
+      />
+    ),
+  };
+  const newRow = (
+    <Button>
+      <Plus aria-hidden />
+      New row
+    </Button>
+  );
+  const views = (items: { value: string; label: string }[], create = true) => (
+    <ScopeTabs
+      label="Views"
+      defaultValue={items[0]!.value}
+      items={items.map((item) => ({ ...item, icon: <Table2 aria-hidden /> }))}
+      onCreate={create ? () => {} : undefined}
+    />
+  );
+  const three = [
+    { value: "all", label: "All items" },
+    { value: "status", label: "By status" },
+    { value: "due", label: "Due dates" },
+  ];
+  const ten = [
+    "All items",
+    "By status",
+    "Due dates",
+    "My items",
+    "Urgent",
+    "Lobby",
+    "Kitchen",
+    "Delivered",
+    "Damaged",
+    "Archive",
+  ].map((label) => ({ value: label.toLowerCase(), label }));
+  const rows: [string, string, ReactNode][] = [
+    [
+      "view-only",
+      "View only: no + beside the views, no New row",
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={views(three, false)}
+        sort={{ content: <SortMenu fields={SORT_FIELDS} value={DEFAULT_SORT} defaultValue={DEFAULT_SORT} onValueChange={() => {}} /> }}
+        {...tools}
+      />,
+    ],
+    [
+      "ten-views",
+      "Ten views: those without room fold into +N",
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={views(ten)}
+        primary={newRow}
+        {...tools}
+      />,
+    ],
+    [
+      "long-names",
+      "Long view names are cut with …; the tools stay",
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={views([
+          { value: "a", label: "Everything delivered to the north site this quarter" },
+          { value: "b", label: "Waiting on the supplier's confirmation" },
+        ])}
+        primary={newRow}
+        {...tools}
+      />,
+    ],
+    [
+      "calendar",
+      "Calendar: its month and Today in the first line, no Sort",
+      <ListToolbar
+        tabsPlacement="inline"
+        tabs={views([
+          { value: "calendar", label: "Due dates" },
+          ...three.slice(0, 2),
+        ])}
+        state={
+          <span className="flex items-center gap-1">
+            <span className="text-sm font-medium">January 2027</span>
+            <Button variant="ghost" size="icon-sm" aria-label="Previous month">
+              <ChevronLeft aria-hidden />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Next month">
+              <ChevronRight aria-hidden />
+            </Button>
+            <Button variant="outline" size="sm">
+              Today
+            </Button>
+          </span>
+        }
+        stateWidth={220}
+        primary={newRow}
+        {...tools}
+      />,
+    ],
+  ];
+  return (
+    <Wrapper className="flex-col items-stretch gap-6 p-4">
+      {rows.map(([state, caption, toolbar]) => (
+        <figure key={state} className="m-0 flex flex-col gap-2" data-state={state}>
+          <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
+          {toolbar}
+        </figure>
+      ))}
     </Wrapper>
   );
 }

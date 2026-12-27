@@ -173,6 +173,12 @@ export interface ListToolbarSearchSuggestion {
    */
   minWords?: number;
   /**
+   * The query reads as a question (the host decides, e.g. it ends in "?"): the row shows
+   * highlighted, with ↵, and Enter asks. Otherwise it waits for ↓ and Enter goes on searching.
+   * @default undefined
+   */
+  isQuestion?: (value: string) => boolean;
+  /**
    * Picked, with the query as typed. Return a promise to open the filter row (`opensFilter`) once
    * it settles; resolving to `false` keeps the row as it is.
    */
@@ -916,7 +922,8 @@ export function ListToolbarAnswer({
       data-slot="list-toolbar-answer"
       data-state={state}
       className={cn(
-        "min-w-0 text-lg text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
+        // `text-lg` brings 600: the words are 400 and what they point at 500.
+        "min-w-0 text-lg font-normal text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
         className,
       )}
       {...props}
@@ -1785,8 +1792,9 @@ export function ListToolbar({
     (searchFocused || !inline) &&
     dismissedAt !== searchValue &&
     wordCount(searchValue) >= (suggestion.minWords ?? 3);
+  const asks = suggestion?.isQuestion?.(searchValue) ?? false;
   React.useLayoutEffect(() => {
-    setSuggestionActive(-1);
+    setSuggestionActive(asks ? 0 : -1);
     // Set from outside the field (a saved view applied to the list), it offers nothing.
     const field = rootRef.current?.querySelector(
       '[data-slot="list-toolbar-search"]',
@@ -1796,7 +1804,7 @@ export function ListToolbar({
     setDismissedAt((dismissed) =>
       dismissed === searchValue ? dismissed : null,
     );
-  }, [searchValue]);
+  }, [searchValue, asks]);
   const pickSuggestion = () => {
     if (suggestion == null) return;
     const value = searchValue;
@@ -1925,7 +1933,9 @@ export function ListToolbar({
           "max-w-full",
           // Beside inline tabs it floats under the field, so the rows below never move.
           inline &&
-            "absolute end-0 top-full z-20 mt-1 w-80 rounded-card border border-popover-border bg-popover p-1.25 text-popover-foreground shadow-md surface-popup",
+            "absolute end-0 top-full z-20 mt-1 rounded-card border border-popover-border bg-popover p-1.25 text-popover-foreground shadow-md surface-popup",
+          // As wide as the field above it.
+          inline && (covering ? "inset-x-0" : "w-70"),
           // Under the field: at the row's end, unless the field starts the row.
           !inline && searchWithTools && level < 3 && "self-end",
         )}
@@ -1949,11 +1959,11 @@ export function ListToolbar({
           )}
         >
           {suggestion.icon}
-          <span className="truncate">{suggestion.label}</span>
+          <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>
           <span
             aria-hidden
             className={cn(
-              "text-xs tracking-widest text-muted-foreground",
+              "ms-auto text-xs tracking-widest text-muted-foreground",
               suggestionActive !== 0 && "invisible",
             )}
           >

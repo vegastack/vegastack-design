@@ -196,6 +196,17 @@ Group (`group.lead`), a calendar's Date and Colour (`pages`). A calendar has no 
   file="components/preview/list-toolbar.tsx"
 />
 
+### The header's other states
+
+View only leaves out `onCreate` and `primary`. Many views keep those that fit and fold the rest into
+"+N" (`ScopeTabs` folds this way in a toolbar by default). A calendar puts its month and Today in
+`state`.
+
+<ComponentPreview
+  name="listToolbarHeaderStates"
+  file="components/preview/list-toolbar.tsx"
+/>
+
 ### The second row's states
 
 Chips that don't fit fold into "+N" (its menu lists the rest). While `saveView.onSave`'s promise
