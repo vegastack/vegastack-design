@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.214.0] — December 27, 2026
+
+<!-- assembled from 1 changeset: 1665294bef76 -->
+
+### 🧩 New components
+
+- **A failed save can keep what was typed.** Give an `EditableCell` a `saveKey` (a record's title in `RecordHeader`: `titleSaveKey`) and a rejected `onSave` no longer brings the old value back: the typed value stays, with the reason and Try again under it, also after its panel was closed and opened again. <kbd>Escape</kbd> brings the saved value back. `EditableCellSavesProvider` lets the app send a value again by itself once its server is back ("Not saved yet"). It has a file of its own, `editable-cell-saves`. Cells without a key, a grid's among them, work as before.
+
+  - `MakeTaskPopover` takes `initialFocus`; `false` leaves the caret where it is.
+  - `TextEdit`: Alt and a click on the + in the margin adds a block above, also while the caret is in the text.
+    [`ac5b0e9`](https://github.com/VegaStack/vegastack-design/commit/ac5b0e9)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.213.0 → 0.214.0.
+
 ## [0.213.0] — December 27, 2026
 
 <!-- assembled from 1 changeset: 467e8b9efd54 -->
