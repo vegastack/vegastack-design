@@ -1,4 +1,4 @@
-// @vegastack record-header@0.208.1 sha256-JG8gMAwO8ISOyGHjGALHPyPRo0JCnIcLvG7Uh7qe0jA=
+// @vegastack record-header@0.208.1 sha256-zayc8L0R7Vk/qGTZcJtzuj614m6TJ2EzhFWCtssoLqc=
 
 "use client";
 
@@ -382,6 +382,14 @@ export interface RecordHeaderSkeletonProps extends React.ComponentPropsWithRef<"
    * @default false
    */
   tabs?: boolean;
+  /**
+   * The words of the header's buttons (`actions`, then `primary`), when it will have some: each
+   * keeps a button's place, beside the title or under it as the buttons themselves stand.
+   * @default undefined
+   */
+  actions?: readonly string[];
+  /** How wide the title's bar is (any CSS width). @default "60%" */
+  titleWidth?: string;
 }
 
 /**
@@ -390,11 +398,15 @@ export interface RecordHeaderSkeletonProps extends React.ComponentPropsWithRef<"
  *
  * @example
  * <RecordHeaderSkeleton level={2} />
+ * @example
+ * <RecordHeaderSkeleton actions={["Contact", "Log activity"]} titleWidth="12rem" />
  */
 export function RecordHeaderSkeleton({
   level = 1,
   eyebrow = true,
   tabs = false,
+  actions,
+  titleWidth = "60%",
   className,
   ...props
 }: RecordHeaderSkeletonProps) {
@@ -402,7 +414,10 @@ export function RecordHeaderSkeleton({
     <div
       data-slot="record-header-skeleton"
       aria-hidden
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      className={cn(
+        "@container/record-header flex min-w-0 flex-col gap-2",
+        className,
+      )}
       {...props}
     >
       {eyebrow ? (
@@ -411,11 +426,41 @@ export function RecordHeaderSkeleton({
           <Skeleton className="h-5 w-14" />
         </div>
       ) : null}
-      <div className={cn("flex items-center", level === 1 ? "h-8" : "h-7")}>
-        <Skeleton className={cn("w-3/5", level === 1 ? "h-6" : "h-5")} />
-      </div>
-      <div className="flex h-5 items-center">
-        <Skeleton className="h-3.5 w-2/5" />
+      {/* The header's own row: title, buttons and description wrap as they do there. */}
+      <div className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-2">
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 basis-60 items-center",
+            level === 1 ? "h-8" : "h-7",
+          )}
+        >
+          <Skeleton
+            className={cn("max-w-full", level === 1 ? "h-6" : "h-5")}
+            style={{ width: titleWidth }}
+          />
+        </div>
+        {actions?.length ? (
+          <div
+            data-slot="record-header-skeleton-actions"
+            className={cn(
+              "flex max-w-full shrink-0 flex-wrap items-center gap-2 ps-2 @max-md/record-header:order-2 @max-md/record-header:ps-0 @max-md/record-header:pt-1",
+              level === 1 ? "min-h-8" : "min-h-7",
+            )}
+          >
+            {actions.map((label) => (
+              // As wide as the button: its words, unseen, and the room of its icon.
+              <Skeleton
+                key={label}
+                className="flex h-8 items-center rounded-control ps-8 pe-2.5 text-sm font-medium whitespace-nowrap"
+              >
+                <span className="invisible">{label}</span>
+              </Skeleton>
+            ))}
+          </div>
+        ) : null}
+        <div className="flex h-5 min-w-0 basis-full items-center @max-md/record-header:order-1">
+          <Skeleton className="h-3.5 w-2/5" />
+        </div>
       </div>
       {tabs ? (
         <div className="flex h-9 items-end pt-2">

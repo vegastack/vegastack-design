@@ -19724,7 +19724,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.208.1",
-        "integrity": "sha256-JG8gMAwO8ISOyGHjGALHPyPRo0JCnIcLvG7Uh7qe0jA="
+        "integrity": "sha256-zayc8L0R7Vk/qGTZcJtzuj614m6TJ2EzhFWCtssoLqc="
       }
     },
     {
