@@ -1,4 +1,4 @@
-// @vegastack mic-button@0.205.10 sha256-AyPgKG2/qjPQKAazfqAB68QfYnwAs3X7yx/+/oqEiNc=
+// @vegastack mic-button@0.205.10 sha256-sitM5tEKE7K8hPBG4G61kke/U1YCkqZUglBZVCFczH0=
 
 // @vegastack mic-button
 
@@ -50,8 +50,9 @@ export interface MicButtonProps extends Omit<
   /** The latest sound level, 0..1: two rings grow with it and vanish at silence. @default 0 */
   level?: number;
   /**
-   * `neutral` writes down what is said, as every mic in a message box. `ai` is purple: it changes
-   * what is open ("Move the visit to Thursday"). The one button that takes a colour for AI.
+   * `neutral` everywhere: a message box, a record, a form. `ai` is purple, only where the screen's own
+   * design draws it so: on a page someone writes, where what is said changes that page ("Move the visit
+   * to Thursday"). The one button that takes a colour for AI.
    * @default "neutral"
    */
   tone?: "neutral" | "ai";
@@ -88,8 +89,9 @@ const AI_SOFT =
  * `MicButton` — the small round microphone of a toolbar, a box or a phone's bar. At rest a mic;
  * while it listens a stop square (or an arrow that sends) with two soft rings that follow the
  * voice; a loader while what was said is worked out; a crossed-out mic when it isn't allowed to
- * hear, and a press asks again. `tone="ai"` draws it purple: what is said changes what is open. It never
- * captures audio: the host does, and feeds it `state` and `level`.
+ * hear, and a press asks again. Neutral, unless a design draws it purple (`tone="ai"`). It never
+ * captures audio: the host does, and feeds it `state` and `level`. In a box with one round button the
+ * box puts its Send in this one's place as soon as there is text.
  *
  * @example
  * <MicButton
@@ -217,7 +219,8 @@ export interface MicWaveProps extends Omit<
   levels: readonly number[];
   /**
    * How many bars; older ones fall off at the start. Without it the wave fills the width it is given
-   * with as many as fit, and follows that width: 320px takes 64, 1600px takes 320.
+   * with as many as fit, and follows that width: 320px takes 64, 1600px takes 320, and under 40px
+   * there are none.
    * @default undefined
    */
   bars?: number;
@@ -239,7 +242,8 @@ function useBarsThatFit(node: HTMLElement | null) {
   React.useLayoutEffect(() => {
     if (!node) return;
     const measure = () => {
-      const width = node.getBoundingClientRect().width;
+      // Its layout width: a dialog that grows as it opens is not a narrower row.
+      const width = node.clientWidth;
       // Hidden: it keeps what it had.
       if (width === 0) return;
       const rem = parseFloat(
@@ -260,7 +264,8 @@ function useBarsThatFit(node: HTMLElement | null) {
 
 /**
  * `MicWave` — what the mic heard, as a row of small bars beside a listening `MicButton`. Silence
- * is a row of dots. It fills the width it is given, the newest bar at the end. Decorative: the button says that it listens.
+ * is a row of dots. It fills the width it is given, the newest bar at the end. Decorative: the button
+ * says that it listens.
  *
  * @example
  * <MicWave tone="ai" levels={mic.levels} />

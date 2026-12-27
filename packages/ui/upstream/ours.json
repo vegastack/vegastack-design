@@ -2000,7 +2000,7 @@
     "mic-button": {
       "disposition": "keep",
       "family": "chat",
-      "source": "Pages (operator, 2026-12-27): one microphone for a page, a table, a task and a deal, purple where it changes what is open",
+      "source": "Pages (operator, 2026-12-27): one microphone for a page, a table, a task and a deal, neutral, and purple only where the page's design draws it",
       "rationale": "Upstream ships no mic button. Button with four states and a level; no patch."
     }
   }

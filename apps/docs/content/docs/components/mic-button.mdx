@@ -32,12 +32,27 @@ It draws and never captures audio: the host records and moves `state` and `level
 
 ## Examples
 
-### Purple, for what changes the page
+### In a box, the mic becomes Send
 
-`tone="ai"` is for the mic that changes what is open: "Move the visit to Thursday". The neutral one only
-writes down what is said, so the two never look alike. It is the one button that takes a colour for AI;
-Ask buttons, and everything else an agent offers, stay neutral. `look="solid"` is for a box where speaking
-is the way to answer; among other tools it stays soft.
+A box with room for one round button shows the mic while it is empty and Send as soon as there is text,
+typed or spoken. The swap belongs to the box, not to `MicButton`: the box knows its text, so it renders
+its own Send in the mic's place, at the same size. While the mic listens or works it stays, whatever the
+text. When it was the mic that had the focus, give the focus to Send.
+
+<ComponentPreview
+  name="micButtonBox"
+  file="components/preview/mic-button.tsx"
+/>
+
+A chat's [Composer](/docs/components/composer) has room for both: its own mic stays beside Send.
+
+### Purple, where the page's design asks for it
+
+The mic is neutral everywhere: in every message box, on a record, in a form. `tone="ai"` is only for a
+page someone writes whose design draws a purple mic, because what is said there changes the page: "Move
+the visit to Thursday". It is the one button that takes a colour for AI; Ask buttons, and everything else
+an agent offers, stay neutral. `look="solid"` is for a box where speaking is the way to answer; among
+other tools it stays soft.
 
 <ComponentPreview name="micButtonAi" file="components/preview/mic-button.tsx" />
 
@@ -54,7 +69,8 @@ is the way to answer; among other tools it stays soft.
 
 With `finish="send"` the listening mic shows an arrow: a press sends what was said. `MicWave` beside it
 draws the last levels as bars and takes the same `tone`. It fills the width it is given, the newest at the
-end: keep as many levels as your widest row holds (320 for 1600px). `bars` sets a number instead.
+end: keep as many levels as your widest row holds (320 for 1600px). Under 40px it draws nothing. `bars`
+sets a number instead.
 
 <ComponentPreview
   name="micButtonInUse"
@@ -64,7 +80,7 @@ end: keep as many levels as your widest row holds (320 for 1600px). `bars` sets 
 ## When not to use
 
 - **A check-in:** `CheckInMic`, the one large mic with the words above it.
-- **A message box:** the composer brings its own mic.
+- **A chat's message box:** `Composer` brings its own mic, `ComposerMic`.
 
 ## API Reference
 
@@ -105,6 +121,6 @@ end: keep as many levels as your widest row holds (320 for 1600px). `bars` sets 
 ## Do / Don't
 
 <DoDont
-  do="Use the purple mic only where what is said changes what is open."
+  do="Leave the mic neutral, and use the purple one only where the page's design draws it."
   dont="Put a purple and a neutral mic in the same box."
 />

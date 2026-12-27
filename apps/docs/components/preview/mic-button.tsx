@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowUp,
   AtSign,
   Image as ImageIcon,
   List,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { Wrapper } from "@/components/preview/wrapper";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   MicButton,
   MicWave,
@@ -54,7 +56,71 @@ export function micButton(): ReactNode {
   );
 }
 
-/** `tone="ai"`: what is said changes what is open. Soft among other tools, solid in a box. */
+/** One round button: the mic while the box is empty, the box's own Send as soon as there is text. */
+export function micButtonBox(): ReactNode {
+  const [text, setText] = useState("");
+  const [state, setState] = useState<MicButtonState>("idle");
+  const send = useRef<HTMLButtonElement>(null);
+  const spoke = useRef(false);
+  const field = useRef<HTMLInputElement>(null);
+  const sends = text.trim() !== "" && state === "idle";
+  useEffect(() => {
+    if (state !== "working") return;
+    const done = setTimeout(() => {
+      setText("The ceiling opens on Monday");
+      setState("idle");
+    }, 900);
+    return () => clearTimeout(done);
+  }, [state]);
+  // The mic had the focus and is gone: it goes on to what stands in its place.
+  useEffect(() => {
+    if (sends && spoke.current) send.current?.focus();
+    if (sends) spoke.current = false;
+  }, [sends]);
+  return (
+    <Wrapper className="justify-center">
+      <form
+        className="flex w-full max-w-sm items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!sends) return;
+          setText("");
+          field.current?.focus();
+        }}
+      >
+        <Input
+          ref={field}
+          aria-label="Message"
+          placeholder="Write or speak"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {sends ? (
+          <Button
+            ref={send}
+            type="submit"
+            size="icon"
+            shape="pill"
+            aria-label="Send"
+          >
+            <ArrowUp aria-hidden />
+          </Button>
+        ) : (
+          <MicButton
+            state={state}
+            level={state === "listening" ? 0.5 : 0}
+            onClick={(event) => {
+              spoke.current = document.activeElement === event.currentTarget;
+              setState(state === "idle" ? "listening" : "working");
+            }}
+          />
+        )}
+      </form>
+    </Wrapper>
+  );
+}
+
+/** `tone="ai"`, for a page whose design draws it purple. Soft among other tools, solid in a box. */
 export function micButtonAi(): ReactNode {
   return (
     <Wrapper className="flex-col items-start gap-8">
@@ -68,9 +134,9 @@ export function micButtonAi(): ReactNode {
 export function micButtonSizes(): ReactNode {
   return (
     <Wrapper className="items-center gap-6">
-      <MicButton tone="ai" size="sm" />
-      <MicButton tone="ai" />
-      <MicButton tone="ai" size="lg" />
+      <MicButton size="sm" />
+      <MicButton />
+      <MicButton size="lg" />
       <MicButton tone="ai" look="solid" size="sm" />
       <MicButton tone="ai" look="solid" />
       <MicButton tone="ai" look="solid" size="lg" />

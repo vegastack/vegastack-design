@@ -19346,7 +19346,7 @@
       "name": "mic-button",
       "type": "registry:ui",
       "title": "Mic Button",
-      "description": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral, or purple where what is said changes what is open.",
+      "description": "The small microphone of a toolbar, a box or a phone's bar: at rest, listening with the voice's level, working, and not allowed. Neutral by default; purple only on a page whose design asks for it.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -19367,7 +19367,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone.",
+        "whenToUse": "Speaking as one tool among others: a page's toolbar, a box to answer in, the bar at the bottom of a phone. Neutral everywhere; tone=\"ai\" (purple) only where the page's design draws it. A box with one round button swaps it for Send once there is text.",
         "whenNotToUse": "A check-in's large mic (CheckInMic), or a message box, whose composer brings its own.",
         "version": "0.205.10"
       }

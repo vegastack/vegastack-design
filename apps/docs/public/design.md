@@ -3296,10 +3296,12 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   muted at the caret, never italic and never part of the text; a listening mic is a stop square with a pulse
   that follows the voice. The pulse is two rings, a transition driven by the sound level
   (MOT-8: no loop). In a composer (`ComposerMic`) + turns into ✕ and the model gives way to the sound line,
-  bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line. A mic that writes down words is
-  neutral and red while it listens. The one that changes what is open (`MicButton tone="ai"`) is the tag
-  purple, as is the frame of the box it listens in; it is the one control with a colour for AI, off unless
-  a screen asks for it.
+  bars that lie flat in silence; a check-in (`CheckInMic`, 64px) has no line. Every mic is
+  neutral, and red while it listens: a message box, a record, a form. On a page someone writes, where the
+  design draws it so, the mic that changes the page (`MicButton tone="ai"`) is the tag purple, as is the
+  frame of the box it listens in; it is the one control with a colour for AI, off unless a screen asks for
+  it. A box with room for one round button shows the mic while it is empty and Send in its place as soon
+  as there is text.
 - **The composer** (`Composer`, Regent operator 24-12-2026) — one white box with a thin edge, and a soft
   drop where it floats over the page (the Assistant's); a comment's box stands in the page and has its edge
   alone: one line at rest, then the text over one row (+, the model and effort, the
