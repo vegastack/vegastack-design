@@ -496,8 +496,11 @@ test("inline views keep their places when the search opens: only those without r
   await expect.poll(rest).not.toBeNull();
   expect(left("All fixtures")).toBe(before.first);
   expect(left("By status")).toBe(before.second);
+  // No one views menu in their place (it is the phone's, out of sight here).
   expect(
-    screen.container.querySelector('[data-slot="scope-tabs-fold-trigger"]'),
+    screen.container.querySelector<HTMLElement>(
+      '[data-slot="scope-tabs-fold-trigger"]',
+    )?.offsetParent ?? null,
   ).toBeNull();
   // The + stands after the last view in sight.
   const plus = screen.container
