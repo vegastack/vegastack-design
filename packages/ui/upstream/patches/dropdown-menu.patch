@@ -1,6 +1,7 @@
 # component: dropdown-menu
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30, COL-25, A11Y-24
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30, COL-25, A11Y-24, API-38
 # hunks:
+#   API-38: `loading` and `loadingLabel`: a menu whose rows are still on their way says so.
 #   BRD-12: `inset` is `ps-7.5` (8 + 16 + 6), so a row without an icon starts under the words of one with it.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row (item, sub-trigger, checkbox, radio) wears `touch-row`: at least 44px tall,
@@ -85,10 +86,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..f191f05 100644
+index 13d14a6..be450b9 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
-@@ -1,20 +1,90 @@
+@@ -1,20 +1,91 @@
 -"use client"
 +"use client";
  
@@ -102,6 +103,7 @@ index 13d14a6..f191f05 100644
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { ChevronRightIcon, CheckIcon } from "lucide-react";
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
++import { Spinner } from "@/components/ui/spinner";
 +import { ShortcutKeys } from "@/components/ui/shortcut-keys";
  
 -function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
@@ -189,13 +191,15 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuContent({
-@@ -23,16 +93,25 @@ function DropdownMenuContent({
+@@ -23,16 +94,36 @@ function DropdownMenuContent({
    side = "bottom",
    sideOffset = 4,
    className,
 +  container,
 +  children,
 +  onKeyDown,
++  loading = false,
++  loadingLabel = "Loading…",
    ...props
  }: MenuPrimitive.Popup.Props &
    Pick<
@@ -203,7 +207,16 @@ index 13d14a6..f191f05 100644
      "align" | "alignOffset" | "side" | "sideOffset"
 -  >) {
 +  > &
-+  Pick<MenuPrimitive.Portal.Props, "container">) {
++  Pick<MenuPrimitive.Portal.Props, "container"> & {
++    /**
++     * The rows are still being fetched: a `loadingLabel` line stands under what is there, so the
++     * menu never opens as an empty strip.
++     * @default false
++     */
++    loading?: boolean;
++    /** @default "Loading…" */
++    loadingLabel?: React.ReactNode;
++  }) {
 +  const themeScope = useInternalThemeScope();
 +  const density = React.useContext(DropdownMenuDensityContext);
 +  const compact = density === "compact";
@@ -218,7 +231,7 @@ index 13d14a6..f191f05 100644
          align={align}
          alignOffset={alignOffset}
          side={side}
-@@ -40,16 +119,32 @@ function DropdownMenuContent({
+@@ -40,16 +131,42 @@ function DropdownMenuContent({
        >
          <MenuPrimitive.Popup
            data-slot="dropdown-menu-content"
@@ -229,6 +242,7 @@ index 13d14a6..f191f05 100644
 +            compact && "min-w-56",
 +            className,
 +          )}
++          aria-busy={loading || undefined}
 +          onKeyDown={(event) => {
 +            onKeyDown?.(event);
 +            if (compact && !event.defaultPrevented) pickByShortcutKey(event);
@@ -241,6 +255,15 @@ index 13d14a6..f191f05 100644
 +            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
 +          >
 +            {children}
++            {loading ? (
++              <div
++                data-slot="dropdown-menu-loading"
++                className="flex items-center gap-1.5 px-2 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:px-3"
++              >
++                <Spinner />
++                {loadingLabel}
++              </div>
++            ) : null}
 +          </div>
 +        </MenuPrimitive.Popup>
        </MenuPrimitive.Positioner>
@@ -255,7 +278,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuLabel({
-@@ -57,46 +152,64 @@ function DropdownMenuLabel({
+@@ -57,46 +174,64 @@ function DropdownMenuLabel({
    inset,
    ...props
  }: MenuPrimitive.GroupLabel.Props & {
@@ -338,7 +361,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuSubTrigger({
-@@ -105,22 +218,24 @@ function DropdownMenuSubTrigger({
+@@ -105,22 +240,24 @@ function DropdownMenuSubTrigger({
    children,
    ...props
  }: MenuPrimitive.SubmenuTrigger.Props & {
@@ -368,7 +391,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuSubContent({
-@@ -134,14 +249,17 @@ function DropdownMenuSubContent({
+@@ -134,14 +271,17 @@ function DropdownMenuSubContent({
    return (
      <DropdownMenuContent
        data-slot="dropdown-menu-sub-content"
@@ -388,7 +411,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuCheckboxItem({
-@@ -151,31 +269,48 @@ function DropdownMenuCheckboxItem({
+@@ -151,31 +291,48 @@ function DropdownMenuCheckboxItem({
    inset,
    ...props
  }: MenuPrimitive.CheckboxItem.Props & {
@@ -459,7 +482,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
-@@ -184,39 +319,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+@@ -184,39 +341,67 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
        data-slot="dropdown-menu-radio-group"
        {...props}
      />
@@ -549,7 +572,7 @@ index 13d14a6..f191f05 100644
  }
  
  function DropdownMenuSeparator({
-@@ -226,26 +389,66 @@ function DropdownMenuSeparator({
+@@ -226,26 +411,66 @@ function DropdownMenuSeparator({
    return (
      <MenuPrimitive.Separator
        data-slot="dropdown-menu-separator"
@@ -623,7 +646,7 @@ index 13d14a6..f191f05 100644
  }
  
  export {
-@@ -264,4 +467,4 @@ export {
+@@ -264,4 +489,4 @@ export {
    DropdownMenuSub,
    DropdownMenuSubTrigger,
    DropdownMenuSubContent,

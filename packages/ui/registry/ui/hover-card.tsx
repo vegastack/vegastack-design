@@ -1,13 +1,60 @@
-// @vegastack hover-card@0.208.1 sha256-NzdjVSRblBMcujr+A+mq37eWaJHxa2QWMEGkhlM6x1s=
+// @vegastack hover-card@0.208.1 sha256-ofeOz48b6bCbdTrT+fHjFDkQ4f3N89YKG1fppP+xE9E=
 
 "use client";
 
+import * as React from "react";
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 
-function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
-  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />;
+type Card = {
+  parent: Card | null;
+  actions: { current: PreviewCardPrimitive.Root.Actions | null };
+};
+const CardContext = React.createContext<Card | null>(null);
+/** The cards on show: one, and the cards opened inside it. */
+const shown = new Set<Card>();
+
+/** In the page while its card is: what is open now closes any other card, however it was opened. */
+function OneCardOpen({ open }: { open: boolean }) {
+  const card = React.useContext(CardContext);
+  React.useEffect(() => {
+    if (!open || !card) return;
+    const around = new Set<Card>();
+    for (let c: Card | null = card; c; c = c.parent) around.add(c);
+    for (const other of [...shown])
+      if (!around.has(other)) other.actions.current?.close();
+    shown.add(card);
+    return () => void shown.delete(card);
+  }, [open, card]);
+  return null;
+}
+
+/** One card is open at a time: a card opened by the pointer closes the one the keyboard opened. */
+function HoverCard({
+  actionsRef,
+  children,
+  ...props
+}: PreviewCardPrimitive.Root.Props) {
+  const parent = React.useContext(CardContext);
+  const own = React.useRef<PreviewCardPrimitive.Root.Actions | null>(null);
+  const actions = actionsRef ?? own;
+  const card = React.useMemo<Card>(
+    () => ({ parent, actions }),
+    [parent, actions],
+  );
+
+  return (
+    <CardContext.Provider value={card}>
+      <PreviewCardPrimitive.Root
+        data-slot="hover-card"
+        actionsRef={actions}
+        {...props}
+      >
+        {children}
+      </PreviewCardPrimitive.Root>
+    </CardContext.Provider>
+  );
 }
 
 function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
@@ -33,6 +80,12 @@ function HoverCardContent({
   return (
     <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
       <PreviewCardPrimitive.Positioner
+        render={(box, { open }) => (
+          <div {...box}>
+            <OneCardOpen open={open} />
+            {box.children}
+          </div>
+        )}
         align={align}
         alignOffset={alignOffset}
         side={side}

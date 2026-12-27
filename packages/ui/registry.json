@@ -1907,6 +1907,7 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
+        "@vegastack/skeleton",
         "@vegastack/dialog",
         "@vegastack/input-group",
         "@vegastack/item",
@@ -3615,6 +3616,7 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
+        "@vegastack/spinner",
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/shortcut-keys"

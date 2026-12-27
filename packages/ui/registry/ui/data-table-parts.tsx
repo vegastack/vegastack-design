@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.210.0 sha256-QvADBRzU1xYChTj7vXv8Dr8D2vYbxWtX6s16lLMlvzE=
+// @vegastack data-table-parts@0.210.0 sha256-sQ3V8zBovJwCl+isvKXUSgUAcByUKi4MmclB3RVOrC4=
 
 "use client";
 
@@ -1206,10 +1206,31 @@ export interface SkeletonRowsProps {
    * @default false
    */
   rowButton?: boolean;
+  /**
+   * How many lines the first column's value has: 2 draws a second, shorter bar under the first.
+   * @default 1
+   */
+  lines?: 1 | 2;
+  /**
+   * What a column's placeholder cell wears besides the shared posture (its own `className`, a fixed
+   * width), and its bar's width in pixels when the budget says too much.
+   * @default undefined
+   */
+  cell?: (
+    column: DataTableColumnLayout,
+    index: number,
+  ) => {
+    className?: string;
+    style?: React.CSSProperties;
+    barWidth?: number;
+  };
 }
 
 /** The widest placeholder bar, in spacing steps (10rem): a phone's primary column always fits it. */
 const SKELETON_BAR_MAX_STEPS = 40;
+
+/** Bars of uneven length, as the values they stand for: each row's share of the full bar. */
+const SKELETON_BAR_SHARES = [1, 0.7, 0.88, 0.6, 0.8];
 
 /** A column of one icon or button (a row's ⋯). */
 const isNarrow = (column: DataTableColumnLayout) =>
@@ -1221,15 +1242,18 @@ const isNarrow = (column: DataTableColumnLayout) =>
  * table's do; a narrow icon column (a row's ⋯ menu) gets an icon-sized square. In spacing steps,
  * never pixels.
  */
-function skeletonBar(column: DataTableColumnLayout): {
+function skeletonBar(
+  column: DataTableColumnLayout,
+  { share = 1, width }: { share?: number; width?: number } = {},
+): {
   className: string;
   style?: React.CSSProperties;
 } {
   if (isNarrow(column)) return { className: "size-6" };
   const budget = column.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH;
-  const steps = Math.min(
-    SKELETON_BAR_MAX_STEPS,
-    Math.round((budget * 0.7) / 4),
+  const steps = Math.round(
+    share *
+      Math.min(SKELETON_BAR_MAX_STEPS, Math.round((width ?? budget * 0.7) / 4)),
   );
   return {
     className: "h-4 max-w-full",
@@ -1252,9 +1276,11 @@ export function SkeletonRows({
   lead,
   foldedLines = 0,
   rowButton = false,
+  lines = 1,
+  cell,
 }: SkeletonRowsProps) {
   // A row of several lines holds every cell on its first line, as the loaded row does.
-  const folded = foldedLines > 0;
+  const folded = foldedLines > 0 || lines > 1;
   const onFirstLine = (placeholder: React.ReactNode) =>
     folded ? (
       <span className="flex h-5 items-center">{placeholder}</span>
@@ -1275,7 +1301,12 @@ export function SkeletonRows({
             </TableCell>
           ) : null}
           {columns.map((column, index) => {
-            const bar = skeletonBar(column);
+            const own = cell?.(column, index);
+            const share =
+              SKELETON_BAR_SHARES[
+                (rowIndex + index) % SKELETON_BAR_SHARES.length
+              ]!;
+            const bar = skeletonBar(column, { share, width: own?.barWidth });
             const bone = (
               <Skeleton
                 className={cn(
@@ -1299,7 +1330,9 @@ export function SkeletonRows({
                 className={cn(
                   columnCellClass(column, { fill: index === 0 }),
                   folded && "align-top",
+                  own?.className,
                 )}
+                style={own?.style}
               >
                 {index === 0 && (lead != null || folded) ? (
                   <span
@@ -1311,7 +1344,17 @@ export function SkeletonRows({
                     {lead}
                     <span className="min-w-0 flex-1">
                       {placeholder}
-                      {folded ? (
+                      {lines > 1 ? (
+                        <span className="flex h-4 items-center">
+                          <Skeleton
+                            className="h-3 max-w-full"
+                            style={
+                              skeletonBar(column, { share: share * 0.7 }).style
+                            }
+                          />
+                        </span>
+                      ) : null}
+                      {foldedLines > 0 ? (
                         <span className="mt-1 flex flex-col gap-0.5 text-xs">
                           {Array.from({ length: foldedLines }, (_, line) => (
                             <span key={line} className="flex h-lh items-center">

@@ -52,6 +52,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Input } from "@/components/ui/input";
@@ -577,6 +578,94 @@ export function dataListLoading(): ReactNode {
         getRowId={(p) => p.id}
         loading
         loadingRows={4}
+      />
+    </Wrapper>
+  );
+}
+
+interface Buyer {
+  id: string;
+  name: string;
+  title?: string;
+  company: string;
+  owner: string;
+  seen: string;
+}
+
+const buyers: Buyer[] = [
+  {
+    id: "1",
+    name: "Ada Lovelace",
+    title: "Purchasing",
+    company: "Harbour Offices",
+    owner: "Bea",
+    seen: "19 December",
+  },
+  {
+    id: "2",
+    name: "Maximiliana Featherstonehaugh-Cholmondeley",
+    title: "Deputy general manager, institutional projects",
+    company: "Meridian Towers and Institutional Property Holdings",
+    owner: "Cole",
+    seen: "Today",
+  },
+  {
+    id: "3",
+    name: "Cole Train",
+    title: "Architect",
+    company: "Halo Hotels",
+    owner: "Bea",
+    seen: "24 December",
+  },
+];
+
+const buyerColumns: DataListColumn<Buyer>[] = [
+  {
+    key: "name",
+    header: "Name",
+    leading: (buyer) => (
+      <PersonAvatar person={{ name: buyer.name }} size="default" />
+    ),
+    render: (buyer) => (
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate">{buyer.name}</span>
+        <DataListSecondary className="truncate text-xs text-muted-foreground">
+          {buyer.title}
+        </DataListSecondary>
+      </span>
+    ),
+  },
+  { key: "company", header: "Company", width: 220 },
+  { key: "owner", header: "Owner", width: 100 },
+  trailingColumn<Buyer>({
+    key: "seen",
+    header: "Last activity",
+    width: 120,
+    trailing: (buyer) => buyer.seen,
+    getRowLabel: (buyer) => buyer.name,
+  }),
+];
+
+/** Fixed column widths and a loading row of the real row's shape: nothing moves as the rows arrive. */
+export function dataListSteady(): ReactNode {
+  const [loading, setLoading] = React.useState(true);
+  return (
+    <Wrapper className="flex flex-col items-start gap-3">
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => setLoading((now) => !now)}
+      >
+        {loading ? "Show the rows" : "Load again"}
+      </Button>
+      <DataList<Buyer>
+        aria-label="Contacts"
+        columns={buyerColumns}
+        data={loading ? [] : buyers}
+        getRowId={(buyer) => buyer.id}
+        loading={loading}
+        loadingRows={3}
+        loadingRow={{ mark: "round", size: 32, lines: 2 }}
       />
     </Wrapper>
   );

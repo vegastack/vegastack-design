@@ -1,4 +1,4 @@
-// @vegastack filter-builder@0.210.0 sha256-+1rAVg//RUVoRgM7Eln1MiYZz+PzVFzddXmBjHSRceI=
+// @vegastack filter-builder@0.210.0 sha256-drkyFlra9teyc1kVmb3kSM2UGbHRceIxuBd78xvP/QY=
 
 "use client";
 
@@ -1116,8 +1116,9 @@ export function FilterBuilder<V = unknown>({
                   renderValue={(f) => fieldName(f)}
                   searchLabel={labels.searchFields}
                   size="sm"
-                  containerClassName="w-fit"
-                  className="w-auto"
+                  // A long name ends in "…", so the operator and × keep the line.
+                  containerClassName="w-fit max-w-1/2"
+                  className="w-auto max-w-full"
                   contentClassName="min-w-48"
                   {...fieldPickerProps}
                   value={field}
@@ -1140,7 +1141,7 @@ export function FilterBuilder<V = unknown>({
                     size="sm"
                     aria-label={labels.field}
                     {...rowErrorProps}
-                    className="w-fit"
+                    className="w-fit max-w-1/2"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -1192,7 +1193,11 @@ export function FilterBuilder<V = unknown>({
               </Select>
               {needsValue ? (
                 <span
-                  className="min-w-0 flex-1 basis-40 @max-md/filter:order-1 @max-md/filter:basis-full"
+                  // Beside the operator it holds the room of the × too, so the × never takes a line alone.
+                  className={cn(
+                    "min-w-0 flex-1 basis-40 @max-md/filter:order-1 @max-md/filter:basis-full",
+                    !invalid && "@md/filter:me-7.5",
+                  )}
                   onBlur={() => markTouched(touchKey)}
                 >
                   <Editor
@@ -1221,7 +1226,10 @@ export function FilterBuilder<V = unknown>({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="-me-1.5 ms-auto text-muted-foreground"
+                className={cn(
+                  "-me-1.5 ms-auto text-muted-foreground",
+                  needsValue && !invalid && "@md/filter:-ms-7.5",
+                )}
                 aria-label={labels.remove(field.label)}
                 disabled={disabled}
                 onClick={() => removeChild(index)}

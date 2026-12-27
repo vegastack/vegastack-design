@@ -1,6 +1,7 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import { ScrollArea } from "./scroll-area";
 
 const slot = (name: string, root: ParentNode = document) =>
@@ -75,4 +76,33 @@ test("A11Y-6: a viewport whose content fits is NOT a tab stop", async () => {
   // Proven against the geometry, not just the attribute: nothing here overflows.
   expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.clientHeight);
   expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+});
+
+/*
+ * Reduced motion gives every element a transition of an instant, `scrollbar-color` included. The
+ * browser moves it in oklab; in another notation the same colour counts as a new one when the
+ * transition ends, so nested elements start each other again and a long list never comes to rest.
+ */
+test("a new scrollbar colour doesn't start again with every level of nesting", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const box = document.createElement("div");
+  box.innerHTML = "<div>".repeat(12) + "a" + "</div>".repeat(12);
+  const runs = new Map<EventTarget, number>();
+  box.addEventListener("transitionrun", (event) => {
+    if (event.propertyName === "scrollbar-color")
+      runs.set(event.target!, (runs.get(event.target!) ?? 0) + 1);
+  });
+  document.body.append(box);
+  onTestFinished(() => box.remove());
+  const rest = () => new Promise((done) => setTimeout(done, 300));
+  await rest();
+  runs.clear();
+  box.style.setProperty("--scrollbar-thumb", "oklch(0.985 0 0 / 0.2)");
+  await expect.poll(() => runs.size).toBe(13);
+  await rest();
+  // The outermost may move twice; it was once more for nearly every level (9 of 13).
+  expect(Math.max(...runs.values())).toBeLessThan(3);
 });

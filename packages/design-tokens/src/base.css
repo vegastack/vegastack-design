@@ -40,13 +40,27 @@
      scroller matches with no per-component class, and a component that needs none
      (`scrollbar-none`) or a gutter (`scrollbar-gutter-stable`) still wins. `ScrollArea` draws its
      overlay thumb in the same colours (`--scrollbar-thumb`). Before this the sidebar was thin, the
-     page the browser default and sideways strips hidden: three different scrollbars. */
+     page the browser default and sideways strips hidden: three different scrollbars.
+     Mixed `in oklab` with itself, which changes no colour: a browser transitions `scrollbar-color`
+     in oklab, and Chromium then takes the token's own oklch() for another colour. Where reduced
+     motion gives every element a transition, nested elements started each other again and again
+     and a long list never came to rest. */
   :where(*) {
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--scrollbar-thumb),
+        var(--scrollbar-thumb)
+      )
+      transparent;
   }
   :where(*):hover {
-    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--scrollbar-thumb-hover),
+        var(--scrollbar-thumb-hover)
+      )
+      transparent;
   }
 
   /* Phase 8 (2026-12-15): a native `type="search"` field's clear button is the browser's own,

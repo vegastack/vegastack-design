@@ -1,6 +1,7 @@
 # component: select
 # decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32, A11Y-24
 # hunks:
+#   API-38: `emptyLabel`: a list with no options says so, in place of an empty strip.
 #   BRD-12: a row keeps the check's room (`pe-8`) only while a row is checked, or in a list with several choices.
 #   A11Y-24 (rewritten 23-12-2026; the design file's `PMenu`; coordinator, 23-12-2026, not the operator's own words): on a coarse
 #     pointer every row wears `touch-row`, and the popup grows from the trigger's width to its longest
@@ -88,7 +89,7 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..a45c8c7 100644
+index e8a22e1..1111a04 100644
 --- a/select.tsx
 +++ b/select.tsx
 @@ -1,47 +1,342 @@
@@ -486,7 +487,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectContent({
-@@ -63,35 +388,126 @@ function SelectContent({
+@@ -63,35 +388,138 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -497,6 +498,7 @@ index e8a22e1..a45c8c7 100644
 +  loadingLabel = "Loading…",
 +  errorLabel = "Couldn't load the options.",
 +  retryLabel = "Try again",
++  emptyLabel = "Nothing to choose",
    ...props
  }: SelectPrimitive.Popup.Props &
    Pick<
@@ -525,6 +527,8 @@ index e8a22e1..a45c8c7 100644
 +    errorLabel?: React.ReactNode;
 +    /** @default "Try again" */
 +    retryLabel?: string;
++    /** The line a list with no options shows, so it never opens as an empty strip. @default "Nothing to choose" */
++    emptyLabel?: React.ReactNode;
 +  }) {
 +  const themeScope = useInternalThemeScope();
 +  const positioner = React.useRef<HTMLDivElement>(null);
@@ -611,7 +615,16 @@ index e8a22e1..a45c8c7 100644
 +                </>
 +              )}
 +            </div>
-+          ) : null}
++          ) : (
++            // Shown by what is drawn, not by counting children: only while no option is there.
++            <div
++              data-slot="select-empty"
++              role="status"
++              className="hidden px-3.25 pb-2.5 text-sm text-muted-foreground in-[[data-slot=select-content]:not(:has([role=option]))]:block"
++            >
++              {emptyLabel}
++            </div>
++          )}
          </SelectPrimitive.Popup>
        </SelectPrimitive.Positioner>
      </SelectPrimitive.Portal>
@@ -620,7 +633,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectLabel({
-@@ -101,10 +517,13 @@ function SelectLabel({
+@@ -101,10 +529,13 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -636,7 +649,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectItem({
-@@ -112,27 +531,31 @@ function SelectItem({
+@@ -112,27 +543,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -687,7 +700,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +565,13 @@ function SelectSeparator({
+@@ -142,10 +577,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -703,7 +716,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +583,13 @@ function SelectScrollUpButton({
+@@ -157,14 +595,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -721,7 +734,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +601,13 @@ function SelectScrollDownButton({
+@@ -176,14 +613,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -739,7 +752,7 @@ index e8a22e1..a45c8c7 100644
  }
  
  export {
-@@ -197,4 +621,72 @@ export {
+@@ -197,4 +633,72 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

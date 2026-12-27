@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.210.0 sha256-5af9ki5lQoQAVEcvaRFbo+dKTNC769bVKAEWzGUXU9w=
+// @vegastack searchable-select@0.210.0 sha256-EWY1ZU5d8hx+ChAzq4xdYEsMjZPJ99yma/qblFAfra0=
 
 "use client";
 
@@ -39,7 +39,7 @@ import { PersonOption, type PersonOptionProps } from "@/components/ui/select";
  * is its context. Select search and RecordPicker draw the same row.
  */
 const PICKER_SEARCH =
-  "m-1.25 mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+  "m-1.25 mb-1 flex h-9 shrink-0 items-center gap-1.5 rounded-item px-2 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
 const PICKER_SEARCH_INPUT =
   "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 

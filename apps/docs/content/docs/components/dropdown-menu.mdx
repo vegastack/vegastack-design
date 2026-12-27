@@ -260,6 +260,19 @@ reason as a description; Tooltip is not the reason carrier.
   file="components/preview/dropdown-menu.tsx"
 />
 
+### Rows still on their way
+
+A menu whose rows are fetched after it opens passes `loading`: a "Loading…" line stands under what is
+there (`loadingLabel` changes the words), so it never opens as an empty strip.
+
+```tsx
+<DropdownMenuContent loading={statuses === undefined}>
+  {statuses?.map((s) => (
+    <DropdownMenuItem key={s.id}>{s.name}</DropdownMenuItem>
+  ))}
+</DropdownMenuContent>
+```
+
 ## API Reference
 
 <ApiTable path="lib/api-props.ts" name="DropdownMenuContentProps" />

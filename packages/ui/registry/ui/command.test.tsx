@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import geometryCss from "../../test/geometry.css?inline";
 import {
   Command,
   CommandActions,
@@ -12,6 +13,7 @@ import {
   CommandList,
   CommandLoading,
 } from "./command";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
 /*
  * The eleven SPEC behaviours that used to live in `command.characterization.test.tsx` are ported
@@ -594,4 +596,84 @@ test("OVL-20: a palette without actions keeps cmdk's own highlight (a pending de
   }
   const screen = await render(<Async />);
   await expect.poll(() => activeRow(screen.container)).toBe("Beta");
+});
+
+test("in a popover a list being fetched is as high as a full one, and a new search moves no row", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const list = (state: "first" | "rows" | "again") => (
+    <Popover defaultOpen>
+      <PopoverTrigger>Company</PopoverTrigger>
+      <PopoverContent className="p-0">
+        <Command shouldFilter={false}>
+          <CommandInput aria-label="Search" />
+          <CommandList data-testid="list">
+            {state === "rows" ? null : <CommandLoading />}
+            {state === "first" ? null : (
+              <CommandGroup>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <CommandItem key={i} value={`c${i}`}>
+                    Company {i}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+  const screen = await render(list("first"));
+  // Offsets, not rectangles: the popover zooms in while it opens.
+  const box = () => screen.getByTestId("list").element() as HTMLElement;
+  await expect.element(screen.getByText("Searching…")).toBeInTheDocument();
+  // Said, not drawn: the rows stand in its place.
+  expect(
+    screen.getByText("Searching…").element().getBoundingClientRect().width,
+  ).toBeLessThanOrEqual(1);
+  const loading = box().offsetHeight;
+  expect(loading).toBeGreaterThan(200);
+  await screen.rerender(list("rows"));
+  const first = screen.getByText("Company 0", { exact: true });
+  await expect.element(first).toBeVisible();
+  expect(Math.abs(box().offsetHeight - loading)).toBeLessThanOrEqual(1);
+  const row = () => first.element().closest<HTMLElement>("[cmdk-item]")!;
+  const top = row().offsetTop;
+  await screen.rerender(list("again"));
+  // A status may not sit in a listbox with options, so the announcer outside it says the words.
+  await expect
+    .poll(() => announcer(document.body)?.textContent)
+    .toBe("Searching…");
+  expect(box().querySelector('[data-slot="announcer"]')).toBeNull();
+  expect(box().querySelector('[role="status"]')).toBeNull();
+  expect(row().offsetTop).toBe(top);
+});
+
+test("words of your own in CommandLoading stay in sight in a popover", async () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = geometryCss;
+  document.head.append(sheet);
+  onTestFinished(() => sheet.remove());
+  const screen = await render(
+    <Popover defaultOpen>
+      <PopoverTrigger>Company</PopoverTrigger>
+      <PopoverContent className="p-0">
+        <Command shouldFilter={false}>
+          <CommandList>
+            <CommandLoading>
+              <span>Searching archived companies…</span>
+            </CommandLoading>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>,
+  );
+  const words = screen.getByText("Searching archived companies…");
+  await expect.element(words).toBeVisible();
+  expect((words.element() as HTMLElement).offsetWidth).toBeGreaterThan(100);
+  expect(
+    document.querySelector('[data-slot="command-loading-rows"]'),
+  ).toBeNull();
 });

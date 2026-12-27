@@ -1,8 +1,11 @@
 # component: popover
-# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12, MOT-16, OVL-29
+# decisions: BRD-1, DOC-1, DOC-2, OVL-13, LAY-17, API-36, BRD-12, MOT-16, OVL-29, OVL-16
 # hunks:
+#   OVL-16: a panel whose content hasn't arrived (its own chunk) is hidden, from the pointer and a screen reader too (`empty:invisible`).
 #   BRD-12: the positioner is marked `data-slot="popover-positioner"`, so `Command` stands on the menu's inset in it.
 #   OVL-29 (DS-2.15, T11): the popup keeps its scroll to itself (`overscroll-contain`).
+#   OVL-29 (DS-2.15, T11): the popup is never taller than the part of the screen in sight (Base UI's `--available-height`, which
+#     follows a phone's keyboard); a list in it shrinks and scrolls, a panel without one scrolls whole.
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
@@ -32,10 +35,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..afc0269 100644
+index 3e7ac5f..a8f3b22 100644
 --- a/popover.tsx
 +++ b/popover.tsx
-@@ -1,49 +1,137 @@
+@@ -1,49 +1,141 @@
 -"use client"
 +"use client";
  
@@ -123,6 +126,10 @@ index 3e7ac5f..afc0269 100644
 -            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 -            className
 +            POPOVER_SIZES[size],
++            // Never taller than the part of the screen that is in sight: above a phone's keyboard a
++            // list in it scrolls and its search field stays, and a panel without a list of its own
++            // scrolls whole. With more room on the trigger's other side it opens there.
++            "relative empty:invisible max-h-(--available-height) overflow-x-hidden overflow-y-auto",
 +            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 overscroll-contain rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
 +            className,
            )}
@@ -185,7 +192,7 @@ index 3e7ac5f..afc0269 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +141,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +145,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -194,7 +201,7 @@ index 3e7ac5f..afc0269 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +151,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +155,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -203,7 +210,7 @@ index 3e7ac5f..afc0269 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +161,23 @@ function PopoverDescription({
+@@ -73,17 +165,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"
