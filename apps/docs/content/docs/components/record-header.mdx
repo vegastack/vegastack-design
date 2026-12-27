@@ -186,7 +186,8 @@ known.
 
 - The title is the record's one heading (`h1` on its page, `h2` in a peek). Renamed in place it
   is an `EditableCell` labelled by `titleLabel`: Enter or blur saves, Esc reverts, a failed save
-  rolls back and is announced.
+  keeps the typed title and says why under it (with a `titleSaveKey`; without, the saved title comes
+  back).
 - The id chip and description are text; the icon is decorative (`icon` is `aria-hidden`). A control before the title goes in `leading`, which is not hidden and comes
   before the title in focus order.
 

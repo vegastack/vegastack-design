@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.209.0 sha256-4ZBMiobZnmmRylz1gX6FLbF05nnpgn7GVOYjfFMq1FI=
+// @vegastack text-edit@0.214.0 sha256-W2xwOVKqfoacwEuKdmK6f37QIbsbTZkdczEtGBG7Obs=
 
 "use client";
 
@@ -13184,6 +13184,8 @@ function BlockHandle({
       if (block) show(block.node.type.name === "table" && !add ? null : block);
     };
     const onKey = (event: KeyboardEvent) => {
+      // Alt is held for a click on the + (a block above).
+      if (["Alt", "Shift", "Control", "Meta"].includes(event.key)) return;
       const menuKey =
         event.key === "ContextMenu" ||
         (event.shiftKey && event.key === "F10") ||

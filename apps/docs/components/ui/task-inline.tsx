@@ -1,4 +1,4 @@
-// @vegastack task-inline@0.208.1 sha256-GYPoYpe6v/iwCKD8pZkCuNQmrjM8bf6M2YqLlyAXbiI=
+// @vegastack task-inline@0.214.0 sha256-U5YRzxQIl9f7MQm3+LCKYouiR1AJrvc0R3nBDU39MSQ=
 
 "use client";
 
@@ -364,6 +364,11 @@ export interface MakeTaskPopoverProps {
    */
   cancelLabel?: string;
   /**
+   * Where the caret goes as it opens, as `PopoverContent`'s: `false` leaves it where it is.
+   * @default the first title
+   */
+  initialFocus?: React.ComponentProps<typeof PopoverContent>["initialFocus"];
+  /**
    * The longest title a line takes, in characters: the title inputs stop there, so an over-long
    * title can't be typed (and can't fail the whole batch on the server).
    * @default 500
@@ -411,6 +416,7 @@ export function MakeTaskPopover({
   title,
   createLabel,
   cancelLabel = "Cancel",
+  initialFocus,
   titleMaxLength = 500,
 }: MakeTaskPopoverProps) {
   const [rows, setRows] = React.useState<Row[]>([]);
@@ -480,6 +486,7 @@ export function MakeTaskPopover({
         align="start"
         size="md"
         aria-labelledby={titleId}
+        initialFocus={initialFocus}
         // Never taller than the room the window leaves: the lines scroll between the heading and
         // the actions, which stay in view (a page can make up to 50 tasks at once).
         className="max-h-(--available-height) gap-3"
