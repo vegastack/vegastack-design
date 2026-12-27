@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-gJLSSMs9D1non2S35l2aaYk6rSiLhdYAitJEcoVyvv4=
+// @vegastack text-edit@0.207.0 sha256-GYbYGld0B2CavP8El0iBkGNcOQtUXL09S1UPT3Ni8y8=
 
 "use client";
 
@@ -393,16 +393,17 @@ function changesOf(old: string, next: string) {
   for (let i = 0; i < first; i++) both(i, i);
   if ((m - first) * (n - first) <= MOST_PAIRS) {
     // The longest run of words they share, from the end back.
-    const width = n + 1;
-    const most = new Uint16Array((m + 1) * width);
+    const width = n - first + 1;
+    const most = new Uint16Array((m - first + 1) * width);
+    const cell = (i: number, j: number) => (i - first) * width + j - first;
     for (let i = m - 1; i >= first; i--)
       for (let j = n - 1; j >= first; j--)
-        most[i * width + j] = same(i, j)
-          ? most[(i + 1) * width + j + 1]! + 1
-          : Math.max(most[(i + 1) * width + j]!, most[i * width + j + 1]!);
+        most[cell(i, j)] = same(i, j)
+          ? most[cell(i + 1, j + 1)]! + 1
+          : Math.max(most[cell(i + 1, j)]!, most[cell(i, j + 1)]!);
     for (let i = first, j = first; i < m && j < n;) {
       if (same(i, j)) both(i++, j++);
-      else if (most[(i + 1) * width + j]! >= most[i * width + j + 1]!) i += 1;
+      else if (most[cell(i + 1, j)]! >= most[cell(i, j + 1)]!) i += 1;
       else j += 1;
     }
   }
@@ -861,9 +862,10 @@ function throughNewDocument(
   const end = before.content.findDiffEnd(doc.content);
   if (start === null || !end) return { from, to };
   const moved = end.b - end.a;
-  const [first, last] = [to <= start, from >= end.a];
-  if (first && (!last || moved === 0)) return { from, to };
-  return last && !first ? { from: from + moved, to: to + moved } : null;
+  // The same words on both sides of what came or went: either of them could be the one that stayed.
+  const either = Math.max(0, start - Math.min(end.a, end.b));
+  if (to <= start - either) return { from, to };
+  return from >= end.a + either ? { from: from + moved, to: to + moved } : null;
 }
 
 /* --- the plugin ------------------------------------------------------------------------------- */

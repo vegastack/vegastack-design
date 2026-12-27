@@ -9095,8 +9095,9 @@ test("onSuggestionsKeep: asked instead of writing, the text stays as it is and n
   );
   expect(onSuggestionsAnswer).toHaveBeenCalledExactlyOnceWith(["noon"], "undo");
   // The host's answer is a new text: what it left alone stays where it was, never on other such words.
-  const lines = (value: string) => (
+  const lines = (value: string, key = "lines") => (
     <TextEdit
+      key={key}
       format="markdown"
       aria-label="Lines"
       value={value}
@@ -9123,6 +9124,17 @@ test("onSuggestionsKeep: asked instead of writing, the text stays as it is and n
   await screen.rerender(lines("- a Saturday, all day\n- c Friday"));
   await vi.waitFor(() => expect(struck()).toHaveLength(2));
   expect(struck()).toEqual([0, 0]);
+  // Of two alike one is gone: it may have been this one.
+  await screen.rerender(lines("- Friday\n- b Friday", "alike"));
+  await vi.waitFor(() => expect(struck()).toEqual([0, 1]));
+  await screen.rerender(lines("- Friday\n- Friday", "alike"));
+  await vi.waitFor(() =>
+    expect(screen.container.textContent).not.toContain("b Friday"),
+  );
+  expect(struck()).toEqual([0, 1]);
+  await screen.rerender(lines("- Friday", "alike"));
+  await vi.waitFor(() => expect(struck()).toHaveLength(1));
+  expect(struck()).toEqual([0]);
 });
 
 /* --- gaps ------------------------------------------------------------------------------------- */
@@ -9268,6 +9280,24 @@ test("a gap stays when nothing takes its place: a refused file, letters given up
   compose("compositionstart", "");
   compose("compositionend", "");
   await vi.waitFor(() => expect(editor.getMarkdown()).toBe(two));
+  // Side by side, too: each goes back on its own side of the other.
+  editor.commands.setContent("[one](gap://a)[two](gap://b)", {
+    contentType: "markdown",
+  });
+  const beside = editor.getMarkdown();
+  // The second first, then the first first.
+  for (const turn of [
+    [4, 1],
+    [1, 1],
+  ]) {
+    for (const at of turn) {
+      editor.commands.setTextSelection({ from: at, to: at + 3 });
+      compose("compositionstart", "");
+      compose("compositionend", "");
+    }
+    expect(editor.state.doc.textContent).toBe("");
+    await vi.waitFor(() => expect(editor.getMarkdown()).toBe(beside));
+  }
   editor.commands.setContent(before, { contentType: "markdown" });
   await userEvent.click(root.querySelector("[data-type=gap]")!);
   await userEvent.click(screen.getByRole("button", { name: "Ask" }));

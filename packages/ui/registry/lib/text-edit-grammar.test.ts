@@ -164,6 +164,36 @@ test("mentionLinksIn finds what the pattern finds, whatever is mixed, an escaped
   expect(links).toBeGreaterThan(50_000);
 }, 60_000);
 
+test("mentionParts leaves code as it is, however its backticks stand", () => {
+  // The spans it was cut at before, by one pattern that read a long run again and again.
+  const spans = /(?<!\\)(`+)[^]*?\1/g;
+  const link = "[@Ann](mention://user/u1)";
+  const pieces = ["`", "`", "``", "```", "\\", " ", "a", "\n", link];
+  let seed = 7;
+  const random = (below: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return Math.floor((seed / 2147483648) * below);
+  };
+  for (let round = 0; round < 50_000; round++) {
+    let text = "";
+    for (let left = 1 + random(14); left > 0; left--)
+      text += pieces[random(pieces.length)]!;
+    let expected = "";
+    let from = 0;
+    const plain = (part: string) =>
+      replaceMentionLinks(part, ({ raw, label, index }) =>
+        /(?:^|[^\\])(?:\\\\)*\\$/.test(part.slice(0, index)) ? raw : label,
+      );
+    for (const span of text.matchAll(spans)) {
+      expected += plain(text.slice(from, span.index)) + span[0];
+      from = span.index + span[0].length;
+    }
+    expected += plain(text.slice(from));
+    if (mentionLabels(text) !== expected)
+      expect(mentionLabels(text), JSON.stringify(text)).toBe(expected);
+  }
+}, 60_000);
+
 test("the links of a text are read once: twice the text takes about twice as long, not four times", () => {
   const time = (text: string) => {
     let best = Infinity;
@@ -171,11 +201,12 @@ test("the links of a text are read once: twice the text takes about twice as lon
       const started = performance.now();
       replaceMentionLinks(text, ({ label }) => label);
       mentionLabels(`[a](mention://page/${text}`);
+      mapMentionLinks(text);
       best = Math.min(best, performance.now() - started);
     }
     return best;
   };
-  for (const shape of [
+  const shapes = [
     "\\[@",
     "[@",
     "[@\\",
@@ -187,13 +218,18 @@ test("the links of a text are read once: twice the text takes about twice as lon
     "/restricted:x",
     "\\",
     "[@a\\[@b \\\\[@x](mention://task/t \\]",
-  ]) {
-    const of = (length: number) => shape.repeat(length / shape.length);
+  ].map((shape): [string, (length: number) => string] => [
+    shape,
+    (length) => shape.repeat(length / shape.length),
+  ]);
+  shapes.push(
+    ["a run of backticks", (n) => `${"`".repeat(n / 2)} ${"x".repeat(n / 2)}`],
+    ["a label of spaces", (n) => `[@a${" ".repeat(n)}b](mention://user/u1)`],
+  );
+  for (const [shape, of] of shapes) {
     const once = time(of(60_000));
     // A few milliseconds for a busy machine: read again from every opening it would be seconds.
-    expect(time(of(120_000)), JSON.stringify(shape)).toBeLessThan(
-      3 * once + 20,
-    );
+    expect(time(of(120_000)), shape).toBeLessThan(3 * once + 20);
   }
 }, 60_000);
 

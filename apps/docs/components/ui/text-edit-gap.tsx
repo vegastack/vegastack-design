@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.207.0 sha256-gJLSSMs9D1non2S35l2aaYk6rSiLhdYAitJEcoVyvv4=
+// @vegastack text-edit@0.207.0 sha256-GYbYGld0B2CavP8El0iBkGNcOQtUXL09S1UPT3Ni8y8=
 
 // @vegastack text-edit
 
@@ -49,6 +49,15 @@ selects all of it, and what is typed then takes its place as plain text.
 --- */
 
 type GapAt = Gap & { from: number; to: number };
+
+/** A gap whose place is being written in: what it was, and where that is now. */
+interface Taken {
+  from: number;
+  to: number;
+  content: Slice;
+}
+/** On the transaction that gives one back: which one. */
+const TAKEN = "textEditGapTaken";
 
 /** Where the gap that was filled in last stood, while the caret is still in its words. */
 const FILLED = new PluginKey<{ from: number; to: number } | null>(
@@ -249,8 +258,46 @@ export function textEditGaps(runtime: {
         if (gap) view.dispatch(writeOver(view.state, gap, words));
         return gap !== null;
       };
-      /** The gap whose place letters made of several keys are taking. */
-      let composed: Slice | null = null;
+      /**
+       * The gaps whose place letters made of several keys are taking, as they stand in the text. Each
+       * keeps to its own place, also where two stand side by side: `own` is the one being written in.
+       */
+      const taken: Taken[] = [];
+      let own: Taken | null = null;
+      const follow = ({ mapping }: Transaction, writes: Taken | null) => {
+        const at = writes ? taken.indexOf(writes) : -1;
+        taken.forEach((each, index) => {
+          const [left, right] =
+            at < 0 || index === at ? [-1, 1] : index < at ? [-1, -1] : [1, 1];
+          each.from = mapping.map(each.from, left);
+          each.to = mapping.map(each.to, right);
+        });
+      };
+      editor.on("transaction", ({ transaction, appendedTransactions = [] }) => {
+        if (taken.length === 0) return;
+        for (const tr of [transaction, ...appendedTransactions])
+          follow(tr, (tr.getMeta(TAKEN) as Taken | undefined) ?? own);
+      });
+      const giveBack = (view: EditorView, gone: Taken) => {
+        // Not into the letters of the next one.
+        if (!view.isDestroyed && view.composing) {
+          setTimeout(() => giveBack(view, gone), COMPOSED_MS);
+          return;
+        }
+        const { from, to, content } = gone;
+        if (!view.isDestroyed && view.editable && from === to) {
+          const { selection, tr } = view.state;
+          tr.insert(from, content.content).setMeta(TAKEN, gone);
+          if (selection instanceof TextSelection && selection.to === from)
+            tr.setSelection(
+              selection.empty
+                ? TextSelection.create(tr.doc, from, from + content.size)
+                : TextSelection.create(tr.doc, selection.from, from),
+            );
+          view.dispatch(tr);
+        }
+        taken.splice(taken.indexOf(gone), 1);
+      };
       return [
         new Plugin({
           key: FILLED,
@@ -338,42 +385,19 @@ export function textEditGaps(runtime: {
               // Letters made of several keys start in an empty place; given up, the gap is back.
               compositionstart: (view) => {
                 const gap = view.editable ? gapSelected(view.state) : null;
-                composed = gap && view.state.doc.slice(gap.from, gap.to);
+                if (!gap) return false;
+                const { from, to } = gap;
+                const content = view.state.doc.slice(from, to);
+                const index = taken.filter((each) => each.to <= from).length;
                 fill(view, "");
+                own = { from, to: from, content };
+                taken.splice(index, 0, own);
                 return false;
               },
               compositionend: (view) => {
-                const gone = composed;
-                composed = null;
-                const place = FILLED.getState(view.state);
-                if (!gone || !place) return false;
-                // Its own place, followed on: the next one may be under way before this is back.
-                let { from, to } = place;
-                const follow = ({
-                  transaction,
-                  appendedTransactions = [],
-                }: {
-                  transaction: Transaction;
-                  appendedTransactions?: readonly Transaction[];
-                }) => {
-                  for (const tr of [transaction, ...appendedTransactions]) {
-                    from = tr.mapping.map(from, -1);
-                    to = tr.mapping.map(to, 1);
-                  }
-                };
-                editor.on("transaction", follow);
-                setTimeout(() => {
-                  editor.off("transaction", follow);
-                  if (view.isDestroyed || !view.editable || from !== to) return;
-                  const { selection, tr } = view.state;
-                  const here = selection.empty && selection.from === from;
-                  tr.insert(from, gone.content);
-                  if (here)
-                    tr.setSelection(
-                      TextSelection.create(tr.doc, from, from + gone.size),
-                    );
-                  view.dispatch(tr);
-                }, COMPOSED_MS);
+                const gone = own;
+                own = null;
+                if (gone) setTimeout(() => giveBack(view, gone), COMPOSED_MS);
                 return false;
               },
               beforeinput: (view, event) => {

@@ -407,7 +407,7 @@ export function mentionMarkdown(
   id: string,
   label: string,
 ): string {
-  return `[@${escapeMentionLabel(label.replace(/\s*\n\s*/g, " "))}](mention://${kind}/${id})`;
+  return `[@${escapeMentionLabel(label.replace(/\s+/g, (run) => (run.includes("\n") ? " " : run)))}](mention://${kind}/${id})`;
 }
 
 /* --- gaps --------------------------------------------------------------------------------------*/
@@ -1320,6 +1320,43 @@ export function mapMentionLinks(
 }
 
 /**
+ * `text` cut at its code spans, a span with its backticks at every odd place: a run of backticks, or
+ * as much of it as closes, to the next run that long. What `split(/(?<!\\)((`+)[^]*?\2)/)` cuts, read once.
+ */
+function splitAtCode(text: string): string[] {
+  const runs = Array.from(text.matchAll(/`+/g), ({ 0: { length }, index }) => ({
+    from: index,
+    to: index + length,
+  }));
+  const longest = new Array<number>(runs.length + 1).fill(0);
+  for (let i = runs.length - 1; i >= 0; i--)
+    longest[i] = Math.max(longest[i + 1]!, runs[i]!.to - runs[i]!.from);
+  const parts: string[] = [];
+  let at = 0;
+  for (let i = 0; i < runs.length;) {
+    const { from, to } = runs[i]!;
+    let open = Math.max(at, from);
+    if (text[open - 1] === "\\") open += 1;
+    const ticks = Math.max(0, to - open);
+    const size = Math.max(Math.min(ticks, longest[i + 1]!), ticks >> 1);
+    if (size === 0) {
+      i += 1;
+      continue;
+    }
+    let close = open + size;
+    if (ticks - size < size) {
+      do i += 1;
+      while (runs[i]!.to - runs[i]!.from < size);
+      close = runs[i]!.from;
+    }
+    parts.push(text.slice(at, open), text.slice(open, close + size));
+    at = close + size;
+  }
+  parts.push(text.slice(at));
+  return parts;
+}
+
+/**
  * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
  * an empty label reads "Untitled"). Each mention is its token (`mentionToken`): a restricted one
  * reads "Restricted item", never its stored label, however that is written. Text inside a code span
@@ -1337,10 +1374,8 @@ export function mentionParts(text: string): MentionPart[] {
   };
   // Code spans (a backtick run to the next run of the same length) are left alone.
   const read = redactLooseMentions(text);
-  read.split(/(?<!\\)(`+)([\s\S]*?)\1/).forEach((part, index, parts) => {
-    // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
-    if (index % 3 === 1) return push(part + parts[index + 1] + part);
-    if (index % 3 === 2) return;
+  splitAtCode(read).forEach((part, index) => {
+    if (index % 2 === 1) return push(part);
     let from = 0;
     for (const { raw, label, kind, id, index: at } of mentionLinksIn(part)) {
       let slashes = 0;
