@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { CircleDot, Hash, UserRound } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 // Copied INTO apps/docs via `shadcn add @vegastack/filter-bar-managed` (dogfoods the registry) → auto-scanned.
@@ -27,6 +28,7 @@ const VOCABULARY: FilterField<string>[] = [
   {
     key: "stage",
     label: "Stage",
+    icon: <CircleDot />,
     type: "text",
     operators: [
       { value: "is", label: "is" },
@@ -36,6 +38,7 @@ const VOCABULARY: FilterField<string>[] = [
   {
     key: "owner",
     label: "Owner",
+    icon: <UserRound />,
     type: "text",
     operators: [
       { value: "is", label: "is" },
@@ -45,6 +48,7 @@ const VOCABULARY: FilterField<string>[] = [
   {
     key: "amount",
     label: "Amount",
+    icon: <Hash />,
     type: "text",
     operators: [
       { value: "gt", label: "greater than" },

@@ -1455,7 +1455,12 @@ export function FilterBuilder<V = unknown>({
             data-depth={depth}
             data-op={child.op}
             disabled={disabled}
-            className="flex min-w-0 flex-col gap-1.5 rounded-block bg-state-tile p-1.5"
+            className={cn(
+              "flex min-w-0 flex-col gap-1.5 rounded-block p-1.5",
+              // A saved group inside a group (deeper than new ones go) is outlined, not a second
+              // tile: two stacked fills would sink the fields' edges into the grey.
+              depth > 2 ? "border border-border" : "bg-state-tile",
+            )}
           >
             <legend className="sr-only">
               {`Condition group (${opLabel[child.op]})`}
@@ -1563,7 +1568,10 @@ export function FilterBuilder<V = unknown>({
             key={childPath.join("-")}
             data-slot="filter-builder-group"
             data-depth={childPath.length + 1}
-            className="flex min-w-0 flex-col rounded-block bg-state-tile py-1"
+            className={cn(
+              "flex min-w-0 flex-col rounded-block py-1",
+              childPath.length > 1 ? "border border-border" : "bg-state-tile",
+            )}
           >
             <div className="flex h-9 items-center justify-between gap-2 ps-3 pe-1">
               <span className="text-sm text-muted-foreground">

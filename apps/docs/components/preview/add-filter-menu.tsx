@@ -144,7 +144,6 @@ function useKindFields(
       key: "due",
       label: "Due date",
       icon: <Calendar />,
-      section: "Fields",
       summary: date.length ? "This week" : undefined,
       editor: (
         <FilterValueList
