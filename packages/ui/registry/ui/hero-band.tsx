@@ -1,4 +1,4 @@
-// @vegastack hero-band@0.207.0 sha256-KG7QLwI4j+yzAEHN4QGJSmHMe9prIvDNbpZOy74ewnk=
+// @vegastack hero-band@0.208.1 sha256-/4GBiA2siBB1ZObdPgiOcYgajyvZwRdl8Xggc3U/sig=
 
 "use client";
 

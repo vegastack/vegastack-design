@@ -1,4 +1,4 @@
-// @vegastack data-list-pager@0.207.0 sha256-oB7pjG9akXWxBSdKWUPVAMgsLRiT/kvzObuziciFedk=
+// @vegastack data-list-pager@0.208.1 sha256-IGiWIzay9v/TDdqKX3beesOxwupSAbPuorGWJYwYUzQ=
 
 "use client";
 

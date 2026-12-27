@@ -1,4 +1,4 @@
-// @vegastack chart-area-linear@0.207.0 sha256-sDBKXTgYxoEetohkI9lkRBgdUyaoyN+qj3hiif+BIXc=
+// @vegastack chart-area-linear@0.208.1 sha256-IltY/ZipNo0fZYIId1cd91sLtJ2i1XBniZ0yNYVRmbk=
 
 "use client";
 

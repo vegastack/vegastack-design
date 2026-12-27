@@ -9,6 +9,35 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.208.1] — December 27, 2026
+
+<!-- assembled from 3 changesets: 27246bc50691 -->
+
+### 🔧 Changed components
+
+- Changed components
+
+  - **`data-grid`**: when a filter, a search or a folded group changes the rows, those that leave fade where they stood before the others move up, with the summary row, and rows that come back wait until there is room, so no row is drawn over another. Where most of the rows on screen are others, the new ones are there in one step. Only the rows on screen move.
+    [`bba70ab`](https://github.com/VegaStack/vegastack-design/commit/bba70ab)
+
+### 📦 npm
+
+- npm
+
+  - **`paper-mark`**: the yellow of a marked line on a picture of a paper (a scan, a photo, a PDF page). Paper stays light in both themes, so the colour does too. Paint it with `mix-blend-multiply`; words on the page's own ground keep `mark`.
+    [`bba70ab`](https://github.com/VegaStack/vegastack-design/commit/bba70ab)
+
+- **`@vegastack/design-tokens`** → **`0.57.0`** (was `0.56.0`).
+- **`@vegastack/design`** → **`0.57.0`** (was `0.56.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.208.0 → 0.208.1.
+
+### 🐛 Fixed
+
+- Fixed
+
+  - **`dropdown-menu`, `context-menu`**: a closing menu no longer shows again for a frame or two before it goes.
+    [`bba70ab`](https://github.com/VegaStack/vegastack-design/commit/bba70ab)
+
 ## [0.208.0] — December 27, 2026
 
 <!-- assembled from 1 changeset: 3de9c73d1fd6 -->
