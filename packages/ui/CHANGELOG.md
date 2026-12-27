@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.206.3
+
+### Patch Changes
+
+- [#1321](https://github.com/vegastack/vegastack-design/pull/1321) [`455e1a6`](https://github.com/vegastack/vegastack-design/commit/455e1a6147c4af49edc108735cc961287fca96ac) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixes
+
+  - **Data grid**: after Shift+click on a value that opens on a click (a choice, a date, a person), the keys work on the selected cells again, so Delete empties them all.
+  - **Data grid**: a column that leaves long after its header menu closed no longer pulls the focus to the header when the host passes new `columns` on each render.
+
 ## 0.206.2
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.206.1 sha256-knaQtdHaVKhnKXUGC8u8cRpUHk1l5S6JMOMj+3x1at8=
+// @vegastack data-grid@0.206.3 sha256-hTMS6W63Woh+UMyvs8TYLqdimCjyUol66Gms78NtAW8=
 
 "use client";
 
@@ -1622,6 +1622,10 @@ const RowOpenButton = React.memo(function RowOpenButton({
   );
 });
 
+/** What a click opens in a resting cell: a value's display, or a built-in editor's own trigger. */
+const RESTING_VALUE =
+  '[data-slot="editable-cell-display"], [data-slot="select-trigger"], [data-slot="date-picker-trigger"]';
+
 function GridCellImpl<T>({
   placed,
   rowEdge,
@@ -1682,6 +1686,8 @@ function GridCellImpl<T>({
       editor?.type === "number" ||
       editor?.type === "custom");
   const tapped = React.useRef(false);
+  // The last press extended the range: its click opens nothing.
+  const extended = React.useRef(false);
   // The cell itself opens a hinted value too: its display is only as wide as its text, and an empty
   // one is next to nothing to aim at. What isn't the cell's keeps its own press: a control in it
   // (Open, a link chip), the fill handle, and whatever bubbled here through a portal.
@@ -1851,8 +1857,44 @@ function GridCellImpl<T>({
         cellsMode || hinted
           ? (event) => {
               tapped.current = event.pointerType === "touch";
+              extended.current = false;
               if (cellsMode && event.button === 0)
                 api.pointerDown(rowId, key, event.shiftKey);
+            }
+          : undefined
+      }
+      // Shift+press extends the range, so the keys are the grid's whatever resting value the press was
+      // on: the cell takes the focus the value would keep (Delete then empties the range), and the
+      // value's editor stays closed. Not on a control of its own (a link) or a field someone types in.
+      onMouseDownCapture={
+        cellsMode && !editing
+          ? (event) => {
+              const target = event.target as Element;
+              const control = target.closest(
+                'a[href], button, [role="button"], [role="link"], input, textarea, [contenteditable=true]',
+              );
+              if (
+                event.button !== 0 ||
+                !event.shiftKey ||
+                !target.closest(RESTING_VALUE) ||
+                (control && !control.matches(RESTING_VALUE))
+              )
+                return;
+              event.preventDefault();
+              event.stopPropagation();
+              extended.current = true;
+              event.currentTarget.focus({ preventScroll: true });
+            }
+          : undefined
+      }
+      onClickCapture={
+        cellsMode
+          ? (event) => {
+              // `detail` 0: a key's click, not the press's own.
+              if (!extended.current || event.detail === 0) return;
+              extended.current = false;
+              event.preventDefault();
+              event.stopPropagation();
             }
           : undefined
       }
@@ -5119,7 +5161,11 @@ export function DataGrid<T>({
   // A column that leaves from its own menu (Hide) takes the menu's trigger with it, and the focus
   // would fall to the page: the header now in its place gets it. Only right after the menu closed: a
   // column that leaves later leaves for another reason.
-  const menuColumn = React.useRef<{ key: string; index: number } | null>(null);
+  const menuColumn = React.useRef<{
+    key: string;
+    index: number;
+    closedAt?: number;
+  } | null>(null);
   React.useEffect(() => {
     if (headerMenuKey != null) {
       const index = navKeys.indexOf(headerMenuKey);
@@ -5128,13 +5174,13 @@ export function DataGrid<T>({
     const from = menuColumn.current;
     if (!from) return;
     if (navKeys.includes(from.key)) {
-      if (headerMenuKey != null) return;
-      const timer = window.setTimeout(() => {
-        menuColumn.current = null;
-      }, 1000);
-      return () => window.clearTimeout(timer);
+      // When it closed, not a timer: a host that passes new `columns` on each render would restart it.
+      if (headerMenuKey == null) from.closedAt ??= performance.now();
+      return;
     }
     menuColumn.current = null;
+    if (from.closedAt != null && performance.now() - from.closedAt > 1000)
+      return;
     const next = navKeys[Math.min(from.index, navKeys.length - 1)];
     // After the menu has handed its focus back to a trigger that is gone.
     requestAnimationFrame(() => {
