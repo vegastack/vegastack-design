@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-aHEKIbCcMhfU1/BSbBEZEyH8xkpHBTj5HnCwBRsuB4g=
+// @vegastack list-toolbar@0.212.0 sha256-2ysLPBO+9LhiibSADgXVc1rWz7+WWAV3J/9pJHlCJJU=
 
 "use client";
 
@@ -54,9 +54,10 @@ export interface ListToolbarContextValue {
   reportRowItems: (count: number | null) => void;
   /**
    * Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. With a filter
-   * menu the row goes by itself once it is empty; only the focus moves.
+   * menu the row goes by itself once it is empty; only the focus moves. `keepOpen`: only the focus
+   * moves (the row still holds a changed view's Save view).
    */
-  closeFilterRow: () => void;
+  closeFilterRow: (keepOpen?: boolean) => void;
 }
 
 export const ListToolbarContext =

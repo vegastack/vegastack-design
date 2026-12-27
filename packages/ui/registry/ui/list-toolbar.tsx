@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-aHEKIbCcMhfU1/BSbBEZEyH8xkpHBTj5HnCwBRsuB4g=
+// @vegastack list-toolbar@0.212.0 sha256-2ysLPBO+9LhiibSADgXVc1rWz7+WWAV3J/9pJHlCJJU=
 
 "use client";
 
@@ -1498,8 +1498,7 @@ export function ListToolbar({
     // What the primary leaves them; the whole line once it takes the next one.
     const beside =
       primaryWidth > 0 ? available - primaryWidth - METRICS.gap : available;
-    const wraps =
-      primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside;
+    const wraps = primaryWidth > 0 && neededWidth(MAX_LEVEL, measured) > beside;
     // An open icon search keeps the tools as they are and asks for the primary's line instead,
     // when a readable field doesn't fit beside even the folded tools (the server's HTML asks the
     // same through the lead's width, `--list-toolbar-lead`).

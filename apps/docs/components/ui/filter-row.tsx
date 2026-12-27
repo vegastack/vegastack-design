@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.211.0 sha256-/C8Q5GvuoB2n77FKynsvJzCloPkWUp3qnQ60LbkxEpw=
+// @vegastack filter-row@0.211.0 sha256-xIsKPIIJRn6LyoviifP5EKoC1ub8nrUgj0yL8B1WgAk=
 
 "use client";
 
@@ -509,7 +509,9 @@ export function FilterRow({
   const removing = (index: number, onRemove: () => void) => () => {
     if (items <= 1 && toolbar) {
       onRemove();
-      toolbar.closeFilterRow();
+      // A view that can be saved keeps its row: removing its last filter changes it, and Save view
+      // and Reset stay in reach. Focus goes back to Filter either way.
+      toolbar.closeFilterRow(saveView != null);
       return;
     }
     refocus.current = index;
@@ -707,12 +709,13 @@ function FilterRowSaveViewMenu({
   const [busy, setBusy] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const live = React.useRef(true);
-  React.useEffect(
-    () => () => {
+  React.useEffect(() => {
+    // Set again on setup: Strict Mode runs the cleanup once on mount.
+    live.current = true;
+    return () => {
       live.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
   const save = (audience: "everyone" | "personal") => {
     setOpen(false);
     const done = saveView.onSave(audience);

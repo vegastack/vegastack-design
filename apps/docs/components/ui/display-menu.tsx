@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.211.0 sha256-swvXwqRlHKtOIDdopRWLPa/YN4YJb7ewTiDpg9xSAxg=
+// @vegastack display-menu@0.211.0 sha256-G8tm4UnRKzAT3eJOoFxgPooipcpTHnDukYiF3yKd5D8=
 
 "use client";
 
@@ -247,7 +247,7 @@ export interface DisplayMenuProps {
   rowHeight?: DisplayMenuRowHeight;
   /**
    * Group by — a `GroupByPicker` (or a `Select`), in place. For one field to group by, `group`
-   * gives the standard row and page instead.
+   * gives the standard row and page instead; with `group` set this is not drawn.
    * @default undefined
    */
   groupBy?: React.ReactNode;
@@ -514,7 +514,8 @@ export function DisplayMenu({
         </ToggleGroup>
       </DisplayRow>,
     );
-  if (groupBy != null)
+  // `group` is the Group page; with it, an old `groupBy` picker is not drawn twice.
+  if (groupBy != null && group == null)
     rows.push(
       <div
         key="group-by"
