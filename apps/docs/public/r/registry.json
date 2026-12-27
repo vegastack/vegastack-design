@@ -369,7 +369,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.208.1",
-        "integrity": "sha256-SJE8GA+B8yYSJ1OZNtjEpDiaw9gHKUhrvL+DUCsVzcQ="
+        "integrity": "sha256-H5/vHgQb8mgKhXDBa0TrvfqaB2BFVbE1EOEvj6mahVo="
       }
     },
     {
