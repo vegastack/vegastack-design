@@ -1,4 +1,4 @@
-// @vegastack board@0.208.1 sha256-keBSNvyg1PQ4okz2JCDqbvx4V99WgTI8Vz6w5aS67tc=
+// @vegastack board@0.208.1 sha256-SWA5g2ysFglBi/7cWOi65SA+Y1aRaEvnUy88mWh+J7A=
 
 "use client";
 
@@ -1939,11 +1939,7 @@ export function Board<T>({
                 </Button>
               }
             />
-            <DropdownMenuContent
-              align="end"
-              className="w-auto min-w-48"
-              onKeyDown={pickShortcut}
-            >
+            <DropdownMenuContent align="end" onKeyDown={pickShortcut}>
               <RowActionMenuItems actions={itemActions} />
             </DropdownMenuContent>
           </DropdownMenu>

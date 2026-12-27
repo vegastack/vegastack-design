@@ -1,4 +1,4 @@
-// @vegastack composer@0.208.1 sha256-LJiECCjCWigra4nLdaQXeB74RTK1A7XChgu+nqprbOY=
+// @vegastack composer@0.208.1 sha256-BzunIAYvSH4k2nRUu+9JF6lwdo7NxTrQndqkVdIEBCI=
 
 "use client";
 
@@ -1111,6 +1111,8 @@ export function Composer({
             ref={card}
             data-slot="composer-box"
             data-rest={resting ? "" : undefined}
+            // Words or files are in it: what opens a closed `ComposerPill`.
+            data-filled={empty ? undefined : ""}
             data-size={size}
             data-voice={context.voice.live ? "" : undefined}
             // A bordered field group around text entry: its border is the text's focus cue, and

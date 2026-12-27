@@ -331,5 +331,5 @@ test("that width is never a floor: a 288px box holds the list, on a wide screen 
   await expect
     .poll(() => root.querySelector("input")!.getBoundingClientRect().width)
     .toBeGreaterThan(180);
-  expect(root.scrollWidth).toBeLessThanOrEqual(192);
+  await expect.poll(() => root.scrollWidth).toBeLessThanOrEqual(192);
 });

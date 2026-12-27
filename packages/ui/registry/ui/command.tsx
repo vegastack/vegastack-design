@@ -1,4 +1,4 @@
-// @vegastack command@0.208.1 sha256-rs8S/ilFJ2iYHuO0ypOjD9nmaOwJZELkZyOKt6Seu2A=
+// @vegastack command@0.208.1 sha256-E604/e+x4otVgZLx1J8ulC7mxNk+ZumKkTCLWF6p7oI=
 
 "use client";
 
@@ -217,7 +217,7 @@ function Command({
       <CommandPrimitive
         data-slot="command"
         className={cn(
-          "flex min-h-0 size-full flex-col overflow-hidden rounded-bubble! bg-popover p-1 text-popover-foreground",
+          "flex min-h-0 size-full flex-col overflow-hidden rounded-bubble! bg-popover p-1 text-popover-foreground in-data-[slot=popover-positioner]:p-0",
           className,
         )}
         ref={setRootRef}
@@ -720,10 +720,10 @@ function CommandItem({
         {children}
       </ItemDescriptionContext.Provider>
       {/* The check's room is opt-in: only a row that passes `data-checked` ("true" or "false", a
-          checkable list) without a shortcut keeps it, so a plain row's trailing text reaches the row's end. */}
+          checkable list) without a shortcut keeps it, and only while some row is checked, so a plain row's trailing text reaches the row's end. */}
       <CheckIcon
         data-slot="command-item-check"
-        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
+        className="ms-auto hidden size-4 opacity-0 group-data-[checked=true]/command-item:opacity-100 [[data-slot=command]:has([data-checked=true])_[data-checked]:not(:has([data-slot=command-shortcut]))>&]:block"
       />
     </CommandPrimitive.Item>
   );

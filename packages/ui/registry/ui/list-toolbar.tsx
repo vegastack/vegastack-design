@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.208.1 sha256-ehKaVM5B60cOYwfSglHWc45OBpsgp8aQcidDNzNS2Uk=
+// @vegastack list-toolbar@0.208.1 sha256-l/D9t2Mju2V7XPv1ruQNLIjcFdd8vbuRT98djuAkuXE=
 
 "use client";
 
@@ -614,9 +614,11 @@ export function ListToolbarPopover({
         className={cn(
           "max-w-[calc(100vw-2rem)] gap-0 p-1.25",
           size === "lg"
-            ? "w-144"
-            : // Room for a sort's own words ("First choice first") beside the field's name.
-              "has-[[data-slot=sort-builder][data-worded]]:w-104",
+            ? // A condition's three boxes on one line; with no condition yet, only its first words.
+              "w-144 has-[[data-slot=filter-builder][data-empty]]:w-72"
+            : // Room for a sort's own words ("First choice first") beside the field's name, before
+              // the first sort too: adding one never widens the box.
+              "has-[[data-slot=sort-builder][data-worded]]:w-96",
           className,
         )}
       >
@@ -647,7 +649,7 @@ export interface ListToolbarDrillHeaderProps {
 /**
  * `ListToolbarDrillHeader` — the head of a page drilled into inside a toolbar surface (Display ›
  * Sort, + Filter › a field, a date filter's custom range): one 28px row whose ‹ sits on the rows'
- * 6px inset, the title beside it in the rows' type, an optional action at the end.
+ * inset, the title beside it in the rows' type, an optional action at the end.
  *
  * @example
  * <ListToolbarDrillHeader title="Columns" onBack={() => setPage("main")} />
@@ -732,7 +734,7 @@ export function ListToolbarMenu({
           />
         }
       />
-      <DropdownMenuContent align="end" className="min-w-48">
+      <DropdownMenuContent align="end">
         {clean.map((item, index) =>
           item === "separator" ? (
             <DropdownMenuSeparator key={`separator-${index}`} />

@@ -1,10 +1,11 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { DisplayMenu, type DisplayMenuColumn } from "./display-menu";
+import { SortBuilder } from "./filter-builder";
 
 const sheet = document.createElement("style");
 sheet.textContent = geometryCss;
@@ -87,4 +88,71 @@ test("a column's whole row toggles it, by pointer on its label and by keyboard",
   await expect
     .element(screen.getByRole("button", { name: "Hide Owner" }))
     .toBeVisible();
+});
+
+test("under a finger a row's words are the row's own: the grip's 44px end before them", async () => {
+  await page.viewport(390, 844);
+  sheet.textContent = geometryCss.replace(/\(pointer:\s*coarse\)/g, "all");
+  onTestFinished(async () => {
+    sheet.textContent = geometryCss;
+    await page.viewport(414, 896);
+  });
+  // What a finger meets at the words' first pixel, and at both ends of the 44px before them.
+  const meets = (row: HTMLElement, control: Element, words: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(words);
+    const { left, top, height } = range.getBoundingClientRect();
+    const at = (x: number) => document.elementFromPoint(x, top + height / 2)!;
+    const grip = row.querySelector('[data-slot="sortable-list-handle"]')!;
+    expect(control.contains(at(left + 0.5))).toBe(true);
+    expect(grip.contains(at(left - 1.5))).toBe(true);
+    expect(grip.contains(at(left - 44))).toBe(true);
+  };
+
+  const columns = await render(
+    <DisplayMenu
+      columns={{
+        items: ["Due", "Owner"].map((label) => ({
+          id: label,
+          label,
+          visible: true,
+        })),
+        onToggle: () => {},
+        onReorder: () => {},
+      }}
+    />,
+  );
+  await columns.getByRole("button", { name: "Display" }).click();
+  await columns.getByRole("button", { name: /Columns/ }).click();
+  const column = columns.getByRole("button", { name: "Hide Owner" });
+  await expect.element(column).toBeVisible();
+  // The panel has arrived once a row is drawn at its full height.
+  await expect
+    .poll(() => column.element().getBoundingClientRect().height)
+    .toBe(44);
+  meets(
+    column.element().closest<HTMLElement>('[data-slot="sortable-list-item"]')!,
+    column.element(),
+    column.getByText("Owner").element(),
+  );
+  await columns.unmount();
+
+  const sorts = await render(
+    <div style={{ padding: "0 20px" }}>
+      <SortBuilder
+        vocabulary={["Due", "Owner"].map((label) => ({ key: label, label }))}
+        value={["Due", "Owner"].map((key) => ({
+          key,
+          dir: "asc" as const,
+        }))}
+        onChange={() => {}}
+      />
+    </div>,
+  );
+  const sort = sorts.container.querySelectorAll<HTMLElement>(
+    '[data-slot="sortable-list-item"]',
+  )[1]!;
+  const field = sorts.getByRole("combobox", { name: "Sort field 2" });
+  await expect.element(field.getByText("Owner")).toBeVisible();
+  meets(sort, field.element(), field.getByText("Owner").element());
 });

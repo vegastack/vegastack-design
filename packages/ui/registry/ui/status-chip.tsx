@@ -1,4 +1,4 @@
-// @vegastack status-chip@0.208.1 sha256-+Y5nVWHvXMzL4rlfLMV+SKiNtvaIybeK3VKqRAhQ1VA=
+// @vegastack status-chip@0.208.1 sha256-AY6YBaTRoyLiZwP/NxhzwV7ywgSCVvtZtA3t5UcgnW4=
 
 "use client";
 
@@ -288,8 +288,8 @@ export interface StatusPickerProps {
   onValueChange: (id: string, option: StatusOption) => void;
   /**
    * The headings, in order — the status-group model's groups as the host names them. With them the
-   * list is grouped under each heading (a group with no options is skipped, options of a group not
-   * listed come last); without them the options show as one list in the order given.
+   * list is grouped under each heading (a group with no options is skipped, one whose only option has
+   * its name shows no heading, options of a group not listed come last); without them the options show as one list in the order given.
    * @default undefined
    */
   groups?: readonly StatusPickerGroup[];
@@ -393,11 +393,16 @@ function sections(
   const listed = new Set(groups.map((g) => g.key));
   const out: { heading?: string; key: string; options: StatusOption[] }[] =
     groups
-      .map((g) => ({
-        heading: g.label,
-        key: g.key,
-        options: options.filter((o) => o.group === g.key),
-      }))
+      .map((g) => {
+        const own = options.filter((o) => o.group === g.key);
+        // A group whose one status has its name needs no heading: it would say the word twice.
+        const said = own.length === 1 && own[0]!.label === g.label;
+        return {
+          heading: said ? undefined : g.label,
+          key: g.key,
+          options: own,
+        };
+      })
       .filter((s) => s.options.length > 0);
   const rest = options.filter((o) => !listed.has(o.group));
   if (rest.length > 0) out.push({ key: "other", options: rest });
@@ -652,7 +657,12 @@ export function StatusPicker({
           >
             <CommandEmpty>{labels.empty}</CommandEmpty>
             {list.map((section) => (
-              <CommandGroup key={section.key} heading={section.heading}>
+              <CommandGroup
+                key={section.key}
+                heading={section.heading}
+                // Without headings the rows stand one under the other.
+                className={section.heading ? undefined : "py-0 first:pt-1.25"}
+              >
                 {section.options.map((option) => {
                   const reason =
                     typeof option.disabled === "string"

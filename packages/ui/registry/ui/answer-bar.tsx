@@ -1,4 +1,4 @@
-// @vegastack answer-bar@0.208.1 sha256-RfSWRiQfq7TrIv+Sj/V7bOZHcxRYQ5y9FTOoA8vn7ME=
+// @vegastack answer-bar@0.208.1 sha256-+bCoTzsLQ0UYIyXPAGhU98UedFtKnF+pIhcoTBagnfg=
 
 "use client";
 
@@ -160,7 +160,7 @@ export function AnswerBar({
                 </Button>
               }
             />
-            <DropdownMenuContent align="end" className="min-w-48">
+            <DropdownMenuContent align="end">
               {rest.map((answer) => (
                 <DropdownMenuItem
                   key={answer.id}

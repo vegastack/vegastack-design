@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.208.1 sha256-tUDLfU6uykVQL+XNvGNPMshNnvf1kqlA7sNlfek1g4Y=
+// @vegastack share-dialog@0.208.1 sha256-HIL58FSgabBziyYbKpbB5ei7VdOob6x0qMMjohH81qA=
 
 "use client";
 
@@ -1107,8 +1107,12 @@ export function ShareDialog({
             />
           ) : null}
           {canManage ? (
-            // The member list's ⋯ column, kept so this row's level lines up with theirs.
-            <span aria-hidden className="size-7 shrink-0" />
+            // The member list's ⋯ column, so this row's level lines up with theirs; gone when no row
+            // has a ⋯.
+            <span
+              aria-hidden
+              className="size-7 shrink-0 not-in-[[data-slot=share-dialog-body]:has([data-slot=member-list-more])]:hidden"
+            />
           ) : null}
         </div>
       ) : null}

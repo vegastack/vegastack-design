@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.208.1 sha256-gQgZSgb6bgkc9KvAsBDtSSUnp/WLRK3FvXOlppKUjAk=
+// @vegastack members-stack@0.208.1 sha256-95pqaGt4nkEWKhItDio2U/AEN04Q1n5s8nlrLA5DJEo=
 
 "use client";
 
@@ -567,7 +567,8 @@ export function MembersStack({
         align="start"
         aria-label={label}
         data-slot="members-stack-popover"
-        className="w-64 p-2"
+        size="fit"
+        className="min-w-48 gap-0 px-3.25"
         // The popover is portalled but its events bubble through React: a stack in a list row
         // must not open the row from inside its list.
         onClick={(event) => event.stopPropagation()}
@@ -586,17 +587,17 @@ export function MembersStack({
             ))}
           </ul>
         ) : groupText != null ? (
-          <p className="px-1 text-sm text-muted-foreground">{groupText}</p>
+          <p className="text-sm text-muted-foreground">{groupText}</p>
         ) : null}
         {all > ordered.length && ordered.length > 0 ? (
-          <p className="px-1 pt-2 text-xs text-muted-foreground">
+          <p className="ps-8 pt-2 text-xs text-muted-foreground">
             and {all - ordered.length} more
           </p>
         ) : null}
         {footer != null ? (
           <div
             data-slot="members-stack-footer"
-            className="-mx-2 -mb-2 mt-2 border-t border-border p-1"
+            className="-mx-3.25 -mb-2.5 mt-2.5 border-t border-border p-1"
           >
             {footer}
           </div>
@@ -647,7 +648,7 @@ function ViewerRow({
   return (
     <li
       data-slot="members-stack-viewer"
-      className="flex min-w-0 items-center gap-2 px-1"
+      className="flex min-w-0 items-center gap-2"
     >
       <PersonAvatar person={person} size="sm" />
       <span className="flex min-w-0 flex-col">
@@ -686,7 +687,7 @@ function ViewersGroups({
         >
           <p
             id={`${id}-${g.key}`}
-            className="px-1 text-xs font-medium text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
             {g.title}
           </p>

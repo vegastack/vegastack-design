@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.208.1 sha256-4L+XkRa/hxLDSJao+0qxL2I4QsaWJ0cgZYRkWy9Xo4E=
+// @vegastack plan-card@0.208.1 sha256-q+dKsTIy3SGUBaelYFLBTlOE3fqJfORyuCGUKb22lTw=
 
 "use client";
 
@@ -1480,7 +1480,7 @@ function ThreadPlanCardBody({
                   strokeWidth={1.5}
                 />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
+              <DropdownMenuContent align="start" className="max-w-72">
                 {onKeepPlanning ? (
                   <DropdownMenuItem onClick={() => setNoting("keep")}>
                     <ItemContent className="gap-0">

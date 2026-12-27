@@ -1,4 +1,4 @@
-// @vegastack select@0.208.1 sha256-HNvdgSKCcc/s2yNdIzZDQ5pN6UkpvS11rSf2PJwbxcM=
+// @vegastack select@0.208.1 sha256-q/mkEp/YMWZ9jcyfACPKBuSXEJxePyobVli3boeGH64=
 
 "use client";
 
@@ -460,17 +460,17 @@ function SelectContent({
           data-align-trigger={alignItemWithTrigger}
           data-wrap={wrap ? "" : undefined}
           className={cn(
-            "group/select-content relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:w-[calc(var(--anchor-width)+--spacing(1.5))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "group/select-content relative isolate z-50 max-h-(--available-height) w-max min-w-[min(var(--available-width),max(--spacing(32),var(--anchor-width)))] max-w-[min(var(--available-width),max(--spacing(96),var(--anchor-width)))] not-pointer-coarse:data-wrap:w-(--anchor-width) origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[align-trigger=true]:min-w-[min(var(--available-width),calc(var(--anchor-width)+--spacing(1.5)))] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             // A11Y-24: a finger's rows are wider than the trigger they open from, so the popup grows with
             // them, never past the screen.
-            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width) pointer-coarse:data-[align-trigger=true]:w-max",
+            "pointer-coarse:w-max pointer-coarse:max-w-(--available-width)",
             className,
           )}
           {...props}
         >
           <SelectPrimitive.List
             data-slot="select-list"
-            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:min-w-[calc(var(--anchor-width)-2px)]"
+            className="relative min-h-0 scroll-my-1.25 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6 p-1.25 pointer-coarse:min-w-[calc(min(var(--available-width),var(--anchor-width))-2px)]"
           >
             {children}
           </SelectPrimitive.List>
@@ -540,12 +540,12 @@ function SelectItem({
         data-slot="select-item"
         aria-describedby={description.id || undefined}
         className={cn(
-          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          "relative flex w-full items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm not-in-[[data-slot=select-content]:has([data-selected],[aria-multiselectable=true])]:pe-2 pointer-coarse:touch-row pointer-coarse:ps-3 pointer-coarse:pe-10 outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-highlighted:**:[svg:not([data-icon-tone])]:text-accent-foreground",
           className,
         )}
         {...props}
       >
-        <SelectPrimitive.ItemText className="flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap pointer-coarse:shrink pointer-coarse:wrap-anywhere pointer-coarse:whitespace-normal group-data-wrap/select-content:shrink group-data-wrap/select-content:whitespace-normal group-data-wrap/select-content:wrap-anywhere">
+        <SelectPrimitive.ItemText className="flex flex-1 items-center gap-2 wrap-anywhere">
           {children}
         </SelectPrimitive.ItemText>
         <SelectPrimitive.ItemIndicator

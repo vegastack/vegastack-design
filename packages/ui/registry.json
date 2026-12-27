@@ -2514,7 +2514,8 @@
         "@vegastack/toast",
         "@vegastack/use-media-query",
         "@vegastack/add-filter-menu",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -2572,7 +2573,7 @@
         "@vegastack/design@^0.57.0",
         "@vegastack/design-tokens@^0.57.0"
       ],
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/panel-row"],
       "files": [
         {
           "path": "packages/ui/registry/ui/sort-menu.tsx",
@@ -2602,7 +2603,8 @@
         "@vegastack/list-toolbar",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/panel-row"
       ],
       "files": [
         {
@@ -3828,6 +3830,27 @@
       }
     },
     {
+      "name": "panel-row",
+      "type": "registry:lib",
+      "title": "Panel Row",
+      "description": "The one row of a panel made of rows — a menu's 28px line on a menu's inset, with its heading and its last add row — shared by SortMenu, SortBuilder, GroupByPicker, DisplayMenu and FilterRow.",
+      "categories": ["overlay"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/panel-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/panel-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A popover whose lines are buttons, borderless selects or switches: pad the panel p-1.25 and give each line panelRowClasses, so it reads as a menu.",
+        "whenNotToUse": "A list of actions or choices — DropdownMenu, Select and Combobox bring their own rows; a popover of text or a form — PopoverContent's own padding.",
+        "version": "0.209.0"
+      }
+    },
+    {
       "name": "panel-search",
       "type": "registry:ui",
       "title": "Panel Search",
@@ -3988,7 +4011,8 @@
         "@vegastack/people-picker",
         "@vegastack/select",
         "@vegastack/sortable-list",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/panel-row"
       ],
       "files": [
         {

@@ -37,7 +37,7 @@ that needs more than remove passes `getItemActions` for a ⋯ menu named
 locked: it keeps its place, shows no ×, and other rows move past it.
 `layout="grid"` wraps the same list into image tiles. List rows are as dense as a
 [`DataList`](/docs/components/data-list)'s — compact padding and a subtle wash on hover — and the
-× and ⋯ show on row hover or focus, always on a touch screen.
+× and ⋯ are there at rest, quiet: a row never keeps room for a control you can't see.
 
 ## Scope
 
@@ -64,8 +64,7 @@ row's end.
 ### Remove
 
 `onRemove(item)` puts a small ghost × in each row's trailing corner, named `Remove {label}`. It
-shows on hover or focus within the row, and always on a coarse pointer (a touch screen), where
-there is no hover. Focus moves to the row that takes the removed row's place. A locked row shows
+is always there, in the muted ink. Focus moves to the row that takes the removed row's place. A locked row shows
 no ×. Controls a row carries, like this "Required" checkbox from `renderActions`, drag with it:
 the drag image is a copy of the row alone.
 
@@ -76,7 +75,8 @@ when the list is empty too.
 
 `header` is the same kind of row above the list, full width with no gutters, for an add field
 whose new value is inserted first. `flush` drops the rows' hover wash and the side padding kept
-for it, so rows whose content is its own bordered control (an editable `Input`) run edge to edge.
+for it, so rows whose content is its own control (an editable `Input`, a borderless `Select` in a popover)
+run edge to edge.
 
 `align="start"` pins the handle, the × and the ⋯ to a row's first line instead of its middle, for
 tall rows such as a card whose title line sits over an expandable body.
@@ -181,12 +181,13 @@ still works with a keyboard.
 
 ### Drag handle
 
-`handle="auto"` shows the grip only while two or more rows can move; with fewer there is no handle
-column, so a one-key `SortBuilder` starts at the menu's inset like the rows around it.
+The grip shows only while two or more rows can move (`handle="auto"`, the default); with fewer there
+is no handle column, so a lone row starts where its list does. `handle="always"` keeps the column
+whatever the count, for two lists whose rows line up with each other.
 `handle="row"` has no handle at all: the whole row is what you drag, and a press on a control inside
 it stays the control's. **Move up** and **Move down** join the row's ⋯ menu, which is how the
 keyboard reorders; a host that draws its own menu through `renderActions` takes them from its second
-argument. A row that can't move (locked, alone, or in a `disabled` or `orderLocked` list) doesn't drag and offers no
+argument. The ⋯ stands beside the row's content, at rest too, so a chip or a button there stays whole. A row that can't move (locked, alone, or in a `disabled` or `orderLocked` list) doesn't drag and offers no
 moves. Use it for plain rows on a settings page; keep a handle where a row's content is a field.
 
 <ComponentPreview

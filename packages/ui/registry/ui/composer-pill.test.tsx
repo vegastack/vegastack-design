@@ -6,15 +6,17 @@ import {
   ComposerActions,
   ComposerActionsEnd,
   ComposerInput,
+  ComposerNotice,
   ComposerSubmit,
 } from "@/components/ui/composer";
 import { ComposerPill } from "@/components/ui/composer-pill";
 
-const Page = () => (
+const Page = ({ offline = false }: { offline?: boolean }) => (
   <main>
     <button type="button">Elsewhere</button>
     <ComposerPill label="Ask Donna">
       <Composer onSubmit={() => {}}>
+        {offline ? <ComposerNotice>You're offline.</ComposerNotice> : null}
         <ComposerInput placeholder="Ask about this page…" />
         <ComposerActions>
           <ComposerActionsEnd>
@@ -40,4 +42,27 @@ test("words typed in the opened box stay in view, and an empty box folds back to
   expect(
     screen.container.querySelector('[data-slot="composer-pill"]'),
   ).not.toHaveAttribute("data-open");
+});
+
+test("a line alone leaves the pill closed, and typed words stay open as the line comes and goes", async () => {
+  const screen = await render(<Page />);
+  const root = screen.container.querySelector('[data-slot="composer-pill"]');
+  // The pill looks at the box a frame after it changed.
+  const settled = () =>
+    new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done)),
+    );
+  await screen.rerender(<Page offline />);
+  await settled();
+  expect(root).not.toHaveAttribute("data-open");
+  await screen.getByRole("button", { name: "Ask Donna" }).click();
+  await expect.element(screen.getByText("You're offline.")).toBeVisible();
+  await userEvent.keyboard("Which are late?");
+  await screen.getByRole("button", { name: "Elsewhere" }).click();
+  for (const offline of [false, true, false]) {
+    await screen.rerender(<Page offline={offline} />);
+    await settled();
+    expect(root).toHaveAttribute("data-open");
+    await expect.element(screen.getByText("Which are late?")).toBeVisible();
+  }
 });

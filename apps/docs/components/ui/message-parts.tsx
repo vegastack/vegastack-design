@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.208.1 sha256-T33riDQ8RsCxlHGcuM9dSg6jTFFkjhnOGsnwwsYlQWc=
+// @vegastack message-parts@0.208.1 sha256-kOZ+Ctsmn1wzdrsmpiy+BbeI7ULkqqrjvsBv/J2pSSw=
 
 "use client";
 
@@ -780,7 +780,7 @@ export function ReplyRow({
               <Ellipsis aria-hidden="true" />
             </DropdownMenuTrigger>
           </RowTip>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent align="start" className="max-w-72">
             {onQuote ? (
               <DropdownMenuItem onClick={onQuote}>
                 <Quote aria-hidden="true" />

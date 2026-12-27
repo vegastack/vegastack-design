@@ -1,4 +1,4 @@
-// @vegastack destination-picker@0.208.1 sha256-UNY+ZNg8i7o54QWpwZmsxvlAzUC5dY7xwSJokuOo/cA=
+// @vegastack destination-picker@0.208.1 sha256-hL9lrlFz9PZbv0lFs5jvZ62syP2F6H5ZebgrHip0s6Q=
 
 "use client";
 
@@ -339,16 +339,15 @@ export function DestinationPicker({
           />
         </div>
       )}
-      <p
-        data-slot="destination-picker-refused"
-        aria-hidden
-        className={cn(
-          "min-h-5 text-sm text-muted-foreground",
-          refused === null && "invisible",
-        )}
-      >
-        {refused}
-      </p>
+      {refused === null ? null : (
+        <p
+          data-slot="destination-picker-refused"
+          aria-hidden
+          className="text-sm text-muted-foreground"
+        >
+          {refused}
+        </p>
+      )}
       <Announcer />
     </div>
   );

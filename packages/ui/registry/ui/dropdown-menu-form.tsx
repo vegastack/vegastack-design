@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu-form@0.208.1 sha256-qAntC1k4Fm9mtkhN5c81KGTzpZ1ND6pyi0oWpin7660=
+// @vegastack dropdown-menu-form@0.208.1 sha256-ZbjKZyhIqUtl3T7z6o7zmuST0q/X+/eaoDve3b+wdug=
 
 "use client";
 
@@ -193,6 +193,7 @@ export function DropdownMenuInput({
   onKeyDown,
   error,
   ref,
+  className,
   ...props
 }: DropdownMenuInputProps) {
   const fieldRef = React.useRef<HTMLInputElement | null>(null);
@@ -218,13 +219,15 @@ export function DropdownMenuInput({
         {...props}
         aria-invalid={hasError ? true : props["aria-invalid"]}
         aria-describedby={describedBy}
+        // As wide as a row's fill, its text on the rows' own left line.
+        className={cn("px-1.75", className)}
       />
       {hasError ? (
         <p
           id={errorId}
           role="alert"
           data-slot="dropdown-menu-input-error"
-          className="px-1.5 pt-1 text-xs text-destructive-text"
+          className="px-2 pt-1 text-xs text-destructive-text"
         >
           {error}
         </p>
@@ -267,7 +270,7 @@ export function DropdownMenuSwitchItem({
       data-slot="dropdown-menu-switch-item"
       checked={checked}
       className={cn(
-        "items-start pe-1.5 pointer-coarse:items-center pointer-coarse:pe-3 [&_[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden",
+        "items-start pe-2 pointer-coarse:items-center pointer-coarse:pe-3 [&_[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden",
         className,
       )}
       {...props}

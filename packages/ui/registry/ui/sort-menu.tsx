@@ -1,4 +1,4 @@
-// @vegastack sort-menu@0.208.1 sha256-vhZAMhz0bVYbD/AxDw2h4jLV2h47l8xNwe84HMOn6vg=
+// @vegastack sort-menu@0.208.1 sha256-jS9KP19njn4ihe6GH8y1Q6bfXmRbMj5KhY/0Nt1uVb8=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { cn } from "@vegastack/design";
+import { panelLabelClasses } from "@/lib/panel-row";
 import { Button } from "@/components/ui/button";
 
 /* ---
@@ -141,7 +142,7 @@ function SortMenuOption({
     <RadioPrimitive.Root
       value={value}
       data-slot="sort-menu-option"
-      className="group/sort-option flex h-7 w-full cursor-pointer items-center justify-between gap-1.5 rounded-item px-2 text-sm text-foreground outline-none state-layer data-disabled:opacity-50"
+      className="group/sort-option flex h-7 pointer-coarse:h-11 w-full cursor-pointer items-center justify-between gap-1.5 rounded-item px-2 text-sm text-foreground outline-none state-layer data-disabled:opacity-50"
     >
       <span className="min-w-0 truncate">
         {children}
@@ -222,9 +223,9 @@ export function SortMenu({
     >
       <div
         data-slot="sort-menu-header"
-        className="flex h-6 items-center justify-between gap-2 ps-1.5"
+        className="flex items-center justify-between gap-2"
       >
-        <span id={headingId} className="text-xs text-muted-foreground">
+        <span id={headingId} className={panelLabelClasses}>
           {labels.sortBy}
         </span>
         {!isDefault && defaultValue ? (
@@ -232,7 +233,7 @@ export function SortMenu({
             variant="ghost"
             size="xs"
             data-slot="sort-menu-reset"
-            className="font-normal text-muted-foreground"
+            className="ms-auto font-normal text-muted-foreground"
             onClick={() => onValueChange(defaultValue)}
           >
             {labels.reset}
@@ -264,7 +265,7 @@ export function SortMenu({
           <div
             aria-hidden
             data-slot="sort-menu-divider"
-            className="-mx-1.5 my-1 h-px bg-border"
+            className="-mx-1.25 my-1 h-px bg-border"
           />
           <RadioGroupPrimitive
             aria-label={labels.direction}

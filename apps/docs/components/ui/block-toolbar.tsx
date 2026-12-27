@@ -1,4 +1,4 @@
-// @vegastack block-toolbar@0.208.1 sha256-zRNtXlPMQn4we2uxNe0ST+t8YjQT0mttL9aFNLY0Qqg=
+// @vegastack block-toolbar@0.208.1 sha256-3tkGYTayQdM6y6uOb4Y4WArGwPyMdY1nfyV/pJ4GOh8=
 
 "use client";
 
@@ -218,9 +218,7 @@ export function BlockToolbarMenu({
       >
         <Ellipsis aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
-        {children}
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
   );
 }

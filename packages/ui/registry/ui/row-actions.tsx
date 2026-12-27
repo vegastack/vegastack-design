@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.208.1 sha256-fWWBVjhRgh0sg/ahY95L+a4BOdqaROK7IEyPtAiS0iE=
+// @vegastack data-table-parts@0.208.1 sha256-tHjD24EwYx2MFsAS0LrhvhxYt1lm1Nf3WlNu0FV7dbw=
 
 "use client";
 
@@ -198,7 +198,7 @@ export function RowActionMenuItems({
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent
                 // A person list (the `submenu` slot) gets room for a name over an email.
-                className={action.submenu ? "min-w-72" : "min-w-48"}
+                className={action.submenu ? "min-w-72" : undefined}
                 onKeyDown={pickShortcut}
               >
                 {action.submenu ? (

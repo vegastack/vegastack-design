@@ -1,4 +1,4 @@
-// @vegastack filter-row@0.208.1 sha256-mmhdPoKB6U4Rm8JqZNa9KOnZ8CDVFYd26IaAfE7K984=
+// @vegastack filter-row@0.208.1 sha256-+xfluG/rEmHWM/irhSQhJ/Q0n2jmkhCsriFSp1f6L6c=
 
 "use client";
 
@@ -36,6 +36,7 @@ import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useDateFormat } from "@/components/ui/relative-time";
 import { formatDateRange } from "@/lib/date-time";
 import { layoutTierQuery } from "@/lib/page-layout";
+import { panelRowClasses } from "@/lib/panel-row";
 
 /* ---
 `FilterRow` is the row of filters under a `ListToolbar`, opened by its Filter tool. Its order never
@@ -628,14 +629,14 @@ export function FilterChip({
   const menu =
     inRow && !unset && onRemove != null ? (
       <>
-        {editor}
+        {editor != null ? <div className="px-2 pt-1.25">{editor}</div> : null}
         <FilterClearOption divided={editor != null} onSelect={onRemove}>
           {computedRemoveLabel}
         </FilterClearOption>
       </>
-    ) : (
-      editor
-    );
+    ) : editor != null ? (
+      <div className="px-2 py-1.25">{editor}</div>
+    ) : null;
 
   return (
     <Chip
@@ -682,7 +683,11 @@ export function FilterChip({
           >
             <FilterChipText label={label} value={value} />
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto min-w-56">
+          <PopoverContent
+            align="start"
+            size="fit"
+            className={cn("gap-0 p-1.25", editor != null && "min-w-56")}
+          >
             {menu}
           </PopoverContent>
         </Popover>
@@ -712,7 +717,8 @@ function FilterClearOption({
     <div
       className={cn(
         "flex flex-col",
-        divided && "border-t border-border pt-1",
+        // The divider runs from edge to edge of the panel, the row keeps its inset.
+        divided && "-mx-1.25 mt-1 border-t border-border px-1.25 pt-1",
         className,
       )}
     >
@@ -720,7 +726,10 @@ function FilterClearOption({
         variant="ghost"
         data-slot="filter-clear-option"
         onClick={onSelect}
-        className="h-7 w-full min-w-0 justify-start rounded-item px-1.5 text-sm font-normal text-muted-foreground"
+        className={cn(
+          panelRowClasses,
+          "w-full justify-start text-muted-foreground",
+        )}
       >
         <span className="min-w-0 truncate">{children}</span>
       </Button>
@@ -985,6 +994,12 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           : String(list.length)
         : itemToStringLabel(list[0]!);
   const named = emptyValue !== undefined;
+  const searches =
+    searchable ??
+    (Boolean(select.remote) ||
+      Boolean(select.loadMore) ||
+      select.items.length + (select.leadingItems?.length ?? 0) >
+        FACET_SEARCH_THRESHOLD);
 
   return (
     <span
@@ -1023,13 +1038,7 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
           size="sm"
           countLabel={countLabel}
           placeholder={label}
-          searchable={
-            searchable ??
-            (Boolean(select.remote) ||
-              Boolean(select.loadMore) ||
-              select.items.length + (select.leadingItems?.length ?? 0) >
-                FACET_SEARCH_THRESHOLD)
-          }
+          searchable={searches}
           searchPlaceholder={searchPlaceholder}
           searchLabel={searchLabel}
           emptyMessage={emptyMessage}
@@ -1064,7 +1073,9 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
             named && !hasValue && "bg-transparent dark:bg-transparent",
             ai && "ps-6.5",
           )}
-          contentClassName="min-w-56"
+          // A short list is as wide as its words; one that is searched keeps a width, so it stays
+          // still while it is filtered.
+          contentClassName={searches ? "min-w-56" : "w-max min-w-40 max-w-80"}
           data-slot="list-facet-select"
         />
         {ai ? <FacetAiMark /> : null}
@@ -1442,7 +1453,7 @@ export function dateRangeForPreset(
   }
 }
 
-/** One option row of a date filter: the menus' 28px row, a tick at the end when chosen. */
+/** One option row of a date filter: the menus' row, 44px on touch, a tick at the end when chosen. */
 function DateRangeOption({
   selected,
   onSelect,
@@ -1462,7 +1473,7 @@ function DateRangeOption({
       aria-pressed={trailing == null ? selected : undefined}
       data-slot={dataSlot}
       onClick={onSelect}
-      className="h-7 w-full min-w-0 justify-between gap-1.5 rounded-item px-1.5 text-sm font-normal"
+      className={cn(panelRowClasses, "w-full justify-between gap-1.5")}
     >
       <span className="min-w-0 truncate">{children}</span>
       {trailing ??
@@ -1604,7 +1615,11 @@ export function DateRangeFilter({
         <PopoverContent
           align="start"
           data-slot="date-range-filter-content"
-          className={cn("gap-0 p-1.25", custom ? "w-auto" : "w-56")}
+          // A short screen (a phone on its side) has no room for every row: the panel scrolls.
+          className={cn(
+            "relative max-h-(--available-height) w-auto gap-0 overflow-y-auto p-1.25",
+            !custom && "min-w-40",
+          )}
         >
           {custom ? (
             <div data-slot="date-range-filter-custom" className="flex flex-col">
@@ -1687,7 +1702,6 @@ export function DateRangeFilter({
               )}
               {hasValue && !disabled ? (
                 <FilterClearOption
-                  className="-mx-1 mt-1 px-1"
                   onSelect={() => {
                     onValueChange(null);
                     setOpen(false);

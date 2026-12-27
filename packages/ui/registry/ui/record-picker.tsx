@@ -1,4 +1,4 @@
-// @vegastack record-picker@0.208.1 sha256-1O3ABf68qv3x+dMkJ8jFtTpQMiPk1uR+EKeyj1xkP9M=
+// @vegastack record-picker@0.208.1 sha256-jsiaQs0skO4LGC6rCAt1Vi1Ak0SVjX6mjcFES0+L70I=
 
 "use client";
 
@@ -596,10 +596,10 @@ export function RecordPicker({
         <div
           data-slot="record-picker-footer"
           role="status"
-          className="flex items-center gap-2 border-t border-border p-1.5 text-sm text-muted-foreground"
+          className="flex items-center gap-2 border-t border-border p-1.25 text-sm text-muted-foreground"
         >
           {results.error ? (
-            <span className="min-w-0 flex-1 px-1.5">{results.error}</span>
+            <span className="min-w-0 flex-1 px-2">{results.error}</span>
           ) : (
             <span className="flex-1" />
           )}
@@ -618,9 +618,9 @@ export function RecordPicker({
       {showPickFolder ? (
         <div
           data-slot="record-picker-pick-folder"
-          className="flex items-center gap-2 border-t border-border p-1.5 text-sm text-muted-foreground"
+          className="flex items-center gap-2 border-t border-border p-1.25 text-sm text-muted-foreground"
         >
-          <span className="min-w-0 flex-1 truncate px-1.5">
+          <span className="min-w-0 flex-1 truncate px-2">
             {folderRefused ?? folder?.title ?? rootLabel}
           </span>
           <Button

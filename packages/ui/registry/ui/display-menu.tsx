@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.208.1 sha256-XAY3fvpjp8iRE9CkTNZDsayWaMBPUeGlEF52XANGBk0=
+// @vegastack display-menu@0.208.1 sha256-HXjFjibxKsuwQyECNSV3pEMgeBd4VJXsIQ1lJKrwB2A=
 
 "use client";
 
@@ -27,13 +27,19 @@ import {
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  panelLabelClasses,
+  panelRowClasses,
+  panelRowListClasses,
+  panelRowUnderGripClasses,
+} from "@/lib/panel-row";
 
 /* ---
 `DisplayMenu` is the toolbar's Display tool: how the rows look, and which kinds of rows are
 included. Its sections appear only when filled, always in this order — Layout, Sort by (once the
 toolbar has folded them in), Rows (row height, group by, columns), Show (Show archived, Show
 closed, Show subtasks…), and Reset. It is one surface: no filled rows and no control tracks inside
-it, every row 28px tall (32px around a segmented control) at the same 6px inset. Columns drill in within the same surface, and
+it, every row 28px tall (32px around a segmented control) on a menu's own inset (`panel-row`). Columns drill in within the same surface, and
 reorder where the page supports it; a long list (a table's 24 fields) scrolls inside the menu. On a
 phone it is a bottom sheet.
 --- */
@@ -200,7 +206,7 @@ export interface DisplayMenuProps {
   labels?: Partial<DisplayMenuLabels>;
 }
 
-/** A menu row: text at the menu's 6px inset, a control at the end (28px, 32px around a 28px control). */
+/** A menu row: text on the menu's inset, a control at the end (28px, 32px around a 28px control). */
 function DisplayRow({
   label,
   labelId,
@@ -216,7 +222,7 @@ function DisplayRow({
     <div
       data-slot="display-menu-row"
       className={cn(
-        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-1.5 py-0.5 text-sm",
+        "flex min-h-7 min-w-0 items-center justify-between gap-3 px-2 py-0.5 text-sm pointer-coarse:min-h-11",
         className,
       )}
     >
@@ -228,7 +234,7 @@ function DisplayRow({
   );
 }
 
-/** A section heading: muted, at the menu's 6px inset (the `DropdownMenuLabel`'s box). */
+/** A section heading: muted, on the menu's inset (the `DropdownMenuLabel`'s box). */
 function DisplaySectionLabel({
   id,
   children,
@@ -237,11 +243,7 @@ function DisplaySectionLabel({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      id={id}
-      data-slot="display-menu-label"
-      className="flex h-6 items-center px-1.5 text-xs text-muted-foreground"
-    >
+    <div id={id} data-slot="display-menu-label" className={panelLabelClasses}>
       {children}
     </div>
   );
@@ -252,7 +254,7 @@ function Divider() {
     <div
       aria-hidden
       data-slot="display-menu-divider"
-      className="-mx-1 my-1 h-px bg-border"
+      className="-mx-1.25 my-1 h-px bg-border"
     />
   );
 }
@@ -274,7 +276,7 @@ function DrillRow({
       variant="ghost"
       data-slot={dataSlot}
       onClick={onOpen}
-      className="h-7 w-full justify-between gap-3 rounded-item px-1.5 font-normal"
+      className={cn(panelRowClasses, "w-full justify-between gap-3")}
     >
       <span className="min-w-0 truncate">{label}</span>
       <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
@@ -349,7 +351,7 @@ export function DisplayMenu({
             if (value && layout.options.includes(value))
               layout.onValueChange(value);
           }}
-          className="w-full px-1.5"
+          className="w-full px-2"
         >
           {layout.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="flex-1">
@@ -407,14 +409,15 @@ export function DisplayMenu({
         aria-labelledby={groupById}
         data-slot="display-menu-group-by"
         // Its heading keeps a step from the row above, as a section's heading does after a divider.
-        className="flex flex-col not-first:mt-1"
+        // With nothing grouped yet the picker's own "Group by" says it: the heading is only read out.
+        className="flex flex-col not-first:mt-1 has-[[data-slot=group-by-picker-add]]:not-has-[[data-slot=sortable-list-item]]:mt-0 has-[[data-slot=group-by-picker-add]]:not-has-[[data-slot=sortable-list-item]]:*:data-[slot=display-menu-label]:sr-only"
       >
         <DisplaySectionLabel id={groupById}>
           {labels.groupBy}
         </DisplaySectionLabel>
         {/* The choices start where every label and the layout switch start; the picker's own rows
             already do. */}
-        <div className="px-1.5 pb-1 has-[>[data-slot=group-by-picker]]:p-0">
+        <div className="px-2 pb-1 has-[>[data-slot=group-by-picker]]:p-0">
           {groupBy}
         </div>
       </div>,
@@ -468,7 +471,7 @@ export function DisplayMenu({
           <Button
             variant="ghost"
             data-slot="display-menu-reset"
-            className="h-7 w-full justify-start rounded-item px-1.5 font-normal"
+            className={cn(panelRowClasses, "w-full justify-start")}
             onClick={onReset}
           >
             {resetLabel}
@@ -487,7 +490,14 @@ export function DisplayMenu({
           backLabel={labels.back}
           onBack={() => setPage("main")}
         />
-        {sort.content}
+        {/* The page's title says "Sort": the list's own heading is only read out here, and its Clear
+            stands at the end of the title's line, as Columns' "Show all" does. */}
+        <div
+          data-slot="display-menu-sort"
+          className="flex min-w-0 flex-col [&_[data-slot$=-header]>span]:sr-only [&_[data-slot$=-header]:has(button)]:relative [&_[data-slot$=-header]:has(button)]:z-1 [&_[data-slot$=-header]:has(button)]:-mt-6.5 [&_[data-slot$=-header]:has(button)]:mb-0.5 [&_[data-slot$=-header]:has(button)]:h-6 [&_[data-slot$=-header]:has(button)]:self-end"
+        >
+          {sort.content}
+        </div>
       </>
     );
   if (page === "columns" && columns != null)
@@ -502,7 +512,10 @@ export function DisplayMenu({
               <Button
                 variant="ghost"
                 size="xs"
-                className="h-7 px-1.5 text-sm font-normal text-muted-foreground"
+                className={cn(
+                  panelRowClasses,
+                  "text-muted-foreground pointer-coarse:h-7",
+                )}
                 onClick={columns.onShowAll}
               >
                 {labels.showAll}
@@ -510,10 +523,11 @@ export function DisplayMenu({
             ) : undefined
           }
         />
-        {/* A long table's fields scroll inside the menu instead of running off the screen. */}
+        {/* A long table's fields scroll inside the menu instead of running off the screen. On touch
+            the box begins 7px earlier, so it doesn't cut the grips' 44px areas. */}
         <div
           data-slot="display-menu-columns-list"
-          className="relative -me-1 max-h-72 min-h-0 overflow-y-auto overscroll-contain pe-1"
+          className="relative -me-1 max-h-72 min-h-0 overflow-y-auto overscroll-contain pe-1 pointer-coarse:-ms-1.75 pointer-coarse:ps-1.75"
         >
           <ColumnsList columns={columns} />
         </div>
@@ -574,9 +588,15 @@ function ToggleRow({ toggle }: { toggle: DisplayMenuToggle }) {
  */
 function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
   const reorderable = columns.onReorder != null;
+  // With two columns to move the rows have grips, and a row's text stands beside its grip.
+  const grips =
+    reorderable && columns.items.filter((column) => !column.locked).length > 1;
   const row = (column: DisplayMenuColumn) =>
     column.locked ? (
-      <DisplayRow label={column.label} />
+      <DisplayRow
+        label={column.label}
+        className={grips ? panelRowUnderGripClasses : undefined}
+      />
     ) : (
       <Button
         variant="ghost"
@@ -587,7 +607,11 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
         data-visible={column.visible ? "" : undefined}
         // A long-press on the row still lifts it on a touch screen (the button covers the row).
         data-drag-surface={reorderable ? "" : undefined}
-        className="w-full justify-between gap-3 px-1.5 text-sm font-normal"
+        className={cn(
+          panelRowClasses,
+          "w-full justify-between gap-3",
+          grips && panelRowUnderGripClasses,
+        )}
         onClick={() => columns.onToggle(column.id, !column.visible)}
       >
         <span
@@ -620,7 +644,7 @@ function ColumnsList({ columns }: { columns: DisplayMenuColumns }) {
     <SortableList
       aria-label={columns.title ?? "Columns"}
       flush
-      handle="auto"
+      className={panelRowListClasses}
       items={columns.items.map((column) => ({
         ...column,
         disabled: column.locked,

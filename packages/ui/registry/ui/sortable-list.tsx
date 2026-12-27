@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.209.0 sha256-cE7fIk4nG6CkK4paCqDorJvvoq/z32+ZQyuTbQidzGY=
+// @vegastack sortable-list@0.209.0 sha256-JlJNmchOUGnvj21FHhJTx/z8VBhNmT7h62eXFE1bSjg=
 
 "use client";
 
@@ -60,14 +60,16 @@ and Move down in its ⋯ menu.
 `footer` is the list's one non-item row — an "Add a value" field — laid on the rows' grid so its
 content starts and ends where theirs do. `header` is the same kind of row above the list, full
 width with no gutters, for an add field whose new item lands first. `flush` drops the rows' hover
-wash and the side padding kept for it, for rows whose content is its own bordered control.
+wash and the side padding kept for it, for rows whose content is its own control (a field, a
+borderless select in a popover).
 `align="start"` pins the handle and the row's actions to the row's first line instead of its
 middle, for tall rows — a card with a title line and an expandable body.
 
 Row actions: `onRemove` gives each row a small × ("Remove {label}") in its trailing corner; a
 host that needs more than remove passes `getItemActions` and gets the ⋯ menu instead — the
-escape hatch. Both show on hover or focus within the row (and while the menu is open), and
-always on a coarse pointer. List rows are DataList-dense: compact padding, a subtle hover wash.
+escape hatch. Both are there at rest, in the muted ink: a row never keeps room for a control that
+can't be seen, and no control lies over what the row holds. List rows are DataList-dense: compact
+padding, a subtle hover wash.
 
 A LOCKED row (`item.disabled`) is still a row of the list, not a hole in it: its handle
 becomes a same-size spacer so the column of handles stays aligned, it shows no ×, and its
@@ -143,9 +145,8 @@ export interface SortableListProps<
    */
   renderItem: (item: T, actions: React.ReactNode) => React.ReactNode;
   /**
-   * Remove a row. Each unlocked row gets a small × button ("Remove {label}") in its
-   * trailing corner, shown on hover or focus within the row and always on a coarse
-   * pointer. Focus moves to the row that takes the removed row's place.
+   * Remove a row. Each unlocked row gets a small, quiet × button ("Remove {label}") in its
+   * trailing corner. Focus moves to the row that takes the removed row's place.
    * @default undefined
    */
   onRemove?: (item: T) => void;
@@ -245,8 +246,8 @@ export interface SortableListProps<
   header?: React.ReactNode;
   /**
    * List rows without the hover wash and the side padding reserved for it, so a row's content
-   * (an editable `Input`) runs the list's full width between the handle and the ×. For rows
-   * whose content is its own bordered control; plain-text rows keep the wash.
+   * (an editable `Input`, a borderless `Select`) runs the list's full width between the handle and
+   * the ×. For rows whose content is its own control; plain-text rows keep the wash.
    * @default false
    */
   flush?: boolean;
@@ -258,20 +259,20 @@ export interface SortableListProps<
    */
   align?: "center" | "start";
   /**
-   * When the drag handle (⠿) shows. `always`: on every pointer. `fine`: only on a mouse or pen —
+   * When the drag handle (⠿) shows. `auto`: only while there is something to reorder — with fewer
+   * than two movable rows there is no handle column at all, so a lone row starts where its list
+   * does; the column appears with the second movable row. `always`: the column stays whatever the
+   * count, for two lists whose rows line up with each other. `fine`: only on a mouse or pen —
    * on a touch screen there is no grip (it would sit over the content, a card's type icon) and a
    * long-press on the row or tile still lifts it. The handle stays in the tab order either way:
    * hidden visually on touch, it reappears while it has keyboard focus, so Space-to-move works
-   * with a keyboard on any device. `auto`: like `always`, but only while there is something to
-   * reorder — with fewer than two movable rows there is no handle column at all, so a one-key
-   * `SortBuilder` or a one-level `GroupByPicker` starts at the menu's inset like every other row
-   * (MK 2026-10-30, list-toolbar T15); the column appears with the second movable row.
+   * with a keyboard on any device.
    * `row` (list layout; `layout="settings"` is always this): no handle at all; the whole row is
    * what you drag, with a mouse, a pen or a long-press (a press on a control inside it stays the control's). **Move up** and **Move down**
    * join the row's ⋯ menu, which is the keyboard's way to move it; a host that draws its own menu
    * through `renderActions` takes them from its second argument. A row that can't move (locked, the
    * list's only row, or a `disabled` or `orderLocked` list) doesn't drag and offers no moves.
-   * @default "always"
+   * @default "auto"
    */
   handle?: "always" | "fine" | "auto" | "row";
   /**
@@ -394,7 +395,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   header,
   flush = false,
   align = "center",
-  handle = "always",
+  handle = "auto",
   moveLabels = { up: "Move up", down: "Move down" },
   "aria-label": ariaLabel = "Sortable list",
   className,
@@ -519,8 +520,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   );
 
   const handleColumn = !wholeRow && !disabled && !orderLocked && !noHandles;
-  /** The row's ⋯ holds the moves alone: `handle="row"` with no actions of the host's. */
-  const ownMoveMenu = wholeRow && !still && !renderActions;
   /** `handle="row"`: the row's Move up and Move down; none where it can't move. */
   const movesOf = (item: T): RowAction[] => {
     if (!wholeRow || still || item.disabled) return [];
@@ -546,10 +545,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   };
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
-  // A settings row's control slot shows its actions at rest, as every settings control is.
-  const revealed = settings
-    ? undefined
-    : "opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100";
+  // The rows end in a ⋯: the host's actions, or a whole row's moves.
+  const menuColumn =
+    getItemActions !== undefined || (wholeRow && !still && !renderActions);
 
   return (
     <div
@@ -634,8 +632,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     onRemove(item);
                   }}
                   className={cn(
-                    // A grid's corner slot reveals its buttons together; a row reveals each.
-                    grid ? tileOverlayButtonClasses : revealed,
+                    grid ? tileOverlayButtonClasses : "text-muted-foreground",
                     // On the first line, the 24px × takes the 28px handle's height, so it centres on it beside a ⋯ too.
                     !grid && align === "start" && "my-0.5",
                   )}
@@ -655,7 +652,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                         className={
                           grid
                             ? tileOverlayButtonClasses
-                            : cn(revealed, "data-popup-open:opacity-100")
+                            : "text-muted-foreground"
                         }
                       >
                         <Ellipsis />
@@ -720,8 +717,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                       )
                     : cn(
                         flush
-                          ? // Flush: the content runs edge to edge; no wash, no padding kept for one.
-                            "flex-nowrap gap-2 px-0 py-1"
+                          ? // Flush: the content runs edge to edge; no wash, no padding or border
+                            // kept for one. The grip's own box is the gap to the content.
+                            "flex-nowrap gap-0 border-0 px-0 py-1"
                           : // DataList's row: compact padding, a subtle wash on hover. The current
                             // page's shading is the whole row's, its handle too, not only the link's.
                             "flex-nowrap gap-2 px-1 py-1 state-layer has-aria-[current=page]:bg-state-selected has-aria-[current=page]:[&_[aria-current=page]]:bg-transparent",
@@ -738,7 +736,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     aria-hidden="true"
                     data-slot="sortable-list-handle-spacer"
                     className={cn(
-                      "size-7 shrink-0",
+                      flush
+                        ? "h-7 w-6 shrink-0 pointer-coarse:w-9.25"
+                        : "size-7 shrink-0",
                       handle === "fine" && "pointer-coarse:hidden",
                     )}
                   />
@@ -758,6 +758,13 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                   aria-pressed={handleProps["aria-pressed"]}
                   className={cn(
                     "cursor-grab touch-none",
+                    !grid && "text-muted-foreground",
+                    // Flush: the 16px glyph's box is 24px, so its dots stand on a popover's text line.
+                    // On touch its 44px area has a column of its own: 8px of it before the box, the
+                    // rest after it, where the row's words begin. Nothing drawn grows.
+                    flush &&
+                      !grid &&
+                      "relative z-1 w-6 pointer-coarse:after:-inset-y-2.25 pointer-coarse:me-3.25 pointer-coarse:after:-start-2 pointer-coarse:after:-end-3.5",
                     // The tile's top-left overlay slot, on the scrim.
                     grid &&
                       cn(tileCornerClasses.start, tileOverlayButtonClasses),
@@ -781,7 +788,11 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
               {settings ? null : hasActions ? (
                 <ItemActions
                   data-slot="sortable-list-actions"
-                  className={cn("gap-1", grid && tileCornerClasses.end)}
+                  className={cn(
+                    "gap-1",
+                    flush && !grid && "ms-1",
+                    grid && tileCornerClasses.end,
+                  )}
                 >
                   {controls}
                 </ItemActions>
@@ -813,26 +824,31 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
             loneFooter
               ? null
               : [
-                  "mt-0.5 border border-transparent py-1",
-                  flush ? "px-0" : "px-1",
+                  "mt-0.5 py-1",
+                  flush ? "gap-0" : "border border-transparent px-1",
                 ],
           )}
         >
           {!handleColumn || loneFooter ? null : (
-            <span aria-hidden="true" className="size-7 shrink-0" />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "shrink-0",
+                flush ? "w-6 pointer-coarse:w-9.25" : "w-7",
+              )}
+            />
           )}
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>
           {disabled ||
           loneFooter ||
-          (onRemove === undefined &&
-            getItemActions === undefined &&
-            !ownMoveMenu) ? null : (
+          (onRemove === undefined && !menuColumn) ? null : (
             // The rows' `ItemActions` column: × (icon-xs) and ⋯ (icon-sm), `gap-1` between.
-            <span aria-hidden="true" className="flex shrink-0 gap-1">
+            <span
+              aria-hidden="true"
+              className={cn("flex shrink-0 gap-1", flush && "ms-1")}
+            >
               {onRemove !== undefined ? <span className="w-6" /> : null}
-              {getItemActions !== undefined || ownMoveMenu ? (
-                <span className="w-7" />
-              ) : null}
+              {menuColumn ? <span className="w-7" /> : null}
             </span>
           )}
         </div>

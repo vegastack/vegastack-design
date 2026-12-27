@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.208.1 sha256-kXBxhmhEHDjI0FBbxARwhE1pWVp3lqxqgXIY4DswuKs=
+// @vegastack data-grid@0.208.1 sha256-7Bt7po8yxxccNhqCXTcn9n8FBoeF65aVtw5GxJqsA1E=
 
 "use client";
 
@@ -2426,7 +2426,11 @@ function GridHeadCellImpl<T>({
           onMouseDown={(event) => event.preventBaseUIHandler()}
           onClick={() => actions.setMenuOpen(key, true)}
         />
-        <DropdownMenuContent align={align === "end" ? "end" : "start"}>
+        <DropdownMenuContent
+          align={align === "end" ? "end" : "start"}
+          // As wide as its words, whatever the column's width.
+          className="min-w-32"
+        >
           {column.headerMenu}
         </DropdownMenuContent>
         {/* Held still like an editing cell: the grid can't scroll the menu away from its header,
