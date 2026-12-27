@@ -1695,6 +1695,12 @@
       "source": "Polish design language L33 (operator, 15-12-2026: \"Map to icons\"); renamed from identity-mark (DS-2.9, decisions 55 and 78, API-64)",
       "rationale": "Upstream ships no identity mark. An icon from the identity catalogue on person-avatar's IdentityTile (upstream avatar in a tag hue), with the emoji-to-icon map for stored emoji; no patch."
     },
+    "illustration-picker": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Operator, 27-12-2026: an illustration picker in the design system, to pick from the drawings that suit",
+      "rationale": "Upstream ships no illustrations. A popover of our drawings on the shared roving grid, for a page a person writes; no patch."
+    },
     "place-icon-picker": {
       "disposition": "keep",
       "family": "overlay",

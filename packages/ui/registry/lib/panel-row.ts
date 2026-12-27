@@ -1,4 +1,4 @@
-// @vegastack panel-row@0.210.0 sha256-zkh5MoEcyk+8iRa5Sx3GZll0jgL0Q4gNujYNP/TNTiE=
+// @vegastack panel-row@0.210.0 sha256-5KzDwHX6R4XeH8C/3qbQQIkw8lHEZ0a/BlZen4hV4E4=
 
 /**
  * panel-row — the ONE row of a panel that is made of rows: a menu's 28px line, for a popover whose
@@ -37,3 +37,12 @@ export const panelRowUnderGripClasses =
 /** The quiet heading over rows. */
 export const panelLabelClasses =
   "flex h-6 items-center px-2 text-xs text-muted-foreground";
+
+/** A panel's search (OVL-11): a row as wide as the panel, its glyph on the rows' line, a hairline
+ *  between it and what it filters. No box of its own. Every popup that searches draws this one. */
+export const panelSearchClasses =
+  "flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-1.5 border-b border-border px-3.25 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+
+/** The field in it: the rows' own size of words, and only the caret for a focus cue. */
+export const panelSearchFieldClasses =
+  "h-full min-h-6 w-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";

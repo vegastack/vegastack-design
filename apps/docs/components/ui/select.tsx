@@ -1,4 +1,4 @@
-// @vegastack select@0.211.0 sha256-xCBfvluPqzp2yW83eW5BltzJ+O6LYUaf0P097sdiqhw=
+// @vegastack select@0.211.0 sha256-+effGaWzI8ZV25SrctpCP3++v5hLI3BP97x/IJwEwOU=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
 import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
+import { fieldTriggerClasses } from "@/lib/field-trigger";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
@@ -106,15 +107,26 @@ function SelectStandIn({
   const list = (
     Array.isArray(value) ? value : value == null ? [] : [value]
   ) as unknown[];
+  const chips = Boolean(multiple && props.wrap && list.length);
   const text =
-    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
+    list.length > 2 && !props.wrap
+      ? countLabel(list.length)
+      : list.map(label).join(", ");
   // The picker's own face, so nothing in the field changes when it takes over.
   const isPerson = Boolean(props.itemToSecondaryLabel || props.itemToAvatar);
   const single = !multiple && list.length === 1;
   const person = single ? props.itemToAvatar?.(list[0]) : undefined;
   const drawn =
     single && !isPerson ? (props.renderValue ?? props.renderItem) : undefined;
-  const valueFace = drawn?.(list[0]) ?? (text || placeholder);
+  const valueFace =
+    drawn?.(list[0]) ??
+    (chips
+      ? list.map((item, i) => (
+          <PickedChip key={itemToKey(item)} last={i === list.length - 1}>
+            {label(item)}
+          </PickedChip>
+        ))
+      : text || placeholder);
   const face =
     renderTriggerContent?.(list) ?? renderTriggerValue?.(list) ?? valueFace;
   // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
@@ -166,7 +178,8 @@ function SelectStandIn({
           wrap={props.wrap}
           className={cn(
             "justify-start pe-9 *:last:absolute *:last:end-2.5",
-            props.flat && "border-transparent",
+            props.flat &&
+              "border-transparent not-aria-invalid:hover:not-disabled:border-transparent dark:not-aria-invalid:border-transparent dark:not-aria-invalid:hover:not-disabled:border-transparent",
             props.className,
           )}
           onFocus={() => (intent.current.focused = true)}
@@ -185,6 +198,7 @@ function SelectStandIn({
               !props.wrap && "truncate",
               list.length === 0 && "text-muted-foreground",
               drawn && !renderTriggerValue && "flex items-center gap-2",
+              chips && !renderTriggerValue && "flex flex-wrap gap-1",
             )}
           >
             {face}
@@ -192,6 +206,29 @@ function SelectStandIn({
         </SelectTrigger>
       </SelectPrimitive.Root>
     </div>
+  );
+}
+
+/**
+ * One pick of a multiple choice whose field shows the whole answer (`wrap`): a quiet chip, its words
+ * in full. The control corner is a pill on one line and stays a corner on two. It lives here, not in the lazy picker, so the stand-in draws the same face.
+ */
+export function PickedChip({
+  last = false,
+  children,
+}: {
+  /** Nothing follows it: a screen reader hears a comma after the others. @default false */
+  last?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      data-slot="picked-chip"
+      className="inline-flex min-h-5 max-w-full items-center rounded-control bg-secondary px-1.75 text-small text-secondary-foreground wrap-anywhere"
+    >
+      {children}
+      {last ? null : <span className="sr-only">, </span>}
+    </span>
   );
 }
 
@@ -236,7 +273,7 @@ const selectTriggerVariants = cva(
   {
     variants: {
       variant: {
-        outline: "w-full",
+        outline: cn("w-full", fieldTriggerClasses),
         ghost:
           "w-fit border-transparent hover:border-input dark:bg-transparent",
       },

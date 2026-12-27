@@ -411,7 +411,7 @@ const MEMBERS_COUNT_TEXT = "text-[0.6875rem]";
 const MEMBERS_COUNT_TEXT_FILE = /\/ui\/members-stack\.tsx$/;
 
 const IMPORTANT_MODIFIER_EXEMPTIONS = new Map([
-  ["/ui/command.tsx", { count: 6, rationale: UPSTREAM_IMPORTANT }],
+  ["/ui/command.tsx", { count: 7, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/menubar.tsx", { count: 1, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/button-group.tsx", { count: 2, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/pagination.tsx", { count: 2, rationale: UPSTREAM_IMPORTANT }],

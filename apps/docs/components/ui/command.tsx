@@ -1,4 +1,4 @@
-// @vegastack command@0.211.0 sha256-U5AoJr7IxaUBE2lRJlQKJA7jfwSiLY6CTGyjuUNBTUY=
+// @vegastack command@0.211.0 sha256-qUexdUMqj6GG/bxtbtdwU4Bt4GyIKIYNHDgR9HDfv3w=
 
 "use client";
 
@@ -336,14 +336,15 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="p-1.25 pb-0 in-data-[slot=popover-positioner]:pt-1.75 in-data-[slot=popover-positioner]:pb-1.5"
+      className="p-1.25 pb-0 in-data-[slot=popover-positioner]:flex in-data-[slot=popover-positioner]:h-9 pointer-coarse:in-data-[slot=popover-positioner]:h-11 in-data-[slot=popover-positioner]:shrink-0 in-data-[slot=popover-positioner]:items-center in-data-[slot=popover-positioner]:border-b in-data-[slot=popover-positioner]:border-border in-data-[slot=popover-positioner]:py-0"
     >
       <InputGroup
         shape={shape}
         className={cn(
           "h-8! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!",
-          // OVL-11: in a popover the field has no box of its own, as Select's search: a box in a box.
-          "in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
+          // OVL-11: in a popover the field has no box of its own: the open row of `panel-search`, on
+          // the rows' line, with a hairline under it.
+          "in-data-[slot=popover-positioner]:h-full! in-data-[slot=popover-positioner]:border-0 in-data-[slot=popover-positioner]:bg-transparent dark:in-data-[slot=popover-positioner]:bg-transparent",
           shape === "rect" && "rounded-item!",
         )}
       >
@@ -354,13 +355,13 @@ function CommandInput({
             // 20px inside the 32px InputGroup, under the 24px target floor the geometry lane
             // probes with a real `elementFromPoint`. `min-h-6` is the same correction Batch 3
             // applied to `ComboboxChipsInput` and the calendar's month/year dropdown.
-            "min-h-6 w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 in-data-[slot=popover-positioner]:text-small",
+            "min-h-6 w-full text-sm outline-hidden in-data-[slot=popover-positioner]:h-full disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon className="size-4 shrink-0 opacity-50 in-data-[slot=popover-positioner]:opacity-100" />
         </InputGroupAddon>
       </InputGroup>
     </div>

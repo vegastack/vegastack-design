@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-trigger",
+  "title": "Field Trigger",
+  "description": "The look of a field that opens a list or a calendar: Input's edge, ground and hover on a button, shared by Select, Select search, DatePicker, DateTimePicker and PeoplePicker.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/lib/field-trigger.ts",
+      "content": "// @vegastack field-trigger@0.210.0 sha256-qtCT5oXFBYHejtubmlwgB42geKTwJy2cMPpGcY3Jne8=\n\n/**\n * field-trigger — the look of a field that opens a list or a calendar instead of taking typing: the\n * same edge, ground and hover as `Input`, so a form's fields read as one kind (FOC-17). It is a\n * button underneath, whose grey hover and open fills would set it apart. An open list is the cue for\n * \"open\"; the keyboard's focus tint stays (FOC-15).\n *\n * Every class is a literal so a consumer's Tailwind scanner sees it.\n */\nexport const fieldTriggerClasses =\n  \"[--state-hover:transparent] [--state-pressed:transparent] [--state-selected:transparent] bg-transparent transition-[color,background-color,border-color] duration-quick ease-standard not-aria-invalid:hover:not-disabled:border-input-hover dark:not-aria-invalid:border-border dark:not-aria-invalid:hover:not-disabled:border-input-hover\";\n",
+      "type": "registry:lib",
+      "target": "@lib/field-trigger.ts"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A control of ours that stands among form fields and opens a popup.",
+    "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
+    "version": "0.210.0",
+    "integrity": "sha256-qtCT5oXFBYHejtubmlwgB42geKTwJy2cMPpGcY3Jne8="
+  },
+  "categories": [
+    "form"
+  ],
+  "type": "registry:lib"
+}

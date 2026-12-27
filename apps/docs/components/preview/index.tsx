@@ -301,6 +301,7 @@ export * from "./icon-tile";
 export * from "./file-tile";
 export * from "./logo";
 export * from "./illustration";
+export * from "./illustration-picker";
 export * from "./project-ring";
 export * from "./place-tree";
 export * from "./place-chip";

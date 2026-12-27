@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d046c6b4f599fbf85a027a7c98eac649bc6b9d5da71f09f99c90ab5fa070e025",
+  "contractSha256": "937a6f200a88932bba2b9b90fc51cf9bdc324b7cdae3848d19a1704ec3607bd6",
   "inventory": {
-    "expected": 956,
-    "actual": 956,
-    "unique": 956
+    "expected": 959,
+    "actual": 959,
+    "unique": 959
   },
   "classes": {
-    "components": 342,
+    "components": 343,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
     "chartBlocks": 68,
-    "libs": 44
+    "libs": 46
   },
   "waves": {
     "Core controls": {
@@ -159,8 +159,8 @@
       ]
     },
     "Overlays": {
-      "expected": 29,
-      "actual": 29,
+      "expected": 30,
+      "actual": 30,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -176,6 +176,7 @@
         "emoji-picker",
         "file-viewer",
         "hover-card",
+        "illustration-picker",
         "info-hint",
         "option-merge-dialog",
         "peek",
@@ -995,7 +996,7 @@
       ]
     }
   },
-  "componentRoutes": 335,
+  "componentRoutes": 336,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

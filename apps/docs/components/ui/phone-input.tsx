@@ -1,10 +1,10 @@
-// @vegastack phone-input@0.208.1 sha256-mpo1mtNZrq/CO+PtwPc7chtcQpVHUgS1FXa6A6L9vkM=
+// @vegastack phone-input@0.208.1 sha256-D0KAh9r777Cf8Mvs281G7ks+1zFZzDxaqhkVdPiqqlw=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -247,7 +247,7 @@ export function PhoneInput({
               <span className="tabular-nums">
                 {dial ? `+${dial}` : labels.country}
               </span>
-              <ChevronsUpDown aria-hidden className="text-muted-foreground" />
+              <ChevronDown aria-hidden className="text-muted-foreground" />
             </PopoverTrigger>
             <PopoverContent
               align="start"

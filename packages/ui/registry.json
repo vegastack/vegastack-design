@@ -1879,6 +1879,7 @@
         "@vegastack/button",
         "@vegastack/input-group",
         "@vegastack/item",
+        "@vegastack/quiet-focus",
         "@vegastack/spinner"
       ],
       "files": [
@@ -2676,12 +2677,13 @@
         "@vegastack/design-tokens@^0.57.0"
       ],
       "registryDependencies": [
-        "@vegastack/date-time",
-        "@vegastack/calendar",
-        "@vegastack/popover",
         "@vegastack/button",
-        "@vegastack/relative-time",
+        "@vegastack/calendar",
+        "@vegastack/date-time",
+        "@vegastack/field-trigger",
         "@vegastack/input",
+        "@vegastack/popover",
+        "@vegastack/relative-time",
         "@vegastack/toggle-group"
       ],
       "files": [
@@ -3645,7 +3647,10 @@
         "@vegastack/design@^0.57.0",
         "@vegastack/design-tokens@^0.57.0"
       ],
-      "registryDependencies": ["@vegastack/use-file-drop"],
+      "registryDependencies": [
+        "@vegastack/quiet-focus",
+        "@vegastack/use-file-drop"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/dropzone.tsx",
@@ -3853,6 +3858,48 @@
       }
     },
     {
+      "name": "field-trigger",
+      "type": "registry:lib",
+      "title": "Field Trigger",
+      "description": "The look of a field that opens a list or a calendar: Input's edge, ground and hover on a button, shared by Select, Select search, DatePicker, DateTimePicker and PeoplePicker.",
+      "categories": ["form"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/field-trigger.ts",
+          "type": "registry:lib",
+          "target": "@lib/field-trigger.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A control of ours that stands among form fields and opens a popup.",
+        "whenNotToUse": "A button that opens a menu — Button; a cell or an inline value — the picker's own ghost variant.",
+        "version": "0.210.0"
+      }
+    },
+    {
+      "name": "quiet-focus",
+      "type": "registry:lib",
+      "title": "Quiet Focus",
+      "description": "Keeps the keyboard's focus tint off a control that got its focus back after a pointer closed its popup or the browser's file window; the next key shows it again.",
+      "categories": ["overlay"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/quiet-focus.ts",
+          "type": "registry:lib",
+          "target": "@lib/quiet-focus.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A popup or an uploader of ours that hands the focus back to its trigger.",
+        "whenNotToUse": "Hiding the focus of a control the keyboard is on — never.",
+        "version": "0.210.0"
+      }
+    },
+    {
       "name": "panel-search",
       "type": "registry:ui",
       "title": "Panel Search",
@@ -3864,7 +3911,7 @@
         "@vegastack/design@^0.57.0",
         "@vegastack/design-tokens@^0.57.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/panel-row"],
       "files": [
         {
           "path": "packages/ui/registry/ui/panel-search.tsx",
@@ -15595,7 +15642,7 @@
         "@vegastack/design@^0.57.0",
         "@vegastack/design-tokens@^0.57.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/quiet-focus"],
       "files": [
         {
           "path": "packages/ui/registry/ui/popover.tsx",
@@ -15775,6 +15822,7 @@
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
+        "@vegastack/field-trigger",
         "@vegastack/icon-tile",
         "@vegastack/members-stack",
         "@vegastack/panel-search",
@@ -15782,9 +15830,9 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/popover",
+        "@vegastack/select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search",
-        "@vegastack/select"
+        "@vegastack/use-async-search"
       ],
       "files": [
         {
@@ -15816,6 +15864,7 @@
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dialog",
+        "@vegastack/panel-row",
         "@vegastack/use-announcer",
         "@vegastack/use-async-search"
       ],
@@ -16506,9 +16555,12 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/combobox",
+        "@vegastack/field-trigger",
         "@vegastack/item",
         "@vegastack/load-more",
+        "@vegastack/panel-row",
         "@vegastack/person-avatar",
+        "@vegastack/quiet-focus",
         "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner"
@@ -16591,11 +16643,12 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/field-trigger",
         "@vegastack/item",
-        "@vegastack/spinner",
-        "@vegastack/searchable-select",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/searchable-select",
+        "@vegastack/spinner"
       ],
       "files": [
         {
@@ -23692,6 +23745,35 @@
       "meta": {
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
+        "version": "0.208.1"
+      }
+    },
+    {
+      "name": "illustration-picker",
+      "type": "registry:ui",
+      "title": "Illustration Picker",
+      "description": "Choose one of our drawings for a page somebody makes: the drawing itself is the trigger, a panel of tiles offers the ones that suit, and none is a choice.",
+      "categories": ["form"],
+      "dependencies": [
+        "@vegastack/design@^0.57.0",
+        "@vegastack/design-tokens@^0.57.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/illustration",
+        "@vegastack/popover",
+        "@vegastack/use-roving-focus"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/illustration-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A person choosing the drawing of a page they write: a form's thank-you page, a start page.",
+        "whenNotToUse": "Our own empty and error states — Empty with its `art`; a space's or project's mark — PlaceIconPicker; a photo — Cover.",
         "version": "0.208.1"
       }
     },

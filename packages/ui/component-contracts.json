@@ -12,19 +12,19 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 956,
-    "components": 342,
+    "totalRegistryItems": 959,
+    "components": 343,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 18,
-    "libs": 44,
+    "libs": 46,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 26,
     "Forms/editing": 68,
     "Navigation/layout": 30,
-    "Overlays": 29,
+    "Overlays": 30,
     "Data display": 99,
     "Content/marketing": 19,
     "Shared internals": 7,
@@ -184,6 +184,7 @@
       "peek",
       "permission-menu",
       "place-icon-picker",
+      "illustration-picker",
       "popover",
       "provider",
       "responsive-dialog",
@@ -17649,7 +17650,8 @@
         "@vegastack/button",
         "@vegastack/input-group",
         "@vegastack/item",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/quiet-focus"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -22831,7 +22833,8 @@
         "@vegastack/button",
         "@vegastack/relative-time",
         "@vegastack/input",
-        "@vegastack/toggle-group"
+        "@vegastack/toggle-group",
+        "@vegastack/field-trigger"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -26700,7 +26703,10 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/dropzone",
-      "registryDependencies": ["@vegastack/use-file-drop"],
+      "registryDependencies": [
+        "@vegastack/use-file-drop",
+        "@vegastack/quiet-focus"
+      ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.57.0",
@@ -44876,7 +44882,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/guides/components",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/panel-row"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@base-ui/react@^1.6.0",
@@ -45723,7 +45729,8 @@
         "@vegastack/use-async-search",
         "@vegastack/icon-tile",
         "@vegastack/members-stack",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/field-trigger"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -47587,7 +47594,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/popover",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/quiet-focus"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.57.0",
@@ -51865,7 +51872,8 @@
         "@vegastack/command",
         "@vegastack/dialog",
         "@vegastack/use-announcer",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/panel-row"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -54049,7 +54057,10 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/spinner",
-        "@vegastack/select"
+        "@vegastack/select",
+        "@vegastack/field-trigger",
+        "@vegastack/panel-row",
+        "@vegastack/quiet-focus"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -54264,6 +54275,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "PickedChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -54336,7 +54356,8 @@
         "@vegastack/spinner",
         "@vegastack/searchable-select",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/field-trigger"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -54365,6 +54386,15 @@
       },
       "previewModule": "select",
       "dataAttributes": {
+        "PickedChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["picked-chip"]
+            }
+          ],
+          "cssVariables": []
+        },
         "SelectGroup": {
           "attributes": [
             {
@@ -74999,6 +75029,130 @@
       "testFiles": ["packages/ui/registry/ui/place-icon-picker.test.tsx"]
     },
     {
+      "name": "illustration-picker",
+      "phone": "n/a",
+      "copy": {
+        "label": "Choose an illustration",
+        "noneLabel": "No illustration",
+        "addLabel": "Add an illustration"
+      },
+      "registryType": "registry:ui",
+      "title": "Illustration Picker",
+      "summary": "Choose one of our drawings for a page somebody makes: the drawing is the trigger, tiles offer the ones that suit, and none is a choice.",
+      "status": "stable",
+      "since": "0.213.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/illustration-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PICKABLE_ILLUSTRATIONS",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/illustration-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IllustrationPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/illustration-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IllustrationPicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/illustration-picker.tsx",
+          "ref": {
+            "status": "forwarded",
+            "target": "button",
+            "rationale": "The ref reaches the popover trigger."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "disabled", "selected"],
+          "evidence": "The chosen drawing, none, and a disabled trigger."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["disabled", "keyboard", "labeled", "pressed"],
+          "evidence": "Observed from semantic elements, ARIA, keyboard handlers, or focus styling."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "selected"],
+          "evidence": "Tile hover fill and the chosen tile's edge."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["grid-wrapping"],
+        "rationale": "Source-signaled responsive, overflow, truncation, positioning, mobile, or grid risks."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/illustration-picker",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/illustration",
+        "@vegastack/popover",
+        "@vegastack/use-roving-focus"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.57.0",
+        "@vegastack/design-tokens@^0.57.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "illustration-picker",
+      "dataAttributes": {
+        "IllustrationPicker": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["illustration-picker"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "Picking a tile emits its drawing once and closes; the current drawing emits nothing",
+        "No illustration emits null"
+      ],
+      "testFiles": ["packages/ui/registry/ui/illustration-picker.test.tsx"]
+    },
+    {
       "registryType": "registry:ui",
       "status": "stable",
       "since": "0.173.2",
@@ -90626,6 +90780,182 @@
           "name": "panelLabelClasses",
           "kind": "component-constant",
           "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "panelSearchClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "panelSearchFieldClasses",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/panel-row.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings: consumers own the DOM and state; this recipe styles it."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM; the consumer's control owns its name, role and state."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Class strings for size and inset; the consumer's variant draws hover and focus."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "quiet-focus",
+      "registryType": "registry:lib",
+      "title": "Quiet Focus",
+      "summary": "Keeps the keyboard's focus tint off a control that gets its focus back after a pointer.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/quiet-focus.ts"],
+      "publicSymbols": [
+        {
+          "name": "quietFocus",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/quiet-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "function symbols do not expose a rendered DOM instance or ref contract."
+          }
+        },
+        {
+          "name": "useQuietFocus",
+          "kind": "hook",
+          "source": "packages/ui/registry/lib/quiet-focus.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "hook symbols do not expose a rendered DOM instance or ref contract."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Two functions over one element's own style; nothing rendered."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "The focus stays where it is; the next key shows its tint again."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Only the focus tint of the element it is given."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "testFiles": ["packages/ui/registry/lib/quiet-focus.test.tsx"],
+      "invariants": [
+        "After a pointer the tint is off; the next key brings it back",
+        "A popup closed by the keyboard returns its focus with the tint"
+      ]
+    },
+    {
+      "name": "field-trigger",
+      "registryType": "registry:lib",
+      "title": "Field Trigger",
+      "summary": "The look of a field that opens a list or a calendar, shared by the pickers.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/field-trigger.ts"],
+      "publicSymbols": [
+        {
+          "name": "fieldTriggerClasses",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/field-trigger.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."

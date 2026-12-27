@@ -35,10 +35,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/popover.tsx b/popover.tsx
-index 3e7ac5f..a8f3b22 100644
+index 3e7ac5f..f91712a 100644
 --- a/popover.tsx
 +++ b/popover.tsx
-@@ -1,49 +1,141 @@
+@@ -1,49 +1,149 @@
 -"use client"
 +"use client";
  
@@ -49,15 +49,24 @@ index 3e7ac5f..a8f3b22 100644
 +import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 +import { cn, FLOATING } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
++
++import { useQuietFocus } from "@/lib/quiet-focus";
  
  function Popover({ ...props }: PopoverPrimitive.Root.Props) {
 -  return <PopoverPrimitive.Root data-slot="popover" {...props} />
 +  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
  }
  
- function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
 -  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
-+  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
++function PopoverTrigger({ onFocus, ...props }: PopoverPrimitive.Trigger.Props) {
++  return (
++    <PopoverPrimitive.Trigger
++      data-slot="popover-trigger"
++      onFocus={useQuietFocus(onFocus)}
++      {...props}
++    />
++  );
  }
  
 +/** A popover's width: 288px by default, 320 (`md`), 384 within the window (`lg`), or its content's own up to 320 (`fit`). */
@@ -192,7 +201,7 @@ index 3e7ac5f..a8f3b22 100644
  }
  
  function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -53,7 +145,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -53,7 +153,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-0.5 text-sm", className)}
        {...props}
      />
@@ -201,7 +210,7 @@ index 3e7ac5f..a8f3b22 100644
  }
  
  function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
-@@ -63,7 +155,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+@@ -63,7 +163,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
        className={cn("font-medium", className)}
        {...props}
      />
@@ -210,7 +219,7 @@ index 3e7ac5f..a8f3b22 100644
  }
  
  function PopoverDescription({
-@@ -73,17 +165,23 @@ function PopoverDescription({
+@@ -73,17 +173,23 @@ function PopoverDescription({
    return (
      <PopoverPrimitive.Description
        data-slot="popover-description"

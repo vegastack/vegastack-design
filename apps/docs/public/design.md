@@ -3471,7 +3471,9 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   `xl`, `page` (a large sheet at most 1200px wide, the viewport less a 32px inset, fullscreen on a
   phone), `fullscreen` — reflected as `data-size`, the axis `AlertDialogContent` already carries; `CommandDialog`
   takes the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"` (OVL-18). A panel's search is a sticky header row with no nested bordered
-  input, and it has exactly one owner, the `panel-search` shared-internal item (OVL-11). A searchable
+  input and a hairline between it and the list, and every popup that searches draws that one row:
+  `panel-search` and `panelSearchClasses`, which `CommandInput`, `SearchableSelect` and `RecordPicker`
+  wear too (OVL-11, amended 2026-12-27). A searchable
   list's static actions ("Assign to me", "Unassign", "Clear") are a sticky footer of real options
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
@@ -3634,7 +3636,9 @@ sidebar and muted, in both themes:
 | text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no shadow, ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
-`bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
+`bg-state-selected`. A field that opens a list or a calendar (Select, `SearchableSelect`, the date
+pickers, `PeoplePicker`) is a form field first: it takes an input's ground, edge and hover from
+`fieldTriggerClasses` and has no hover or open fill (amended 2026-12-27); its ghost and flat forms do. An inline disclosure (a chat fold, a collapsible section header, a
 section toggle, a nav-tree fold) is expanded as its resting state and has no open fill, so it marks
 itself `data-disclosure` (with `disclosureTriggerClasses` on a ghost Button): `state-layer` keeps its
 hover and press on it while open, and a table row holding it is not painted selected (COL-24,

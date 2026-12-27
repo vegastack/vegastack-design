@@ -55,7 +55,7 @@
 #     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
 #     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..a7b1241 100644
+index 2e3e7cd..4c9b6f2 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
 @@ -1,36 +1,55 @@
@@ -121,7 +121,7 @@ index 2e3e7cd..a7b1241 100644
        align: {
          "inline-start":
 -          "order-first ps-2 has-[>button]:ms-[-0.3rem] has-[>kbd]:ms-[-0.15rem]",
-+          "order-first ps-2 has-[>button]:ms-[-0.3rem] has-[>kbd]:ms-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",
++          "order-first ps-2.5 has-[>button]:ms-[-0.3rem] has-[>kbd]:ms-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",
          "inline-end":
 -          "order-last pe-2 has-[>button]:me-[-0.3rem] has-[>kbd]:me-[-0.15rem]",
 +          "order-last pe-2 has-[>button]:me-[-0.3rem] has-[>kbd]:me-[-0.15rem] group-has-[>textarea]/input-group:self-start group-has-[>textarea]/input-group:pt-2.5",

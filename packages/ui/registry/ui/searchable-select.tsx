@@ -1,17 +1,14 @@
-// @vegastack searchable-select@0.211.0 sha256-766cdLyxPmEhtglBk4h7A/93GQLNKgo3ym0JQt11C/E=
+// @vegastack searchable-select@0.211.0 sha256-N35/fL+A89YVIVwNzA27WIqPmY8vNDCmdazR9IgIJ+Y=
 
 "use client";
 
 import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import {
-  CheckIcon,
-  ChevronsUpDown,
-  MinusIcon,
-  SearchIcon,
-  X,
-} from "lucide-react";
+import { CheckIcon, ChevronDown, MinusIcon, SearchIcon, X } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
+import { fieldTriggerClasses } from "@/lib/field-trigger";
+import { panelSearchClasses, panelSearchFieldClasses } from "@/lib/panel-row";
+import { useQuietFocus } from "@/lib/quiet-focus";
 import {
   Combobox,
   ComboboxValue,
@@ -31,17 +28,11 @@ import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { PersonOption, type PersonOptionProps } from "@/components/ui/select";
-
-/**
- * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
- * and small type, no box and no focus ring; the caret shows where typing goes and the list below
- * is its context. Select search and RecordPicker draw the same row.
- */
-const PICKER_SEARCH =
-  "m-1.25 mb-1 flex h-9 shrink-0 items-center gap-1.5 rounded-item px-2 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
-const PICKER_SEARCH_INPUT =
-  "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+import {
+  PersonOption,
+  PickedChip,
+  type PersonOptionProps,
+} from "@/components/ui/select";
 
 // Bundlers replace `process.env.NODE_ENV` at build time; declared here so consumers without
 // @types/node still type-check the dev-only warning below.
@@ -366,7 +357,7 @@ export interface SearchableSelectProps<
    * Show the whole selected value: the trigger grows a line at a time from its fixed height
    * instead of cutting the value off, and a long option wraps in the list, above its description too,
    * rather than running out of the panel. For a long user-entered name — a product, a task, a company — in a dialog,
-   * sheet or popover. A long unbroken word breaks anywhere. The person contract's one-line name
+   * sheet or popover. A long unbroken word breaks anywhere. A multiple choice shows every pick as a chip. The person contract's one-line name
    * and email are unchanged.
    * @default false
    */
@@ -641,7 +632,7 @@ export function SearchableSelect<
       : [];
   const hasValue = selectedList.length > 0;
   const valueText = (list: Item[]) =>
-    list.length > 2
+    list.length > 2 && !wrap
       ? countLabel(list.length)
       : list.map(itemToStringLabel).join(", ");
 
@@ -1071,6 +1062,7 @@ export function SearchableSelect<
   // falls back to the value, then the placeholder.
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
+  const quietFocus = useQuietFocus<React.FocusEvent<HTMLElement>>();
   const [labelled, setLabelled] = React.useState(false);
   React.useLayoutEffect(() => {
     setLabelled(
@@ -1184,6 +1176,7 @@ export function SearchableSelect<
             aria-label={triggerLabel}
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
+            onFocus={quietFocus}
             data-placeholder={hasValue ? undefined : ""}
             data-slot={`${slot}-trigger`}
             render={renderTrigger(selectedList)}
@@ -1196,6 +1189,7 @@ export function SearchableSelect<
             aria-label={triggerLabel}
             aria-invalid={ariaInvalid || undefined}
             aria-describedby={ariaDescribedBy}
+            onFocus={quietFocus}
             // The styling hook for "nothing selected yet", so a wrapper can tint the trigger from
             // the outside without reaching through to the value span.
             data-placeholder={hasValue ? undefined : ""}
@@ -1209,6 +1203,7 @@ export function SearchableSelect<
                 className={cn(
                   "w-full justify-start pe-9 font-normal",
                   size === "sm" && "text-sm",
+                  !ghost && !flat && fieldTriggerClasses,
                   ghost &&
                     "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input",
                   flat &&
@@ -1265,15 +1260,25 @@ export function SearchableSelect<
                         valueClass,
                         // A rendered face (icon + name) lays out on one line: svg is a block
                         // box, so inline flow would stack it above the name.
+                        isMultiple && wrap && "flex flex-wrap gap-1",
                         !isMultiple &&
                           !isPerson &&
                           (renderValue ?? renderItem) &&
                           "flex items-center gap-2",
                       )}
                     >
-                      {isMultiple
-                        ? valueText(list)
-                        : textFace(face(list[0]!), wrap)}
+                      {!isMultiple
+                        ? textFace(face(list[0]!), wrap)
+                        : wrap
+                          ? list.map((item, i) => (
+                              <PickedChip
+                                key={itemToKey(item)}
+                                last={i === list.length - 1}
+                              >
+                                {itemToStringLabel(item)}
+                              </PickedChip>
+                            ))
+                          : valueText(list)}
                     </span>
                   </>
                 );
@@ -1293,12 +1298,12 @@ export function SearchableSelect<
           )}
         >
           {searchable ? (
-            <div data-slot={`${slot}-search`} className={PICKER_SEARCH}>
+            <div data-slot={`${slot}-search`} className={panelSearchClasses}>
               <SearchIcon aria-hidden />
               <BaseCombobox.Input
                 ref={input}
                 data-slot="combobox-input"
-                className={PICKER_SEARCH_INPUT}
+                className={panelSearchFieldClasses}
                 aria-label={searchLabel}
                 // Inside a `Field`, Base UI hands the Field label's id to the combobox input as
                 // `aria-labelledby`, which outranks `aria-label`: the search box answered to the
@@ -1391,7 +1396,7 @@ export function SearchableSelect<
             <Spinner
               aria-hidden
               data-slot={`${slot}-searching`}
-              className="pointer-events-none absolute end-3 top-3 size-3.5 text-muted-foreground"
+              className="pointer-events-none absolute end-3 top-2.75 size-3.5 text-muted-foreground pointer-coarse:top-3.75"
             />
           ) : null}
           {showFooter ? (
@@ -1427,10 +1432,10 @@ export function SearchableSelect<
           <X />
         </Button>
       ) : renderTrigger ? null : (
-        <ChevronsUpDown
+        <ChevronDown
           aria-hidden
           className={cn(
-            "pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
+            "pointer-events-none absolute end-2.25 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
             disabled && "opacity-50",
           )}
         />

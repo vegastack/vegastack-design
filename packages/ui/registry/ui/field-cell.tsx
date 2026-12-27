@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.212.0 sha256-274pajlQyxuX2qGxv1A7RAKm/vnTfEGwb0LMAm03aIo=
+// @vegastack field-cell@0.212.0 sha256-LPIrTQc3HmLheBHlVsMVv8c8Dj5yXeXRaESNQZfM+ik=
 
 "use client";
 
@@ -1710,7 +1710,7 @@ function RecordLinkEditor({
       )}
       placeholder={config.placeholder ?? "Link a record…"}
       searchLabel="Search records"
-      size="sm"
+      size={flat ? "sm" : "default"}
       flat={flat}
       contentClassName="min-w-56 max-w-96"
       {...a11y}
@@ -1748,7 +1748,7 @@ function DateTimeEditor({
       <DateTimePicker
         aria-label={ariaLabel}
         id={id}
-        size="sm"
+        size={inline ? "sm" : "default"}
         variant={inline ? "ghost" : "outline"}
         flat={inline}
         aria-invalid={invalid || undefined}
@@ -2072,7 +2072,8 @@ export function FieldInput({
       return (
         <DatePicker
           {...a11y}
-          size="sm"
+          // A cell is a table row's own height; in a form a day is as tall as every other field.
+          size={variant === "cell" ? "sm" : "default"}
           variant={variant === "cell" ? "ghost" : "outline"}
           flat={variant === "cell"}
           clearable

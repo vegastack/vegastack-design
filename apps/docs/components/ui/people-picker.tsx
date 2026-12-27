@@ -1,10 +1,11 @@
-// @vegastack people-picker@0.211.0 sha256-VSAaZaLECAeFA8WVtJpWmO2uEBEOY17+1fiEn57o4s0=
+// @vegastack people-picker@0.211.0 sha256-FdrA8LRT1hzGdkKaXRcikIXNTBetLTemzmiHQkB6qck=
 
 "use client";
 
 import * as React from "react";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn, FLOATING, mergeRefs } from "@vegastack/design";
+import { fieldTriggerClasses } from "@/lib/field-trigger";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -1053,7 +1054,7 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
               size === "sm" && "text-sm",
               variant === "ghost"
                 ? "w-fit border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent"
-                : "w-full",
+                : cn("w-full", fieldTriggerClasses),
               className,
             )}
           />
@@ -1076,9 +1077,9 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
           {face}
         </span>
         {showChevron ? (
-          <ChevronsUpDown
+          <ChevronDown
             aria-hidden
-            className="ms-auto text-muted-foreground"
+            className="ms-auto -me-0.5 text-muted-foreground"
           />
         ) : null}
       </PopoverTrigger>
