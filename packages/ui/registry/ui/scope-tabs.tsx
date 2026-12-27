@@ -978,12 +978,12 @@ export function ScopeTabs<K extends string = string>({
   // A toolbar's views keep what fits ("+2"); on a phone they are one menu with the `+` in it.
   const hostFold = React.useContext(TabsFoldContext);
   const overflow = overflowProp ?? hostFold ?? "menu";
-  /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
-  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
   const mode =
     modeProp ??
     (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
   const links = mode === "links";
+  /** A toolbar's views on a phone (CSS, so the server's HTML already has it): one filled menu. */
+  const phoneMenu = overflowProp == null && hostFold === "rest" && !links;
 
   // State mode's value: controlled, or held here so the folded menu can pick too.
   const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);
