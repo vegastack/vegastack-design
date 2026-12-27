@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-nbbuokL97+mVnShV1OeaNetumu+i1hAwmA5+oPWsMGs=
+// @vegastack list-toolbar@0.212.0 sha256-roTznrvlwagPBI9ZhrUsIrCt3HKBWlOnB5PC0q3azVU=
 
 "use client";
 
@@ -154,8 +154,7 @@ export interface ListToolbarSearch {
    * @default undefined
    */
   suggestion?:
-    | ListToolbarSearchSuggestion
-    | readonly ListToolbarSearchSuggestion[];
+    ListToolbarSearchSuggestion | readonly ListToolbarSearchSuggestion[];
   /**
    * A question is being answered: a spinner in the field before its ×.
    * @default false
@@ -1853,9 +1852,7 @@ export function ListToolbar({
     searchInUse &&
     (searchHasFocus || searchValue === "");
   const words = wordCount(searchValue);
-  const shownOffers = offers.filter(
-    (offer) => words >= (offer.minWords ?? 3),
-  );
+  const shownOffers = offers.filter((offer) => words >= (offer.minWords ?? 3));
   const suggestionShown =
     shownOffers.length > 0 &&
     searchUsed &&
@@ -1866,8 +1863,7 @@ export function ListToolbar({
   const askedAt = shownOffers.findIndex(
     (offer) => offer.isQuestion?.(searchValue) ?? false,
   );
-  const startActive =
-    askedAt >= 0 ? askedAt : shownOffers.length > 1 ? 0 : -1;
+  const startActive = askedAt >= 0 ? askedAt : shownOffers.length > 1 ? 0 : -1;
   React.useLayoutEffect(() => {
     setSuggestionActive(startActive);
     setSuggestionHovered(-1);
@@ -2013,7 +2009,9 @@ export function ListToolbar({
     <div
       id={suggestionId}
       role="listbox"
-      aria-label={several ? (search?.placeholder ?? "Search") : shownOffers[0]?.label}
+      aria-label={
+        several ? (search?.placeholder ?? "Search") : shownOffers[0]?.label
+      }
       data-slot="list-toolbar-suggestion"
       className={cn(
         "max-w-full",

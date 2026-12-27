@@ -1,4 +1,4 @@
-// @vegastack add-filter-menu@0.211.0 sha256-sneM8q15Pyx+ZC6rYBK4yA3oA0wzxmm+NkndrAwgVgs=
+// @vegastack add-filter-menu@0.211.0 sha256-+ZpEXEueVoxoookk++JuRNrsdswSSwoFq7K2hewiJTU=
 
 "use client";
 
@@ -553,8 +553,9 @@ export function AddFilterMenu({
         }
         className="flex min-w-0 flex-col"
       >
-        {/* The header stands over a hairline, as the search row does on the first page. */}
-        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1">
+        {/* The header stands over a hairline, as the search row does on the first page. On a
+            phone it is the sheet's own head, and this box is empty and gone. */}
+        <div className="-mx-1.25 -mt-1.25 mb-1.25 border-b border-border px-1.25 py-1 empty:hidden">
           <ListToolbarDrillHeader
             title={drilledTitle}
             backLabel={labels.back}

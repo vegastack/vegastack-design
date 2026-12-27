@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.212.0 sha256-nbbuokL97+mVnShV1OeaNetumu+i1hAwmA5+oPWsMGs=
+// @vegastack list-toolbar@0.212.0 sha256-roTznrvlwagPBI9ZhrUsIrCt3HKBWlOnB5PC0q3azVU=
 
 "use client";
 
@@ -148,10 +148,13 @@ export interface ListToolbarSearch {
    * One action offered under the field while the query reads as a phrase — a page's "Filter with
    * AI". It shows once the query has `minWords` words, never runs while typing, and Enter alone
    * still searches; ↓ then Enter, or a click, picks it. It has a row of its own, never over the
-   * list, and stays while the words do, so a click on a result finds it where it was.
+   * list, and stays while the words do, so a click on a result finds it where it was. A list
+   * offers several, in its order ("Ask: …", "Go to Status"): each shows once its `minWords` are
+   * met, the first is highlighted, ↑ ↓ move, Enter takes the highlighted one, Escape hides them.
    * @default undefined
    */
-  suggestion?: ListToolbarSearchSuggestion;
+  suggestion?:
+    ListToolbarSearchSuggestion | readonly ListToolbarSearchSuggestion[];
   /**
    * A question is being answered: a spinner in the field before its ×.
    * @default false
@@ -576,8 +579,15 @@ export function ListToolbarButton({
 
 /** Props accepted by `ListToolbarPopover`. */
 export interface ListToolbarPopoverProps {
-  /** The trigger — usually a `ListToolbarButton`. */
-  trigger: React.ReactElement;
+  /** The trigger — usually a `ListToolbarButton`. Leave it out with `anchor`. */
+  trigger?: React.ReactElement;
+  /**
+   * Open beside this element instead of a trigger of its own — a table column's menu opening
+   * Filter or Sort for that column. Pair it with `open` and `onOpenChange`; on a phone the sheet
+   * needs no anchor.
+   * @default undefined
+   */
+  anchor?: React.ComponentProps<typeof PopoverContent>["anchor"];
   /** The surface's name: the sheet's title on a phone, the popover's accessible name. */
   title: string;
   /** The body. */
@@ -706,6 +716,7 @@ function ListToolbarSheetHeader({
 
 export function ListToolbarPopover({
   trigger,
+  anchor,
   title,
   children,
   size = "default",
@@ -724,7 +735,7 @@ export function ListToolbarPopover({
   if (phone)
     return (
       <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
-        <DrawerTrigger render={trigger} />
+        {trigger ? <DrawerTrigger render={trigger} /> : null}
         <DrawerContent showCloseButton={!head?.onBack} data-slot={dataSlot}>
           <ListToolbarSheetHeader
             title={title}
@@ -753,9 +764,12 @@ export function ListToolbarPopover({
     );
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={trigger} />
+      {trigger ? <PopoverTrigger render={trigger} /> : null}
       <PopoverContent
         align={align}
+        anchor={anchor}
+        // Kept inside the page, not under the shell's bars.
+        collisionBoundary="page"
         size={size === "lg" ? "default" : size}
         aria-label={title}
         data-slot={dataSlot}
@@ -1805,7 +1819,15 @@ export function ListToolbar({
     ) : null;
 
   /* --- Search suggestion ------------------------------------------------------------------- */
-  const suggestion = search?.suggestion;
+  const suggestionProp = search?.suggestion;
+  const offers: readonly ListToolbarSearchSuggestion[] =
+    suggestionProp == null
+      ? []
+      : "onSelect" in suggestionProp
+        ? [suggestionProp]
+        : suggestionProp;
+  // Present at all: the field is a combobox, its offers come and go with the words.
+  const suggestion = offers.length > 0 ? offers : undefined;
   const suggestionId = React.useId();
   // A query the page came with (a link, a saved view) offers nothing until the field is used.
   const [searchUsed, setSearchUsed] = React.useState(false);
@@ -1814,7 +1836,7 @@ export function ListToolbar({
   // The row reached by the keyboard (or a question's own): only this lets Enter ask. The pointer
   // over it lights it, nothing more.
   const [suggestionActive, setSuggestionActive] = React.useState(-1);
-  const [suggestionHovered, setSuggestionHovered] = React.useState(false);
+  const [suggestionHovered, setSuggestionHovered] = React.useState(-1);
   const searchValue = search?.value ?? "";
   // Beside inline tabs it floats over the page, so it leaves with the field's focus.
   const [searchFocused, setSearchFocused] = React.useState(false);
@@ -1829,16 +1851,22 @@ export function ListToolbar({
     startNarrow &&
     searchInUse &&
     (searchHasFocus || searchValue === "");
+  const words = wordCount(searchValue);
+  const shownOffers = offers.filter((offer) => words >= (offer.minWords ?? 3));
   const suggestionShown =
-    suggestion != null &&
+    shownOffers.length > 0 &&
     searchUsed &&
     (searchFocused || !inline) &&
-    dismissedAt !== searchValue &&
-    wordCount(searchValue) >= (suggestion.minWords ?? 3);
-  const asks = suggestion?.isQuestion?.(searchValue) ?? false;
+    dismissedAt !== searchValue;
+  // Where the highlight starts: a question's own offer; in a list, the first; one offer that
+  // isn't asked waits for ↓, so Enter still searches.
+  const askedAt = shownOffers.findIndex(
+    (offer) => offer.isQuestion?.(searchValue) ?? false,
+  );
+  const startActive = askedAt >= 0 ? askedAt : shownOffers.length > 1 ? 0 : -1;
   React.useLayoutEffect(() => {
-    setSuggestionActive(asks ? 0 : -1);
-    setSuggestionHovered(false);
+    setSuggestionActive(startActive);
+    setSuggestionHovered(-1);
     // Set from outside the field (a saved view applied to the list), it offers nothing.
     const field = rootRef.current?.querySelector(
       '[data-slot="list-toolbar-search"]',
@@ -1848,14 +1876,15 @@ export function ListToolbar({
     setDismissedAt((dismissed) =>
       dismissed === searchValue ? dismissed : null,
     );
-  }, [searchValue, asks]);
-  const pickSuggestion = () => {
-    if (suggestion == null) return;
+  }, [searchValue, startActive]);
+  const pickSuggestion = (index: number) => {
+    const offer = shownOffers[index];
+    if (offer == null) return;
     const value = searchValue;
     setDismissedAt(value);
     setSuggestionActive(-1);
-    const done = suggestion.onSelect(value);
-    if (!suggestion.opensFilter || !hasFilter) return;
+    const done = offer.onSelect(value);
+    if (!offer.opensFilter || !hasFilter) return;
     if (done instanceof Promise)
       void done.then(
         (result) => {
@@ -1893,8 +1922,8 @@ export function ListToolbar({
               onFocus: () => {
                 setSearchUsed(true);
                 setSearchFocused(true);
-                // Back in a question: its row is reached again.
-                if (asks) setSuggestionActive(0);
+                // Back in a question or a list: its highlight is where it starts.
+                if (startActive >= 0) setSuggestionActive(startActive);
               },
               onBlur: () => {
                 setSearchFocused(false);
@@ -1908,7 +1937,12 @@ export function ListToolbar({
                   return;
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                   event.preventDefault();
-                  setSuggestionActive(event.key === "ArrowDown" ? 0 : -1);
+                  // Down the offers to the last; up past the first is back in the field.
+                  setSuggestionActive((active) =>
+                    event.key === "ArrowDown"
+                      ? Math.min(active + 1, shownOffers.length - 1)
+                      : Math.max(active - 1, -1),
+                  );
                 } else if (event.key === "Escape") {
                   // Hides the row; a second Escape clears the field.
                   event.preventDefault();
@@ -1917,7 +1951,7 @@ export function ListToolbar({
                 } else if (event.key === "Enter" && suggestionActive >= 0) {
                   // Enter with the row reached picks it; otherwise it searches as always.
                   event.preventDefault();
-                  pickSuggestion();
+                  pickSuggestion(suggestionActive);
                 }
               },
             }
@@ -1970,59 +2004,69 @@ export function ListToolbar({
       </Button>
     ) : null;
 
-  const suggestionRow =
-    suggestion != null && suggestionShown ? (
-      <div
-        id={suggestionId}
-        role="listbox"
-        aria-label={suggestion.label}
-        data-slot="list-toolbar-suggestion"
-        className={cn(
-          "max-w-full",
-          // Beside inline tabs it floats under the field, so the rows below never move.
-          inline &&
-            "absolute end-0 top-full z-20 mt-1 rounded-card border border-popover-border bg-popover p-1.25 text-popover-foreground shadow-md surface-popup",
-          // As wide as the field above it.
-          inline && (covering ? "inset-x-0" : "w-70"),
-          coversRow && "max-sm:inset-x-0 max-sm:w-auto",
-          // Under the field: at the row's end, unless the field starts the row.
-          !inline && searchWithTools && level < 3 && "self-end",
-        )}
-      >
+  const several = shownOffers.length > 1;
+  const suggestionRow = suggestionShown ? (
+    <div
+      id={suggestionId}
+      role="listbox"
+      aria-label={
+        several ? (search?.placeholder ?? "Search") : shownOffers[0]?.label
+      }
+      data-slot="list-toolbar-suggestion"
+      className={cn(
+        "max-w-full",
+        // Beside inline tabs it floats under the field, so the rows below never move.
+        inline &&
+          "absolute end-0 top-full z-20 mt-1 rounded-card border border-popover-border bg-popover p-1.25 text-popover-foreground shadow-md surface-popup",
+        // As wide as the field above it.
+        inline && (covering ? "inset-x-0" : "w-70"),
+        coversRow && "max-sm:inset-x-0 max-sm:w-auto",
+        // Several stand one under another, as wide as the longest.
+        several && "flex flex-col",
+        !inline && several && "w-fit",
+        // Under the field: at the row's end, unless the field starts the row.
+        !inline && searchWithTools && level < 3 && "self-end",
+      )}
+    >
+      {shownOffers.map((offer, index) => (
         <div
-          id={suggestionMenuOptionId(suggestionId, 0)}
+          key={index}
+          id={suggestionMenuOptionId(suggestionId, index)}
           role="option"
-          aria-selected={suggestionActive === 0}
+          aria-selected={suggestionActive === index}
           data-highlighted={
-            suggestionActive === 0 || suggestionHovered ? "" : undefined
+            suggestionActive === index || suggestionHovered === index
+              ? ""
+              : undefined
           }
           // The field keeps the focus: its keys reach this row.
           onMouseDown={(event) => event.preventDefault()}
           // A move, not an enter: the row can appear under a resting pointer, and Enter
           // must still search.
-          onMouseMove={() => setSuggestionHovered(true)}
-          onMouseLeave={() => setSuggestionHovered(false)}
-          onClick={pickSuggestion}
+          onMouseMove={() => setSuggestionHovered(index)}
+          onMouseLeave={() => setSuggestionHovered(-1)}
+          onClick={() => pickSuggestion(index)}
           className={cn(
             SUGGESTION_MENU_ROW,
             "cursor-pointer",
-            !inline && "w-fit",
+            !inline && !several && "w-fit",
           )}
         >
-          {suggestion.icon}
-          <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>
+          {offer.icon}
+          <span className="min-w-0 flex-1 truncate">{offer.label}</span>
           <span
             aria-hidden
             className={cn(
               "ms-auto text-xs tracking-widest text-muted-foreground",
-              suggestionActive !== 0 && "invisible",
+              suggestionActive !== index && "invisible",
             )}
           >
             ↵
           </span>
         </div>
-      </div>
-    ) : null;
+      ))}
+    </div>
+  ) : null;
 
   // A view's own controls (a calendar's month, ‹ ›, Today). Beside inline views they lead the
   // tools, before the search, as drawn.

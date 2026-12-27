@@ -1,4 +1,4 @@
-// @vegastack display-menu@0.211.0 sha256-QyzZlGjpBtCjiLmac21K1qm+SqgdBuYdJoguTQYca3I=
+// @vegastack display-menu@0.211.0 sha256-3e2/KPvFqX7CMFbkCUI0V8KgyruE88UU4fQr+lvakHY=
 
 "use client";
 
@@ -161,12 +161,93 @@ export interface DisplayMenuPage {
    */
   icon?: React.ReactNode;
   /**
-   * What it is set to, at the row's end ("Due").
+   * What it is set to, at the row's end ("Due"). With `select`, the chosen option's name.
    * @default undefined
    */
   summary?: React.ReactNode;
-  /** The page's body: its choices, as menu rows. */
-  content: React.ReactNode;
+  /**
+   * A named select: the page is its options, the chosen one checked, as Group's page is. Picking
+   * one sets it and goes back. The row is the same row as Group's: name, value and ›.
+   * @default undefined
+   */
+  select?: DisplayMenuSelect;
+  /**
+   * The page's own body, as menu rows (when `select` doesn't fit).
+   * @default undefined
+   */
+  content?: React.ReactNode;
+}
+
+/** A page's named select: one of its options, or none. */
+export interface DisplayMenuSelect {
+  /** The chosen option's value; null: none. */
+  value: string | null;
+  /** What it can be set to. */
+  options: readonly DisplayMenuGroupOption[];
+  /** Called with the picked option (null: None). */
+  onValueChange: (value: string | null) => void;
+  /**
+   * Offers "None" first.
+   * @default false
+   */
+  allowNone?: boolean;
+}
+
+/** A select's options as radio rows, the chosen one checked: Group's page and a view's selects. */
+function OptionList({
+  label,
+  slot,
+  options,
+  value,
+  noneLabel,
+  onPick,
+}: {
+  label: string;
+  slot: string;
+  options: readonly DisplayMenuGroupOption[];
+  value: string | null;
+  /** Shown first, as the null option; absent: no None. */
+  noneLabel?: string;
+  onPick: (value: string | null) => void;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      data-slot={`${slot}-list`}
+      className="relative flex max-h-72 min-h-0 flex-col overflow-y-auto overscroll-contain"
+    >
+      {[
+        ...(noneLabel == null
+          ? []
+          : [{ value: null, label: noneLabel, icon: undefined }]),
+        ...options,
+      ].map((option) => {
+        const checked = option.value === value;
+        return (
+          <Button
+            key={option.value ?? "none"}
+            variant="ghost"
+            role="radio"
+            aria-checked={checked}
+            data-slot={`${slot}-option`}
+            className={cn(panelRowClasses, "w-full justify-start gap-2")}
+            onClick={() => onPick(option.value)}
+          >
+            {option.icon != null ? (
+              <span className="flex shrink-0 text-muted-foreground">
+                {option.icon}
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate text-start">
+              {option.label}
+            </span>
+            {checked ? <Check aria-hidden /> : null}
+          </Button>
+        );
+      })}
+    </div>
+  );
 }
 
 /** One "Show …" switch. */
@@ -449,9 +530,9 @@ export function DisplayMenu({
         <DisplaySectionLabel id={layoutId}>{labels.layout}</DisplaySectionLabel>
         <ToggleGroup
           data-slot="display-menu-layout"
-          variant="outline"
-          size="sm"
-          spacing={0}
+          // The same segmented choice as Row height and Match all | any.
+          variant="segmented"
+          spacing={0.5}
           deselectable={false}
           value={[layout.value]}
           onValueChange={(next) => {
@@ -459,7 +540,7 @@ export function DisplayMenu({
             if (value && layout.options.includes(value))
               layout.onValueChange(value);
           }}
-          className="w-full px-2"
+          className="mx-2 w-auto"
         >
           {layout.options.map((option) => (
             <ToggleGroupItem key={option} value={option} className="flex-1">
@@ -488,11 +569,10 @@ export function DisplayMenu({
         label={labels.rowHeight}
         labelId={rowHeightId}
       >
-        {/* A segmented choice: a quiet track, the chosen height raised on it. */}
         <ToggleGroup
           data-slot="display-menu-row-height"
           aria-labelledby={rowHeightId}
-          size="sm"
+          variant="segmented"
           spacing={0.5}
           deselectable={false}
           value={[rowHeight.value]}
@@ -500,14 +580,9 @@ export function DisplayMenu({
             const value = next[0];
             if (typeof value === "string") rowHeight.onValueChange(value);
           }}
-          className="rounded-control bg-muted p-0.5"
         >
           {rowHeight.options.map((option) => (
-            <ToggleGroupItem
-              key={option.value}
-              value={option.value}
-              className="h-6 min-w-0 rounded-segment px-2 text-muted-foreground aria-pressed:bg-popover aria-pressed:shadow-xs dark:aria-pressed:bg-foreground/10 dark:aria-pressed:shadow-none"
-            >
+            <ToggleGroupItem key={option.value} value={option.value}>
               {option.label}
             </ToggleGroupItem>
           ))}
@@ -561,7 +636,14 @@ export function DisplayMenu({
         data-slot="display-menu-page"
         icon={viewPage.icon}
         label={viewPage.label}
-        summary={viewPage.summary ?? null}
+        summary={
+          viewPage.summary ??
+          (viewPage.select != null
+            ? (viewPage.select.options.find(
+                (option) => option.value === viewPage.select?.value,
+              )?.label ?? labels.none)
+            : null)
+        }
         onOpen={() => setPage(`page:${viewPage.id}`)}
       />
     )),
@@ -715,45 +797,17 @@ export function DisplayMenu({
           backLabel={labels.back}
           onBack={() => setPage("main")}
         />
-        <div
-          role="radiogroup"
-          aria-label={labels.group}
-          data-slot="display-menu-group-list"
-          className="relative flex max-h-72 min-h-0 flex-col overflow-y-auto overscroll-contain"
-        >
-          {[
-            ...(group.allowNone === false
-              ? []
-              : [{ value: null, label: labels.none, icon: undefined }]),
-            ...group.options,
-          ].map((option) => {
-            const checked = option.value === group.value;
-            return (
-              <Button
-                key={option.value ?? "none"}
-                variant="ghost"
-                role="radio"
-                aria-checked={checked}
-                data-slot="display-menu-group-option"
-                className={cn(panelRowClasses, "w-full justify-start gap-2")}
-                onClick={() => {
-                  group.onValueChange(option.value);
-                  setPage("main");
-                }}
-              >
-                {option.icon != null ? (
-                  <span className="flex shrink-0 text-muted-foreground">
-                    {option.icon}
-                  </span>
-                ) : null}
-                <span className="min-w-0 flex-1 truncate text-start">
-                  {option.label}
-                </span>
-                {checked ? <Check aria-hidden /> : null}
-              </Button>
-            );
-          })}
-        </div>
+        <OptionList
+          label={labels.group}
+          slot="display-menu-group"
+          options={group.options}
+          value={group.value}
+          noneLabel={group.allowNone === false ? undefined : labels.none}
+          onPick={(value) => {
+            group.onValueChange(value);
+            setPage("main");
+          }}
+        />
       </>
     );
   const openPage = page.startsWith("page:")
@@ -771,7 +825,21 @@ export function DisplayMenu({
           data-slot="display-menu-page-body"
           className="flex min-w-0 flex-col"
         >
-          {openPage.content}
+          {openPage.select != null ? (
+            <OptionList
+              label={openPage.label}
+              slot="display-menu-select"
+              options={openPage.select.options}
+              value={openPage.select.value}
+              noneLabel={openPage.select.allowNone ? labels.none : undefined}
+              onPick={(value) => {
+                openPage.select?.onValueChange(value);
+                setPage("main");
+              }}
+            />
+          ) : (
+            openPage.content
+          )}
         </div>
       </>
     );

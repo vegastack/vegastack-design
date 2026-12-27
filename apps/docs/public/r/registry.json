@@ -2791,7 +2791,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.212.0",
-        "integrity": "sha256-nbbuokL97+mVnShV1OeaNetumu+i1hAwmA5+oPWsMGs="
+        "integrity": "sha256-roTznrvlwagPBI9ZhrUsIrCt3HKBWlOnB5PC0q3azVU="
       }
     },
     {
@@ -2872,7 +2872,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.211.0",
-        "integrity": "sha256-tsweL75scwUToYbz395AknguMKC0rkxp+PeP12tIhTE="
+        "integrity": "sha256-+ZpEXEueVoxoookk++JuRNrsdswSSwoFq7K2hewiJTU="
       }
     },
     {
@@ -2939,7 +2939,7 @@
         "whenToUse": "How a list's rows look and which lifecycle states it includes, from a ListToolbar.",
         "whenNotToUse": "Actions on the view (ListToolbarMenu), or filters on rows (FilterRow).",
         "version": "0.211.0",
-        "integrity": "sha256-QyzZlGjpBtCjiLmac21K1qm+SqgdBuYdJoguTQYca3I="
+        "integrity": "sha256-3e2/KPvFqX7CMFbkCUI0V8KgyruE88UU4fQr+lvakHY="
       }
     },
     {
@@ -4603,7 +4603,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.211.0",
-        "integrity": "sha256-slDSlKyGqnmfyfgOHJ5Sjr7A7m60dUfXLZyRpkDzIXU="
+        "integrity": "sha256-jbe8pbs6oRnzz+PXT8Yuw05nEHsldSaX2vqO2OpYPkQ="
       }
     },
     {

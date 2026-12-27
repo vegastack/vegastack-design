@@ -747,46 +747,46 @@ export function listToolbarTable(): ReactNode {
             pending: asking,
             // In order: ask, then go to a field the words name ("due this week": Go to Due).
             suggestion: [
-            {
-              label: "Ask about this table",
-              icon: <Sparkles aria-hidden />,
-              minWords: 2,
-              isQuestion: (value) => value.trim().endsWith("?"),
-              onSelect: async (question) => {
-                const id = ++ask.current;
-                setAsking(true);
-                setAnswer(null);
-                setNoAnswer(false);
-                await new Promise((resolve) => setTimeout(resolve, 900));
-                if (id !== ask.current) return false;
-                setAsking(false);
-                if (/marble|weather/i.test(question)) {
-                  setNoAnswer(true);
-                  return false;
-                }
-                addFilter({ key: "status", value: "Ordered" });
-                setSorts([{ key: "due", dir: "asc" }]);
-                setAnswer(
-                  <>
-                    <strong>3 requests</strong> are ordered and not yet
-                    delivered; the first is due <strong>5 Jan</strong>.
-                  </>,
-                );
+              {
+                label: "Ask about this table",
+                icon: <Sparkles aria-hidden />,
+                minWords: 2,
+                isQuestion: (value) => value.trim().endsWith("?"),
+                onSelect: async (question) => {
+                  const id = ++ask.current;
+                  setAsking(true);
+                  setAnswer(null);
+                  setNoAnswer(false);
+                  await new Promise((resolve) => setTimeout(resolve, 900));
+                  if (id !== ask.current) return false;
+                  setAsking(false);
+                  if (/marble|weather/i.test(question)) {
+                    setNoAnswer(true);
+                    return false;
+                  }
+                  addFilter({ key: "status", value: "Ordered" });
+                  setSorts([{ key: "due", dir: "asc" }]);
+                  setAnswer(
+                    <>
+                      <strong>3 requests</strong> are ordered and not yet
+                      delivered; the first is due <strong>5 Jan</strong>.
+                    </>,
+                  );
+                },
               },
-            },
-            ...(goTo != null
-              ? [
-                  {
-                    label: `Go to ${goTo.label}`,
-                    icon: <Columns3 aria-hidden />,
-                    minWords: 1,
-                    onSelect: () => {
-                      changeQuery("");
-                      toast.add({ title: `${goTo.label} is in view` });
+              ...(goTo != null
+                ? [
+                    {
+                      label: `Go to ${goTo.label}`,
+                      icon: <Columns3 aria-hidden />,
+                      minWords: 1,
+                      onSelect: () => {
+                        changeQuery("");
+                        toast.add({ title: `${goTo.label} is in view` });
+                      },
                     },
-                  },
-                ]
-              : []),
+                  ]
+                : []),
             ],
           }}
           answer={
